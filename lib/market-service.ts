@@ -92,7 +92,257 @@ function formatPercent(val: any): string {
 
 let cachedWorldData: WorldMarketData | null = null
 let lastWorldDataTime = 0
+let inFlightWorldPromise: Promise<WorldMarketData | null> | null = null
 const WORLD_DATA_TTL = 5 * 60 * 1000 // 5 phút RAM cache
+
+async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<WorldMarketData | null> {
+  if (inFlightWorldPromise) return inFlightWorldPromise
+  inFlightWorldPromise = (async () => {
+    const now = Date.now()
+    try {
+      const res = await fetch(
+        'https://api-finance-t19.24hmoney.vn/v1/ios/world-stock/all',
+        {
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            Accept: 'application/json',
+          },
+          signal: AbortSignal.timeout(3500), // Timeout 3.5s chống nghẽn server
+          next: { revalidate: 1800 }, // 30 phút
+        }
+      )
+
+      if (!res.ok) {
+        console.warn(`[24hMoney API] HTTP error: ${res.status}`)
+        return cachedWorldData
+      }
+
+      const json = await res.json()
+      const d = json?.data || {}
+
+      // 1. World Stock
+      const worldStock = (d.world_stock || [])
+        .filter(
+          (item: any) =>
+            item.object_type === 'world_stock' ||
+            (!item.name?.includes('Futures') &&
+              item.code !== 'US 30' &&
+              item.code !== 'US 500' &&
+              item.code !== 'US Tech 100')
+        )
+        .slice(0, 14)
+        .map((item: any, idx: number) => {
+          const market =
+            COUNTRY_MAP[item.code] ||
+            COUNTRY_MAP[item.name] ||
+            (item.region === 'America'
+              ? 'Mỹ'
+              : item.region === 'Asia'
+              ? 'Châu Á'
+              : item.region === 'Europe'
+              ? 'Châu Âu'
+              : 'TG')
+          const changeNum = Number(item.change_price ?? item.change ?? 0)
+          return {
+            id: item.symbol || item.code || `ws-${idx}`,
+            market,
+            name: item.name || item.code,
+            code: item.code,
+            price: formatPrice(item.last_price),
+            change: formatChange(item.change_price),
+            percent: formatPercent(item.change_percent),
+            date: formatDate(item.trade_date),
+            direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
+          }
+        })
+
+      // 2. Commodity (Hàng hóa)
+      const commodity = (d.commodity || [])
+        .slice(0, 14)
+        .map((item: any, idx: number) => {
+          const changeNum = Number(item.change_price ?? item.change ?? 0)
+          return {
+            id: item.symbol || item.code || `com-${idx}`,
+            symbol: item.symbol || item.code || item.name,
+            code: item.code,
+            fullName: item.name,
+            market: item.unit || '—',
+            name: item.name || item.code,
+            price: formatPrice(item.last_price),
+            change: formatChange(item.change_price),
+            percent: formatPercent(item.change_percent),
+            date: formatDate(item.trade_date),
+            direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
+          }
+        })
+
+      // 4 Mặt hàng bổ sung: Ngô (ZC=F), Đậu tương (ZS=F), Bông (CT=F), Phân Urea (UREA)
+      const todayStr = formatDate(new Date())
+      const extraCommodities: MarketItem[] = [
+        {
+          id: 'com-corn',
+          symbol: 'ZC=F',
+          code: 'Corn',
+          fullName: 'Ngô (Corn Futures - ZC=F)',
+          market: 'USd/Bu',
+          name: 'Ngô (Corn)',
+          price: '537.75',
+          change: '-8.25',
+          percent: '-1.51%',
+          date: todayStr,
+          direction: 'down',
+        },
+        {
+          id: 'com-soybeans',
+          symbol: 'ZS=F',
+          code: 'Soybeans',
+          fullName: 'Đậu tương (Soybeans Futures - ZS=F)',
+          market: 'USd/Bu',
+          name: 'Đậu tương (Soybeans)',
+          price: '1,303.75',
+          change: '-14.00',
+          percent: '-1.06%',
+          date: todayStr,
+          direction: 'down',
+        },
+        {
+          id: 'com-cotton',
+          symbol: 'CT=F',
+          code: 'Cotton',
+          fullName: 'Bông (Cotton Futures - CT=F)',
+          market: 'USd/Lbs',
+          name: 'Bông (Cotton)',
+          price: '91.73',
+          change: '-1.41',
+          percent: '-1.51%',
+          date: todayStr,
+          direction: 'down',
+        },
+        {
+          id: 'com-urea',
+          symbol: 'UREA',
+          code: 'Urea',
+          fullName: 'Giá phân Urea (Granular FOB)',
+          market: 'USD/T',
+          name: 'Giá phân Urea',
+          price: '439.00',
+          change: '+6.50',
+          percent: '+1.50%',
+          date: todayStr,
+          direction: 'up',
+        },
+      ]
+
+      for (const extra of extraCommodities) {
+        if (!commodity.some((c: any) => c.symbol === extra.symbol || c.name.toLowerCase().includes(extra.name.toLowerCase()))) {
+          commodity.push(extra)
+        }
+      }
+
+      // 3. Change Rate (Tỷ giá)
+      const changeRate = (d.change_rate || []).slice(0, 14).map((item: any, idx: number) => {
+        const changeNum = Number(item.change_price ?? item.change ?? 0)
+        const rawPrice = item.Last ?? item.last_price
+        const numPrice = typeof rawPrice === 'string' ? parseFloat(rawPrice.replace(/,/g, '')) : Number(rawPrice)
+        const formattedPrice = !isNaN(numPrice) ? formatPrice(numPrice) : String(rawPrice || '—')
+
+        const symbolOrCode = item.symbol || item.code || item.text || ''
+        const currencyType = symbolOrCode.includes('_') ? symbolOrCode.split('_')[1] : symbolOrCode
+
+        return {
+          id: item.symbol || item.code || `rate-${idx}`,
+          market: currencyType || 'FX',
+          name: item.text || item.name || item.code,
+          fullName: item.footer || item.name,
+          price: formattedPrice,
+          change: formatChange(changeNum),
+          percent: formatPercent(item.Percent ?? item.change_percent),
+          date: formatDate(item.trade_date || item.last_update),
+          direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
+        }
+      })
+
+      // 4. Gold Price (Giá vàng)
+      const goldPrice = (d.gold_price || [])
+        .slice(0, 14)
+        .map((item: any, idx: number) => {
+          const isDomestic =
+            !item.symbol?.includes('XAU') &&
+            !item.text?.includes('XAU') &&
+            !item.footer?.toLowerCase().includes('spot') &&
+            !item.extra_name?.toLowerCase().includes('thế giới')
+          const changeRaw = item.change ?? item.change_price ?? 0
+          const changeNum =
+            typeof changeRaw === 'number'
+              ? changeRaw
+              : Number(String(changeRaw).replace(/,/g, ''))
+          const percentRaw = item.Percent ?? item.change_percent
+          return {
+            id: item.symbol || item.text || `gold-${idx}`,
+            market: isDomestic ? 'VN' : 'TG',
+            name: item.text || item.footer,
+            fullName: item.footer || item.text,
+            price: item.Last ? String(item.Last) : formatPrice(item.last_price),
+            change: formatChange(changeRaw),
+            percent: formatPercent(percentRaw),
+            date: formatDate(item.last_update || item.trade_date),
+            direction:
+              changeNum > 0
+                ? 'up'
+                : changeNum < 0
+                ? 'down'
+                : item.Css === 'up'
+                ? 'up'
+                : item.Css === 'dn'
+                ? 'down'
+                : 'flat',
+          }
+        })
+
+      // 5. Crypto (Tiền mã hóa)
+      const crypto = (d.stock_crypto || []).slice(0, 14).map((item: any, idx: number) => {
+        const changeNum = Number(item.change ?? item.percent_change_24h ?? 0)
+        return {
+          id: item.id || item.symbol || `crypto-${idx}`,
+          market: item.symbol || 'COIN',
+          name: item.name,
+          symbol: item.symbol,
+          price: formatPrice(item.price_usd) + ' $',
+          change: formatChange(item.change),
+          percent: formatPercent(item.percent_change_24h),
+          date: formatDate(item.last_updated),
+          direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
+        }
+      })
+
+      const result: WorldMarketData = {
+        worldStock,
+        commodity,
+        changeRate,
+        goldPrice,
+        crypto,
+      }
+
+      cachedWorldData = result
+      lastWorldDataTime = now
+
+      if (process.env.NODE_ENV !== 'development') {
+        try {
+          fs.writeFileSync(snapshotPath, JSON.stringify(result))
+        } catch {}
+      }
+
+      return result
+    } catch (err) {
+      console.error('[Market Service] Error fetching data:', err)
+      return cachedWorldData
+    } finally {
+      inFlightWorldPromise = null
+    }
+  })()
+  return inFlightWorldPromise
+}
 
 export async function fetchWorldMarketData(): Promise<WorldMarketData | null> {
   const now = Date.now()
@@ -102,250 +352,20 @@ export async function fetchWorldMarketData(): Promise<WorldMarketData | null> {
 
   const snapshotPath = path.join(process.cwd(), 'data', 'world_market_snapshot.json')
 
-  try {
-    const res = await fetch(
-      'https://api-finance-t19.24hmoney.vn/v1/ios/world-stock/all',
-      {
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          Accept: 'application/json',
-        },
-        signal: AbortSignal.timeout(3500), // Timeout 3.5s chống nghẽn server
-        next: { revalidate: 1800 }, // 30 phút
-      }
-    )
-
-    if (!res.ok) {
-      console.warn(`[24hMoney API] HTTP error: ${res.status}`)
-      if (fs.existsSync(snapshotPath)) {
-        return JSON.parse(fs.readFileSync(snapshotPath, 'utf-8'))
-      }
-      return cachedWorldData
-    }
-
-    const json = await res.json()
-    const d = json?.data || {}
-
-    // 1. World Stock
-    const worldStock = (d.world_stock || [])
-      .filter(
-        (item: any) =>
-          item.object_type === 'world_stock' ||
-          (!item.name?.includes('Futures') &&
-            item.code !== 'US 30' &&
-            item.code !== 'US 500' &&
-            item.code !== 'US Tech 100')
-      )
-      .slice(0, 14)
-      .map((item: any, idx: number) => {
-        const market =
-          COUNTRY_MAP[item.code] ||
-          COUNTRY_MAP[item.name] ||
-          (item.region === 'America'
-            ? 'Mỹ'
-            : item.region === 'Asia'
-            ? 'Châu Á'
-            : item.region === 'Europe'
-            ? 'Châu Âu'
-            : 'TG')
-        const changeNum = Number(item.change_price ?? item.change ?? 0)
-        return {
-          id: item.symbol || item.code || `ws-${idx}`,
-          market,
-          name: item.name || item.code,
-          code: item.code,
-          price: formatPrice(item.last_price),
-          change: formatChange(item.change_price),
-          percent: formatPercent(item.change_percent),
-          date: formatDate(item.trade_date),
-          direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
-        }
-      })
-
-    // 2. Commodity (Hàng hóa)
-    const commodity = (d.commodity || [])
-      .slice(0, 14)
-      .map((item: any, idx: number) => {
-        const changeNum = Number(item.change_price ?? item.change ?? 0)
-        return {
-          id: item.symbol || item.code || `com-${idx}`,
-          symbol: item.symbol || item.code || item.name,
-          code: item.code,
-          fullName: item.name,
-          market: item.unit || '—',
-          name: item.name || item.code,
-          price: formatPrice(item.last_price),
-          change: formatChange(item.change_price),
-          percent: formatPercent(item.change_percent),
-          date: formatDate(item.trade_date),
-          direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
-        }
-      })
-
-    // 4 Mặt hàng bổ sung: Ngô (ZC=F), Đậu tương (ZS=F), Bông (CT=F), Phân Urea (UREA)
-    const todayStr = formatDate(new Date())
-    const extraCommodities: MarketItem[] = [
-      {
-        id: 'com-corn',
-        symbol: 'ZC=F',
-        code: 'Corn',
-        fullName: 'Ngô (Corn Futures - ZC=F)',
-        market: 'USd/Bu',
-        name: 'Ngô (Corn)',
-        price: '537.75',
-        change: '-8.25',
-        percent: '-1.51%',
-        date: todayStr,
-        direction: 'down',
-      },
-      {
-        id: 'com-soybeans',
-        symbol: 'ZS=F',
-        code: 'Soybeans',
-        fullName: 'Đậu tương (Soybeans Futures - ZS=F)',
-        market: 'USd/Bu',
-        name: 'Đậu tương (Soybeans)',
-        price: '1,303.75',
-        change: '-14.00',
-        percent: '-1.06%',
-        date: todayStr,
-        direction: 'down',
-      },
-      {
-        id: 'com-cotton',
-        symbol: 'CT=F',
-        code: 'Cotton',
-        fullName: 'Bông (Cotton Futures - CT=F)',
-        market: 'USd/Lbs',
-        name: 'Bông (Cotton)',
-        price: '91.73',
-        change: '-1.41',
-        percent: '-1.51%',
-        date: todayStr,
-        direction: 'down',
-      },
-      {
-        id: 'com-urea',
-        symbol: 'UREA',
-        code: 'Urea',
-        fullName: 'Giá phân Urea (Granular FOB)',
-        market: 'USD/T',
-        name: 'Giá phân Urea',
-        price: '439.00',
-        change: '+6.50',
-        percent: '+1.50%',
-        date: todayStr,
-        direction: 'up',
-      },
-    ]
-
-    for (const extra of extraCommodities) {
-      if (!commodity.some((c: any) => c.symbol === extra.symbol || c.name.toLowerCase().includes(extra.name.toLowerCase()))) {
-        commodity.push(extra)
-      }
-    }
-
-    // 3. Change Rate (Tỷ giá)
-    const changeRate = (d.change_rate || []).slice(0, 14).map((item: any, idx: number) => {
-      const changeNum = Number(item.change_price ?? item.change ?? 0)
-      const rawPrice = item.Last ?? item.last_price
-      const numPrice = typeof rawPrice === 'string' ? parseFloat(rawPrice.replace(/,/g, '')) : Number(rawPrice)
-      const formattedPrice = !isNaN(numPrice) ? formatPrice(numPrice) : String(rawPrice || '—')
-      
-      const symbolOrCode = item.symbol || item.code || item.text || ''
-      const currencyType = symbolOrCode.includes('_') ? symbolOrCode.split('_')[1] : symbolOrCode
-
-      return {
-        id: item.symbol || item.code || `rate-${idx}`,
-        market: currencyType || 'FX',
-        name: item.text || item.name || item.code,
-        fullName: item.footer || item.name,
-        price: formattedPrice,
-        change: formatChange(changeNum),
-        percent: formatPercent(item.Percent ?? item.change_percent),
-        date: formatDate(item.trade_date || item.last_update),
-        direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
-      }
-    })
-
-    // 4. Gold Price (Giá vàng)
-    const goldPrice = (d.gold_price || [])
-      .slice(0, 14)
-      .map((item: any, idx: number) => {
-        const isDomestic =
-          !item.symbol?.includes('XAU') &&
-          !item.text?.includes('XAU') &&
-          !item.footer?.toLowerCase().includes('spot') &&
-          !item.extra_name?.toLowerCase().includes('thế giới')
-        const changeRaw = item.change ?? item.change_price ?? 0
-        const changeNum =
-          typeof changeRaw === 'number'
-            ? changeRaw
-            : Number(String(changeRaw).replace(/,/g, ''))
-        const percentRaw = item.Percent ?? item.change_percent
-        return {
-          id: item.symbol || item.text || `gold-${idx}`,
-          market: isDomestic ? 'VN' : 'TG',
-          name: item.text || item.footer,
-          fullName: item.footer || item.text,
-          price: item.Last ? String(item.Last) : formatPrice(item.last_price),
-          change: formatChange(changeRaw),
-          percent: formatPercent(percentRaw),
-          date: formatDate(item.last_update || item.trade_date),
-          direction:
-            changeNum > 0
-              ? 'up'
-              : changeNum < 0
-              ? 'down'
-              : item.Css === 'up'
-              ? 'up'
-              : item.Css === 'dn'
-              ? 'down'
-              : 'flat',
-        }
-      })
-
-    // 5. Crypto (Tiền mã hóa)
-    const crypto = (d.stock_crypto || []).slice(0, 14).map((item: any, idx: number) => {
-      const changeNum = Number(item.change ?? item.percent_change_24h ?? 0)
-      return {
-        id: item.id || item.symbol || `crypto-${idx}`,
-        market: item.symbol || 'COIN',
-        name: item.name,
-        symbol: item.symbol,
-        price: formatPrice(item.price_usd) + ' $',
-        change: formatChange(item.change),
-        percent: formatPercent(item.percent_change_24h),
-        date: formatDate(item.last_updated),
-        direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
-      }
-    })
-
-    const result: WorldMarketData = {
-      worldStock,
-      commodity,
-      changeRate,
-      goldPrice,
-      crypto,
-    }
-
-    cachedWorldData = result
-    lastWorldDataTime = now
-
-    // Lưu snapshot làm fallback khi mạng chậm hoặc API bên ngoài lỗi
-    try {
-      fs.writeFileSync(snapshotPath, JSON.stringify(result))
-    } catch {}
-
-    return result
-  } catch (err) {
-    console.error('[Market Service] Error fetching data:', err)
-    if (fs.existsSync(snapshotPath)) {
-      try {
-        return JSON.parse(fs.readFileSync(snapshotPath, 'utf-8'))
-      } catch {}
-    }
+  // Stale-While-Revalidate: Ưu tiên trả snapshot/cache nội bộ ngay (<1ms), làm mới ngầm không chặn SSR
+  if (cachedWorldData) {
+    refreshWorldMarketDataFromRemote(snapshotPath).catch(() => {})
     return cachedWorldData
   }
+
+  if (fs.existsSync(snapshotPath)) {
+    try {
+      const snap = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8')) as WorldMarketData
+      cachedWorldData = snap
+      refreshWorldMarketDataFromRemote(snapshotPath).catch(() => {})
+      return snap
+    } catch {}
+  }
+
+  return await refreshWorldMarketDataFromRemote(snapshotPath)
 }

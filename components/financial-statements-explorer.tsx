@@ -39,7 +39,7 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { ChartWatermark } from "@/components/ChartWatermark";
-import { StockFinancialYear } from "@/lib/longlivestock";
+import type { StockFinancialYear } from "@/lib/longlivestock";
 import type { RawFinancialStatementData } from "@/lib/financial-statements-db";
 import { WiDataFinancialRatiosDashboard } from "@/components/stock/WiDataFinancialRatiosDashboard";
 import type { BctcReportData, BctcNoteItem } from "@/lib/bctc-service";

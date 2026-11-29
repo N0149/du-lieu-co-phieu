@@ -11,6 +11,7 @@ import type {
 } from './company-profile-types'
 import { fetchDirectCompanyProfile } from './direct-market-bot'
 import { getInsiderActions, type InsiderActionRecord } from './insider-actions-service'
+import { getReadOnlyDb } from './sqlite-cache'
 
 let supabaseInstance: SupabaseClient | null = null
 function getSupabase(): SupabaseClient | null {
@@ -545,35 +546,31 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
     return cachedProfile.data
   }
 
-  // 1. Đọc trực tiếp từ SQLite company_profiles.db (< 0.2ms)
-  if (fs.existsSync(DB_PROFILE_PATH)) {
-    try {
-      const db = new DatabaseSync(DB_PROFILE_PATH, { readOnly: true })
-      try {
-        const row = db.prepare('SELECT raw_json FROM company_profiles WHERE symbol = ?').get(sym) as any
-        if (row?.raw_json) {
-          const parsed = JSON.parse(row.raw_json)
-          let finalData: CompanyFullProfileData | null = null
-          if (parsed?.ownership) {
-            finalData = parsed
-          } else if (parsed?.co_cau_so_huu) {
-            finalData = parseShareholderPayload(sym, parsed)
-          }
-
-          if (finalData) {
-            if (finalData.ownership && (!finalData.ownership.shareholders || finalData.ownership.shareholders.length === 0)) {
-              finalData.ownership.shareholders = enrichShareholdersFromLeaders(sym)
-            }
-            finalData = await enrichTradesWithLiveFeed(sym, finalData)
-            PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
-            return finalData
-          }
+  // 1. Đọc trực tiếp từ SQLite company_profiles.db dùng chung connection (< 0.05ms)
+  try {
+    const db = getReadOnlyDb(DB_PROFILE_PATH)
+    if (db) {
+      const row = db.prepare('SELECT raw_json FROM company_profiles WHERE symbol = ?').get(sym) as any
+      if (row?.raw_json) {
+        const parsed = JSON.parse(row.raw_json)
+        let finalData: CompanyFullProfileData | null = null
+        if (parsed?.ownership) {
+          finalData = parsed
+        } else if (parsed?.co_cau_so_huu) {
+          finalData = parseShareholderPayload(sym, parsed)
         }
-      } finally {
-        db.close()
+
+        if (finalData) {
+          if (finalData.ownership && (!finalData.ownership.shareholders || finalData.ownership.shareholders.length === 0)) {
+            finalData.ownership.shareholders = enrichShareholdersFromLeaders(sym)
+          }
+          finalData = await enrichTradesWithLiveFeed(sym, finalData)
+          PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
+          return finalData
+        }
       }
-    } catch {}
-  }
+    }
+  } catch {}
 
   // 2. Dự phòng đọc từ local cache disk nếu có (data/shareholder_cache/{sym}.json)
   const cacheFile = path.join(CACHE_DIR, `${sym}.json`)

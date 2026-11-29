@@ -27,7 +27,7 @@ import {
   SearchSubFilter,
   SearchPaletteItem,
 } from '@/lib/search-palette-data'
-import { getAllStocks, removeVietnameseAccents } from '@/lib/longlivestock'
+import { removeVietnameseAccents, type LiteStockItem } from '@/lib/stock-utils'
 import { useReports } from '@/lib/use-reports'
 import { buildReportStocks } from '@/lib/report-stocks'
 import {
@@ -38,7 +38,13 @@ import {
   RECENT_SEARCHES_EVENT,
   type RecentSearchItem,
 } from '@/lib/recent-searches'
-import { saveStoredSearchPool } from '@/lib/stock-search-cache'
+import {
+  getMemorySearchPool,
+  getStoredSearchPool,
+  saveStoredSearchPool,
+} from '@/lib/stock-search-cache'
+
+let liteStocksMemoryCache: LiteStockItem[] | null = null
 
 interface GlobalSearchModalProps {
   open: boolean
@@ -59,6 +65,8 @@ const DATA_SUB_FILTERS = [
 export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
   const router = useRouter()
   const { reports } = useReports()
+  const [liteStocks, setLiteStocks] = useState<LiteStockItem[]>(() => liteStocksMemoryCache || [])
+  const [cachedPool, setCachedPool] = useState<SearchPaletteItem[] | null>(() => getMemorySearchPool())
   const [query, setQuery] = useState('')
   const [mainTab, setMainTab] = useState<'all' | 'data' | 'chart' | 'layout'>('all')
   const [dataSubFilter, setDataSubFilter] = useState<SearchSubFilter>('all')
@@ -74,6 +82,35 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
 
   useEffect(() => {
     setMounted(true)
+  }, [])
+
+  // Nạp danh sách cổ phiếu siêu nhẹ từ IndexedDB (0ms) hoặc /api/stocks/lite (~25KB)
+  useEffect(() => {
+    if (liteStocksMemoryCache && liteStocksMemoryCache.length > 0) return
+    let cancelled = false
+
+    async function loadStocksPool() {
+      const stored = await getStoredSearchPool().catch(() => null)
+      if (!cancelled && stored && stored.length > 50) {
+        setCachedPool(stored)
+      }
+
+      try {
+        const res = await fetch('/api/stocks/lite')
+        if (res.ok) {
+          const data = await res.json()
+          if (!cancelled && Array.isArray(data?.items)) {
+            liteStocksMemoryCache = data.items
+            setLiteStocks(data.items)
+          }
+        }
+      } catch {}
+    }
+
+    loadStocksPool()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Đóng modal khi bấm vào bất kỳ khoảng không bên ngoài hoặc phím Esc
@@ -188,10 +225,9 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
       }
     } catch {}
 
-    // Add remaining 1.530 stocks
-    try {
-      const allStocks = getAllStocks()
-      for (const s of allStocks) {
+    // Add remaining 1.530 stocks from lightweight API or IndexedDB cache
+    if (liteStocks.length > 0) {
+      for (const s of liteStocks) {
         const t = s.t.toUpperCase()
         if (seenTickers.has(t)) continue
         seenTickers.add(t)
@@ -206,17 +242,25 @@ export function GlobalSearchModal({ open, onClose }: GlobalSearchModalProps) {
           keywords: [s.t.toLowerCase(), s.n?.toLowerCase() || '', s.s?.toLowerCase() || ''],
         })
       }
-    } catch {}
+    } else if (cachedPool && cachedPool.length > 0) {
+      for (const item of cachedPool) {
+        const key = item.ticker ? item.ticker.toUpperCase() : ''
+        if (key && !seenTickers.has(key)) {
+          seenTickers.add(key)
+          pool.push(item)
+        }
+      }
+    }
 
     return pool
-  }, [reports])
+  }, [reports, liteStocks, cachedPool])
 
-  // Lưu trữ danh mục tìm kiếm vào IndexedDB để tái sử dụng tức thì 0ms cho các lần sau
+  // Lưu trữ danh mục tìm kiếm vào IndexedDB khi đã nạp đủ 1.500+ mã
   useEffect(() => {
-    if (fullSearchPool.length > 0) {
+    if (liteStocks.length > 0 && fullSearchPool.length > 0) {
       saveStoredSearchPool(fullSearchPool).catch(() => {})
     }
-  }, [fullSearchPool])
+  }, [fullSearchPool, liteStocks.length])
 
   // Filter items based on active tabs & search query
   const filteredResults = useMemo(() => {

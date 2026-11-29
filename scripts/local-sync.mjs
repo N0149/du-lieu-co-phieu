@@ -93,20 +93,30 @@ function runCommand(cmd, args, description) {
   return true;
 }
 
-// Kiểm tra khoảng cách thời gian lần chạy gần nhất (tránh chạy lặp liên tục khi khởi động máy nhiều lần)
+// Kiểm tra điều kiện chạy: mỗi ngày tối đa 1 lần vào buổi tối (từ 17:00 giờ VN trở đi, sau khi chốt phiên)
 function shouldRun(isForce) {
   if (isForce) return true;
+
+  const now = new Date();
+  const vnTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
+  const vnHour = vnTime.getHours();
+  const vnDateStr = `${vnTime.getFullYear()}-${String(vnTime.getMonth() + 1).padStart(2, '0')}-${String(vnTime.getDate()).padStart(2, '0')}`;
+
+  if (vnHour < 17) {
+    console.log(`ℹ️ [Bỏ qua] Hiện tại là ${vnHour}h (trước 17:00). Tác vụ tự động chỉ chạy vào buổi tối sau giờ đóng cửa sàn.`);
+    console.log(`👉 Nếu muốn chạy ngay, vui lòng dùng cờ: --force`);
+    return false;
+  }
+
   try {
     if (fs.existsSync(SYNC_STATE_FILE)) {
       const state = JSON.parse(fs.readFileSync(SYNC_STATE_FILE, 'utf-8'));
-      const lastRun = new Date(state.last_success_at).getTime();
-      const now = Date.now();
-      const diffHours = (now - lastRun) / (1000 * 60 * 60);
+      const lastRunVn = new Date(new Date(state.last_success_at).toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
+      const lastDateStr = `${lastRunVn.getFullYear()}-${String(lastRunVn.getMonth() + 1).padStart(2, '0')}-${String(lastRunVn.getDate()).padStart(2, '0')}`;
 
-      // Nếu đã chạy trong vòng 2 tiếng gần nhất
-      if (diffHours < 2) {
-        console.log(`ℹ️ [Bỏ qua] Lần đồng bộ thành công gần nhất cách đây ${diffHours.toFixed(1)} giờ (quy định tối thiểu 2 giờ).`);
-        console.log(`👉 Nếu muốn chạy ngay, vui lòng dùng cờ: --force`);
+      if (lastDateStr === vnDateStr && lastRunVn.getHours() >= 17) {
+        console.log(`ℹ️ [Bỏ qua] Hôm nay (${vnDateStr}) đã đồng bộ buổi tối rồi (lúc ${lastRunVn.getHours()}h${String(lastRunVn.getMinutes()).padStart(2, '0')}).`);
+        console.log(`👉 Nếu muốn chạy lại ngay, vui lòng dùng cờ: --force`);
         return false;
       }
     }
@@ -222,7 +232,7 @@ async function main() {
       // exit code 1 nghĩa là CÓ thay đổi staged -> commit & push
       try {
         const timestamp = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-        const commitMsg = `chore(local-sync): auto update market, maritime & drive data (${timestamp}) [skip ci]`;
+        const commitMsg = `chore(local-sync): auto update market, maritime & drive data (${timestamp})`;
         execSync(`git commit -m "${commitMsg}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
         console.log(`✅ [Git] Đã commit dữ liệu mới: ${commitMsg}`);
 

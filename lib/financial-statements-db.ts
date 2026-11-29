@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getReadOnlyDb, createLruCache } from "./sqlite-cache";
+
+const LOCAL_FS_LRU = createLruCache<RawFinancialStatementData>(200, 15 * 60 * 1000);
 
 const DATA_DIR = path.resolve(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "financial_statements.db");
@@ -102,38 +105,39 @@ export function getLocalFinancialStatements(
   periodType: "quarter" | "annual" = "quarter"
 ): RawFinancialStatementData | null {
   const ticker = symbol.toUpperCase().trim();
-  if (!fs.existsSync(DB_PATH)) return null;
+  const lruKey = `${ticker}_${periodType}`;
+  const cached = LOCAL_FS_LRU.get(lruKey);
+  if (cached) return cached;
 
   try {
-    const db = new DatabaseSync(DB_PATH, { readOnly: true });
-    try {
-      db.exec(`PRAGMA busy_timeout = 5000;`);
-      const row = db
-        .prepare(
-          `SELECT fiscal_dates, cdkt, kqkd, lctt, data_source 
-           FROM financial_statements 
-           WHERE symbol = ? AND period_type = ?`
-        )
-        .get(ticker, periodType) as {
-        fiscal_dates: string;
-        cdkt: string;
-        kqkd: string;
-        lctt: string;
-        data_source?: string;
-      } | undefined;
+    const db = getReadOnlyDb(DB_PATH);
+    if (!db) return null;
 
-      if (!row) return null;
+    const row = db
+      .prepare(
+        `SELECT fiscal_dates, cdkt, kqkd, lctt, data_source 
+         FROM financial_statements 
+         WHERE symbol = ? AND period_type = ?`
+      )
+      .get(ticker, periodType) as {
+      fiscal_dates: string;
+      cdkt: string;
+      kqkd: string;
+      lctt: string;
+      data_source?: string;
+    } | undefined;
 
-      return {
-        fiscalDates: JSON.parse(row.fiscal_dates),
-        cdkt: JSON.parse(row.cdkt),
-        kqkd: JSON.parse(row.kqkd),
-        lctt: JSON.parse(row.lctt),
-        dataSource: row.data_source,
-      };
-    } finally {
-      db.close();
-    }
+    if (!row) return null;
+
+    const parsed: RawFinancialStatementData = {
+      fiscalDates: JSON.parse(row.fiscal_dates),
+      cdkt: JSON.parse(row.cdkt),
+      kqkd: JSON.parse(row.kqkd),
+      lctt: JSON.parse(row.lctt),
+      dataSource: row.data_source,
+    };
+    LOCAL_FS_LRU.set(lruKey, parsed);
+    return parsed;
   } catch (err) {
     console.error(`[getLocalFinancialStatements] Error reading DB for ${ticker}:`, err);
     return null;

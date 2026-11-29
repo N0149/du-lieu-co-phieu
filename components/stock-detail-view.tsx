@@ -442,6 +442,33 @@ export function StockDetailView({
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({})
   // Tab đang hiển thị trên thanh nút bấm (cập nhật NGAY LẬP TỨC để phản hồi giao diện không delay)
   const [activeTab, setActiveTab] = useState<StockDetailTab>(() => resolveValidTab(initialTab))
+  const [lazyProfileData, setLazyProfileData] = useState<CompanyFullProfileData | null>(companyProfileData)
+  const profileFetchedRef = useRef<string | null>(companyProfileData ? stockData.ticker : null)
+
+  useEffect(() => {
+    setLazyProfileData(companyProfileData)
+    profileFetchedRef.current = companyProfileData ? stockData.ticker : null
+  }, [companyProfileData, stockData.ticker])
+
+  useEffect(() => {
+    const needsProfile = activeTab === 'overview' || activeTab === 'dividends' || activeTab === 'profile'
+    if (!needsProfile || lazyProfileData || profileFetchedRef.current === stockData.ticker) return
+    profileFetchedRef.current = stockData.ticker
+    let cancelled = false
+    fetch(`/api/stock/${encodeURIComponent(stockData.ticker)}/profile`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.data) {
+          setLazyProfileData(json.data)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [activeTab, lazyProfileData, stockData.ticker])
+
+  const effectiveProfileData = companyProfileData || lazyProfileData
   const [expandedSvgChart, setExpandedSvgChart] = useState<'price' | 'revenue' | 'throughput' | null>(null)
   // Phạm vi hiển thị danh sách cùng ngành ở cuối trang ('l4' chuyên sâu hoặc 'l2' nhóm ngành)
   const [gridScope, setGridScope] = useState<'l4' | 'l2'>('l4')
@@ -1465,7 +1492,7 @@ export function StockDetailView({
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
               <WiDataConsensusCard symbol={ticker} />
-              <WiDataInsiderCard symbol={ticker} trades={companyProfileData?.insiderTrades} />
+              <WiDataInsiderCard symbol={ticker} trades={effectiveProfileData?.insiderTrades} />
             </div>
           </div>
 
@@ -1542,8 +1569,8 @@ export function StockDetailView({
             ]}
             ctaText="Đăng nhập để xem toàn bộ hồ sơ"
           >
-            {companyProfileData ? (
-              <CompanyProfileEnhancement symbol={ticker} data={companyProfileData} />
+            {effectiveProfileData ? (
+              <CompanyProfileEnhancement symbol={ticker} data={effectiveProfileData} />
             ) : shareholderData.items.length > 0 ? (
               <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4 fast-section">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
@@ -2069,7 +2096,7 @@ export function StockDetailView({
                   : null
               }
               currentPrice={market.price ? market.price * 1000 : undefined}
-              companyProfileData={companyProfileData}
+              companyProfileData={effectiveProfileData}
             />
           </AuthGate>
         </div>

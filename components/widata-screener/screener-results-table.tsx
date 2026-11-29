@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import Link from 'next/link'
+import { StockLink } from '@/components/stock-link'
 import {
   ArrowUpDown,
   ArrowUp,
@@ -425,11 +425,11 @@ export function ScreenerResultsTable({
                 return (
                   <tr
                     key={s.ticker}
-                    className="group transition-colors hover:bg-white/[0.03]"
+                    className="group transition-colors hover:bg-white/[0.03] fast-table-row"
                   >
                     {/* Mã CK */}
                     <td className="sticky left-0 z-10 bg-[#161a23] group-hover:bg-[#1d222e] px-4 py-2.5 font-bold shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[120px] min-w-[120px]">
-                      <Link
+                      <StockLink ticker={s.ticker}
                         href={stockHref}
                         className="inline-flex items-center gap-1.5 text-primary hover:underline"
                       >
@@ -439,7 +439,7 @@ export function ScreenerResultsTable({
                             VN30
                           </span>
                         )}
-                      </Link>
+                      </StockLink>
                     </td>
 
                     {/* Dữ liệu từng tiêu chí lọc */}

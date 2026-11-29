@@ -30,7 +30,11 @@ async function getInitialNews(): Promise<NewsSnapshotItem[]> {
     const cached = getCachedNews()
     const lastTime = getLastFetchedTime()
     const isStale = !lastTime || Date.now() - lastTime > 15 * 60 * 1000
-    if (cached && cached.length > 0 && !isStale) {
+    if (cached && cached.length > 0) {
+      if (isStale) {
+        // Stale-While-Revalidate: Trả snapshot nội bộ ngay <2ms, cào mới ngầm ở nền không chặn SSR
+        fetchAllRssFeeds(false).catch(() => {})
+      }
       return cached
     }
     return await fetchAllRssFeeds(false)
@@ -40,13 +44,16 @@ async function getInitialNews(): Promise<NewsSnapshotItem[]> {
   }
 }
 
-function getStockPriceMap(): Record<string, { px: number | null; w1: number | null }> {
+function getStockPriceMap(
+  relevantTickers: Set<string>
+): Record<string, { px: number | null; w1: number | null }> {
   const map: Record<string, { px: number | null; w1: number | null }> = {}
   try {
     const items = (manifestRaw as any)?.items || []
     for (const it of items) {
-      if (it.t) {
-        map[it.t.toUpperCase()] = {
+      const code = it.t?.toUpperCase()
+      if (code && relevantTickers.has(code)) {
+        map[code] = {
           px: it.px ?? null,
           w1: it.w1 ?? null,
         }
@@ -59,13 +66,25 @@ function getStockPriceMap(): Record<string, { px: number | null; w1: number | nu
 }
 
 export default async function HomePage() {
+  const localDisclosures = getRecentMarketDisclosures({ limit: 300 })
   const [initialNews, initialDisclosures] = await Promise.all([
     getInitialNews(),
-    getLiveMarketDisclosures({ limit: 300 }).catch(() => getRecentMarketDisclosures({ limit: 300 })),
+    localDisclosures.length > 0
+      ? (() => {
+          // Đã có công bố từ SQLite/Snapshot nội bộ: trả ngay <2ms và cập nhật nền không block SSR
+          getLiveMarketDisclosures({ limit: 300 }).catch(() => {})
+          return Promise.resolve(localDisclosures)
+        })()
+      : getLiveMarketDisclosures({ limit: 300 }).catch(() => localDisclosures),
   ])
 
   const initialWatchlist: string[] = []
-  const stockPriceMap = getStockPriceMap()
+
+  // Chỉ truyền giá cho các mã xuất hiện trong tin tức & công bố thông tin (giảm ~90% kích thước map)
+  const relevantTickers = new Set<string>()
+  initialDisclosures.forEach((d) => {
+    if (d.symbol) relevantTickers.add(d.symbol.toUpperCase())
+  })
 
   // Calculate trending tickers
   const tickerCounts: Record<string, number> = {}
@@ -74,10 +93,13 @@ export default async function HomePage() {
     rawList.forEach((t) => {
       const code = typeof t === 'string' ? t.toUpperCase().trim() : null
       if (code && /^[A-Z0-9]{3}$/.test(code) && !code.includes('OBJECT')) {
+        relevantTickers.add(code)
         tickerCounts[code] = (tickerCounts[code] || 0) + 1
       }
     })
   })
+
+  const stockPriceMap = getStockPriceMap(relevantTickers)
 
   const initialTrending = Object.entries(tickerCounts)
     .map(([t, count]) => ({ ticker: t, count }))

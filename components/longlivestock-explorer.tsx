@@ -2,12 +2,12 @@
 
 import { useState, useMemo, useCallback } from 'react'
 import { Search, Sparkles, X } from 'lucide-react'
-import {
-  type StockManifestItem,
-  type MarketIndicesData,
-  type MarketManifestData,
-  removeVietnameseAccents,
+import type {
+  StockManifestItem,
+  MarketIndicesData,
+  MarketManifestData,
 } from '@/lib/longlivestock'
+import { removeVietnameseAccents } from '@/lib/stock-utils'
 import { useReports } from '@/lib/use-reports'
 import { MarketIndicesStrip } from './market-indices-strip'
 import { SectorChipsBrowser } from './sector-chips-browser'

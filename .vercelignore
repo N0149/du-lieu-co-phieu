@@ -1,5 +1,6 @@
 # Ignore local caches and heavy databases from Vercel deployment
 data/evaluation_cache/
+data/price_history/
 data/shareholder_cache/
 data/notes-cache/
 data/*.db

@@ -253,8 +253,8 @@ export function NewsDashboard({
     }
   }, [])
 
-  const lastFetchedNewsAtRef = useRef<number>(0)
-  const lastFetchedDiscAtRef = useRef<number>(0)
+  const lastFetchedNewsAtRef = useRef<number>(initialNews.length > 0 ? Date.now() : 0)
+  const lastFetchedDiscAtRef = useRef<number>(initialDisclosures.length > 0 ? Date.now() : 0)
 
   // Tự động kiểm tra và làm mới tin tức khi chuyển sang tab tin tức (nếu quá 30s)
   useEffect(() => {
@@ -278,9 +278,10 @@ export function NewsDashboard({
     }
   }, [activeTab, fetchDisclosures])
 
-  // TỰ ĐỘNG CẬP NHẬT: Polling mỗi 60 giây (tự động phát hiện tab hiện tại để fetch nguồn tương ứng)
+  // TỰ ĐỘNG CẬP NHẬT: Polling mỗi 60 giây (tạm dừng khi tab trình duyệt đang ẩn)
   useEffect(() => {
     const pollInterval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
       if (activeTab === 'cong-bo') {
         fetchDisclosures(false)
       } else {
@@ -288,8 +289,9 @@ export function NewsDashboard({
       }
     }, 60000)
 
-    // Tự động tính toán lại relative time ("x phút trước") mỗi 30 giây
+    // Tự động tính toán lại relative time ("x phút trước") mỗi 30 giây (chỉ khi tab đang hiển thị)
     const tickInterval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
       setTick((t) => t + 1)
     }, 30000)
 

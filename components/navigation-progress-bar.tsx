@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 
 export function NavigationProgressBar() {
@@ -8,20 +8,48 @@ export function NavigationProgressBar() {
   const searchParams = useSearchParams()
   const [loading, setLoading] = useState(false)
   const [progress, setProgress] = useState(0)
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+  const loadingRef = useRef(false)
+
+  const clearTimers = useCallback(() => {
+    for (const t of timersRef.current) {
+      clearTimeout(t)
+    }
+    timersRef.current = []
+  }, [])
 
   useEffect(() => {
-    if (loading) {
+    if (loadingRef.current) {
+      clearTimers()
+      loadingRef.current = false
       setProgress(100)
-      const timeout = setTimeout(() => {
+      const finishTimer = setTimeout(() => {
         setLoading(false)
         setProgress(0)
-      }, 200)
-      return () => clearTimeout(timeout)
+      }, 180)
+      timersRef.current.push(finishTimer)
     }
-  }, [pathname, searchParams])
+  }, [pathname, searchParams, clearTimers])
 
   useEffect(() => {
+    const startBar = (initialPct: number) => {
+      clearTimers()
+      loadingRef.current = true
+      setLoading(true)
+      setProgress(initialPct)
+      const t1 = setTimeout(() => {
+        if (loadingRef.current) setProgress(70)
+      }, 120)
+      const t2 = setTimeout(() => {
+        if (loadingRef.current) setProgress(90)
+      }, 350)
+      timersRef.current.push(t1, t2)
+    }
+
     const handleDocumentClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) {
+        return
+      }
       const target = (e.target as HTMLElement)?.closest('a')
       if (
         target &&
@@ -36,32 +64,24 @@ export function NavigationProgressBar() {
             targetUrl.pathname !== window.location.pathname ||
             targetUrl.search !== window.location.search
           ) {
-            setLoading(true)
-            setProgress(30)
-            const t1 = setTimeout(() => setProgress(70), 120)
-            const t2 = setTimeout(() => setProgress(90), 350)
-            return () => {
-              clearTimeout(t1)
-              clearTimeout(t2)
-            }
+            startBar(30)
           }
         } catch {}
       }
     }
 
     const handleCustomStart = () => {
-      setLoading(true)
-      setProgress(35)
-      setTimeout(() => setProgress(75), 120)
+      startBar(35)
     }
 
     document.addEventListener('click', handleDocumentClick)
     window.addEventListener('app-navigation-start', handleCustomStart)
     return () => {
+      clearTimers()
       document.removeEventListener('click', handleDocumentClick)
       window.removeEventListener('app-navigation-start', handleCustomStart)
     }
-  }, [])
+  }, [clearTimers])
 
   if (!loading && progress === 0) return null
 

@@ -7,8 +7,8 @@ import { getUserWatchlist } from '@/lib/watchlist-service'
 import { getInsiderActions } from '@/lib/insider-actions-service'
 import manifestRaw from '@/data/longlive_manifest.json'
 
-// Bộ nhớ đệm ISR 120 giây (2 phút) - Tin tức mới tự động polling nền client:
-export const revalidate = 900 // 15 phút (tiết kiệm ISR writes, client vẫn tự động cập nhật)
+// Bộ nhớ đệm ISR 15 phút - Tin tức mới tự động polling nền client:
+export const revalidate = 900
 
 export const metadata: Metadata = {
   title: 'Tổng Hợp Tin Tức Thị Trường & Công Bố Doanh Nghiệp Mới Nhất',
@@ -31,7 +31,10 @@ async function getInitialNews(): Promise<NewsSnapshotItem[]> {
     const cached = getCachedNews()
     const lastTime = getLastFetchedTime()
     const isStale = !lastTime || Date.now() - lastTime > 15 * 60 * 1000
-    if (cached && cached.length > 0 && !isStale) {
+    if (cached && cached.length > 0) {
+      if (isStale) {
+        fetchAllRssFeeds(false).catch(() => {})
+      }
       return cached
     }
     return await fetchAllRssFeeds(false)
@@ -41,13 +44,16 @@ async function getInitialNews(): Promise<NewsSnapshotItem[]> {
   }
 }
 
-function getStockPriceMap(): Record<string, { px: number | null; w1: number | null }> {
+function getStockPriceMap(
+  relevantTickers: Set<string>
+): Record<string, { px: number | null; w1: number | null }> {
   const map: Record<string, { px: number | null; w1: number | null }> = {}
   try {
     const items = (manifestRaw as any)?.items || []
     for (const it of items) {
-      if (it.t) {
-        map[it.t.toUpperCase()] = {
+      const code = it.t?.toUpperCase()
+      if (code && relevantTickers.has(code)) {
+        map[code] = {
           px: it.px ?? null,
           w1: it.w1 ?? null,
         }
@@ -75,14 +81,24 @@ export default async function NewsPage(props: NewsPageProps) {
     defaultTab = rawTab
   }
 
+  const localDisclosures = getRecentMarketDisclosures({ limit: 300 })
   const [initialNews, userWatchlistResult, initialInsiderActions, initialDisclosures] = await Promise.all([
     getInitialNews(),
     getUserWatchlist(),
     getInsiderActions({ limit: 80 }).catch(() => []),
-    getLiveMarketDisclosures({ limit: 300 }).catch(() => getRecentMarketDisclosures({ limit: 300 })),
+    localDisclosures.length > 0
+      ? (() => {
+          getLiveMarketDisclosures({ limit: 300 }).catch(() => {})
+          return Promise.resolve(localDisclosures)
+        })()
+      : getLiveMarketDisclosures({ limit: 300 }).catch(() => localDisclosures),
   ])
   const initialWatchlist = userWatchlistResult.items.map((it) => it.ticker)
-  const stockPriceMap = getStockPriceMap()
+
+  const relevantTickers = new Set<string>()
+  initialDisclosures.forEach((d) => {
+    if (d.symbol) relevantTickers.add(d.symbol.toUpperCase())
+  })
 
   // Calculate trending tickers
   const tickerCounts: Record<string, number> = {}
@@ -91,10 +107,12 @@ export default async function NewsPage(props: NewsPageProps) {
     rawList.forEach((t) => {
       const code = typeof t === 'string' ? t.toUpperCase().trim() : null
       if (code && /^[A-Z0-9]{3}$/.test(code) && !code.includes('OBJECT')) {
+        relevantTickers.add(code)
         tickerCounts[code] = (tickerCounts[code] || 0) + 1
       }
     })
   })
+  const stockPriceMap = getStockPriceMap(relevantTickers)
 
   const initialTrending = Object.entries(tickerCounts)
     .map(([t, count]) => ({ ticker: t, count }))

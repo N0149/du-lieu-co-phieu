@@ -3,6 +3,9 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import crypto from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { getReadOnlyDb, createLruCache } from './sqlite-cache'
+
+const LOCAL_DIV_LRU = createLruCache<DividendHistoryPayload>(200, 15 * 60 * 1000)
 
 export interface DividendEventItem {
   date: string
@@ -194,26 +197,26 @@ export async function getDividendHistory(symbol: string): Promise<DividendHistor
     } catch {}
   }
 
-  // 2. Đọc từ SQLite dividend_history.db (1.436 mã, < 0.1ms)
-  if (fs.existsSync(DB_DIV_PATH)) {
-    try {
-      const db = new DatabaseSync(DB_DIV_PATH, { readOnly: true })
-      try {
-        const row = db.prepare('SELECT events_json FROM dividend_history WHERE symbol = ?').get(sym) as any
-        if (row?.events_json) {
-          const events = JSON.parse(row.events_json)
-          if (Array.isArray(events)) {
-            return {
-              symbol: sym,
-              events: enrichEvents(sym, events),
-            }
+  // 2. Đọc từ SQLite dividend_history.db (Singleton pool + LRU cache < 0.01ms)
+  const lruDiv = LOCAL_DIV_LRU.get(sym)
+  if (lruDiv) return lruDiv
+  try {
+    const db = getReadOnlyDb(DB_DIV_PATH)
+    if (db) {
+      const row = db.prepare('SELECT events_json FROM dividend_history WHERE symbol = ?').get(sym) as any
+      if (row?.events_json) {
+        const events = JSON.parse(row.events_json)
+        if (Array.isArray(events)) {
+          const payload = {
+            symbol: sym,
+            events: enrichEvents(sym, events),
           }
+          LOCAL_DIV_LRU.set(sym, payload)
+          return payload
         }
-      } finally {
-        db.close()
       }
-    } catch {}
-  }
+    }
+  } catch {}
 
   // 3. Đọc từ Supabase Cloud Database (<25ms, Vercel 24/7 khi tắt máy)
   const now = Date.now()

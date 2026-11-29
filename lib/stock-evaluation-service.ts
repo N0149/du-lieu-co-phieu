@@ -3,6 +3,9 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getLiveStockQuote, getLiveStockQuoteFromCache, type LiveStockQuote } from './live-quote-service'
+import { getReadOnlyDb, createLruCache } from './sqlite-cache'
+
+const EVAL_DB_LRU = createLruCache<any>(200, 15 * 60 * 1000)
 
 let supabaseInstance: SupabaseClient | null = null
 function getSupabase(): SupabaseClient | null {
@@ -154,22 +157,22 @@ function applyLiveQuote(target: StockEvaluationData, quote: LiveStockQuote | nul
 const DB_EVAL_PATH = path.resolve(process.cwd(), 'data', 'stock_evaluations.db')
 
 function getEvaluationFromDb(sym: string): any {
-  if (!fs.existsSync(DB_EVAL_PATH)) return null
+  const cached = EVAL_DB_LRU.get(sym)
+  if (cached !== null) return cached
+
   try {
-    const db = new DatabaseSync(DB_EVAL_PATH, { readOnly: true })
-    try {
-      const row = db
-        .prepare(
-          `SELECT symbol, score360_total, score360_rating, pe_vs_median, pb_vs_median, ps_vs_median,
-                  pe_forward, pb_forward, pe_forward_vs_median, pb_forward_vs_median, raw_json
-           FROM stock_evaluations
-           WHERE symbol = ?`
-        )
-        .get(sym) as any
-      return row || null
-    } finally {
-      db.close()
-    }
+    const db = getReadOnlyDb(DB_EVAL_PATH)
+    if (!db) return null
+    const row = db
+      .prepare(
+        `SELECT symbol, score360_total, score360_rating, pe_vs_median, pb_vs_median, ps_vs_median,
+                pe_forward, pb_forward, pe_forward_vs_median, pb_forward_vs_median, raw_json
+         FROM stock_evaluations
+         WHERE symbol = ?`
+      )
+      .get(sym) as any
+    if (row) EVAL_DB_LRU.set(sym, row)
+    return row || null
   } catch {
     return null
   }
@@ -263,11 +266,10 @@ export function calculateTtmFromFinancialStatements(
   price: number | null,
   knownSharesOut: number | null
 ): TtmCalculatedMetrics | null {
-  if (!fs.existsSync(DB_FIN_PATH)) return null
-
   try {
-    const db = new DatabaseSync(DB_FIN_PATH, { readOnly: true })
-    try {
+    const db = getReadOnlyDb(DB_FIN_PATH)
+    if (!db) return null
+    {
       const row = db
         .prepare('SELECT fiscal_dates, cdkt, kqkd FROM financial_statements WHERE symbol = ? AND period_type = ?')
         .get(symbol, 'quarter') as any
@@ -381,8 +383,6 @@ export function calculateTtmFromFinancialStatements(
         lnstTtmBn: Math.round(lnstTtmVnd / 1_000_000_000),
         latestQuarter: dates[dates.length - 1],
       }
-    } finally {
-      db.close()
     }
   } catch {
     return null

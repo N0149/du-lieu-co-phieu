@@ -116,18 +116,20 @@ export default async function StockDetailPage({
     notFound()
   }
 
+  const isOverviewTab = initialTab === 'overview'
   const isChartsTab = initialTab === 'charts'
   const isFinancialsTab = initialTab === 'financials'
+  const isPeersTab = initialTab === 'peers'
   const isAgmTab = initialTab === 'agm'
   const isBctcTab = initialTab === 'bctc'
   const isBctnTab = initialTab === 'bctn'
   const isTargetBanNien = rawTab === 'bctc-ban-nien' || rawTab === 'ban-nien' || sParams.period === 'Ban_Nien_2026'
   const targetSsrPeriod = isTargetBanNien ? 'Ban_Nien_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : 'Quy_3_2026'))
-  const isProfileTab = initialTab === 'profile' || initialTab === 'overview' || initialTab === 'dividends' || initialTab === 'financials'
+  const isProfileTab = initialTab === 'profile' || initialTab === 'overview' || initialTab === 'dividends'
   const isArticlesTab = initialTab === 'articles'
 
   // Chạy song song dữ liệu theo tab (On-Demand Data Streaming - Chuẩn FireAnt < 0.2s)
-  // Chỉ tải dữ liệu cốt lõi cho Tab Tổng quan để đạt tốc độ tức thì, các tab khác nạp on-demand khi được mở
+  // Chỉ tải dữ liệu cần thiết cho tab đang mở để giảm 60-75% payload HTML/RSC ban đầu
   const [
     stockData,
     evaluationData,
@@ -150,20 +152,20 @@ export default async function StockDetailPage({
     availableBctnTickers,
     articlesData,
   ] = await Promise.all([
-    // Nhóm 1: Dữ liệu cốt lõi Tab Tổng quan (luôn tải, 0ms local disk + live quote)
+    // Nhóm 1: Dữ liệu cốt lõi Header & Định giá (0ms local disk / SQLite)
     fetchStockDetailData(ticker, getLocalPriceWeekly(ticker)),
     getStockEvaluation(ticker),
-    getFinancialChartData(ticker, 'quarter'),
+    isChartsTab ? getFinancialChartData(ticker, 'quarter') : Promise.resolve(null),
     getFinancialChartData(ticker, 'annual'),
-    // Ưu tiên nến lưu cục bộ 0ms; nếu chưa có thì trả về mảng rỗng để client tải song song nền, loại bỏ độ trễ nghẽn mạng SSR
-    Promise.resolve(getLocalStockCandles(ticker) || []),
+    // Nến TradingView chỉ dùng ở Tab Tổng quan; ở tab khác Client sẽ tự tải qua API nội bộ 0ms
+    isOverviewTab ? Promise.resolve(getLocalStockCandles(ticker) || []) : Promise.resolve([]),
     Promise.resolve(getCompanyWebsiteMeta(ticker)),
 
     // Nhóm 2: Dữ liệu theo tab & nội dung cốt lõi (100% Local-First / SQLite / Disk)
     isProfileTab ? getCompanyFullProfile(ticker) : Promise.resolve(null),
-    getValuationHistory(ticker),
+    isChartsTab ? getValuationHistory(ticker) : Promise.resolve(null),
     getDividendHistory(ticker),
-    getBusinessPlan(ticker),
+    isChartsTab ? getBusinessPlan(ticker) : Promise.resolve(null),
     getFinancialStatements(ticker, 'quarter'),
     getFinancialStatements(ticker, 'annual'),
     // Tối ưu on-demand: BCTC (~676 KB), ĐHĐCĐ (~56 KB) và BCTN (~100 KB) chỉ nạp SSR khi người dùng đang ở tab đó
@@ -234,33 +236,33 @@ export default async function StockDetailPage({
     stockData.financials
   )
 
-  // Lấy phân cấp ngành ICB chuyên sâu (Cấp 4, Cấp 2, Cấp 1) & danh sách đối thủ thực thụ
-  const icbHierarchy = getStockIcbHierarchy(ticker)
-  const relatedStocks = icbHierarchy?.l4Peers && icbHierarchy.l4Peers.length > 0
-    ? icbHierarchy.l4Peers
-    : allStocks
-        .filter(
-          (s) =>
-            s.t !== ticker &&
-            !s.st &&
-            (s.s === stockData?.company.sector || s.g === stockData?.company.icb_l1),
-        )
-        .sort((a, b) => (b.cap || 0) - (a.cap || 0))
+  // Lấy phân cấp ngành ICB & đối thủ chỉ khi mở Tab So sánh ngành
+  const icbHierarchy = isPeersTab ? getStockIcbHierarchy(ticker) : null
+  const relatedStocks = isPeersTab
+    ? (icbHierarchy?.l4Peers && icbHierarchy.l4Peers.length > 0
+        ? icbHierarchy.l4Peers
+        : allStocks
+            .filter(
+              (s) =>
+                s.t !== ticker &&
+                !s.st &&
+                (s.s === stockData?.company.sector || s.g === stockData?.company.icb_l1),
+            )
+            .sort((a, b) => (b.cap || 0) - (a.cap || 0)))
+    : []
 
-  // Dữ liệu phân tích & so sánh chuyên sâu ngành Ngân hàng (nếu là bank)
-  const bankAnalysisData = getBankAnalysisData(ticker)
-
-  // Tính toán đồng thời các cụm biểu đồ chuyên sâu từ dữ liệu BCTC đã tải (0ms overhead)
-  const profitStructureQuarter = buildProfitStructureData(ticker, 'quarter', financialStatementsQuarter)
-  const profitStructureAnnual = buildProfitStructureData(ticker, 'annual', financialStatementsAnnual)
-  const costBreakdownQuarter = buildCostBreakdownData(ticker, 'quarter', financialStatementsQuarter)
-  const costBreakdownAnnual = buildCostBreakdownData(ticker, 'annual', financialStatementsAnnual)
-  const balanceSheetQuarter = buildDetailedBalanceSheetCashFlowData(ticker, 'quarter', financialStatementsQuarter)
-  const balanceSheetAnnual = buildDetailedBalanceSheetCashFlowData(ticker, 'annual', financialStatementsAnnual)
-  const capexFinancialQuarter = buildCapexFinancialData(ticker, 'quarter', financialStatementsQuarter)
-  const capexFinancialAnnual = buildCapexFinancialData(ticker, 'annual', financialStatementsAnnual)
-  const debtDupontQuarter = buildDebtDupontData(ticker, 'quarter', financialStatementsQuarter)
-  const debtDupontAnnual = buildDebtDupontData(ticker, 'annual', financialStatementsAnnual)
+  // Dữ liệu phân tích chuyên sâu & 10 cụm biểu đồ chỉ tính toán khi người dùng mở Tab Biểu đồ tài chính
+  const bankAnalysisData = isChartsTab ? getBankAnalysisData(ticker) : null
+  const profitStructureQuarter = isChartsTab ? buildProfitStructureData(ticker, 'quarter', financialStatementsQuarter) : null
+  const profitStructureAnnual = isChartsTab ? buildProfitStructureData(ticker, 'annual', financialStatementsAnnual) : null
+  const costBreakdownQuarter = isChartsTab ? buildCostBreakdownData(ticker, 'quarter', financialStatementsQuarter) : null
+  const costBreakdownAnnual = isChartsTab ? buildCostBreakdownData(ticker, 'annual', financialStatementsAnnual) : null
+  const balanceSheetQuarter = isChartsTab ? buildDetailedBalanceSheetCashFlowData(ticker, 'quarter', financialStatementsQuarter) : null
+  const balanceSheetAnnual = isChartsTab ? buildDetailedBalanceSheetCashFlowData(ticker, 'annual', financialStatementsAnnual) : null
+  const capexFinancialQuarter = isChartsTab ? buildCapexFinancialData(ticker, 'quarter', financialStatementsQuarter) : null
+  const capexFinancialAnnual = isChartsTab ? buildCapexFinancialData(ticker, 'annual', financialStatementsAnnual) : null
+  const debtDupontQuarter = isChartsTab ? buildDebtDupontData(ticker, 'quarter', financialStatementsQuarter) : null
+  const debtDupontAnnual = isChartsTab ? buildDebtDupontData(ticker, 'annual', financialStatementsAnnual) : null
 
   // Tỷ lệ lợi nhuận trích ngoài cổ đông (KTPL, Thưởng BĐH, Thù lao HĐQT)
   const ktplRate = agmData?.ktplRate ?? getAgmKtpl(ticker)
@@ -284,8 +286,8 @@ export default async function StockDetailPage({
           bankAnalysisData={bankAnalysisData}
           evaluationData={evaluationData}
           companyProfileData={companyProfileData}
-          financialChartQuarter={financialChartQuarter}
-          financialChartAnnual={financialChartAnnual}
+          financialChartQuarter={isChartsTab ? financialChartQuarter : null}
+          financialChartAnnual={isChartsTab ? financialChartAnnual : null}
           valuationHistory={valuationHistory}
           dividendHistory={dividendHistory}
           businessPlanData={businessPlanData}

@@ -3,7 +3,11 @@ import customStocksRaw from '@/data/custom_stocks_manifest.json'
 import indicesRaw from '@/data/longlive_indices.json'
 import coreCardsRaw from '@/data/company_core_cards.json'
 import exchangeMapRaw from '@/data/stock_exchanges.json'
-import { getLiveStockQuote, getLiveStockQuoteFromCache } from './live-quote-service'
+import { getLiveStockQuote } from './live-quote-service'
+import { getStockCandles } from './stock-price-history-service'
+import { removeVietnameseAccents } from './stock-utils'
+
+export { removeVietnameseAccents }
 
 const exchangeMap = exchangeMapRaw as Record<string, string>
 
@@ -254,20 +258,6 @@ export function getLocalCoreCard(ticker: string): CoreCardData | null {
   return map[tNorm] || null
 }
 
-/** Chuẩn hóa xâu tìm kiếm không dấu */
-export function removeVietnameseAccents(str: string): string {
-  try {
-    return (str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .toUpperCase()
-  } catch {
-    return (str || '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase()
-  }
-}
-
 /**
  * Phân tích bóc tách khối core-card từ HTML trang stock của longlivestock
  */
@@ -351,8 +341,42 @@ export async function fetchStockDetailData(
   // 1. Đọc Mảng kinh doanh cốt lõi trực tiếp từ file JSON nội bộ (0ms, 100% offline)
   const coreCardData: CoreCardData | null = getLocalCoreCard(ticker)
 
-  // 2. Lấy giá trực tiếp live quote (timeout tối đa 800ms)
-  const liveQuote = getLiveStockQuoteFromCache(ticker)
+  // 2. Lấy giá mới nhất từ nguồn live (24hMoney, timeout 800ms),
+  // nếu chưa có thì fallback sang nến đóng cửa mới nhất (cùng nguồn với Tab Tổng quan)
+  const liveQuote = await getLiveStockQuote(ticker)
+  let resolvedPriceK: number | null = liveQuote?.priceK ?? null
+
+  if (resolvedPriceK == null) {
+    try {
+      const candles = await getStockCandles(ticker, 1)
+      if (candles && candles.length > 0) {
+        const lastCandle = candles[candles.length - 1]
+        if (lastCandle?.close > 0) {
+          resolvedPriceK = lastCandle.close
+        }
+      }
+    } catch {
+      // Bỏ qua lỗi mạng, dùng fallback manifestItem.px bên dưới
+    }
+  }
+
+  const finalPriceK = resolvedPriceK ?? manifestItem.px ?? null
+  const priceRatio =
+    finalPriceK != null && manifestItem.px != null && manifestItem.px > 0
+      ? finalPriceK / manifestItem.px
+      : null
+  const adjustedCap =
+    manifestItem.cap != null && priceRatio != null
+      ? Math.round(manifestItem.cap * priceRatio)
+      : (manifestItem.cap ?? null)
+  const adjustedPe =
+    manifestItem.pe != null && priceRatio != null
+      ? Math.round(manifestItem.pe * priceRatio * 10) / 10
+      : (manifestItem.pe ?? null)
+  const adjustedPb =
+    manifestItem.pb != null && priceRatio != null
+      ? Math.round(manifestItem.pb * priceRatio * 100) / 100
+      : (manifestItem.pb ?? null)
 
   // 3. Chuỗi giá tuần
   const weeklyPrices = [...initialWeeklyPrices]
@@ -393,8 +417,8 @@ export async function fetchStockDetailData(
     },
     profile: `${manifestItem.n || ticker} là doanh nghiệp niêm yết thuộc ngành ${manifestItem.s || ''}.`,
     market: {
-      price: liveQuote?.priceK ?? manifestItem.px ?? null,
-      market_cap_ty: manifestItem.cap ?? null,
+      price: finalPriceK,
+      market_cap_ty: adjustedCap,
       shares_m: null,
       foreign_pct: null,
       state_pct: null,
@@ -404,8 +428,8 @@ export async function fetchStockDetailData(
     valuation: {
       eps: null,
       bvps: null,
-      pe: manifestItem.pe ?? null,
-      pb: manifestItem.pb ?? null,
+      pe: adjustedPe,
+      pb: adjustedPb,
       dividend: manifestItem.div ?? null,
     },
     financials: [],

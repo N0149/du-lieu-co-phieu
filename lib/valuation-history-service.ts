@@ -3,6 +3,9 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import crypto from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { getReadOnlyDb, createLruCache } from './sqlite-cache'
+
+const LOCAL_VAL_LRU = createLruCache<ValuationHistoryPayload>(150, 15 * 60 * 1000)
 
 let supabaseInstance: SupabaseClient | null = null
 function getSupabase(): SupabaseClient | null {
@@ -94,23 +97,22 @@ export async function getValuationHistory(symbol: string): Promise<ValuationHist
     } catch {}
   }
 
-  // 2. Đọc từ SQLite stock_evaluations.db (chứa 1.368 mã đầy đủ chuỗi lịch sử định giá đa năm)
-  if (fs.existsSync(DB_EVAL_PATH)) {
-    try {
-      const db = new DatabaseSync(DB_EVAL_PATH, { readOnly: true })
-      try {
-        const row = db.prepare('SELECT raw_json FROM stock_evaluations WHERE symbol = ?').get(sym) as any
-        if (row?.raw_json) {
-          const data = JSON.parse(row.raw_json)
-          if (data && Array.isArray(data.dates) && data.dates.length > 0) {
-            return data as ValuationHistoryPayload
-          }
+  // 2. Đọc từ SQLite stock_evaluations.db (Singleton pool + LRU cache < 0.01ms)
+  const lruVal = LOCAL_VAL_LRU.get(sym)
+  if (lruVal) return lruVal
+  try {
+    const db = getReadOnlyDb(DB_EVAL_PATH)
+    if (db) {
+      const row = db.prepare('SELECT raw_json FROM stock_evaluations WHERE symbol = ?').get(sym) as any
+      if (row?.raw_json) {
+        const data = JSON.parse(row.raw_json)
+        if (data && Array.isArray(data.dates) && data.dates.length > 0) {
+          LOCAL_VAL_LRU.set(sym, data as ValuationHistoryPayload)
+          return data as ValuationHistoryPayload
         }
-      } finally {
-        db.close()
       }
-    } catch {}
-  }
+    }
+  } catch {}
 
   // 3. Đọc từ Supabase Cloud Database (<25ms, Vercel 24/7 khi tắt máy)
   const now = Date.now()

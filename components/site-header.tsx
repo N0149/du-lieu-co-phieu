@@ -73,7 +73,7 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#14171f]/85 backdrop-blur supports-[backdrop-filter]:bg-[#14171f]/75">
+      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#14171f]/95">
         <div className="mx-auto flex h-14 w-full items-center justify-between gap-3 px-3 sm:px-4">
           {/* Left: Sidebar Toggle Button + Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-3">
