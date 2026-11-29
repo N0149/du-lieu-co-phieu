@@ -5,9 +5,9 @@ import { StockDetailView } from '@/components/stock-detail-view'
 import {
   getAllStocks,
   getStockByTicker,
-  fetchStockDetailData,
   type StockDetailData,
 } from '@/lib/longlivestock'
+import { fetchStockDetailData } from '@/lib/longlivestock-server'
 import { getReportsForTicker } from '@/lib/report-stocks'
 import { getLocalFinancialSnapshot } from '@/lib/local-financials'
 import { getBankAnalysisData } from '@/lib/banking-service'

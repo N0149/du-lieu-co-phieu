@@ -1,5 +1,6 @@
 import { getLocalFinancialStatements, fetchAndCacheFinancialStatements } from './financial-statements-db'
-import { getStockByTicker, fetchStockDetailData } from './longlivestock'
+import { getStockByTicker } from './longlivestock'
+import { fetchStockDetailData } from './longlivestock-server'
 import { getLocalBusinessPlan } from './business-plan-db'
 
 export interface RatioItem {

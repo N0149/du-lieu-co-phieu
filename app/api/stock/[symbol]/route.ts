@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { fetchStockDetailData, type StockDetailData } from '@/lib/longlivestock'
+import { type StockDetailData } from '@/lib/longlivestock'
+import { fetchStockDetailData } from '@/lib/longlivestock-server'
 import { getClientIp, checkInMemoryRateLimit } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
