@@ -5988,5 +5988,105 @@
     "url": "https://vietstock.vn/2026/11/pho-tong-giam-doc-nam-viet-muon-gom-1-trieu-cp-739-1518874.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-11-29 03:15:41"
+  },
+  "vts_news_1518986": {
+    "ticker": "VRG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "VRG: Nghị quyết Hội đồng quản trị",
+    "date": "30/11/2026 08:49",
+    "url": "https://vietstock.vn/2026/11/vrg-nghi-quyet-hoi-dong-quan-tri-737-1518986.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:33"
+  },
+  "vts_doc_904cd430ffec": {
+    "ticker": "LIX",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 39.26 ngày 27/11/2026",
+    "date": "30/11/2026 09:19",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261128___lix___thong_qua_kqkd_qiii_26_va_9t2026__khkd_qiv_26_.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-11-30 16:15:33"
+  },
+  "vts_news_1518983": {
+    "ticker": "LIX",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "LIX: Nghị quyết HĐQT số 39,26 ngày 27/11/2026",
+    "date": "30/11/2026 08:48",
+    "url": "https://vietstock.vn/2026/11/lix-nghi-quyet-hdqt-so-3926-ngay-27-11-2026-737-1518983.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:34"
+  },
+  "web_f59b6951d263": {
+    "ticker": "IJC",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "IJC_CBTT Nghị quyết HĐQT v/v phương án tăng vốn điều lệ năm 2026 của Công ty TNHH MTV Xây dựng IJC/IJC_announces  BOD Resolution regarding the 2026 charter capital increase plan of IJC Construction One Member Limited Company",
+    "date": "20261130",
+    "url": "https://becamexijc.com/wp-content/uploads/2026/11/20261130-IJC-CBTT-Nghi-quyet-HDQT-ve-viec-phuong-an-tang-von-dieu-le-nam-2026-cua-Cong-ty-TNHH-MTV-Xay-dung-IJC_signed.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-11-30 16:15:35"
+  },
+  "vts_doc_2d6244106dbd": {
+    "ticker": "TIP",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc phê duyệt giá chuyển nhượng cổ phần tại Công ty Cổ phần Thương mại và Xây dựng Phước Tân",
+    "date": "30/11/2026 09:19",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261127___tip___nq_hdqt_phe_duyet_gia_chuyen_nhuong_cp_tai_cty_cp_tmxd_phuoc_tan.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-11-30 16:15:35"
+  },
+  "vts_news_1519081": {
+    "ticker": "DRI",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DRI: Điều lệ Công ty Cổ phần Đầu tư Cao su Đắk Lắk",
+    "date": "30/11/2026 11:24",
+    "url": "https://vietstock.vn/2026/11/dri-dieu-le-cong-ty-co-phan-dau-tu-cao-su-dak-lak-737-1519081.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:36"
+  },
+  "vts_news_1519079": {
+    "ticker": "DRI",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DRI: Quy chế hoạt động của Hội đồng quản trị Công ty Cổ phần Đầu tư Cao su Đắk Lắk",
+    "date": "30/11/2026 11:23",
+    "url": "https://vietstock.vn/2026/11/dri-quy-che-hoat-dong-cua-hoi-dong-quan-tri-cong-ty-co-phan-dau-tu-cao-su-dak-lak-737-1519079.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:37"
+  },
+  "vts_news_1519080": {
+    "ticker": "DRI",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DRI: Quy chế nội bộ về quản trị công ty Công ty Cổ phần Đầu tư Cao su Đắk Lắk",
+    "date": "30/11/2026 11:23",
+    "url": "https://vietstock.vn/2026/11/dri-quy-che-noi-bo-ve-quan-tri-cong-ty-cong-ty-co-phan-dau-tu-cao-su-dak-lak-737-1519080.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:37"
+  },
+  "vts_news_1519130": {
+    "ticker": "MPC",
+    "category": "INSIDER_BUY",
+    "category_label": "CỔ ĐÔNG NỘI BỘ MUA VÀO",
+    "title": "MPC: Chu Văn An - người có liên quan đến Chủ tịch HĐQT; Phó Tổng Giám đốc - đăng ký mua 2,000,000 CP",
+    "date": "30/11/2026 14:29",
+    "url": "https://vietstock.vn/2026/11/mpc-chu-van-an-nguoi-co-lien-quan-den-chu-tich-hdqt;-pho-tong-giam-doc-dang-ky-mua-2000000-cp-739-1519130.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:38"
+  },
+  "vts_news_1519150": {
+    "ticker": "MPC",
+    "category": "INSIDER_BUY",
+    "category_label": "CỔ ĐÔNG NỘI BỘ MUA VÀO",
+    "title": "MPC: Chu Văn An - người có liên quan đến Chủ tịch Hội đồng quản trị; Phó Tổng Giám đốc - đăng ký mua 2,000,000 CP",
+    "date": "30/11/2026 14:29",
+    "url": "https://vietstock.vn/2026/11/mpc-chu-van-an-nguoi-co-lien-quan-den-chu-tich-hoi-dong-quan-tri;-pho-tong-giam-doc-dang-ky-mua-2000000-cp-739-1519150.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-11-30 16:15:41"
   }
 }
