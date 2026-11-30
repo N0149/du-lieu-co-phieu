@@ -127,29 +127,59 @@ export function StockEvaluationHeader({
     }
   }, [evaluationData, market.price])
 
-  // Tự động làm mới giá mỗi 60 giây khi người dùng đang mở tab
+  // Tự động đồng bộ giá mới nhất NGAY KHI VÀO TRANG và làm mới mỗi 60 giây khi đang mở tab
   React.useEffect(() => {
-    let timer: any = null
-    const fetchLiveQuote = async () => {
-      if (document.hidden) return
+    let isMounted = true
+    const fetchLiveQuote = async (forceOnMount = false) => {
+      if (!forceOnMount && document.hidden) return
       try {
         const res = await fetch(`/api/stock/${ticker}/live-quote`)
         if (res.ok) {
           const data = await res.json()
-          if (data && data.price > 0) {
+          if (isMounted && data && data.price > 0) {
             setLiveData({
               price: data.price,
               change: data.change,
               changePct: data.changePercent,
               tradingDate: data.tradingDate,
             })
+            return
           }
         }
       } catch {}
+
+      // Fallback cùng nguồn nến với biểu đồ Tab Tổng quan nếu live-quote không phản hồi
+      if (forceOnMount) {
+        try {
+          const res = await fetch(`/api/stock/${encodeURIComponent(ticker)}/prices?format=candles&years=1`)
+          if (res.ok) {
+            const data = await res.json()
+            const candles = Array.isArray(data?.candles) ? data.candles : []
+            if (isMounted && candles.length > 0) {
+              const last = candles[candles.length - 1]
+              const prev = candles.length > 1 ? candles[candles.length - 2] : null
+              if (last?.close > 0) {
+                const diffK = prev?.close > 0 ? Math.round((last.close - prev.close) * 100) / 100 : null
+                const diffPct = prev?.close > 0 ? Math.round(((last.close - prev.close) / prev.close) * 10000) / 100 : null
+                setLiveData({
+                  price: Math.round(last.close * 1000),
+                  change: diffK,
+                  changePct: diffPct,
+                  tradingDate: last.dateStr ?? null,
+                })
+              }
+            }
+          }
+        } catch {}
+      }
     }
 
-    timer = setInterval(fetchLiveQuote, 60000)
-    return () => clearInterval(timer)
+    fetchLiveQuote(true)
+    const timer = setInterval(() => fetchLiveQuote(false), 60000)
+    return () => {
+      isMounted = false
+      clearInterval(timer)
+    }
   }, [ticker])
 
   // 1b. Khối lượng giao dịch bình quân 15 ngày (KLGD TB15D)
@@ -250,9 +280,11 @@ export function StockEvaluationHeader({
   // EPS
   const epsDisplay = epsVal != null && epsVal !== 0 ? `${fmtNum(epsVal, Math.abs(epsVal) >= 100 ? 0 : 1)} đ` : '—'
 
-  // P/B (D)
+  // P/B (D) — luôn ưu tiên tính lại theo giá hiện tại (currentPrice / BVPS hoặc Vốn hóa / Giá trị sổ sách)
   const pbVal = (currentPrice > 0 && bvpsVal && bvpsVal > 0)
     ? currentPrice / bvpsVal
+    : (marketCapBn > 0 && bookValueBn != null && bookValueBn > 0)
+    ? marketCapBn / bookValueBn
     : (m?.pb ?? valuation.pb)
   const pbDisplay = pbVal != null && pbVal > 0 ? `${fmtNum(pbVal, 1)} lần` : '—'
 
