@@ -85,8 +85,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // 1. Nếu URL chứa mã xác thực auth code mà không ở /auth/callback -> Tự động chuyển hướng về /auth/callback
-  if (pathname !== '/auth/callback' && request.nextUrl.searchParams.has('code')) {
+  // 1. Nếu URL chứa mã xác thực auth code mà không ở /auth/callback hoặc /auth/google/callback -> Tự động chuyển hướng về /auth/callback
+  if (
+    pathname !== '/auth/callback' &&
+    pathname !== '/auth/google/callback' &&
+    request.nextUrl.searchParams.has('code')
+  ) {
     const callbackUrl = new URL('/auth/callback', request.url)
     callbackUrl.search = request.nextUrl.search
     return NextResponse.redirect(callbackUrl)

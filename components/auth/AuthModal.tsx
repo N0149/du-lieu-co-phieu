@@ -57,17 +57,11 @@ export function AuthModal({
     }
 
     try {
-      const origin = window.location.origin
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('auth_redirect_next', window.location.pathname)
       }
-      const { error: authErr } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${origin}/auth/callback`,
-        },
-      })
-      if (authErr) throw authErr
+      // Điều hướng qua /auth/google để dùng redirect_uri của dulieudautu.com (nếu đã cấu hình GOOGLE_CLIENT_ID/SECRET)
+      window.location.assign('/auth/google?next=%2Fdanh-muc')
     } catch (err: any) {
       setError(err.message || 'Lỗi đăng nhập với Google')
       setGoogleLoading(false)
