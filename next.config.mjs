@@ -148,8 +148,8 @@ const nextConfig = {
       'data/**/*.db',
       'scripts/**',
     ],
-    '/mcp': ['content/bctn/**'],
-    '/api/mcp': ['content/bctn/**'],
+    '/mcp': ['data/financial_charts/**'],
+    '/api/mcp': ['data/financial_charts/**'],
   },
   images: {
     unoptimized: true,
