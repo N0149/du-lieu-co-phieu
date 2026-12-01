@@ -6238,5 +6238,45 @@
     "url": "https://vietstock.vn/2026/11/pow-nghi-quyet-hdqt-ve-viec-thong-qua-giao-dich-voi-psi-737-1519288.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-12-01 09:18:47"
+  },
+  "vts_news_1519504": {
+    "ticker": "LIX",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "LIX: Nghị quyết HĐQT về việc chấp thuận chủ trương ký hợp đồng, giao dịch với người liên quan năm 2027",
+    "date": "01/12/2026 09:56",
+    "url": "https://vietstock.vn/2026/12/lix-nghi-quyet-hdqt-ve-viec-chap-thuan-chu-truong-ky-hop-dong-giao-dich-voi-nguoi-lien-quan-nam-2027-737-1519504.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-01 12:03:29"
+  },
+  "vts_news_1519494": {
+    "ticker": "MDG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "MDG: Nghị quyết HĐQT về việc thông qua Quy chế hoạt động của UBKT",
+    "date": "01/12/2026 09:45",
+    "url": "https://vietstock.vn/2026/12/mdg-nghi-quyet-hdqt-ve-viec-thong-qua-quy-che-hoat-dong-cua-ubkt-737-1519494.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-01 12:03:29"
+  },
+  "vts_news_1519484": {
+    "ticker": "PPY",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "PPY: Nghị quyết Hội đồng quản trị",
+    "date": "01/12/2026 09:18",
+    "url": "https://vietstock.vn/2026/12/ppy-nghi-quyet-hoi-dong-quan-tri-737-1519484.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-01 12:03:30"
+  },
+  "vts_news_1519441": {
+    "ticker": "RTB",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "Vượt kế hoạch lợi nhuận năm, Cao su Tân Biên sắp phát hành cổ phiếu thưởng để nâng vốn lên gần 1,200 tỷ",
+    "date": "01/12/2026 09:55",
+    "url": "https://vietstock.vn/2026/12/vuot-ke-hoach-loi-nhuan-nam-cao-su-tan-bien-sap-phat-hanh-co-phieu-thuong-de-nang-von-len-gan-1200-ty-764-1519441.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-01 12:03:31"
   }
 }
