@@ -19,30 +19,29 @@ const dataDir = path.join(rootDir, 'data');
 const snapshotPath = path.join(dataDir, 'thuy_san_vasep_snapshot.json');
 
 console.log('================================================================');
-console.log('🐠 BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU THỦY SẢN VASEP - THÁNG 11/2026');
+console.log('🐠 BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU THỦY SẢN VASEP - ĐẦU THÁNG 12/2026');
 console.log('================================================================');
 
-// Dữ liệu thực tế Tháng 10 & 10 Tháng 2026 từ VASEP và BCTC Q3/2026 các Doanh nghiệp
+// Dữ liệu thực tế Tháng 11 & 11 Tháng 2026 từ VASEP và BCTC Hợp nhất Q3/2026
 const thuySanSnapshot = {
   lastUpdated: new Date().toISOString(),
-  period: '10M_2026',
-  month: '10/2026',
+  period: '11M_2026',
+  month: '11/2026',
   macroOverview: {
-    totalExport10mUSD: 10459, // 10.459 tỷ USD
-    growth10mYoY: 12.1, // +12.1%
-    octoberExportUSD: 1315, // 1.315 tỷ USD
-    octoberGrowthYoY: 13.5, // +13.5%
-    totalExport9mUSD: 9103, // 9.103 tỷ USD
-    growth9mYoY: 11.4,
-    septemberExportUSD: 1135,
-    septemberGrowthYoY: 11.9,
+    totalExport11mUSD: 11500, // 11.5 tỷ USD
+    growth11mYoY: 11.7, // +11.7%
+    novemberExportUSD: 1100, // 1.1 tỷ USD (ước tính VASEP)
+    novemberGrowthYoY: 13.2, // +13.2%
+    totalExport10mUSD: 10459,
+    growth10mYoY: 12.1,
+    octoberExportUSD: 1315,
+    octoberGrowthYoY: 13.5,
     keyInsights: [
-      'Kim ngạch xuất khẩu toàn ngành tháng 10/2026 bứt phá đạt 1,315 tỷ USD (+13.5% YoY).',
-      'Lũy kế 10 tháng 2026 chính thức cán mốc 10,459 tỷ USD (+12.1% YoY).',
-      'Trung Quốc & HK 10T đạt 2,62 tỷ USD (+30.3% YoY); Trung Quốc và ASEAN đóng góp tới 2/3 mức tăng trưởng toàn ngành.',
-      'Thị trường Mỹ 10T giảm nhẹ -1.2% YoY (tôm vào Mỹ -19.1%, cá tra -12.9%).',
-      'Cá tra tháng 10 đạt 249 triệu USD (+14.9% YoY), 10T đạt 1,982 tỷ USD (+11.0% YoY) nhờ giá cá tuyết thế giới tăng cao.',
-      'Tôm tháng 10 đạt 474 triệu USD (-4.9% YoY; tôm thẻ -8.3% đạt 307 triệu USD), lũy kế 10T đạt 4,220 tỷ USD (+9.0% YoY).',
+      'Kim ngạch xuất khẩu toàn ngành tháng 11/2026 ước đạt 1,10 tỷ USD (+13.2% YoY), đưa lũy kế 11 tháng đạt 11,50 tỷ USD (+11.7% YoY).',
+      'VASEP dự báo tổng kim ngạch xuất khẩu thủy sản cả năm 2026 có thể chạm mốc kỷ lục 12,5 tỷ USD (~+11% YoY).',
+      'Thị trường 11T/2026: Trung Quốc & HK gần 2,9 tỷ USD (+28.6% YoY), Mỹ gần 1,8 tỷ USD, ASEAN 805 triệu USD (+21.3% YoY).',
+      'Tôm 11T đạt 4,61 tỷ USD (+8% YoY; riêng T11 chỉ nhích +0.5% do thuế POR20 Mỹ); Cá tra 11T đạt 2,19 tỷ USD (+10.5% YoY; T11 +14.5%).',
+      'Cá ngừ 11T đạt 896,9 triệu USD (+6.5% YoY; T11 +24.7%); Mực & bạch tuộc 782,7 tr (+14.3%); Nhuyễn thể có vỏ 287 tr (+22%).',
     ],
   },
   sectorBreakdown: [
@@ -224,12 +223,20 @@ const thuySanSnapshot = {
     },
     {
       ticker: 'MPC',
-      name: 'Minh Phú (BCTC Mẹ)',
-      period: 'BCTC Riêng Q3/2026',
-      revenueVND: '2.817,9 tỷ VNĐ (+36,6% YoY)',
-      netProfitVND: '135,8 tỷ VNĐ (+84,2% YoY)',
-      accumulated9MProfit: '461,4 tỷ VNĐ (2,28x YoY)',
-      notes: 'LNST công ty mẹ Q3 có đóng góp 190,2 tỷ doanh thu tài chính/cổ tức công ty con; kế hoạch hợp nhất 2026 đặt DT 19.892,1 tỷ và LNST 974,4 tỷ.',
+      name: 'Minh Phú (Hợp nhất)',
+      period: 'BCTC Hợp nhất Q3/2026',
+      revenueVND: '4.742,4 tỷ VNĐ (+25,4% YoY)',
+      netProfitVND: '130,9 tỷ VNĐ (-42,6% YoY; Mẹ 122,8 tỷ)',
+      accumulated9MProfit: '553,7 tỷ VNĐ (DT 9T 12.322 tỷ, +20%)',
+      notes: 'Doanh thu dẫn đầu ngành nhưng biên gộp hợp nhất Q3 thu hẹp từ ~15,9% xuống ~11% do chi phí đầu vào và lãi vay/quản lý tăng.',
+    },
+    {
+      ticker: 'CCA',
+      name: 'Caseamex (Cần Thơ)',
+      period: 'BCTC Q3/2026',
+      revenueVND: '379,2 tỷ VNĐ (+30,4% YoY)',
+      netProfitVND: '11,6 tỷ VNĐ (+37,0% YoY)',
+      notes: 'Tăng trưởng mạnh cả doanh thu và lợi nhuận nhờ cá tra chế biến giá trị gia tăng.',
     },
     {
       ticker: 'CMX',
@@ -280,8 +287,8 @@ const thuySanSnapshot = {
       ticker: 'ACL',
       name: 'Cửu Long An Giang',
       period: 'BCTC Hợp nhất Q3/2026',
-      revenueVND: 'Tăng ~14% YoY',
-      netProfitVND: '~19 tỷ VNĐ (+35,2% YoY)',
+      revenueVND: '582,5 tỷ VNĐ (+7,4% YoY)',
+      netProfitVND: '18,9 tỷ VNĐ (+35,2% YoY)',
       notes: 'Biên gộp cải thiện nhờ tỷ lệ tự chủ vùng nuôi >85%.',
     },
     {
@@ -319,7 +326,7 @@ if (!fs.existsSync(dataDir)) {
 
 fs.writeFileSync(snapshotPath, JSON.stringify(thuySanSnapshot, null, 2), 'utf-8');
 console.log(`✅ Đã lưu snapshot dữ liệu VASEP tại: ${snapshotPath}`);
-console.log(`📊 Tổng kim ngạch 10T 2026: ${thuySanSnapshot.macroOverview.totalExport10mUSD} triệu USD (+${thuySanSnapshot.macroOverview.growth10mYoY}% YoY)`);
-console.log(`🐟 Tháng 10 đạt: ${thuySanSnapshot.macroOverview.octoberExportUSD} triệu USD (+${thuySanSnapshot.macroOverview.octoberGrowthYoY}% YoY)`);
+console.log(`📊 Tổng kim ngạch 11T 2026: ${thuySanSnapshot.macroOverview.totalExport11mUSD} triệu USD (+${thuySanSnapshot.macroOverview.growth11mYoY}% YoY)`);
+console.log(`🐟 Tháng 11 ước đạt: ${thuySanSnapshot.macroOverview.novemberExportUSD} triệu USD (+${thuySanSnapshot.macroOverview.novemberGrowthYoY}% YoY)`);
 console.log(`🍤 FMC Q3: DT ${thuySanSnapshot.companyUpdates[0].revenueVND} | LNST ${thuySanSnapshot.companyUpdates[0].netProfitVND}`);
 console.log('🏁 Hoàn tất đồng bộ dữ liệu thủy sản VASEP!');

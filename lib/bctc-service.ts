@@ -54,6 +54,10 @@ export interface BctcReportData {
 export function getSectionShortTitle(num: number, fullTitle: string): string {
   const t = (fullTitle || '').toUpperCase()
   if (t.includes('GIẢI TRÌNH')) return '0. Giải trình KQKD'
+  if (t.includes('BAN GIÁM ĐỐC') || t.includes('BAN TỔNG GIÁM ĐỐC') || t.includes('BAN ĐIỀU HÀNH') || t.includes('BAN LÃNH ĐẠO')) {
+    return `${num}. Báo cáo BĐH`
+  }
+  if (t.includes('KIỂM TOÁN')) return `${num}. Báo cáo kiểm toán`
   if (t.includes('THÔNG TIN DOANH NGHIỆP') || t.includes('THÔNG TIN CHUNG') || t.includes('THÔNG TIN KHÁI QUÁT')) return '1. Thông tin chung'
   if (t.includes('CÂN ĐỐI KẾ TOÁN') || t.includes('CĐKT') || t.includes('TÌNH HÌNH TÀI CHÍNH')) {
     if (t.includes('THUYẾT MINH')) return '2. Thuyết minh CĐKT'
@@ -72,8 +76,8 @@ export function getSectionShortTitle(num: number, fullTitle: string): string {
   if (t.includes('CHỌN LỌC') || t.includes('TRỌNG YẾU')) {
     return '5. TM chọn lọc'
   }
-  if (num === 5 || t.includes('THUYẾT MINH CHI TIẾT') || t.includes('THUYẾT MINH TÀI CHÍNH') || t.includes('TOÀN BỘ CÁC BẢNG')) {
-    return '5. Thuyết minh chi tiết'
+  if (num === 5 || t.includes('THUYẾT MINH CHI TIẾT') || t.includes('THUYẾT MINH TÀI CHÍNH') || t.includes('TOÀN BỘ CÁC BẢNG') || t.includes('THUYẾT MINH BÁO CÁO TÀI CHÍNH')) {
+    return `${num}. Thuyết minh chi tiết`
   }
   return `Phần ${num}`
 }
@@ -154,8 +158,8 @@ const IS_LOCAL_DEV = process.env.NODE_ENV !== 'production' && process.platform =
 const EXTERNAL_DIR = IS_LOCAL_DEV ? 'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat' : ''
 const LOCAL_DIR = path.join(process.cwd(), 'content', 'bctc')
 
-// Thứ tự ưu tiên kỳ BCTC (mới nhất trước): Quý 4/2026 -> Quý 3/2026 -> Bán niên 2026 -> Thư mục gốc (legacy)
-const PERIOD_SUBDIRS = ['Quy_4_2026', 'Quy_3_2026', 'Ban_Nien_2026', '']
+// Thứ tự ưu tiên kỳ BCTC (mới nhất trước): Quý 4/2026 -> Quý 3/2026 -> Bán niên 2026 -> Năm 2025 -> Thư mục gốc (legacy)
+const PERIOD_SUBDIRS = ['Quy_4_2026', 'Quy_3_2026', 'Ban_Nien_2026', 'BCTC_2025', '']
 
 export function hasBctcReport(ticker: string): boolean {
   if (!ticker) return false
@@ -172,6 +176,9 @@ export function hasBctcReport(ticker: string): boolean {
     `${sym}_Q4_2026_HN.md`,
     `${sym}_Q4_2026_me.md`,
     `${sym}_Q4_2026.md`,
+    `${sym}_2025_HN.md`,
+    `${sym}_2025_me.md`,
+    `${sym}_2025.md`,
     // Định dạng cũ (fallback tương thích)
     sym + '_HopNhat_Q3.md',
     sym + '_CongTyMe_Q3.md',
@@ -200,7 +207,7 @@ export function hasBctcReport(ticker: string): boolean {
   return false
 }
 
-export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' | 'Quy_3_2026' | 'Quy_4_2026' | string): boolean {
+export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' | 'Quy_3_2026' | 'Quy_4_2026' | 'BCTC_2025' | string): boolean {
   if (!ticker) return false
   const sym = ticker.toUpperCase().trim()
   const q4Files = [
@@ -226,9 +233,15 @@ export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' |
     `${sym}_ThuyetMinh_BCTC.md`,
     `${sym}_HopNhat_BanNien.md`,
   ]
+  const bctc2025Files = [
+    `${sym}_2025_HN.md`,
+    `${sym}_2025_me.md`,
+    `${sym}_2025.md`,
+  ]
   let files = banNienFiles
   if (period === 'Quy_4_2026' || period === 'Q4_2026') files = q4Files
   else if (period === 'Quy_3_2026' || period === 'Q3_2026') files = q3Files
+  else if (period === 'BCTC_2025' || period === '2025') files = bctc2025Files
   const localDir = path.join(LOCAL_DIR, period)
   if (fs.existsSync(localDir)) {
     for (const f of files) {
@@ -399,6 +412,21 @@ export function getAvailableBctcPeriods(ticker: string): BctcPeriodOption[] {
     })
   }
 
+  // Năm 2025 (Kiểm toán)
+  const bctc2025Files = [
+    `${sym}_2025_HN.md`,
+    `${sym}_2025_me.md`,
+    `${sym}_2025.md`,
+  ]
+  if (checkPeriodExists('BCTC_2025', bctc2025Files)) {
+    list.push({
+      id: 'BCTC_2025',
+      label: 'Báo cáo tài chính năm 2025',
+      shortLabel: 'Năm 2025',
+      year: 2025,
+    })
+  }
+
   return list
 }
 
@@ -546,6 +574,11 @@ export function getBctcReport(
         sym + '_ThuyetMinh_' + type + '.md',
         ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md'] : []),
       ]
+    } else if (isStrictPeriod && (preferredPeriod === 'BCTC_2025' || preferredPeriod === '2025')) {
+      candidateFiles = [
+        `${sym}_2025_${suffix}.md`,
+        ...(isHN ? [`${sym}_2025.md`] : []),
+      ]
     } else {
       candidateFiles = [
         `${sym}_Q3_2026_${suffix}.md`,
@@ -554,6 +587,8 @@ export function getBctcReport(
         ...(isHN ? [`${sym}_BN_2026.md`] : []),
         `${sym}_Q4_2026_${suffix}.md`,
         ...(isHN ? [`${sym}_Q4_2026.md`] : []),
+        `${sym}_2025_${suffix}.md`,
+        ...(isHN ? [`${sym}_2025.md`] : []),
         sym + '_' + type + '_Q3.md',
         sym + '_ThuyetMinh_' + type + '.md',
         ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md', sym + '_HopNhat_BanNien.md'] : []),
@@ -615,12 +650,23 @@ export function getBctcReport(
   } else if (activeFilePath.includes('Quy_3_2026') || activeFilePath.includes('_Q3')) {
     periodKey = 'Quy_3_2026'
     periodLabel = 'Báo cáo tài chính quý 3'
+  } else if (activeFilePath.includes('BCTC_2025') || activeFilePath.includes('_2025')) {
+    periodKey = 'BCTC_2025'
+    periodLabel = 'Báo cáo tài chính năm 2025'
   }
 
   const raw = fs.readFileSync(activeFilePath, 'utf-8')
   const lines = raw.split('\n')
 
-  let title = `${sym} - BÁO CÁO TÀI CHÍNH & THUYẾT MINH ${periodKey === 'Quy_3_2026' ? 'QUÝ 3/2026' : 'BÁN NIÊN 2026'} (${selectedType === 'HopNhat' ? 'Hợp nhất' : 'Công ty mẹ'})`
+  const defaultPeriodTitle =
+    periodKey === 'Quy_3_2026'
+      ? 'QUÝ 3/2026'
+      : periodKey === 'Quy_4_2026'
+      ? 'QUÝ 4/2026'
+      : periodKey === 'BCTC_2025'
+      ? 'NĂM 2025'
+      : 'BÁN NIÊN 2026'
+  let title = `${sym} - BÁO CÁO TÀI CHÍNH & THUYẾT MINH ${defaultPeriodTitle} (${selectedType === 'HopNhat' ? 'Hợp nhất' : 'Công ty mẹ'})`
   for (let i = 0; i < Math.min(lines.length, 10); i++) {
     const l = lines[i].trim()
     if (l.startsWith('# ')) {
@@ -651,6 +697,28 @@ export function getBctcReport(
       title: match[2].trim(),
       index: match.index,
     })
+  }
+
+  // Fallback cho BCTC kiểm toán không ghi chữ "PHẦN X:" mà dùng heading cấp 2 (## I. BẢNG CÂN ĐỐI..., ## 1. BÁO CÁO...)
+  if (matches.length === 0) {
+    const h2Regex = /^##\s+([^\n]+)/gm
+    let h2Match: RegExpExecArray | null
+    while ((h2Match = h2Regex.exec(raw)) !== null) {
+      const headingTitle = h2Match[1].trim()
+      const upper = headingTitle.toUpperCase()
+      if (upper === 'MỤC LỤC' || upper.startsWith('CÔNG BỐ THÔNG TIN')) continue
+      let secNum = matches.length + 1
+      if (upper.includes('CÂN ĐỐI KẾ TOÁN') || upper.includes('CĐKT')) secNum = 2
+      else if (upper.includes('KẾT QUẢ') && (upper.includes('KINH DOANH') || upper.includes('HOẠT ĐỘNG'))) secNum = 3
+      else if (upper.includes('LƯU CHUYỂN TIỀN TỆ')) secNum = 4
+      else if (upper.includes('THUYẾT MINH')) secNum = 5
+      else if (upper.includes('BAN GIÁM ĐỐC') || upper.includes('BAN TỔNG GIÁM ĐỐC') || upper.includes('BAN LÃNH ĐẠO') || upper.includes('KIỂM TOÁN')) secNum = 1
+      matches.push({
+        number: secNum,
+        title: headingTitle,
+        index: h2Match.index,
+      })
+    }
   }
 
   const sections: BctcSection[] = []

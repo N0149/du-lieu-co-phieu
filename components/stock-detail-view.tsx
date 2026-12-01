@@ -83,6 +83,7 @@ export type StockDetailTab =
   | 'bctc'
   | 'bctc-ban-nien'
   | 'bctc-q3'
+  | 'bctc-2025'
   | 'bctn'
 
 interface StockDetailViewProps {
@@ -117,6 +118,7 @@ interface StockDetailViewProps {
   availableBctnTickers?: string[]
   hasBctcQ3?: boolean
   hasBctcBanNien?: boolean
+  hasBctc2025?: boolean
   ktplRate?: number | null
   articlesData?: StockArticlesPayload | null
   initialFinancialStatements?: RawFinancialStatementData | null
@@ -340,7 +342,10 @@ function resolveValidTab(tab: StockDetailTab | string | null | undefined): Stock
     tab === 'bctc-ban-nien' ||
     tab === 'ban-nien' ||
     tab === 'bannien' ||
-    tab === 'bctc-6t'
+    tab === 'bctc-6t' ||
+    tab === 'bctc-2025' ||
+    tab === 'nam-2025' ||
+    tab === 'bctc-nam-2025'
   ) {
     return 'bctc'
   }
@@ -419,6 +424,7 @@ export function StockDetailView({
   availableBctnTickers = [],
   hasBctcQ3 = false,
   hasBctcBanNien = false,
+  hasBctc2025 = false,
   ktplRate = null,
   articlesData = null,
   initialFinancialStatements = null,
@@ -1087,7 +1093,7 @@ export function StockDetailView({
         shortLabel: 'Thuyết minh',
         icon: ScrollText,
         iconColor: 'text-emerald-400',
-        badge: (hasBctcQ3 || hasBctcBanNien || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
+        badge: (hasBctcQ3 || hasBctcBanNien || hasBctc2025 || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
       },
       {
         id: 'bctn' as StockDetailTab,
@@ -1100,7 +1106,7 @@ export function StockDetailView({
     )
 
     return list
-  }, [agmData, articlesData, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, ticker])
+  }, [agmData, articlesData, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, ticker])
 
   return (
     <div className="space-y-5 pb-12 w-full">
@@ -2613,7 +2619,7 @@ export function StockDetailView({
             companyName={company.name}
             availableTickers={availableBctcTickers}
             bctcDocuments={bctcDocuments}
-            targetPeriod={hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : 'Quy_3_2026')}
+            targetPeriod={hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026'))}
             bctcDataHopNhat={bctcDataHopNhat}
             bctcDataCongTyMe={bctcDataCongTyMe}
           />

@@ -9,7 +9,9 @@ import {
   DAILY_GENERATION_BY_FUEL,
   DAILY_GENERATION_BY_OWNER,
   EAV_REGULATION_DOCS,
+  type PowerStockIntel,
 } from '@/lib/nganh-dien-data';
+import { getEnrichedPowerStocks } from '@/lib/nganh-dien-live-service';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -25,16 +27,16 @@ function ensureOfflineDir() {
 }
 
 // Ensure 36 stocks JSON file is exported offline
-function ensureOfflineStocksFile() {
+function ensureOfflineStocksFile(stocks: PowerStockIntel[] = POWER_STOCKS) {
   try {
     ensureOfflineDir();
     const stocksFile = path.join(OFFLINE_DIR, 'power_stocks_36_intel.json');
     const payload = {
       updatedAt: new Date().toISOString(),
-      totalStocks: POWER_STOCKS.length,
-      totalPlants: POWER_STOCKS.reduce((acc, s) => acc + s.powerPlants.length, 0),
-      totalCapacityMW: POWER_STOCKS.reduce((acc, s) => acc + s.totalCapacityMW, 0),
-      stocks: POWER_STOCKS,
+      totalStocks: stocks.length,
+      totalPlants: stocks.reduce((acc, s) => acc + s.powerPlants.length, 0),
+      totalCapacityMW: stocks.reduce((acc, s) => acc + s.totalCapacityMW, 0),
+      stocks,
     };
     fs.writeFileSync(stocksFile, JSON.stringify(payload, null, 2), 'utf-8');
   } catch (err) {
@@ -76,7 +78,8 @@ export async function GET(request: Request) {
 
   try {
     ensureOfflineDir();
-    ensureOfflineStocksFile();
+    const liveStocks = await getEnrichedPowerStocks();
+    ensureOfflineStocksFile(liveStocks);
 
     // 1. If action=sync requested, execute live sync script to fetch fresh NSMO & EAV
     if (action === 'sync') {
@@ -121,9 +124,9 @@ export async function GET(request: Request) {
     if (type === 'stocks') {
       return NextResponse.json({
         success: true,
-        source: 'Offline data/nganh_dien/power_stocks_36_intel.json',
-        count: POWER_STOCKS.length,
-        data: POWER_STOCKS,
+        source: 'Internal DB (financial_statements.db + longlive_manifest.json + agm_ktpl_snapshot.json)',
+        count: liveStocks.length,
+        data: liveStocks,
       });
     }
 
@@ -155,14 +158,14 @@ export async function GET(request: Request) {
       });
     }
 
-    // Default: full offline payload
+    // Default: full offline + enriched stocks payload
     return NextResponse.json({
       success: true,
       isOfflineStorage: true,
       storageDirectory: 'data/nganh_dien',
       updatedAt: (offlineMeta as any)?.lastSyncTime || new Date().toISOString(),
       metadata: offlineMeta,
-      stocks: POWER_STOCKS,
+      stocks: liveStocks,
       reservoirs: (offlineReservoirs as any)?.reservoirs || RESERVOIRS_HYDRO_DATA,
       smp: (offlineSmp as any)?.cycles || HOURLY_SMP_PRICES,
       fuelDistribution: (offlineFuel as any)?.data || DAILY_GENERATION_BY_FUEL,
@@ -185,7 +188,8 @@ export async function GET(request: Request) {
 export async function POST() {
   try {
     ensureOfflineDir();
-    ensureOfflineStocksFile();
+    const liveStocks = await getEnrichedPowerStocks();
+    ensureOfflineStocksFile(liveStocks);
 
     const ok = runOfflineSyncScript();
 

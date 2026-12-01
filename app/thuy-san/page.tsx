@@ -3,9 +3,12 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/site-header';
 import { AuthGate } from '@/components/auth/AuthGate';
-import dynamic from 'next/dynamic';
+import { getLiveSeafoodBundle } from '@/lib/thuy-san-server';
+import nextDynamic from 'next/dynamic';
 
-const ThuySanDashboard = dynamic(
+export const dynamic = 'force-dynamic';
+
+const ThuySanDashboard = nextDynamic(
   () => import('@/components/thuy-san/ThuySanDashboard').then((m) => m.ThuySanDashboard),
   {
     loading: () => (
@@ -28,11 +31,12 @@ import {
 export const metadata: Metadata = {
   title: 'Ngành Thủy Sản VASEP & BCTC Quý 3/2026 | Dữ Liệu Cổ Phiếu',
   description:
-    'Hệ thống dữ liệu ngành Thủy sản kết nối VASEP: Bóc tách kim ngạch xuất khẩu 10 tháng đầu năm 2026 (cập nhật T10/2026), biến động giá nguyên liệu hàng tuần (đầu T11/2026) và kết quả kinh doanh BCTC Quý 3/2026 của 12 cổ phiếu niêm yết (VHC, ANV, FMC, MPC, IDI, CAT, ABT, CMX, CCA, KHS, AAM, ACL).',
+    'Hệ thống dữ liệu ngành Thủy sản kết nối VASEP: Bóc tách kim ngạch xuất khẩu 11 tháng đầu năm 2026 (cập nhật T11/2026), diễn biến giá nguyên liệu hàng tuần (cuối T11/2026), thị giá & định giá đồng bộ trực tiếp và BCTC Quý 3/2026 của 12 cổ phiếu niêm yết.',
 };
 
 export default async function ThuySanPage() {
-      return (
+  const { stocks, priceUpdatedLabel, bctcSourceLabel } = await getLiveSeafoodBundle();
+  return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-emerald-500 selection:text-slate-950">
       {/* Site Header */}
       <SiteHeader />
@@ -59,7 +63,7 @@ export default async function ThuySanPage() {
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
                 <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-emerald-400">
                   <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Dữ Liệu VASEP T10/2026 &amp; BCTC Q3/2026
+                  {bctcSourceLabel} • {priceUpdatedLabel}
                 </span>
               </div>
             </div>
@@ -68,14 +72,14 @@ export default async function ThuySanPage() {
             <div className="max-w-4xl space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-black text-emerald-400 shadow-sm shadow-emerald-500/10">
                 <Fish className="size-3.5" />
-                <span>VASEP 10T/2026 &amp; BCTC CHÍNH THỨC QUÝ 3/2026</span>
+                <span>VASEP 11T/2026 &amp; BCTC CHÍNH THỨC QUÝ 3/2026</span>
               </div>
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
                 Dữ Liệu Thủy Sản &amp; Kết Quả Kinh Doanh 12 Cổ Phiếu Niêm Yết
               </h1>
               <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-3xl">
-                Bóc tách số liệu kim ngạch xuất khẩu 10 tháng đầu năm (cập nhật mới nhất Tháng 10/2026), diễn biến giá nguyên liệu hàng tuần (cập nhật đầu T11/2026) từ VASEP
-                và tổng hợp kết quả kinh doanh BCTC Quý 3/2026 của 12 cổ phiếu tiêu biểu:{' '}
+                Bóc tách số liệu kim ngạch xuất khẩu 11 tháng đầu năm (cập nhật Tháng 11/2026), diễn biến giá nguyên liệu hàng tuần (cuối T11/2026) từ VASEP,
+                đồng bộ thị giá – P/E – vốn hóa trực tiếp cùng BCTC hợp nhất Quý 3/2026 của 12 cổ phiếu tiêu biểu:{' '}
                 <strong className="text-white">VHC</strong>, <strong className="text-white">ANV</strong>,{' '}
                 <strong className="text-white">FMC</strong>, <strong className="text-white">MPC</strong>,{' '}
                 <strong className="text-white">IDI</strong>, <strong className="text-emerald-400">CAT</strong>,{' '}
@@ -101,7 +105,11 @@ export default async function ThuySanPage() {
             ]}
             ctaText="Đăng nhập để xem dữ liệu thủy sản"
           >
-            <ThuySanDashboard />
+            <ThuySanDashboard
+              stocks={stocks}
+              priceUpdatedLabel={priceUpdatedLabel}
+              bctcSourceLabel={bctcSourceLabel}
+            />
           </AuthGate>
         </div>
       </main>

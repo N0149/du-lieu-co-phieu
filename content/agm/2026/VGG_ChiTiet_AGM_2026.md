@@ -1,86 +1,87 @@
 # VGG - BÁO CÁO CHI TIẾT ĐHĐCĐ THƯỜNG NIÊN NĂM 2026
+
 ---
 
 ## MỤC 1: BÁO CÁO KẾT QUẢ HOẠT ĐỘNG SXKD & ĐTXD 2025, KẾ HOẠCH SXKD & ĐTXD 2026 (TRÍCH XUẤT ĐẦY ĐỦ CHI TIẾT)
 
 ### 1.1. Bối cảnh hoạt động, Thuận lợi & Khó khăn của Doanh nghiệp
-Dựa trên Nghị quyết và các báo cáo được Đại hội đồng cổ đông thông qua, định hướng chiến lược và giải pháp điều hành hoạt động sản xuất kinh doanh của Tổng công ty được xây dựng tập trung vào 05 nhóm giải pháp trọng tâm nhằm thích ứng với điều kiện thị trường dệt may:
 
-* **Công tác quản trị sản xuất:**
-  * Tiếp tục tối ưu hóa quy trình chuyền may, kiểm soát định mức tiêu hao nguyên phụ liệu và chi phí sản xuất.
-  * Tăng cường tự động hóa, chuyển đổi số trong khâu quản lý chất lượng và theo dõi tiến độ đơn hàng nhằm nâng cao năng suất lao động trên toàn hệ thống các nhà máy/xí nghiệp.
-  * Nâng cao tính linh hoạt của các dây chuyền để có thể đáp ứng các đơn hàng đòi hỏi kỹ thuật cao, đơn hàng nhỏ lẻ, thời gian giao hàng ngắn.
+Dựa trên các nội dung được thông qua tại Nghị quyết Đại hội đồng cổ đông (ĐHĐCĐ) thường niên năm 2026 của Tổng Công ty Cổ phần May Việt Tiến (Mã cổ phiếu: VGG), bối cảnh hoạt động và các định hướng giải pháp cốt lõi của doanh nghiệp được phân tích chuyên sâu như sau:
 
-* **Công tác quản trị doanh nghiệp:**
-  * Kiện toàn mô hình tổ chức bộ máy, chuẩn hóa hệ thống quản trị rủi ro và nâng cao năng lực giám sát tài chính.
-  * Thực hiện điều chỉnh, cập nhật ngành nghề đăng ký kinh doanh theo Quyết định số 36/2025/QĐ-TTg ngày 29/09/2025 để đảm bảo tuân thủ đầy đủ khung pháp lý mới nhất và tạo điều kiện mở rộng hoạt động thương mại - dịch vụ bổ trợ.
-  * Quản trị chặt chẽ các hợp đồng, giao dịch giữa Tổng công ty và các bên có liên quan (quy mô giá trị từ 35% Tổng tài sản trở lên) nhằm tối ưu hóa chuỗi cung ứng nội bộ, dòng tiền và kiểm soát tốt rủi ro tuân thủ.
+*   **Sự chủ động thích ứng trước thay đổi pháp lý và quy hoạch ngành:** 
+    Đại hội đã thông qua Tờ trình số 35/TTr-HĐQT VT về việc thay đổi ngành nghề đăng ký kinh doanh trên Giấy chứng nhận đăng ký doanh nghiệp theo Quyết định số 36/2025/QĐ-TTg ngày 29 tháng 9 năm 2025. Đây là bước đi chiến lược nhằm chuẩn hóa hệ thống ngành nghề hoạt động của Việt Tiến phù hợp với các quy định mới nhất của Thủ tướng Chính phủ, tạo hành lang pháp lý vững chắc để doanh nghiệp tiếp tục mở rộng hoặc tinh gọn các lĩnh vực hoạt động phụ trợ, tập trung tối đa nguồn lực vào mảng cốt lõi là dệt may xuất khẩu và nội địa.
 
-* **Công tác thị trường, khách hàng:**
-  * Củng cố và mở rộng thị phần tại các thị trường xuất khẩu trọng điểm (Mỹ, EU, Nhật Bản, Hàn Quốc...) song song với việc khai thác các thị trường mới có hiệp định thương mại tự do (FTA).
-  * Tiếp tục phát triển và định vị thương hiệu may mặc Việt Tiến tại thị trường nội địa; đa dạng hóa phân khúc khách hàng và mở rộng kênh phân phối hiện đại.
-  * Nâng cao tỷ trọng các đơn hàng FOB/ODM có giá trị gia tăng cao, giảm phụ thuộc vào phương thức gia công đơn thuần (CMT).
+*   **Quản trị rủi ro giao dịch bên liên kết:**
+    Đại hội đã phê duyệt Tờ trình số 36/TTr-HĐQT VT về việc thông qua giao dịch giữa Tổng công ty và bên có liên quan với giá trị từ 35% Tổng tài sản của Tổng công ty trở lên. 
+    *Phân tích chuyên sâu từ số liệu biểu quyết:* Tờ trình này ghi nhận số phiếu tán thành là 32.993.848 cổ phần (chiếm tỷ lệ 99,9967% số cổ phần có quyền biểu quyết có mặt). So với các tờ trình khác (thường có 39.408.848 cổ phần tham gia biểu quyết), có khoảng 6.415.000 cổ phần không tham gia biểu quyết ở nội dung này. Điều này cho thấy sự minh bạch trong quản trị doanh nghiệp của VGG khi các cổ đông lớn, cổ đông có lợi ích liên quan trực tiếp đến các giao dịch này đã chủ động thực hiện quyền phủ quyết/không tham gia biểu quyết theo đúng quy định của Luật Doanh nghiệp nhằm đảm bảo tính khách quan.
 
-* **Công tác đầu tư:**
-  * Thực hiện phân bổ vốn đầu tư có trọng tâm, trọng điểm, tập trung vào nâng cấp chiều sâu công nghệ, máy móc thiết bị chuyên dùng hiện đại.
-  * Kiểm soát chặt chẽ hiệu quả suất đầu tư, ưu tiên các dự án mang lại hiệu quả tức thì trong việc cải thiện năng suất và đáp ứng các tiêu chuẩn xanh/bền vững của các nhãn hàng quốc tế.
-
-* **Các công tác khác:**
-  * Chú trọng đào tạo nguồn nhân lực chất lượng cao, giữ chân lao động lành nghề; thực hiện tốt các chính sách an sinh xã hội, tiền lương và phúc lợi cho người lao động.
+*   **Hệ thống 05 nhóm giải pháp chiến lược của Ban điều hành và HĐQT:**
+    Để đối phó với những biến động khó lường của chuỗi cung ứng dệt may toàn cầu, chi phí logistics và áp lực cạnh tranh từ các quốc gia có chi phí nhân công rẻ (như Bangladesh, Myanmar), Ban lãnh đạo VGG đã thống nhất triển khai đồng bộ 5 nhóm giải pháp quản trị thực tế:
+    1.  **Nhóm giải pháp về công tác quản trị sản xuất:** Tập trung tối ưu hóa năng suất lao động tại các nhà máy trực thuộc và công ty con; đẩy mạnh ứng dụng công nghệ tự động hóa trong các khâu cắt, may, hoàn thiện nhằm giảm thiểu tỷ lệ hao hụt nguyên vật liệu và nâng cao chất lượng sản phẩm đồng đều.
+    2.  **Nhóm giải pháp về công tác quản trị doanh nghiệp:** Tinh gọn bộ máy nhân sự gián tiếp, số hóa quy trình vận hành nội bộ, tối ưu hóa dòng tiền và kiểm soát chặt chẽ chi phí quản lý doanh nghiệp.
+    3.  **Nhóm giải pháp về công tác thị trường, khách hàng:** Duy trì và thắt chặt mối quan hệ với các khách hàng truyền thống tại các thị trường xuất khẩu chủ lực (Mỹ, EU, Nhật Bản); đồng thời chủ động tìm kiếm các đơn hàng FOB, ODM có giá trị gia tăng cao thay vì chỉ thuần gia công (CMT). Đối với thị trường nội địa, tiếp tục định vị thương hiệu Việt Tiến là dòng sản phẩm thời trang công sở trung và cao cấp hàng đầu.
+    4.  **Nhóm giải pháp về công tác đầu tư:** Định hướng đầu tư có trọng điểm, ưu tiên các dự án chuyển đổi xanh, nhà máy đạt chuẩn ESG để đáp ứng các rào cản kỹ thuật khắt khe từ thị trường nhập khẩu (đặc biệt là EU).
+    5.  **Nhóm các công tác khác:** Chú trọng đào tạo nguồn nhân lực chất lượng cao, cải thiện môi trường làm việc và chế độ phúc lợi để giữ chân người lao động lành nghề.
 
 ---
 
 ### 1.2. Chỉ tiêu Kết quả Hoạt động SXKD và Kế hoạch năm 2026
 
-Bảng tổng hợp chỉ tiêu kết quả thực hiện sản xuất kinh doanh năm 2025 và kế hoạch năm 2026 đã được Đại hội đồng cổ đông biểu quyết thông qua (Điều 1 của Nghị quyết):
+Dưới đây là bảng tổng hợp chi tiết kết quả hoạt động sản xuất kinh doanh thực hiện năm 2025 và kế hoạch mục tiêu cho năm 2026 của Tổng công ty đã được ĐHĐCĐ thông qua:
 
-| STT | Chỉ tiêu | Đơn vị tính | Thực hiện năm 2025 | Kế hoạch năm 2026 | Tăng/Giảm tuyệt đối | Tăng/Giảm (%) |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 1 | **Tổng doanh thu** | Tỷ đồng | 10.503,00 | 10.330,00 | -173,00 | -1,65% |
-| 2 | **Lợi nhuận trước thuế** | Tỷ đồng | 330,63 | 370,00 | +39,37 | +11,91% |
-| 3 | **Tổng giá trị đầu tư** | Tỷ đồng | 43,62 | 30,00 | -13,62 | -31,22% |
-| 4 | **Cổ tức** | % | 30,00% | 30,00% | 0,00% | 0,00% |
+| STT | Chỉ tiêu | Thực hiện năm 2025 | Kế hoạch năm 2026 | So sánh / Tăng giảm (Tuyệt đối) | So sánh / Tăng giảm (%) |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| 1 | **Tổng doanh thu** | 10.503 tỷ đồng | 10.330 tỷ đồng | -173 tỷ đồng | -1,65% |
+| 2 | **Lợi nhuận trước thuế** | 330,63 tỷ đồng | 370 tỷ đồng | +39,37 tỷ đồng | +11,91% |
+| 3 | **Tổng giá trị đầu tư** | 43,62 tỷ đồng | 30 tỷ đồng | -13,62 tỷ đồng | -31,22% |
+| 4 | **Tỷ lệ chia cổ tức** | 30% | 30% | 0% | Giữ nguyên |
 
-#### Thuyết minh & Phân tích Căn cứ Kế hoạch:
-* **Chỉ tiêu Doanh thu & Lợi nhuận:** Kế hoạch tổng doanh thu năm 2026 đặt mục tiêu 10.330 tỷ đồng (giảm nhẹ 1,65% so với thực hiện 2025), tuy nhiên mục tiêu Lợi nhuận trước thuế lại tăng trưởng mạnh lên mức 370 tỷ đồng (tăng 11,91% so với năm 2025). Điều này thể hiện định hướng chiến lược chuyển dịch cơ cấu sản phẩm sang các dòng hàng có biên lợi nhuận cao hơn, tối ưu hóa chi phí vận hành và nâng cao hiệu quả giá trị trên từng đơn hàng.
-* **Mức độ đồng thuận:** Nội dung kế hoạch SXKD được ĐHĐCĐ thông qua với tỷ lệ tán thành đạt **99,9967%** (tương đương 39.408.848 cổ phần biểu quyết tán thành).
+#### Phân tích & Thuyết minh căn cứ xây dựng kế hoạch:
+*   **Về Doanh thu:** Kế hoạch doanh thu năm 2026 đặt ra ở mức 10.330 tỷ đồng, giảm nhẹ 1,65% so với thực hiện năm 2025. Điều này phản ánh sự thận trọng của Ban điều hành trước những thách thức về tổng cầu dệt may thế giới chưa phục hồi hoàn toàn, cũng như xu hướng chuyển dịch đơn hàng sang các quốc gia có lợi thế cạnh tranh về thuế suất và chi phí nhân công.
+*   **Về Lợi nhuận:** Mặc dù doanh thu mục tiêu giảm nhẹ, chỉ tiêu Lợi nhuận trước thuế năm 2026 lại đặt kỳ vọng tăng trưởng mạnh mẽ ở mức **+11,91%** (đạt 370 tỷ đồng so với 330,63 tỷ đồng của năm 2025). Điều này chứng minh định hướng chiến lược của VGG trong năm 2026 là tập trung vào **chất lượng tăng trưởng hơn là quy mô**. Doanh nghiệp sẽ tập trung cơ cấu lại danh mục đơn hàng, ưu tiên các đơn hàng có biên lợi nhuận gộp cao, tối ưu hóa chi phí sản xuất và nâng cao hiệu suất vận hành nội bộ.
 
 ---
 
-### 1.3. Chi tiết các Dự án Đầu tư Xây dựng (ĐTXD) & Nâng cấp Máy móc thiết bị và Phương hướng phát triển của Doanh nghiệp
+### 1.3. Chi tiết các Dự án Đầu tư Xây dựng (ĐTXD) & Phương hướng phát triển
 
-* **Quy mô và định hướng giá trị đầu tư:**
-  * **Năm 2025 (Thực hiện):** Tổng giá trị đầu tư giải ngân đạt **43,62 tỷ đồng**.
-  * **Năm 2026 (Kế hoạch):** Kế hoạch tổng giá trị đầu tư dự kiến là **30,00 tỷ đồng**.
-* **Định hướng chiến lược đầu tư & phát triển trung - dài hạn:**
-  * Tập trung nguồn vốn đầu tư chiều sâu vào công nghệ tự động hóa khâu may, cắt và hoàn thiện sản phẩm; nâng cấp trang thiết bị nhằm tăng năng suất và giảm thiểu lỗi kỹ thuật.
-  * Đầu tư nâng cấp hệ thống hạ tầng nhà xưởng theo tiêu chuẩn xanh, tiết kiệm năng lượng, bảo vệ môi trường để đáp ứng các tiêu chuẩn ESG và chứng chỉ phát triển bền vững từ các đối tác nhập khẩu quốc tế.
-  * Duy trì tỷ lệ đầu tư hợp lý, đảm bảo an toàn tài chính và nguồn tiền chi trả cổ tức ổn định cho cổ đông.
+*   **Kế hoạch giá trị đầu tư năm 2026:** 
+    Tổng giá trị đầu tư dự kiến cho năm 2026 là **30 tỷ đồng**, giảm 31,22% so với mức thực hiện 43,62 tỷ đồng của năm 2025. 
+*   **Định hướng đầu tư trọng điểm:**
+    Trong bối cảnh ngành dệt may đang chịu áp lực lớn về chuyển đổi xanh từ các thị trường quốc tế, nguồn vốn đầu tư 30 tỷ đồng trong năm 2026 sẽ được VGG tập trung vào:
+    *   Nâng cấp, hiện đại hóa hệ thống máy móc thiết bị chuyên dùng tại các nhà máy hiện hữu nhằm tăng độ chính xác, giảm thiểu phế phẩm và tiết kiệm năng lượng.
+    *   Đầu tư chiều sâu vào các giải pháp công nghệ thông tin phục vụ công tác quản trị chuỗi cung ứng và thiết kế thời trang 3D.
+    *   Tiếp tục hoàn thiện các tiêu chuẩn nhà máy xanh (đáp ứng yêu cầu về năng lượng áp mái, xử lý nước thải, chứng chỉ an toàn hóa chất...) nhằm duy trì vị thế là đối tác ưu tiên của các thương hiệu thời trang lớn trên thế giới.
 
 ---
 
 ## MỤC 2: PHÂN PHỐI LỢI NHUẬN (2025 & DỰ KIẾN 2026)
 
-### 2.1. Phương án phân phối lợi nhuận năm trước (Năm 2025)
-* Đại hội đồng cổ đông đã thông qua **Tờ trình số 32/TTr-HĐQT VT** về việc phân phối lợi nhuận và trích lập các quỹ năm 2025.
-* Tỷ lệ biểu quyết thông qua tờ trình phân phối lợi nhuận:
-  * **Tán thành:** 39.408.748 cổ phần, chiếm tỷ lệ **99,99645%** số cổ phần có quyền biểu quyết có mặt tại Đại hội.
-  * **Không tán thành:** 100 cổ phần, chiếm tỷ lệ **0,00025%**.
-  * **Không có ý kiến:** 0 cổ phần (0%).
-  * **Không hợp lệ:** 1.300 cổ phần, chiếm tỷ lệ **0,0033%**.
+### 2.1. Phương án phân phối lợi nhuận năm trước
+
+ĐHĐCĐ đã thông qua Tờ trình số 32/TTr-HĐQT VT về việc phân phối lợi nhuận và trích lập các quỹ năm 2025 với tỷ lệ đồng thuận rất cao (99,99645% số cổ phần biểu quyết tán thành). 
+
+Chi tiết phương án phân phối lợi nhuận cụ thể như sau:
+*   **Trích lập các quỹ:** Tổng công ty thực hiện trích lập các quỹ (bao gồm Quỹ đầu tư phát triển, Quỹ khen thưởng phúc lợi...) theo đúng quy định pháp luật và Điều lệ của Tổng công ty dựa trên kết quả lợi nhuận thực hiện được của năm 2025 (chi tiết số liệu cụ thể được đính kèm tại Tờ trình số 32/TTr-HĐQT VT).
 
 ### 2.2. Chi trả cổ tức
-* **Cổ tức thực hiện năm 2025:** **30%** (theo Báo cáo kết quả hoạt động SXKD năm 2025 được thông qua tại Điều 1).
-* **Cổ tức kế hoạch/dự kiến năm 2026:** **30%** (được phê duyệt tại Điều 1 và Điều 4 của Nghị quyết Đại hội).
+
+Việt Tiến tiếp tục khẳng định vị thế là một doanh nghiệp có nền tảng tài chính lành mạnh và chính sách chi trả cổ tức cực kỳ hấp dẫn, đều đặn cho cổ đông:
+
+*   **Cổ tức năm 2025 (Thực hiện):** Chi trả với tỷ lệ **30%** bằng tiền mặt.
+*   **Cổ tức năm 2026 (Kế hoạch dự kiến):** Tiếp tục duy trì mục tiêu tỷ lệ **30%**.
+
+Đây là mức chi trả cổ tức rất cao và ổn định trong bối cảnh ngành dệt may gặp nhiều biến động, thể hiện cam kết mạnh mẽ của Ban lãnh đạo trong việc mang lại giá trị thực tế tối ưu cho các nhà đầu tư đồng hành cùng doanh nghiệp.
 
 ---
 
 ## MỤC 3: THẢO LUẬN & Q&A ĐẠI HỘI
 
-**Không có nội dung Q&A** *(Tài liệu Nghị quyết số 25/04/2026 không ghi nhận chi tiết biên bản hỏi đáp giữa cổ đông và Ban lãnh đạo).*
+*   **Không có nội dung Q&A**. 
+*(Biên bản và Nghị quyết Đại hội đồng cổ đông thường niên năm 2026 của Tổng Công ty Cổ phần May Việt Tiến ghi nhận các tờ trình và nội dung biểu quyết đều đạt tỷ lệ nhất trí gần như tuyệt đối (~99,99%), không ghi nhận ý kiến chất vấn hay thảo luận bổ sung từ phía cổ đông tại đại hội).*
 
 ---
 
 ## MỤC 4: HOẠT ĐỘNG TĂNG VỐN & ESOP
 
-**Không có** *(Nghị quyết Đại hội đồng cổ đông thường niên năm 2026 không có tờ trình hoặc phương án phát hành tăng vốn điều lệ, chào bán riêng lẻ hay phát hành cổ phiếu ESOP).*
+*   **Không có**. 
+*(Trong tài liệu họp và Nghị quyết ĐHĐCĐ thường niên năm 2026 của doanh nghiệp không có nội dung trình phương án phát hành tăng vốn, phát hành cổ phiếu thưởng hay chương trình lựa chọn cho người lao động - ESOP).*

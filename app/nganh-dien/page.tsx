@@ -3,9 +3,12 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/site-header';
 import { AuthGate } from '@/components/auth/AuthGate';
-import dynamic from 'next/dynamic';
+import nextDynamic from 'next/dynamic';
+import { getEnrichedPowerStocks } from '@/lib/nganh-dien-live-service';
 
-const NganhDienDashboard = dynamic(
+export const dynamic = 'force-dynamic';
+
+const NganhDienDashboard = nextDynamic(
   () => import('@/components/nganh-dien/NganhDienDashboard').then((m) => m.NganhDienDashboard),
   {
     loading: () => (
@@ -31,7 +34,8 @@ export const metadata: Metadata = {
 };
 
 export default async function NganhDienPage() {
-      return (
+  const initialStocks = await getEnrichedPowerStocks();
+  return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-amber-500 selection:text-slate-950">
       {/* Site Header */}
       <SiteHeader />
@@ -102,7 +106,7 @@ export default async function NganhDienPage() {
             ]}
             ctaText="Đăng nhập để xem dữ liệu ngành điện"
           >
-            <NganhDienDashboard />
+            <NganhDienDashboard initialStocks={initialStocks} />
           </AuthGate>
         </div>
       </main>

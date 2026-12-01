@@ -65,7 +65,35 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-export function NganhDienDashboard() {
+function formatProfitBn(val: number): string {
+  if (!Number.isFinite(val) || Math.abs(val) < 0.005) return '0,0';
+  const dec = Math.abs(val) < 1 ? 2 : 1;
+  return val.toLocaleString('vi-VN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function formatPMaxTime(raw: string): string {
+  if (!raw) return '';
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+  if (m) return `${m[4]} • ${m[3]}/${m[2]}/${m[1]}`;
+  return raw;
+}
+
+function formatPeSub(stock: PowerStockIntel): string {
+  if (stock.ktplRate != null && stock.ktplRate > 0) {
+    return `(BC: ${stock.pe}x • KTPL ${stock.ktplRate}%)`;
+  }
+  if (stock.ktplRate === 0) {
+    return `(BC: ${stock.pe}x • KTPL 0%)`;
+  }
+  return `(BC: ${stock.pe}x)`;
+}
+
+export function NganhDienDashboard({ initialStocks }: { initialStocks?: PowerStockIntel[] }) {
+  // Dynamic 36 Stocks State (hydrated from SSR or /api/nganh-dien)
+  const [stocksData, setStocksData] = useState<PowerStockIntel[]>(
+    initialStocks && initialStocks.length > 0 ? initialStocks : POWER_STOCKS
+  );
+
   // Main Tab State
   const [activeTab, setActiveTab] = useState<'STOCKS' | 'HYDRO' | 'MARKET' | 'SIMULATOR' | 'REGULATIONS'>('STOCKS');
 
@@ -82,7 +110,9 @@ export function NganhDienDashboard() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   // Selected Stock for Modal
-  const [selectedStock, setSelectedStock] = useState<PowerStockIntel | null>(POWER_STOCKS[0]);
+  const [selectedStock, setSelectedStock] = useState<PowerStockIntel | null>(
+    (initialStocks && initialStocks.length > 0 ? initialStocks[0] : POWER_STOCKS[0])
+  );
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   // Compare State (2 stocks)
@@ -122,6 +152,9 @@ export function NganhDienDashboard() {
         if (res.ok) {
           const json = await res.json();
           if (isMounted && json.success) {
+            if (Array.isArray(json.stocks) && json.stocks.length > 0) {
+              setStocksData(json.stocks);
+            }
             if (Array.isArray(json.fuelDistribution) && json.fuelDistribution.length > 0) {
               setFuelData(json.fuelDistribution);
             }
@@ -162,6 +195,9 @@ export function NganhDienDashboard() {
       if (res.ok) {
         const json = await res.json();
         if (json.success) {
+          if (Array.isArray(json.stocks) && json.stocks.length > 0) {
+            setStocksData(json.stocks);
+          }
           if (Array.isArray(json.fuelDistribution) && json.fuelDistribution.length > 0) {
             setFuelData(json.fuelDistribution);
           }
@@ -198,7 +234,7 @@ export function NganhDienDashboard() {
   };
   // Filtered Stocks Memo
   const filteredStocks = useMemo(() => {
-    return POWER_STOCKS.filter((stock) => {
+    return stocksData.filter((stock) => {
       if (selectedCategory !== 'ALL' && stock.category !== selectedCategory) return false;
       if (selectedExchange !== 'ALL' && stock.exchange !== selectedExchange) return false;
       if (ratingFilter !== 'ALL' && stock.q3Forecast.rating !== ratingFilter) return false;
@@ -228,7 +264,7 @@ export function NganhDienDashboard() {
       }
       return sortOrder === 'desc' ? valB - valA : valA - valB;
     });
-  }, [selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
+  }, [stocksData, selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
 
   // Filtered Reservoirs Memo
   const filteredReservoirs = useMemo(() => {
@@ -280,11 +316,11 @@ export function NganhDienDashboard() {
   }, [displaySmpData]);
 
   // Compare Objects
-  const comp1 = useMemo(() => POWER_STOCKS.find((s) => s.ticker === compareStock1) || POWER_STOCKS[0], [compareStock1]);
-  const comp2 = useMemo(() => POWER_STOCKS.find((s) => s.ticker === compareStock2) || POWER_STOCKS[3], [compareStock2]);
+  const comp1 = useMemo(() => stocksData.find((s) => s.ticker === compareStock1) || stocksData[0], [stocksData, compareStock1]);
+  const comp2 = useMemo(() => stocksData.find((s) => s.ticker === compareStock2) || stocksData[3], [stocksData, compareStock2]);
 
   // Simulator Output Memo
-  const simStockObj = useMemo(() => POWER_STOCKS.find((s) => s.ticker === simTicker) || POWER_STOCKS[0], [simTicker]);
+  const simStockObj = useMemo(() => stocksData.find((s) => s.ticker === simTicker) || stocksData[0], [stocksData, simTicker]);
   const simResults = useMemo(() => {
     // Base quarter production (MWh) based on MW and capacity factor
     let baseCapacityFactor = 0.55; // 55%
@@ -393,10 +429,14 @@ export function NganhDienDashboard() {
           </div>
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Phụ tải Quốc gia Pmax</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-amber-400">{systemInfo.pMaxMW.toLocaleString('vi-VN')}</span>
+            <span className="text-2xl font-black text-amber-400">
+              {systemInfo.pMaxMW.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}
+            </span>
             <span className="text-xs text-amber-300 font-bold">MW</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">A ngày: {systemInfo.totalGenerationMillionKWh.toLocaleString('vi-VN')} triệu kWh ({systemInfo.pMaxTime})</span>
+          <span className="text-[10px] text-slate-500 mt-1 block">
+            A ngày: {systemInfo.totalGenerationMillionKWh.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu kWh ({formatPMaxTime(systemInfo.pMaxTime)})
+          </span>
         </div>
       </div>
 
@@ -593,7 +633,7 @@ export function NganhDienDashboard() {
                   onChange={(e) => setCompareStock1(e.target.value)}
                   className="rounded-lg border border-white/10 bg-[#0f1218] px-3 py-1.5 text-xs font-bold text-cyan-400 focus:outline-none"
                 >
-                  {POWER_STOCKS.map((s) => (
+                  {stocksData.map((s) => (
                     <option key={s.ticker} value={s.ticker}>
                       {s.ticker} - {s.name.slice(0, 25)}...
                     </option>
@@ -605,7 +645,7 @@ export function NganhDienDashboard() {
                   onChange={(e) => setCompareStock2(e.target.value)}
                   className="rounded-lg border border-white/10 bg-[#0f1218] px-3 py-1.5 text-xs font-bold text-amber-400 focus:outline-none"
                 >
-                  {POWER_STOCKS.map((s) => (
+                  {stocksData.map((s) => (
                     <option key={s.ticker} value={s.ticker}>
                       {s.ticker} - {s.name.slice(0, 25)}...
                     </option>
@@ -627,7 +667,7 @@ export function NganhDienDashboard() {
                 <div className="grid grid-cols-4 gap-2 py-1 text-[11px] text-slate-400 border-y border-white/5">
                   <div>Công suất: <strong className="text-white">{comp1.totalCapacityMW.toLocaleString('vi-VN')} MW</strong></div>
                   <div>Vốn hóa: <strong className="text-white">{comp1.marketCap.toLocaleString('vi-VN')} Tỷ</strong></div>
-                  <div>P/E thực tế: <strong className="text-amber-300">{comp1.peAdjusted || Math.round(comp1.pe * 1.11 * 10) / 10}x</strong></div>
+                  <div>P/E thực tế: <strong className="text-amber-300">{comp1.peAdjusted || comp1.pe}x</strong></div>
                   <div>
                     LN {comp1.q3Forecast.periodLabel || 'Q3'} YoY:{' '}
                     <strong
@@ -660,7 +700,7 @@ export function NganhDienDashboard() {
                 <div className="grid grid-cols-4 gap-2 py-1 text-[11px] text-slate-400 border-y border-white/5">
                   <div>Công suất: <strong className="text-white">{comp2.totalCapacityMW.toLocaleString('vi-VN')} MW</strong></div>
                   <div>Vốn hóa: <strong className="text-white">{comp2.marketCap.toLocaleString('vi-VN')} Tỷ</strong></div>
-                  <div>P/E thực tế: <strong className="text-amber-300">{comp2.peAdjusted || Math.round(comp2.pe * 1.11 * 10) / 10}x</strong></div>
+                  <div>P/E thực tế: <strong className="text-amber-300">{comp2.peAdjusted || comp2.pe}x</strong></div>
                   <div>
                     LN {comp2.q3Forecast.periodLabel || 'Q3'} YoY:{' '}
                     <strong
@@ -818,17 +858,17 @@ export function NganhDienDashboard() {
                             {/* P/E Thực Tế */}
                             <td className="py-3 px-3 text-right font-mono">
                               <span className="font-black text-amber-300">
-                                {stock.peAdjusted || Math.round(stock.pe * 1.11 * 10) / 10}x
+                                {stock.peAdjusted || stock.pe}x
                               </span>
-                              <span className="text-[9px] text-slate-500 block" title={`P/E báo cáo chưa trừ trích lập: ${stock.pe}x`}>
-                                (BC: {stock.pe}x)
+                              <span className="text-[9px] text-slate-500 block font-sans" title={`P/E TTM 4 quý chưa trừ KTPL: ${stock.pe}x`}>
+                                {formatPeSub(stock)}
                               </span>
                             </td>
 
                             {/* LNST Thực Tế BCTC */}
                             <td className="py-3 px-3 text-right font-mono">
-                              <span className="font-bold text-amber-300">
-                                {stock.q3Forecast.profitEst.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                              <span className={cn('font-bold', stock.q3Forecast.profitEst < 0 ? 'text-rose-400' : 'text-amber-300')}>
+                                {formatProfitBn(stock.q3Forecast.profitEst)}
                               </span>
                               <span className="text-[10px] text-slate-400 block font-sans">
                                 {stock.q3Forecast.periodLabel || 'Q3/2026'} • Tỷ VNĐ
@@ -1086,9 +1126,11 @@ export function NganhDienDashboard() {
                         <div>
                           <span className="text-[10px] text-slate-500 block font-sans">P/E Thực tế</span>
                           <strong className="text-amber-300 font-bold">
-                            {stock.peAdjusted || Math.round(stock.pe * 1.11 * 10) / 10}x
+                            {stock.peAdjusted || stock.pe}x
                           </strong>{' '}
-                          <span className="text-slate-500 text-[10px]" title={`P/E báo cáo chưa trừ trích lập: ${stock.pe}x`}>({stock.pe}x)</span>
+                          <span className="text-slate-500 text-[10px] font-sans" title={`P/E TTM 4 quý chưa trừ trích lập: ${stock.pe}x`}>
+                            {formatPeSub(stock)}
+                          </span>
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-500 block font-sans">LN {stock.q3Forecast.periodLabel || 'Q3'} YoY</span>
@@ -1633,7 +1675,7 @@ export function NganhDienDashboard() {
                   onChange={(e) => setSimTicker(e.target.value)}
                   className="w-full rounded-lg border border-white/10 bg-[#0f1218] px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
                 >
-                  {POWER_STOCKS.map((s) => (
+                  {stocksData.map((s) => (
                     <option key={s.ticker} value={s.ticker}>
                       {s.ticker} - {s.name} ({s.category})
                     </option>
@@ -1902,7 +1944,7 @@ export function NganhDienDashboard() {
                   <p className="text-xs text-slate-400 mt-0.5">{selectedStock.name}</p>
                   <div className="flex items-center gap-4 mt-1.5 text-xs font-mono">
                     <span className="text-slate-400">Vốn hóa: <strong className="text-white">{selectedStock.marketCap.toLocaleString('vi-VN')} Tỷ</strong></span>
-                    <span className="text-slate-400">P/E Thực tế: <strong className="text-amber-400">{selectedStock.peAdjusted || Math.round(selectedStock.pe * 1.11 * 10) / 10}x</strong> <span className="text-slate-500 text-[10px]">(Báo cáo: {selectedStock.pe}x)</span></span>
+                    <span className="text-slate-400">P/E Thực tế: <strong className="text-amber-400">{selectedStock.peAdjusted || selectedStock.pe}x</strong> <span className="text-slate-500 text-[10px] font-sans">{formatPeSub(selectedStock)}</span></span>
                   </div>
                 </div>
               </div>

@@ -71,6 +71,7 @@ export default async function StockDetailPage({
 
   const hasBctcQ3 = hasBctcReportForPeriod(ticker, 'Quy_3_2026')
   const hasBctcBanNien = hasBctcReportForPeriod(ticker, 'Ban_Nien_2026')
+  const hasBctc2025 = hasBctcReportForPeriod(ticker, 'BCTC_2025')
 
   let initialTab: 'overview' | 'profile' | 'dividends' | 'charts' | 'articles' | 'community' | 'financials' | 'peers' | 'reports' | 'agm' | 'bctc' | 'bctn' = 'financials'
 
@@ -104,7 +105,10 @@ export default async function StockDetailPage({
     rawTab === 'bctc-q3' ||
     rawTab === 'quy-3' ||
     rawTab === 'q3' ||
-    rawTab === 'bctc-quy-3'
+    rawTab === 'bctc-quy-3' ||
+    rawTab === 'bctc-2025' ||
+    rawTab === 'nam-2025' ||
+    rawTab === 'bctc-nam-2025'
   ) {
     initialTab = 'bctc'
   }
@@ -124,7 +128,18 @@ export default async function StockDetailPage({
   const isBctcTab = initialTab === 'bctc'
   const isBctnTab = initialTab === 'bctn'
   const isTargetBanNien = rawTab === 'bctc-ban-nien' || rawTab === 'ban-nien' || sParams.period === 'Ban_Nien_2026'
-  const targetSsrPeriod = isTargetBanNien ? 'Ban_Nien_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : 'Quy_3_2026'))
+  const isTargetBctc2025 = rawTab === 'bctc-2025' || rawTab === 'nam-2025' || rawTab === 'bctc-nam-2025' || sParams.period === 'BCTC_2025'
+  const targetSsrPeriod = isTargetBctc2025
+    ? 'BCTC_2025'
+    : isTargetBanNien
+    ? 'Ban_Nien_2026'
+    : hasBctcQ3
+    ? 'Quy_3_2026'
+    : hasBctcBanNien
+    ? 'Ban_Nien_2026'
+    : hasBctc2025
+    ? 'BCTC_2025'
+    : 'Quy_3_2026'
   const isProfileTab = initialTab === 'profile' || initialTab === 'overview' || initialTab === 'dividends'
   const isArticlesTab = initialTab === 'articles'
 
@@ -310,6 +325,7 @@ export default async function StockDetailPage({
           availableBctnTickers={availableBctnTickers}
           hasBctcQ3={hasBctcQ3}
           hasBctcBanNien={hasBctcBanNien}
+          hasBctc2025={hasBctc2025}
           ktplRate={ktplRate}
           articlesData={articlesData}
           initialTab={initialTab}

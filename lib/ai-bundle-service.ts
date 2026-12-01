@@ -107,6 +107,7 @@ export function getAttachedDocumentsForStock(tickerSymbol: string): AttachedStoc
   const targetDirs = [
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Quy_3_2026'), cat: 'Thuyết minh BCTC Quý 3/2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Ban_Nien_2026'), cat: 'Thuyết minh BCTC Bán Niên 2026' },
+    { dir: path.join(process.cwd(), 'content', 'bctc', 'BCTC_2025'), cat: 'Thuyết minh BCTC Năm 2025 (Kiểm toán)' },
     { dir: path.join(process.cwd(), 'content', 'agm', '2026'), cat: 'Tài liệu ĐHĐCĐ AGM 2026' },
     { dir: path.join(process.cwd(), 'content', 'agm', '2025'), cat: 'Tài liệu ĐHĐCĐ AGM 2025' },
     { dir: path.join(process.cwd(), 'content', 'nghien_cuu_ai'), cat: 'Nghiên cứu chuyên sâu AI & Định giá' },

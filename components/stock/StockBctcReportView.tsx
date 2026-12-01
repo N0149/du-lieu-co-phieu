@@ -40,8 +40,16 @@ interface StockBctcReportViewProps {
   companyName?: string
   availableTickers?: string[]
   bctcDocuments?: BctcCompanyDocumentsPayload | null
-  targetPeriod?: 'Ban_Nien_2026' | 'Quy_3_2026' | string
+  targetPeriod?: 'Ban_Nien_2026' | 'Quy_3_2026' | 'BCTC_2025' | string
   onSwitchPeriod?: (period: any) => void
+}
+
+function formatPeriodDisplayName(periodId: string): string {
+  if (periodId === 'Quy_3_2026') return 'Báo cáo Quý 3/2026'
+  if (periodId === 'Quy_4_2026') return 'Báo cáo Quý 4/2026'
+  if (periodId === 'Ban_Nien_2026') return 'Báo cáo Bán niên 2026'
+  if (periodId === 'BCTC_2025') return 'Báo cáo Năm 2025'
+  return periodId
 }
 
 export function StockBctcReportView({
@@ -169,12 +177,17 @@ export function StockBctcReportView({
     if (availablePeriods && availablePeriods.length > 0) {
       availablePeriods.forEach((ap) => {
         if (!list.some((item) => item.id === ap.id)) {
-          list.push({
+          const item = {
             id: ap.id,
             label: ap.label?.startsWith('Báo cáo') ? ap.label : `Báo cáo tài chính ${ap.shortLabel || ap.label}`,
             shortLabel: ap.shortLabel || ap.label,
-            badge: ap.isLatest ? 'MỚI' : undefined,
-          })
+            badge: ap.isLatest ? 'MỚI' : ap.year ? String(ap.year) : undefined,
+          }
+          if (ap.id === 'BCTC_2025') {
+            list.unshift(item)
+          } else {
+            list.push(item)
+          }
         }
       })
     }
@@ -371,7 +384,7 @@ export function StockBctcReportView({
         {renderSubTabsBar()}
         <div className="flex flex-col items-center justify-center p-12 space-y-3 rounded-2xl border border-border/70 bg-card/60">
           <Loader2 className="size-8 animate-spin text-primary" />
-          <p className="text-xs text-muted-foreground font-mono">Đang tải {selectedPeriod === 'Ban_Nien_2026' ? 'Báo cáo Bán niên' : 'Báo cáo Quý 3'} {ticker}...</p>
+          <p className="text-xs text-muted-foreground font-mono">Đang tải {formatPeriodDisplayName(selectedPeriod)} {ticker}...</p>
         </div>
       </div>
     )
@@ -390,10 +403,10 @@ export function StockBctcReportView({
           </div>
           <div className="max-w-md mx-auto space-y-2">
             <h3 className="text-lg font-bold text-foreground">
-              Chưa có dữ liệu {selectedPeriod === 'Quy_3_2026' ? 'Báo cáo Quý 3/2026' : 'Báo cáo Bán niên 2026'} cho {companyName || ticker}
+              Chưa có dữ liệu {formatPeriodDisplayName(selectedPeriod)} cho {companyName || ticker}
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Dữ liệu số hóa chi tiết của {selectedPeriod === 'Quy_3_2026' ? 'Báo cáo Quý 3/2026' : 'Báo cáo Bán niên 2026'} đang trong tiến trình trích xuất tự động hoặc doanh nghiệp chưa công bố. Bạn có thể bấm nút bên dưới để xem và tải trực tiếp các bản scan Báo cáo tài chính gốc!
+              Dữ liệu số hóa chi tiết của {formatPeriodDisplayName(selectedPeriod)} đang trong tiến trình trích xuất tự động hoặc doanh nghiệp chưa công bố. Bạn có thể bấm nút bên dưới để xem và tải trực tiếp các bản scan Báo cáo tài chính gốc!
             </p>
           </div>
 
@@ -440,7 +453,7 @@ export function StockBctcReportView({
               {filteredTickers.map((sym) => (
                 <Link
                   key={sym}
-                  href={`/stock/${sym}?tab=${selectedPeriod === 'Quy_3_2026' ? 'bctc-q3' : 'bctc-ban-nien'}`}
+                  href={`/stock/${sym}?tab=${selectedPeriod === 'Quy_3_2026' ? 'bctc-q3' : selectedPeriod === 'BCTC_2025' ? 'bctc-2025' : 'bctc-ban-nien'}`}
                   prefetch={false}
                   className={cn(
                     "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors",

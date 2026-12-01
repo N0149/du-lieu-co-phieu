@@ -49,7 +49,25 @@ import {
   Activity,
 } from 'lucide-react';
 
-export function ThuySanDashboard() {
+function formatSignedPct(val: number): string {
+  return `${val > 0 ? `+${val}` : val}%`;
+}
+
+function formatPriceK(val: number): string {
+  return `${val.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}k`;
+}
+
+export interface ThuySanDashboardProps {
+  stocks?: SeafoodStockIntel[];
+  priceUpdatedLabel?: string;
+  bctcSourceLabel?: string;
+}
+
+export function ThuySanDashboard({
+  stocks = SEAFOOD_STOCKS,
+  priceUpdatedLabel = 'Thị giá đồng bộ 30/11/2026',
+  bctcSourceLabel = 'BCTC Q3/2026 & VASEP 11T/2026',
+}: ThuySanDashboardProps) {
   // Main Tab State
   const [activeTab, setActiveTab] = useState<'STOCKS' | 'PRICES' | 'EXPORTS' | 'LOGISTICS'>('STOCKS');
 
@@ -62,15 +80,15 @@ export function ThuySanDashboard() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   // Selected Stock for Detail Modal / Drawer
-  const [selectedStock, setSelectedStock] = useState<SeafoodStockIntel | null>(SEAFOOD_STOCKS[0]);
+  const [selectedStock, setSelectedStock] = useState<SeafoodStockIntel | null>(stocks[0] ?? SEAFOOD_STOCKS[0]);
 
   // Head-to-Head Compare State
-  const [compareStock1, setCompareStock1] = useState<string>('ANV');
+  const [compareStock1, setCompareStock1] = useState<string>('FMC');
   const [compareStock2, setCompareStock2] = useState<string>('VHC');
 
   // Filtered Stocks Memo
   const filteredStocks = useMemo(() => {
-    return SEAFOOD_STOCKS.filter((stock) => {
+    return stocks.filter((stock) => {
       if (selectedCategory !== 'ALL' && stock.category !== selectedCategory) return false;
       if (selectedExchange !== 'ALL' && stock.exchange !== selectedExchange) return false;
       if (ratingFilter !== 'ALL' && stock.q3Forecast.rating !== ratingFilter) return false;
@@ -100,7 +118,7 @@ export function ThuySanDashboard() {
       }
       return sortOrder === 'desc' ? valB - valA : valA - valB;
     });
-  }, [selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
+  }, [stocks, selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
 
   // Chart data for Price Trends (Reverse to show chronological order)
   const priceChartData = useMemo(() => {
@@ -116,57 +134,57 @@ export function ThuySanDashboard() {
   }, []);
 
   // Comparison Stock 1 & 2 Objects
-  const comp1 = useMemo(() => SEAFOOD_STOCKS.find((s) => s.ticker === compareStock1) || SEAFOOD_STOCKS[0], [compareStock1]);
-  const comp2 = useMemo(() => SEAFOOD_STOCKS.find((s) => s.ticker === compareStock2) || SEAFOOD_STOCKS[1], [compareStock2]);
+  const comp1 = useMemo(() => stocks.find((s) => s.ticker === compareStock1) || stocks[0], [stocks, compareStock1]);
+  const comp2 = useMemo(() => stocks.find((s) => s.ticker === compareStock2) || stocks[1], [stocks, compareStock2]);
 
   return (
     <div className="space-y-6">
-      {/* 1. TOP KPI STRIP - METRICS CỐT LÕI TỪ VASEP THÁNG 10 & 10T/2026 */}
+      {/* 1. TOP KPI STRIP - METRICS CỐT LÕI TỪ VASEP THÁNG 11 & 11T/2026 */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Xuất Khẩu Thủy Sản 10T</span>
+            <span>Xuất Khẩu Thủy Sản 11T</span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +12.1%
+              <TrendingUp className="size-3 mr-0.5" /> +11.7%
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-white">10,46</span>
+            <span className="text-xl sm:text-2xl font-black text-white">11,50</span>
             <span className="text-xs text-slate-400">tỷ USD</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            Tháng 10 đạt 1,315 tỷ USD (+13.5% YoY)
+            Tháng 11 ước đạt 1,10 tỷ USD (+13.2% YoY)
           </div>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Cá Tra 10T (1,98 tỷ USD)</span>
+            <span>Cá Tra 11T (2,19 tỷ USD)</span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +11.0%
+              <TrendingUp className="size-3 mr-0.5" /> +10.5%
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-cyan-400">Tháng 10 +14.9%</span>
+            <span className="text-xl sm:text-2xl font-black text-cyan-400">Tháng 11 +14.5%</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            Đạt 249 tr USD | Trung Quốc &amp; ASEAN dẫn dắt
+            Trung Quốc-HK +28.6% | ASEAN +21.3%
           </div>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Tôm Xuất Khẩu 10T</span>
+            <span>Tôm Xuất Khẩu 11T</span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +9.0%
+              <TrendingUp className="size-3 mr-0.5" /> +8.0%
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-emerald-400">4,22</span>
+            <span className="text-xl sm:text-2xl font-black text-emerald-400">4,61</span>
             <span className="text-xs text-slate-400">tỷ USD</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            T10: 474 tr USD (-4.9%) | FMC T10 đảo chiều +6%
+            T11 nhích +0.5% do thuế POR20 Mỹ &amp; cạnh tranh giá
           </div>
         </div>
 
@@ -174,28 +192,28 @@ export function ThuySanDashboard() {
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>Giá Cá Tra Nguyên Liệu</span>
             <span className="flex items-center text-amber-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +1.500 đ
+              <TrendingUp className="size-3 mr-0.5" /> +300 đ
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-amber-400">35 - 38k</span>
+            <span className="text-xl sm:text-2xl font-black text-amber-400">35 - 38,5k</span>
             <span className="text-xs text-slate-400">đ/kg</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            Tuần 06/11 | Giống 50 - 55k đ/kg (Đồng Tháp)
+            Cuối T11 | Cá giống 50 - 58k đ/kg
           </div>
         </div>
 
         <div className="col-span-2 sm:col-span-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-emerald-300">
-            <span>BCTC Chính Thức Q3/2026</span>
+            <span>BCTC Hợp Nhất Q3/2026</span>
             <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">FULL</span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <span className="text-base font-black text-emerald-400">FMC +78% • CMX +58%</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-300 truncate">
-            MPC mẹ +84% | VHC -49% | ANV -27%
+            CCA +37% • ACL +35% | MPC -43% • VHC -50%
           </div>
         </div>
       </div>
@@ -234,7 +252,7 @@ export function ThuySanDashboard() {
             <Calendar className="size-4" />
             <span>Bảng Giá Nguyên Liệu Hàng Tuần</span>
             <span className="ml-1 rounded bg-amber-400/20 text-amber-300 px-1.5 py-0.2 text-[10px] font-bold">
-              06/11
+              27/11
             </span>
           </button>
 
@@ -267,7 +285,7 @@ export function ThuySanDashboard() {
 
         <div className="text-xs text-slate-400 flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Dữ liệu VASEP cập nhật mới nhất T9/2026</span>
+          <span>{bctcSourceLabel} | {priceUpdatedLabel}</span>
         </div>
       </div>
 
@@ -340,19 +358,20 @@ export function ThuySanDashboard() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {/* Triển vọng Q3 Filter */}
+                {/* Đánh giá KQKD Q3 Filter */}
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-slate-400">Triển vọng Q3:</span>
+                  <span className="text-slate-400">Đánh giá Q3:</span>
                   <select
                     value={ratingFilter}
                     onChange={(e) => setRatingFilter(e.target.value)}
                     className="rounded-lg border border-white/10 bg-[#0c0e14] px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="ALL">Tất cả xếp hạng</option>
-                    <option value="TĂNG TRƯỞNG MẠNH">TĂNG TRƯỞNG MẠNH (ANV, FMC)</option>
-                    <option value="TĂNG TRƯỞNG TÍCH CỰC">TĂNG TRƯỞNG TÍCH CỰC (ACL, ABT)</option>
-                    <option value="KHẢ QUAN">KHẢ QUAN (VHC, CMX, IDI, KHS, CAT, CCA)</option>
-                    <option value="ĐI NGANG">ĐI NGANG (AAM)</option>
+                    <option value="TĂNG TRƯỞNG MẠNH">TĂNG TRƯỞNG MẠNH</option>
+                    <option value="TĂNG TRƯỞNG TÍCH CỰC">TĂNG TRƯỞNG TÍCH CỰC</option>
+                    <option value="KHẢ QUAN">KHẢ QUAN</option>
+                    <option value="ĐI NGANG">ĐI NGANG</option>
+                    <option value="THẬN TRỌNG">THẬN TRỌNG</option>
                   </select>
                 </div>
 
@@ -364,9 +383,9 @@ export function ThuySanDashboard() {
                     onChange={(e) => setSortField(e.target.value as any)}
                     className="rounded-lg border border-white/10 bg-[#0c0e14] px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
                   >
-                    <option value="profitGrowthYoY">Tăng trưởng LN Q3 dự kiến (%)</option>
+                    <option value="profitGrowthYoY">Tăng trưởng LN Q3/2026 (%)</option>
                     <option value="marketCap">Vốn hóa thị trường</option>
-                    <option value="revenueEst">Doanh thu dự kiến Q3</option>
+                    <option value="revenueEst">Doanh thu Q3/2026</option>
                     <option value="pe">P/E định giá</option>
                   </select>
                   <button
@@ -393,7 +412,7 @@ export function ThuySanDashboard() {
                   onChange={(e) => setCompareStock1(e.target.value)}
                   className="rounded border border-emerald-500/30 bg-[#0c0e14] px-2 py-1 font-bold text-emerald-400"
                 >
-                  {SEAFOOD_STOCKS.map((s) => (
+                  {stocks.map((s) => (
                     <option key={s.ticker} value={s.ticker}>
                       {s.ticker} - {s.name}
                     </option>
@@ -405,7 +424,7 @@ export function ThuySanDashboard() {
                   onChange={(e) => setCompareStock2(e.target.value)}
                   className="rounded border border-cyan-500/30 bg-[#0c0e14] px-2 py-1 font-bold text-cyan-400"
                 >
-                  {SEAFOOD_STOCKS.map((s) => (
+                  {stocks.map((s) => (
                     <option key={s.ticker} value={s.ticker}>
                       {s.ticker} - {s.name}
                     </option>
@@ -424,18 +443,36 @@ export function ThuySanDashboard() {
                     </span>
                     <span className="text-xs text-slate-300 font-semibold">{comp1.name} ({comp1.exchange})</span>
                   </div>
-                  <span className="text-xs font-bold text-emerald-400">
+                  <span className={cn(
+                    'text-xs font-bold',
+                    comp1.q3Forecast.profitGrowthYoY >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                  )}>
                     {comp1.q3Forecast.rating}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1 border-t border-white/5">
                   <div className="rounded bg-white/5 p-1.5">
-                    <div className="text-[10px] text-slate-400">DT Dự phóng Q3</div>
-                    <div className="font-bold text-white">{comp1.q3Forecast.revenueEst.toLocaleString()} tỷ (+{comp1.q3Forecast.revenueGrowthYoY}%)</div>
+                    <div className="text-[10px] text-slate-400">DT Q3/2026</div>
+                    <div className="font-bold text-white">
+                      {comp1.q3Forecast.revenueEst.toLocaleString()} tỷ ({formatSignedPct(comp1.q3Forecast.revenueGrowthYoY)})
+                    </div>
                   </div>
-                  <div className="rounded bg-emerald-500/10 p-1.5 border border-emerald-500/20">
-                    <div className="text-[10px] text-emerald-300">LN Dự phóng Q3</div>
-                    <div className="font-bold text-emerald-400">{comp1.q3Forecast.profitEst.toLocaleString()} tỷ (+{comp1.q3Forecast.profitGrowthYoY}%)</div>
+                  <div className={cn(
+                    'rounded p-1.5 border',
+                    comp1.q3Forecast.profitGrowthYoY >= 0
+                      ? 'bg-emerald-500/10 border-emerald-500/20'
+                      : 'bg-rose-500/10 border-rose-500/20'
+                  )}>
+                    <div className={cn(
+                      'text-[10px]',
+                      comp1.q3Forecast.profitGrowthYoY >= 0 ? 'text-emerald-300' : 'text-rose-300'
+                    )}>LNST Q3/2026</div>
+                    <div className={cn(
+                      'font-bold',
+                      comp1.q3Forecast.profitGrowthYoY >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                    )}>
+                      {comp1.q3Forecast.profitEst.toLocaleString()} tỷ ({formatSignedPct(comp1.q3Forecast.profitGrowthYoY)})
+                    </div>
                   </div>
                   <div className="rounded bg-white/5 p-1.5">
                     <div className="text-[10px] text-slate-400">Tự chủ vùng nuôi</div>
@@ -458,18 +495,36 @@ export function ThuySanDashboard() {
                     </span>
                     <span className="text-xs text-slate-300 font-semibold">{comp2.name} ({comp2.exchange})</span>
                   </div>
-                  <span className="text-xs font-bold text-cyan-400">
+                  <span className={cn(
+                    'text-xs font-bold',
+                    comp2.q3Forecast.profitGrowthYoY >= 0 ? 'text-cyan-400' : 'text-rose-400'
+                  )}>
                     {comp2.q3Forecast.rating}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1 border-t border-white/5">
                   <div className="rounded bg-white/5 p-1.5">
-                    <div className="text-[10px] text-slate-400">DT Dự phóng Q3</div>
-                    <div className="font-bold text-white">{comp2.q3Forecast.revenueEst.toLocaleString()} tỷ (+{comp2.q3Forecast.revenueGrowthYoY}%)</div>
+                    <div className="text-[10px] text-slate-400">DT Q3/2026</div>
+                    <div className="font-bold text-white">
+                      {comp2.q3Forecast.revenueEst.toLocaleString()} tỷ ({formatSignedPct(comp2.q3Forecast.revenueGrowthYoY)})
+                    </div>
                   </div>
-                  <div className="rounded bg-cyan-500/10 p-1.5 border border-cyan-500/20">
-                    <div className="text-[10px] text-cyan-300">LN Dự phóng Q3</div>
-                    <div className="font-bold text-cyan-400">{comp2.q3Forecast.profitEst.toLocaleString()} tỷ (+{comp2.q3Forecast.profitGrowthYoY}%)</div>
+                  <div className={cn(
+                    'rounded p-1.5 border',
+                    comp2.q3Forecast.profitGrowthYoY >= 0
+                      ? 'bg-cyan-500/10 border-cyan-500/20'
+                      : 'bg-rose-500/10 border-rose-500/20'
+                  )}>
+                    <div className={cn(
+                      'text-[10px]',
+                      comp2.q3Forecast.profitGrowthYoY >= 0 ? 'text-cyan-300' : 'text-rose-300'
+                    )}>LNST Q3/2026</div>
+                    <div className={cn(
+                      'font-bold',
+                      comp2.q3Forecast.profitGrowthYoY >= 0 ? 'text-cyan-400' : 'text-rose-400'
+                    )}>
+                      {comp2.q3Forecast.profitEst.toLocaleString()} tỷ ({formatSignedPct(comp2.q3Forecast.profitGrowthYoY)})
+                    </div>
                   </div>
                   <div className="rounded bg-white/5 p-1.5">
                     <div className="text-[10px] text-slate-400">Tự chủ vùng nuôi</div>
@@ -565,7 +620,7 @@ export function ThuySanDashboard() {
                         </td>
 
                         <td className="py-3 px-3 text-right">
-                          <div className="font-bold text-white">{stock.currentPrice.toFixed(1)}k</div>
+                          <div className="font-bold text-white">{formatPriceK(stock.currentPrice)}</div>
                           <div className="text-[10px] text-slate-400">P/E: {stock.pe}x | P/B: {stock.pb}x</div>
                         </td>
 
@@ -789,7 +844,7 @@ export function ThuySanDashboard() {
                 </p>
               </div>
               <span className="rounded bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 text-xs font-bold text-amber-300">
-                Tuần 06/11/2026: Cá tra thịt trắng vọt lên 35.000 – 38.000 đ/kg | Cá giống 50.000 – 55.000 đ/kg
+                Tuần 27/11/2026: Cá tra thịt trắng neo cao 35.000 – 38.500 đ/kg | Cá giống 50.000 – 58.000 đ/kg
               </span>
             </div>
 
@@ -919,10 +974,10 @@ export function ThuySanDashboard() {
               </p>
               <ul className="text-xs space-y-1.5 text-slate-300">
                 <li>
-                  <strong className="text-amber-400">AAM &amp; CCA:</strong> Tỷ lệ tự chủ thấp (chỉ 30-40%), phải mua cá tra thị trường $\rightarrow$ Nếu giá bán xuất khẩu FOB không tăng tương ứng thì <strong>biên lợi nhuận gộp sẽ bị co lại</strong>.
+                  <strong className="text-amber-400">AAM (Tự chủ 30-40%):</strong> Phải thu mua cá tra thị trường → Nếu giá bán xuất khẩu FOB không tăng tương ứng thì <strong>biên lợi nhuận gộp sẽ bị co lại</strong>.
                 </li>
                 <li>
-                  <strong className="text-emerald-400">ABT (Đặc thù ngoại lệ):</strong> Nghêu là nhuyễn thể ăn phù du tự nhiên, không tốn thức ăn công nghiệp $\rightarrow$ Biên lãi gộp miễn nhiễm với giá thức ăn, luôn neo đỉnh <strong>18-22%</strong>.
+                  <strong className="text-emerald-400">ABT (Đặc thù ngoại lệ):</strong> Nghêu là nhuyễn thể ăn phù du tự nhiên, không tốn thức ăn công nghiệp → Biên lãi gộp miễn nhiễm với giá thức ăn (đạt <strong>29,8%</strong> trong BCTC Q3/2026).
                 </li>
               </ul>
             </div>
@@ -947,16 +1002,16 @@ export function ThuySanDashboard() {
                   </div>
                   <div className="text-right">
                     <div className="flex items-baseline justify-end gap-1.5">
-                      <span className="text-xs text-slate-400">Lũy kế 10 Tháng: </span>
+                      <span className="text-xs text-slate-400">Lũy kế 11 Tháng: </span>
                       <span className="text-sm font-black text-emerald-400">
-                        {sec.total10mUSD.toLocaleString()} tr USD ({sec.growth10mYoY > 0 ? `+${sec.growth10mYoY}` : sec.growth10mYoY}%)
+                        {(sec.total11mUSD ?? sec.total10mUSD).toLocaleString()} tr USD ({formatSignedPct(sec.growth11mYoY ?? sec.growth10mYoY)})
                       </span>
                     </div>
                     <div className={cn(
                       'text-[11px] font-semibold',
-                      sec.octoberGrowthYoY >= 0 ? 'text-cyan-300' : 'text-rose-400'
+                      (sec.novemberGrowthYoY ?? sec.octoberGrowthYoY) >= 0 ? 'text-cyan-300' : 'text-rose-400'
                     )}>
-                      Tháng 10: {sec.octoberUSD.toLocaleString()} tr USD ({sec.octoberGrowthYoY > 0 ? `+${sec.octoberGrowthYoY}` : sec.octoberGrowthYoY}%)
+                      Tháng 11: {sec.novemberUSD ? `${sec.novemberUSD.toLocaleString()} tr USD ` : ''}({formatSignedPct(sec.novemberGrowthYoY ?? sec.octoberGrowthYoY)} YoY)
                     </div>
                   </div>
                 </div>
@@ -1017,15 +1072,15 @@ export function ThuySanDashboard() {
 
               <div className="rounded-lg border border-white/10 bg-[#0e1118] p-3 space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-white font-semibold">Tuyến Việt Nam $\rightarrow$ Bờ Tây Mỹ (US West Coast):</span>
+                  <span className="text-white font-semibold">Tuyến Việt Nam → Bờ Tây Mỹ (US West Coast):</span>
                   <span className="text-cyan-400 font-bold">~5.200 - 5.800 USD/cont</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white font-semibold">Tuyến Việt Nam $\rightarrow$ Bờ Đông Mỹ (US East Coast):</span>
+                  <span className="text-white font-semibold">Tuyến Việt Nam → Bờ Đông Mỹ (US East Coast):</span>
                   <span className="text-cyan-400 font-bold">~7.000 - 7.500 USD/cont</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white font-semibold">Tuyến Việt Nam $\rightarrow$ Châu Âu (Rotterdam/Hamburg):</span>
+                  <span className="text-white font-semibold">Tuyến Việt Nam → Châu Âu (Rotterdam/Hamburg):</span>
                   <span className="text-amber-400 font-bold">~6.500 - 7.200 USD/cont</span>
                 </div>
               </div>
