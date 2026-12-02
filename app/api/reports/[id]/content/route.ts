@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIp, checkInMemoryRateLimit, isSameOriginOrDirect } from "@/lib/security";
 import reportsSnapshot from "@/data/reports-snapshot.json";
-import { getNghienCuuAiReportBySlug } from "@/lib/nghien-cuu-ai-service";
+import { getNghienCuuAiReportBySlugAsync } from "@/lib/nghien-cuu-ai-service";
 
 // Chạy động (không static-cache) — nội dung lấy trực tiếp từ Drive mỗi request.
 export const dynamic = "force-dynamic";
@@ -51,7 +51,7 @@ export async function GET(
     (r) => r.driveDocId === id || r.slug === id || r.localSlug === id
   );
   const targetSlug = localMatch?.localSlug || id;
-  const localReport = getNghienCuuAiReportBySlug(targetSlug);
+  const localReport = await getNghienCuuAiReportBySlugAsync(targetSlug);
 
   if (localReport && localReport.markdown) {
     return NextResponse.json(

@@ -4,6 +4,7 @@ import { marked } from 'marked'
 import nghienCuuAiSnapshot from '@/data/nghien_cuu_ai_snapshot.json'
 import livePricesSnapshot from '@/data/nghien_cuu_ai_live_prices.json'
 import { getAllStocks } from '@/lib/longlivestock'
+import { fetchR2Text, listR2KeysByPrefix } from './r2-client'
 
 export interface NghienCuuAiReport {
   slug: string
@@ -153,7 +154,7 @@ export function getNghienCuuAiReportBySlug(slug: string): NghienCuuAiDetail | nu
   let markdown = ''
   if (fs.existsSync(filePath)) {
     markdown = fs.readFileSync(filePath, 'utf-8')
-  } else {
+  } else if (fs.existsSync(CONTENT_DIR)) {
     // Thử tìm theo filename
     const candidateFiles = fs.readdirSync(CONTENT_DIR)
     const matched = candidateFiles.find((f) => f.includes(report.slug) || f.startsWith(report.ticker || 'NONE'))
@@ -164,6 +165,36 @@ export function getNghienCuuAiReportBySlug(slug: string): NghienCuuAiDetail | nu
 
   const contentHtml = formatReportMarkdownToHtml(markdown)
 
+  return {
+    ...report,
+    markdown,
+    contentHtml,
+  }
+}
+
+export async function getNghienCuuAiReportBySlugAsync(slug: string): Promise<NghienCuuAiDetail | null> {
+  const local = getNghienCuuAiReportBySlug(slug)
+  if (local && local.markdown) return local
+
+  const normSlug = slug.toLowerCase().trim()
+  const allReports = getAllNghienCuuAiReports()
+  const report = allReports.find(
+    (r) => r.slug.toLowerCase() === normSlug || r.filename.toLowerCase() === normSlug
+  )
+  if (!report) return null
+
+  let markdown = (await fetchR2Text(`content/nghien_cuu_ai/${report.slug}.md`)) || ''
+  if (!markdown) {
+    const r2Files = listR2KeysByPrefix('content/nghien_cuu_ai/')
+    const matchedKey = r2Files.find(
+      (k) => k.includes(report.slug) || (report.ticker && path.basename(k).startsWith(report.ticker))
+    )
+    if (matchedKey) {
+      markdown = (await fetchR2Text(matchedKey)) || ''
+    }
+  }
+
+  const contentHtml = formatReportMarkdownToHtml(markdown)
   return {
     ...report,
     markdown,

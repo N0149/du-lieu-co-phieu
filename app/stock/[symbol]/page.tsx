@@ -22,9 +22,9 @@ import { buildCostBreakdownData } from '@/lib/cost-breakdown-service'
 import { buildDetailedBalanceSheetCashFlowData } from '@/lib/balance-sheet-cashflow-service'
 import { buildCapexFinancialData } from '@/lib/capex-financial-service'
 import { buildDebtDupontData } from '@/lib/debt-dupont-service'
-import { getAgmReport, getAvailableAgmTickers, getAgmKtpl } from '@/lib/agm-service'
-import { getBctcReport, getAvailableBctcTickers, hasBctcReportForPeriod } from '@/lib/bctc-service'
-import { getBctnReport, getAvailableBctnTickers } from '@/lib/bctn-service'
+import { getAgmReportAsync, getAvailableAgmTickers, getAgmKtpl } from '@/lib/agm-service'
+import { getBctcReportAsync, getAvailableBctcTickers, hasBctcReportForPeriod } from '@/lib/bctc-service'
+import { getBctnReportAsync, getAvailableBctnTickers } from '@/lib/bctn-service'
 import { getStockIcbHierarchy } from '@/lib/icb-service'
 import { getFinancialStatements } from '@/lib/financial-statements-db'
 import { getStockArticles, getStockArticlesAsync } from '@/lib/stock-articles-service'
@@ -185,14 +185,14 @@ export default async function StockDetailPage({
     getFinancialStatements(ticker, 'annual'),
     // Tối ưu on-demand: BCTC (~676 KB), ĐHĐCĐ (~56 KB) và BCTN (~100 KB) chỉ nạp SSR khi người dùng đang ở tab đó
     // Khi ở tab khác, dữ liệu được tải mượt mà on-demand khi chuyển tab, giảm 80% dung lượng HTML ban đầu
-    isAgmTab ? Promise.resolve(getAgmReport(ticker, 2026)) : Promise.resolve(null),
+    isAgmTab ? getAgmReportAsync(ticker, 2026) : Promise.resolve(null),
     Promise.resolve(getAvailableAgmTickers(2026)),
     // Tối ưu Payload chuẩn FireAnt: Chỉ nạp 676KB văn bản thuyết minh BCTC khi người dùng thực sự mở Tab Thuyết minh
     // Ở các tab khác, thuyết minh được client tải ngầm không làm phình to HTML/RSC ban đầu
-    isBctcTab ? Promise.resolve(getBctcReport(ticker, 'HopNhat', targetSsrPeriod)) : Promise.resolve(null),
-    isBctcTab ? Promise.resolve(getBctcReport(ticker, 'CongTyMe', targetSsrPeriod)) : Promise.resolve(null),
+    isBctcTab ? getBctcReportAsync(ticker, 'HopNhat', targetSsrPeriod) : Promise.resolve(null),
+    isBctcTab ? getBctcReportAsync(ticker, 'CongTyMe', targetSsrPeriod) : Promise.resolve(null),
     Promise.resolve(getAvailableBctcTickers()),
-    isBctnTab ? Promise.resolve(getBctnReport(ticker, 2025)) : Promise.resolve(null),
+    isBctnTab ? getBctnReportAsync(ticker, 2025) : Promise.resolve(null),
     Promise.resolve(getAvailableBctnTickers(2025)),
     isArticlesTab ? getStockArticlesAsync(ticker, manifestItem.n) : Promise.resolve(null),
   ])

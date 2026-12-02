@@ -6,7 +6,7 @@ import { getAuthenticatedUser } from "@/lib/auth-user-helper";
 import { isVipUser } from "@/lib/admin-auth";
 import { AuthGate } from "@/components/auth/AuthGate";
 import reportsSnapshot from "@/data/reports-snapshot.json";
-import { getNghienCuuAiReportBySlug } from "@/lib/nghien-cuu-ai-service";
+import { getNghienCuuAiReportBySlugAsync } from "@/lib/nghien-cuu-ai-service";
 import { ArrowLeft, BookOpen, ExternalLink, Sparkles } from "lucide-react";
 
 export default async function ReportDetailPage({
@@ -27,7 +27,7 @@ export default async function ReportDetailPage({
     (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
   );
   const localSlug = matchedSnapshot?.localSlug || docId;
-  const localReport = getNghienCuuAiReportBySlug(localSlug);
+  const localReport = await getNghienCuuAiReportBySlugAsync(localSlug);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0b0d11]">

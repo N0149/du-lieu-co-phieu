@@ -10,7 +10,7 @@ import { buildStockAiBundle } from '@/lib/ai-bundle-service'
 import { getStock, upside } from '@/lib/data'
 import { getEnrichedScreenerStocks, type ScreenerStockItem } from '@/lib/screener-data-service'
 import { getDisclosuresBySymbol, getRecentMarketDisclosures, type CorporateDisclosure } from '@/lib/disclosures'
-import { getBctnReport, getAvailableBctnTickers } from '@/lib/bctn-service'
+import { getBctnReportAsync, getAvailableBctnTickers } from '@/lib/bctn-service'
 import { fmtBillion, fmtNum, fmtPct, fmtPrice } from '@/lib/format'
 
 export function createDulieudautuMcpServer() {
@@ -42,7 +42,7 @@ export function createDulieudautuMcpServer() {
 
         // Nếu người dùng chỉ định đích danh muốn đọc riêng Báo Cáo Thường Niên (BCTN)
         if (docType === 'BCTN') {
-          const bctn = getBctnReport(sym)
+          const bctn = await getBctnReportAsync(sym)
           if (bctn && bctn.hasReport) {
             const sectionsSummary = bctn.sections
               .map(
@@ -590,7 +590,7 @@ export function createDulieudautuMcpServer() {
         if (type === 'BCTN') {
           if (symbol && symbol.trim()) {
             const sym = symbol.toUpperCase().trim()
-            const bctn = getBctnReport(sym)
+            const bctn = await getBctnReportAsync(sym)
             if (bctn && bctn.hasReport) {
               const secList = bctn.sections
                 .map((s) => `  - **${s.shortTitle || s.title}**: ${(s.rawMarkdown.length / 1024).toFixed(1)} KB${s.tableCount > 0 ? `, ${s.tableCount} bảng số liệu` : ''}`)
@@ -618,11 +618,13 @@ export function createDulieudautuMcpServer() {
           const available = getAvailableBctnTickers()
           const maxDisplay = Math.min(limit, 50)
           const sliceItems = available.slice(0, maxDisplay)
-          const lines = sliceItems.map((t, idx) => {
-            const r = getBctnReport(t)
-            const stats = r ? ` (${r.stats.sectionCount} mục, ${r.stats.tableCount} bảng, ${(r.stats.charCount / 1024).toFixed(0)} KB)` : ''
-            return `${idx + 1}. **${t}** - ${r?.title || `Báo Cáo Thường Niên ${t}`}${stats}`
-          })
+          const lines = await Promise.all(
+            sliceItems.map(async (t, idx) => {
+              const r = await getBctnReportAsync(t)
+              const stats = r ? ` (${r.stats.sectionCount} mục, ${r.stats.tableCount} bảng, ${(r.stats.charCount / 1024).toFixed(0)} KB)` : ''
+              return `${idx + 1}. **${t}** - ${r?.title || `Báo Cáo Thường Niên ${t}`}${stats}`
+            })
+          )
           return {
             content: [
               {

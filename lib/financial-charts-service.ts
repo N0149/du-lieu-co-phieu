@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { fetchR2Json } from './r2-client'
 
 export interface FinancialChartPayload {
   newFiscalDateQuarter?: string[]
@@ -109,6 +110,17 @@ export async function getFinancialChartData(
   }
 
   // 3. Tải dự phòng On-Demand từ API máy chủ dữ liệu nếu chưa có file
+  // 3. Tải từ Cloudflare R2 CDN trước khi fallback sang API gốc
+  const r2Data = await fetchR2Json<FinancialChartPayload>(`data/financial_charts/${periodType}/${sym}.json`)
+  if (r2Data) {
+    CHART_MEMORY_CACHE.set(cacheKey, {
+      data: r2Data,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    })
+    return r2Data
+  }
+
+  // 4. Tải dự phòng On-Demand từ API máy chủ dữ liệu nếu chưa có file
   const remoteData = await fetchRemoteChartData(sym, periodType)
   if (remoteData) {
     CHART_MEMORY_CACHE.set(cacheKey, {

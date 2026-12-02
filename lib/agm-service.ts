@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
+import { fetchR2Text, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
 
 export interface AgmSection {
   id: string
@@ -71,7 +72,7 @@ export function hasAgmReport(ticker: string, year = 2026): boolean {
     const extPath = path.join(EXTERNAL_DIR, `${sym}_ChiTiet_AGM_${year}.md`)
     if (fs.existsSync(extPath)) return true
   }
-  return false
+  return hasR2ManifestKey(`content/agm/${year}/${sym}_ChiTiet_AGM_${year}.md`)
 }
 
 let _cachedAgmTickers: { year: number; list: string[]; time: number } | null = null
@@ -107,6 +108,13 @@ export function getAvailableAgmTickers(year = 2026): string[] {
     } catch {
       // ignore
     }
+  }
+
+  // 3. Fallback: quét từ R2 manifest
+  for (const key of listR2KeysByPrefix(`content/agm/${year}/`)) {
+    if (!key.endsWith('.md')) continue
+    const t = path.basename(key).split('_')[0].toUpperCase()
+    if (t) tickerSet.add(t)
   }
 
   const result = Array.from(tickerSet).sort((a, b) => a.localeCompare(b))
@@ -164,6 +172,47 @@ export function getAgmReport(ticker: string, targetYear = 2026): AgmReportData |
   }
 
   const raw = fs.readFileSync(filePath, 'utf-8')
+  return parseAgmMarkdown(sym, selectedYear, availableYears, raw)
+}
+
+export async function getAgmReportAsync(ticker: string, targetYear = 2026): Promise<AgmReportData | null> {
+  const local = getAgmReport(ticker, targetYear)
+  if (local) return local
+
+  if (!ticker) return null
+  const sym = ticker.toUpperCase().trim()
+
+  const r2Keys = listR2KeysByPrefix('content/agm/')
+  const availableYears: number[] = []
+  const yearKeyMap = new Map<number, string>()
+
+  for (const key of r2Keys) {
+    const m = key.match(/^content\/agm\/(\d+)\/([^/]+)$/)
+    if (!m) continue
+    const y = Number(m[1])
+    if (m[2].toUpperCase() === `${sym}_CHITIET_AGM_${y}.MD`) {
+      if (!availableYears.includes(y)) availableYears.push(y)
+      yearKeyMap.set(y, key)
+    }
+  }
+  availableYears.sort((a, b) => b - a)
+  if (availableYears.length === 0) return null
+
+  const selectedYear = availableYears.includes(targetYear) ? targetYear : availableYears[0]
+  const key = yearKeyMap.get(selectedYear)
+  if (!key) return null
+
+  const raw = await fetchR2Text(key)
+  if (!raw) return null
+  return parseAgmMarkdown(sym, selectedYear, availableYears, raw)
+}
+
+export function parseAgmMarkdown(
+  sym: string,
+  selectedYear: number,
+  availableYears: number[],
+  raw: string
+): AgmReportData {
   const lines = raw.split('\n')
 
   // Extract title and subtitle

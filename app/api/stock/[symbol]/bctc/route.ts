@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getBctcReport, getAvailableBctcTickers, getAvailableBctcPeriods } from '@/lib/bctc-service'
+import { getBctcReportAsync, getAvailableBctcTickers, getAvailableBctcPeriods } from '@/lib/bctc-service'
 import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
 import { getCompanyWebsiteMeta } from '@/lib/company-website-service'
 
@@ -20,8 +20,10 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const period = searchParams.get('period') || undefined
 
-    const bctcDataHopNhat = getBctcReport(ticker, 'HopNhat', period)
-    const bctcDataCongTyMe = getBctcReport(ticker, 'CongTyMe', period)
+    const [bctcDataHopNhat, bctcDataCongTyMe] = await Promise.all([
+      getBctcReportAsync(ticker, 'HopNhat', period),
+      getBctcReportAsync(ticker, 'CongTyMe', period),
+    ])
     const availableTickers = getAvailableBctcTickers()
     const availablePeriods = getAvailableBctcPeriods(ticker)
     const websiteMeta = getCompanyWebsiteMeta(ticker)

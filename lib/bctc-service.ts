@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
+import { fetchR2Text, findFirstR2Key, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
 
 export interface BctcSection {
   id: string
@@ -203,6 +204,11 @@ export function hasBctcReport(ticker: string): boolean {
         }
       }
     }
+
+    const r2Prefix = sub ? `content/bctc/${sub}` : 'content/bctc'
+    for (const name of candidateNames) {
+      if (hasR2ManifestKey(`${r2Prefix}/${name}`)) return true
+    }
   }
   return false
 }
@@ -256,6 +262,9 @@ export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' |
       }
     }
   }
+  for (const f of files) {
+    if (hasR2ManifestKey(`content/bctc/${period}/${f}`)) return true
+  }
   return false
 }
 
@@ -276,6 +285,11 @@ export function getAvailableBctcTickersForPeriod(period: 'Ban_Nien_2026' | 'Quy_
   scan(path.join(LOCAL_DIR, period))
   if (EXTERNAL_DIR && fs.existsSync(/*turbopackIgnore: true*/ EXTERNAL_DIR)) {
     scan(path.join(EXTERNAL_DIR, period))
+  }
+  for (const key of listR2KeysByPrefix(`content/bctc/${period}/`)) {
+    if (!key.endsWith('.md')) continue
+    const t = path.basename(key).split('_')[0].toUpperCase()
+    if (t && t.length >= 3 && t.length <= 5) tickerSet.add(t)
   }
   return Array.from(tickerSet).sort((a, b) => a.localeCompare(b))
 }
@@ -323,6 +337,13 @@ export function getAvailableBctcTickers(): string[] {
     scanDir(EXTERNAL_DIR)
   }
 
+  // 3. Fallback: quét từ R2 manifest
+  for (const key of listR2KeysByPrefix('content/bctc/')) {
+    if (!key.endsWith('.md')) continue
+    const t = path.basename(key).split('_')[0].toUpperCase()
+    if (t && t.length >= 3 && t.length <= 5) tickerSet.add(t)
+  }
+
   const result = Array.from(tickerSet).sort((a, b) => a.localeCompare(b))
   _cachedBctcTickers = { list: result, time: now }
   return result
@@ -349,6 +370,10 @@ export function getAvailableBctcPeriods(ticker: string): BctcPeriodOption[] {
           if (fs.existsSync(/*turbopackIgnore: true*/ path.join(extDir, f))) return true
         }
       }
+    }
+    // 3. R2 manifest fallback
+    for (const f of files) {
+      if (hasR2ManifestKey(`content/bctc/${sub}/${f}`)) return true
     }
     return false
   }
@@ -536,6 +561,60 @@ export function extractSubNotesFromPhan5(p5Raw: string): BctcSplitNotesResult {
   }
 }
 
+function buildBctcCandidateFiles(
+  sym: string,
+  type: 'HopNhat' | 'CongTyMe',
+  preferredPeriod?: string
+): { scanSubDirs: string[]; candidateFiles: string[] } {
+  let scanSubDirs = PERIOD_SUBDIRS
+  let isStrictPeriod = false
+  if (preferredPeriod && preferredPeriod.trim()) {
+    scanSubDirs = [preferredPeriod.trim()]
+    isStrictPeriod = true
+  }
+
+  const isHN = type === 'HopNhat'
+  const suffix = isHN ? 'HN' : 'me'
+  let candidateFiles: string[] = []
+  if (isStrictPeriod && preferredPeriod === 'Ban_Nien_2026') {
+    candidateFiles = [
+      `${sym}_BN_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_BN_2026.md`] : []),
+      sym + '_ThuyetMinh_' + type + '.md',
+      ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md', sym + '_HopNhat_BanNien.md', sym + '_BanNien.md'] : [sym + '_CongTyMe_BanNien.md']),
+    ]
+  } else if (isStrictPeriod && preferredPeriod === 'Quy_3_2026') {
+    candidateFiles = [
+      `${sym}_Q3_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_Q3_2026.md`] : []),
+      sym + '_' + type + '_Q3.md',
+      sym + '_ThuyetMinh_' + type + '.md',
+      ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md'] : []),
+    ]
+  } else if (isStrictPeriod && (preferredPeriod === 'BCTC_2025' || preferredPeriod === '2025')) {
+    candidateFiles = [
+      `${sym}_2025_${suffix}.md`,
+      ...(isHN ? [`${sym}_2025.md`] : []),
+    ]
+  } else {
+    candidateFiles = [
+      `${sym}_Q3_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_Q3_2026.md`] : []),
+      `${sym}_BN_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_BN_2026.md`] : []),
+      `${sym}_Q4_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_Q4_2026.md`] : []),
+      `${sym}_2025_${suffix}.md`,
+      ...(isHN ? [`${sym}_2025.md`] : []),
+      sym + '_' + type + '_Q3.md',
+      sym + '_ThuyetMinh_' + type + '.md',
+      ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md', sym + '_HopNhat_BanNien.md'] : []),
+    ]
+  }
+
+  return { scanSubDirs, candidateFiles }
+}
+
 export function getBctcReport(
   ticker: string,
   preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
@@ -546,54 +625,8 @@ export function getBctcReport(
 
   const availableTypes: ('HopNhat' | 'CongTyMe')[] = []
 
-  // Nếu có preferredPeriod cụ thể (ví dụ 'Ban_Nien_2026' hoặc 'Quy_3_2026'): CHỈ QUÉT THƯ MỤC KỲ ĐÓ
-  let scanSubDirs = PERIOD_SUBDIRS
-  let isStrictPeriod = false
-  if (preferredPeriod && preferredPeriod.trim()) {
-    const pTrim = preferredPeriod.trim()
-    scanSubDirs = [pTrim]
-    isStrictPeriod = true
-  }
-
   const checkFileExists = (type: 'HopNhat' | 'CongTyMe') => {
-    const isHN = type === 'HopNhat'
-    const suffix = isHN ? 'HN' : 'me'
-    let candidateFiles: string[] = []
-    if (isStrictPeriod && preferredPeriod === 'Ban_Nien_2026') {
-      candidateFiles = [
-        `${sym}_BN_2026_${suffix}.md`,
-        ...(isHN ? [`${sym}_BN_2026.md`] : []),
-        sym + '_ThuyetMinh_' + type + '.md',
-        ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md', sym + '_HopNhat_BanNien.md', sym + '_BanNien.md'] : [sym + '_CongTyMe_BanNien.md']),
-      ]
-    } else if (isStrictPeriod && preferredPeriod === 'Quy_3_2026') {
-      candidateFiles = [
-        `${sym}_Q3_2026_${suffix}.md`,
-        ...(isHN ? [`${sym}_Q3_2026.md`] : []),
-        sym + '_' + type + '_Q3.md',
-        sym + '_ThuyetMinh_' + type + '.md',
-        ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md'] : []),
-      ]
-    } else if (isStrictPeriod && (preferredPeriod === 'BCTC_2025' || preferredPeriod === '2025')) {
-      candidateFiles = [
-        `${sym}_2025_${suffix}.md`,
-        ...(isHN ? [`${sym}_2025.md`] : []),
-      ]
-    } else {
-      candidateFiles = [
-        `${sym}_Q3_2026_${suffix}.md`,
-        ...(isHN ? [`${sym}_Q3_2026.md`] : []),
-        `${sym}_BN_2026_${suffix}.md`,
-        ...(isHN ? [`${sym}_BN_2026.md`] : []),
-        `${sym}_Q4_2026_${suffix}.md`,
-        ...(isHN ? [`${sym}_Q4_2026.md`] : []),
-        `${sym}_2025_${suffix}.md`,
-        ...(isHN ? [`${sym}_2025.md`] : []),
-        sym + '_' + type + '_Q3.md',
-        sym + '_ThuyetMinh_' + type + '.md',
-        ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md', sym + '_HopNhat_BanNien.md'] : []),
-      ]
-    }
+    const { scanSubDirs, candidateFiles } = buildBctcCandidateFiles(sym, type, preferredPeriod)
 
     for (const sub of scanSubDirs) {
       // 1. Local dir
@@ -638,6 +671,61 @@ export function getBctcReport(
     return null
   }
 
+  const raw = fs.readFileSync(activeFilePath, 'utf-8')
+  return parseBctcMarkdown(sym, selectedType, availableTypes, activeFilePath, raw)
+}
+
+export async function getBctcReportAsync(
+  ticker: string,
+  preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
+  preferredPeriod?: string
+): Promise<BctcReportData | null> {
+  const local = getBctcReport(ticker, preferredType, preferredPeriod)
+  if (local) return local
+
+  if (!ticker) return null
+  const sym = ticker.toUpperCase().trim()
+
+  const findR2KeyForType = (type: 'HopNhat' | 'CongTyMe') => {
+    const { scanSubDirs, candidateFiles } = buildBctcCandidateFiles(sym, type, preferredPeriod)
+    const keys: string[] = []
+    for (const sub of scanSubDirs) {
+      const prefix = sub ? `content/bctc/${sub}` : 'content/bctc'
+      for (const fname of candidateFiles) {
+        keys.push(`${prefix}/${fname}`)
+      }
+    }
+    return findFirstR2Key(keys)
+  }
+
+  const availableTypes: ('HopNhat' | 'CongTyMe')[] = []
+  const hopNhatKey = findR2KeyForType('HopNhat')
+  if (hopNhatKey) availableTypes.push('HopNhat')
+  const congTyMeKey = findR2KeyForType('CongTyMe')
+  if (congTyMeKey) availableTypes.push('CongTyMe')
+
+  if (availableTypes.length === 0) return null
+
+  const selectedType: 'HopNhat' | 'CongTyMe' = availableTypes.includes(preferredType)
+    ? preferredType
+    : availableTypes[0]
+
+  const activeKey = selectedType === 'HopNhat' ? hopNhatKey : congTyMeKey
+  if (!activeKey) return null
+
+  const raw = await fetchR2Text(activeKey)
+  if (!raw) return null
+
+  return parseBctcMarkdown(sym, selectedType, availableTypes, activeKey, raw)
+}
+
+export function parseBctcMarkdown(
+  sym: string,
+  selectedType: 'HopNhat' | 'CongTyMe',
+  availableTypes: ('HopNhat' | 'CongTyMe')[],
+  activeFilePath: string,
+  raw: string
+): BctcReportData {
   // Xác định kỳ báo cáo thực tế
   let periodKey = 'Quy_3_2026'
   let periodLabel = 'Báo cáo tài chính quý 3'
@@ -655,7 +743,6 @@ export function getBctcReport(
     periodLabel = 'Báo cáo tài chính năm 2025'
   }
 
-  const raw = fs.readFileSync(activeFilePath, 'utf-8')
   const lines = raw.split('\n')
 
   const defaultPeriodTitle =

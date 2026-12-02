@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getBctnReport, getAvailableBctnTickers } from '@/lib/bctn-service'
+import { getBctnReportAsync, getAvailableBctnTickers } from '@/lib/bctn-service'
 
 export const revalidate = 86400 // Cache 24 giờ
 
@@ -19,7 +19,7 @@ export async function GET(
     const yearParam = searchParams.get('year')
     const year = yearParam ? parseInt(yearParam, 10) : 2025
 
-    const bctnData = getBctnReport(ticker, year)
+    const bctnData = await getBctnReportAsync(ticker, year)
     const availableTickers = getAvailableBctnTickers(year)
 
     return NextResponse.json(

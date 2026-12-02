@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import crypto from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getReadOnlyDb, createLruCache } from './sqlite-cache'
+import { fetchR2Json } from './r2-client'
 
 const LOCAL_VAL_LRU = createLruCache<ValuationHistoryPayload>(150, 15 * 60 * 1000)
 
@@ -114,11 +115,17 @@ export async function getValuationHistory(symbol: string): Promise<ValuationHist
     }
   } catch {}
 
-  // 3. Đọc từ Supabase Cloud Database (<25ms, Vercel 24/7 khi tắt máy)
+  // 3. Đọc từ Cloudflare R2 CDN + Supabase Cloud Database (<30ms, Vercel 24/7 khi tắt máy)
   const now = Date.now()
   const cachedVal = VAL_MEMORY_CACHE.get(sym)
   if (cachedVal && cachedVal.expiresAt > now) {
     return cachedVal.data
+  }
+
+  const r2Data = await fetchR2Json<ValuationHistoryPayload>(`data/valuation_history/${sym}.json`)
+  if (r2Data && Array.isArray(r2Data.dates) && r2Data.dates.length > 0) {
+    VAL_MEMORY_CACHE.set(sym, { data: r2Data, expiresAt: now + VAL_CACHE_TTL_MS })
+    return r2Data
   }
 
   try {

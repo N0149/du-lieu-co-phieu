@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAgmReport, getAvailableAgmTickers } from '@/lib/agm-service'
+import { getAgmReportAsync, getAvailableAgmTickers } from '@/lib/agm-service'
 
 export const revalidate = 86400 // Cache 24 giờ
 
@@ -15,7 +15,7 @@ export async function GET(
   }
 
   try {
-    const agmData = getAgmReport(ticker, 2026)
+    const agmData = await getAgmReportAsync(ticker, 2026)
     const availableTickers = getAvailableAgmTickers(2026)
 
     return NextResponse.json(

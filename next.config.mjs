@@ -44,8 +44,6 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     '/stock/[symbol]': [
-      './data/financial_charts/**/*',
-      './data/valuation_history/**/*',
       './data/dividend_history/**/*',
       './data/segments/**/*',
       './data/industry-reports.json',
@@ -53,16 +51,21 @@ const nextConfig = {
       './data/company_reports_snapshot.json',
       './data/industry_reports_snapshot.json',
       './data/stock_evaluations_summary.json',
-      './content/bctc/**/*',
-      './content/nghien_cuu_ai/**/*',
       './data/nghien_cuu_ai_snapshot.json',
       './data/nghien_cuu_ai_live_prices.json',
+      './data/r2_content_manifest.json',
     ],
     '/api/stock/[symbol]/prices': [
       './data/price_history/**/*',
     ],
     '/api/stock/[symbol]/bctc': [
-      './content/bctc/**/*',
+      './data/r2_content_manifest.json',
+    ],
+    '/api/stock/[symbol]/bctn': [
+      './data/r2_content_manifest.json',
+    ],
+    '/api/stock/[symbol]/agm': [
+      './data/r2_content_manifest.json',
     ],
     '/api/analyst-reports': [
       './data/company_reports_snapshot.json',
@@ -112,30 +115,32 @@ const nextConfig = {
       './data/world_market_snapshot.json',
     ],
     '/mcp': [
-      './content/agm/**/*',
-      './content/bctc/**/*',
-      './content/nghien_cuu_ai/**/*',
       './data/longlive_manifest.json',
       './data/reports-snapshot.json',
       './data/disclosures_snapshot.json',
       './data/screener_stocks_snapshot.json',
       './data/nghien_cuu_ai_snapshot.json',
       './data/nghien_cuu_ai_live_prices.json',
+      './data/r2_content_manifest.json',
     ],
     '/api/mcp': [
-      './content/agm/**/*',
-      './content/bctc/**/*',
-      './content/nghien_cuu_ai/**/*',
       './data/longlive_manifest.json',
       './data/reports-snapshot.json',
       './data/disclosures_snapshot.json',
       './data/screener_stocks_snapshot.json',
       './data/nghien_cuu_ai_snapshot.json',
       './data/nghien_cuu_ai_live_prices.json',
+      './data/r2_content_manifest.json',
     ],
   },
   outputFileTracingExcludes: {
     '*': [
+      'content/bctc/**',
+      'content/bctn/**',
+      'content/agm/**',
+      'content/nghien_cuu_ai/**',
+      'data/financial_charts/**',
+      'data/valuation_history/**',
       'data/evaluation_cache/**',
       'data/shareholder_cache/**',
       'data/notes-cache/**',
@@ -148,8 +153,6 @@ const nextConfig = {
       'data/**/*.db',
       'scripts/**',
     ],
-    '/mcp': ['data/financial_charts/**'],
-    '/api/mcp': ['data/financial_charts/**'],
   },
   images: {
     unoptimized: true,

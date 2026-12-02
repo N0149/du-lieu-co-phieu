@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
+import { fetchR2Text, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
 
 export type BctnSectionCategory =
   | 'intro'
@@ -158,7 +159,8 @@ export function hasBctnReport(ticker: string, year = 2025): boolean {
   const localPath = path.join(process.cwd(), 'content', 'bctn', String(year), `${sym}_BCTN_${year}.md`)
   if (fs.existsSync(localPath)) return true
 
-  return false
+  // 3. Fallback: kiểm tra trên R2 manifest (Production khi loại trừ content/bctn khỏi bundle)
+  return hasR2ManifestKey(`content/bctn/${year}/${sym}_BCTN_${year}.md`)
 }
 
 let _cachedBctnTickers: { year: number; list: string[]; time: number } | null = null
@@ -201,6 +203,16 @@ export function getAvailableBctnTickers(year = 2025): string[] {
         })
     } catch {
       // ignore
+    }
+  }
+
+  // 3. Fallback: quét từ R2 manifest khi content/bctn không nằm trong bundle
+  for (const key of listR2KeysByPrefix(`content/bctn/${year}/`)) {
+    if (!key.endsWith('.md')) continue
+    const base = path.basename(key)
+    const parts = base.split('_')
+    if (parts.length >= 2 && parts[0]) {
+      tickerSet.add(parts[0].toUpperCase())
     }
   }
 
@@ -260,6 +272,47 @@ export function getBctnReport(ticker: string, targetYear = 2025): BctnReportData
   }
 
   const raw = fs.readFileSync(filePath, 'utf-8')
+  return parseBctnMarkdown(sym, selectedYear, availableYears, raw)
+}
+
+export async function getBctnReportAsync(ticker: string, targetYear = 2025): Promise<BctnReportData | null> {
+  const local = getBctnReport(ticker, targetYear)
+  if (local) return local
+
+  if (!ticker) return null
+  const sym = ticker.toUpperCase().trim()
+
+  const r2Keys = listR2KeysByPrefix('content/bctn/')
+  const availableYears: number[] = []
+  const yearKeyMap = new Map<number, string>()
+
+  for (const key of r2Keys) {
+    const m = key.match(/^content\/bctn\/(\d+)\/([^/]+)$/)
+    if (!m) continue
+    const y = Number(m[1])
+    if (m[2].toUpperCase() === `${sym}_BCTN_${y}.MD`) {
+      if (!availableYears.includes(y)) availableYears.push(y)
+      yearKeyMap.set(y, key)
+    }
+  }
+  availableYears.sort((a, b) => b - a)
+  if (availableYears.length === 0) return null
+
+  const selectedYear = availableYears.includes(targetYear) ? targetYear : availableYears[0]
+  const key = yearKeyMap.get(selectedYear)
+  if (!key) return null
+
+  const raw = await fetchR2Text(key)
+  if (!raw) return null
+  return parseBctnMarkdown(sym, selectedYear, availableYears, raw)
+}
+
+export function parseBctnMarkdown(
+  sym: string,
+  selectedYear: number,
+  availableYears: number[],
+  raw: string
+): BctnReportData {
   const lines = raw.split('\n')
 
   // Trích xuất tiêu đề chính và phụ

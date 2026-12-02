@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import {
-  getNghienCuuAiReportBySlug,
+  getNghienCuuAiReportBySlugAsync,
   getNghienCuuAiReportsForTicker,
   getAllNghienCuuAiReports,
 } from '@/lib/nghien-cuu-ai-service'
@@ -27,10 +27,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  let report = getNghienCuuAiReportBySlug(slug)
+  let report = await getNghienCuuAiReportBySlugAsync(slug)
   if (!report && slug.length <= 5) {
     const list = getNghienCuuAiReportsForTicker(slug)
-    if (list.length > 0) report = getNghienCuuAiReportBySlug(list[0].slug)
+    if (list.length > 0) report = await getNghienCuuAiReportBySlugAsync(list[0].slug)
   }
 
   if (!report) {
@@ -49,10 +49,10 @@ export default async function NghienCuuAiDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  let report = getNghienCuuAiReportBySlug(slug)
+  let report = await getNghienCuuAiReportBySlugAsync(slug)
   if (!report && slug.length <= 5) {
     const list = getNghienCuuAiReportsForTicker(slug)
-    if (list.length > 0) report = getNghienCuuAiReportBySlug(list[0].slug)
+    if (list.length > 0) report = await getNghienCuuAiReportBySlugAsync(list[0].slug)
   }
 
   if (!report) {

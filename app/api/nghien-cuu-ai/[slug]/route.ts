@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
-  getNghienCuuAiReportBySlug,
+  getNghienCuuAiReportBySlugAsync,
   getAllNghienCuuAiReports,
   getNghienCuuAiReportsForTicker,
 } from '@/lib/nghien-cuu-ai-service'
@@ -18,11 +18,11 @@ export async function GET(
     }
 
     // Hỗ trợ tra cứu theo slug hoặc mã cổ phiếu
-    let report = getNghienCuuAiReportBySlug(slug)
+    let report = await getNghienCuuAiReportBySlugAsync(slug)
     if (!report && slug.length <= 5) {
       const tickerReports = getNghienCuuAiReportsForTicker(slug)
       if (tickerReports.length > 0) {
-        report = getNghienCuuAiReportBySlug(tickerReports[0].slug)
+        report = await getNghienCuuAiReportBySlugAsync(tickerReports[0].slug)
       }
     }
 

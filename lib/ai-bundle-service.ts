@@ -4,6 +4,7 @@ import { getStockByTicker, getLocalCoreCard } from '@/lib/longlivestock'
 import { getStock, upside, marginOfSafety } from '@/lib/data'
 import { getLocalFinancialStatements } from '@/lib/financial-statements-db'
 import { fmtBillion, fmtNum, fmtPct, fmtPrice } from '@/lib/format'
+import { fetchR2Text, listR2KeysByPrefix } from './r2-client'
 
 export interface AttachedStockDoc {
   filename: string
@@ -175,6 +176,66 @@ export function getAttachedDocumentsForStock(tickerSymbol: string): AttachedStoc
   return docs
 }
 
+function classifyR2Category(key: string): string {
+  if (key.startsWith('content/bctc/Quy_3_2026/')) return 'Thuyết minh BCTC Quý 3/2026'
+  if (key.startsWith('content/bctc/Ban_Nien_2026/')) return 'Thuyết minh BCTC Bán Niên 2026'
+  if (key.startsWith('content/bctc/BCTC_2025/')) return 'Thuyết minh BCTC Năm 2025 (Kiểm toán)'
+  if (key.startsWith('content/bctc/Quy_4_2026/')) return 'Thuyết minh BCTC Quý 4/2026'
+  if (key.startsWith('content/bctc/')) return 'Thuyết minh BCTC'
+  const bctnMatch = key.match(/^content\/bctn\/(\d+)\//)
+  if (bctnMatch) return `Báo Cáo Thường Niên Năm ${bctnMatch[1]} (BCTN)`
+  const agmMatch = key.match(/^content\/agm\/(\d+)\//)
+  if (agmMatch) return `Tài liệu ĐHĐCĐ AGM ${agmMatch[1]}`
+  if (key.startsWith('content/nghien_cuu_ai/')) return 'Nghiên cứu chuyên sâu AI & Định giá'
+  return 'Tài liệu doanh nghiệp'
+}
+
+export async function getAttachedDocumentsForStockAsync(tickerSymbol: string): Promise<AttachedStockDoc[]> {
+  const sym = tickerSymbol.toUpperCase().trim()
+  const symLower = tickerSymbol.toLowerCase().trim()
+  const docs = getAttachedDocumentsForStock(sym)
+  const seenFilenames = new Set(docs.map((d) => d.filename.toUpperCase()))
+
+  const r2Keys = listR2KeysByPrefix('content/').filter((k) => {
+    if (!k.endsWith('.md')) return false
+    const f = path.basename(k)
+    if (seenFilenames.has(f.toUpperCase())) return false
+    const u = f.toUpperCase()
+    const l = f.toLowerCase()
+    return (
+      u.startsWith(sym + '_') ||
+      u.startsWith(sym + '-') ||
+      u.startsWith(sym + '.') ||
+      l.startsWith(symLower + '-') ||
+      l.startsWith(symLower + '_')
+    )
+  })
+
+  if (r2Keys.length > 0) {
+    const fetched = await Promise.all(
+      r2Keys.map(async (key) => {
+        const content = await fetchR2Text(key)
+        if (!content) return null
+        const filename = path.basename(key)
+        return {
+          filename,
+          category: classifyR2Category(key),
+          sizeKb: (Buffer.byteLength(content, 'utf8') / 1024).toFixed(1),
+          rawMarkdown: content,
+        } as AttachedStockDoc
+      })
+    )
+    for (const item of fetched) {
+      if (item && !seenFilenames.has(item.filename.toUpperCase())) {
+        seenFilenames.add(item.filename.toUpperCase())
+        docs.push(item)
+      }
+    }
+  }
+
+  return docs
+}
+
 /**
  * Hàm chính: Tạo gói dữ liệu AI đính kèm trực tiếp các tài liệu bóc tách của mã cổ phiếu
  * Mô phỏng trải nghiệm kéo thả/đính kèm trực tiếp file vào khung chat Gemini
@@ -204,8 +265,8 @@ export async function buildStockAiBundle(tickerSymbol: string): Promise<AiBundle
 
   const quarterKqkdTable = formatQuarterKqkdTable(sym)
 
-  // 2. Quét chính xác các tài liệu mang tên mã cổ phiếu đó
-  const attachedDocs = getAttachedDocumentsForStock(sym)
+  // 2. Quét chính xác các tài liệu mang tên mã cổ phiếu đó (Local -> R2 CDN fallback)
+  const attachedDocs = await getAttachedDocumentsForStockAsync(sym)
 
   // 3. Danh sách tài liệu đính kèm
   const docListSummary =
