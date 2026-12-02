@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
-import { fetchR2Text, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
+import { ensureFreshR2Manifest, fetchR2Text, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
 
 export type BctnSectionCategory =
   | 'intro'
@@ -281,6 +281,7 @@ export async function getBctnReportAsync(ticker: string, targetYear = 2025): Pro
 
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
+  await ensureFreshR2Manifest()
 
   const r2Keys = listR2KeysByPrefix('content/bctn/')
   const availableYears: number[] = []

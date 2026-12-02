@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
-import { fetchR2Text, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
+import { ensureFreshR2Manifest, fetchR2Text, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
 
 export interface AgmSection {
   id: string
@@ -181,6 +181,7 @@ export async function getAgmReportAsync(ticker: string, targetYear = 2026): Prom
 
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
+  await ensureFreshR2Manifest()
 
   const r2Keys = listR2KeysByPrefix('content/agm/')
   const availableYears: number[] = []

@@ -4,7 +4,7 @@ import { marked } from 'marked'
 import nghienCuuAiSnapshot from '@/data/nghien_cuu_ai_snapshot.json'
 import livePricesSnapshot from '@/data/nghien_cuu_ai_live_prices.json'
 import { getAllStocks } from '@/lib/longlivestock'
-import { fetchR2Text, listR2KeysByPrefix } from './r2-client'
+import { ensureFreshR2Manifest, fetchR2Text, listR2KeysByPrefix } from './r2-client'
 
 export interface NghienCuuAiReport {
   slug: string
@@ -185,6 +185,7 @@ export async function getNghienCuuAiReportBySlugAsync(slug: string): Promise<Ngh
 
   let markdown = (await fetchR2Text(`content/nghien_cuu_ai/${report.slug}.md`)) || ''
   if (!markdown) {
+    await ensureFreshR2Manifest()
     const r2Files = listR2KeysByPrefix('content/nghien_cuu_ai/')
     const matchedKey = r2Files.find(
       (k) => k.includes(report.slug) || (report.ticker && path.basename(k).startsWith(report.ticker))

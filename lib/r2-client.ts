@@ -12,6 +12,7 @@ const GITHUB_RAW_BASE =
   process.env.GITHUB_RAW_BASE || 'https://raw.githubusercontent.com/N0149/du-lieu-co-phieu/main'
 
 const MANIFEST_PATH = path.join(process.cwd(), 'data', 'r2_content_manifest.json')
+const MANIFEST_REFRESH_TTL_MS = 5 * 60 * 1000 // Tự động kiểm tra manifest mới trên R2 mỗi 5 phút
 
 interface R2Manifest {
   generatedAt: string
@@ -22,24 +23,78 @@ interface R2Manifest {
 
 let manifestSetCache: Set<string> | null = null
 let manifestFilesCache: string[] | null = null
-let manifestLoadedAt = 0
+let manifestDiskLoaded = false
+let manifestRemoteFetchedAt = 0
+let manifestRefreshPromise: Promise<void> | null = null
 
-function loadManifest(): { set: Set<string>; files: string[] } {
-  const now = Date.now()
-  if (manifestSetCache && manifestFilesCache && now - manifestLoadedAt < 60_000) {
-    return { set: manifestSetCache, files: manifestFilesCache }
-  }
+function seedManifestFromDisk() {
+  if (manifestDiskLoaded) return
+  manifestDiskLoaded = true
   try {
     if (fs.existsSync(MANIFEST_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8')) as R2Manifest
       const files = Array.isArray(parsed?.files) ? parsed.files : []
-      manifestFilesCache = files
-      manifestSetCache = new Set(files)
-      manifestLoadedAt = now
-      return { set: manifestSetCache, files: manifestFilesCache }
+      if (files.length > 0) {
+        manifestFilesCache = files
+        manifestSetCache = new Set(files)
+      }
     }
   } catch {
     // ignore
+  }
+}
+
+async function fetchManifestFromR2(): Promise<void> {
+  try {
+    let raw = await fetchS3SignedText('content_manifest.json', 3500)
+    if (raw == null && R2_PUBLIC_URL) {
+      raw = await fetchPublicUrl(`${R2_PUBLIC_URL}/content_manifest.json`, 3500)
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw) as R2Manifest
+      const files = Array.isArray(parsed?.files) ? parsed.files : []
+      if (files.length > 0) {
+        manifestFilesCache = files
+        manifestSetCache = new Set(files)
+      }
+    }
+  } catch {
+    // Giữ nguyên manifest hiện có nếu mạng lỗi
+  } finally {
+    manifestRemoteFetchedAt = Date.now()
+    manifestRefreshPromise = null
+  }
+}
+
+/**
+ * Đảm bảo danh sách file trên R2 (content_manifest.json) luôn mới (TTL 5 phút).
+ * Nhờ đó chỉ cần chạy `pnpm run sync-r2` là Web & MCP tự nhận mã mới không cần commit/redeploy Vercel.
+ */
+export async function ensureFreshR2Manifest(): Promise<void> {
+  seedManifestFromDisk()
+  const now = Date.now()
+  if (now - manifestRemoteFetchedAt < MANIFEST_REFRESH_TTL_MS) {
+    return
+  }
+  if (!manifestRefreshPromise) {
+    manifestRefreshPromise = fetchManifestFromR2()
+  }
+  await manifestRefreshPromise
+}
+
+function loadManifest(): { set: Set<string>; files: string[] } {
+  seedManifestFromDisk()
+  const now = Date.now()
+  // Nếu đã quá 5 phút kể từ lần sync từ R2 -> kích hoạt làm mới ngầm không chặn luồng đồng bộ
+  if (
+    process.env.NODE_ENV === 'production' &&
+    now - manifestRemoteFetchedAt >= MANIFEST_REFRESH_TTL_MS &&
+    !manifestRefreshPromise
+  ) {
+    manifestRefreshPromise = fetchManifestFromR2()
+  }
+  if (manifestSetCache && manifestFilesCache) {
+    return { set: manifestSetCache, files: manifestFilesCache }
   }
   return { set: new Set(), files: [] }
 }
@@ -138,7 +193,7 @@ async function fetchS3SignedText(normKey: string, timeoutMs: number): Promise<st
         Authorization: authHeader,
       },
       signal: AbortSignal.timeout(timeoutMs),
-      next: { revalidate: 3600 },
+      cache: 'no-store',
     })
     if (!res.ok) return null
     return await res.text()
@@ -164,7 +219,7 @@ async function fetchPublicUrl(url: string, timeoutMs: number): Promise<string | 
 }
 
 /**
- * Tải nội dung text (.md / .json) từ Cloudflare R2 (S3 API -> R2 Custom Domain -> R2 Dev -> GitHub Raw CDN)
+ * Tải nội dung text (.md / .json) từ Cloudflare R2 (S3 API -> R2 Dev -> cdn.dulieudautu.com -> GitHub Raw CDN)
  * kèm cache RAM & Next.js ISR.
  */
 export async function fetchR2Text(
@@ -175,6 +230,7 @@ export async function fetchR2Text(
   const { requireManifest = true, timeoutMs = 4500 } = options
 
   if (requireManifest) {
+    await ensureFreshR2Manifest()
     const { files, set } = loadManifest()
     if (files.length > 0 && !set.has(norm)) {
       return null
@@ -201,7 +257,7 @@ export async function fetchR2Text(
     text = await fetchPublicUrl(`${R2_PUBLIC_URL}/${encodedPath}`, timeoutMs)
   }
 
-  // 4. Fallback GitHub Raw CDN (phòng trường hợp Cloudflare Bot Fight Mode chặn AWS IP)
+  // 4. Fallback GitHub Raw CDN
   if (text == null && GITHUB_RAW_BASE) {
     text = await fetchPublicUrl(`${GITHUB_RAW_BASE}/${encodedPath}`, timeoutMs)
   }

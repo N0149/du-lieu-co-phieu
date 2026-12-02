@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
-import { fetchR2Text, findFirstR2Key, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
+import { ensureFreshR2Manifest, fetchR2Text, findFirstR2Key, hasR2ManifestKey, listR2KeysByPrefix } from './r2-client'
 
 export interface BctcSection {
   id: string
@@ -685,6 +685,7 @@ export async function getBctcReportAsync(
 
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
+  await ensureFreshR2Manifest()
 
   const findR2KeyForType = (type: 'HopNhat' | 'CongTyMe') => {
     const { scanSubDirs, candidateFiles } = buildBctcCandidateFiles(sym, type, preferredPeriod)

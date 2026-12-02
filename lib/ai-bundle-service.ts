@@ -4,7 +4,7 @@ import { getStockByTicker, getLocalCoreCard } from '@/lib/longlivestock'
 import { getStock, upside, marginOfSafety } from '@/lib/data'
 import { getLocalFinancialStatements } from '@/lib/financial-statements-db'
 import { fmtBillion, fmtNum, fmtPct, fmtPrice } from '@/lib/format'
-import { fetchR2Text, listR2KeysByPrefix } from './r2-client'
+import { ensureFreshR2Manifest, fetchR2Text, listR2KeysByPrefix } from './r2-client'
 
 export interface AttachedStockDoc {
   filename: string
@@ -196,6 +196,7 @@ export async function getAttachedDocumentsForStockAsync(tickerSymbol: string): P
   const docs = getAttachedDocumentsForStock(sym)
   const seenFilenames = new Set(docs.map((d) => d.filename.toUpperCase()))
 
+  await ensureFreshR2Manifest()
   const r2Keys = listR2KeysByPrefix('content/').filter((k) => {
     if (!k.endsWith('.md')) return false
     const f = path.basename(k)

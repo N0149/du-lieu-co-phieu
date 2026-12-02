@@ -47,6 +47,7 @@ const TRACKED_DATA_TARGETS = [
   'data/funds_snapshot.json',
   'data/disclosures_snapshot.json',
   'data/corporate_disclosures.db',
+  'data/r2_content_manifest.json',
   'lib/funds-data.ts',
 ];
 
@@ -205,6 +206,9 @@ async function main() {
 
   // Bước 9: Công bố thông tin 3 sàn (HOSE, HNX, UPCoM)
   runCommand('node', ['scripts/sync-disclosures.mjs'], 'Đồng bộ Công bố thông tin 3 sàn (HOSE, HNX, UPCoM)');
+
+  // Bước 10: Đồng bộ kho tài liệu (BCTC, BCTN, AGM, Charts) lên Cloudflare R2
+  runCommand('node', ['scripts/sync-to-r2.mjs'], 'Đồng bộ kho tài liệu BCTC, BCTN, AGM & Charts lên Cloudflare R2');
 
   // Cập nhật mốc thời gian thành công
   try {
