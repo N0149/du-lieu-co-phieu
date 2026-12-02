@@ -6818,5 +6818,45 @@
     "url": "https://vietstock.vn/2026/12/pvp-nghi-quyet-va-bien-ban-hop-dhdcd-bat-thuong-2026-737-1520136.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-12-02 18:04:52"
+  },
+  "vts_news_1520154": {
+    "ticker": "LIX",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "LIX: Nghị quyết HĐQT về việc thông qua tài liệu họp ĐHĐCĐ bất thường năm 2026",
+    "date": "02/12/2026 17:53",
+    "url": "https://vietstock.vn/2026/12/lix-nghi-quyet-hdqt-ve-viec-thong-qua-tai-lieu-hop-dhdcd-bat-thuong-nam-2026-737-1520154.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-02 19:44:15"
+  },
+  "vts_news_1520152": {
+    "ticker": "MDG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "MDG: Nghị quyết HĐQT về việc phát hành cổ phiếu theo chương trình lựa chọn cho người lao động năm 2026",
+    "date": "02/12/2026 17:57",
+    "url": "https://vietstock.vn/2026/12/mdg-nghi-quyet-hdqt-ve-viec-phat-hanh-co-phieu-theo-chuong-trinh-lua-chon-cho-nguoi-lao-dong-nam-2026-737-1520152.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-02 19:44:16"
+  },
+  "vts_news_1519897": {
+    "ticker": "DPR",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "DPR: Thông báo ngày ĐKCC nhận cổ phiếu phát hành do thực hiện tăng vốn cổ phần từ NVCSH",
+    "date": "02/12/2026 09:52",
+    "url": "https://vietstock.vn/2026/12/dpr-thong-bao-ngay-dkcc-nhan-co-phieu-phat-hanh-do-thuc-hien-tang-von-co-phan-tu-nvcsh-830-1519897.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-02 19:44:17"
+  },
+  "vts_news_1520034": {
+    "ticker": "VGT",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "VGT: Tài liệu lấy ý kiến cổ đông bằng văn bản",
+    "date": "02/12/2026 15:24",
+    "url": "https://vietstock.vn/2026/12/vgt-tai-lieu-lay-y-kien-co-dong-bang-van-ban-830-1520034.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-02 19:44:18"
   }
 }
