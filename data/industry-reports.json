@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-01T13:00:25.845Z",
-  "total": 521,
+  "updatedAt": "2026-12-02T10:55:37.170Z",
+  "total": 523,
   "availableSectors": [
     "Bán lẻ",
     "Bảo hiểm",
@@ -10,6 +10,8 @@
     "Bất động sản dân cư",
     "Bất động sản khu công nghiệp",
     "Cao su",
+    "Chăn nuôi",
+    "Chưa phân loại",
     "Chứng khoán",
     "Công nghệ",
     "Công nghệ và Viễn thông",
@@ -49,6 +51,40 @@
     "Điện"
   ],
   "reports": [
+    {
+      "id": "wd_ind_27043",
+      "slug": "chan-nuoi-bao-cao-thi-truong-heo-hoi-quy-3-2026-nhu-cau-yeu-tiep-tuc-anh-huong-gia-thit-heo-toan-cau-wd_ind_27043",
+      "title": "Báo cáo Thị trường heo hơi quý 3/2026: Nhu cầu yếu tiếp tục ảnh hưởng giá thịt heo toàn cầu",
+      "source": "VIETNAMBIZ",
+      "date": "2026-12-01",
+      "displayDate": "01/12/2026",
+      "scope": "sector",
+      "sectorName": "Chăn nuôi",
+      "symbol": null,
+      "description": "Báo cáo Thị trường heo hơi quý 3/2026: Nhu cầu yếu tiếp tục ảnh hưởng giá thịt heo toàn cầu",
+      "pageCount": 0,
+      "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27435_VIETNAMBIZ_2026-12-01.pdf",
+      "thumbnailUrl": "",
+      "recommendation": null,
+      "targetPrice": null
+    },
+    {
+      "id": "wd_ind_27045",
+      "slug": "ngan-hang-bao-cao-nganh-ngan-hang-gia-co-phieu-dang-phan-anh-dieu-gi-wd_ind_27045",
+      "title": "Báo cáo ngành Ngân hàng: Giá cổ phiếu đang phản ánh điều gì?",
+      "source": "YUANTA",
+      "date": "2026-11-30",
+      "displayDate": "30/11/2026",
+      "scope": "sector",
+      "sectorName": "Ngân hàng",
+      "symbol": null,
+      "description": "Báo cáo ngành Ngân hàng: Giá cổ phiếu đang phản ánh điều gì?",
+      "pageCount": 0,
+      "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27436_YUANTA_2026-11-30.pdf",
+      "thumbnailUrl": "",
+      "recommendation": null,
+      "targetPrice": null
+    },
     {
       "id": "23277",
       "slug": "bao-cao-nganh-ngan-hang-cho-tin-hieu-lai-suat",

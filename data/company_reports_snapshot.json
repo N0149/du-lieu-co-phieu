@@ -1,5 +1,200 @@
 [
   {
+    "id": "wd_27042",
+    "symbol": "PDR",
+    "title": "Báo cáo cập nhật KQKD 9T/2026",
+    "slug": "pdr-bao-cao-cap-nhat-kqkd-9t-2026-wd_27042",
+    "source": "VFS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": "MUA",
+    "targetPrice": 18000,
+    "pageCount": 0,
+    "description": "CTCP Phát triển Bất động sản Phát Đạt | Ngành: Bất động sản dân cư | Kỳ vọng tăng giá (Upside): 65.1% | Dự phóng LNST: 523 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27442_VFS_2026-12-01.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27040",
+    "symbol": "BWE",
+    "title": "Nền tảng dòng tiền ổn định từ ngành nghề kinh doanh thiết yếu",
+    "slug": "bwe-nen-tang-dong-tien-on-dinh-tu-nganh-nghe-kinh-doanh-thiet-yeu-wd_27040",
+    "source": "VDS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": "MUA",
+    "targetPrice": 48900,
+    "pageCount": 0,
+    "description": "CTCP - Tổng công ty Nước - Môi trường Bình Dương | Ngành: Nước sạch | Kỳ vọng tăng giá (Upside): 18.7% | Dự phóng LNST: 1131 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27432_VDS_2026-12-01.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27039",
+    "symbol": "SIP",
+    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "sip-bao-cao-cap-nhat-kqkd-q3-2026-wd_27039",
+    "source": "TCBS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "CTCP Đầu tư Sài Gòn VRG | Ngành: Bất động sản công nghiệp | Dự phóng LNST: 1333 tỷ đồng",
+    "downloadUrl": "",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27038",
+    "symbol": "GEG",
+    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "geg-bao-cao-cap-nhat-kqkd-q3-2026-wd_27038",
+    "source": "TCBS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "CTCP Điện Gia Lai | Ngành: Điện | Dự phóng LNST: 376 tỷ đồng",
+    "downloadUrl": "",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27037",
+    "symbol": "CII",
+    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "cii-bao-cao-cap-nhat-kqkd-q3-2026-wd_27037",
+    "source": "TCBS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "CTCP Đầu tư Hạ tầng Kỹ thuật Thành phố Hồ Chí Minh | Ngành: Xây dựng cầu đường | Dự phóng LNST: 54 tỷ đồng",
+    "downloadUrl": "",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27031",
+    "symbol": "DPM",
+    "title": "Hưởng lợi kép từ giá urê tăng cao và chính sách thuế GTGT 5%",
+    "slug": "dpm-huong-loi-kep-tu-gia-ure-tang-cao-va-chinh-sach-thue-gtgt-5-wd_27031",
+    "source": "FPTS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": "TRUNG LẬP",
+    "targetPrice": 20400,
+    "pageCount": 0,
+    "description": "Tổng Công ty Phân bón và Hóa chất Dầu khí - CTCP | Ngành: Phân bón | Kỳ vọng tăng giá (Upside): 14.9% | Dự phóng LNST: 1654 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27424_FPTS_2026-12-01.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27044",
+    "symbol": "TV2",
+    "title": "Báo cáo ngắn Cập nhật kết quả kinh doanh CTCP Tư vấn Xây dựng Điện 2",
+    "slug": "tv2-bao-cao-ngan-cap-nhat-ket-qua-kinh-doanh-ctcp-tu-van-xay-dung-dien-2-wd_27044",
+    "source": "VIKKIBANKS",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "CTCP Tư vấn Xây dựng Điện 2 | Ngành: Dịch vụ tư vấn xây dựng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27434_VIKKIBANKS_2026-11-30.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27041",
+    "symbol": "VGC",
+    "title": "Báo cáo khuyến nghị doanh nghiệp",
+    "slug": "vgc-bao-cao-khuyen-nghi-doanh-nghiep-wd_27041",
+    "source": "VFS",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 54400,
+    "pageCount": 0,
+    "description": "Tổng Công ty Viglacera - CTCP | Ngành: Bất động sản công nghiệp | Kỳ vọng tăng giá (Upside): 44.1% | Dự phóng LNST: 2313 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27443_VFS_2026-11-30.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27036",
+    "symbol": "DBD",
+    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "dbd-bao-cao-cap-nhat-kqkd-q3-2026-wd_27036",
+    "source": "TCBS",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "CTCP Dược - Trang thiết bị Y tế Bình Định | Ngành: Dược phẩm | Dự phóng LNST: 325 tỷ đồng",
+    "downloadUrl": "",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27035",
+    "symbol": "VNM",
+    "title": "Kỳ vọng sự trở lại của thị trường nội địa",
+    "slug": "vnm-ky-vong-su-tro-lai-cua-thi-truong-noi-dia-wd_27035",
+    "source": "SSV",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 70900,
+    "pageCount": 0,
+    "description": "CTCP Sữa Việt Nam | Ngành: Sữa | Kỳ vọng tăng giá (Upside): 31.3% | Dự phóng LNST: 11451 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27437_SSV_2026-11-30.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27033",
+    "symbol": "DCM",
+    "title": "Tăng trưởng nhờ dịch chuyển sản lượng",
+    "slug": "dcm-tang-truong-nho-dich-chuyen-san-luong-wd_27033",
+    "source": "KIS",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "CTCP - Tổng Công ty Phân bón Dầu khí Cà Mau | Ngành: Phân bón",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27429_KIS_2026-12-01.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27027",
+    "symbol": "KDH",
+    "title": "Báo cáo đánh giá doanh nghiệp KDH",
+    "slug": "kdh-bao-cao-danh-gia-doanh-nghiep-kdh-wd_27027",
+    "source": "CTS",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 18200,
+    "pageCount": 0,
+    "description": "CTCP Đầu tư và Kinh doanh Nhà Khang Điền | Ngành: Bất động sản dân cư | Kỳ vọng tăng giá (Upside): 30.9% | Dự phóng LNST: 1540 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27425_CTS_2026-12-01.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27026",
+    "symbol": "DPM",
+    "title": "Biên lợi nhuận thu hẹp, lợi thế từ giá Urea dần suy yếu",
+    "slug": "dpm-bien-loi-nhuan-thu-hep-loi-the-tu-gia-urea-dan-suy-yeu-wd_27026",
+    "source": "BETA",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": "TRUNG LẬP",
+    "targetPrice": 19500,
+    "pageCount": 0,
+    "description": "Tổng Công ty Phân bón và Hóa chất Dầu khí - CTCP | Ngành: Phân bón | Kỳ vọng tăng giá (Upside): 9.9% | Dự phóng LNST: 1462 tỷ đồng",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27423_BETA_2026-11-30.pdf",
+    "thumbnailUrl": ""
+  },
+  {
     "id": "wd_27025",
     "symbol": "KBC",
     "title": "Báo cáo phân tích doanh nghiệp",
@@ -57,6 +252,36 @@
     "pageCount": 0,
     "description": "- Chúng tôi duy trì khuyến nghị MUA và điều chỉnh tăng 6% giá mục tiêu lên 148.000 đồng/cổ phiếu, chủ yếu nhờ dự báo dài hạn cao hơn của chúng tôi đối với BHX và định giá, đồng thời chúng tôi cập nhật mô hình định giá sang cuối năm 2027 (từ giữa năm 2027). - Chúng tôi tăng 3% dự báo LNST sau lợi ích CĐTS năm 2026, chủ yếu nhờ lợi nhuận DMX cao hơn sau KQKD 9T 2026 và thu nhập tài chính của tập đoàn cao hơn. Dự báo LNST-CĐTS năm 2027/2028 nhìn chung giữ nguyên, do dự báo số lượng cửa hàng và doanh thu BHX cao hơn, bù đắp cho giả định biên lợi nhuận gộp BHX thấp hơn và giả định chi phí thuế BHX năm 2027 cao hơn. - Chúng tôi dự báo LNST-CĐTS của tập đoàn lần lượt tăng 73%/20% trong năm 2026/27. - BHX: Chúng tôi hiện dự báo số lượng cửa hàng đạt 4.804/7.304 vào cuối năm 2026/27, thúc đẩy tăng trưởng doanh thu lần lượt 39%/63% và tăng trưởng LNST lần lượt 151%/47%, do BHX ưu tiên tăng trưởng tuyệt đối hơn biên lợi nhuận. - DMX: Chúng tôi dự báo tăng trưởng LNST lần lượt đạt 83%/17% trong năm 2026/27, được thúc đẩy bởi mức tăng trưởng doanh thu cùng cửa hàng (SSSG), dịch vụ và mức độ thâm nhập tài chính tiêu dùng thay vì mở rộng cửa hàng. - MWG đang giao dịch ở mức P/E dự phóng năm 2026/",
     "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/MWG-20261125-MUA.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27046",
+    "symbol": "FRT",
+    "title": "Lợi nhuận khởi sắc, dòng tiền suy yếu",
+    "slug": "frt-loi-nhuan-khoi-sac-dong-tien-suy-yeu-wd_27046",
+    "source": "GTJA",
+    "date": "2026-11-27",
+    "displayDate": "27/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 168000,
+    "pageCount": 0,
+    "description": "CTCP Bán lẻ Kỹ thuật số FPT | Ngành: Phân phối Dược phẩm và Y tế | Kỳ vọng tăng giá (Upside): 11.3%",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27427_GTJA_2026-11-27.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "wd_27029",
+    "symbol": "DHC",
+    "title": "KQKD tích cực, đẩy mạnh triển khai Giao Long 3",
+    "slug": "dhc-kqkd-tich-cuc-day-manh-trien-khai-giao-long-3-wd_27029",
+    "source": "DSC",
+    "date": "2026-11-27",
+    "displayDate": "27/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 46200,
+    "pageCount": 0,
+    "description": "CTCP Đông Hải Bến Tre | Ngành: Giấy | Kỳ vọng tăng giá (Upside): 31.1%",
+    "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27428_DSC_2026-11-27.pdf",
     "thumbnailUrl": ""
   },
   {
@@ -192,6 +417,21 @@
     "pageCount": 0,
     "description": "CTCP Sữa Việt Nam | Ngành: Sữa | Kỳ vọng tăng giá (Upside): 18.1% | Dự phóng LNST: 11304 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27373_BSC_2026-11-27.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "vc_37762",
+    "symbol": "KDH",
+    "title": "KDH [MUA +92,6%] - Doanh số bán BĐS dự kiến bước vào chu kỳ tăng trưởng mới, với nguồn vốn hỗ trợ đa dạng - Cập nhật",
+    "slug": "kdh-mua-92-6-doanh-so-ban-bds-du-kien-buoc-vao-chu-ky-tang-truong-moi-voi-nguon-von-ho-tro-da-dang-cap-nhat",
+    "source": "Vietcap",
+    "date": "2026-11-27",
+    "displayDate": "27/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 28800,
+    "pageCount": 0,
+    "description": "- Chúng tôi duy trì khuyến nghị MUA cho CTCP Đầu tư và Kinh doanh Nhà Khang Điền (KDH), với giá mục tiêu là 28.800 đồng/cổ phiếu. - Giá mục tiêu được giữ nguyên so với báo cáo trước, khi mức tăng định giá tại một số dự án nhờ cập nhật thông tin từ ban lãnh đạo về cơ cấu sản phẩm, cùng với tác động tích cực từ việc cập nhật mô hình định giá đến cuối năm 2027, đã bù đắp cho mức tăng dự báo nợ vay ròng cuối năm 2026 và việc điều chỉnh giảm P/B mục tiêu xuống 1,6 lần. - Trong năm 2026, chúng tôi dự báo LNST sau lợi ích CĐTS sẽ đạt 1,5 nghìn tỷ đồng (+44% YoY), trong đó lợi nhuận quý 4 dự kiến sẽ được hỗ trợ bởi hoạt động bàn giao các sản phẩm thấp tầng tại dự án Gladia. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 sẽ đạt 1,4 nghìn tỷ đồng, giảm 6% so với dự báo năm 2026. Lợi nhuận cốt lõi dự kiến tăng trưởng nhờ bắt đầu bàn giao các căn hộ cao tầng tại Gladia và gia tăng bàn giao sản phẩm thấp tầng, qua đó hỗ trợ kết quả kinh doanh, trong bối cảnh đóng góp từ thu nhập tài chính/thu nhập khác giảm và chi phí tài chính tăng theo dự báo của chúng tôi. - Chúng tôi nhìn chung giữ nguyên dự báo LNST sau lợi ích CĐTS năm 2026 và 2027. - Về doanh số bán BĐS, chúng tôi dự báo doanh số bán ",
+    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/KDH-20261125-MUA.pdf",
     "thumbnailUrl": ""
   },
   {
@@ -645,6 +885,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VNM/vnm-khuyen-nghi-mua-voi-gia-muc-tieu-74700-dongco-phieu-23265.jpg"
   },
   {
+    "id": "23253",
+    "symbol": "HDB",
+    "title": "HDB: Khuyến nghị THEO DÕI với giá mục tiêu 25,800 đồng/cổ phiếu",
+    "slug": "hdb-khuyen-nghi-theo-doi-voi-gia-muc-tieu-25800-dongco-phieu",
+    "source": "DSC",
+    "date": "2026-11-25",
+    "displayDate": "25/11/2026",
+    "recommendation": "THEO DÕI",
+    "targetPrice": 25800,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán DSC khuyến nghị THEO DÕI mã cổ phiếu HDB với giá mục tiêu 25.800 đồng cho năm 2027, upside +14,2%. Lũy kế 9T/2026, HDB ghi nhận TOI đạt 34.062,4 tỷ đồng (+12,2% YoY) và LNTT đạt 18.378,5 tỷ đồng (+24,2% YoY), hoàn thành 61,1% kế hoạch LNTT năm. Năm 2027F, DSC dự phóng TOI đạt 58.366 tỷ đồng (+23,9% YoY) và LNTT đạt 30.808 tỷ đồng (+26,3% YoY). Định giá P/B mục tiêu đạt 1,55 lần trên BVPS 2027F là 16.632 đồng/cp. HDB tăng vốn điều lệ lên 65.068,6 tỷ đồng qua phát hành cổ phiếu thưởng 30% và chuẩn bị IPO HDS, HD Saison.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-khuyen-nghi-theo-doi-voi-gia-muc-tieu-25800-dongco-phieu-23253.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-khuyen-nghi-theo-doi-voi-gia-muc-tieu-25800-dongco-phieu-23253.jpg"
+  },
+  {
     "id": "23252",
     "symbol": "DPM",
     "title": "DPM: Khuyến nghị THEO DÕI với giá mục tiêu 21,500 đồng/cổ phiếu",
@@ -1050,6 +1305,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MBB/mbb-khuyen-nghi-mua-voi-gia-muc-tieu-29600-dongco-phieu-23244.jpg"
   },
   {
+    "id": "23243",
+    "symbol": "HDB",
+    "title": "HDB: Khuyến nghị TĂNG TỶ TRỌNG với giá mục tiêu 25,000 đồng/cổ phiếu",
+    "slug": "hdb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-25000-dongco-phieu",
+    "source": "MAS",
+    "date": "2026-11-23",
+    "displayDate": "23/11/2026",
+    "recommendation": "TĂNG TỶ TRỌNG",
+    "targetPrice": 25000,
+    "pageCount": 7,
+    "description": "Công ty chứng khoán Mirae Asset hạ khuyến nghị từ Mua về TĂNG TỶ TRỌNG (dù nâng giá mục tiêu 1.6%) đối với mã cổ phiếu HDB với giá mục tiêu 25.000 đồng, upside +14.7%. Dự phóng 2026F NII đạt 38.201 tỷ đồng (+9.9% svck.), LNTT đạt 24.713 tỷ đồng (+15.9% svck.) và LNST-CĐTS đạt 18.934 tỷ đồng (+14.7% svck.). Dự phóng 2027F NII đạt 46.803 tỷ đồng (+22.5% svck.) và LNTT đạt 29.422 tỷ đồng (+19.1% svck.). Định giá kết hợp phương pháp RI (24.100 đồng/CP) và P/B mục tiêu 1.78x (25.800 đồng/CP); P/E 2026F đạt 8.6x, P/B 2026F đạt 1.7x, EPS 2026F đạt 2.910 đồng/cp. LNTT 9T26 đạt 74.4% dự phóng 2026F. Đã thực hiện chia cổ tức bằng cổ phiếu tháng 10/2026 và có kế hoạch phát hành riêng lẻ tối đa 700 triệu cổ phiếu trong giai đoạn 2026–2027.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-25000-dongco-phieu-23243.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-25000-dongco-phieu-23243.jpg"
+  },
+  {
     "id": "23240",
     "symbol": "HPG",
     "title": "HPG: Khuyến nghị MUA với giá mục tiêu 33,200 đồng/cổ phiếu",
@@ -1093,6 +1363,21 @@
     "description": "CTCP Xây dựng Coteccons | Ngành: Xây dựng nhà ở | Kỳ vọng tăng giá (Upside): 22.7% | Dự phóng LNST: 788 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27331_VNDS_2026-11-23.pdf",
     "thumbnailUrl": ""
+  },
+  {
+    "id": "23231",
+    "symbol": "GVR",
+    "title": "GVR: Báo cáo Phân tích Kỹ thuật 22/11/2026",
+    "slug": "gvr-bao-cao-phan-tich-ky-thuat-22112026",
+    "source": "VikkiBankS",
+    "date": "2026-11-22",
+    "displayDate": "22/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": null,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán VIKKIBANKS khuyến nghị MUA mã cổ phiếu GVR với giá mục tiêu từ 30.000 đến 33.000 đồng, upside từ +8,89% đến +19,78%. Theo BCTC hợp nhất Q3/2026, GVR ghi nhận doanh thu thuần đạt 9.506 tỷ đồng (+2,3% YoY) và LNST đạt 3.679 tỷ đồng (+68,2% YoY). Lũy kế 9T/2026, doanh thu thuần đạt 25.434 tỷ đồng (+24,5% YoY) và LNST đạt 8.626 tỷ đồng (+65,3% YoY), hoàn thành khoảng 155% kế hoạch LNST cả năm 2026. Kết quả tích cực nhờ giá bán cao su duy trì ở mức cao và doanh thu mủ cao su 9T/2026 đạt 21.266 tỷ đồng.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/GVR/gvr-bao-cao-phan-tich-ky-thuat-22112026-23231.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GVR/gvr-bao-cao-phan-tich-ky-thuat-22112026-23231.jpg"
   },
   {
     "id": "wd_26977",
@@ -1380,6 +1665,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MWG/mwg-bao-cao-cap-nhat-kqkd-q32026-23228.jpg"
   },
   {
+    "id": "23227",
+    "symbol": "HDB",
+    "title": "HDB: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hdb-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "KIS",
+    "date": "2026-11-20",
+    "displayDate": "20/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán KIS cập nhật kết quả kinh doanh 3Q26 của mã cổ phiếu HDB. Trong 3Q26, tổng thu nhập hoạt động đạt 11,378 tỷ đồng (+19.6% n/n) và LNTT đạt 5,176 tỷ đồng (+9.3% n/n). LNST cổ đông công ty mẹ đạt 3,852 tỷ đồng (+5.6% n/n), đạt 84.0% dự phóng của KIS. Lũy kế 9T26, LNTT đạt 18,364 tỷ đồng (+24.1% n/n), hoàn thành 61.0% kế hoạch cả năm 2026. Tăng trưởng tín dụng hợp nhất 3Q26 bứt phá +32.12% svđn. Năm 2025, P/E dự phóng đạt 6.7x và P/B dự phóng đạt 1.5x.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-bao-cao-cap-nhat-kqkd-q32026-23227.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-bao-cao-cap-nhat-kqkd-q32026-23227.jpg"
+  },
+  {
     "id": "23226",
     "symbol": "GEG",
     "title": "GEG: Báo cáo cập nhật KQKD Q3/2026",
@@ -1410,6 +1710,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FRT/frt-bao-cao-cap-nhat-kqkd-q32026-23225.jpg"
   },
   {
+    "id": "23215",
+    "symbol": "HT1",
+    "title": "HT1: Khuyến nghị MUA với giá mục tiêu 15,360 đồng/cổ phiếu",
+    "slug": "ht1-khuyen-nghi-mua-voi-gia-muc-tieu-15360-dongco-phieu",
+    "source": "VCBS",
+    "date": "2026-11-20",
+    "displayDate": "20/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 15360,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán VCBS khuyến nghị MUA mã cổ phiếu HT1 với giá mục tiêu 15.360 đồng, upside +26%. Lũy kế 9T2026, doanh thu thuần đạt 6.390 tỷ đồng (+18,7% yoy, hoàn thành 80% kế hoạch năm), LNST đạt 315 tỷ đồng (+67,1% yoy, hoàn thành 79% kế hoạch năm). Năm 2026, VCBS dự phóng doanh thu thuần đạt 8.883 tỷ đồng (+20,6% yoy) và LNST cổ đông công ty mẹ đạt 421 tỷ đồng (+53,7% yoy). Tại thời điểm báo cáo, cổ phiếu HT1 được giao dịch ở mức P/E là 11,7x và P/B là 0,9x.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HT1/ht1-khuyen-nghi-mua-voi-gia-muc-tieu-15360-dongco-phieu-23215.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HT1/ht1-khuyen-nghi-mua-voi-gia-muc-tieu-15360-dongco-phieu-23215.jpg"
+  },
+  {
     "id": "23214",
     "symbol": "DXP",
     "title": "DXP: Báo cáo cập nhật KQKD Q3/2026",
@@ -1423,6 +1738,21 @@
     "description": "Công ty Chứng khoán VFS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu DXP với giá mục tiêu 24.500 đồng, upside +80,1%. VFS dự phóng doanh thu năm 2026 đạt 1.444,49 tỷ đồng (+105,71% yoy) và lợi nhuận sau thuế đạt 250,08 tỷ đồng (+103,57% yoy). Định giá P/E mục tiêu ở mức 6,0x và P/B mục tiêu ở mức 1,2x với BVPS ước đạt 19.900 đồng. Trong 9 tháng đầu năm 2026, doanh nghiệp đạt 970 tỷ đồng doanh thu thuần (+130% yoy) và 170 tỷ đồng lợi nhuận sau thuế (+125% yoy), tương ứng hoàn thành 85,3% kế hoạch doanh thu năm.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DXP/dxp-bao-cao-cap-nhat-kqkd-q32026-23214.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DXP/dxp-bao-cao-cap-nhat-kqkd-q32026-23214.jpg"
+  },
+  {
+    "id": "23213",
+    "symbol": "HDG",
+    "title": "HDG: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hdg-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-11-20",
+    "displayDate": "20/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Quý 3/2026 của mã cổ phiếu HDG. Trong Quý 3/2026, LNST cổ đông mẹ đạt 163 tỷ đồng (-42,7% YoY), doanh thu thuần đạt 598 tỷ đồng (-16,1% YoY). Lũy kế 9 tháng, LNST cổ đông mẹ đạt 465 tỷ đồng (+10,2% YoY), hoàn thành 53% kế hoạch năm, doanh thu thuần đạt 1.773 tỷ đồng (-6,7% YoY), hoàn thành 55% kế hoạch năm. TCBS dự phóng doanh thu năm 2026 đạt 2.508 tỷ đồng (-10% YoY) và LNST cổ đông mẹ đạt 678 tỷ đồng (-12% YoY), tương ứng P/E dự phóng 10,1 lần và P/B 1,0 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-bao-cao-cap-nhat-kqkd-q32026-23213.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-bao-cao-cap-nhat-kqkd-q32026-23213.jpg"
   },
   {
     "id": "23212",
@@ -1695,6 +2025,21 @@
     "thumbnailUrl": ""
   },
   {
+    "id": "23259",
+    "symbol": "HDB",
+    "title": "HDB: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hdb-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "VPX",
+    "date": "2026-11-19",
+    "displayDate": "19/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 6,
+    "description": "Công ty chứng khoán VPBankS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HDB. Lợi nhuận trước thuế Q3/2026 đạt 5.176 tỷ đồng (+9,3% svck). Lũy kế 9T/2026, LNTT đạt 18.379 tỷ đồng (+24,2% svck), hoàn thành 61,1% kế hoạch năm. Dư nợ cho vay khách hàng đạt 719.896 tỷ đồng (+31,8% svck), tổng tín dụng đạt 755.880 tỷ đồng (+28,6% svck), huy động thị trường 1 đạt 836.540 tỷ đồng (+29,1% svck). NIM 9T/2026 đạt 3,9%, CIR đạt 24,9%, tỷ lệ bao phủ nợ xấu đạt 46,0%. Chỉ số P/E trượt 12 tháng ở mức 10,6x, P/B hiện tại 1,6x và ROAE 12 tháng đạt 23,3%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-bao-cao-cap-nhat-kqkd-q32026-23259.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-bao-cao-cap-nhat-kqkd-q32026-23259.jpg"
+  },
+  {
     "id": "23249",
     "symbol": "ACB",
     "title": "ACB: Báo cáo cập nhật KQKD Q3/2026",
@@ -1738,6 +2083,21 @@
     "description": "Công ty chứng khoán KBSV duy trì khuyến nghị TRUNG LẬP mã cổ phiếu ACV với giá mục tiêu 39.500 đồng, upside +4,5%. Năm 2026, KBSV dự phóng doanh thu thuần đạt 25.487 tỷ đồng (-2% yoy) và lợi nhuận sau thuế công ty mẹ đạt 9.775 tỷ đồng (-10% yoy), hoàn thành 101% kế hoạch doanh thu năm. Định giá P/E và P/B dự phóng 2026 lần lượt đạt 13.9x và 1.7x. Lũy kế 9M2026, ACV đạt 19.226 tỷ đồng doanh thu (+0% yoy) và 7.435 tỷ đồng LNST công ty mẹ (+2% yoy), hoàn thành 75% kế hoạch doanh thu cả năm.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/ACV/acv-khuyen-nghi-trung-lap-voi-gia-muc-tieu-39500-dongco-phieu-23197.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/ACV/acv-khuyen-nghi-trung-lap-voi-gia-muc-tieu-39500-dongco-phieu-23197.jpg"
+  },
+  {
+    "id": "23196",
+    "symbol": "IJC",
+    "title": "IJC: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "ijc-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "ACBS",
+    "date": "2026-11-19",
+    "displayDate": "19/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 3,
+    "description": "Công ty chứng khoán ACBS cập nhật kết quả kinh doanh mã cổ phiếu IJC. Trong 9T2026, IJC ghi nhận doanh thu thuần đạt 645 tỷ đồng (-35% svck) và LNST hợp nhất đạt 321 tỷ đồng (-19% svck), lần lượt hoàn thành 26% và 59% kế hoạch năm. Q4/2026 được xem là giai đoạn then chốt khi LNST mới đạt 59% kế hoạch và dòng tiền kinh doanh âm hơn 1.000 tỷ đồng, phụ thuộc lớn vào tiến độ bàn giao các dự án như IJC Green City và Tái định cư Hòa Lợi.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/IJC/ijc-bao-cao-cap-nhat-kqkd-q32026-23196.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/IJC/ijc-bao-cao-cap-nhat-kqkd-q32026-23196.jpg"
   },
   {
     "id": "23192",
@@ -1813,6 +2173,36 @@
     "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Quý 3/2026 của mã cổ phiếu POW. Trong Q3/2026, POW đạt doanh thu thuần 16.772 tỷ đồng (+113,5% YoY) và LNST cổ đông công ty mẹ 1.860 tỷ đồng (+129,8% YoY). Lũy kế 9 tháng, doanh thu đạt 49.405 tỷ đồng và LNST cổ đông mẹ đạt 6.435 tỷ đồng, hoàn thành lần lượt 78,3% và 81,8% dự phóng cả năm 2026 của TCBS. TCBS dự phóng doanh thu năm 2026 đạt 63.123 tỷ đồng (+84,0% YoY) và LNST cổ đông mẹ đạt 7.868 tỷ đồng (+224,2% YoY); sang năm 2027, LNST dự kiến giảm về 4.937 tỷ đồng. Định giá P/E dự phóng 2026 ở mức 5,0 lần và P/B đạt 0,9 lần.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/POW/pow-bao-cao-cap-nhat-kqkd-q32026-23187.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/POW/pow-bao-cao-cap-nhat-kqkd-q32026-23187.jpg"
+  },
+  {
+    "id": "23185",
+    "symbol": "HVN",
+    "title": "HVN: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hvn-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-11-19",
+    "displayDate": "19/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Quý 3/2026 của mã cổ phiếu HVN. Doanh thu thuần đạt 39.078 tỷ đồng (+28,7% YoY) và LNST cổ đông mẹ đạt 145 tỷ đồng (-76,5% YoY). Lũy kế 9 tháng, HVN đã hoàn thành 82,4% kế hoạch doanh thu năm (114.480/138.899 tỷ đồng) và vượt 9,1 lần kế hoạch LNTT. TCBS dự phóng LNST cổ đông mẹ năm 2026 đạt 4.011 tỷ đồng (-44,3% YoY), tương ứng P/E dự phóng 17,2 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HVN/hvn-bao-cao-cap-nhat-kqkd-q32026-23185.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HVN/hvn-bao-cao-cap-nhat-kqkd-q32026-23185.jpg"
+  },
+  {
+    "id": "23184",
+    "symbol": "HDB",
+    "title": "HDB: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hdb-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-11-19",
+    "displayDate": "19/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 12,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Quý 3/2026 của mã cổ phiếu HDB. TCBS đánh giá HDB không còn hấp dẫn để đầu tư do chất lượng lợi nhuận quý 3 đi xuống và rủi ro chất lượng tài sản gia tăng. Lũy kế 9 tháng, lợi nhuận trước thuế của HDB đạt 18.379 tỷ đồng, hoàn thành 61,1% kế hoạch năm. TCBS dự phóng lợi nhuận sau thuế cổ đông ngân hàng mẹ năm 2026 đạt 18.675 tỷ đồng (+13,0% YoY), tăng trưởng tín dụng cả năm đạt +37,0%. Cổ phiếu HDB đang giao dịch ở mức P/E 7,6 lần và P/B 1,6 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-bao-cao-cap-nhat-kqkd-q32026-23184.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-bao-cao-cap-nhat-kqkd-q32026-23184.jpg"
   },
   {
     "id": "23183",
@@ -2235,6 +2625,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VCB/vcb-bao-cao-cap-nhat-kqkd-q32026-23179.jpg"
   },
   {
+    "id": "23174",
+    "symbol": "HDG",
+    "title": "HDG: Khuyến nghị MUA với giá mục tiêu 22,000 đồng/cổ phiếu",
+    "slug": "hdg-khuyen-nghi-mua-voi-gia-muc-tieu-22000-dongco-phieu",
+    "source": "Vietcap",
+    "date": "2026-11-18",
+    "displayDate": "18/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 22000,
+    "pageCount": 18,
+    "description": "Công ty chứng khoán Vietcap duy trì khuyến nghị MUA mã cổ phiếu HDG với giá mục tiêu 22.000 đồng, upside +31,7%, dù điều chỉnh giảm 23,3% giá mục tiêu so với trước. Doanh thu dự báo năm 2026 đạt 2.493 tỷ đồng (-10,5% YoY) và LNST sau lợi ích CĐTS đạt 608 tỷ đồng (-21,1% YoY). HDG được định giá hấp dẫn với P/E dự phóng năm 2027 là 11,1 lần. Doanh thu 9 tháng đầu năm 2026 đạt 1.800 tỷ đồng, hoàn thành khoảng 63% dự báo năm. Công ty kế hoạch chi trả cổ tức bằng tiền mặt năm 2025 là 455 đồng/cổ phiếu và 0 đồng cho năm 2026.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-22000-dongco-phieu-23174.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-22000-dongco-phieu-23174.jpg"
+  },
+  {
     "id": "23171",
     "symbol": "FRT",
     "title": "FRT: Khuyến nghị MUA với giá mục tiêu 192,000 đồng/cổ phiếu",
@@ -2625,6 +3030,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GMD/gmd-khuyen-nghi-theo-doi-voi-gia-muc-tieu-57400-dongco-phieu-23216.jpg"
   },
   {
+    "id": "23154",
+    "symbol": "HSG",
+    "title": "HSG: Khuyến nghị PHÙ HỢP THỊ TRƯỜNG với giá mục tiêu 11,100 đồng/cổ phiếu",
+    "slug": "hsg-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-11100-dongco-phieu",
+    "source": "Vietcap",
+    "date": "2026-11-17",
+    "displayDate": "17/11/2026",
+    "recommendation": "PHÙ HỢP THỊ TRƯỜNG",
+    "targetPrice": 11100,
+    "pageCount": 16,
+    "description": "Công ty chứng khoán Vietcap duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG mã cổ phiếu HSG với giá mục tiêu 11.100 đồng (điều chỉnh tăng 7%), upside +0,9%. Cho năm tài chính 2026, Vietcap dự phóng doanh thu đạt 36.969 tỷ đồng (-6% YoY) và LNST sau lợi ích CĐTS đạt 652 tỷ đồng (+28% YoY). Sang năm tài chính 2027, doanh thu dự báo đạt 39.846 tỷ đồng (+8% YoY) và LNST cốt lõi sau CĐTS tăng trưởng 18% YoY đạt 772 tỷ đồng nhờ sản lượng bán thép hồi phục 9%. Cổ phiếu HSG đang giao dịch ở mức P/E dự phóng cho năm tài chính 2026/2027 lần lượt là 13,4x và 10,9x; P/B dự phóng cùng ở mức 0,7x. Lợi suất cổ tức dự phóng 0,0%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HSG/hsg-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-11100-dongco-phieu-23154.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HSG/hsg-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-11100-dongco-phieu-23154.jpg"
+  },
+  {
     "id": "23149",
     "symbol": "DHC",
     "title": "DHC: Báo cáo cập nhật KQKD Q3/2026",
@@ -2970,6 +3390,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/POW/pow-bao-cao-cap-nhat-kqkd-q32026-23163.jpg"
   },
   {
+    "id": "23152",
+    "symbol": "HDC",
+    "title": "HDC: Báo cáo Phân tích Kỹ thuật 16/11/2026",
+    "slug": "hdc-bao-cao-phan-tich-ky-thuat-16112026",
+    "source": "TPS",
+    "date": "2026-11-16",
+    "displayDate": "16/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 15900,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán TPS khuyến nghị MUA theo tín hiệu kỹ thuật đối với mã cổ phiếu HDC với giá mục tiêu 15.900 đồng, upside +21,37%. Báo cáo kỹ thuật xác nhận HDC đã bứt phá đường viền cổ mô hình hai đáy tại vùng 12.750 đồng kèm thanh khoản tăng mạnh, hiện đang tái tích lũy thành công biến kháng cự thành hỗ trợ. Cả 5 chỉ báo kỹ thuật RSI, CMF, Stochastic, CCI và Aroon đều đồng thuận báo hiệu xu hướng tăng điểm. Giá cổ phiếu đã vượt lên trên hệ thống đường trung bình EMA10/20/50/100 ngày. Chiến lược đề xuất giải ngân theo kịch bản cơ sở hướng tới mục tiêu 15.900 đồng và đặt ngưỡng quản trị rủi ro cắt lỗ nếu giá thủng 12.600 đồng.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDC/hdc-bao-cao-phan-tich-ky-thuat-16112026-23152.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDC/hdc-bao-cao-phan-tich-ky-thuat-16112026-23152.jpg"
+  },
+  {
     "id": "23151",
     "symbol": "GMD",
     "title": "GMD: Khuyến nghị TRUNG LẬP với giá mục tiêu 58,000 đồng/cổ phiếu",
@@ -3030,6 +3465,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VIC/vic-bao-cao-cap-nhat-kqkd-q32026-23140.jpg"
   },
   {
+    "id": "23136",
+    "symbol": "HDB",
+    "title": "HDB: Khuyến nghị NẮM GIỮ với giá mục tiêu 25,400 đồng/cổ phiếu",
+    "slug": "hdb-khuyen-nghi-nam-giu-voi-gia-muc-tieu-25400-dongco-phieu",
+    "source": "BSC",
+    "date": "2026-11-16",
+    "displayDate": "16/11/2026",
+    "recommendation": "NẮM GIỮ",
+    "targetPrice": 25400,
+    "pageCount": 11,
+    "description": "Công ty chứng khoán BSC khuyến nghị NẮM GIỮ mã cổ phiếu HDB với giá mục tiêu 25.400 đồng (điều chỉnh giảm -3,1% so với mức 26.200 đồng trước đó), upside +14%. Dự phóng năm 2026, tổng thu nhập hoạt động đạt 48.395 tỷ đồng và lợi nhuận trước thuế đạt 26.883 tỷ đồng (+26% YoY), EPS đạt 3.156 đồng. Cổ phiếu giao dịch ở mức P/B dự phóng 2026 là 1,52 lần và P/E dự phóng 7,1 lần. Lũy kế 9 tháng năm 2026, lợi nhuận trước thuế hợp nhất đạt 18,4 nghìn tỷ đồng (+24% YoY), hoàn thành 61% kế hoạch năm (30.100 tỷ đồng). Ngân hàng được chấp thuận kế hoạch chào bán riêng lẻ tối đa 700 triệu cổ phiếu (~10,8% số cổ phiếu lưu hành).",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-khuyen-nghi-nam-giu-voi-gia-muc-tieu-25400-dongco-phieu-23136.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-khuyen-nghi-nam-giu-voi-gia-muc-tieu-25400-dongco-phieu-23136.jpg"
+  },
+  {
     "id": "23135",
     "symbol": "DDV",
     "title": "DDV: Khuyến nghị NẮM GIỮ với giá mục tiêu 16,800 đồng/cổ phiếu",
@@ -3043,6 +3493,21 @@
     "description": "Công ty chứng khoán BSC khuyến nghị NẮM GIỮ mã cổ phiếu DDV với giá mục tiêu 16.800 đồng, upside 9%. Dự phóng năm 2026, doanh thu thuần đạt 6.370 tỷ đồng (+13% YoY) và lợi nhuận sau thuế đạt 272 tỷ đồng (-57% YoY), tương ứng EPS đạt 1.860 đồng. Cổ phiếu giao dịch ở mức P/B dự phóng 2026 là 0,98 lần, định giá dựa trên P/E mục tiêu 8,8 lần. Lũy kế 9 tháng năm 2026, doanh thu thuần đạt 4.916 tỷ đồng và lợi nhuận trước thuế đạt 320 tỷ đồng, lần lượt hoàn thành 83% và 84% kế hoạch năm. Trong 9 tháng năm 2026, doanh nghiệp đã chi trả cổ tức tiền mặt năm 2025 với tỷ lệ 17% (1.700 đồng/cổ phiếu).",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DDV/ddv-khuyen-nghi-nam-giu-voi-gia-muc-tieu-16800-dongco-phieu-23135.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DDV/ddv-khuyen-nghi-nam-giu-voi-gia-muc-tieu-16800-dongco-phieu-23135.jpg"
+  },
+  {
+    "id": "vc_37763",
+    "symbol": "IDC",
+    "title": "IDC [MUA +46,5%] - Các KCN mới dự kiến thúc đẩy tăng trưởng năm 2027; cổ tức hấp dẫn nhờ vị thế tiền mặt ròng - Cập nhật",
+    "slug": "idc-mua-46-5-cac-kcn-moi-du-kien-thuc-day-tang-truong-nam-2027-co-tuc-hap-dan-nho-vi-the-tien-mat-rong-cap-nhat",
+    "source": "Vietcap",
+    "date": "2026-11-15",
+    "displayDate": "15/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 49300,
+    "pageCount": 0,
+    "description": "- Chúng tôi duy trì khuyến nghị MUA đối với Tổng Công ty IDICO (IDC), đồng thời điều chỉnh giảm 4% giá mục tiêu xuống 49.300 đồng/cổ phiếu. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh việc điều chỉnh giảm 8% tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–28, chủ yếu do dự báo doanh số cho thuê và bàn giao đất KCN thấp hơn cùng dự báo lợi nhuận mảng năng lượng giảm (do ảnh hưởng của hiện tượng El Ni&ntilde;o), một phần được bù đắp bởi tác động tích cực từ việc cập nhật mô hình định giá sang cuối năm 2027. - Chúng tôi điều chỉnh giảm 7% dự báo LNST sau lợi ích CĐTS năm 2026 xuống 1,9 nghìn tỷ đồng (-4% YoY) và điều chỉnh giảm 6% dự báo năm 2027 xuống 2,1 nghìn tỷ đồng (+14% so với năm 2026), chủ yếu do chúng tôi điều chỉnh dự báo doanh số cho thuê/bàn giao đất KCN (năm 2026: lần lượt 75/68 ha so với 100/80 ha trong dự báo trước đây) và lợi nhuận gộp mảng năng lượng thấp hơn. Dự báo cả năm của chúng tôi tương ứng với LNST sau lợi ích CĐTS quý 4/2026 đạt khoảng 483 tỷ đồng (+8% YoY), so với mức -7% YoY trong 9 tháng đầu năm 2026 (9T 2026). - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 sẽ tăng 14% so với năm 2026, nhờ doanh số cho thuê và bàn giao đất KCN cao hơn từ các",
+    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/IDC-20261112-MUA.pdf",
+    "thumbnailUrl": ""
   },
   {
     "id": "wd_26871",
@@ -3433,6 +3898,21 @@
     "description": "Công ty chứng khoán ACBS duy trì khuyến nghị MUA cho mã cổ phiếu KDH với giá mục tiêu 19.000 đồng, upside +22,1%. ACBS điều chỉnh giảm 15% dự phóng doanh thu năm 2027 xuống 4.010 tỷ đồng và giảm 21% LNST sau CĐTS xuống 1.429 tỷ đồng do lùi thời gian bàn giao dự án Bình Trưng mở rộng sang năm 2028. Năm 2026, doanh thu dự phóng đạt 776 tỷ đồng và LNST sau CĐTS đạt 1.540 tỷ đồng (+46% EPS). P/E dự phóng năm 2026 và 2027 lần lượt là 13,2 lần và 14,3 lần; P/B dự phóng là 1,0 lần và 0,9 lần. 9T2026 LNST sau CĐTS đạt 1.209 tỷ đồng, hoàn thành 81% kế hoạch năm. KDH đã thực hiện chia cổ tức bằng cổ phiếu tỷ lệ 10%.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/KDH/kdh-khuyen-nghi-mua-voi-gia-muc-tieu-19000-dongco-phieu-23112.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KDH/kdh-khuyen-nghi-mua-voi-gia-muc-tieu-19000-dongco-phieu-23112.jpg"
+  },
+  {
+    "id": "23111",
+    "symbol": "HSG",
+    "title": "HSG: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hsg-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "KIS",
+    "date": "2026-11-13",
+    "displayDate": "13/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 5,
+    "description": "Công ty Chứng khoán KIS cập nhật kết quả kinh doanh 4Q26-NĐTC của mã cổ phiếu HSG. Doanh thu hợp nhất đạt 10.384 tỷ đồng (+24,3% n/n) và LNST đạt 56 tỷ đồng (-37% n/n). Tăng trưởng doanh thu được dẫn dắt bởi sự phục hồi của thị trường xuất khẩu, đặc biệt là Châu Âu. Biên lợi nhuận gộp đạt 12,0%, giảm nhẹ do giá HRC đầu vào tăng trong khi giá bán bình quân đi ngang. Dự phóng năm 2026A doanh thu đạt 38.651 tỷ đồng, LN ròng đạt 624 tỷ đồng, P/E dự phóng đạt 14,3x và P/B dự phóng đạt 0,75x.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HSG/hsg-bao-cao-cap-nhat-kqkd-q32026-23111.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HSG/hsg-bao-cao-cap-nhat-kqkd-q32026-23111.jpg"
   },
   {
     "id": "23110",
@@ -4455,6 +4935,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HHV/hhv-khuyen-nghi-mua-voi-gia-muc-tieu-12799-dongco-phieu-23081.jpg"
   },
   {
+    "id": "23080",
+    "symbol": "HDG",
+    "title": "HDG: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hdg-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "KIS",
+    "date": "2026-11-11",
+    "displayDate": "11/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": null,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán KIS cập nhật kết quả kinh doanh Q3/2026 của Tập đoàn Hà Đô (mã CK: HDG). Trong Q3/2026, HDG ghi nhận doanh thu đạt 598 tỷ đồng, giảm 16% so với cùng kỳ và lợi nhuận sau thuế đạt 227 tỷ đồng, giảm 33% so với cùng kỳ. Động lực suy giảm chủ yếu từ mảng điện khi doanh thu mảng này giảm 20% xuống 465 tỷ đồng do hệ số công suất thủy điện giảm trong bối cảnh El Niño diễn biến mạnh. Dự báo Q4/2026F, kết quả kinh doanh của HDG tiếp tục kém khả quan với sản lượng điện duy trì mức thấp.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-bao-cao-cap-nhat-kqkd-q32026-23080.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-bao-cao-cap-nhat-kqkd-q32026-23080.jpg"
+  },
+  {
     "id": "23079",
     "symbol": "GMD",
     "title": "GMD: Báo cáo cập nhật KQKD Q3/2026",
@@ -4543,6 +5038,21 @@
     "description": "Công ty chứng khoán VFS cập nhật kết quả kinh doanh mã cổ phiếu KDH với giá hợp lý 20.600 đồng, upside +32,9%. Trong 9T2026, doanh thu thuần đạt 483,4 tỷ đồng (-83,1% svck) và LNST đạt 1.267,7 tỷ đồng (+50,8% svck), hoàn thành 11,5% kế hoạch doanh thu năm. VFS hạ dự phóng doanh thu năm 2026 xuống 780 tỷ đồng và LNST hạ xuống 1.620 tỷ đồng (-0,4% svck). Doanh nghiệp đã thực hiện trả cổ tức bằng cổ phiếu tỷ lệ 10%. Hiện KDH đang giao dịch ở P/B 1,39 lần, thấp hơn mức trung bình 10 năm là 1,99 lần.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/KDH/kdh-bao-cao-cap-nhat-kqkd-q32026-23071.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KDH/kdh-bao-cao-cap-nhat-kqkd-q32026-23071.jpg"
+  },
+  {
+    "id": "23067",
+    "symbol": "GVR",
+    "title": "GVR: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "gvr-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-11-11",
+    "displayDate": "11/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 10,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu GVR. TCBS Research đánh giá tích cực KQKD Q3 nhưng khuyến nghị nhà đầu tư tiếp tục theo dõi diễn biến giá để tìm điểm giải ngân phù hợp. Doanh thu thuần Q3 đạt 9.506 tỷ đồng (+2,3% YoY), LNST đạt 3.679 tỷ đồng (+68,2% YoY) nhờ khoản tiền bồi thường đất 1.779 tỷ đồng. Lũy kế 9 tháng, LNTT và LNST lần lượt hoàn thành 147,5% và 155,2% kế hoạch năm. Năm 2026, TCBS dự phóng doanh thu đạt 34.518 tỷ đồng (+18,7% YoY), LNST đạt 10.648 tỷ đồng (+77,5% YoY), P/E dự phóng 12,3x và P/B dự phóng 1,9x, cổ tức năm 2025 dự kiến là 400 đồng/cổ phiếu.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/GVR/gvr-bao-cao-cap-nhat-kqkd-q32026-23067.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GVR/gvr-bao-cao-cap-nhat-kqkd-q32026-23067.jpg"
   },
   {
     "id": "23066",
@@ -4963,6 +5473,21 @@
     "description": "Công ty chứng khoán Yuanta duy trì khuyến nghị MUA cổ phiếu SSI với giá mục tiêu 24.280 đồng, upside +19%. LNST Q3/2026 đạt mức giảm QoQ 9% và giảm YoY 24%. Lũy kế 9T2026, SSI đã hoàn thành 77% kế hoạch LNTT cả năm và 83% dự phóng LNST cả năm 2026. Định giá P/B dự phóng 2026E ở mức 1,6x, P/E 2027E đạt 12,6x và EV/EBITDA 2027E ở mức 7,8x.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/SSI/ssi-khuyen-nghi-mua-voi-gia-muc-tieu-24280-dongco-phieu-23054.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/SSI/ssi-khuyen-nghi-mua-voi-gia-muc-tieu-24280-dongco-phieu-23054.jpg"
+  },
+  {
+    "id": "23047",
+    "symbol": "HDG",
+    "title": "HDG: Khuyến nghị MUA với giá mục tiêu 24,000 đồng/cổ phiếu",
+    "slug": "hdg-khuyen-nghi-mua-voi-gia-muc-tieu-24000-dongco-phieu",
+    "source": "ACBS",
+    "date": "2026-11-10",
+    "displayDate": "10/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 24000,
+    "pageCount": 3,
+    "description": "Công ty chứng khoán ACBS khuyến nghị MUA mã cổ phiếu HDG với giá mục tiêu 24.000 đồng, upside +45,7%. Luỹ kế 9T2026, HDG ghi nhận doanh thu 1.775 tỷ đồng, giảm 7% so với cùng kỳ và LNST đạt 614 tỷ đồng, tăng 8% so với cùng kỳ, hoàn thành 55% kế hoạch năm và 78% dự phóng của ACBS. ACBS giữ nguyên dự phóng LNST năm 2026 giảm 21% và năm 2027 tăng 17% so với cùng kỳ. Định giá P/E dự phóng năm 2026 là 1,9 lần và năm 2027 là 1,6 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-24000-dongco-phieu-23047.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-24000-dongco-phieu-23047.jpg"
   },
   {
     "id": "23045",
@@ -5415,6 +5940,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MWG/mwg-khuyen-nghi-mua-voi-gia-muc-tieu-106000-dongco-phieu-23034.jpg"
   },
   {
+    "id": "23006",
+    "symbol": "HDB",
+    "title": "HDB: Khuyến nghị NẮM GIỮ - KHẢ QUAN với giá mục tiêu 22,780 đồng/cổ phiếu",
+    "slug": "hdb-khuyen-nghi-nam-giu-kha-quan-voi-gia-muc-tieu-22780-dongco-phieu",
+    "source": "YSVN",
+    "date": "2026-11-09",
+    "displayDate": "09/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 22780,
+    "pageCount": 4,
+    "description": "Công ty chứng khoán Yuanta hạ khuyến nghị xuống NẮM GIỮ - Khả quan cho mã cổ phiếu HDB với giá mục tiêu 22.780 đồng, upside +3%. Lợi nhuận sau thuế lũy kế 9T2026 đạt 14,2 nghìn tỷ đồng (+24% YoY), hoàn thành khoảng 60% kế hoạch năm và 67% dự phóng của Yuanta. Định giá P/E 2026E đạt 6,0x và P/B 2026E đạt 1,5x.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-khuyen-nghi-nam-giu-kha-quan-voi-gia-muc-tieu-22780-dongco-phieu-23006.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-khuyen-nghi-nam-giu-kha-quan-voi-gia-muc-tieu-22780-dongco-phieu-23006.jpg"
+  },
+  {
     "id": "23003",
     "symbol": "PHP",
     "title": "PHP: Báo cáo cập nhật KQKD Q3/2026",
@@ -5548,6 +6088,21 @@
     "description": "Công ty chứng khoán BETA cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu MBB với giá mục tiêu 27.200 đồng, upside +41.3%. Lợi nhuận trước thuế Q3/2026 đạt 10.330 tỷ đồng (+42,5% YoY), lũy kế 9T2026 đạt 30.518 tỷ đồng (+31,9% YoY), hoàn thành 77,4% kế hoạch năm. Cho vay khách hàng đạt 1.288 nghìn tỷ đồng (+38,3% YoY). P/E dự phóng 2026F đạt 6,07 lần và P/B dự phóng đạt 1,19 lần.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/MBB/mbb-bao-cao-cap-nhat-kqkd-q32026-22981.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MBB/mbb-bao-cao-cap-nhat-kqkd-q32026-22981.jpg"
+  },
+  {
+    "id": "22977",
+    "symbol": "HSG",
+    "title": "HSG: Tóm tắt cuộc gặp nhà đầu tư 05/11/2026",
+    "slug": "hsg-tom-tat-cuoc-gap-nha-dau-tu-05112026",
+    "source": "VNDS",
+    "date": "2026-11-09",
+    "displayDate": "09/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 2,
+    "description": "Công ty chứng khoán VNDIRECT cập nhật kết quả kinh doanh niên độ 2025–2026 của mã cổ phiếu HSG. Trong niên độ này, sản lượng sản xuất của HSG ước đạt 1,79 triệu tấn (giảm 3% so với cùng kỳ), doanh thu thuần đạt 37.736 tỷ đồng (tăng 3%) và lợi nhuận gộp đạt 4.766 tỷ đồng (tăng 5%). Tuy nhiên, lợi nhuận trước thuế giảm 15% so với cùng kỳ xuống còn 627 tỷ đồng do chi phí lãi vay gia tăng. Sản lượng tiêu thụ nội địa đạt 1,19 triệu tấn (tăng 8%), đóng vai trò động lực tăng trưởng chính, trong khi sản lượng xuất khẩu giảm 22% xuống 509.200 tấn do tác động của thuế quan.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HSG/hsg-tom-tat-cuoc-gap-nha-dau-tu-05112026-22977.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HSG/hsg-tom-tat-cuoc-gap-nha-dau-tu-05112026-22977.jpg"
   },
   {
     "id": "22974",
@@ -6150,6 +6705,36 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KDH/kdh-bao-cao-cap-nhat-kqkd-q32026-22980.jpg"
   },
   {
+    "id": "22978",
+    "symbol": "HVN",
+    "title": "HVN: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hvn-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "VNDS",
+    "date": "2026-11-06",
+    "displayDate": "06/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 2,
+    "description": "Công ty chứng khoán VNDIRECT cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HVN. Trong Q3/2026, HVN ghi nhận doanh thu thuần đạt 39,1 nghìn tỷ đồng (+28,7% svck) và lợi nhuận ròng đạt 145 tỷ đồng, phục hồi từ mức lỗ 735 tỷ đồng ở Q2/2026 nhưng giảm 76,5% svck. Lũy kế 9T2026, lợi nhuận ròng đạt 3,74 nghìn tỷ đồng (-45,6% svck), hoàn thành 42,4% dự phóng cả năm, thấp hơn kỳ vọng của VNDIRECT. Áp lực giá nhiên liệu bay ở mức cao (152 USD/thùng) ảnh hưởng đáng kể đến biên lợi nhuận của doanh nghiệp.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HVN/hvn-bao-cao-cap-nhat-kqkd-q32026-22978.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HVN/hvn-bao-cao-cap-nhat-kqkd-q32026-22978.jpg"
+  },
+  {
+    "id": "22976",
+    "symbol": "HDB",
+    "title": "HDB: Khuyến nghị KHẢ QUAN với giá mục tiêu 25,200 đồng/cổ phiếu",
+    "slug": "hdb-khuyen-nghi-kha-quan-voi-gia-muc-tieu-25200-dongco-phieu",
+    "source": "ACBS",
+    "date": "2026-11-06",
+    "displayDate": "06/11/2026",
+    "recommendation": "KHẢ QUAN",
+    "targetPrice": 25200,
+    "pageCount": 6,
+    "description": "Công ty chứng khoán ACBS duy trì khuyến nghị KHẢ QUAN cho mã cổ phiếu HDB và nâng giá mục tiêu 1 năm lên 25.200 đồng, upside +12,0%. Trong 9T2026, HDB đạt lợi nhuận trước thuế 18.379 tỷ đồng (tăng 24,2% so với cùng kỳ), hoàn thành 61,1% kế hoạch ĐHĐCĐ và 76,5% dự phóng cả năm 2026F của ACBS (đạt 24.030 tỷ đồng, tăng 12,6% so với cùng kỳ). Năm 2026F, HDB được dự phóng P/E ở mức 7,9x và P/B ở mức 1,6x.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-khuyen-nghi-kha-quan-voi-gia-muc-tieu-25200-dongco-phieu-22976.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-khuyen-nghi-kha-quan-voi-gia-muc-tieu-25200-dongco-phieu-22976.jpg"
+  },
+  {
     "id": "22975",
     "symbol": "MSN",
     "title": "MSN: Khuyến nghị TÍCH LŨY với giá mục tiêu 75,600 đồng/cổ phiếu",
@@ -6253,6 +6838,21 @@
     "description": "Công ty chứng khoán BETA cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu POW. Q3/2026, POW ghi nhận doanh thu thuần đạt 16.772 tỷ đồng (+114% YoY) và LNST sau lợi ích CĐTS đạt 1.860 tỷ đồng (+130% YoY). Lũy kế 9T2026, doanh thu thuần đạt 49.406 tỷ đồng (+94% YoY) và LNST sau lợi ích CĐTS đạt 6.434 tỷ đồng (+247% YoY), qua đó hoàn thành 99% kế hoạch doanh thu và 614% kế hoạch LNST cả năm 2026.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/POW/pow-bao-cao-cap-nhat-kqkd-q32026-22939.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/POW/pow-bao-cao-cap-nhat-kqkd-q32026-22939.jpg"
+  },
+  {
+    "id": "22937",
+    "symbol": "HSG",
+    "title": "HSG: Khuyến nghị KHẢ QUAN với giá mục tiêu 14,250 đồng/cổ phiếu",
+    "slug": "hsg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-14250-dongco-phieu",
+    "source": "MBS",
+    "date": "2026-11-06",
+    "displayDate": "06/11/2026",
+    "recommendation": "KHẢ QUAN",
+    "targetPrice": 14250,
+    "pageCount": 12,
+    "description": "Công ty chứng khoán MBS duy trì khuyến nghị KHẢ QUAN đối với mã cổ phiếu HSG với giá mục tiêu 14.250 đồng, upside +29,5%. Dự phóng lợi nhuận ròng đạt 740 tỷ đồng trong NĐTC 2027 (+18,7% svck) và 875 tỷ đồng trong NĐTC 2028 (+18,2% svck). Doanh thu thuần dự phóng năm 2027F đạt 41.494 tỷ đồng (+10,0% svck) và năm 2028F đạt 44.951 tỷ đồng (+8,3% svck). Năm 2026, lợi nhuận ròng đạt 623 tỷ đồng, hoàn thành 80% dự phóng cả năm của MBS. Định giá cổ phiếu đang ở mức P/B 0,75x so với giá tham chiếu 11.000 đồng/cp. Tỷ suất cổ tức ghi nhận 0%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HSG/hsg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-14250-dongco-phieu-22937.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HSG/hsg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-14250-dongco-phieu-22937.jpg"
   },
   {
     "id": "22930",
@@ -6810,6 +7410,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MWG/mwg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-125700-dongco-phieu-22899.jpg"
   },
   {
+    "id": "22895",
+    "symbol": "HAH",
+    "title": "HAH: Khuyến nghị KHẢ QUAN với giá mục tiêu 55,000 đồng/cổ phiếu",
+    "slug": "hah-khuyen-nghi-kha-quan-voi-gia-muc-tieu-55000-dongco-phieu",
+    "source": "ACBS",
+    "date": "2026-11-05",
+    "displayDate": "05/11/2026",
+    "recommendation": "KHẢ QUAN",
+    "targetPrice": 55000,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán ACBS đưa ra khuyến nghị KHẢ QUAN đối với mã cổ phiếu HAH với giá mục tiêu 55.000 đồng, upside khoảng 12,7%. Lũy kế 9T2026, LNST đạt 1.183,6 tỷ đồng (+13,7% svck), hoàn thành 94,7% kế hoạch năm. Năm 2026, ACBS dự phóng doanh thu đạt 5.431 tỷ đồng (+6,7% svck) và LNST đạt 1.565 tỷ đồng. Định giá P/E dự phóng năm 2026 là 7,2 lần và P/B là 1,6 lần. Doanh nghiệp dự kiến chi trả cổ tức tiền mặt 2.000 đồng/cổ phiếu cho năm 2026.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HAH/hah-khuyen-nghi-kha-quan-voi-gia-muc-tieu-55000-dongco-phieu-22895.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HAH/hah-khuyen-nghi-kha-quan-voi-gia-muc-tieu-55000-dongco-phieu-22895.jpg"
+  },
+  {
     "id": "22894",
     "symbol": "GEG",
     "title": "GEG: Khuyến nghị MUA với giá mục tiêu 17,500 đồng/cổ phiếu",
@@ -6913,6 +7528,21 @@
     "description": "Công ty chứng khoán VIX đưa ra đánh giá TÍCH CỰC đối với mã cổ phiếu DMX. Trong Quý 3/2026, DMX đạt doanh thu thuần 34.179,93 tỷ đồng (+21,82% YoY) và lợi nhuận sau thuế công ty mẹ đạt 2.824,61 tỷ đồng (+104,70% YoY). Động lực tăng trưởng đến từ chuỗi TGDĐ & TopZone tăng 36,0% và Điện Máy Xanh tăng 20,0%. Biên lợi nhuận gộp mở rộng lên 20,42%, chi phí QLDN giảm 7,4% YoY xuống 803,8 tỷ đồng. Vị thế tiền ròng đạt kỷ lục 17.706 tỷ đồng, hàng tồn kho tăng 29,0% lên 29.349,9 tỷ đồng nhằm chuẩn bị cho mùa mua sắm cao điểm cuối năm. Công ty hướng tới mục tiêu tăng trưởng doanh thu cả năm 30% YoY.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DMX/dmx-bao-cao-cap-nhat-kqkd-q32026-22871.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DMX/dmx-bao-cao-cap-nhat-kqkd-q32026-22871.jpg"
+  },
+  {
+    "id": "22858",
+    "symbol": "HDG",
+    "title": "HDG: Khuyến nghị MUA với giá mục tiêu 21,100 đồng/cổ phiếu",
+    "slug": "hdg-khuyen-nghi-mua-voi-gia-muc-tieu-21100-dongco-phieu",
+    "source": "MAS",
+    "date": "2026-11-05",
+    "displayDate": "05/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 21100,
+    "pageCount": 3,
+    "description": "Công ty chứng khoán Mirae Asset khuyến nghị MUA mã cổ phiếu HDG với giá mục tiêu 21.100 đồng, upside +40%. Trong 9T2026, HDG ghi nhận doanh thu hợp nhất đạt 1.773 tỷ đồng (-7% CK) và LNST cổ đông công ty mẹ đạt 465 tỷ đồng (+10% CK), hoàn thành lần lượt 62% và 69% dự phóng cả năm. Dự phóng P/E năm 2026F đạt 13,4 lần. Do ảnh hưởng từ El Niño, sản lượng thủy điện Q3/2026 sụt giảm mạnh khiến LNST công ty mẹ Q3 đạt 163 tỷ đồng (-43% CK). Mảng bất động sản có tiến triển pháp lý tại dự án Linh Trung và Hado Charm Villas.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-21100-dongco-phieu-22858.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-21100-dongco-phieu-22858.jpg"
   },
   {
     "id": "wd_26704",
@@ -7228,6 +7858,21 @@
     "description": "Công ty chứng khoán Yuanta duy trì khuyến nghị MUA đối với mã cổ phiếu HPG với giá mục tiêu 33.200 đồng, upside +57%. LNST Q3/2026 đạt khoảng 8,3 nghìn tỷ đồng (+30% QoQ / +106% YoY). Lũy kế 9T2026, LNST đạt 23,8 nghìn tỷ đồng, vượt 8% kế hoạch năm và đạt 98% dự phóng của Yuanta. Yuanta kỳ vọng LNST cả năm 2026 của HPG có thể đạt 30 nghìn tỷ đồng, gấp 2 lần cùng kỳ.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HPG/hpg-khuyen-nghi-mua-voi-gia-muc-tieu-33200-dongco-phieu-22878.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HPG/hpg-khuyen-nghi-mua-voi-gia-muc-tieu-33200-dongco-phieu-22878.jpg"
+  },
+  {
+    "id": "22874",
+    "symbol": "GVR",
+    "title": "GVR: Khuyến nghị MUA với giá mục tiêu 36,000 đồng/cổ phiếu",
+    "slug": "gvr-khuyen-nghi-mua-voi-gia-muc-tieu-36000-dongco-phieu",
+    "source": "YSVN",
+    "date": "2026-11-04",
+    "displayDate": "04/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 36000,
+    "pageCount": 4,
+    "description": "Chứng khoán Yuanta duy trì khuyến nghị MUA cho mã cổ phiếu GVR với giá mục tiêu 36.000 đồng, upside kỳ vọng 24%. Doanh thu 9T2026 đạt 25.4 nghìn tỷ đồng (+24% YoY), hoàn thành 80% dự phóng cả năm. LNST Q3/2026 đạt kỷ lục 3.7 nghìn tỷ đồng (+68% YoY), nâng LNST 9T2026 lên 8.6 nghìn tỷ đồng (+65% YoY), hoàn thành 155% kế hoạch cả năm và 60% dự phóng 2026E của Yuanta. Định giá P/B 2026E đạt 2,1x (hiện tại 1,8x), tỷ suất cổ tức 2026E là 1,4%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/GVR/gvr-khuyen-nghi-mua-voi-gia-muc-tieu-36000-dongco-phieu-22874.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GVR/gvr-khuyen-nghi-mua-voi-gia-muc-tieu-36000-dongco-phieu-22874.jpg"
   },
   {
     "id": "22872",
@@ -7905,6 +8550,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HPG/hpg-bao-cao-cap-nhat-kqkd-q32026-22813.jpg"
   },
   {
+    "id": "22812",
+    "symbol": "HAH",
+    "title": "HAH: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hah-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-11-03",
+    "displayDate": "03/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 9,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HAH. Trong Q3/2026, HAH đạt doanh thu thuần 1.419 tỷ đồng (+5,3% YoY) và lợi nhuận trước thuế 452 tỷ đồng (+3,8% YoY). Lũy kế 9 tháng đầu năm 2026, doanh thu thuần đạt 4.218 tỷ đồng và lợi nhuận sau thuế đạt 1.184 tỷ đồng, hoàn thành 94,7% kế hoạch lợi nhuận năm. Dự phóng cả năm 2026, doanh thu đạt 5.656 tỷ đồng (+11,1% YoY) và LNST đạt 1.557 tỷ đồng (+11,2% YoY). Cổ phiếu HAH đang giao dịch ở mức P/E 6,6x và P/B 1,7x, với P/E dự phóng 2026 là 7,0x và P/B dự phóng là 1,6x. Công ty đã chi trả cổ tức năm 2025 bằng tiền mặt tỷ lệ 20% (2.000 đồng/cổ phiếu).",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HAH/hah-bao-cao-cap-nhat-kqkd-q32026-22812.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HAH/hah-bao-cao-cap-nhat-kqkd-q32026-22812.jpg"
+  },
+  {
     "id": "22811",
     "symbol": "DCM",
     "title": "DCM: Báo cáo cập nhật KQKD Q3/2026",
@@ -7978,6 +8638,21 @@
     "description": "Công ty chứng khoán Mirae Asset duy trì khuyến nghị MUA mã cổ phiếu KDH với giá mục tiêu 26.500 đồng, upside +103,8%. Trong Q3/2026, KDH ghi nhận LNST-CĐTS đạt 176 tỷ đồng (-25,5% CK). Lũy kế 9T26, LNST-CĐTS đạt 1.209 tỷ đồng (+117,1% CK), hoàn thành 81% kế hoạch năm và 91% dự phóng cả năm, tuy nhiên tăng trưởng chủ yếu đến từ các khoản không thường xuyên. Dự phóng LNST 2026F đạt 3.232 tỷ đồng, P/E dự phóng 2026F ở mức 20,1x tại giá mục tiêu.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/KDH/kdh-khuyen-nghi-mua-voi-gia-muc-tieu-26500-dongco-phieu-22805.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KDH/kdh-khuyen-nghi-mua-voi-gia-muc-tieu-26500-dongco-phieu-22805.jpg"
+  },
+  {
+    "id": "22804",
+    "symbol": "HDB",
+    "title": "HDB: Khuyến nghị TĂNG TỶ TRỌNG với giá mục tiêu 24,615 đồng/cổ phiếu",
+    "slug": "hdb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-24615-dongco-phieu",
+    "source": "MAS",
+    "date": "2026-11-03",
+    "displayDate": "03/11/2026",
+    "recommendation": "TĂNG TỶ TRỌNG",
+    "targetPrice": 24615,
+    "pageCount": 3,
+    "description": "Công ty chứng khoán Mirae Asset khuyến nghị TĂNG TỶ TRỌNG mã cổ phiếu HDB với giá mục tiêu 24.615 đồng, upside +12.9%. Lợi nhuận trước thuế Q3/2026 đạt 5.176 tỷ đồng (+9,3% svck), lũy kế 9T2026 đạt 18.378 tỷ đồng (+24,2% svck), hoàn thành 73,7% dự phóng cả năm 2026. Lợi nhuận thuần từ lãi 9T2026 đạt 27.524 tỷ đồng (+10,1% svck), hoàn thành 70,6% dự phóng. Dư nợ cho vay đến cuối Q3/2026 đạt 719,9 nghìn tỷ đồng (+31,8% so với cuối năm 2025). Định giá P/E dự phóng 2026F đạt 6,4 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDB/hdb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-24615-dongco-phieu-22804.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDB/hdb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-24615-dongco-phieu-22804.jpg"
   },
   {
     "id": "22803",
@@ -8775,6 +9450,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/POW/pow-bao-cao-cap-nhat-kqkd-q32026-22879.jpg"
   },
   {
+    "id": "22875",
+    "symbol": "HDG",
+    "title": "HDG: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hdg-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "VNDS",
+    "date": "2026-11-02",
+    "displayDate": "02/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 2,
+    "description": "Công ty Chứng khoán VNDIRECT cập nhật kết quả kinh doanh Q3/2026 và 9T2026 của mã cổ phiếu HDG. Trong Q3/2026, LN ròng của HDG giảm 42,7% svck do doanh thu mảng điện giảm 18,8% svck và tiến độ ghi nhận BĐS tại Charm Villas 3 tiếp tục chậm. Lũy kế 9T2026, LN ròng đạt mức tăng 10,2% svck nhưng mới chỉ hoàn thành 55,3% dự phóng cả năm, kết quả này được đánh giá là thấp hơn so với kỳ vọng của VNDIRECT.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-bao-cao-cap-nhat-kqkd-q32026-22875.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-bao-cao-cap-nhat-kqkd-q32026-22875.jpg"
+  },
+  {
     "id": "22827",
     "symbol": "POW",
     "title": "POW: Khuyến nghị TĂNG TỶ TRỌNG với giá mục tiêu 18,000 đồng/cổ phiếu",
@@ -8788,6 +9478,21 @@
     "description": "Công ty chứng khoán SHS duy trì khuyến nghị TĂNG TỶ TRỌNG mã cổ phiếu POW với giá mục tiêu 18.000 đồng, upside +47%. Lũy kế 9T/2026, doanh thu đạt 49.406 tỷ đồng (+94,5% yoy), LNST CĐ mẹ đạt 6.434 tỷ đồng (gấp 3,5 lần cùng kỳ), qua đó hoàn thành 99% kế hoạch doanh thu năm và 107% dự báo LNST cả năm. SHS nâng dự phóng LNST CĐ mẹ 2026F lên 7.443 tỷ đồng. Tại mức giá hiện tại, POW giao dịch ở P/E 2026F dự phóng khoảng 5,0 lần.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/POW/pow-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-18000-dongco-phieu-22827.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/POW/pow-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-18000-dongco-phieu-22827.jpg"
+  },
+  {
+    "id": "22822",
+    "symbol": "HAH",
+    "title": "HAH: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hah-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "KIS",
+    "date": "2026-11-02",
+    "displayDate": "02/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 6,
+    "description": "Công ty chứng khoán KIS cập nhật kết quả kinh doanh 3Q26 của mã cổ phiếu HAH. Trong 3Q26, HAH ghi nhận doanh thu thuần đạt 1,419 tỷ đồng (+5.3% n/n) và LNST-CTM đạt 366 tỷ đồng (+3.7% n/n). Tăng trưởng doanh thu được thúc đẩy nhờ giá cước định hạn thuận lợi và giá cước nội địa tăng cao bù đắp cho sụt giảm sản lượng. Mảng khai thác cảng đạt doanh thu 99 tỷ đồng (+19.6% n/n) nhờ phụ thu nhiên liệu tăng 10-20%. Biên lợi nhuận gộp thu hẹp xuống 35.5% và biên lợi nhuận hoạt động đạt 32.3%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HAH/hah-bao-cao-cap-nhat-kqkd-q32026-22822.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HAH/hah-bao-cao-cap-nhat-kqkd-q32026-22822.jpg"
   },
   {
     "id": "22821",
@@ -9915,6 +10620,21 @@
     "thumbnailUrl": ""
   },
   {
+    "id": "22904",
+    "symbol": "HDG",
+    "title": "HDG: Khuyến nghị MUA với giá mục tiêu 16,500 đồng/cổ phiếu",
+    "slug": "hdg-khuyen-nghi-mua-voi-gia-muc-tieu-16500-dongco-phieu",
+    "source": "Vietinbank Securities",
+    "date": "2026-10-30",
+    "displayDate": "30/10/2026",
+    "recommendation": "MUA",
+    "targetPrice": 16500,
+    "pageCount": 3,
+    "description": "Công ty chứng khoán VietinBank Securities khuyến nghị MUA mã cổ phiếu HDG với giá mục tiêu 16.500 đồng, upside +15,0%. Trong H1/2026, HDG ghi nhận doanh thu thuần đạt 1.175 tỷ đồng, hoàn thành 36,3% kế hoạch năm, LNST đạt 386 tỷ đồng, hoàn thành 33,6% kế hoạch năm. Công ty giao dịch ở P/E 4 quý gần nhất khoảng 6,38x. Về chính sách cổ tức, HDG đã thực hiện tạm ứng cổ tức tiền mặt 5% vào tháng 3/2026 và hoàn tất chi trả cổ tức bằng cổ phiếu 10% vào tháng 6/2026.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-16500-dongco-phieu-22904.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-16500-dongco-phieu-22904.jpg"
+  },
+  {
     "id": "22901",
     "symbol": "ANV",
     "title": "ANV: Khuyến nghị MUA với giá mục tiêu 21,000 đồng/cổ phiếu",
@@ -11010,6 +11730,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BWE/bwe-khuyen-nghi-mua-voi-gia-muc-tieu-53381-dongco-phieu-22705.jpg"
   },
   {
+    "id": "22704",
+    "symbol": "HDC",
+    "title": "HDC: Khuyến nghị MUA với giá mục tiêu 19,700 đồng/cổ phiếu",
+    "slug": "hdc-khuyen-nghi-mua-voi-gia-muc-tieu-19700-dongco-phieu",
+    "source": "NHSV",
+    "date": "2026-10-29",
+    "displayDate": "29/10/2026",
+    "recommendation": "MUA",
+    "targetPrice": 19700,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán NHSV khuyến nghị MUA mã cổ phiếu HDC với giá mục tiêu 19.700 đồng, upside +71%. NHSV dự phóng năm 2026F doanh thu đạt 735 tỷ đồng và LNST đạt 196 tỷ đồng. Trong 9 tháng đầu năm 2026, doanh thu thuần đạt 459 tỷ đồng và LNST đạt 165 tỷ đồng, lần lượt hoàn thành 23% và 33% kế hoạch kinh doanh năm. Dòng tiền kinh doanh (CFO) 9T2026 âm 534 tỷ đồng và nợ ròng/VCSH ở mức 51,9%. Công ty có kế hoạch chuyển đổi bắt buộc đợt 1 trái phiếu chuyển đổi vào ngày 25/12/2026 với 20 triệu cổ phiếu ở giá 10.000 đồng.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HDC/hdc-khuyen-nghi-mua-voi-gia-muc-tieu-19700-dongco-phieu-22704.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDC/hdc-khuyen-nghi-mua-voi-gia-muc-tieu-19700-dongco-phieu-22704.jpg"
+  },
+  {
     "id": "22702",
     "symbol": "ACB",
     "title": "ACB: Báo cáo cập nhật KQKD Q3/2026",
@@ -11760,6 +12495,36 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MWG/mwg-bao-cao-cap-nhat-kqkd-q32026-22714.jpg"
   },
   {
+    "id": "22710",
+    "symbol": "HT1",
+    "title": "HT1: Khuyến nghị MUA với giá mục tiêu 18,500 đồng/cổ phiếu",
+    "slug": "ht1-khuyen-nghi-mua-voi-gia-muc-tieu-18500-dongco-phieu",
+    "source": "ACBS",
+    "date": "2026-10-28",
+    "displayDate": "28/10/2026",
+    "recommendation": "MUA",
+    "targetPrice": 18500,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán ACBS duy trì khuyến nghị MUA mã cổ phiếu HT1 với giá mục tiêu 18.500 đồng, upside +37,0% (tổng tỷ suất lợi nhuận 39,4%). Q3/2026, HT1 đạt doanh thu 2.269 tỷ đồng (+21,6% svck) và LNST 99 tỷ đồng (+16% svck). Lũy kế 9T2026, doanh thu đạt 6.390 tỷ đồng và LNST đạt 316 tỷ đồng, hoàn thành 79% kế hoạch năm. ACBS dự phóng LNST năm 2026F đạt 409 tỷ đồng (+82,6% svck) và 2027F đạt 454 tỷ đồng. Định giá P/E dự phóng 2026F ở mức 12,4x và P/B đạt 1,1x. Tỷ lệ cổ tức dự kiến là 320 đồng/cổ phiếu.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HT1/ht1-khuyen-nghi-mua-voi-gia-muc-tieu-18500-dongco-phieu-22710.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HT1/ht1-khuyen-nghi-mua-voi-gia-muc-tieu-18500-dongco-phieu-22710.jpg"
+  },
+  {
+    "id": "22709",
+    "symbol": "HPA",
+    "title": "HPA: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hpa-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "VNDS",
+    "date": "2026-10-28",
+    "displayDate": "28/10/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 2,
+    "description": "Công ty chứng khoán VNDIRECT cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HPA. Doanh thu Q3/26 đạt 1.637 tỷ đồng, giảm 19,4% so với cùng kỳ, lũy kế 9 tháng đạt 4.924 tỷ đồng và hoàn thành 61% dự phóng cả năm. Lợi nhuận sau thuế Q3/26 giảm 16,2% so với cùng kỳ xuống 300 tỷ đồng, lũy kế 9 tháng đạt 948 tỷ đồng và hoàn thành 73% dự phóng cả năm.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HPA/hpa-bao-cao-cap-nhat-kqkd-q32026-22709.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HPA/hpa-bao-cao-cap-nhat-kqkd-q32026-22709.jpg"
+  },
+  {
     "id": "22708",
     "symbol": "GAS",
     "title": "GAS: Khuyến nghị MUA với giá mục tiêu 103,400 đồng/cổ phiếu",
@@ -11833,6 +12598,21 @@
     "description": "Công ty chứng khoán VikkiBankS khuyến nghị MUA mã cổ phiếu DGW với giá mục tiêu 50.000-55.000 đồng, upside 8,69%-19,56%. Lũy kế 6T/2026, DGW đạt doanh thu 15.774 tỷ đồng (+40,2% YoY) và LNST 511 tỷ đồng (+127,1% YoY), lần lượt hoàn thành 50,1% và 77,4% kế hoạch năm. 9T/2026 doanh thu ước vượt 26.500 tỷ đồng (+42% YoY), đạt 84% kế hoạch năm nhờ động lực từ mảng thiết bị văn phòng, điện thoại di động và laptop.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DGW/dgw-khuyen-nghi-mua-voi-gia-muc-tieu-55000-dongco-phieu-22691.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DGW/dgw-khuyen-nghi-mua-voi-gia-muc-tieu-55000-dongco-phieu-22691.jpg"
+  },
+  {
+    "id": "22674",
+    "symbol": "HT1",
+    "title": "HT1: Khuyến nghị MUA với giá mục tiêu 16,700 đồng/cổ phiếu",
+    "slug": "ht1-khuyen-nghi-mua-voi-gia-muc-tieu-16700-dongco-phieu",
+    "source": "BSC",
+    "date": "2026-10-28",
+    "displayDate": "28/10/2026",
+    "recommendation": "MUA",
+    "targetPrice": 16700,
+    "pageCount": 7,
+    "description": "Công ty chứng khoán BSC khuyến nghị MUA mã cổ phiếu HT1 với giá mục tiêu 16.700 đồng, upside +24%. Lũy kế 9T/2026, doanh thu thuần đạt 6.390 tỷ đồng (+19% YoY, hoàn thành 80% kế hoạch năm) và LNST-CĐTS đạt 315 tỷ đồng (+67% YoY, hoàn thành 79% kế hoạch năm). BSC dự phóng doanh thu thuần năm 2026 đạt 8.799 tỷ đồng, LNST đạt 435 tỷ đồng. Sang năm 2027F, doanh thu thuần dự phóng đạt 9.431 tỷ đồng (+7% YoY), LNST-CĐTS đạt 595 tỷ đồng (+37% YoY), EPS đạt 1.560 đồng, HT1 giao dịch với P/E FWD 2027 là 8,6x và P/B FWD 2027 là 0,84x.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HT1/ht1-khuyen-nghi-mua-voi-gia-muc-tieu-16700-dongco-phieu-22674.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HT1/ht1-khuyen-nghi-mua-voi-gia-muc-tieu-16700-dongco-phieu-22674.jpg"
   },
   {
     "id": "wd_26880",
@@ -12225,6 +13005,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MSN/msn-khuyen-nghi-mua-voi-gia-muc-tieu-98900-dongco-phieu-22673.jpg"
   },
   {
+    "id": "22666",
+    "symbol": "HAH",
+    "title": "HAH: Khuyến nghị KHẢ QUAN với giá mục tiêu 67,500 đồng/cổ phiếu",
+    "slug": "hah-khuyen-nghi-kha-quan-voi-gia-muc-tieu-67500-dongco-phieu",
+    "source": "VNDS",
+    "date": "2026-10-27",
+    "displayDate": "27/10/2026",
+    "recommendation": "KHẢ QUAN",
+    "targetPrice": 67500,
+    "pageCount": 17,
+    "description": "Công ty chứng khoán VNDIRECT nâng khuyến nghị từ Trung lập lên Khả quan đối với mã cổ phiếu HAH với giá mục tiêu 67.500 đồng, upside 32,4%. Dự phóng lợi nhuận ròng năm 2026 tăng 9,5% đạt 1.321 tỷ đồng và năm 2027 tăng 5% lên 1.387 tỷ đồng. Định giá P/E dự phóng năm 2026 ở mức 7,41x và P/B đạt 1,38x. Trong 9T/2026, lợi nhuận ròng đạt 1.001 tỷ đồng, hoàn thành 75,7% dự báo cả năm. Doanh nghiệp đề xuất chào bán trái phiếu kèm chứng quyền tối đa 1.880 tỷ đồng và kế hoạch đóng mới 10 tàu container với tổng vốn đầu tư khoảng 602 triệu USD.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HAH/hah-khuyen-nghi-kha-quan-voi-gia-muc-tieu-67500-dongco-phieu-22666.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HAH/hah-khuyen-nghi-kha-quan-voi-gia-muc-tieu-67500-dongco-phieu-22666.jpg"
+  },
+  {
     "id": "22658",
     "symbol": "FPT",
     "title": "FPT: Báo cáo cập nhật KQKD Q3/2026",
@@ -12238,6 +13033,21 @@
     "description": "Công ty chứng khoán Agriseco khuyến nghị Theo dõi mã cổ phiếu FPT. Trong 9 tháng đầu năm 2026, FPT ghi nhận doanh thu đạt 40.023 tỷ đồng (+12% svck) và lãi ròng 7.778 tỷ đồng (+13% svck), hoàn thành 72% dự báo năm. Riêng Quý 3/2026, doanh thu đạt 13.754 tỷ đồng và lãi ròng đạt 2.723 tỷ đồng (cùng tăng 12% svck). Agriseco dự báo LNST năm 2026 của FPT tăng khoảng 13% – 15%. Cổ phiếu FPT hiện có P/E TTM ở mức 10,4x, thấp hơn bình quân 5 năm quá khứ.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/FPT/fpt-bao-cao-cap-nhat-kqkd-q32026-22658.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FPT/fpt-bao-cao-cap-nhat-kqkd-q32026-22658.jpg"
+  },
+  {
+    "id": "22657",
+    "symbol": "HT1",
+    "title": "HT1: Khuyến nghị NẮM GIỮ với giá mục tiêu 14,500 đồng/cổ phiếu",
+    "slug": "ht1-khuyen-nghi-nam-giu-voi-gia-muc-tieu-14500-dongco-phieu",
+    "source": "AGRISECO",
+    "date": "2026-10-27",
+    "displayDate": "27/10/2026",
+    "recommendation": "NẮM GIỮ",
+    "targetPrice": 14500,
+    "pageCount": 3,
+    "description": "Công ty chứng khoán Agriseco khuyến nghị NẮM GIỮ mã cổ phiếu HT1 với giá mục tiêu 14.500 đồng, upside +8%. Quý 3/2026, HT1 đạt doanh thu 2.269 tỷ đồng (+21,6% svck) và LNST đạt 99,4 tỷ đồng (+16% svck). Lũy kế 9T2026, doanh thu đạt 6.390 tỷ đồng (+18,7% svck) và LNST đạt 315,5 tỷ đồng (+67% svck). Agriseco dự phóng cả năm 2026 doanh thu đạt 8.600 tỷ đồng (+17% svck) và LNST đạt 410 tỷ đồng (+50% svck). Định giá P/E ở mức 12,8x. Sản lượng Q3 tăng hơn 14% svck và doanh nghiệp đã tất toán 589 tỷ đồng vay ngắn hạn giúp giảm chi phí lãi vay.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HT1/ht1-khuyen-nghi-nam-giu-voi-gia-muc-tieu-14500-dongco-phieu-22657.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HT1/ht1-khuyen-nghi-nam-giu-voi-gia-muc-tieu-14500-dongco-phieu-22657.jpg"
   },
   {
     "id": "wd_26478",
@@ -12705,6 +13515,36 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/SCS/scs-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-43400-dongco-phieu-22671.jpg"
   },
   {
+    "id": "22667",
+    "symbol": "HCM",
+    "title": "HCM: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hcm-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "Beta",
+    "date": "2026-10-26",
+    "displayDate": "26/10/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 7,
+    "description": "Công ty chứng khoán BETA cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HCM. Trong Q3/2026, HCM ghi nhận doanh thu hoạt động đạt 1.244 tỷ đồng, giảm 25,3% YoY, lợi nhuận trước thuế giảm 32,5% YoY xuống 371 tỷ đồng. Lũy kế 9T/2026, doanh thu tăng 5,6% YoY lên 3.945 tỷ đồng, lợi nhuận trước thuế đạt 1.075 tỷ đồng. Công ty mới hoàn thành 60,1% kế hoạch doanh thu và 46,7% kế hoạch lợi nhuận trước thuế năm.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HCM/hcm-bao-cao-cap-nhat-kqkd-q32026-22667.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HCM/hcm-bao-cao-cap-nhat-kqkd-q32026-22667.jpg"
+  },
+  {
+    "id": "22665",
+    "symbol": "HAH",
+    "title": "HAH: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hah-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "VNDS",
+    "date": "2026-10-26",
+    "displayDate": "26/10/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 2,
+    "description": "Công ty chứng khoán VNDIRECT cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HAH. Doanh thu thuần Q3/2026 đạt 1.419 tỷ đồng, tăng 5,3% so với cùng kỳ. Lợi nhuận ròng Q3/2026 đạt 329 tỷ đồng, tăng 8% so với cùng kỳ. Lũy kế 9 tháng năm 2026, lợi nhuận ròng đạt 1.001 tỷ đồng, tăng 11,3% so với cùng kỳ và hoàn thành 75,7% dự báo cả năm.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HAH/hah-bao-cao-cap-nhat-kqkd-q32026-22665.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HAH/hah-bao-cao-cap-nhat-kqkd-q32026-22665.jpg"
+  },
+  {
     "id": "22664",
     "symbol": "BID",
     "title": "BID: Khuyến nghị MUA với giá mục tiêu 40,800 đồng/cổ phiếu",
@@ -12718,6 +13558,36 @@
     "description": "Công ty chứng khoán Shinhan Securities khuyến nghị MUA mã cổ phiếu BID với giá mục tiêu 40.800 đồng, upside +20.8%. Đây là báo cáo phân tích lần đầu đối với BIDV. Dự báo tăng trưởng tín dụng năm 2026 đạt 10% và tăng lên 12% năm 2027. Lợi nhuận trước thuế năm 2026 dự phóng đạt 42.735 tỷ đồng (+13% YoY) và tiếp tục tăng hơn 13% trong năm 2027. Định giá P/B mục tiêu ở mức 1.6x. Ngân hàng có kế hoạch phát hành 780 triệu cổ phiếu giai đoạn 2026-2028 nhằm cải thiện tỷ lệ CAR từ 10.0% lên 10.5-11%.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/BID/bid-khuyen-nghi-mua-voi-gia-muc-tieu-40800-dongco-phieu-22664.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BID/bid-khuyen-nghi-mua-voi-gia-muc-tieu-40800-dongco-phieu-22664.jpg"
+  },
+  {
+    "id": "22662",
+    "symbol": "HT1",
+    "title": "HT1: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "ht1-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-10-26",
+    "displayDate": "26/10/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Quý 3/2026 của mã cổ phiếu HT1. Doanh thu thuần đạt 2.269 tỷ đồng (+21,6% YoY), LNST cổ đông mẹ đạt 99 tỷ đồng (+16% YoY). Lũy kế 9 tháng, LNST cổ đông mẹ đạt 315 tỷ đồng (+67% YoY), hoàn thành khoảng 79% kế hoạch lợi nhuận năm. Bảng cân đối kế toán cải thiện mạnh khi dư nợ vay giảm xuống còn 33 tỷ đồng, đưa công ty về trạng thái tiền ròng +454 tỷ đồng. Định giá P/E đạt 12,9 lần, P/B đạt 1,0 lần với ROE 7,9%. Dự phóng năm 2026, doanh thu đạt khoảng 8.340 tỷ đồng (+13% YoY) và LNST cổ đông mẹ đạt khoảng 403 tỷ đồng (+47% YoY), cổ tức tiền mặt khoảng 2%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HT1/ht1-bao-cao-cap-nhat-kqkd-q32026-22662.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HT1/ht1-bao-cao-cap-nhat-kqkd-q32026-22662.jpg"
+  },
+  {
+    "id": "22659",
+    "symbol": "HCM",
+    "title": "HCM: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "hcm-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-10-26",
+    "displayDate": "26/10/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 11,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu HCM. Quý 3/2026, HCM ghi nhận doanh thu hoạt động 1.244 tỷ đồng (-25,3% YoY) và LNTT đạt 371 tỷ đồng (-32,5% YoY). Lũy kế 9T/2026, LNTT đạt 1.075 tỷ đồng, hoàn thành 46,7% kế hoạch năm. Cho vay margin tiếp tục là động lực chính với doanh thu 758 tỷ đồng, dư nợ đạt mức kỷ lục 29.170 tỷ đồng. Doanh thu môi giới giảm 69,4% YoY xuống 156 tỷ đồng. TCBS dự phóng năm 2026 HCM đạt doanh thu 5.241 tỷ đồng (+2,0% YoY), LNST 1.231 tỷ đồng (+4,5% YoY), P/E dự phóng 30,9 lần và P/B dự phóng 1,7 lần. HCM đã chi trả cổ tức tiền mặt 400 đồng/cổ phiếu.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/HCM/hcm-bao-cao-cap-nhat-kqkd-q32026-22659.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HCM/hcm-bao-cao-cap-nhat-kqkd-q32026-22659.jpg"
   },
   {
     "id": "wd_26156",
