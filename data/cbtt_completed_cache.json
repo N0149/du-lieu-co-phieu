@@ -6868,5 +6868,285 @@
     "url": "https://vietstock.vn/2026/12/nhom-dragon-capital-xay-du-vi-the-co-dong-lon-tai-idico-739-1520159.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-12-03 05:17:35"
+  },
+  "vts_news_1520533": {
+    "ticker": "VRG",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "VRG: Thay đổi nhân sự",
+    "date": "03/12/2026 16:35",
+    "url": "https://vietstock.vn/2026/12/vrg-thay-doi-nhan-su-214-1520533.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:14:52"
+  },
+  "vts_doc_da57c4c47a04": {
+    "ticker": "LHG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc thông qua chủ trương đầu tư Dự án Nhà xưởng công nghệ cao Long Hậu - Đà Nẵng - Lô J4 (giai đoạn 2)",
+    "date": "03/12/2026 11:48",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261202___lhg___nq_phe_duyet_chu_truong_dau_tu_da_nx_cnc_long_hau_da_nang_j4_gd2_ky_so.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-03 22:14:52"
+  },
+  "vts_news_1520280": {
+    "ticker": "LHG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "LHG: Nghị quyết HĐQT về việc thông qua chủ trương đầu tư Dự án Nhà xưởng công nghệ cao Long Hậu - Đà Nẵng - Lô J4 (giai đoạn 2)",
+    "date": "03/12/2026 11:19",
+    "url": "https://vietstock.vn/2026/12/lhg-nghi-quyet-hdqt-ve-viec-thong-qua-chu-truong-dau-tu-du-an-nha-xuong-cong-nghe-cao-long-hau-da-nang-lo-j4-giai-doan-2-737-1520280.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:14:53"
+  },
+  "vts_doc_4683a2afdd07": {
+    "ticker": "MDG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc phát hành cổ phiếu theo chương trình lựa chọn cho người lao động năm 2026",
+    "date": "03/12/2026 11:48",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261202___mdg___nghi_quyet_phat_hanh_cp_theo_chuong_trinh_lua_chon_cho_nld_nam_2026.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-03 22:14:53"
+  },
+  "vts_news_1520619": {
+    "ticker": "DRC",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "DRC: Tài liệu họp ĐHĐCĐ bất thường 2026",
+    "date": "03/12/2026 17:34",
+    "url": "https://vietstock.vn/2026/12/drc-tai-lieu-hop-dhdcd-bat-thuong-2026-737-1520619.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:14:54"
+  },
+  "web_66cd2d6a3bda": {
+    "ticker": "DRC",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "Công ty cổ phần Cao su Đà Nẵng (DRC) Công bố tài liệu Đại hội đồng cổ đông bất thường 2026",
+    "date": "03/12/2026",
+    "url": "https://drc.com.vn/wp-content/uploads/2026/12/20261203-DRC-Tai-lieu-DHDCD-bat-thuong-2026_lan-1.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-03 22:14:55"
+  },
+  "vts_news_1520376": {
+    "ticker": "AIC",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "AIC: Nghị quyết Hội đồng quản trị",
+    "date": "03/12/2026 13:58",
+    "url": "https://vietstock.vn/2026/12/aic-nghi-quyet-hoi-dong-quan-tri-737-1520376.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:14:55"
+  },
+  "vts_news_1520479": {
+    "ticker": "HGM",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "HGM: CBTT ứng viên HĐQT nhiệm kỳ 2026-2030 tại đại hội cổ đông bất thường ngày 4 tháng 12",
+    "date": "03/12/2026 15:58",
+    "url": "https://vietstock.vn/2026/12/hgm-cbtt-ung-vien-hdqt-nhiem-ky-20262030-tai-dai-hoi-co-dong-bat-thuong-ngay-4-thang-12-737-1520479.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:14:56"
+  },
+  "vts_doc_ccb8f7533319": {
+    "ticker": "IDV",
+    "category": "BUSINESS_NEWS",
+    "category_label": "TÌNH HÌNH SẢN XUẤT KINH DOANH",
+    "title": "Báo cáo thường niên năm 2026",
+    "date": "03/12/2026 07:59",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/BCTN/VN/IDV_Baocaothuongnien_2026.zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-03 22:14:58"
+  },
+  "vts_news_1520417": {
+    "ticker": "DPR",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DPR: Giấy chứng nhận đăng ký doanh nghiệp thay đổi lần thứ 17",
+    "date": "03/12/2026 14:46",
+    "url": "https://vietstock.vn/2026/12/dpr-giay-chung-nhan-dang-ky-doanh-nghiep-thay-doi-lan-thu-17-737-1520417.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:14:59"
+  },
+  "vts_doc_563caf7f0e3d": {
+    "ticker": "DRI",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Điều lệ năm 2026",
+    "date": "03/12/2026 07:59",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/KHAC/VN/DRI_DIEULE_2026_1.zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-03 22:15:00"
+  },
+  "vts_news_1520581": {
+    "ticker": "HVT",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "HVT: Nghị quyết về việc tổ chức Đại hội đồng cổ đông bất thường lần 1 năm 2027",
+    "date": "03/12/2026 17:03",
+    "url": "https://vietstock.vn/2026/12/hvt-nghi-quyet-ve-viec-to-chuc-dai-hoi-dong-co-dong-bat-thuong-lan-1-nam-2027-737-1520581.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:00"
+  },
+  "vts_news_1520499": {
+    "ticker": "HVT",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "HVT: Ngày đăng ký cuối cùng thực hiện quyền tham dự Đại hội đồng cổ đông bất thường lần 1năm 2027",
+    "date": "03/12/2026 16:14",
+    "url": "https://vietstock.vn/2026/12/hvt-ngay-dang-ky-cuoi-cung-thuc-hien-quyen-tham-du-dai-hoi-dong-co-dong-bat-thuong-lan-1nam-2027-737-1520499.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:01"
+  },
+  "vts_doc_4eea9eb93c25": {
+    "ticker": "NLG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Thông báo và Nghị quyết HĐQT về ngày ĐKCC thực hiện quyền nhận tạm ứng cổ tức đợt 1 năm 2026 bằng tiền mặt",
+    "date": "03/12/2026 11:49",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261202___nlg___tam_ung_co_tuc_dot_1_nam_2026_bang_tien.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-03 22:15:01"
+  },
+  "vts_news_1520456": {
+    "ticker": "NLG",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "Nam Long sắp chi hơn 121 tỷ đồng tạm ứng cổ tức",
+    "date": "03/12/2026 17:40",
+    "url": "https://vietstock.vn/2026/12/nam-long-sap-chi-hon-121-ty-dong-tam-ung-co-tuc-738-1520456.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:02"
+  },
+  "vts_news_1520537": {
+    "ticker": "NLG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "NLG: Nghị quyết HĐQT về việc thông qua phương án phát hành cổ phiếu theo chính sách ESS",
+    "date": "03/12/2026 16:51",
+    "url": "https://vietstock.vn/2026/12/nlg-nghi-quyet-hdqt-ve-viec-thong-qua-phuong-an-phat-hanh-co-phieu-theo-chinh-sach-ess-737-1520537.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:03"
+  },
+  "web_338d2ab6a00b": {
+    "ticker": "NLG",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "NLG – NQHĐQT v.v Phát hành cổ phiếu theo Chính sách ESS",
+    "date": "20261203",
+    "url": "https://www.namlongvn.com/uploads/2026/12/20261203-NLG-Phat-hanh-co-phieu-theo-Chinh-sach-ESS.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-03 22:15:04"
+  },
+  "vts_news_1520636": {
+    "ticker": "VIP",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "VIP: Nghị quyết HĐQT số 175 ngày 02/12/2026",
+    "date": "03/12/2026 17:42",
+    "url": "https://vietstock.vn/2026/12/vip-nghi-quyet-hdqt-so-175-ngay-02-12-2026-737-1520636.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:05"
+  },
+  "vts_news_1520411": {
+    "ticker": "SWC",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "SWC: Thông báo lấy ý kiến cổ đông bằng văn bản",
+    "date": "03/12/2026 14:30",
+    "url": "https://vietstock.vn/2026/12/swc-thong-bao-lay-y-kien-co-dong-bang-van-ban-830-1520411.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:05"
+  },
+  "vts_news_1520173": {
+    "ticker": "BWE",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Ba năm sau tuyên bố “M&A không phải cá lớn nuốt cá bé”, Chủ tịch Biwase kể thực tế cuộc sống chung",
+    "date": "03/12/2026 08:48",
+    "url": "https://vietstock.vn/2026/12/ba-nam-sau-tuyen-bo-ma-khong-phai-ca-lon-nuot-ca-be-chu-tich-biwase-ke-thuc-te-cuoc-song-chung-764-1520173.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:06"
+  },
+  "vts_news_1520440": {
+    "ticker": "CMX",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Gia đình Chủ tịch Bùi Sĩ Tuấn nắm gần 35% vốn Camimex",
+    "date": "03/12/2026 17:03",
+    "url": "https://vietstock.vn/2026/12/gia-dinh-chu-tich-bui-si-tuan-nam-gan-35-von-camimex-739-1520440.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:07"
+  },
+  "vts_news_1520514": {
+    "ticker": "MZG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "MZG: Nghị quyết HĐQT và QĐ HĐQT về việc miễn nhiệm và bổ nhiệm GĐ Chi nhánh MZG",
+    "date": "03/12/2026 16:36",
+    "url": "https://vietstock.vn/2026/12/mzg-nghi-quyet-hdqt-va-qd-hdqt-ve-viec-mien-nhiem-va-bo-nhiem-gd-chi-nhanh-mzg-737-1520514.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:08"
+  },
+  "vts_doc_fc2e26baf181": {
+    "ticker": "POW",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc chấp thuận giao dịch với PVTS",
+    "date": "03/12/2026 11:49",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261202___pow___nq_chap_thuan_gd_voi_pvts.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-03 22:15:08"
+  },
+  "vts_news_1520620": {
+    "ticker": "SFI",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "SFI: Thông báo ngày ĐKCC sử dụng cổ phiếu quỹ để chia cho cổ đông hiện hữu",
+    "date": "03/12/2026 17:34",
+    "url": "https://vietstock.vn/2026/12/sfi-thong-bao-ngay-dkcc-su-dung-co-phieu-quy-de-chia-cho-co-dong-hien-huu-739-1520620.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:09"
+  },
+  "vts_news_1520616": {
+    "ticker": "SFI",
+    "category": "INSIDER_SELL",
+    "category_label": "CỔ ĐÔNG NỘI BỘ BÁN RA",
+    "title": "SFI: CBTT giao dịch bán cổ phiếu quỹ",
+    "date": "03/12/2026 17:29",
+    "url": "https://vietstock.vn/2026/12/sfi-cbtt-giao-dich-ban-co-phieu-quy-739-1520616.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:10"
+  },
+  "vts_news_1520437": {
+    "ticker": "SJE",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "SJE: Thông báo đơn từ nhiệm của Phó tổng giám đốc",
+    "date": "03/12/2026 14:57",
+    "url": "https://vietstock.vn/2026/12/sje-thong-bao-don-tu-nhiem-cua-pho-tong-giam-doc-214-1520437.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:11"
+  },
+  "vts_news_1520436": {
+    "ticker": "SJE",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "SJE: Thông báo đơn xin từ nhiệm chức danh Phó Tổng Giám đốc",
+    "date": "03/12/2026 14:56",
+    "url": "https://vietstock.vn/2026/12/sje-thong-bao-don-xin-tu-nhiem-chuc-danh-pho-tong-giam-doc-214-1520436.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:12"
+  },
+  "vts_news_1520394": {
+    "ticker": "TOS",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "TOS: Nghị quyết Đại hội đồng cổ đông bất thường năm 2026",
+    "date": "03/12/2026 14:07",
+    "url": "https://vietstock.vn/2026/12/tos-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-nam-2026-737-1520394.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-03 22:15:12"
   }
 }
