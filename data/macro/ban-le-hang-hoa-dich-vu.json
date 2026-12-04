@@ -18,15 +18,16 @@
     ],
     "unit": "Nghìn tỷ VND",
     "description": "Tổng mức bán lẻ hàng hóa và doanh thu dịch vụ tiêu dùng.",
-    "updatedAt": "2026-11-07T06:40:12.524Z",
-    "latestPeriod": "10-2026",
-    "latestValue": 695471.8800273181
+    "updatedAt": "2026-12-03T14:03:39.274Z",
+    "latestPeriod": "11-2026",
+    "latestValue": 718011.2403133431
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "Bán Lẻ Hàng Hóa Và Dịch Vụ",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -44,8 +45,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -64,8 +64,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    718011.2403133431
+                  ],
+                  [
                     1793404800000,
-                    695471.8800273181
+                    701534.6433029544
                   ],
                   [
                     1790726400000,
@@ -109,7 +113,7 @@
                   ],
                   [
                     1764460800000,
-                    604509.2735024792
+                    615484.9996936002
                   ],
                   [
                     1761868800000,
@@ -134,10 +138,6 @@
                   [
                     1748649600000,
                     578623.5584372757
-                  ],
-                  [
-                    1745971200000,
-                    576717.8732074698
                   ]
                 ],
                 "time_frame": "monthly",
@@ -146,7 +146,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng bán lẻ hàng hóa và dịch vụ là một thước đo quan trọng phản ánh tình hình tiêu dùng trong nền kinh tế. Chỉ số này bao gồm tổng giá trị hàng hóa và dịch vụ tiêu thụ trên thị trường, giúp đánh giá sức mua và xu hướng tiêu dùng của người dân. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -165,8 +165,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    535589.7572422773
+                  ],
+                  [
                     1793404800000,
-                    519024.0806230779
+                    524835.740117883
                   ],
                   [
                     1790726400000,
@@ -210,7 +214,7 @@
                   ],
                   [
                     1764460800000,
-                    457137.66607496
+                    463383.5653764604
                   ],
                   [
                     1761868800000,
@@ -235,10 +239,6 @@
                   [
                     1748649600000,
                     437062.23739946284
-                  ],
-                  [
-                    1745971200000,
-                    436234.05552330636
                   ]
                 ],
                 "time_frame": "monthly",
@@ -247,7 +247,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu bán lẻ hàng hóa là tổng số tiền thu được hoặc sẽ thu được từ việc bán các sản phẩm, chủ yếu là hàng hóa tiêu dùng cho cá nhân và hộ gia đình, tại các địa điểm như cửa hàng, siêu thị, trung tâm thương mại, hợp tác xã, quầy hàng ở chợ hoặc bán hàng lưu động. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -266,8 +266,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    91379.49154844989
+                  ],
+                  [
                     1793404800000,
-                    88768.71460295362
+                    88389.93177729697
                   ],
                   [
                     1790726400000,
@@ -311,7 +315,7 @@
                   ],
                   [
                     1764460800000,
-                    72444.6799833341
+                    75410.48085288955
                   ],
                   [
                     1761868800000,
@@ -336,10 +340,6 @@
                   [
                     1748649600000,
                     73357.27013333548
-                  ],
-                  [
-                    1745971200000,
-                    72689.96927148227
                   ]
                 ],
                 "time_frame": "monthly",
@@ -348,7 +348,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu dịch vụ lưu trú, ăn uống phản ánh toàn bộ số tiền đã và sẽ thu được do cung cấp dịch vụ lưu trú ngắn ngày và ăn uống cho khách hàng trong một khoảng thời gian nhất định. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở lưu trú và các dịch vụ ăn uống.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -367,8 +367,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    9616.144477967066
+                  ],
+                  [
                     1793404800000,
-                    9592.679746624459
+                    9508.832369232361
                   ],
                   [
                     1790726400000,
@@ -412,7 +416,7 @@
                   ],
                   [
                     1764460800000,
-                    8144.458798671529
+                    7787.152521364962
                   ],
                   [
                     1761868800000,
@@ -437,10 +441,6 @@
                   [
                     1748649600000,
                     7723.991794133184
-                  ],
-                  [
-                    1745971200000,
-                    8130.777585774125
                   ]
                 ],
                 "time_frame": "monthly",
@@ -449,7 +449,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu dịch vụ du lịch lữ hành là tổng số tiền mà các công ty lữ hành kiếm được từ việc tổ chức các chương trình du lịch trọn gói hoặc không trọn gói cho khách trong nước và quốc tế, cùng với các dịch vụ như cung cấp thông tin, tư vấn, lập kế hoạch du lịch và hướng dẫn du khách, bao gồm cả hoạt động của các đại lý du lịch. Số liệu này được Tổng cục Thống kê (GSO) thu thập và tổng hợp thông qua các cuộc khảo sát các doanh nghiệp, cơ sở lữ hành và cá nhân kinh doanh trong lĩnh vực du lịch.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -468,8 +468,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    81425.84704464892
+                  ],
+                  [
                     1793404800000,
-                    78086.40505466216
+                    78800.13903854221
                   ],
                   [
                     1790726400000,
@@ -513,7 +517,7 @@
                   ],
                   [
                     1764460800000,
-                    66782.46864551361
+                    68903.8009428852
                   ],
                   [
                     1761868800000,
@@ -538,10 +542,6 @@
                   [
                     1748649600000,
                     60480.05911034415
-                  ],
-                  [
-                    1745971200000,
-                    59663.08306625651
                   ]
                 ],
                 "time_frame": "monthly",
@@ -550,7 +550,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu dịch vụ khác gồm số tiền đã thu và sẽ thu từ cung cấp các dịch vụ hành chính - hỗ trợ, dịch vụ hoạt động giáo dục và đào tạo, hoạt động y tế, hoạt động xổ số, thể thao, vui chơi và giải trí. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -563,6 +563,7 @@
       "yoy": {
         "title": "Bán Lẻ Hàng Hóa Và Dịch Vụ",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -580,8 +581,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -600,8 +600,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    16.65779680589817
+                  ],
+                  [
                     1793404800000,
-                    14.738627078091044
+                    15.738858941554232
                   ],
                   [
                     1790726400000,
@@ -645,7 +649,7 @@
                   ],
                   [
                     1764460800000,
-                    7.147883627200363
+                    9.093305946094581
                   ],
                   [
                     1761868800000,
@@ -670,10 +674,6 @@
                   [
                     1748649600000,
                     11.149500831934079
-                  ],
-                  [
-                    1745971200000,
-                    10.128484109764646
                   ]
                 ],
                 "time_frame": "monthly",
@@ -682,7 +682,7 @@
                   "unit": "%",
                   "description": "Tổng bán lẻ hàng hóa và dịch vụ là một thước đo quan trọng phản ánh tình hình tiêu dùng trong nền kinh tế. Chỉ số này bao gồm tổng giá trị hàng hóa và dịch vụ tiêu thụ trên thị trường, giúp đánh giá sức mua và xu hướng tiêu dùng của người dân. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -701,8 +701,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    15.582380831127535
+                  ],
+                  [
                     1793404800000,
-                    13.699757789962657
+                    14.972886150642593
                   ],
                   [
                     1790726400000,
@@ -746,7 +750,7 @@
                   ],
                   [
                     1764460800000,
-                    6.004394506890976
+                    7.452738895773581
                   ],
                   [
                     1761868800000,
@@ -771,10 +775,6 @@
                   [
                     1748649600000,
                     8.181223184053653
-                  ],
-                  [
-                    1745971200000,
-                    7.156381526269695
                   ]
                 ],
                 "time_frame": "monthly",
@@ -783,7 +783,7 @@
                   "unit": "%",
                   "description": "Doanh thu bán lẻ hàng hóa là tổng số tiền thu được hoặc sẽ thu được từ việc bán các sản phẩm, chủ yếu là hàng hóa tiêu dùng cho cá nhân và hộ gia đình, tại các địa điểm như cửa hàng, siêu thị, trung tâm thương mại, hợp tác xã, quầy hàng ở chợ hoặc bán hàng lưu động. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -802,8 +802,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    21.17611572682134
+                  ],
+                  [
                     1793404800000,
-                    19.49906582825872
+                    18.989154267409635
                   ],
                   [
                     1790726400000,
@@ -847,7 +851,7 @@
                   ],
                   [
                     1764460800000,
-                    13.568185590373542
+                    18.217534909816315
                   ],
                   [
                     1761868800000,
@@ -872,10 +876,6 @@
                   [
                     1748649600000,
                     22.28879614604905
-                  ],
-                  [
-                    1745971200000,
-                    21.46825669956555
                   ]
                 ],
                 "time_frame": "monthly",
@@ -884,7 +884,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ lưu trú, ăn uống phản ánh toàn bộ số tiền đã và sẽ thu được do cung cấp dịch vụ lưu trú ngắn ngày và ăn uống cho khách hàng trong một khoảng thời gian nhất định. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở lưu trú và các dịch vụ ăn uống.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -903,8 +903,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    23.487301058815152
+                  ],
+                  [
                     1793404800000,
-                    21.781004956517908
+                    20.716545582131808
                   ],
                   [
                     1790726400000,
@@ -948,7 +952,7 @@
                   ],
                   [
                     1764460800000,
-                    19.1028810751509
+                    13.877707972133868
                   ],
                   [
                     1761868800000,
@@ -973,10 +977,6 @@
                   [
                     1748649600000,
                     21.578366150915063
-                  ],
-                  [
-                    1745971200000,
-                    30.309141984671584
                   ]
                 ],
                 "time_frame": "monthly",
@@ -985,7 +985,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ du lịch lữ hành là tổng số tiền mà các công ty lữ hành kiếm được từ việc tổ chức các chương trình du lịch trọn gói hoặc không trọn gói cho khách trong nước và quốc tế, cùng với các dịch vụ như cung cấp thông tin, tư vấn, lập kế hoạch du lịch và hướng dẫn du khách, bao gồm cả hoạt động của các đại lý du lịch. Số liệu này được Tổng cục Thống kê (GSO) thu thập và tổng hợp thông qua các cuộc khảo sát các doanh nghiệp, cơ sở lữ hành và cá nhân kinh doanh trong lĩnh vực du lịch.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1004,8 +1004,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    18.173229822464123
+                  ],
+                  [
                     1793404800000,
-                    15.70372173490681
+                    16.761289671422716
                   ],
                   [
                     1790726400000,
@@ -1049,7 +1053,7 @@
                   ],
                   [
                     1764460800000,
-                    7.212795816187987
+                    10.618389695378367
                   ],
                   [
                     1761868800000,
@@ -1074,10 +1078,6 @@
                   [
                     1748649600000,
                     20.52430627288475
-                  ],
-                  [
-                    1745971200000,
-                    18.15752467640308
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1086,7 +1086,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ khác gồm số tiền đã thu và sẽ thu từ cung cấp các dịch vụ hành chính - hỗ trợ, dịch vụ hoạt động giáo dục và đào tạo, hoạt động y tế, hoạt động xổ số, thể thao, vui chơi và giải trí. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1119,8 +1119,7 @@
           "12-2022",
           "09-2022",
           "06-2022",
-          "03-2022",
-          "12-2021"
+          "03-2022"
         ],
         "parent": [
           {
@@ -1213,10 +1212,6 @@
                   [
                     1648684800000,
                     1321939.85509399
-                  ],
-                  [
-                    1640908800000,
-                    1293265.84317315
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1225,7 +1220,7 @@
                   "unit": "%",
                   "description": "Tổng bán lẻ hàng hóa và dịch vụ là một thước đo quan trọng phản ánh tình hình tiêu dùng trong nền kinh tế. Chỉ số này bao gồm tổng giá trị hàng hóa và dịch vụ tiêu thụ trên thị trường, giúp đánh giá sức mua và xu hướng tiêu dùng của người dân. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1318,10 +1313,6 @@
                   [
                     1648684800000,
                     1065680.68206819
-                  ],
-                  [
-                    1640908800000,
-                    1062948.706938125
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1330,7 +1321,7 @@
                   "unit": "%",
                   "description": "Doanh thu bán lẻ hàng hóa là tổng số tiền thu được hoặc sẽ thu được từ việc bán các sản phẩm, chủ yếu là hàng hóa tiêu dùng cho cá nhân và hộ gia đình, tại các địa điểm như cửa hàng, siêu thị, trung tâm thương mại, hợp tác xã, quầy hàng ở chợ hoặc bán hàng lưu động. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1423,10 +1414,6 @@
                   [
                     1648684800000,
                     125465.275518075
-                  ],
-                  [
-                    1640908800000,
-                    100916.9254047805
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1435,7 +1422,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ lưu trú, ăn uống phản ánh toàn bộ số tiền đã và sẽ thu được do cung cấp dịch vụ lưu trú ngắn ngày và ăn uống cho khách hàng trong một khoảng thời gian nhất định. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở lưu trú và các dịch vụ ăn uống.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1528,10 +1515,6 @@
                   [
                     1648684800000,
                     3082.16426355999
-                  ],
-                  [
-                    1640908800000,
-                    1972.727717675761
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1540,7 +1523,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ du lịch lữ hành là tổng số tiền mà các công ty lữ hành kiếm được từ việc tổ chức các chương trình du lịch trọn gói hoặc không trọn gói cho khách trong nước và quốc tế, cùng với các dịch vụ như cung cấp thông tin, tư vấn, lập kế hoạch du lịch và hướng dẫn du khách, bao gồm cả hoạt động của các đại lý du lịch. Số liệu này được Tổng cục Thống kê (GSO) thu thập và tổng hợp thông qua các cuộc khảo sát các doanh nghiệp, cơ sở lữ hành và cá nhân kinh doanh trong lĩnh vực du lịch.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1633,10 +1616,6 @@
                   [
                     1648684800000,
                     127711.724215301
-                  ],
-                  [
-                    1640908800000,
-                    127426.9800262272
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1645,7 +1624,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ khác gồm số tiền đã thu và sẽ thu từ cung cấp các dịch vụ hành chính - hỗ trợ, dịch vụ hoạt động giáo dục và đào tạo, hoạt động y tế, hoạt động xổ số, thể thao, vui chơi và giải trí. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1676,8 +1655,7 @@
           "12-2022",
           "09-2022",
           "06-2022",
-          "03-2022",
-          "12-2021"
+          "03-2022"
         ],
         "parent": [
           {
@@ -1770,10 +1748,6 @@
                   [
                     1648684800000,
                     4.982213299757202
-                  ],
-                  [
-                    1640908800000,
-                    -4.263338759456278
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1782,7 +1756,7 @@
                   "unit": "%",
                   "description": "Tổng bán lẻ hàng hóa và dịch vụ là một thước đo quan trọng phản ánh tình hình tiêu dùng trong nền kinh tế. Chỉ số này bao gồm tổng giá trị hàng hóa và dịch vụ tiêu thụ trên thị trường, giúp đánh giá sức mua và xu hướng tiêu dùng của người dân. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1875,10 +1849,6 @@
                   [
                     1648684800000,
                     6.113385234219913
-                  ],
-                  [
-                    1640908800000,
-                    -0.4732187523806132
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1887,7 +1857,7 @@
                   "unit": "%",
                   "description": "Doanh thu bán lẻ hàng hóa là tổng số tiền thu được hoặc sẽ thu được từ việc bán các sản phẩm, chủ yếu là hàng hóa tiêu dùng cho cá nhân và hộ gia đình, tại các địa điểm như cửa hàng, siêu thị, trung tâm thương mại, hợp tác xã, quầy hàng ở chợ hoặc bán hàng lưu động. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1980,10 +1950,6 @@
                   [
                     1648684800000,
                     6.451541348594554
-                  ],
-                  [
-                    1640908800000,
-                    -24.931223612359787
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1992,7 +1958,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ lưu trú, ăn uống phản ánh toàn bộ số tiền đã và sẽ thu được do cung cấp dịch vụ lưu trú ngắn ngày và ăn uống cho khách hàng trong một khoảng thời gian nhất định. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở lưu trú và các dịch vụ ăn uống.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2085,10 +2051,6 @@
                   [
                     1648684800000,
                     0.5819137625295343
-                  ],
-                  [
-                    1640908800000,
-                    -42.26522757773845
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2097,7 +2059,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ du lịch lữ hành là tổng số tiền mà các công ty lữ hành kiếm được từ việc tổ chức các chương trình du lịch trọn gói hoặc không trọn gói cho khách trong nước và quốc tế, cùng với các dịch vụ như cung cấp thông tin, tư vấn, lập kế hoạch du lịch và hướng dẫn du khách, bao gồm cả hoạt động của các đại lý du lịch. Số liệu này được Tổng cục Thống kê (GSO) thu thập và tổng hợp thông qua các cuộc khảo sát các doanh nghiệp, cơ sở lữ hành và cá nhân kinh doanh trong lĩnh vực du lịch.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2190,10 +2152,6 @@
                   [
                     1648684800000,
                     -4.687788278517445
-                  ],
-                  [
-                    1640908800000,
-                    -12.12191428266388
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2202,7 +2160,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ khác gồm số tiền đã thu và sẽ thu từ cung cấp các dịch vụ hành chính - hỗ trợ, dịch vụ hoạt động giáo dục và đào tạo, hoạt động y tế, hoạt động xổ số, thể thao, vui chơi và giải trí. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2235,8 +2193,7 @@
           "12-2010",
           "12-2009",
           "12-2008",
-          "12-2007",
-          "12-2006"
+          "12-2007"
         ],
         "parent": [
           {
@@ -2329,10 +2286,6 @@
                   [
                     1199059200000,
                     712886.7057109808
-                  ],
-                  [
-                    1167523200000,
-                    568058.628140341
                   ]
                 ],
                 "time_frame": "yearly",
@@ -2341,7 +2294,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng bán lẻ hàng hóa và dịch vụ là một thước đo quan trọng phản ánh tình hình tiêu dùng trong nền kinh tế. Chỉ số này bao gồm tổng giá trị hàng hóa và dịch vụ tiêu thụ trên thị trường, giúp đánh giá sức mua và xu hướng tiêu dùng của người dân. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2434,10 +2387,6 @@
                   [
                     1199059200000,
                     584454.3076390664
-                  ],
-                  [
-                    1167523200000,
-                    460414.27347095596
                   ]
                 ],
                 "time_frame": "yearly",
@@ -2446,7 +2395,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu bán lẻ hàng hóa là tổng số tiền thu được hoặc sẽ thu được từ việc bán các sản phẩm, chủ yếu là hàng hóa tiêu dùng cho cá nhân và hộ gia đình, tại các địa điểm như cửa hàng, siêu thị, trung tâm thương mại, hợp tác xã, quầy hàng ở chợ hoặc bán hàng lưu động. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2539,10 +2488,6 @@
                   [
                     1199059200000,
                     84358.1487204134
-                  ],
-                  [
-                    1167523200000,
-                    68277.32890324757
                   ]
                 ],
                 "time_frame": "yearly",
@@ -2551,7 +2496,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu dịch vụ lưu trú, ăn uống phản ánh toàn bộ số tiền đã và sẽ thu được do cung cấp dịch vụ lưu trú ngắn ngày và ăn uống cho khách hàng trong một khoảng thời gian nhất định. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở lưu trú và các dịch vụ ăn uống.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2644,10 +2589,6 @@
                   [
                     1199059200000,
                     11210.664127366812
-                  ],
-                  [
-                    1167523200000,
-                    7734.213702500161
                   ]
                 ],
                 "time_frame": "yearly",
@@ -2656,7 +2597,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu dịch vụ du lịch lữ hành là tổng số tiền mà các công ty lữ hành kiếm được từ việc tổ chức các chương trình du lịch trọn gói hoặc không trọn gói cho khách trong nước và quốc tế, cùng với các dịch vụ như cung cấp thông tin, tư vấn, lập kế hoạch du lịch và hướng dẫn du khách, bao gồm cả hoạt động của các đại lý du lịch. Số liệu này được Tổng cục Thống kê (GSO) thu thập và tổng hợp thông qua các cuộc khảo sát các doanh nghiệp, cơ sở lữ hành và cá nhân kinh doanh trong lĩnh vực du lịch.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2749,10 +2690,6 @@
                   [
                     1199059200000,
                     34878.586911707665
-                  ],
-                  [
-                    1167523200000,
-                    32891.94111788762
                   ]
                 ],
                 "time_frame": "yearly",
@@ -2761,7 +2698,7 @@
                   "unit": "Tỷ VND",
                   "description": "Doanh thu dịch vụ khác gồm số tiền đã thu và sẽ thu từ cung cấp các dịch vụ hành chính - hỗ trợ, dịch vụ hoạt động giáo dục và đào tạo, hoạt động y tế, hoạt động xổ số, thể thao, vui chơi và giải trí. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2792,8 +2729,7 @@
           "12-2010",
           "12-2009",
           "12-2008",
-          "12-2007",
-          "12-2006"
+          "12-2007"
         ],
         "parent": [
           {
@@ -2886,10 +2822,6 @@
                   [
                     1199059200000,
                     25.495269395830643
-                  ],
-                  [
-                    1167523200000,
-                    22.506956955115328
                   ]
                 ],
                 "time_frame": "yearly",
@@ -2898,7 +2830,7 @@
                   "unit": "%",
                   "description": "Tổng bán lẻ hàng hóa và dịch vụ là một thước đo quan trọng phản ánh tình hình tiêu dùng trong nền kinh tế. Chỉ số này bao gồm tổng giá trị hàng hóa và dịch vụ tiêu thụ trên thị trường, giúp đánh giá sức mua và xu hướng tiêu dùng của người dân. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2991,10 +2923,6 @@
                   [
                     1199059200000,
                     26.940961936953318
-                  ],
-                  [
-                    1167523200000,
-                    21.157696236401613
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3003,7 +2931,7 @@
                   "unit": "%",
                   "description": "Doanh thu bán lẻ hàng hóa là tổng số tiền thu được hoặc sẽ thu được từ việc bán các sản phẩm, chủ yếu là hàng hóa tiêu dùng cho cá nhân và hộ gia đình, tại các địa điểm như cửa hàng, siêu thị, trung tâm thương mại, hợp tác xã, quầy hàng ở chợ hoặc bán hàng lưu động. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3096,10 +3024,6 @@
                   [
                     1199059200000,
                     23.552209899647895
-                  ],
-                  [
-                    1167523200000,
-                    22.22241653561392
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3108,7 +3032,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ lưu trú, ăn uống phản ánh toàn bộ số tiền đã và sẽ thu được do cung cấp dịch vụ lưu trú ngắn ngày và ăn uống cho khách hàng trong một khoảng thời gian nhất định. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở lưu trú và các dịch vụ ăn uống.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3201,10 +3125,6 @@
                   [
                     1199059200000,
                     44.94898329151228
-                  ],
-                  [
-                    1167523200000,
-                    82.47111701772391
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3213,7 +3133,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ du lịch lữ hành là tổng số tiền mà các công ty lữ hành kiếm được từ việc tổ chức các chương trình du lịch trọn gói hoặc không trọn gói cho khách trong nước và quốc tế, cùng với các dịch vụ như cung cấp thông tin, tư vấn, lập kế hoạch du lịch và hướng dẫn du khách, bao gồm cả hoạt động của các đại lý du lịch. Số liệu này được Tổng cục Thống kê (GSO) thu thập và tổng hợp thông qua các cuộc khảo sát các doanh nghiệp, cơ sở lữ hành và cá nhân kinh doanh trong lĩnh vực du lịch.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3306,10 +3226,6 @@
                   [
                     1199059200000,
                     6.039916545818119
-                  ],
-                  [
-                    1167523200000,
-                    36.30111684782262
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3318,7 +3234,7 @@
                   "unit": "%",
                   "description": "Doanh thu dịch vụ khác gồm số tiền đã thu và sẽ thu từ cung cấp các dịch vụ hành chính - hỗ trợ, dịch vụ hoạt động giáo dục và đào tạo, hoạt động y tế, hoạt động xổ số, thể thao, vui chơi và giải trí. Số liệu được Tổng cục thống kê (GSO) thu thập và tổng hợp thông qua khảo sát các doanh nghiệp, cơ sở sản xuất, kinh doanh cá thể, hoạt động thương mại.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:51:28.230Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null

@@ -15,15 +15,16 @@
     ],
     "unit": "Tỷ VND",
     "description": "Quy mô vay nợ trong và ngoài nước của Chính phủ.",
-    "updatedAt": "2026-11-07T06:40:16.103Z",
-    "latestPeriod": "12-2024",
-    "latestValue": 3656055.56
+    "updatedAt": "2026-12-03T14:03:44.709Z",
+    "latestPeriod": "12-2025",
+    "latestValue": 4072001.77
   },
   "datasets": {
     "yearly": {
       "value": {
         "title": "Nợ Chính phủ",
         "headers": [
+          "12-2025",
           "12-2024",
           "12-2023",
           "12-2022",
@@ -54,8 +55,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1767139200000,
+                    4072001.77
+                  ],
+                  [
                     1735603200000,
-                    3656055.56
+                    3656176.6
                   ],
                   [
                     1703980800000,
@@ -63,7 +68,7 @@
                   ],
                   [
                     1672444800000,
-                    3248468.46
+                    3248468.5
                   ],
                   [
                     1640908800000,
@@ -108,7 +113,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng dư nợ của chính phủ thể hiện tổng giá trị các khoản vay mà chính phủ đang nợ tại một thời điểm nhất định. Chỉ số này phản ánh nghĩa vụ tài chính của chính phủ đối với các chủ nợ trong và ngoài nước. Nó bao gồm nợ trong nước (phát hành trái phiếu chính phủ, vay từ ngân hàng nhà nước...) và nợ nước ngoài (vay từ các tổ chức quốc tế, chính phủ nước ngoài...). Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -127,8 +132,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1767139200000,
+                    886311.4
+                  ],
+                  [
                     1735603200000,
-                    892951.35
+                    893072.39
                   ],
                   [
                     1703980800000,
@@ -181,7 +190,7 @@
                   "unit": "Tỷ VND",
                   "description": "Dư nợ nước ngoài của Chính phủ là tổng giá trị các khoản vay mà Chính phủ Việt Nam vay từ các tổ chức, quốc gia nước ngoài và các tổ chức quốc tế. Chỉ số này phản ánh mức độ phụ thuộc của ngân sách nhà nước vào nguồn vốn bên ngoài. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -200,6 +209,10 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1767139200000,
+                    3185690.37
+                  ],
+                  [
                     1735603200000,
                     2763104.21
                   ],
@@ -209,7 +222,7 @@
                   ],
                   [
                     1672444800000,
-                    2273475.05
+                    2273475.09
                   ],
                   [
                     1640908800000,
@@ -254,7 +267,7 @@
                   "unit": "Tỷ VND",
                   "description": "Dư nợ trong nước của chính phủ thể hiện tổng giá trị các khoản nợ mà chính phủ Việt Nam vay từ các tổ chức, cá nhân trong nước, bao gồm phát hành trái phiếu chính phủ, tín phiếu kho bạc, và các khoản vay từ ngân hàng thương mại nhà nước. Chỉ số này phản ánh mức độ phụ thuộc của chính phủ vào nguồn vốn trong nước để tài trợ cho các hoạt động và dự án công. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -273,8 +286,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1767139200000,
+                    743194.65
+                  ],
+                  [
                     1735603200000,
-                    565281.44
+                    565304.86
                   ],
                   [
                     1703980800000,
@@ -327,7 +344,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng rút vốn của Chính phủ thể hiện tổng giá trị các khoản vay mà Chính phủ đã thực nhận trong một kỳ nhất định, bao gồm vay trong nước và vay nước ngoài. Chỉ số này phản ánh khả năng huy động vốn của Chính phủ để tài trợ cho các dự án đầu tư công, chi tiêu phát triển kinh tế - xã hội và bù đắp thâm hụt ngân sách. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -346,8 +363,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1767139200000,
+                    30122.89
+                  ],
+                  [
                     1735603200000,
-                    26392.94
+                    26416.36
                   ],
                   [
                     1703980800000,
@@ -400,7 +421,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số rút vốn nước ngoài của chính phủ thể hiện lượng vốn mà chính phủ Việt Nam thực tế nhận được từ các khoản vay và viện trợ từ các tổ chức quốc tế, chính phủ nước ngoài và các nguồn khác. Chỉ số này phản ánh khả năng tiếp cận nguồn tài chính bên ngoài để bù đắp thâm hụt ngân sách, tài trợ cho các dự án phát triển kinh tế - xã hội quan trọng. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -418,6 +439,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    713071.76
+                  ],
                   [
                     1735603200000,
                     538888.5
@@ -473,7 +498,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số rút vốn trong nước thể hiện lượng vốn mà chính phủ Việt Nam thực tế nhận được từ các khoản vay và viện trợ từ các tổ chức tài chính, doanh nghiệp và cá nhân trong nước. Chỉ số này cho biết mức độ phụ thuộc của Chính phủ vào nguồn vốn nội địa để bù đắp thâm hụt ngân sách hoặc tài trợ cho các dự án đầu tư công.  Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -491,6 +516,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    486426.29
+                  ],
                   [
                     1735603200000,
                     446060.06
@@ -546,7 +575,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng trả nợ của chính phủ thể hiện toàn bộ nghĩa vụ thanh toán nợ gốc và lãi mà chính phủ đã thực hiện trong một kỳ nhất định (thường là năm). Chỉ số này phản ánh số tiền mà chính phủ đã bỏ qua để thanh toán các khoản gốc và lãi. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -564,6 +593,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    102209.57
+                  ],
                   [
                     1735603200000,
                     110182.52
@@ -619,7 +652,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng trả nợ nước ngoài của chính phủ thể hiện tổng nghĩa vụ thanh toán nợ (gốc và lãi) mà Chính phủ đã trả cho các chủ nợ nước ngoài trong một giai đoạn nhất định (thường là một năm). Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -637,6 +670,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    384216.72
+                  ],
                   [
                     1735603200000,
                     335877.54
@@ -692,7 +729,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng trả nợ trong nước của chính phủ là tổng số tiền mà chính phủ đã trả cho các khoản nợ vay từ các tổ chức, cá nhân trong nước, bao gồm cả gốc và lãi. Chỉ số này phản ánh nghĩa vụ tài chính của chính phủ đối với các chủ nợ trong nước và ảnh hưởng trực tiếp đến ngân sách nhà nước. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -711,12 +748,16 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1767139200000,
+                    374463.45
+                  ],
+                  [
                     1735603200000,
                     333996.8
                   ],
                   [
                     1703980800000,
-                    245515.18
+                    241515.18
                   ],
                   [
                     1672444800000,
@@ -765,7 +806,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng trả nợ gốc trong kỳ thể hiện tổng số tiền mà chính phủ đã thanh toán để trả các khoản nợ gốc trong một khoảng thời gian nhất định, thường là một năm. Chỉ số này cho thấy khả năng của chính phủ trong việc thực hiện nghĩa vụ trả nợ và quản lý nợ công. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -783,6 +824,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    83468.86
+                  ],
                   [
                     1735603200000,
                     90301.21
@@ -838,7 +883,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Trả nợ gốc nước ngoài của chính phủ thể hiện nghĩa vụ tài chính mà chính phủ đã thanh toán hàng năm cho các khoản vay từ nước ngoài. Nó phản ánh khả năng của chính phủ trong việc quản lý và trả các khoản nợ đã vay, đồng thời là một yếu tố quan trọng đánh giá rủi ro vỡ nợ quốc gia. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -856,6 +901,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    290994.59
+                  ],
                   [
                     1735603200000,
                     243695.59
@@ -911,7 +960,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Trả nợ gốc trong nước của chính phủ thể hiện nghĩa vụ tài chính mà chính phủ phải thanh toán cho các khoản vay đã vay từ các tổ chức, cá nhân trong nước. Chỉ số này phản ánh áp lực trả nợ trực tiếp lên ngân sách nhà nước và khả năng huy động vốn trong nước của chính phủ. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -929,6 +978,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    111962.83
+                  ],
                   [
                     1735603200000,
                     112063.26
@@ -984,7 +1037,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng trả lãi và phí trong kỳ thể hiện tổng chi phí mà chính phủ đã trả cho các khoản nợ đã vay, bao gồm cả nợ trong nước và nợ nước ngoài. Chỉ số này giúp đo lường gánh nặng tài chính từ việc vay nợ quốc tế và dòng tiền trả nợ hàng năm của chính phủ. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -1002,6 +1055,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    18740.71
+                  ],
                   [
                     1735603200000,
                     19881.31
@@ -1057,7 +1114,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Trả lãi nước ngoài của chính phủ thể hiện gánh nặng tài chính mà chính phủ phải chịu để thanh toán các khoản lãi vay từ các khoản nợ bằng ngoại tệ. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null
@@ -1075,6 +1132,10 @@
                 "dateType": "nam",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1767139200000,
+                    93222.12
+                  ],
                   [
                     1735603200000,
                     92181.95
@@ -1130,7 +1191,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Trả lãi trong nước của chính phủ thể hiện tổng số tiền chính phủ chi trả cho việc trả lãi các khoản nợ vay bằng đồng nội tệ (VND) từ các tổ chức và cá nhân trong nước. Dữ liệu được Bộ tài chính tổng hợp và công bố định kỳ hàng năm.",
                   "frequency": "Độ trễ từ 2-3 quý (Ngày công bố không xác định)",
-                  "last_updated": "2025-09-06T03:11:17.964Z",
+                  "last_updated": "2026-11-11T04:41:21.812Z",
                   "source": "Bộ Tài Chính - MOF",
                   "note": null,
                   "related_blog": null

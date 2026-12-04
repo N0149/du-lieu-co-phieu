@@ -26,6 +26,7 @@ export type CompanyArticleItem = {
   isImportant?: boolean // Cờ tin nhạy cảm giá ⚡
   tickers: ArticleTickerTag[] // Danh sách mã CK gắn kèm với thị giá & % biến động
   summary?: string // Tóm tắt ngắn nếu có
+  resolveId?: string // ID nguồn (Vietcap IQ) để tải link gốc lười (on-click) nếu chưa resolve
   engagement?: {
     likes?: number
     comments?: number
@@ -73,26 +74,50 @@ function getTickerTag(tickerCode: string): ArticleTickerTag {
   }
 }
 
+function toTimestampMs(isoDate: string): number {
+  if (!isoDate) return 0
+  const trimmed = isoDate.trim()
+  // Chuỗi giờ VN dạng YYYY-MM-DD HH:mm:ss hoặc YYYY-MM-DDTHH:mm:ss (chưa có Z / offset)
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) {
+    const t = Date.parse(trimmed.replace(' ', 'T') + '+07:00')
+    return Number.isNaN(t) ? 0 : t
+  }
+  const t = Date.parse(trimmed.includes(' ') ? trimmed.replace(' ', 'T') : trimmed)
+  return Number.isNaN(t) ? 0 : t
+}
+
 /**
  * Định dạng thời gian chuẩn tiếng Việt theo phong cách bài viết: "4/9 lúc 17:43"
  */
 export function formatArticleTime(isoDate: string): string {
   if (!isoDate) return ''
   try {
-    const d = new Date(isoDate.includes(' ') ? isoDate.replace(' ', 'T') : isoDate)
+    const trimmed = isoDate.trim()
+    // Nếu là chuỗi giờ địa phương VN không có timezone, đọc trực tiếp để không lệch giờ trên server UTC
+    const naiveMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
+    if (naiveMatch && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(trimmed)) {
+      return `${parseInt(naiveMatch[3], 10)}/${parseInt(naiveMatch[2], 10)} lúc ${naiveMatch[4]}:${naiveMatch[5]}`
+    }
+
+    const d = new Date(trimmed.includes(' ') ? trimmed.replace(' ', 'T') : trimmed)
     if (isNaN(d.getTime())) {
-      // Thử regex nếu chuỗi có định dạng DD/MM/YYYY HH:mm
-      const m = isoDate.match(/(\d{1,2})\/(\d{1,2})(?:\/\d{4})?\s+(\d{1,2}):(\d{1,2})/)
+      const m = trimmed.match(/(\d{1,2})\/(\d{1,2})(?:\/\d{4})?\s+(\d{1,2}):(\d{1,2})/)
       if (m) {
         return `${parseInt(m[1], 10)}/${parseInt(m[2], 10)} lúc ${m[3].padStart(2, '0')}:${m[4].padStart(2, '0')}`
       }
       return isoDate
     }
-    const day = d.getDate()
-    const month = d.getMonth() + 1
-    const hours = String(d.getHours()).padStart(2, '0')
-    const mins = String(d.getMinutes()).padStart(2, '0')
-    return `${day}/${month} lúc ${hours}:${mins}`
+
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: 'numeric',
+      month: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(d)
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || ''
+    return `${get('day')}/${get('month')} lúc ${get('hour')}:${get('minute')}`
   } catch {
     return isoDate
   }
@@ -378,20 +403,287 @@ function normalizeKey(str: string): string {
     .trim()
 }
 
+const ARTICLES_TTL_MS = 5 * 60 * 1000 // 5 phút cache RAM theo mã cổ phiếu
+const MAX_ARTICLES_CACHE_ENTRIES = 200
+const MAX_DETAIL_CACHE_ENTRIES = 500
+const MAX_PRE_RESOLVE_DETAILS = 6
+
+type VietcapListItem = {
+  id: string
+  newsId?: number
+  newsTitle?: string
+  title?: string
+  newsImageUrl?: string
+  newsSmallImageUrl?: string
+  newsSource?: string | null
+  newsSourceLink?: string | null
+  newsShortContent?: string | null
+  publicDate?: string
+  publishedDate?: string
+}
+
+type VietcapDetailResolved = {
+  link: string
+  source: string
+  summary?: string
+}
+
+const globalForArticles = globalThis as unknown as {
+  __stockArticlesCache?: Map<string, { payload: StockArticlesPayload; timestamp: number }>
+  __stockArticlesInFlight?: Map<string, Promise<StockArticlesPayload>>
+  __vietcapDetailCache?: Map<string, VietcapDetailResolved>
+}
+if (!globalForArticles.__stockArticlesCache) {
+  globalForArticles.__stockArticlesCache = new Map()
+}
+if (!globalForArticles.__stockArticlesInFlight) {
+  globalForArticles.__stockArticlesInFlight = new Map()
+}
+if (!globalForArticles.__vietcapDetailCache) {
+  globalForArticles.__vietcapDetailCache = new Map()
+}
+
+const EXCHANGE_SOURCE_CODES = new Set(['HOSE', 'HNX', 'UPCOM', 'VSD', 'VSDC', 'SSC', 'UBCKNN'])
+
+function mapVietcapSourceName(rawSource?: string | null, exchange = 'HOSE'): string {
+  const s = (rawSource || '').trim()
+  if (!s) return ''
+  const upper = s.toUpperCase()
+  if (upper === 'HOSE' || upper === 'HSX') return 'Sở GDCK HOSE'
+  if (upper === 'HNX') return 'Sở GDCK HNX'
+  if (upper === 'UPCOM') return 'Sở GDCK UPCoM'
+  if (upper === 'VSD' || upper === 'VSDC') return 'VSDC'
+  if (upper === 'SSC' || upper === 'UBCKNN') return 'UBCKNN'
+  if (upper === 'DTCK') return 'Tin Nhanh CK'
+  if (upper === 'NDH') return 'Người Đồng Hành'
+  if (upper === 'DAUTU' || upper === 'BAODAUTU') return 'Báo Đầu Tư'
+  if (upper === 'CAFEF') return 'CafeF'
+  if (upper === 'VIETSTOCK') return 'Vietstock'
+  if (upper === 'VNECONOMY') return 'VnEconomy'
+  if (upper === 'VIETNAMBIZ') return 'VietnamBiz'
+  if (upper === 'VIETNAMFINANCE') return 'VietnamFinance'
+  if (upper === 'STOCKBIZ') return 'Stockbiz'
+  if (upper === 'FIINGROUP' || upper === 'VIETCAP') return `Sở GDCK ${exchange || 'HOSE'}`
+  return s
+}
+
+function isLikelyDisclosure(title: string, sym: string, sourceCode?: string | null): boolean {
+  const srcUpper = (sourceCode || '').trim().toUpperCase()
+  if (srcUpper && EXCHANGE_SOURCE_CODES.has(srcUpper)) return true
+  if (srcUpper && !['FIINGROUP', 'VIETCAP'].includes(srcUpper)) return false
+
+  const trimmed = (title || '').trim()
+  const prefixRe = new RegExp(`^${sym}\\s*[:\\-–]`, 'i')
+  if (prefixRe.test(trimmed)) return true
+
+  const lower = trimmed.toLowerCase()
+  return (
+    lower.includes('cbtt') ||
+    lower.includes('công bố thông tin') ||
+    lower.includes('nghị quyết hđqt') ||
+    lower.includes('quyết định hđqt') ||
+    lower.includes('nghị quyết đhđcđ') ||
+    lower.includes('biên bản họp') ||
+    lower.includes('báo cáo tình hình quản trị') ||
+    lower.includes('báo cáo tài chính') ||
+    lower.includes('giấy chứng nhận đăng ký') ||
+    lower.includes('ngày đkcc') ||
+    lower.includes('đăng ký cuối cùng')
+  )
+}
+
+function classifyCategoryLabel(title: string, isDisc: boolean): { label: string; isImportant: boolean } {
+  const t = (title || '').toLowerCase()
+  if (
+    t.includes('cảnh báo') ||
+    t.includes('kiểm soát') ||
+    t.includes('hạn chế giao dịch') ||
+    t.includes('đình chỉ giao dịch') ||
+    t.includes('hủy niêm yết')
+  ) {
+    return { label: 'Cảnh báo & Kiểm soát', isImportant: true }
+  }
+  if (t.includes('giải trình') || t.includes('chênh lệch') || t.includes('biến động kqkd')) {
+    return { label: 'Giải trình KQKD', isImportant: true }
+  }
+  if (t.includes('soát xét') || t.includes('kiểm toán') || t.includes('báo cáo tài chính') || t.includes('bctc')) {
+    return { label: isDisc ? 'BCTC & Soát xét' : 'Phân tích KQKD', isImportant: true }
+  }
+  if (t.includes('cổ tức') || t.includes('đkcc') || t.includes('chốt ngày') || t.includes('chi trả')) {
+    return { label: 'Cổ tức & Quyền', isImportant: true }
+  }
+  if (t.includes('đhđcđ') || t.includes('đhcđ') || t.includes('đại hội đồng cổ đông')) {
+    return { label: 'ĐHĐCĐ', isImportant: t.includes('bất thường') }
+  }
+  if (t.includes('hđqt') || t.includes('bổ nhiệm') || t.includes('miễn nhiệm')) {
+    return { label: isDisc ? 'Nghị quyết HĐQT' : 'Doanh nghiệp', isImportant: false }
+  }
+  if (t.includes('giao dịch') || t.includes('cổ đông lớn') || t.includes('nội bộ')) {
+    return { label: 'Giao dịch nội bộ', isImportant: false }
+  }
+  return { label: isDisc ? 'Công bố thông tin' : 'Báo chí', isImportant: false }
+}
+
+function upsertDisclosureIntoMap(
+  articlesMap: Map<string, CompanyArticleItem>,
+  d: CorporateDisclosure,
+  sym: string
+) {
+  const titleClean = (d.title || '').trim()
+  const key = normalizeKey(titleClean)
+  if (!key) return
+
+  const tags = extractMentionedTickers(titleClean, sym)
+  const formattedTime = formatArticleTime(d.published_at)
+  const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(d.file_url || '')
+  const realLink = cleanArticleLink(d.file_url)
+  const docImageUrl = isImg ? d.file_url : undefined
+
+  const prefixRe = new RegExp(`^${sym}\\s*[:\\-–]`, 'i')
+  const isCafefPress =
+    d.source === 'CafeF_Sở' &&
+    Boolean(realLink) &&
+    !realLink.includes('/du-lieu/') &&
+    !/\.pdf(\?.*)?$/i.test(realLink) &&
+    !prefixRe.test(titleClean)
+
+  const itemType: 'disclosure' | 'news' = isCafefPress ? 'news' : 'disclosure'
+  const itemSource = isCafefPress
+    ? 'CafeF'
+    : d.source === 'CafeF_Sở'
+    ? `Sở GDCK ${d.exchange || 'HOSE'}`
+    : d.source === 'Vietcap_FiinGroup'
+    ? `Sở GDCK ${d.exchange || 'HOSE'}`
+    : d.source || 'Công bố thông tin'
+  const itemCategory = isCafefPress ? 'Báo chí' : d.doc_type_label || 'Công bố thông tin'
+
+  const existing = articlesMap.get(key)
+  if (existing) {
+    if (realLink && !cleanArticleLink(existing.link)) {
+      existing.link = realLink
+    }
+    if (!existing.imageUrl && docImageUrl) {
+      existing.imageUrl = docImageUrl
+    }
+    if (d.source === 'CafeF_Sở' && !isCafefPress) {
+      existing.source = `Sở GDCK ${d.exchange || 'HOSE'}`
+    }
+    return
+  }
+
+  articlesMap.set(key, {
+    id: d.id,
+    type: itemType,
+    title: titleClean,
+    link: realLink,
+    imageUrl: docImageUrl,
+    publishedAt: d.published_at,
+    formattedTime: formattedTime || d.published_at,
+    source: itemSource,
+    categoryLabel: itemCategory,
+    isImportant: Boolean(d.is_important),
+    tickers: tags,
+  })
+}
+
+/**
+ * Lấy danh sách bài viết & sự kiện theo từng mã từ Vietcap IQ (1 request duy nhất)
+ */
+async function fetchVietcapNewsForSymbol(sym: string): Promise<VietcapListItem[]> {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 3000)
+  try {
+    const today = new Date()
+    const toDate = today.toISOString().slice(0, 10).replace(/-/g, '')
+    const fromDate = new Date(today.getTime() - 365 * 2 * 86400000).toISOString().slice(0, 10).replace(/-/g, '')
+    const url = `https://iq.vietcap.com.vn/api/iq-insight-service/v1/news?ticker=${encodeURIComponent(sym)}&fromDate=${fromDate}&toDate=${toDate}&languageId=1&page=0&size=50`
+
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    })
+    if (!res.ok) return []
+    const json = await res.json()
+    return Array.isArray(json?.data?.content) ? json.data.content : []
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+/**
+ * Resolve link báo gốc, tên nguồn & tóm tắt cho 1 bài viết Vietcap IQ (có cache RAM)
+ */
+export async function resolveVietcapArticleDetail(
+  vcId: string,
+  exchange = 'HOSE'
+): Promise<VietcapDetailResolved | null> {
+  const cleanId = (vcId || '').trim()
+  if (!/^[a-f0-9]{24}$/i.test(cleanId)) return null
+
+  const cache = globalForArticles.__vietcapDetailCache!
+  const cached = cache.get(cleanId)
+  if (cached) return cached
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 1500)
+  try {
+    const res = await fetch(`https://iq.vietcap.com.vn/api/iq-insight-service/v1/news/${encodeURIComponent(cleanId)}`, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    })
+    if (!res.ok) return null
+    const json = await res.json()
+    const d = json?.data
+    if (!d) return null
+
+    const resolved: VietcapDetailResolved = {
+      link: cleanArticleLink(d.newsSourceLink),
+      source: mapVietcapSourceName(d.newsSource || d.sourceCode, exchange),
+      summary: typeof d.newsShortContent === 'string' && d.newsShortContent.trim()
+        ? d.newsShortContent.trim()
+        : undefined,
+    }
+
+    if (cache.size >= MAX_DETAIL_CACHE_ENTRIES) {
+      const oldestKey = cache.keys().next().value
+      if (oldestKey) cache.delete(oldestKey)
+    }
+    cache.set(cleanId, resolved)
+    return resolved
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
 /**
  * Trích xuất toàn bộ bài viết (Công bố thông tin + Báo chí) của một mã cổ phiếu
- * Nạp từ 2 nguồn chính xác trong dự án giống hệt tab Tin Tức (/tin-tuc):
- *  1. Tin tức báo chí: getCachedNews() & news_snapshot.json (từ @/lib/rss-news-service)
- *  2. Công bố thông tin: getDisclosuresBySymbol() & corporate_disclosures.db / disclosures_snapshot.json (từ @/lib/disclosures)
+ * Kết hợp:
+ *  1. Công bố thông tin: getDisclosuresBySymbol() + live CafeF (2 trang ~60 tin)
+ *  2. Tin tức báo chí: getCachedNews() + news_snapshot.json + Vietcap IQ theo mã
  */
 export function getStockArticles(
   ticker: string,
   companyName = '',
-  liveDisclosures?: CorporateDisclosure[]
+  liveDisclosures?: CorporateDisclosure[],
+  vietcapItems?: VietcapListItem[]
 ): StockArticlesPayload {
   const sym = ticker.toUpperCase().trim()
   const nameLower = (companyName || '').toLowerCase()
   const articlesMap = new Map<string, CompanyArticleItem>()
+  const stockMeta = getStockPriceMap().get(sym)
+  const defaultExchange = (stockMeta as any)?.e || 'HOSE'
 
   // 1. Nạp các bài viết mẫu đặc biệt (nếu có)
   const specialSeed = SEED_SPECIAL_ARTICLES[sym] || []
@@ -407,55 +699,19 @@ export function getStockArticles(
     const dbDisclosures = getDisclosuresBySymbol(sym, 100)
     const allDisclosures = [...(liveDisclosures || []), ...dbDisclosures]
     for (const d of allDisclosures) {
-      const titleClean = (d.title || '').trim()
-      const key = normalizeKey(titleClean)
-      if (!key) continue
-
-      const tags = extractMentionedTickers(titleClean, sym)
-      const formattedTime = formatArticleTime(d.published_at)
-      const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(d.file_url || '')
-      const realLink = cleanArticleLink(d.file_url)
-      const docImageUrl = isImg ? d.file_url : undefined
-
-      const existing = articlesMap.get(key)
-      if (existing) {
-        // Nâng cấp lên link văn bản cụ thể nếu bản ghi cũ chưa có link thực tế
-        if (realLink && !cleanArticleLink(existing.link)) {
-          existing.link = realLink
-        }
-        if (!existing.imageUrl && docImageUrl) {
-          existing.imageUrl = docImageUrl
-        }
-        if (d.source === 'CafeF_Sở') {
-          existing.source = `Sở GDCK ${d.exchange || 'HOSE'}`
-        }
-        continue
-      }
-
-      articlesMap.set(key, {
-        id: d.id,
-        type: 'disclosure',
-        title: titleClean,
-        link: realLink,
-        imageUrl: docImageUrl,
-        publishedAt: d.published_at,
-        formattedTime: formattedTime || d.published_at,
-        source: d.source === 'CafeF_Sở' ? `Sở GDCK ${d.exchange || 'HOSE'}` : (d.source || 'Công bố thông tin'),
-        categoryLabel: d.doc_type_label || 'Công bố thông tin',
-        isImportant: Boolean(d.is_important),
-        tickers: tags,
-      })
+      upsertDisclosureIntoMap(articlesMap, d, sym)
     }
   } catch (err) {
     console.warn(`[StockArticlesService] Error loading disclosures for ${sym}:`, err)
   }
 
-  // 2.1 Quét thêm SQLite disclosures tìm theo mã và tiêu đề
+  // 2.1 Quét thêm SQLite disclosures tìm theo mã và tiêu đề (chỉ chạy ở môi trường có file SQLite)
+  let readDb: DatabaseSync | null = null
   try {
     const dbPath = path.resolve(process.cwd(), 'data/corporate_disclosures.db')
     if (fs.existsSync(dbPath)) {
-      const db = new DatabaseSync(dbPath, { readOnly: true })
-      const stmt = db.prepare(`
+      readDb = new DatabaseSync(dbPath, { readOnly: true })
+      const stmt = readDb.prepare(`
         SELECT id, symbol, exchange, company_name, title, doc_type, doc_type_label,
                published_at, file_url, source, is_important
         FROM disclosures
@@ -467,59 +723,28 @@ export function getStockArticles(
       `)
       const rows = stmt.all(sym, `%${sym}%`) as CorporateDisclosure[]
       for (const d of rows) {
-        const titleClean = (d.title || '').trim()
-        const key = normalizeKey(titleClean)
-        if (!key) continue
-
-        const tags = extractMentionedTickers(titleClean, sym)
-        const formattedTime = formatArticleTime(d.published_at)
-        const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(d.file_url || '')
-        const realLink = cleanArticleLink(d.file_url)
-        const docImageUrl = isImg ? d.file_url : undefined
-
-        const existing = articlesMap.get(key)
-        if (existing) {
-          if (realLink && !cleanArticleLink(existing.link)) {
-            existing.link = realLink
-          }
-          if (!existing.imageUrl && docImageUrl) {
-            existing.imageUrl = docImageUrl
-          }
-          if (d.source === 'CafeF_Sở') {
-            existing.source = `Sở GDCK ${d.exchange || 'HOSE'}`
-          }
-          continue
-        }
-
-        articlesMap.set(key, {
-          id: d.id,
-          type: 'disclosure',
-          title: titleClean,
-          link: realLink,
-          imageUrl: docImageUrl,
-          publishedAt: d.published_at,
-          formattedTime: formattedTime || d.published_at,
-          source: d.source === 'CafeF_Sở' ? `Sở GDCK ${d.exchange || 'HOSE'}` : (d.source || 'Công bố thông tin'),
-          categoryLabel: d.doc_type_label || 'Công bố thông tin',
-          isImportant: Boolean(d.is_important),
-          tickers: tags,
-        })
+        upsertDisclosureIntoMap(articlesMap, d, sym)
       }
     }
-  } catch {}
+  } catch {
+  } finally {
+    try {
+      readDb?.close()
+    } catch {}
+  }
 
   // 3. Lấy tin tức báo chí (News) từ kho tin tức dự án (chính là nguồn nạp của tab Tin Tức)
   try {
-    // 3.1 Nạp từ tin tức cached RSS (getCachedNews)
     const cachedNews = getCachedNews() || []
 
-    // 3.2 Nạp từ news_snapshot.json nếu có
     let snapshotNews: RawNewsItem[] = []
-    const newsSnapPath = path.resolve(process.cwd(), 'data/news_snapshot.json')
-    if (fs.existsSync(newsSnapPath)) {
-      try {
-        snapshotNews = JSON.parse(fs.readFileSync(newsSnapPath, 'utf-8'))
-      } catch {}
+    if (cachedNews.length === 0) {
+      const newsSnapPath = path.resolve(process.cwd(), 'data/news_snapshot.json')
+      if (fs.existsSync(newsSnapPath)) {
+        try {
+          snapshotNews = JSON.parse(fs.readFileSync(newsSnapPath, 'utf-8'))
+        } catch {}
+      }
     }
 
     const allNewsPool = [...cachedNews, ...snapshotNews]
@@ -542,12 +767,11 @@ export function getStockArticles(
       if (!isMatch) continue
 
       const titleClean = title.trim()
-      const key = titleClean.toLowerCase()
+      const key = normalizeKey(titleClean)
       if (!key || articlesMap.has(key)) continue
 
       const tags = extractMentionedTickers(titleClean, sym)
       const formattedTime = formatArticleTime(item.pubDate)
-      // Gán trực tiếp link bài viết gốc từ nguồn báo nếu hợp lệ
       const validLink = cleanArticleLink(item.link)
 
       articlesMap.set(key, {
@@ -573,11 +797,62 @@ export function getStockArticles(
     console.warn(`[StockArticlesService] Error loading news for ${sym}:`, err)
   }
 
+  // 3.5 Trộn thêm tin tức & sự kiện lịch sử theo mã từ Vietcap IQ
+  if (vietcapItems && vietcapItems.length > 0) {
+    const detailCache = globalForArticles.__vietcapDetailCache!
+    for (const vc of vietcapItems) {
+      const titleClean = (vc.newsTitle || vc.title || '').trim()
+      const key = normalizeKey(titleClean)
+      if (!key) continue
+
+      const publishedAt = (vc.publicDate || vc.publishedDate || '').trim()
+      const cachedDetail = vc.id ? detailCache.get(vc.id) : undefined
+      const vcImage = vc.newsImageUrl || vc.newsSmallImageUrl || undefined
+      const vcLink = cleanArticleLink(cachedDetail?.link || vc.newsSourceLink)
+      const vcSourceRaw = cachedDetail?.source || mapVietcapSourceName(vc.newsSource, defaultExchange)
+      const isDisc = isLikelyDisclosure(titleClean, sym, cachedDetail?.source || vc.newsSource)
+
+      const existing = articlesMap.get(key)
+      if (existing) {
+        if (!existing.imageUrl && vcImage) {
+          existing.imageUrl = vcImage
+        }
+        if (vcLink && !cleanArticleLink(existing.link)) {
+          existing.link = vcLink
+        }
+        if (!existing.summary && (cachedDetail?.summary || vc.newsShortContent)) {
+          existing.summary = cachedDetail?.summary || vc.newsShortContent || undefined
+        }
+        if (publishedAt && existing.publishedAt.endsWith('00:00:00') && !publishedAt.endsWith('00:00:00')) {
+          existing.publishedAt = publishedAt
+          existing.formattedTime = formatArticleTime(publishedAt)
+        }
+        continue
+      }
+
+      const { label, isImportant } = classifyCategoryLabel(titleClean, isDisc)
+      articlesMap.set(key, {
+        id: vc.newsId ? `vci_${vc.newsId}` : `vci_${vc.id}`,
+        type: isDisc ? 'disclosure' : 'news',
+        title: titleClean,
+        link: vcLink,
+        imageUrl: vcImage,
+        publishedAt,
+        formattedTime: formatArticleTime(publishedAt) || publishedAt,
+        source: vcSourceRaw || (isDisc ? `Sở GDCK ${defaultExchange}` : 'Báo chí'),
+        categoryLabel: label,
+        isImportant,
+        tickers: extractMentionedTickers(titleClean, sym),
+        summary: cachedDetail?.summary || vc.newsShortContent || undefined,
+        resolveId: !vcLink && /^[a-f0-9]{24}$/i.test(vc.id || '') ? vc.id : undefined,
+      })
+    }
+  }
+
   // 4. Sắp xếp danh sách theo thời gian mới nhất lên đầu
   const allItems = Array.from(articlesMap.values()).sort((a, b) => {
-    const timeA = new Date(a.publishedAt.includes(' ') ? a.publishedAt.replace(' ', 'T') : a.publishedAt).getTime()
-    const timeB = new Date(b.publishedAt.includes(' ') ? b.publishedAt.replace(' ', 'T') : b.publishedAt).getTime()
-    if (isNaN(timeA) || isNaN(timeB)) return 0
+    const timeA = toTimestampMs(a.publishedAt)
+    const timeB = toTimestampMs(b.publishedAt)
     return timeB - timeA
   })
 
@@ -596,28 +871,85 @@ export function getStockArticles(
 
 /**
  * Trích xuất bài viết và công bố thông tin (Async)
- * Tự động kích hoạt fetch trực tiếp từ CafeF nếu mã chưa có thông tin công bố trong hệ thống
+ * Luôn đồng bộ song song CafeF live + Vietcap IQ theo mã (có cache RAM TTL 5 phút để đạt ~0ms cho lần sau)
  */
 export async function getStockArticlesAsync(ticker: string, companyName = ''): Promise<StockArticlesPayload> {
   const sym = ticker.toUpperCase().trim()
-  let payload = getStockArticles(sym, companyName)
-
-  // Nếu mã chưa có disclosure nào hoặc chưa có link văn bản trực tiếp từ CafeF,
-  // tự động fetch trực tiếp từ CafeF (~150ms)
-  const hasDirectLinks = payload.items.some(
-    (it) => it.type === 'disclosure' && it.link && it.link.includes('cafef.vn/du-lieu/')
-  )
-
-  if (payload.disclosureCount === 0 || !hasDirectLinks) {
-    try {
-      const live = await fetchLiveDisclosuresForSymbol(sym)
-      if (live && live.length > 0) {
-        payload = getStockArticles(sym, companyName, live)
-      }
-    } catch (e) {
-      console.warn(`[StockArticlesService] Live fetch failed for ${sym}:`, e)
-    }
+  if (!sym) {
+    return { ticker: sym, companyName, total: 0, disclosureCount: 0, newsCount: 0, items: [] }
   }
 
-  return payload
+  const cache = globalForArticles.__stockArticlesCache!
+  const cached = cache.get(sym)
+  if (cached && Date.now() - cached.timestamp < ARTICLES_TTL_MS) {
+    return cached.payload
+  }
+
+  // Gộp các request trùng thời điểm cho cùng 1 mã cổ phiếu
+  const inFlightMap = globalForArticles.__stockArticlesInFlight!
+  const existingFlight = inFlightMap.get(sym)
+  if (existingFlight) {
+    return existingFlight
+  }
+
+  const task = (async (): Promise<StockArticlesPayload> => {
+    try {
+      const [cafefRes, vietcapRes] = await Promise.allSettled([
+        fetchLiveDisclosuresForSymbol(sym),
+        fetchVietcapNewsForSymbol(sym),
+      ])
+
+      const liveDisclosures = cafefRes.status === 'fulfilled' ? cafefRes.value : []
+      const vietcapItems = vietcapRes.status === 'fulfilled' ? vietcapRes.value : []
+
+      const payload = getStockArticles(sym, companyName, liveDisclosures, vietcapItems)
+
+      // Pre-resolve song song tối đa 8 bài mới nhất chưa có link gốc (ưu tiên tin báo chí)
+      const candidates = payload.items
+        .filter((it) => !it.link && it.resolveId)
+        .sort((a, b) => (a.type === 'news' ? -1 : 1) - (b.type === 'news' ? -1 : 1))
+        .slice(0, MAX_PRE_RESOLVE_DETAILS)
+
+      if (candidates.length > 0) {
+        await Promise.allSettled(
+          candidates.map(async (item) => {
+            const resolved = await resolveVietcapArticleDetail(item.resolveId!)
+            if (!resolved) return
+            if (resolved.link) {
+              item.link = resolved.link
+              delete item.resolveId
+            }
+            if (resolved.source) {
+              item.source = resolved.source
+              const isDisc = isLikelyDisclosure(item.title, sym, resolved.source)
+              item.type = isDisc ? 'disclosure' : 'news'
+              const { label } = classifyCategoryLabel(item.title, isDisc)
+              item.categoryLabel = label
+            }
+            if (!item.summary && resolved.summary) {
+              item.summary = resolved.summary
+            }
+          })
+        )
+        payload.disclosureCount = payload.items.filter((it) => it.type === 'disclosure').length
+        payload.newsCount = payload.items.filter((it) => it.type === 'news').length
+      }
+
+      if (cache.size >= MAX_ARTICLES_CACHE_ENTRIES) {
+        const oldestKey = cache.keys().next().value
+        if (oldestKey) cache.delete(oldestKey)
+      }
+      cache.set(sym, { payload, timestamp: Date.now() })
+
+      return payload
+    } catch (e) {
+      console.warn(`[StockArticlesService] Async fetch failed for ${sym}:`, e)
+      return cached?.payload || getStockArticles(sym, companyName)
+    } finally {
+      inFlightMap.delete(sym)
+    }
+  })()
+
+  inFlightMap.set(sym, task)
+  return task
 }

@@ -18,15 +18,16 @@
     ],
     "unit": "Doanh nghiệp / Vốn",
     "description": "Tình hình doanh nghiệp thành lập mới, quay trở lại và tạm ngừng hoạt động.",
-    "updatedAt": "2026-11-07T06:40:04.905Z",
-    "latestPeriod": "10-2026",
-    "latestValue": 12588
+    "updatedAt": "2026-12-03T14:03:29.351Z",
+    "latestPeriod": "11-2026",
+    "latestValue": 10452
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "Đăng ký kinh doanh",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -44,8 +45,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -63,6 +63,10 @@
                 "dateType": "thang",
                 "yAxis": 11,
                 "data": [
+                  [
+                    1795996800000,
+                    10452
+                  ],
                   [
                     1793404800000,
                     12588
@@ -109,7 +113,7 @@
                   ],
                   [
                     1764460800000,
-                    15058
+                    15058.000000000002
                   ],
                   [
                     1761868800000,
@@ -134,10 +138,6 @@
                   [
                     1748649600000,
                     15136.000000000002
-                  ],
-                  [
-                    1745971200000,
-                    15228
                   ]
                 ],
                 "time_frame": "monthly",
@@ -146,7 +146,7 @@
                   "unit": "DN",
                   "description": "Chỉ số doanh nghiệp thành lập mới là chỉ số thống kê số lượng doanh nghiệp đã đăng ký thành lập mới trong một kỳ nhất định, là chỉ tiêu quan trọng trong đánh giá tình hình kinh doanh tại Việt Nam. Việc thống kê dựa trên dữ liệu từ cơ quan đăng ký kinh doanh, được tổng hợp và phân tích theo thời gian.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -164,6 +164,10 @@
                 "dateType": "thang",
                 "yAxis": 18,
                 "data": [
+                  [
+                    1795996800000,
+                    205.693
+                  ],
                   [
                     1793404800000,
                     254.7804519999999
@@ -210,7 +214,7 @@
                   ],
                   [
                     1764460800000,
-                    160.511
+                    160.51099999999997
                   ],
                   [
                     1761868800000,
@@ -235,10 +239,6 @@
                   [
                     1748649600000,
                     156.71499999999997
-                  ],
-                  [
-                    1745971200000,
-                    133.644
                   ]
                 ],
                 "time_frame": "monthly",
@@ -247,7 +247,7 @@
                   "unit": "Nghìn tỷ VND",
                   "description": "Chỉ số Vốn đăng ký là chỉ số thống kê đo lường số vốn mà các doanh nghiệp đã đăng ký khi thành lập hoặc thay đổi quy mô hoạt động. Đây là số vốn mà chủ sở hữu cam kết góp để đảm bảo hoạt động của doanh nghiệp, thể hiện quy mô và năng lực tài chính ban đầu. Vốn đăng ký được thống kê dựa trên hồ sơ đăng ký doanh nghiệp, bao gồm cả việc tăng giảm vốn trong quá trình hoạt động. Số liệu này được cơ quan thống kê tổng hợp từ các Phòng Đăng ký Kinh doanh cấp tỉnh, phản ánh thực trạng về quy mô vốn của các doanh nghiệp mới thành lập hoặc thay đổi trong kỳ.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -265,6 +265,10 @@
                 "dateType": "thang",
                 "yAxis": 11,
                 "data": [
+                  [
+                    1795996800000,
+                    55111
+                  ],
                   [
                     1793404800000,
                     66293
@@ -336,10 +340,6 @@
                   [
                     1748649600000,
                     98111
-                  ],
-                  [
-                    1745971200000,
-                    127593
                   ]
                 ],
                 "time_frame": "monthly",
@@ -348,7 +348,7 @@
                   "unit": "Người",
                   "description": "Chỉ số Lao động đăng ký là chỉ số thống kê số lao động doanh nghiệp đăng ký hợp pháp khi thành lập hoặc điều chỉnh quy mô, phản ánh quy mô và xu hướng việc làm trong thị trường lao động. Đây là cơ sở quan trọng để đánh giá thực trạng lao động, sự phát triển kinh tế và tác động của doanh nghiệp. Dữ liệu được thu thập từ hồ sơ đăng ký doanh nghiệp, bao gồm số nhân viên dự kiến thuê. Chỉ số này giúp phân tích xu hướng việc làm, hỗ trợ xây dựng chính sách kinh tế - lao động phù hợp, dựa trên thông tin chính thức từ các cơ quan quản lý doanh nghiệp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -366,6 +366,10 @@
                 "dateType": "thang",
                 "yAxis": 11,
                 "data": [
+                  [
+                    1795996800000,
+                    11896
+                  ],
                   [
                     1793404800000,
                     11097
@@ -437,10 +441,6 @@
                   [
                     1748649600000,
                     8016.999999999999
-                  ],
-                  [
-                    1745971200000,
-                    9014
                   ]
                 ],
                 "time_frame": "monthly",
@@ -449,7 +449,7 @@
                   "unit": "DN",
                   "description": "Chỉ số Doanh nghiệp quay lại hoạt động là chỉ số thống kê số doanh nghiệp đã tạm ngừng kinh doanh nhưng sau đó quyết định quay lại hoạt động, thể hiện sự phục hồi và khả năng thích ứng của doanh nghiệp trước biến động kinh tế. Dữ liệu được thu thập từ hồ sơ đăng ký kinh doanh tại cơ quan quản lý, ghi nhận khi doanh nghiệp nộp đơn xin quay lại hoạt động sau thời gian tạm ngừng. Chỉ số này giúp đánh giá xu hướng tái hoạt động, cung cấp thông tin quan trọng để phân tích sức khỏe kinh tế và hỗ trợ xây dựng chính sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -467,6 +467,10 @@
                 "dateType": "thang",
                 "yAxis": 11,
                 "data": [
+                  [
+                    1795996800000,
+                    7370
+                  ],
                   [
                     1793404800000,
                     8032
@@ -513,7 +517,7 @@
                   ],
                   [
                     1764460800000,
-                    6668
+                    6668.000000000001
                   ],
                   [
                     1761868800000,
@@ -538,10 +542,6 @@
                   [
                     1748649600000,
                     6535
-                  ],
-                  [
-                    1745971200000,
-                    8989
                   ]
                 ],
                 "time_frame": "monthly",
@@ -550,7 +550,7 @@
                   "unit": "DN",
                   "description": "Chỉ số Doanh nghiệp  tạm dừng hoạt động chờ giải thể là chỉ số thống kê số lượng doanh nghiệp tạm ngừng hoạt động trong quá trình chờ giải thể. Chỉ số này được thống kê dựa trên hồ sơ đăng ký tại cơ quan đăng ký kinh doanh, khi doanh nghiệp nộp đơn xin tạm ngừng hoạt động và chờ hoàn tất thủ tục giải thể. Chỉ số này giúp đánh giá mức độ khó khăn của doanh nghiệp trong nền kinh tế, cũng như xu hướng tạm ngừng hoạt động trước khi chính thức rút khỏi thị trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -568,6 +568,10 @@
                 "dateType": "thang",
                 "yAxis": 11,
                 "data": [
+                  [
+                    1795996800000,
+                    6268
+                  ],
                   [
                     1793404800000,
                     7513
@@ -639,10 +643,6 @@
                   [
                     1748649600000,
                     1908.9999999999998
-                  ],
-                  [
-                    1745971200000,
-                    1750
                   ]
                 ],
                 "time_frame": "monthly",
@@ -651,7 +651,7 @@
                   "unit": "DN",
                   "description": "Chỉ số Doanh nghiệp hoàn tất giải thể là chỉ số thống kê số doanh nghiệp hoàn thành thủ tục giải thể trong một kỳ nhất định. Dữ liệu được thu thập từ hồ sơ giải thể nộp tại cơ quan đăng ký kinh doanh và được chấp thuận. Chỉ số này hỗ trợ phân tích xu hướng thị trường, giúp nhà hoạch định chính sách đưa ra quyết sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -664,6 +664,7 @@
       "yoy": {
         "title": "Đăng ký kinh doanh",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -681,8 +682,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -700,6 +700,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    -30.588391552663047
+                  ],
                   [
                     1793404800000,
                     -29.875772937440807
@@ -746,7 +750,7 @@
                   ],
                   [
                     1764460800000,
-                    34.940406846491626
+                    34.94040684649164
                   ],
                   [
                     1761868800000,
@@ -771,10 +775,6 @@
                   [
                     1748649600000,
                     14.605890815476656
-                  ],
-                  [
-                    1745971200000,
-                    -0.5161037433853792
                   ]
                 ],
                 "time_frame": "monthly",
@@ -783,7 +783,7 @@
                   "unit": "%",
                   "description": "Chỉ số doanh nghiệp thành lập mới là chỉ số thống kê số lượng doanh nghiệp đã đăng ký thành lập mới trong một kỳ nhất định, là chỉ tiêu quan trọng trong đánh giá tình hình kinh doanh tại Việt Nam. Việc thống kê dựa trên dữ liệu từ cơ quan đăng ký kinh doanh, được tổng hợp và phân tích theo thời gian.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -801,6 +801,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    28.148849611553135
+                  ],
                   [
                     1793404800000,
                     47.70138147330092
@@ -847,7 +851,7 @@
                   ],
                   [
                     1764460800000,
-                    15.848923147987762
+                    15.848923147987742
                   ],
                   [
                     1761868800000,
@@ -872,10 +876,6 @@
                   [
                     1748649600000,
                     68.10585257015359
-                  ],
-                  [
-                    1745971200000,
-                    -23.989034364300256
                   ]
                 ],
                 "time_frame": "monthly",
@@ -884,7 +884,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đăng ký là chỉ số thống kê đo lường số vốn mà các doanh nghiệp đã đăng ký khi thành lập hoặc thay đổi quy mô hoạt động. Đây là số vốn mà chủ sở hữu cam kết góp để đảm bảo hoạt động của doanh nghiệp, thể hiện quy mô và năng lực tài chính ban đầu. Vốn đăng ký được thống kê dựa trên hồ sơ đăng ký doanh nghiệp, bao gồm cả việc tăng giảm vốn trong quá trình hoạt động. Số liệu này được cơ quan thống kê tổng hợp từ các Phòng Đăng ký Kinh doanh cấp tỉnh, phản ánh thực trạng về quy mô vốn của các doanh nghiệp mới thành lập hoặc thay đổi trong kỳ.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -902,6 +902,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    -33.8236530217702
+                  ],
                   [
                     1793404800000,
                     -29.168848097614138
@@ -973,10 +977,6 @@
                   [
                     1748649600000,
                     35.178219595199714
-                  ],
-                  [
-                    1745971200000,
-                    34.23494508269158
                   ]
                 ],
                 "time_frame": "monthly",
@@ -985,7 +985,7 @@
                   "unit": "%",
                   "description": "Chỉ số Lao động đăng ký là chỉ số thống kê số lao động doanh nghiệp đăng ký hợp pháp khi thành lập hoặc điều chỉnh quy mô, phản ánh quy mô và xu hướng việc làm trong thị trường lao động. Đây là cơ sở quan trọng để đánh giá thực trạng lao động, sự phát triển kinh tế và tác động của doanh nghiệp. Dữ liệu được thu thập từ hồ sơ đăng ký doanh nghiệp, bao gồm số nhân viên dự kiến thuê. Chỉ số này giúp phân tích xu hướng việc làm, hỗ trợ xây dựng chính sách kinh tế - lao động phù hợp, dựa trên thông tin chính thức từ các cơ quan quản lý doanh nghiệp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1003,6 +1003,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    22.93066032861424
+                  ],
                   [
                     1793404800000,
                     -4.179259131335809
@@ -1074,10 +1078,6 @@
                   [
                     1748649600000,
                     18.78796858793894
-                  ],
-                  [
-                    1745971200000,
-                    8.510894426387384
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1086,7 +1086,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp quay lại hoạt động là chỉ số thống kê số doanh nghiệp đã tạm ngừng kinh doanh nhưng sau đó quyết định quay lại hoạt động, thể hiện sự phục hồi và khả năng thích ứng của doanh nghiệp trước biến động kinh tế. Dữ liệu được thu thập từ hồ sơ đăng ký kinh doanh tại cơ quan quản lý, ghi nhận khi doanh nghiệp nộp đơn xin quay lại hoạt động sau thời gian tạm ngừng. Chỉ số này giúp đánh giá xu hướng tái hoạt động, cung cấp thông tin quan trọng để phân tích sức khỏe kinh tế và hỗ trợ xây dựng chính sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1104,6 +1104,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    10.527894421115763
+                  ],
                   [
                     1793404800000,
                     18.623541574361262
@@ -1150,7 +1154,7 @@
                   ],
                   [
                     1764460800000,
-                    -11.682119205298013
+                    -11.682119205298001
                   ],
                   [
                     1761868800000,
@@ -1175,10 +1179,6 @@
                   [
                     1748649600000,
                     43.62637362637363
-                  ],
-                  [
-                    1745971200000,
-                    93.0627147766323
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1187,7 +1187,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp  tạm dừng hoạt động chờ giải thể là chỉ số thống kê số lượng doanh nghiệp tạm ngừng hoạt động trong quá trình chờ giải thể. Chỉ số này được thống kê dựa trên hồ sơ đăng ký tại cơ quan đăng ký kinh doanh, khi doanh nghiệp nộp đơn xin tạm ngừng hoạt động và chờ hoàn tất thủ tục giải thể. Chỉ số này giúp đánh giá mức độ khó khăn của doanh nghiệp trong nền kinh tế, cũng như xu hướng tạm ngừng hoạt động trước khi chính thức rút khỏi thị trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1205,6 +1205,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    55.842864246643465
+                  ],
                   [
                     1793404800000,
                     65.63051146384483
@@ -1276,10 +1280,6 @@
                   [
                     1748649600000,
                     24.122236671001286
-                  ],
-                  [
-                    1745971200000,
-                    30.208333333333332
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1288,7 +1288,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp hoàn tất giải thể là chỉ số thống kê số doanh nghiệp hoàn thành thủ tục giải thể trong một kỳ nhất định. Dữ liệu được thu thập từ hồ sơ giải thể nộp tại cơ quan đăng ký kinh doanh và được chấp thuận. Chỉ số này hỗ trợ phân tích xu hướng thị trường, giúp nhà hoạch định chính sách đưa ra quyết sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1321,8 +1321,7 @@
           "12-2022",
           "09-2022",
           "06-2022",
-          "03-2022",
-          "12-2021"
+          "03-2022"
         ],
         "parent": [
           {
@@ -1415,10 +1414,6 @@
                   [
                     1648684800000,
                     36265.11545710195
-                  ],
-                  [
-                    1640908800000,
-                    30111.9878731891
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1427,7 +1422,7 @@
                   "unit": "%",
                   "description": "Chỉ số doanh nghiệp thành lập mới là chỉ số thống kê số lượng doanh nghiệp đã đăng ký thành lập mới trong một kỳ nhất định, là chỉ tiêu quan trọng trong đánh giá tình hình kinh doanh tại Việt Nam. Việc thống kê dựa trên dữ liệu từ cơ quan đăng ký kinh doanh, được tổng hợp và phân tích theo thời gian.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1520,10 +1515,6 @@
                   [
                     1648684800000,
                     475.7354176844203
-                  ],
-                  [
-                    1640908800000,
-                    433.036882365514
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1532,7 +1523,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đăng ký là chỉ số thống kê đo lường số vốn mà các doanh nghiệp đã đăng ký khi thành lập hoặc thay đổi quy mô hoạt động. Đây là số vốn mà chủ sở hữu cam kết góp để đảm bảo hoạt động của doanh nghiệp, thể hiện quy mô và năng lực tài chính ban đầu. Vốn đăng ký được thống kê dựa trên hồ sơ đăng ký doanh nghiệp, bao gồm cả việc tăng giảm vốn trong quá trình hoạt động. Số liệu này được cơ quan thống kê tổng hợp từ các Phòng Đăng ký Kinh doanh cấp tỉnh, phản ánh thực trạng về quy mô vốn của các doanh nghiệp mới thành lập hoặc thay đổi trong kỳ.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1625,10 +1616,6 @@
                   [
                     1648684800000,
                     244570.7568748452
-                  ],
-                  [
-                    1640908800000,
-                    200093.06079034208
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1637,7 +1624,7 @@
                   "unit": "%",
                   "description": "Chỉ số Lao động đăng ký là chỉ số thống kê số lao động doanh nghiệp đăng ký hợp pháp khi thành lập hoặc điều chỉnh quy mô, phản ánh quy mô và xu hướng việc làm trong thị trường lao động. Đây là cơ sở quan trọng để đánh giá thực trạng lao động, sự phát triển kinh tế và tác động của doanh nghiệp. Dữ liệu được thu thập từ hồ sơ đăng ký doanh nghiệp, bao gồm số nhân viên dự kiến thuê. Chỉ số này giúp phân tích xu hướng việc làm, hỗ trợ xây dựng chính sách kinh tế - lao động phù hợp, dựa trên thông tin chính thức từ các cơ quan quản lý doanh nghiệp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1730,10 +1717,6 @@
                   [
                     1648684800000,
                     27491.55965029436
-                  ],
-                  [
-                    1640908800000,
-                    13485.2685115353
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1742,7 +1725,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp quay lại hoạt động là chỉ số thống kê số doanh nghiệp đã tạm ngừng kinh doanh nhưng sau đó quyết định quay lại hoạt động, thể hiện sự phục hồi và khả năng thích ứng của doanh nghiệp trước biến động kinh tế. Dữ liệu được thu thập từ hồ sơ đăng ký kinh doanh tại cơ quan quản lý, ghi nhận khi doanh nghiệp nộp đơn xin quay lại hoạt động sau thời gian tạm ngừng. Chỉ số này giúp đánh giá xu hướng tái hoạt động, cung cấp thông tin quan trọng để phân tích sức khỏe kinh tế và hỗ trợ xây dựng chính sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1835,10 +1818,6 @@
                   [
                     1648684800000,
                     11474.951950723851
-                  ],
-                  [
-                    1640908800000,
-                    16744.84195964729
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1847,7 +1826,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp  tạm dừng hoạt động chờ giải thể là chỉ số thống kê số lượng doanh nghiệp tạm ngừng hoạt động trong quá trình chờ giải thể. Chỉ số này được thống kê dựa trên hồ sơ đăng ký tại cơ quan đăng ký kinh doanh, khi doanh nghiệp nộp đơn xin tạm ngừng hoạt động và chờ hoàn tất thủ tục giải thể. Chỉ số này giúp đánh giá mức độ khó khăn của doanh nghiệp trong nền kinh tế, cũng như xu hướng tạm ngừng hoạt động trước khi chính thức rút khỏi thị trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1940,10 +1919,6 @@
                   [
                     1648684800000,
                     4371.522498721821
-                  ],
-                  [
-                    1640908800000,
-                    4197.53301763363
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -1952,7 +1927,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp hoàn tất giải thể là chỉ số thống kê số doanh nghiệp hoàn thành thủ tục giải thể trong một kỳ nhất định. Dữ liệu được thu thập từ hồ sơ giải thể nộp tại cơ quan đăng ký kinh doanh và được chấp thuận. Chỉ số này hỗ trợ phân tích xu hướng thị trường, giúp nhà hoạch định chính sách đưa ra quyết sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1983,8 +1958,7 @@
           "12-2022",
           "09-2022",
           "06-2022",
-          "03-2022",
-          "12-2021"
+          "03-2022"
         ],
         "parent": [
           {
@@ -2077,10 +2051,6 @@
                   [
                     1648684800000,
                     18.51602558391995
-                  ],
-                  [
-                    1640908800000,
-                    -13.727489101958865
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2089,7 +2059,7 @@
                   "unit": "%",
                   "description": "Chỉ số doanh nghiệp thành lập mới là chỉ số thống kê số lượng doanh nghiệp đã đăng ký thành lập mới trong một kỳ nhất định, là chỉ tiêu quan trọng trong đánh giá tình hình kinh doanh tại Việt Nam. Việc thống kê dựa trên dữ liệu từ cơ quan đăng ký kinh doanh, được tổng hợp và phân tích theo thời gian.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2182,10 +2152,6 @@
                   [
                     1648684800000,
                     5.367395410683654
-                  ],
-                  [
-                    1640908800000,
-                    -47.50122231166729
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2194,7 +2160,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đăng ký là chỉ số thống kê đo lường số vốn mà các doanh nghiệp đã đăng ký khi thành lập hoặc thay đổi quy mô hoạt động. Đây là số vốn mà chủ sở hữu cam kết góp để đảm bảo hoạt động của doanh nghiệp, thể hiện quy mô và năng lực tài chính ban đầu. Vốn đăng ký được thống kê dựa trên hồ sơ đăng ký doanh nghiệp, bao gồm cả việc tăng giảm vốn trong quá trình hoạt động. Số liệu này được cơ quan thống kê tổng hợp từ các Phòng Đăng ký Kinh doanh cấp tỉnh, phản ánh thực trạng về quy mô vốn của các doanh nghiệp mới thành lập hoặc thay đổi trong kỳ.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2287,10 +2253,6 @@
                   [
                     1648684800000,
                     -1.1048672662546686
-                  ],
-                  [
-                    1640908800000,
-                    -22.667678622713755
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2299,7 +2261,7 @@
                   "unit": "%",
                   "description": "Chỉ số Lao động đăng ký là chỉ số thống kê số lao động doanh nghiệp đăng ký hợp pháp khi thành lập hoặc điều chỉnh quy mô, phản ánh quy mô và xu hướng việc làm trong thị trường lao động. Đây là cơ sở quan trọng để đánh giá thực trạng lao động, sự phát triển kinh tế và tác động của doanh nghiệp. Dữ liệu được thu thập từ hồ sơ đăng ký doanh nghiệp, bao gồm số nhân viên dự kiến thuê. Chỉ số này giúp phân tích xu hướng việc làm, hỗ trợ xây dựng chính sách kinh tế - lao động phù hợp, dựa trên thông tin chính thức từ các cơ quan quản lý doanh nghiệp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2392,10 +2354,6 @@
                   [
                     1648684800000,
                     75.81909416394384
-                  ],
-                  [
-                    1640908800000,
-                    -14.200660402174329
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2404,7 +2362,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp quay lại hoạt động là chỉ số thống kê số doanh nghiệp đã tạm ngừng kinh doanh nhưng sau đó quyết định quay lại hoạt động, thể hiện sự phục hồi và khả năng thích ứng của doanh nghiệp trước biến động kinh tế. Dữ liệu được thu thập từ hồ sơ đăng ký kinh doanh tại cơ quan quản lý, ghi nhận khi doanh nghiệp nộp đơn xin quay lại hoạt động sau thời gian tạm ngừng. Chỉ số này giúp đánh giá xu hướng tái hoạt động, cung cấp thông tin quan trọng để phân tích sức khỏe kinh tế và hỗ trợ xây dựng chính sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2497,10 +2455,6 @@
                   [
                     1648684800000,
                     -1.6410369538473986
-                  ],
-                  [
-                    1640908800000,
-                    24.33526580948225
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2509,7 +2463,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp  tạm dừng hoạt động chờ giải thể là chỉ số thống kê số lượng doanh nghiệp tạm ngừng hoạt động trong quá trình chờ giải thể. Chỉ số này được thống kê dựa trên hồ sơ đăng ký tại cơ quan đăng ký kinh doanh, khi doanh nghiệp nộp đơn xin tạm ngừng hoạt động và chờ hoàn tất thủ tục giải thể. Chỉ số này giúp đánh giá mức độ khó khăn của doanh nghiệp trong nền kinh tế, cũng như xu hướng tạm ngừng hoạt động trước khi chính thức rút khỏi thị trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2602,10 +2556,6 @@
                   [
                     1648684800000,
                     -16.585318585738726
-                  ],
-                  [
-                    1640908800000,
-                    -26.869385237111853
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -2614,7 +2564,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp hoàn tất giải thể là chỉ số thống kê số doanh nghiệp hoàn thành thủ tục giải thể trong một kỳ nhất định. Dữ liệu được thu thập từ hồ sơ giải thể nộp tại cơ quan đăng ký kinh doanh và được chấp thuận. Chỉ số này hỗ trợ phân tích xu hướng thị trường, giúp nhà hoạch định chính sách đưa ra quyết sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2713,7 +2663,7 @@
                   "unit": "DN",
                   "description": "Chỉ số doanh nghiệp thành lập mới là chỉ số thống kê số lượng doanh nghiệp đã đăng ký thành lập mới trong một kỳ nhất định, là chỉ tiêu quan trọng trong đánh giá tình hình kinh doanh tại Việt Nam. Việc thống kê dựa trên dữ liệu từ cơ quan đăng ký kinh doanh, được tổng hợp và phân tích theo thời gian.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2786,7 +2736,7 @@
                   "unit": "Nghìn tỷ VND",
                   "description": "Chỉ số Vốn đăng ký là chỉ số thống kê đo lường số vốn mà các doanh nghiệp đã đăng ký khi thành lập hoặc thay đổi quy mô hoạt động. Đây là số vốn mà chủ sở hữu cam kết góp để đảm bảo hoạt động của doanh nghiệp, thể hiện quy mô và năng lực tài chính ban đầu. Vốn đăng ký được thống kê dựa trên hồ sơ đăng ký doanh nghiệp, bao gồm cả việc tăng giảm vốn trong quá trình hoạt động. Số liệu này được cơ quan thống kê tổng hợp từ các Phòng Đăng ký Kinh doanh cấp tỉnh, phản ánh thực trạng về quy mô vốn của các doanh nghiệp mới thành lập hoặc thay đổi trong kỳ.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2859,7 +2809,7 @@
                   "unit": "Người",
                   "description": "Chỉ số Lao động đăng ký là chỉ số thống kê số lao động doanh nghiệp đăng ký hợp pháp khi thành lập hoặc điều chỉnh quy mô, phản ánh quy mô và xu hướng việc làm trong thị trường lao động. Đây là cơ sở quan trọng để đánh giá thực trạng lao động, sự phát triển kinh tế và tác động của doanh nghiệp. Dữ liệu được thu thập từ hồ sơ đăng ký doanh nghiệp, bao gồm số nhân viên dự kiến thuê. Chỉ số này giúp phân tích xu hướng việc làm, hỗ trợ xây dựng chính sách kinh tế - lao động phù hợp, dựa trên thông tin chính thức từ các cơ quan quản lý doanh nghiệp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2932,7 +2882,7 @@
                   "unit": "DN",
                   "description": "Chỉ số Doanh nghiệp quay lại hoạt động là chỉ số thống kê số doanh nghiệp đã tạm ngừng kinh doanh nhưng sau đó quyết định quay lại hoạt động, thể hiện sự phục hồi và khả năng thích ứng của doanh nghiệp trước biến động kinh tế. Dữ liệu được thu thập từ hồ sơ đăng ký kinh doanh tại cơ quan quản lý, ghi nhận khi doanh nghiệp nộp đơn xin quay lại hoạt động sau thời gian tạm ngừng. Chỉ số này giúp đánh giá xu hướng tái hoạt động, cung cấp thông tin quan trọng để phân tích sức khỏe kinh tế và hỗ trợ xây dựng chính sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3005,7 +2955,7 @@
                   "unit": "DN",
                   "description": "Chỉ số Doanh nghiệp  tạm dừng hoạt động chờ giải thể là chỉ số thống kê số lượng doanh nghiệp tạm ngừng hoạt động trong quá trình chờ giải thể. Chỉ số này được thống kê dựa trên hồ sơ đăng ký tại cơ quan đăng ký kinh doanh, khi doanh nghiệp nộp đơn xin tạm ngừng hoạt động và chờ hoàn tất thủ tục giải thể. Chỉ số này giúp đánh giá mức độ khó khăn của doanh nghiệp trong nền kinh tế, cũng như xu hướng tạm ngừng hoạt động trước khi chính thức rút khỏi thị trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3078,7 +3028,7 @@
                   "unit": "DN",
                   "description": "Chỉ số Doanh nghiệp hoàn tất giải thể là chỉ số thống kê số doanh nghiệp hoàn thành thủ tục giải thể trong một kỳ nhất định. Dữ liệu được thu thập từ hồ sơ giải thể nộp tại cơ quan đăng ký kinh doanh và được chấp thuận. Chỉ số này hỗ trợ phân tích xu hướng thị trường, giúp nhà hoạch định chính sách đưa ra quyết sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3170,7 +3120,7 @@
                   "unit": "%",
                   "description": "Chỉ số doanh nghiệp thành lập mới là chỉ số thống kê số lượng doanh nghiệp đã đăng ký thành lập mới trong một kỳ nhất định, là chỉ tiêu quan trọng trong đánh giá tình hình kinh doanh tại Việt Nam. Việc thống kê dựa trên dữ liệu từ cơ quan đăng ký kinh doanh, được tổng hợp và phân tích theo thời gian.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3239,7 +3189,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đăng ký là chỉ số thống kê đo lường số vốn mà các doanh nghiệp đã đăng ký khi thành lập hoặc thay đổi quy mô hoạt động. Đây là số vốn mà chủ sở hữu cam kết góp để đảm bảo hoạt động của doanh nghiệp, thể hiện quy mô và năng lực tài chính ban đầu. Vốn đăng ký được thống kê dựa trên hồ sơ đăng ký doanh nghiệp, bao gồm cả việc tăng giảm vốn trong quá trình hoạt động. Số liệu này được cơ quan thống kê tổng hợp từ các Phòng Đăng ký Kinh doanh cấp tỉnh, phản ánh thực trạng về quy mô vốn của các doanh nghiệp mới thành lập hoặc thay đổi trong kỳ.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3308,7 +3258,7 @@
                   "unit": "%",
                   "description": "Chỉ số Lao động đăng ký là chỉ số thống kê số lao động doanh nghiệp đăng ký hợp pháp khi thành lập hoặc điều chỉnh quy mô, phản ánh quy mô và xu hướng việc làm trong thị trường lao động. Đây là cơ sở quan trọng để đánh giá thực trạng lao động, sự phát triển kinh tế và tác động của doanh nghiệp. Dữ liệu được thu thập từ hồ sơ đăng ký doanh nghiệp, bao gồm số nhân viên dự kiến thuê. Chỉ số này giúp phân tích xu hướng việc làm, hỗ trợ xây dựng chính sách kinh tế - lao động phù hợp, dựa trên thông tin chính thức từ các cơ quan quản lý doanh nghiệp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3377,7 +3327,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp quay lại hoạt động là chỉ số thống kê số doanh nghiệp đã tạm ngừng kinh doanh nhưng sau đó quyết định quay lại hoạt động, thể hiện sự phục hồi và khả năng thích ứng của doanh nghiệp trước biến động kinh tế. Dữ liệu được thu thập từ hồ sơ đăng ký kinh doanh tại cơ quan quản lý, ghi nhận khi doanh nghiệp nộp đơn xin quay lại hoạt động sau thời gian tạm ngừng. Chỉ số này giúp đánh giá xu hướng tái hoạt động, cung cấp thông tin quan trọng để phân tích sức khỏe kinh tế và hỗ trợ xây dựng chính sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3446,7 +3396,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp  tạm dừng hoạt động chờ giải thể là chỉ số thống kê số lượng doanh nghiệp tạm ngừng hoạt động trong quá trình chờ giải thể. Chỉ số này được thống kê dựa trên hồ sơ đăng ký tại cơ quan đăng ký kinh doanh, khi doanh nghiệp nộp đơn xin tạm ngừng hoạt động và chờ hoàn tất thủ tục giải thể. Chỉ số này giúp đánh giá mức độ khó khăn của doanh nghiệp trong nền kinh tế, cũng như xu hướng tạm ngừng hoạt động trước khi chính thức rút khỏi thị trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3515,7 +3465,7 @@
                   "unit": "%",
                   "description": "Chỉ số Doanh nghiệp hoàn tất giải thể là chỉ số thống kê số doanh nghiệp hoàn thành thủ tục giải thể trong một kỳ nhất định. Dữ liệu được thu thập từ hồ sơ giải thể nộp tại cơ quan đăng ký kinh doanh và được chấp thuận. Chỉ số này hỗ trợ phân tích xu hướng thị trường, giúp nhà hoạch định chính sách đưa ra quyết sách phù hợp.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:53:32.592Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null

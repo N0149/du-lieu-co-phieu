@@ -15,15 +15,16 @@
     ],
     "unit": "%",
     "description": "Tốc độ tăng trưởng chỉ số sản xuất công nghiệp toàn ngành.",
-    "updatedAt": "2026-11-07T06:40:11.500Z",
-    "latestPeriod": "10-2026",
-    "latestValue": 14.980000000000004
+    "updatedAt": "2026-12-03T14:03:37.887Z",
+    "latestPeriod": "11-2026",
+    "latestValue": 18.55
   },
   "datasets": {
     "monthly": {
       "yoy": {
         "title": "IIP",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -41,8 +42,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -60,6 +60,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    18.55
+                  ],
                   [
                     1793404800000,
                     14.980000000000004
@@ -131,10 +135,6 @@
                   [
                     1748649600000,
                     9.56
-                  ],
-                  [
-                    1745971200000,
-                    9.64
                   ]
                 ],
                 "time_frame": "monthly",
@@ -143,7 +143,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất toàn ngành công nghiệp, đo lường khối lượng sản xuất công nghiệp của tất cá các ngành tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -162,32 +162,36 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    8.15000000000001
+                  ],
+                  [
                     1793404800000,
-                    4.8799999999999955
+                    4.88
                   ],
                   [
                     1790726400000,
-                    13.310000000000002
+                    6.5600000000000005
                   ],
                   [
                     1788134400000,
-                    6.730000000000004
+                    12.07
                   ],
                   [
                     1785456000000,
-                    10.599999999999994
+                    12.839999999999998
                   ],
                   [
                     1782777600000,
-                    6.170000000000002
+                    10.39
                   ],
                   [
                     1780185600000,
-                    9.060000000000002
+                    4.03
                   ],
                   [
                     1777507200000,
-                    8.700000000000003
+                    8.38
                   ],
                   [
                     1774915200000,
@@ -232,10 +236,6 @@
                   [
                     1748649600000,
                     -1.87
-                  ],
-                  [
-                    1745971200000,
-                    -4.67
                   ]
                 ],
                 "time_frame": "monthly",
@@ -253,6 +253,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    -1.72
+                  ],
                   [
                     1793404800000,
                     3.829999999999998
@@ -324,10 +328,6 @@
                   [
                     1748649600000,
                     -5.99
-                  ],
-                  [
-                    1745971200000,
-                    8.19
                   ]
                 ],
                 "time_frame": "monthly",
@@ -336,7 +336,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành khai thác than cứng và than non, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -354,6 +354,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    7.90000000000001
+                  ],
                   [
                     1793404800000,
                     1.2199999999999989
@@ -425,10 +429,6 @@
                   [
                     1748649600000,
                     -2.67
-                  ],
-                  [
-                    1745971200000,
-                    -11.129999999999999
                   ]
                 ],
                 "time_frame": "monthly",
@@ -437,7 +437,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành khai thác dầu thô và khí đốt tự nhiên, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -455,6 +455,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    169.64
+                  ],
                   [
                     1793404800000,
                     98.30000000000001
@@ -526,10 +530,6 @@
                   [
                     1748649600000,
                     -2.25
-                  ],
-                  [
-                    1745971200000,
-                    -6.39
                   ]
                 ],
                 "time_frame": "monthly",
@@ -538,7 +538,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành khai thác quặng kim loại, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -557,8 +557,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    13.25
+                  ],
+                  [
                     1793404800000,
-                    10.310000000000002
+                    12.849999999999994
                   ],
                   [
                     1790726400000,
@@ -627,10 +631,6 @@
                   [
                     1748649600000,
                     9.790000000000001
-                  ],
-                  [
-                    1745971200000,
-                    8.38
                   ]
                 ],
                 "time_frame": "monthly",
@@ -639,7 +639,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành khai khoáng khác, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -657,6 +657,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    10.76
+                  ],
                   [
                     1793404800000,
                     11.090000000000003
@@ -728,10 +732,6 @@
                   [
                     1748649600000,
                     2.27
-                  ],
-                  [
-                    1745971200000,
-                    -23.47
                   ]
                 ],
                 "time_frame": "monthly",
@@ -740,7 +740,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành hoạt động dịch vụ hỗ trợ khai thác mỏ và quặng, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -759,32 +759,36 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    19.31
+                  ],
+                  [
                     1793404800000,
-                    15.730000000000006
+                    15.73
                   ],
                   [
                     1790726400000,
-                    9.89
+                    15.14
                   ],
                   [
                     1788134400000,
-                    10.14
+                    14.04
                   ],
                   [
                     1785456000000,
-                    9.530000000000001
+                    16
                   ],
                   [
                     1782777600000,
-                    10.629999999999995
+                    12.8
                   ],
                   [
                     1780185600000,
-                    9.019999999999996
+                    10.67
                   ],
                   [
                     1777507200000,
-                    13.560000000000002
+                    9.09
                   ],
                   [
                     1774915200000,
@@ -829,10 +833,6 @@
                   [
                     1748649600000,
                     11.459999999999999
-                  ],
-                  [
-                    1745971200000,
-                    12.280000000000001
                   ]
                 ],
                 "time_frame": "monthly",
@@ -850,6 +850,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    19.21
+                  ],
                   [
                     1793404800000,
                     17.86
@@ -921,10 +925,6 @@
                   [
                     1748649600000,
                     12.950000000000001
-                  ],
-                  [
-                    1745971200000,
-                    10.979999999999999
                   ]
                 ],
                 "time_frame": "monthly",
@@ -933,7 +933,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành chế biến thực phẩm, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -951,6 +951,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    23.330000000000002
+                  ],
                   [
                     1793404800000,
                     21.42
@@ -1022,10 +1026,6 @@
                   [
                     1748649600000,
                     4.88
-                  ],
-                  [
-                    1745971200000,
-                    4.62
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1034,7 +1034,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành đồ uống, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1052,6 +1052,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    14.34
+                  ],
                   [
                     1793404800000,
                     15.040000000000006
@@ -1123,10 +1127,6 @@
                   [
                     1748649600000,
                     11.37
-                  ],
-                  [
-                    1745971200000,
-                    8.76
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1135,7 +1135,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành thuốc lá, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1153,6 +1153,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    17.18
+                  ],
                   [
                     1793404800000,
                     17.060000000000002
@@ -1224,10 +1228,6 @@
                   [
                     1748649600000,
                     5.63
-                  ],
-                  [
-                    1745971200000,
-                    9.6
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1236,7 +1236,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành dệt, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1254,6 +1254,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    11.99
+                  ],
                   [
                     1793404800000,
                     12.129999999999995
@@ -1325,10 +1329,6 @@
                   [
                     1748649600000,
                     17.72
-                  ],
-                  [
-                    1745971200000,
-                    15.83
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1337,7 +1337,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành trang phục, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1355,6 +1355,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    8.33
+                  ],
                   [
                     1793404800000,
                     6.549999999999997
@@ -1426,10 +1430,6 @@
                   [
                     1748649600000,
                     12.53
-                  ],
-                  [
-                    1745971200000,
-                    16.75
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1438,7 +1438,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành sản xuất da và các sản phẩm có liên quan, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1456,6 +1456,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    15.73
+                  ],
                   [
                     1793404800000,
                     11.670000000000002
@@ -1527,10 +1531,6 @@
                   [
                     1748649600000,
                     4.52
-                  ],
-                  [
-                    1745971200000,
-                    8.5
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1539,7 +1539,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành chế biến gỗ và sản phẩm từ gỗ, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1557,6 +1557,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    13.950000000000001
+                  ],
                   [
                     1793404800000,
                     2.8700000000000045
@@ -1628,10 +1632,6 @@
                   [
                     1748649600000,
                     12.73
-                  ],
-                  [
-                    1745971200000,
-                    5.609999999999999
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1640,7 +1640,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành giấy và sản phẩm từ giấy, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1658,6 +1658,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    -3.84
+                  ],
                   [
                     1793404800000,
                     8.079999999999998
@@ -1729,10 +1733,6 @@
                   [
                     1748649600000,
                     11.28
-                  ],
-                  [
-                    1745971200000,
-                    8.780000000000001
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1741,7 +1741,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành in, sao chép bản ghi các loại, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1759,6 +1759,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    25.95
+                  ],
                   [
                     1793404800000,
                     12.840000000000003
@@ -1830,10 +1834,6 @@
                   [
                     1748649600000,
                     5.56
-                  ],
-                  [
-                    1745971200000,
-                    49.559999999999995
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1842,7 +1842,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành than cốc, sản phẩm dầu mỏ tinh chế, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1860,6 +1860,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    1.29000000000001
+                  ],
                   [
                     1793404800000,
                     -1.5699999999999932
@@ -1931,10 +1935,6 @@
                   [
                     1748649600000,
                     9.94
-                  ],
-                  [
-                    1745971200000,
-                    8.98
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1943,7 +1943,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành hoá chất và sản phẩm hoá chất, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1961,6 +1961,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    10.639999999999999
+                  ],
                   [
                     1793404800000,
                     43.30000000000001
@@ -2032,10 +2036,6 @@
                   [
                     1748649600000,
                     -14.32
-                  ],
-                  [
-                    1745971200000,
-                    -7.55
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2044,7 +2044,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành thuốc, hoá dược và dược liệu, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2062,6 +2062,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    29.92
+                  ],
                   [
                     1793404800000,
                     21.019999999999996
@@ -2133,10 +2137,6 @@
                   [
                     1748649600000,
                     18.68
-                  ],
-                  [
-                    1745971200000,
-                    16.3
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2145,7 +2145,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành cao su và plastic, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2163,6 +2163,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    12
+                  ],
                   [
                     1793404800000,
                     10.239999999999995
@@ -2234,10 +2238,6 @@
                   [
                     1748649600000,
                     21.46
-                  ],
-                  [
-                    1745971200000,
-                    12.44
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2246,7 +2246,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành khoáng phi kim loại khác, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2264,6 +2264,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    31.630000000000003
+                  ],
                   [
                     1793404800000,
                     27.29000000000001
@@ -2335,10 +2339,6 @@
                   [
                     1748649600000,
                     17.41
-                  ],
-                  [
-                    1745971200000,
-                    20.8
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2347,7 +2347,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành kim loại, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2365,6 +2365,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    17.44
+                  ],
                   [
                     1793404800000,
                     9.540000000000006
@@ -2436,10 +2440,6 @@
                   [
                     1748649600000,
                     11.88
-                  ],
-                  [
-                    1745971200000,
-                    16.24
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2448,7 +2448,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành kim loại đúc sẵn, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2466,6 +2466,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    24.5
+                  ],
                   [
                     1793404800000,
                     18.61
@@ -2537,10 +2541,6 @@
                   [
                     1748649600000,
                     9.42
-                  ],
-                  [
-                    1745971200000,
-                    8.48
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2549,7 +2549,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành điện tử và máy vi tính, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2567,6 +2567,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    14.64
+                  ],
                   [
                     1793404800000,
                     10.120000000000005
@@ -2638,10 +2642,6 @@
                   [
                     1748649600000,
                     -6.13
-                  ],
-                  [
-                    1745971200000,
-                    -3.11
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2650,7 +2650,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành thiết bị điện, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2668,6 +2668,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    29.37
+                  ],
                   [
                     1793404800000,
                     18.209999999999994
@@ -2739,10 +2743,6 @@
                   [
                     1748649600000,
                     6.25
-                  ],
-                  [
-                    1745971200000,
-                    6.25
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2751,7 +2751,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành máy móc, thiết bị chưa được phân vào đâu, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2769,6 +2769,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    6.87
+                  ],
                   [
                     1793404800000,
                     12.010000000000005
@@ -2840,10 +2844,6 @@
                   [
                     1748649600000,
                     29.15
-                  ],
-                  [
-                    1745971200000,
-                    30.25
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2852,7 +2852,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành xe có động cơ, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2870,6 +2870,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    11.64
+                  ],
                   [
                     1793404800000,
                     14.200000000000001
@@ -2941,10 +2945,6 @@
                   [
                     1748649600000,
                     45.18
-                  ],
-                  [
-                    1745971200000,
-                    6.58
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2953,7 +2953,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành phương tiện vận tải khác, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2971,6 +2971,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    22.040000000000003
+                  ],
                   [
                     1793404800000,
                     12.829999999999997
@@ -3042,10 +3046,6 @@
                   [
                     1748649600000,
                     21.11
-                  ],
-                  [
-                    1745971200000,
-                    -1.82
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3054,7 +3054,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành giường, tủ, bàn, ghế, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3073,8 +3073,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    13.239999999999997
+                  ],
+                  [
                     1793404800000,
-                    4.400000000000006
+                    5.540000000000006
                   ],
                   [
                     1790726400000,
@@ -3143,10 +3147,6 @@
                   [
                     1748649600000,
                     5.6899999999999995
-                  ],
-                  [
-                    1745971200000,
-                    9.59
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3155,7 +3155,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành công nghiệp chế biến, chế tạo khác, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3173,6 +3173,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    29.189999999999998
+                  ],
                   [
                     1793404800000,
                     47.68000000000001
@@ -3244,10 +3248,6 @@
                   [
                     1748649600000,
                     22.45
-                  ],
-                  [
-                    1745971200000,
-                    9.98
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3256,7 +3256,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành sửa chữa, bảo dưỡng và lắp đặt máy móc và thiết bị, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3274,6 +3274,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    19.84
+                  ],
                   [
                     1793404800000,
                     15.650000000000006
@@ -3345,10 +3349,6 @@
                   [
                     1748649600000,
                     3.08
-                  ],
-                  [
-                    1745971200000,
-                    2.33
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3357,7 +3357,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành sản xuất, truyền tải và phân phối điện, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3375,6 +3375,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    8.62
+                  ],
                   [
                     1793404800000,
                     7.75
@@ -3446,10 +3450,6 @@
                   [
                     1748649600000,
                     14.14
-                  ],
-                  [
-                    1745971200000,
-                    5.38
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3458,7 +3458,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành cung cấp nước và xử lý rác thải, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3476,6 +3476,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    7.090000000000001
+                  ],
                   [
                     1793404800000,
                     8.379999999999995
@@ -3547,10 +3551,6 @@
                   [
                     1748649600000,
                     2.48
-                  ],
-                  [
-                    1745971200000,
-                    2.27
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3559,7 +3559,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành khai thác, xử lý và cung cấp nước, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3577,6 +3577,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    11.89
+                  ],
                   [
                     1793404800000,
                     14.760000000000007
@@ -3648,10 +3652,6 @@
                   [
                     1748649600000,
                     15.229999999999999
-                  ],
-                  [
-                    1745971200000,
-                    8.97
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3660,7 +3660,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành thoát nước và xử lý nước thải, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3678,6 +3678,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    9.79000000000001
+                  ],
                   [
                     1793404800000,
                     6.019999999999996
@@ -3749,10 +3753,6 @@
                   [
                     1748649600000,
                     28.720000000000002
-                  ],
-                  [
-                    1745971200000,
-                    8.76
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3761,7 +3761,7 @@
                   "unit": "%",
                   "description": "Chỉ số sản xuất công nghiệp - IIP ngành thu gom và xử lý rác thải, đo lường khối lượng sản xuất công nghiệp tạo ra trong kỳ hiện tại so với cùng kỳ năm trước. Dữ liệu được thu thập từ các doanh nghiệp thông qua các cuộc khảo sát do Tổng cục thống kê (GSO) phối hợp với Bộ Kế hoạch đầu tư thực hiện.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:51.616Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null

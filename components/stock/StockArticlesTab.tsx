@@ -392,6 +392,48 @@ export function StockArticlesTab({
 
     fetchDetails()
 
+    // Lazy resolve link gốc & tóm tắt nếu bài viết chưa có link trực tiếp
+    if (selectedArticle.resolveId && !selectedArticle.link) {
+      const targetId = selectedArticle.id
+      const resolveId = selectedArticle.resolveId
+      fetch(`/api/articles/resolve-link?id=${encodeURIComponent(resolveId)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          if (cancelled || !res?.success || !res?.data) return
+          const { link, source, summary } = res.data
+          setSelectedArticle((prev) =>
+            prev && prev.id === targetId
+              ? {
+                  ...prev,
+                  link: link || prev.link,
+                  source: source || prev.source,
+                  summary: prev.summary || summary,
+                  resolveId: undefined,
+                }
+              : prev
+          )
+          setArticlesData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  items: prev.items.map((it) =>
+                    it.id === targetId
+                      ? {
+                          ...it,
+                          link: link || it.link,
+                          source: source || it.source,
+                          summary: it.summary || summary,
+                          resolveId: undefined,
+                        }
+                      : it
+                  ),
+                }
+              : prev
+          )
+        })
+        .catch(() => {})
+    }
+
     return () => {
       cancelled = true
     }
@@ -888,6 +930,15 @@ export function StockArticlesTab({
                             <span>{isDisclosure ? 'Văn bản' : 'Link báo'}</span>
                             <ArrowUpRight className="size-3" />
                           </a>
+                        ) : item.resolveId ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedArticle(item)}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary/80 hover:text-primary hover:underline ml-1 cursor-pointer"
+                          >
+                            <span>{isDisclosure ? 'Xem văn bản' : 'Xem link'}</span>
+                            <ArrowUpRight className="size-3" />
+                          </button>
                         ) : (
                           <span className="text-[11px] text-muted-foreground/60 ml-1">
                             {isDisclosure ? 'Chưa có file' : ''}

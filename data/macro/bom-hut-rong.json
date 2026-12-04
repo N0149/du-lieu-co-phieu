@@ -16,15 +16,16 @@
     ],
     "unit": "Tỷ VND",
     "description": "Quy mô bơm hút thanh khoản của Ngân hàng Nhà nước qua thị trường mở OMO.",
-    "updatedAt": "2026-11-07T06:40:08.335Z",
-    "latestPeriod": "01-10-2026",
-    "latestValue": -27270.32
+    "updatedAt": "2026-12-03T14:03:33.721Z",
+    "latestPeriod": "01-11-2026",
+    "latestValue": 101244.02000000002
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "OMO - BƠM HÚT RÒNG",
         "headers": [
+          "01-11-2026",
           "01-10-2026",
           "01-09-2026",
           "01-08-2026",
@@ -42,8 +43,7 @@
           "01-08-2025",
           "01-07-2025",
           "01-06-2025",
-          "01-05-2025",
-          "01-04-2025"
+          "01-05-2025"
         ],
         "parent": [
           {
@@ -60,6 +60,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1795996800000,
+                    null
+                  ],
                   [
                     1793404800000,
                     null
@@ -131,10 +135,6 @@
                   [
                     1748649600000,
                     null
-                  ],
-                  [
-                    1745971200000,
-                    null
                   ]
                 ],
                 "time_frame": "monthly",
@@ -143,7 +143,7 @@
                   "unit": "Tỷ VND",
                   "description": "Bơm hút ròng SBV Bills thể hiện sự chênh lệch giữa khối lượng tín phiếu phát hành (hút tiền) và khối lượng tín phiếu đáo hạn (bơm tiền) do Ngân hàng Nhà nước (SBV) thực hiện trong một khoảng thời gian nhất định trên thị trường mở. Khi tổng khối lượng phát hành lớn hơn khối lượng đáo hạn, giá trị âm, SBV ở trạng thái hút ròng, làm giảm thanh khoản hệ thống ngân hàng. Ngược lại, nếu khối lượng đáo hạn vượt khối lượng phát hành,  giá trị dương, SBV ở trạng thái bơm ròng, tăng thanh khoản. Dữ liệu này, được công bố trên trang web SBV, cung cấp thông tin về quy mô điều tiết tiền tệ, lãi suất trúng thầu và kỳ hạn, hỗ trợ đánh giá chính sách tiền tệ và tình hình thanh khoản thị trường của NHNN.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -160,6 +160,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1795996800000,
+                    101244.02000000002
+                  ],
                   [
                     1793404800000,
                     -27270.32
@@ -231,10 +235,6 @@
                   [
                     1748649600000,
                     -21412.139999999996
-                  ],
-                  [
-                    1745971200000,
-                    -22174.83
                   ]
                 ],
                 "time_frame": "monthly",
@@ -243,7 +243,7 @@
                   "unit": "Tỷ VND",
                   "description": "Bơm hút ròng Reverse Repo thể hiện sự chênh lệch giữa khối lượng tiền bơm vào hệ thống ngân hàng thông qua các giao dịch mua kỳ hạn (SBV mua giấy tờ có giá như tín phiếu NHNN hoặc trái phiếu Chính phủ, cam kết bán lại sau một kỳ hạn) và lượng tiền hút ra khi các giao dịch này đáo hạn (tổ chức tín dụng mua lại giấy tờ). Nếu khối lượng phát hành lớn hơn khối lượng đáo hạn, giá trị dương, SBV ở trạng thái bơm ròng, làm tăng thanh khoản. Ngược lại, nếu  giá trị âm, SBV ở trạng thái hút ròng, làm giảm thanh khoản. Dữ liệu này, được công bố trên trang web SBV, cung cấp thông tin về quy mô điều tiết thanh khoản, lãi suất trúng thầu và kỳ hạn, hỗ trợ đánh giá chính sách tiền tệ và tình hình thị trường của NHNN.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -260,6 +260,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1795996800000,
+                    101244.02000000002
+                  ],
                   [
                     1793404800000,
                     -27270.32
@@ -331,10 +335,6 @@
                   [
                     1748649600000,
                     -21412.139999999996
-                  ],
-                  [
-                    1745971200000,
-                    -22174.83
                   ]
                 ],
                 "time_frame": "monthly",
@@ -343,7 +343,7 @@
                   "unit": "Tỷ VND",
                   "description": "Bơm/ hút ròng của NHNN phản ánh trạng thái ròng tổng hợp của các hoạt động điều tiết thanh khoản do Ngân hàng Nhà nước (NHNN) thực hiện trên thị trường mở, bao gồm cả giao dịch tín phiếu (SBV Bills) và mua kỳ hạn (Reverse Repo) trong một khoảng thời gian nhất định. Cụ thể, nó là sự chênh lệch giữa tổng lượng tiền bơm vào hệ thống ngân hàng (thông qua đáo hạn tín phiếu và mua kỳ hạn mới) và tổng lượng tiền hút ra (thông qua phát hành tín phiếu mới và đáo hạn Reverse Repo). Dữ liệu này, được công bố trên trang web SBV, cung cấp cái nhìn toàn diện về quy mô điều tiết tiền tệ, lãi suất trúng thầu và kỳ hạn, hỗ trợ đánh giá chính sách tiền tệ và tình hình thanh khoản thị trường của NHNN.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -360,6 +360,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1795996800000,
+                    224470.64
+                  ],
                   [
                     1793404800000,
                     123226.62
@@ -431,10 +435,6 @@
                   [
                     1748649600000,
                     49962.05
-                  ],
-                  [
-                    1745971200000,
-                    71374.19
                   ]
                 ],
                 "time_frame": "monthly",
@@ -443,7 +443,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng khối lượng lưu hành phản ánh toàn bộ giá trị các giao dịch tín phiếu (SBV Bills) và mua kỳ hạn (Reverse Repo) do Ngân hàng Nhà nước (NHNN) đang duy trì trên thị trường mở tại một thời điểm nhất định. Đây là tổng số tiền liên quan đến tín phiếu SBV đã phát hành nhưng chưa đáo hạn (đang được tổ chức tín dụng nắm giữ, tương ứng với lượng tiền đã hút) và các giao dịch mua kỳ hạn còn hiệu lực (lượng tiền SBV đã bơm và tổ chức tín dụng chưa mua lại giấy tờ có giá). Dữ liệu này, được công bố trên trang web SBV, thể hiện quy mô thanh khoản đang được điều tiết, bao gồm cả hút và bơm, cung cấp thông tin về tình hình chính sách tiền tệ, lãi suất và kỳ hạn, hỗ trợ đánh giá tác động của NHNN lên thị trường tài chính.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -476,8 +476,7 @@
           "01-12-2022",
           "01-09-2022",
           "01-06-2022",
-          "01-03-2022",
-          "01-12-2021"
+          "01-03-2022"
         ],
         "parent": [
           {
@@ -569,10 +568,6 @@
                   [
                     1648684800000,
                     null
-                  ],
-                  [
-                    1640908800000,
-                    null
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -581,7 +576,7 @@
                   "unit": "Tỷ VND",
                   "description": "Bơm hút ròng SBV Bills thể hiện sự chênh lệch giữa khối lượng tín phiếu phát hành (hút tiền) và khối lượng tín phiếu đáo hạn (bơm tiền) do Ngân hàng Nhà nước (SBV) thực hiện trong một khoảng thời gian nhất định trên thị trường mở. Khi tổng khối lượng phát hành lớn hơn khối lượng đáo hạn, giá trị âm, SBV ở trạng thái hút ròng, làm giảm thanh khoản hệ thống ngân hàng. Ngược lại, nếu khối lượng đáo hạn vượt khối lượng phát hành,  giá trị dương, SBV ở trạng thái bơm ròng, tăng thanh khoản. Dữ liệu này, được công bố trên trang web SBV, cung cấp thông tin về quy mô điều tiết tiền tệ, lãi suất trúng thầu và kỳ hạn, hỗ trợ đánh giá chính sách tiền tệ và tình hình thanh khoản thị trường của NHNN.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -673,10 +668,6 @@
                   [
                     1648684800000,
                     -5837.059999999999
-                  ],
-                  [
-                    1640908800000,
-                    10539.710000000001
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -685,7 +676,7 @@
                   "unit": "Tỷ VND",
                   "description": "Bơm hút ròng Reverse Repo thể hiện sự chênh lệch giữa khối lượng tiền bơm vào hệ thống ngân hàng thông qua các giao dịch mua kỳ hạn (SBV mua giấy tờ có giá như tín phiếu NHNN hoặc trái phiếu Chính phủ, cam kết bán lại sau một kỳ hạn) và lượng tiền hút ra khi các giao dịch này đáo hạn (tổ chức tín dụng mua lại giấy tờ). Nếu khối lượng phát hành lớn hơn khối lượng đáo hạn, giá trị dương, SBV ở trạng thái bơm ròng, làm tăng thanh khoản. Ngược lại, nếu  giá trị âm, SBV ở trạng thái hút ròng, làm giảm thanh khoản. Dữ liệu này, được công bố trên trang web SBV, cung cấp thông tin về quy mô điều tiết thanh khoản, lãi suất trúng thầu và kỳ hạn, hỗ trợ đánh giá chính sách tiền tệ và tình hình thị trường của NHNN.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -777,10 +768,6 @@
                   [
                     1648684800000,
                     -5837.059999999999
-                  ],
-                  [
-                    1640908800000,
-                    10539.710000000001
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -789,7 +776,7 @@
                   "unit": "Tỷ VND",
                   "description": "Bơm/ hút ròng của NHNN phản ánh trạng thái ròng tổng hợp của các hoạt động điều tiết thanh khoản do Ngân hàng Nhà nước (NHNN) thực hiện trên thị trường mở, bao gồm cả giao dịch tín phiếu (SBV Bills) và mua kỳ hạn (Reverse Repo) trong một khoảng thời gian nhất định. Cụ thể, nó là sự chênh lệch giữa tổng lượng tiền bơm vào hệ thống ngân hàng (thông qua đáo hạn tín phiếu và mua kỳ hạn mới) và tổng lượng tiền hút ra (thông qua phát hành tín phiếu mới và đáo hạn Reverse Repo). Dữ liệu này, được công bố trên trang web SBV, cung cấp cái nhìn toàn diện về quy mô điều tiết tiền tệ, lãi suất trúng thầu và kỳ hạn, hỗ trợ đánh giá chính sách tiền tệ và tình hình thanh khoản thị trường của NHNN.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -881,10 +868,6 @@
                   [
                     1648684800000,
                     4702.65
-                  ],
-                  [
-                    1640908800000,
-                    10539.71
                   ]
                 ],
                 "time_frame": "quarterly",
@@ -893,7 +876,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng khối lượng lưu hành phản ánh toàn bộ giá trị các giao dịch tín phiếu (SBV Bills) và mua kỳ hạn (Reverse Repo) do Ngân hàng Nhà nước (NHNN) đang duy trì trên thị trường mở tại một thời điểm nhất định. Đây là tổng số tiền liên quan đến tín phiếu SBV đã phát hành nhưng chưa đáo hạn (đang được tổ chức tín dụng nắm giữ, tương ứng với lượng tiền đã hút) và các giao dịch mua kỳ hạn còn hiệu lực (lượng tiền SBV đã bơm và tổ chức tín dụng chưa mua lại giấy tờ có giá). Dữ liệu này, được công bố trên trang web SBV, thể hiện quy mô thanh khoản đang được điều tiết, bao gồm cả hút và bơm, cung cấp thông tin về tình hình chính sách tiền tệ, lãi suất và kỳ hạn, hỗ trợ đánh giá tác động của NHNN lên thị trường tài chính.",
                   "frequency": "Hàng ngày",
-                  "last_updated": "2026-11-06T10:13:27.509Z",
+                  "last_updated": "2026-12-03T02:30:18.585Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null

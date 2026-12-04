@@ -13,14 +13,14 @@
   },
   "price": null,
   "metrics": {
-    "marketCap": 12027600000000,
+    "marketCap": 11924800000000,
     "pe": 22.8013,
     "eps": 1977.9536844637,
-    "volume10d": 522363,
+    "volume10d": 515508,
     "pb": 2.936872557,
     "ps": null,
     "bvps": null,
-    "sharesOut": 503999708,
+    "sharesOut": 513999708,
     "evEbitda": 19.7019,
     "beta": 0.758226
   }

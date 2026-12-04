@@ -366,18 +366,14 @@ export async function fetchLiveCafefDisclosures(options?: {
   return { records: allRecords, lastPageFetched }
 }
 
-/**
- * Cào tức thì luồng công bố thông tin CafeF theo từng mã cổ phiếu (kèm link văn bản trực tiếp)
- */
-export async function fetchLiveDisclosuresForSymbol(symbol: string): Promise<CorporateDisclosure[]> {
-  const sym = symbol.toUpperCase().trim()
-  if (!sym) return []
-  try {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 6000)
+const SYMBOL_LIVE_TTL_MS = 5 * 60 * 1000 // 5 phút cache theo mã cổ phiếu
 
+async function fetchCafefSymbolPage(sym: string, page: number, timeoutMs = 3500): Promise<CorporateDisclosure[]> {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+  try {
     const res = await fetch(
-      `https://cafef.vn/du-lieu/Ajax/Events_RelatedNews_New.aspx?symbol=${encodeURIComponent(sym)}&floorID=0&configID=0&PageIndex=1&PageSize=50&Type=2`,
+      `https://cafef.vn/du-lieu/Ajax/Events_RelatedNews_New.aspx?symbol=${encodeURIComponent(sym)}&floorID=0&configID=0&PageIndex=${page}&PageSize=50&Type=2`,
       {
         headers: {
           'User-Agent':
@@ -387,11 +383,11 @@ export async function fetchLiveDisclosuresForSymbol(symbol: string): Promise<Cor
         signal: controller.signal,
       }
     )
-    clearTimeout(timeoutId)
-
     if (!res.ok) return []
+
     const html = await res.text()
     const records: CorporateDisclosure[] = []
+    const exchange = getStockExchange(sym)
     const liRegex = /<li[^>]*>([\s\S]*?)<\/li>/gi
     let liMatch: RegExpExecArray | null
     while ((liMatch = liRegex.exec(html)) !== null) {
@@ -407,8 +403,8 @@ export async function fetchLiveDisclosuresForSymbol(symbol: string): Promise<Cor
       const rawHref = linkMatch[1].trim()
       const fileUrl = rawHref.startsWith('http') ? rawHref : `https://cafef.vn${rawHref}`
       const rawTitle = (linkMatch[2] || linkMatch[3] || '').replace(/<[^>]+>/g, '').trim()
+      if (!rawTitle) continue
 
-      const exchange = getStockExchange(sym)
       const { docType, label, isImportant } = classifyDisclosure(rawTitle)
       const id = makeDisclosureId(sym, publishedAt, rawTitle)
 
@@ -426,6 +422,39 @@ export async function fetchLiveDisclosuresForSymbol(symbol: string): Promise<Cor
         is_important: isImportant,
       })
     }
+    return records
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
+/**
+ * Cào tức thì luồng công bố thông tin CafeF theo từng mã cổ phiếu (2 trang song song ~60 tin, có RAM cache TTL 5 phút)
+ */
+export async function fetchLiveDisclosuresForSymbol(symbol: string, forceRefresh = false): Promise<CorporateDisclosure[]> {
+  const sym = symbol.toUpperCase().trim()
+  if (!sym) return []
+
+  const cached = liveSymbolDisclosuresMap.get(sym)
+  if (!forceRefresh && cached && cached.data.length > 0 && Date.now() - cached.timestamp < SYMBOL_LIVE_TTL_MS) {
+    return cached.data
+  }
+
+  try {
+    const [p1, p2] = await Promise.all([
+      fetchCafefSymbolPage(sym, 1, 3500),
+      fetchCafefSymbolPage(sym, 2, 3500),
+    ])
+
+    const seen = new Map<string, CorporateDisclosure>()
+    for (const r of [...p1, ...p2]) {
+      if (!seen.has(r.id)) {
+        seen.set(r.id, r)
+      }
+    }
+    const records = Array.from(seen.values()).sort((a, b) => toSortMs(b.published_at) - toSortMs(a.published_at))
 
     // Lưu vào bộ nhớ RAM tức thì để phục vụ serverless / Vercel (kể cả khi filesystem read-only)
     if (records.length > 0) {
@@ -433,10 +462,11 @@ export async function fetchLiveDisclosuresForSymbol(symbol: string): Promise<Cor
     }
 
     // Tự động lưu vào SQLite để các lần sau nạp tức thì (nếu môi trường cho phép ghi)
+    let writeDb: DatabaseSync | null = null
     try {
       if (fs.existsSync(DB_PATH) && records.length > 0) {
-        const db = new DatabaseSync(DB_PATH)
-        const stmt = db.prepare(`
+        writeDb = new DatabaseSync(DB_PATH)
+        const stmt = writeDb.prepare(`
           INSERT INTO disclosures (
             id, symbol, exchange, company_name, title, doc_type, doc_type_label,
             published_at, file_url, source, is_important, created_at
@@ -461,12 +491,17 @@ export async function fetchLiveDisclosuresForSymbol(symbol: string): Promise<Cor
           )
         }
       }
-    } catch {}
+    } catch {
+    } finally {
+      try {
+        writeDb?.close()
+      } catch {}
+    }
 
     return records
   } catch (err) {
     console.warn(`[Disclosures] Error fetching live CafeF for ${sym}:`, err)
-    return []
+    return cached?.data || []
   }
 }
 

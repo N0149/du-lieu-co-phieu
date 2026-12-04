@@ -17,15 +17,16 @@
     ],
     "unit": "% / Điểm",
     "description": "Chỉ số giá tiêu dùng CPI đo lường tốc độ lạm phát theo rổ hàng hóa.",
-    "updatedAt": "2026-11-07T06:40:13.242Z",
-    "latestPeriod": "10-2026",
-    "latestValue": 5.08509814772424
+    "updatedAt": "2026-12-03T14:03:40.346Z",
+    "latestPeriod": "11-2026",
+    "latestValue": 3.1390181670075172
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "Chỉ số giá CPI",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -43,8 +44,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -62,6 +62,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    107.34579170339526
+                  ],
                   [
                     1793404800000,
                     108.8783549231132
@@ -133,10 +137,6 @@
                   [
                     1748649600000,
                     102.313648150615
-                  ],
-                  [
-                    1745971200000,
-                    102.14776018807
                   ]
                 ],
                 "time_frame": "monthly",
@@ -145,7 +145,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "<p>Chỉ số giá tiêu dùng (CPI) là một con số thống kê dùng để đo mức độ thay đổi của giá cả các mặt hàng và dịch vụ mà các hộ gia đình thường mua, như: thực phẩm, đồ uống, quần áo, nhà ở, đi lại, y tế, giáo dục, giải trí và nhiều dịch vụ khác. Nói cách khác, CPI cho biết giá cả trung bình của “giỏ hàng hóa” tiêu biểu cho sinh hoạt hàng ngày đang tăng hay giảm theo thời gian. <p>\n<p>CPI là chỉ số quan trọng giúp theo dõi lạm phát, đánh giá sức mua của đồng tiền và tình hình kinh tế - xã hội. Ở Việt Nam, Tổng cục Thống kê (GSO) là cơ quan chịu trách nhiệm thu thập dữ liệu giá cả hàng tháng, tính toán và công bố chỉ số CPI.<p>",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Số chính thức",
                   "related_blog": null
@@ -163,6 +163,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    106.21412166425642
+                  ],
                   [
                     1793404800000,
                     107.05384640643086
@@ -234,10 +238,6 @@
                   [
                     1748649600000,
                     102.161485713798
-                  ],
-                  [
-                    1745971200000,
-                    102.132480089453
                   ]
                 ],
                 "time_frame": "monthly",
@@ -246,7 +246,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Hàng ăn và dịch vụ ăn uống phản ánh biến động giá của các mặt hàng thực phẩm thiết yếu như gạo, thịt, cá, rau củ, trái cây, cùng các dịch vụ ăn uống như ăn ngoài gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -264,6 +264,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    100.40727087234977
+                  ],
                   [
                     1793404800000,
                     100.56787715376532
@@ -335,10 +339,6 @@
                   [
                     1748649600000,
                     100.811989274607
-                  ],
-                  [
-                    1745971200000,
-                    100.992665152565
                   ]
                 ],
                 "time_frame": "monthly",
@@ -347,7 +347,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Lương thực là một thành phần trong tiểu mục CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng lương thực thiết yếu như gạo, ngô, kê, mì mạch, cao lương,… Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -365,6 +365,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    105.5254744365451
+                  ],
                   [
                     1793404800000,
                     106.79568935782925
@@ -436,10 +440,6 @@
                   [
                     1748649600000,
                     102.642247741905
-                  ],
-                  [
-                    1745971200000,
-                    102.681780227292
                   ]
                 ],
                 "time_frame": "monthly",
@@ -448,7 +448,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thực phẩm là một thành phần quan trọng trong tổng chỉ số CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng thực phẩm như thịt, cá, …Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -466,6 +466,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    110.59809590273112
+                  ],
                   [
                     1793404800000,
                     110.69683739034457
@@ -537,10 +541,6 @@
                   [
                     1748649600000,
                     101.648742752241
-                  ],
-                  [
-                    1745971200000,
-                    101.362393989222
                   ]
                 ],
                 "time_frame": "monthly",
@@ -549,7 +549,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Ăn uống ngoài gia đình trong mục \"Hàng ăn và dịch vụ ăn uống\" phản ánh mức độ biến động của giá các dịch vụ ăn uống ngoài gia đình, như ăn tại nhà hàng, quán ăn, quán cà phê và các dịch vụ ăn uống khác. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -567,6 +567,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    106.61126942391172
+                  ],
                   [
                     1793404800000,
                     106.59954347412958
@@ -638,10 +642,6 @@
                   [
                     1748649600000,
                     101.232702640318
-                  ],
-                  [
-                    1745971200000,
-                    101.095415066657
                   ]
                 ],
                 "time_frame": "monthly",
@@ -650,7 +650,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Đồ uống và thuốc lá phản ánh biến động giá của các mặt hàng bao gồm các mặt hàng như đồ uống không cồn, đồ uống có cồn, nước ngọt, cà phê, trà, rượu, bia và các sản phẩm thuốc lá. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -668,6 +668,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    103.36288658916658
+                  ],
                   [
                     1793404800000,
                     103.60106543860994
@@ -739,10 +743,6 @@
                   [
                     1748649600000,
                     101.044107763302
-                  ],
-                  [
-                    1745971200000,
-                    100.99663934281
                   ]
                 ],
                 "time_frame": "monthly",
@@ -751,7 +751,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI May mặc, mũ nón, giày dép phản ánh biến động giá của các mặt hàng thuộc nhóm hàng may mặc, mũ nón và giày dép. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -769,6 +769,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    113.34033986140923
+                  ],
                   [
                     1793404800000,
                     113.5301623329776
@@ -840,10 +844,6 @@
                   [
                     1748649600000,
                     104.09171403643
-                  ],
-                  [
-                    1745971200000,
-                    103.33232478161
                   ]
                 ],
                 "time_frame": "monthly",
@@ -852,7 +852,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Nhà ở và vật liệu xây dựng phản ánh biến động giá của các chi phí liên quan đến nhà ở, bao gồm tiền thuê nhà, chi phí các hoạt động bảo dưỡng, sửa chữa nhỏ, không bao gồm sửa chữa lớn và xây dựng nhà mới. Sửa chữa nhỏ nhà ở là các hoạt động duy tu, bảo dưỡng không thay đổi kết cấu hoặc hình thái của căn nhà. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -870,6 +870,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    105.6448491779151
+                  ],
                   [
                     1793404800000,
                     105.58508801809687
@@ -941,10 +945,6 @@
                   [
                     1748649600000,
                     101.611042481335
-                  ],
-                  [
-                    1745971200000,
-                    101.414501178052
                   ]
                 ],
                 "time_frame": "monthly",
@@ -953,7 +953,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thiết bị và đồ dùng gia đình phản ánh biến động giá của các mặt hàng liên quan đến trang thiết bị, đồ dùng phục vụ sinh hoạt gia đình. Tiểu mục này bao gồm các sản phẩm như đồ gia dụng, thiết bị điện tử, đồ nội thất, công cụ dụng cụ và các vật dụng khác phục vụ nhu cầu hàng ngày của hộ gia đình. Chỉ số này giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân, từ đó hỗ trợ các quyết định chính sách kinh tế và tài chính. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -971,6 +971,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    108.18533609937596
+                  ],
                   [
                     1793404800000,
                     108.0758552579996
@@ -1042,10 +1046,6 @@
                   [
                     1748649600000,
                     106.052074445534
-                  ],
-                  [
-                    1745971200000,
-                    106.026098051512
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1054,7 +1054,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thuốc và dịch vụ y tế, phản ánh biến động giá của các mặt hàng thuốc, dịch vụ khám chữa bệnh, phí viện phí và các dịch vụ y tế khác. Tiểu mục này giúp đo lường mức độ tăng giá của các sản phẩm và dịch vụ liên quan đến chăm sóc sức khỏe, từ đó tác động đến chi tiêu hàng ngày của hộ gia đình. Việc theo dõi chỉ số này giúp người dân và chính phủ nắm bắt được xu hướng lạm phát trong lĩnh vực y tế, đồng thời là cơ sở để điều chỉnh chính sách kinh tế và xã hội nhằm đảm bảo đời sống người dân. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1072,6 +1072,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    110.27774295359296
+                  ],
                   [
                     1793404800000,
                     110.16229287066452
@@ -1143,10 +1147,6 @@
                   [
                     1748649600000,
                     108.604555417286
-                  ],
-                  [
-                    1745971200000,
-                    108.603360780318
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1155,7 +1155,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "Chỉ số CPI Dịch vụ y tế là một phần trong tổng chỉ số CPI Thuốc và dịch vụ y tế của Việt Nam. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ y tế mà người tiêu dùng phải trả, bao gồm chi phí khám bệnh, điều trị, nằm viện, xét nghiệm, thủ thuật và các dịch vụ y tế khác. CPI Dịch vụ y tế phản ánh mức độ tăng hoặc giảm của chi phí y tế qua thời gian, giúp đánh giá tình hình lạm phát trong lĩnh vực này. Thông qua chỉ số này, người ta có thể hiểu rõ hơn về xu hướng biến động giá dịch vụ y tế, từ đó tác động đến quyết định chi tiêu của người dân và chính sách điều hành kinh tế của Nhà nước. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1173,6 +1173,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    98.8926920918305
+                  ],
                   [
                     1793404800000,
                     110.51276196768109
@@ -1244,10 +1248,6 @@
                   [
                     1748649600000,
                     94.855021328597
-                  ],
-                  [
-                    1745971200000,
-                    95.2598758007502
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1256,7 +1256,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Giao thông phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giao thông vận tải. Chỉ số này bao gồm các chi phí như xăng dầu, vé tàu, xe, phí cầu đường, bảo trì phương tiện và các dịch vụ vận chuyển khác. CPI Giao thông là một trong những thành phần quan trọng của CPI tổng thể, giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân. Việc theo dõi chỉ số này giúp Chính phủ và các nhà hoạch định chính sách có thể đưa ra quyết định điều chỉnh phù hợp, nhằm kiểm soát lạm phát và ổn định kinh tế vĩ mô. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1274,6 +1274,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    100.1451218362031
+                  ],
                   [
                     1793404800000,
                     100.37286787340787
@@ -1345,10 +1349,6 @@
                   [
                     1748649600000,
                     100.401302640414
-                  ],
-                  [
-                    1745971200000,
-                    100.186302834531
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1357,7 +1357,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Bưu chính viễn thông phản ánh sự thay đổi về giá các dịch vụ như điện thoại, internet, dịch vụ bưu chính và các dịch vụ liên quan. Chỉ số này giúp đánh giá mức độ lạm phát trong ngành, từ đó ảnh hưởng đến tổng chỉ số CPI chung của cả nước. Khi giá các dịch vụ bưu chính viễn thông tăng hoặc giảm, nó sẽ tác động trực tiếp đến chi tiêu hàng ngày của người dân và doanh nghiệp, phản ánh sự ổn định hoặc biến động của nền kinh tế. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1375,6 +1375,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    114.35963892092464
+                  ],
                   [
                     1793404800000,
                     113.95033240543495
@@ -1446,10 +1450,6 @@
                   [
                     1748649600000,
                     107.708322431912
-                  ],
-                  [
-                    1745971200000,
-                    107.693783771103
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1458,7 +1458,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Giáo dục phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giáo dục. Chỉ số này đo lường mức độ thay đổi của chi phí giáo dục như học phí, sách vở, vật dụng học tập và các dịch vụ giáo dục khác. CPI Giáo dục giúp đánh giá áp lực lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ các quyết định chính sách về giáo dục và tài chính. Đồng thời, nó cũng là công cụ quan trọng để người dân và doanh nghiệp nắm bắt xu hướng chi phí giáo dục, phục vụ việc lập kế hoạch tài chính và đầu tư cho giáo dục. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1476,6 +1476,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    116.04603537381213
+                  ],
                   [
                     1793404800000,
                     115.60005449959498
@@ -1547,10 +1551,6 @@
                   [
                     1748649600000,
                     108.661175555872
-                  ],
-                  [
-                    1745971200000,
-                    108.661175555872
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1559,7 +1559,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "Chỉ số CPI Dịch vụ giáo dục là một phần trong CPI Giáo dục, phản ánh biến động giá của các dịch vụ giáo dục trên thị trường. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ liên quan đến giáo dục, bao gồm học phí, lệ phí thi cử, sách giáo khoa, vật dụng học tập và các dịch vụ giáo dục khác. CPI Dịch vụ giáo dục giúp đánh giá mức độ lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ Chính phủ và các nhà hoạch định chính sách trong việc điều chỉnh các chương trình hỗ trợ giáo dục, học bổng hoặc các biện pháp kiểm soát chi phí giáo dục. Đồng thời, chỉ số này cũng giúp người dân hiểu rõ hơn về xu hướng tăng giá trong lĩnh vực giáo dục, hỗ trợ họ trong việc lập kế hoạch tài chính cho việc học tập của bản thân và gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1577,6 +1577,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    103.58761411366608
+                  ],
                   [
                     1793404800000,
                     103.83900835288841
@@ -1648,10 +1652,6 @@
                   [
                     1748649600000,
                     100.849996865377
-                  ],
-                  [
-                    1745971200000,
-                    100.568505618151
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1660,7 +1660,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Văn hoá, giải trí và du lịch phản ánh biến động giá của các dịch vụ và hàng hóa thuộc lĩnh vực văn hóa, giải trí và du lịch. Đây là nhóm chỉ số quan trọng, đo lường chi phí mà người tiêu dùng bỏ ra cho các hoạt động như xem phim, tham dự biểu diễn, du lịch, lưu trú tại khách sạn, tham quan di tích, dã ngoại, thể thao và các dịch vụ giải trí khác. Chỉ số này giúp đánh giá mức độ ảnh hưởng của lạm phát đến chi tiêu cho các hoạt động thư giãn và nghỉ dưỡng của người dân. Thông qua CPI Văn hoá, giải trí và du lịch, cơ quan thống kê có thể phân tích xu hướng tiêu dùng và tác động của các chính sách kinh tế đến lĩnh vực này. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1678,6 +1678,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    111.93801986665461
+                  ],
                   [
                     1793404800000,
                     111.74793662645301
@@ -1749,10 +1753,6 @@
                   [
                     1748649600000,
                     104.68493662547
-                  ],
-                  [
-                    1745971200000,
-                    104.239521151589
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1761,7 +1761,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Hàng hóa và dịch vụ khác là một tiểu mục phản ánh giá của các mặt hàng không thuộc các nhóm chính như thực phẩm, may mặc, nhà ở, giao thông vận tải, mà bao gồm các sản phẩm và dịch vụ phục vụ nhu cầu cá nhân như mỹ phẩm, chăm sóc sức khỏe, dịch vụ giải trí, du lịch, giáo dục ngoài chính thức, và các mặt hàng gia dụng khác. Tiểu mục này giúp đánh giá biến động giá của các mặt hàng thiết yếu ngoài thực phẩm và nhà ở, từ đó phản ánh chính xác hơn mức độ lạm phát và thay đổi trong chi tiêu của người tiêu dùng. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -1774,6 +1774,7 @@
       "yoy": {
         "title": "Chỉ số giá CPI",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -1791,8 +1792,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -1809,6 +1809,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    3.1390181670075172
+                  ],
                   [
                     1793404800000,
                     5.08509814772424
@@ -1880,10 +1884,6 @@
                   [
                     1748649600000,
                     3.2425318072406917
-                  ],
-                  [
-                    1745971200000,
-                    3.123480023102029
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1892,7 +1892,7 @@
                   "unit": "%",
                   "description": "<p>Chỉ số giá tiêu dùng (CPI) là một con số thống kê dùng để đo mức độ thay đổi của giá cả các mặt hàng và dịch vụ mà các hộ gia đình thường mua, như: thực phẩm, đồ uống, quần áo, nhà ở, đi lại, y tế, giáo dục, giải trí và nhiều dịch vụ khác. Nói cách khác, CPI cho biết giá cả trung bình của “giỏ hàng hóa” tiêu biểu cho sinh hoạt hàng ngày đang tăng hay giảm theo thời gian. <p>\n<p>CPI là chỉ số quan trọng giúp theo dõi lạm phát, đánh giá sức mua của đồng tiền và tình hình kinh tế - xã hội. Ở Việt Nam, Tổng cục Thống kê (GSO) là cơ quan chịu trách nhiệm thu thập dữ liệu giá cả hàng tháng, tính toán và công bố chỉ số CPI.<p>",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Số chính thức",
                   "related_blog": null
@@ -1909,6 +1909,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    1.799362392606144
+                  ],
                   [
                     1793404800000,
                     3.581283822669199
@@ -1980,10 +1984,6 @@
                   [
                     1748649600000,
                     3.7208973819333226
-                  ],
-                  [
-                    1745971200000,
-                    4.090142631860635
                   ]
                 ],
                 "time_frame": "monthly",
@@ -1992,7 +1992,7 @@
                   "unit": "%",
                   "description": "CPI Hàng ăn và dịch vụ ăn uống phản ánh biến động giá của các mặt hàng thực phẩm thiết yếu như gạo, thịt, cá, rau củ, trái cây, cùng các dịch vụ ăn uống như ăn ngoài gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2009,6 +2009,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    -0.23981487139399338
+                  ],
                   [
                     1793404800000,
                     0.21651802358876052
@@ -2080,10 +2084,6 @@
                   [
                     1748649600000,
                     0.7394021483938539
-                  ],
-                  [
-                    1745971200000,
-                    0.6621983882239646
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2092,7 +2092,7 @@
                   "unit": "%",
                   "description": "CPI Lương thực là một thành phần trong tiểu mục CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng lương thực thiết yếu như gạo, ngô, kê, mì mạch, cao lương,… Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2109,6 +2109,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    0.2852474192184511
+                  ],
                   [
                     1793404800000,
                     2.846090948839981
@@ -2180,10 +2184,6 @@
                   [
                     1748649600000,
                     4.247089265713255
-                  ],
-                  [
-                    1745971200000,
-                    4.9067060577838095
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2192,7 +2192,7 @@
                   "unit": "%",
                   "description": "CPI Thực phẩm là một thành phần quan trọng trong tổng chỉ số CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng thực phẩm như thịt, cá, …Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2209,6 +2209,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    6.456791066807687
+                  ],
                   [
                     1793404800000,
                     6.910701833132431
@@ -2280,10 +2284,6 @@
                   [
                     1748649600000,
                     3.713435979561163
-                  ],
-                  [
-                    1745971200000,
-                    3.56719830252509
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2292,7 +2292,7 @@
                   "unit": "%",
                   "description": "CPI Ăn uống ngoài gia đình trong mục \"Hàng ăn và dịch vụ ăn uống\" phản ánh mức độ biến động của giá các dịch vụ ăn uống ngoài gia đình, như ăn tại nhà hàng, quán ăn, quán cà phê và các dịch vụ ăn uống khác. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2309,6 +2309,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    4.304353731844416
+                  ],
                   [
                     1793404800000,
                     4.397487303533805
@@ -2380,10 +2384,6 @@
                   [
                     1748649600000,
                     2.0681819001144635
-                  ],
-                  [
-                    1745971200000,
-                    2.0723610203268206
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2392,7 +2392,7 @@
                   "unit": "%",
                   "description": "CPI Đồ uống và thuốc lá phản ánh biến động giá của các mặt hàng bao gồm các mặt hàng như đồ uống không cồn, đồ uống có cồn, nước ngọt, cà phê, trà, rượu, bia và các sản phẩm thuốc lá. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2409,6 +2409,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    1.585691136702098
+                  ],
                   [
                     1793404800000,
                     1.9420603559123562
@@ -2480,10 +2484,6 @@
                   [
                     1748649600000,
                     1.1386830958911058
-                  ],
-                  [
-                    1745971200000,
-                    1.092585522258531
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2492,7 +2492,7 @@
                   "unit": "%",
                   "description": "CPI May mặc, mũ nón, giày dép phản ánh biến động giá của các mặt hàng thuộc nhóm hàng may mặc, mũ nón và giày dép. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2509,6 +2509,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    6.42882614133637
+                  ],
                   [
                     1793404800000,
                     6.496095237228527
@@ -2580,10 +2584,6 @@
                   [
                     1748649600000,
                     6.101963331182148
-                  ],
-                  [
-                    1745971200000,
-                    5.729313190799024
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2592,7 +2592,7 @@
                   "unit": "%",
                   "description": "CPI Nhà ở và vật liệu xây dựng phản ánh biến động giá của các chi phí liên quan đến nhà ở, bao gồm tiền thuê nhà, chi phí các hoạt động bảo dưỡng, sửa chữa nhỏ, không bao gồm sửa chữa lớn và xây dựng nhà mới. Sửa chữa nhỏ nhà ở là các hoạt động duy tu, bảo dưỡng không thay đổi kết cấu hoặc hình thái của căn nhà. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2609,6 +2609,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    3.1296437894972042
+                  ],
                   [
                     1793404800000,
                     3.2429191733141836
@@ -2680,10 +2684,6 @@
                   [
                     1748649600000,
                     1.6449826710036783
-                  ],
-                  [
-                    1745971200000,
-                    1.5663601798220805
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2692,7 +2692,7 @@
                   "unit": "%",
                   "description": "CPI Thiết bị và đồ dùng gia đình phản ánh biến động giá của các mặt hàng liên quan đến trang thiết bị, đồ dùng phục vụ sinh hoạt gia đình. Tiểu mục này bao gồm các sản phẩm như đồ gia dụng, thiết bị điện tử, đồ nội thất, công cụ dụng cụ và các vật dụng khác phục vụ nhu cầu hàng ngày của hộ gia đình. Chỉ số này giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân, từ đó hỗ trợ các quyết định chính sách kinh tế và tài chính. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2709,6 +2709,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    1.7902385119224822
+                  ],
                   [
                     1793404800000,
                     1.7497670324573702
@@ -2780,10 +2784,6 @@
                   [
                     1748649600000,
                     13.576889758035621
-                  ],
-                  [
-                    1745971200000,
-                    13.56212837890591
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2792,7 +2792,7 @@
                   "unit": "%",
                   "description": "CPI Thuốc và dịch vụ y tế, phản ánh biến động giá của các mặt hàng thuốc, dịch vụ khám chữa bệnh, phí viện phí và các dịch vụ y tế khác. Tiểu mục này giúp đo lường mức độ tăng giá của các sản phẩm và dịch vụ liên quan đến chăm sóc sức khỏe, từ đó tác động đến chi tiêu hàng ngày của hộ gia đình. Việc theo dõi chỉ số này giúp người dân và chính phủ nắm bắt được xu hướng lạm phát trong lĩnh vực y tế, đồng thời là cơ sở để điều chỉnh chính sách kinh tế và xã hội nhằm đảm bảo đời sống người dân. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2809,6 +2809,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    1.4994097464871035
+                  ],
                   [
                     1793404800000,
                     1.414949289636305
@@ -2880,10 +2884,6 @@
                   [
                     1748649600000,
                     17.649031398000584
-                  ],
-                  [
-                    1745971200000,
-                    17.64773727289211
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2892,7 +2892,7 @@
                   "unit": "%",
                   "description": "Chỉ số CPI Dịch vụ y tế là một phần trong tổng chỉ số CPI Thuốc và dịch vụ y tế của Việt Nam. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ y tế mà người tiêu dùng phải trả, bao gồm chi phí khám bệnh, điều trị, nằm viện, xét nghiệm, thủ thuật và các dịch vụ y tế khác. CPI Dịch vụ y tế phản ánh mức độ tăng hoặc giảm của chi phí y tế qua thời gian, giúp đánh giá tình hình lạm phát trong lĩnh vực này. Thông qua chỉ số này, người ta có thể hiểu rõ hơn về xu hướng biến động giá dịch vụ y tế, từ đó tác động đến quyết định chi tiêu của người dân và chính sách điều hành kinh tế của Nhà nước. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -2909,6 +2909,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    2.3248090035116182
+                  ],
                   [
                     1793404800000,
                     15.57385672417343
@@ -2980,10 +2984,6 @@
                   [
                     1748649600000,
                     -5.660873810564193
-                  ],
-                  [
-                    1745971200000,
-                    -6.894695995214008
                   ]
                 ],
                 "time_frame": "monthly",
@@ -2992,7 +2992,7 @@
                   "unit": "%",
                   "description": "CPI Giao thông phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giao thông vận tải. Chỉ số này bao gồm các chi phí như xăng dầu, vé tàu, xe, phí cầu đường, bảo trì phương tiện và các dịch vụ vận chuyển khác. CPI Giao thông là một trong những thành phần quan trọng của CPI tổng thể, giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân. Việc theo dõi chỉ số này giúp Chính phủ và các nhà hoạch định chính sách có thể đưa ra quyết định điều chỉnh phù hợp, nhằm kiểm soát lạm phát và ổn định kinh tế vĩ mô. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3009,6 +3009,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    -0.048724566733747726
+                  ],
                   [
                     1793404800000,
                     0.1163697339492629
@@ -3080,10 +3084,6 @@
                   [
                     1748649600000,
                     -0.19646205052461316
-                  ],
-                  [
-                    1745971200000,
-                    -0.5001114062154864
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3092,7 +3092,7 @@
                   "unit": "%",
                   "description": "CPI Bưu chính viễn thông phản ánh sự thay đổi về giá các dịch vụ như điện thoại, internet, dịch vụ bưu chính và các dịch vụ liên quan. Chỉ số này giúp đánh giá mức độ lạm phát trong ngành, từ đó ảnh hưởng đến tổng chỉ số CPI chung của cả nước. Khi giá các dịch vụ bưu chính viễn thông tăng hoặc giảm, nó sẽ tác động trực tiếp đến chi tiêu hàng ngày của người dân và doanh nghiệp, phản ánh sự ổn định hoặc biến động của nền kinh tế. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3109,6 +3109,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    3.057014114621446
+                  ],
                   [
                     1793404800000,
                     2.7413535080210205
@@ -3180,10 +3184,6 @@
                   [
                     1748649600000,
                     3.033264211868243
-                  ],
-                  [
-                    1745971200000,
-                    2.7607780136662066
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3192,7 +3192,7 @@
                   "unit": "%",
                   "description": "CPI Giáo dục phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giáo dục. Chỉ số này đo lường mức độ thay đổi của chi phí giáo dục như học phí, sách vở, vật dụng học tập và các dịch vụ giáo dục khác. CPI Giáo dục giúp đánh giá áp lực lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ các quyết định chính sách về giáo dục và tài chính. Đồng thời, nó cũng là công cụ quan trọng để người dân và doanh nghiệp nắm bắt xu hướng chi phí giáo dục, phục vụ việc lập kế hoạch tài chính và đầu tư cho giáo dục. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3209,6 +3209,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    3.4073860691376323
+                  ],
                   [
                     1793404800000,
                     3.062409373838948
@@ -3280,10 +3284,6 @@
                   [
                     1748649600000,
                     3.239899799883471
-                  ],
-                  [
-                    1745971200000,
-                    2.929250941386399
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3292,7 +3292,7 @@
                   "unit": "%",
                   "description": "Chỉ số CPI Dịch vụ giáo dục là một phần trong CPI Giáo dục, phản ánh biến động giá của các dịch vụ giáo dục trên thị trường. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ liên quan đến giáo dục, bao gồm học phí, lệ phí thi cử, sách giáo khoa, vật dụng học tập và các dịch vụ giáo dục khác. CPI Dịch vụ giáo dục giúp đánh giá mức độ lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ Chính phủ và các nhà hoạch định chính sách trong việc điều chỉnh các chương trình hỗ trợ giáo dục, học bổng hoặc các biện pháp kiểm soát chi phí giáo dục. Đồng thời, chỉ số này cũng giúp người dân hiểu rõ hơn về xu hướng tăng giá trong lĩnh vực giáo dục, hỗ trợ họ trong việc lập kế hoạch tài chính cho việc học tập của bản thân và gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3309,6 +3309,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    2.1962201178210305
+                  ],
                   [
                     1793404800000,
                     2.458887164298602
@@ -3380,10 +3384,6 @@
                   [
                     1748649600000,
                     2.111354574338198
-                  ],
-                  [
-                    1745971200000,
-                    2.13935681856374
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3392,7 +3392,7 @@
                   "unit": "%",
                   "description": "CPI Văn hoá, giải trí và du lịch phản ánh biến động giá của các dịch vụ và hàng hóa thuộc lĩnh vực văn hóa, giải trí và du lịch. Đây là nhóm chỉ số quan trọng, đo lường chi phí mà người tiêu dùng bỏ ra cho các hoạt động như xem phim, tham dự biểu diễn, du lịch, lưu trú tại khách sạn, tham quan di tích, dã ngoại, thể thao và các dịch vụ giải trí khác. Chỉ số này giúp đánh giá mức độ ảnh hưởng của lạm phát đến chi tiêu cho các hoạt động thư giãn và nghỉ dưỡng của người dân. Thông qua CPI Văn hoá, giải trí và du lịch, cơ quan thống kê có thể phân tích xu hướng tiêu dùng và tác động của các chính sách kinh tế đến lĩnh vực này. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3409,6 +3409,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    5.512785882032862
+                  ],
                   [
                     1793404800000,
                     5.651826221852707
@@ -3480,10 +3484,6 @@
                   [
                     1748649600000,
                     6.640561245610173
-                  ],
-                  [
-                    1745971200000,
-                    6.400048087115522
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3492,7 +3492,7 @@
                   "unit": "%",
                   "description": "CPI Hàng hóa và dịch vụ khác là một tiểu mục phản ánh giá của các mặt hàng không thuộc các nhóm chính như thực phẩm, may mặc, nhà ở, giao thông vận tải, mà bao gồm các sản phẩm và dịch vụ phục vụ nhu cầu cá nhân như mỹ phẩm, chăm sóc sức khỏe, dịch vụ giải trí, du lịch, giáo dục ngoài chính thức, và các mặt hàng gia dụng khác. Tiểu mục này giúp đánh giá biến động giá của các mặt hàng thiết yếu ngoài thực phẩm và nhà ở, từ đó phản ánh chính xác hơn mức độ lạm phát và thay đổi trong chi tiêu của người tiêu dùng. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3509,6 +3509,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    3.683561404359681
+                  ],
                   [
                     1793404800000,
                     4.036331631055146
@@ -3580,10 +3584,6 @@
                   [
                     1748649600000,
                     3.329709781704948
-                  ],
-                  [
-                    1745971200000,
-                    3.1417238298725447
                   ]
                 ],
                 "time_frame": "monthly",
@@ -3592,7 +3592,7 @@
                   "unit": "%",
                   "description": "Lạm phát cơ bản là CPI sau khi loại trừ lương thực, thực phẩm tươi sống, năng lượng và mặt hàng do Nhà nước quản lý bao gồm dịch vụ y tế và giáo dục. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3625,8 +3625,7 @@
           "12-2010",
           "12-2009",
           "12-2008",
-          "12-2007",
-          "12-2006"
+          "12-2007"
         ],
         "parent": [
           {
@@ -3719,10 +3718,6 @@
                   [
                     1199059200000,
                     36.582798164063774
-                  ],
-                  [
-                    1167523200000,
-                    33.76527115140921
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3731,7 +3726,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "<p>Chỉ số giá tiêu dùng (CPI) là một con số thống kê dùng để đo mức độ thay đổi của giá cả các mặt hàng và dịch vụ mà các hộ gia đình thường mua, như: thực phẩm, đồ uống, quần áo, nhà ở, đi lại, y tế, giáo dục, giải trí và nhiều dịch vụ khác. Nói cách khác, CPI cho biết giá cả trung bình của “giỏ hàng hóa” tiêu biểu cho sinh hoạt hàng ngày đang tăng hay giảm theo thời gian. <p>\n<p>CPI là chỉ số quan trọng giúp theo dõi lạm phát, đánh giá sức mua của đồng tiền và tình hình kinh tế - xã hội. Ở Việt Nam, Tổng cục Thống kê (GSO) là cơ quan chịu trách nhiệm thu thập dữ liệu giá cả hàng tháng, tính toán và công bố chỉ số CPI.<p>",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Số chính thức",
                   "related_blog": null
@@ -3824,10 +3819,6 @@
                   [
                     1199059200000,
                     30.72514906287088
-                  ],
-                  [
-                    1167523200000,
-                    27.619835959556127
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3836,7 +3827,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Hàng ăn và dịch vụ ăn uống phản ánh biến động giá của các mặt hàng thực phẩm thiết yếu như gạo, thịt, cá, rau củ, trái cây, cùng các dịch vụ ăn uống như ăn ngoài gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -3929,10 +3920,6 @@
                   [
                     1199059200000,
                     30.988260503047503
-                  ],
-                  [
-                    1167523200000,
-                    26.938050390644133
                   ]
                 ],
                 "time_frame": "yearly",
@@ -3941,7 +3928,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Lương thực là một thành phần trong tiểu mục CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng lương thực thiết yếu như gạo, ngô, kê, mì mạch, cao lương,… Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4034,10 +4021,6 @@
                   [
                     1199059200000,
                     31.705161962750424
-                  ],
-                  [
-                    1167523200000,
-                    28.770356736078128
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4046,7 +4029,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thực phẩm là một thành phần quan trọng trong tổng chỉ số CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng thực phẩm như thịt, cá, …Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4139,10 +4122,6 @@
                   [
                     1199059200000,
                     null
-                  ],
-                  [
-                    1167523200000,
-                    null
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4151,7 +4130,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Ăn uống ngoài gia đình trong mục \"Hàng ăn và dịch vụ ăn uống\" phản ánh mức độ biến động của giá các dịch vụ ăn uống ngoài gia đình, như ăn tại nhà hàng, quán ăn, quán cà phê và các dịch vụ ăn uống khác. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4244,10 +4223,6 @@
                   [
                     1199059200000,
                     47.55075153667857
-                  ],
-                  [
-                    1167523200000,
-                    44.8500607530585
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4256,7 +4231,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Đồ uống và thuốc lá phản ánh biến động giá của các mặt hàng bao gồm các mặt hàng như đồ uống không cồn, đồ uống có cồn, nước ngọt, cà phê, trà, rượu, bia và các sản phẩm thuốc lá. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4349,10 +4324,6 @@
                   [
                     1199059200000,
                     47.59981245746175
-                  ],
-                  [
-                    1167523200000,
-                    44.84064995724008
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4361,7 +4332,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI May mặc, mũ nón, giày dép phản ánh biến động giá của các mặt hàng thuộc nhóm hàng may mặc, mũ nón và giày dép. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4454,10 +4425,6 @@
                   [
                     1199059200000,
                     35.89139462646307
-                  ],
-                  [
-                    1167523200000,
-                    32.32287075153152
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4466,7 +4433,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Nhà ở và vật liệu xây dựng phản ánh biến động giá của các chi phí liên quan đến nhà ở, bao gồm tiền thuê nhà, chi phí các hoạt động bảo dưỡng, sửa chữa nhỏ, không bao gồm sửa chữa lớn và xây dựng nhà mới. Sửa chữa nhỏ nhà ở là các hoạt động duy tu, bảo dưỡng không thay đổi kết cấu hoặc hình thái của căn nhà. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4559,10 +4526,6 @@
                   [
                     1199059200000,
                     55.23484016371152
-                  ],
-                  [
-                    1167523200000,
-                    52.039370124999216
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4571,7 +4534,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thiết bị và đồ dùng gia đình phản ánh biến động giá của các mặt hàng liên quan đến trang thiết bị, đồ dùng phục vụ sinh hoạt gia đình. Tiểu mục này bao gồm các sản phẩm như đồ gia dụng, thiết bị điện tử, đồ nội thất, công cụ dụng cụ và các vật dụng khác phục vụ nhu cầu hàng ngày của hộ gia đình. Chỉ số này giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân, từ đó hỗ trợ các quyết định chính sách kinh tế và tài chính. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4664,10 +4627,6 @@
                   [
                     1199059200000,
                     17.378440153688256
-                  ],
-                  [
-                    1167523200000,
-                    16.530950438890518
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4676,7 +4635,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thuốc và dịch vụ y tế, phản ánh biến động giá của các mặt hàng thuốc, dịch vụ khám chữa bệnh, phí viện phí và các dịch vụ y tế khác. Tiểu mục này giúp đo lường mức độ tăng giá của các sản phẩm và dịch vụ liên quan đến chăm sóc sức khỏe, từ đó tác động đến chi tiêu hàng ngày của hộ gia đình. Việc theo dõi chỉ số này giúp người dân và chính phủ nắm bắt được xu hướng lạm phát trong lĩnh vực y tế, đồng thời là cơ sở để điều chỉnh chính sách kinh tế và xã hội nhằm đảm bảo đời sống người dân. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4769,10 +4728,6 @@
                   [
                     1199059200000,
                     null
-                  ],
-                  [
-                    1167523200000,
-                    null
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4781,7 +4736,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "Chỉ số CPI Dịch vụ y tế là một phần trong tổng chỉ số CPI Thuốc và dịch vụ y tế của Việt Nam. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ y tế mà người tiêu dùng phải trả, bao gồm chi phí khám bệnh, điều trị, nằm viện, xét nghiệm, thủ thuật và các dịch vụ y tế khác. CPI Dịch vụ y tế phản ánh mức độ tăng hoặc giảm của chi phí y tế qua thời gian, giúp đánh giá tình hình lạm phát trong lĩnh vực này. Thông qua chỉ số này, người ta có thể hiểu rõ hơn về xu hướng biến động giá dịch vụ y tế, từ đó tác động đến quyết định chi tiêu của người dân và chính sách điều hành kinh tế của Nhà nước. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4874,10 +4829,6 @@
                   [
                     1199059200000,
                     59.45076093865314
-                  ],
-                  [
-                    1167523200000,
-                    57.3801715085514
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4886,7 +4837,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Giao thông phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giao thông vận tải. Chỉ số này bao gồm các chi phí như xăng dầu, vé tàu, xe, phí cầu đường, bảo trì phương tiện và các dịch vụ vận chuyển khác. CPI Giao thông là một trong những thành phần quan trọng của CPI tổng thể, giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân. Việc theo dõi chỉ số này giúp Chính phủ và các nhà hoạch định chính sách có thể đưa ra quyết định điều chỉnh phù hợp, nhằm kiểm soát lạm phát và ổn định kinh tế vĩ mô. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -4979,10 +4930,6 @@
                   [
                     1199059200000,
                     149.2125116778246
-                  ],
-                  [
-                    1167523200000,
-                    156.06579332625657
                   ]
                 ],
                 "time_frame": "yearly",
@@ -4991,7 +4938,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Bưu chính viễn thông phản ánh sự thay đổi về giá các dịch vụ như điện thoại, internet, dịch vụ bưu chính và các dịch vụ liên quan. Chỉ số này giúp đánh giá mức độ lạm phát trong ngành, từ đó ảnh hưởng đến tổng chỉ số CPI chung của cả nước. Khi giá các dịch vụ bưu chính viễn thông tăng hoặc giảm, nó sẽ tác động trực tiếp đến chi tiêu hàng ngày của người dân và doanh nghiệp, phản ánh sự ổn định hoặc biến động của nền kinh tế. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5084,10 +5031,6 @@
                   [
                     1199059200000,
                     28.538844309281956
-                  ],
-                  [
-                    1167523200000,
-                    27.63002184654764
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5096,7 +5039,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Giáo dục phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giáo dục. Chỉ số này đo lường mức độ thay đổi của chi phí giáo dục như học phí, sách vở, vật dụng học tập và các dịch vụ giáo dục khác. CPI Giáo dục giúp đánh giá áp lực lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ các quyết định chính sách về giáo dục và tài chính. Đồng thời, nó cũng là công cụ quan trọng để người dân và doanh nghiệp nắm bắt xu hướng chi phí giáo dục, phục vụ việc lập kế hoạch tài chính và đầu tư cho giáo dục. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5189,10 +5132,6 @@
                   [
                     1199059200000,
                     null
-                  ],
-                  [
-                    1167523200000,
-                    null
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5201,7 +5140,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "Chỉ số CPI Dịch vụ giáo dục là một phần trong CPI Giáo dục, phản ánh biến động giá của các dịch vụ giáo dục trên thị trường. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ liên quan đến giáo dục, bao gồm học phí, lệ phí thi cử, sách giáo khoa, vật dụng học tập và các dịch vụ giáo dục khác. CPI Dịch vụ giáo dục giúp đánh giá mức độ lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ Chính phủ và các nhà hoạch định chính sách trong việc điều chỉnh các chương trình hỗ trợ giáo dục, học bổng hoặc các biện pháp kiểm soát chi phí giáo dục. Đồng thời, chỉ số này cũng giúp người dân hiểu rõ hơn về xu hướng tăng giá trong lĩnh vực giáo dục, hỗ trợ họ trong việc lập kế hoạch tài chính cho việc học tập của bản thân và gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5294,10 +5233,6 @@
                   [
                     1199059200000,
                     62.40131432471634
-                  ],
-                  [
-                    1167523200000,
-                    60.470906132688846
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5306,7 +5241,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Văn hoá, giải trí và du lịch phản ánh biến động giá của các dịch vụ và hàng hóa thuộc lĩnh vực văn hóa, giải trí và du lịch. Đây là nhóm chỉ số quan trọng, đo lường chi phí mà người tiêu dùng bỏ ra cho các hoạt động như xem phim, tham dự biểu diễn, du lịch, lưu trú tại khách sạn, tham quan di tích, dã ngoại, thể thao và các dịch vụ giải trí khác. Chỉ số này giúp đánh giá mức độ ảnh hưởng của lạm phát đến chi tiêu cho các hoạt động thư giãn và nghỉ dưỡng của người dân. Thông qua CPI Văn hoá, giải trí và du lịch, cơ quan thống kê có thể phân tích xu hướng tiêu dùng và tác động của các chính sách kinh tế đến lĩnh vực này. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5399,10 +5334,6 @@
                   [
                     1199059200000,
                     38.32427333398979
-                  ],
-                  [
-                    1167523200000,
-                    35.57472381750099
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5411,7 +5342,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Hàng hóa và dịch vụ khác là một tiểu mục phản ánh giá của các mặt hàng không thuộc các nhóm chính như thực phẩm, may mặc, nhà ở, giao thông vận tải, mà bao gồm các sản phẩm và dịch vụ phục vụ nhu cầu cá nhân như mỹ phẩm, chăm sóc sức khỏe, dịch vụ giải trí, du lịch, giáo dục ngoài chính thức, và các mặt hàng gia dụng khác. Tiểu mục này giúp đánh giá biến động giá của các mặt hàng thiết yếu ngoài thực phẩm và nhà ở, từ đó phản ánh chính xác hơn mức độ lạm phát và thay đổi trong chi tiêu của người tiêu dùng. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5442,8 +5373,7 @@
           "12-2010",
           "12-2009",
           "12-2008",
-          "12-2007",
-          "12-2006"
+          "12-2007"
         ],
         "parent": [
           {
@@ -5536,10 +5466,6 @@
                   [
                     1199059200000,
                     8.344452499789787
-                  ],
-                  [
-                    1167523200000,
-                    7.41801612005829
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5548,7 +5474,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "<p>Chỉ số giá tiêu dùng (CPI) là một con số thống kê dùng để đo mức độ thay đổi của giá cả các mặt hàng và dịch vụ mà các hộ gia đình thường mua, như: thực phẩm, đồ uống, quần áo, nhà ở, đi lại, y tế, giáo dục, giải trí và nhiều dịch vụ khác. Nói cách khác, CPI cho biết giá cả trung bình của “giỏ hàng hóa” tiêu biểu cho sinh hoạt hàng ngày đang tăng hay giảm theo thời gian. <p>\n<p>CPI là chỉ số quan trọng giúp theo dõi lạm phát, đánh giá sức mua của đồng tiền và tình hình kinh tế - xã hội. Ở Việt Nam, Tổng cục Thống kê (GSO) là cơ quan chịu trách nhiệm thu thập dữ liệu giá cả hàng tháng, tính toán và công bố chỉ số CPI.<p>",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Số chính thức",
                   "related_blog": null
@@ -5641,10 +5567,6 @@
                   [
                     1199059200000,
                     11.24305411466556
-                  ],
-                  [
-                    1167523200000,
-                    8.64669631878781
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5653,7 +5575,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Hàng ăn và dịch vụ ăn uống phản ánh biến động giá của các mặt hàng thực phẩm thiết yếu như gạo, thịt, cá, rau củ, trái cây, cùng các dịch vụ ăn uống như ăn ngoài gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5746,10 +5668,6 @@
                   [
                     1199059200000,
                     15.035275581079357
-                  ],
-                  [
-                    1167523200000,
-                    9.005265496406487
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5758,7 +5676,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Lương thực là một thành phần trong tiểu mục CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng lương thực thiết yếu như gạo, ngô, kê, mì mạch, cao lương,… Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5851,10 +5769,6 @@
                   [
                     1199059200000,
                     10.200795400607737
-                  ],
-                  [
-                    1167523200000,
-                    8.301462798478546
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5863,7 +5777,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thực phẩm là một thành phần quan trọng trong tổng chỉ số CPI Hàng ăn và dịch vụ ăn uống. Chỉ số này đo lường biến động giá của các mặt hàng thực phẩm như thịt, cá, …Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -5956,10 +5870,6 @@
                   [
                     1199059200000,
                     null
-                  ],
-                  [
-                    1167523200000,
-                    null
                   ]
                 ],
                 "time_frame": "yearly",
@@ -5968,7 +5878,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Ăn uống ngoài gia đình trong mục \"Hàng ăn và dịch vụ ăn uống\" phản ánh mức độ biến động của giá các dịch vụ ăn uống ngoài gia đình, như ăn tại nhà hàng, quán ăn, quán cà phê và các dịch vụ ăn uống khác. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6061,10 +5971,6 @@
                   [
                     1199059200000,
                     6.021598941615475
-                  ],
-                  [
-                    1167523200000,
-                    5.137186888435421
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6073,7 +5979,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Đồ uống và thuốc lá phản ánh biến động giá của các mặt hàng bao gồm các mặt hàng như đồ uống không cồn, đồ uống có cồn, nước ngọt, cà phê, trà, rượu, bia và các sản phẩm thuốc lá. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6166,10 +6072,6 @@
                   [
                     1199059200000,
                     6.1532616116242735
-                  ],
-                  [
-                    1167523200000,
-                    5.942721505285947
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6178,7 +6080,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI May mặc, mũ nón, giày dép phản ánh biến động giá của các mặt hàng thuộc nhóm hàng may mặc, mũ nón và giày dép. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6271,10 +6173,6 @@
                   [
                     1199059200000,
                     11.040244235615944
-                  ],
-                  [
-                    1167523200000,
-                    8.661136524259355
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6283,7 +6181,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Nhà ở và vật liệu xây dựng phản ánh biến động giá của các chi phí liên quan đến nhà ở, bao gồm tiền thuê nhà, chi phí các hoạt động bảo dưỡng, sửa chữa nhỏ, không bao gồm sửa chữa lớn và xây dựng nhà mới. Sửa chữa nhỏ nhà ở là các hoạt động duy tu, bảo dưỡng không thay đổi kết cấu hoặc hình thái của căn nhà. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6376,10 +6274,6 @@
                   [
                     1199059200000,
                     6.140485618939549
-                  ],
-                  [
-                    1167523200000,
-                    5.519863029505294
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6388,7 +6282,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thiết bị và đồ dùng gia đình phản ánh biến động giá của các mặt hàng liên quan đến trang thiết bị, đồ dùng phục vụ sinh hoạt gia đình. Tiểu mục này bao gồm các sản phẩm như đồ gia dụng, thiết bị điện tử, đồ nội thất, công cụ dụng cụ và các vật dụng khác phục vụ nhu cầu hàng ngày của hộ gia đình. Chỉ số này giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân, từ đó hỗ trợ các quyết định chính sách kinh tế và tài chính. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6481,10 +6375,6 @@
                   [
                     1199059200000,
                     5.126684747683621
-                  ],
-                  [
-                    1167523200000,
-                    4.8258476182737695
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6493,7 +6383,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Thuốc và dịch vụ y tế, phản ánh biến động giá của các mặt hàng thuốc, dịch vụ khám chữa bệnh, phí viện phí và các dịch vụ y tế khác. Tiểu mục này giúp đo lường mức độ tăng giá của các sản phẩm và dịch vụ liên quan đến chăm sóc sức khỏe, từ đó tác động đến chi tiêu hàng ngày của hộ gia đình. Việc theo dõi chỉ số này giúp người dân và chính phủ nắm bắt được xu hướng lạm phát trong lĩnh vực y tế, đồng thời là cơ sở để điều chỉnh chính sách kinh tế và xã hội nhằm đảm bảo đời sống người dân. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6586,10 +6476,6 @@
                   [
                     1199059200000,
                     null
-                  ],
-                  [
-                    1167523200000,
-                    null
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6598,7 +6484,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "Chỉ số CPI Dịch vụ y tế là một phần trong tổng chỉ số CPI Thuốc và dịch vụ y tế của Việt Nam. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ y tế mà người tiêu dùng phải trả, bao gồm chi phí khám bệnh, điều trị, nằm viện, xét nghiệm, thủ thuật và các dịch vụ y tế khác. CPI Dịch vụ y tế phản ánh mức độ tăng hoặc giảm của chi phí y tế qua thời gian, giúp đánh giá tình hình lạm phát trong lĩnh vực này. Thông qua chỉ số này, người ta có thể hiểu rõ hơn về xu hướng biến động giá dịch vụ y tế, từ đó tác động đến quyết định chi tiêu của người dân và chính sách điều hành kinh tế của Nhà nước. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6691,10 +6577,6 @@
                   [
                     1199059200000,
                     3.608545209372823
-                  ],
-                  [
-                    1167523200000,
-                    7.005331128388542
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6703,7 +6585,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Giao thông phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giao thông vận tải. Chỉ số này bao gồm các chi phí như xăng dầu, vé tàu, xe, phí cầu đường, bảo trì phương tiện và các dịch vụ vận chuyển khác. CPI Giao thông là một trong những thành phần quan trọng của CPI tổng thể, giúp đo lường mức độ lạm phát và thay đổi chi phí sinh hoạt của người dân. Việc theo dõi chỉ số này giúp Chính phủ và các nhà hoạch định chính sách có thể đưa ra quyết định điều chỉnh phù hợp, nhằm kiểm soát lạm phát và ổn định kinh tế vĩ mô. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6796,10 +6678,6 @@
                   [
                     1199059200000,
                     -4.391277231459125
-                  ],
-                  [
-                    1167523200000,
-                    -2.549644211302775
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6808,7 +6686,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Bưu chính viễn thông phản ánh sự thay đổi về giá các dịch vụ như điện thoại, internet, dịch vụ bưu chính và các dịch vụ liên quan. Chỉ số này giúp đánh giá mức độ lạm phát trong ngành, từ đó ảnh hưởng đến tổng chỉ số CPI chung của cả nước. Khi giá các dịch vụ bưu chính viễn thông tăng hoặc giảm, nó sẽ tác động trực tiếp đến chi tiêu hàng ngày của người dân và doanh nghiệp, phản ánh sự ổn định hoặc biến động của nền kinh tế. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -6901,10 +6779,6 @@
                   [
                     1199059200000,
                     3.2892571268374673
-                  ],
-                  [
-                    1167523200000,
-                    4.39241492765088
                   ]
                 ],
                 "time_frame": "yearly",
@@ -6913,7 +6787,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Giáo dục phản ánh biến động giá của các dịch vụ và hàng hóa liên quan đến lĩnh vực giáo dục. Chỉ số này đo lường mức độ thay đổi của chi phí giáo dục như học phí, sách vở, vật dụng học tập và các dịch vụ giáo dục khác. CPI Giáo dục giúp đánh giá áp lực lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ các quyết định chính sách về giáo dục và tài chính. Đồng thời, nó cũng là công cụ quan trọng để người dân và doanh nghiệp nắm bắt xu hướng chi phí giáo dục, phục vụ việc lập kế hoạch tài chính và đầu tư cho giáo dục. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -7006,10 +6880,6 @@
                   [
                     1199059200000,
                     null
-                  ],
-                  [
-                    1167523200000,
-                    null
                   ]
                 ],
                 "time_frame": "yearly",
@@ -7018,7 +6888,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "Chỉ số CPI Dịch vụ giáo dục là một phần trong CPI Giáo dục, phản ánh biến động giá của các dịch vụ giáo dục trên thị trường. Chỉ số này đo lường sự thay đổi về giá của các dịch vụ liên quan đến giáo dục, bao gồm học phí, lệ phí thi cử, sách giáo khoa, vật dụng học tập và các dịch vụ giáo dục khác. CPI Dịch vụ giáo dục giúp đánh giá mức độ lạm phát trong lĩnh vực giáo dục, từ đó hỗ trợ Chính phủ và các nhà hoạch định chính sách trong việc điều chỉnh các chương trình hỗ trợ giáo dục, học bổng hoặc các biện pháp kiểm soát chi phí giáo dục. Đồng thời, chỉ số này cũng giúp người dân hiểu rõ hơn về xu hướng tăng giá trong lĩnh vực giáo dục, hỗ trợ họ trong việc lập kế hoạch tài chính cho việc học tập của bản thân và gia đình. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -7111,10 +6981,6 @@
                   [
                     1199059200000,
                     3.1922924849045202
-                  ],
-                  [
-                    1167523200000,
-                    3.106530109795529
                   ]
                 ],
                 "time_frame": "yearly",
@@ -7123,7 +6989,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Văn hoá, giải trí và du lịch phản ánh biến động giá của các dịch vụ và hàng hóa thuộc lĩnh vực văn hóa, giải trí và du lịch. Đây là nhóm chỉ số quan trọng, đo lường chi phí mà người tiêu dùng bỏ ra cho các hoạt động như xem phim, tham dự biểu diễn, du lịch, lưu trú tại khách sạn, tham quan di tích, dã ngoại, thể thao và các dịch vụ giải trí khác. Chỉ số này giúp đánh giá mức độ ảnh hưởng của lạm phát đến chi tiêu cho các hoạt động thư giãn và nghỉ dưỡng của người dân. Thông qua CPI Văn hoá, giải trí và du lịch, cơ quan thống kê có thể phân tích xu hướng tiêu dùng và tác động của các chính sách kinh tế đến lĩnh vực này. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null
@@ -7216,10 +7082,6 @@
                   [
                     1199059200000,
                     7.728941285936723
-                  ],
-                  [
-                    1167523200000,
-                    6.18670236187242
                   ]
                 ],
                 "time_frame": "yearly",
@@ -7228,7 +7090,7 @@
                   "unit": "Chỉ số 2024 = 100",
                   "description": "CPI Hàng hóa và dịch vụ khác là một tiểu mục phản ánh giá của các mặt hàng không thuộc các nhóm chính như thực phẩm, may mặc, nhà ở, giao thông vận tải, mà bao gồm các sản phẩm và dịch vụ phục vụ nhu cầu cá nhân như mỹ phẩm, chăm sóc sức khỏe, dịch vụ giải trí, du lịch, giáo dục ngoài chính thức, và các mặt hàng gia dụng khác. Tiểu mục này giúp đánh giá biến động giá của các mặt hàng thiết yếu ngoài thực phẩm và nhà ở, từ đó phản ánh chính xác hơn mức độ lạm phát và thay đổi trong chi tiêu của người tiêu dùng. Tại Việt Nam, Tổng cục Thống kê (GSO) chịu trách nhiệm thu thập dữ liệu, sau đó tính toán và công bố CPI hàng tháng.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:55:12.210Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": null,
                   "related_blog": null

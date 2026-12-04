@@ -15,15 +15,16 @@
     ],
     "unit": "Điểm",
     "description": "Chỉ số nhà quản trị mua hàng PMI lĩnh vực sản xuất Việt Nam (ngưỡng 50 điểm).",
-    "updatedAt": "2026-11-07T06:40:11.300Z",
-    "latestPeriod": "10-2026",
-    "latestValue": 52.3
+    "updatedAt": "2026-12-03T14:03:37.489Z",
+    "latestPeriod": "11-2026",
+    "latestValue": 52.1
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "PMI Sản xuất",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -41,8 +42,7 @@
           "08-2025",
           "07-2025",
           "06-2025",
-          "05-2025",
-          "04-2025"
+          "05-2025"
         ],
         "parent": [
           {
@@ -60,6 +60,10 @@
                 "dateType": "thang",
                 "yAxis": 6,
                 "data": [
+                  [
+                    1795996800000,
+                    52.1
+                  ],
                   [
                     1793404800000,
                     52.3
@@ -131,10 +135,6 @@
                   [
                     1748649600000,
                     49.8
-                  ],
-                  [
-                    1745971200000,
-                    45.6
                   ]
                 ],
                 "time_frame": "monthly",

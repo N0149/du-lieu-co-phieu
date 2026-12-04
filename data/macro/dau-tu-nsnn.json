@@ -18,15 +18,16 @@
     ],
     "unit": "Tỷ VND",
     "description": "Vốn đầu tư thực hiện từ nguồn ngân sách nhà nước qua các cấp quản lý.",
-    "updatedAt": "2026-11-07T06:40:03.845Z",
-    "latestPeriod": "10-2026",
-    "latestValue": 121637.84
+    "updatedAt": "2026-12-03T14:03:28.032Z",
+    "latestPeriod": "11-2026",
+    "latestValue": 129254.55699999999
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "Vốn đầu tư Ngân sách Nhà nước",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -67,8 +68,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    129254.55699999999
+                  ],
+                  [
                     1793404800000,
-                    121637.84
+                    122182.83499999999
                   ],
                   [
                     1790726400000,
@@ -161,7 +166,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn đầu tư ngân sách nhà nước (Vốn NSNN) là chỉ số phản ánh tổng số vốn mà Nhà nước đầu tư từ ngân sách để phát triển kinh tế và đảm bảo an sinh xã hội. Trong đó, Vốn NSNN tổng bao gồm: các khoản chi đầu tư cho cơ sở hạ tầng, giáo dục, y tế, và các dự án phát triển khác. Chỉ số này giúp đo lường quy mô và hiệu quả của việc phân bổ nguồn lực từ ngân sách nhà nước cho các chính sách đầu tư công và sự phát triển của nền kinh tế",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -180,8 +185,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    18449.2
+                  ],
+                  [
                     1793404800000,
-                    17364.82
+                    17004.82
                   ],
                   [
                     1790726400000,
@@ -274,7 +283,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Trung ương trong tiểu mục trong Tổng vốn NSNN, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước được phân bổ cho khu vực Trung ương để phân bổ cho các bộ ngành có liên quan như Bộ giao thông, Bộ y tế, Bộ giáo dục,... Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -293,8 +302,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    3870.5
+                  ],
+                  [
                     1793404800000,
-                    3634.6
+                    3570.57
                   ],
                   [
                     1790726400000,
@@ -387,7 +400,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Xây dựng là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ Xây dựng để thực hiện các dự án, chương trình đầu tư công thuộc thẩm quyền quản lý của bộ. Chỉ số này đo lường mức độ đầu tư của Nhà nước vào lĩnh vực xây dựng, bao gồm cả việc phát triển hạ tầng kỹ thuật, công trình công cộng, nhà ở xã hội và các dự án phục vụ mục tiêu phát triển kinh tế - xã hội. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Xây dựng mới là hợp nhất Bộ Xây dựng cũ với Bộ GTVT.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -406,8 +419,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    568.34
+                  ],
+                  [
                     1793404800000,
-                    523.71
+                    497.52
                   ],
                   [
                     1790726400000,
@@ -500,7 +517,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Y tế là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà Nhà nước phân bổ cho ngành y tế để thực hiện các mục tiêu phát triển hệ thống y tế công lập. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng y tế, mua sắm trang thiết bị y tế hiện đại, nâng cao chất lượng dịch vụ khám chữa bệnh, đầu tư cho các chương trình phòng chống bệnh tật và chăm sóc sức khỏe cộng đồng.Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -519,8 +536,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    1224.32
+                  ],
+                  [
                     1793404800000,
-                    1278.21
+                    1136.21
                   ],
                   [
                     1790726400000,
@@ -613,7 +634,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Nông Nghiệp và Môi trường là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách trung ương được phân bổ cho Bộ NN và MT. Vốn này nhằm thực hiện các chương trình, dự án phục vụ xây dựng, phát triển nông nghiệp, nông thôn, đảm bảo an ninh lương thực, ứng phó biến đổi khí hậu, khai thác hợp lý tài nguyên thiên nhiên và bảo vệ môi trường, xử lý ô nhiễm. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Nông nghiệp và Môi trường hợp nhất Bộ NN và PTNN với Bộ Tài nguyên môi trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -632,8 +653,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    195.62
+                  ],
+                  [
                     1793404800000,
-                    213.05
+                    191.745
                   ],
                   [
                     1790726400000,
@@ -726,7 +751,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Giáo dục - Đào tạo là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng số vốn đầu tư từ ngân sách nhà nước dành cho ngành giáo dục và đào tạo. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng giáo dục, mua sắm trang thiết bị dạy học, hỗ trợ các chương trình đào tạo và phát triển nguồn nhân lực chất lượng cao. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -745,8 +770,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    126.92
+                  ],
+                  [
                     1793404800000,
-                    99.32
+                    98.33
                   ],
                   [
                     1790726400000,
@@ -839,7 +868,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Văn hóa, Thể thao và Du lịch là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Văn hóa, Thể thao và Du lịch để đầu tư cho các hoạt động văn hóa, thể thao và du lịch, bao gồm việc xây dựng, tu sửa cơ sở hạ tầng, hỗ trợ các chương trình, dự án văn hóa, thể thao và du lịch nhằm phát triển ngành nghề này. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -857,6 +886,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1795996800000,
+                    null
+                  ],
                   [
                     1793404800000,
                     null
@@ -952,7 +985,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Công Thương  là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Công Thương để đầu tư cho các hoạt động như đầu tư vào hạ tầng công nghiệp, dự án sản xuất, công nghệ cao, năng lượng và các lĩnh vực then chốt khác. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -970,6 +1003,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1795996800000,
+                    null
+                  ],
                   [
                     1793404800000,
                     null
@@ -1065,7 +1102,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Khoa học và Công nghệ là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ khoa học và công nghệ. Vốn này được sử dụng để tài trợ cho các hoạt động nghiên cứu khoa học, hạ tầng số, phát triển công nghệ, an toàn thông tin, truyền thông và các dịch vụ công trực tuyến. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Khoa học và công nghệ mới là hợp nhất Bộ Khoa học và Công nghệ với Bộ Thông tin và truyền thông.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -1084,8 +1121,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    110805.35699999999
+                  ],
+                  [
                     1793404800000,
-                    104273.02
+                    105178.01499999998
                   ],
                   [
                     1790726400000,
@@ -1178,7 +1219,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Địa phương là một tiểu mục quan trọng trong tổng Vốn NSNN, phản ánh số vốn được NSNN nhà nước cấp cho chính quyền địa phương. Vốn NSNN Địa phương được sử dụng để đầu tư vào các dự án, công trình hạ tầng, chương trình xã hội và các hoạt động phát triển kinh tế tại cấp tỉnh, thành phố hoặc huyện. Chỉ số này giúp đánh giá hiệu quả quản lý và sử dụng vốn của chính quyền địa phương, đồng thời phản ánh mức độ đầu tư cho sự phát triển của từng khu vực. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -1197,8 +1238,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    89300.196
+                  ],
+                  [
                     1793404800000,
-                    85555.243
+                    85380.362
                   ],
                   [
                     1790726400000,
@@ -1291,7 +1336,7 @@
                   "unit": "Tỷ VND",
                   "description": "Vốn NSNN cấp tỉnh là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn thuộc ngân sách nhà nước được phân bổ cho các tỉnh, thành phố trực thuộc trung ương để thực hiện các nhiệm vụ, dự án và chương trình đầu tư công theo quy định của pháp luật. Nguồn vốn này được quản lý và sử dụng bởi chính quyền địa phương, nhằm đáp ứng nhu cầu phát triển hạ tầng, cung cấp dịch vụ công và đảm bảo an sinh xã hội tại địa phương. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -1310,8 +1355,12 @@
                 "yAxis": 17,
                 "data": [
                   [
+                    1795996800000,
+                    21505.161
+                  ],
+                  [
                     1793404800000,
-                    18717.777
+                    19797.653
                   ],
                   [
                     1790726400000,
@@ -1404,7 +1453,7 @@
                   "unit": "Tỷ VND",
                   "description": "Vốn NSNN cấp xã là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn từ ngân sách nhà nước được phân bổ cho cấp xã, nhằm phục vụ các hoạt động đầu tư và phát triển tại cấp cơ sở. Nguồn vốn này được sử dụng để đầu tư vào các dự án, công trình hạ tầng, giáo dục, y tế, văn hóa và các hoạt động xã hội khác trên địa bàn xã. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -1417,6 +1466,7 @@
       "yoy": {
         "title": "Vốn đầu tư Ngân sách Nhà nước",
         "headers": [
+          "11-2026",
           "10-2026",
           "09-2026",
           "08-2026",
@@ -1457,8 +1507,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    21.3
+                  ],
+                  [
                     1793404800000,
-                    23.7
+                    35.343372835888296
                   ],
                   [
                     1790726400000,
@@ -1551,7 +1605,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đầu tư ngân sách nhà nước (Vốn NSNN) là chỉ số phản ánh tổng số vốn mà Nhà nước đầu tư từ ngân sách để phát triển kinh tế và đảm bảo an sinh xã hội. Trong đó, Vốn NSNN tổng bao gồm: các khoản chi đầu tư cho cơ sở hạ tầng, giáo dục, y tế, và các dự án phát triển khác. Chỉ số này giúp đo lường quy mô và hiệu quả của việc phân bổ nguồn lực từ ngân sách nhà nước cho các chính sách đầu tư công và sự phát triển của nền kinh tế",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -1570,8 +1624,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    38.68961571913872
+                  ],
+                  [
                     1793404800000,
-                    48.28165694621157
+                    45.20754523640772
                   ],
                   [
                     1790726400000,
@@ -1664,7 +1722,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Trung ương trong tiểu mục trong Tổng vốn NSNN, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước được phân bổ cho khu vực Trung ương để phân bổ cho các bộ ngành có liên quan như Bộ giao thông, Bộ y tế, Bộ giáo dục,... Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -1683,8 +1741,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    -51.35919048019997
+                  ],
+                  [
                     1793404800000,
-                    -46.921781696733035
+                    -47.856849742173566
                   ],
                   [
                     1790726400000,
@@ -1777,7 +1839,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Xây dựng là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ Xây dựng để thực hiện các dự án, chương trình đầu tư công thuộc thẩm quyền quản lý của bộ. Chỉ số này đo lường mức độ đầu tư của Nhà nước vào lĩnh vực xây dựng, bao gồm cả việc phát triển hạ tầng kỹ thuật, công trình công cộng, nhà ở xã hội và các dự án phục vụ mục tiêu phát triển kinh tế - xã hội. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Xây dựng mới là hợp nhất Bộ Xây dựng cũ với Bộ GTVT.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -1796,8 +1858,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    26.802168626313573
+                  ],
+                  [
                     1793404800000,
-                    18.16028157574117
+                    12.251252199810466
                   ],
                   [
                     1790726400000,
@@ -1890,7 +1956,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Y tế là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà Nhà nước phân bổ cho ngành y tế để thực hiện các mục tiêu phát triển hệ thống y tế công lập. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng y tế, mua sắm trang thiết bị y tế hiện đại, nâng cao chất lượng dịch vụ khám chữa bệnh, đầu tư cho các chương trình phòng chống bệnh tật và chăm sóc sức khỏe cộng đồng.Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -1909,8 +1975,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    -29.21819264500986
+                  ],
+                  [
                     1793404800000,
-                    -19.33191545758048
+                    -28.293563391037086
                   ],
                   [
                     1790726400000,
@@ -2003,7 +2073,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Nông Nghiệp và Môi trường là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách trung ương được phân bổ cho Bộ NN và MT. Vốn này nhằm thực hiện các chương trình, dự án phục vụ xây dựng, phát triển nông nghiệp, nông thôn, đảm bảo an ninh lương thực, ứng phó biến đổi khí hậu, khai thác hợp lý tài nguyên thiên nhiên và bảo vệ môi trường, xử lý ô nhiễm. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Nông nghiệp và Môi trường hợp nhất Bộ NN và PTNN với Bộ Tài nguyên môi trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2022,8 +2092,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    -18.35900004173449
+                  ],
+                  [
                     1793404800000,
-                    1.110531061648713
+                    -9.000522044516162
                   ],
                   [
                     1790726400000,
@@ -2116,7 +2190,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Giáo dục - Đào tạo là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng số vốn đầu tư từ ngân sách nhà nước dành cho ngành giáo dục và đào tạo. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng giáo dục, mua sắm trang thiết bị dạy học, hỗ trợ các chương trình đào tạo và phát triển nguồn nhân lực chất lượng cao. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2135,8 +2209,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    -27.27481090992437
+                  ],
+                  [
                     1793404800000,
-                    -36.25978693364138
+                    -36.89513541265563
                   ],
                   [
                     1790726400000,
@@ -2229,7 +2307,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Văn hóa, Thể thao và Du lịch là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Văn hóa, Thể thao và Du lịch để đầu tư cho các hoạt động văn hóa, thể thao và du lịch, bao gồm việc xây dựng, tu sửa cơ sở hạ tầng, hỗ trợ các chương trình, dự án văn hóa, thể thao và du lịch nhằm phát triển ngành nghề này. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2247,6 +2325,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    null
+                  ],
                   [
                     1793404800000,
                     null
@@ -2342,7 +2424,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Công Thương  là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Công Thương để đầu tư cho các hoạt động như đầu tư vào hạ tầng công nghiệp, dự án sản xuất, công nghệ cao, năng lượng và các lĩnh vực then chốt khác. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2360,6 +2442,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1795996800000,
+                    null
+                  ],
                   [
                     1793404800000,
                     null
@@ -2455,7 +2541,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Khoa học và Công nghệ là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ khoa học và công nghệ. Vốn này được sử dụng để tài trợ cho các hoạt động nghiên cứu khoa học, hạ tầng số, phát triển công nghệ, an toàn thông tin, truyền thông và các dịch vụ công trực tuyến. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Khoa học và công nghệ mới là hợp nhất Bộ Khoa học và Công nghệ với Bộ Thông tin và truyền thông.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2474,8 +2560,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    27.501134595922462
+                  ],
+                  [
                     1793404800000,
-                    32.72115442651242
+                    33.87305336595255
                   ],
                   [
                     1790726400000,
@@ -2568,7 +2658,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Địa phương là một tiểu mục quan trọng trong tổng Vốn NSNN, phản ánh số vốn được NSNN nhà nước cấp cho chính quyền địa phương. Vốn NSNN Địa phương được sử dụng để đầu tư vào các dự án, công trình hạ tầng, chương trình xã hội và các hoạt động phát triển kinh tế tại cấp tỉnh, thành phố hoặc huyện. Chỉ số này giúp đánh giá hiệu quả quản lý và sử dụng vốn của chính quyền địa phương, đồng thời phản ánh mức độ đầu tư cho sự phát triển của từng khu vực. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -2587,8 +2677,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    23.39292774917768
+                  ],
+                  [
                     1793404800000,
-                    30.9577923109144
+                    30.69010527182638
                   ],
                   [
                     1790726400000,
@@ -2681,7 +2775,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp tỉnh là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn thuộc ngân sách nhà nước được phân bổ cho các tỉnh, thành phố trực thuộc trung ương để thực hiện các nhiệm vụ, dự án và chương trình đầu tư công theo quy định của pháp luật. Nguồn vốn này được quản lý và sử dụng bởi chính quyền địa phương, nhằm đáp ứng nhu cầu phát triển hạ tầng, cung cấp dịch vụ công và đảm bảo an sinh xã hội tại địa phương. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -2700,8 +2794,12 @@
                 "yAxis": 1,
                 "data": [
                   [
+                    1795996800000,
+                    47.95642098539546
+                  ],
+                  [
                     1793404800000,
-                    41.42537440807923
+                    49.58456273553388
                   ],
                   [
                     1790726400000,
@@ -2794,7 +2892,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp xã là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn từ ngân sách nhà nước được phân bổ cho cấp xã, nhằm phục vụ các hoạt động đầu tư và phát triển tại cấp cơ sở. Nguồn vốn này được sử dụng để đầu tư vào các dự án, công trình hạ tầng, giáo dục, y tế, văn hóa và các hoạt động xã hội khác trên địa bàn xã. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -2868,7 +2966,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đầu tư ngân sách nhà nước (Vốn NSNN) là chỉ số phản ánh tổng số vốn mà Nhà nước đầu tư từ ngân sách để phát triển kinh tế và đảm bảo an sinh xã hội. Trong đó, Vốn NSNN tổng bao gồm: các khoản chi đầu tư cho cơ sở hạ tầng, giáo dục, y tế, và các dự án phát triển khác. Chỉ số này giúp đo lường quy mô và hiệu quả của việc phân bổ nguồn lực từ ngân sách nhà nước cho các chính sách đầu tư công và sự phát triển của nền kinh tế",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2921,7 +3019,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Trung ương trong tiểu mục trong Tổng vốn NSNN, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước được phân bổ cho khu vực Trung ương để phân bổ cho các bộ ngành có liên quan như Bộ giao thông, Bộ y tế, Bộ giáo dục,... Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -2974,7 +3072,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Xây dựng là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ Xây dựng để thực hiện các dự án, chương trình đầu tư công thuộc thẩm quyền quản lý của bộ. Chỉ số này đo lường mức độ đầu tư của Nhà nước vào lĩnh vực xây dựng, bao gồm cả việc phát triển hạ tầng kỹ thuật, công trình công cộng, nhà ở xã hội và các dự án phục vụ mục tiêu phát triển kinh tế - xã hội. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Xây dựng mới là hợp nhất Bộ Xây dựng cũ với Bộ GTVT.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3027,7 +3125,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Y tế là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà Nhà nước phân bổ cho ngành y tế để thực hiện các mục tiêu phát triển hệ thống y tế công lập. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng y tế, mua sắm trang thiết bị y tế hiện đại, nâng cao chất lượng dịch vụ khám chữa bệnh, đầu tư cho các chương trình phòng chống bệnh tật và chăm sóc sức khỏe cộng đồng.Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3080,7 +3178,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Nông Nghiệp và Môi trường là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách trung ương được phân bổ cho Bộ NN và MT. Vốn này nhằm thực hiện các chương trình, dự án phục vụ xây dựng, phát triển nông nghiệp, nông thôn, đảm bảo an ninh lương thực, ứng phó biến đổi khí hậu, khai thác hợp lý tài nguyên thiên nhiên và bảo vệ môi trường, xử lý ô nhiễm. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Nông nghiệp và Môi trường hợp nhất Bộ NN và PTNN với Bộ Tài nguyên môi trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3133,7 +3231,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Giáo dục - Đào tạo là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng số vốn đầu tư từ ngân sách nhà nước dành cho ngành giáo dục và đào tạo. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng giáo dục, mua sắm trang thiết bị dạy học, hỗ trợ các chương trình đào tạo và phát triển nguồn nhân lực chất lượng cao. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3186,7 +3284,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Văn hóa, Thể thao và Du lịch là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Văn hóa, Thể thao và Du lịch để đầu tư cho các hoạt động văn hóa, thể thao và du lịch, bao gồm việc xây dựng, tu sửa cơ sở hạ tầng, hỗ trợ các chương trình, dự án văn hóa, thể thao và du lịch nhằm phát triển ngành nghề này. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3239,7 +3337,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Công Thương  là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Công Thương để đầu tư cho các hoạt động như đầu tư vào hạ tầng công nghiệp, dự án sản xuất, công nghệ cao, năng lượng và các lĩnh vực then chốt khác. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3292,7 +3390,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Khoa học và Công nghệ là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ khoa học và công nghệ. Vốn này được sử dụng để tài trợ cho các hoạt động nghiên cứu khoa học, hạ tầng số, phát triển công nghệ, an toàn thông tin, truyền thông và các dịch vụ công trực tuyến. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Khoa học và công nghệ mới là hợp nhất Bộ Khoa học và Công nghệ với Bộ Thông tin và truyền thông.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3345,7 +3443,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Địa phương là một tiểu mục quan trọng trong tổng Vốn NSNN, phản ánh số vốn được NSNN nhà nước cấp cho chính quyền địa phương. Vốn NSNN Địa phương được sử dụng để đầu tư vào các dự án, công trình hạ tầng, chương trình xã hội và các hoạt động phát triển kinh tế tại cấp tỉnh, thành phố hoặc huyện. Chỉ số này giúp đánh giá hiệu quả quản lý và sử dụng vốn của chính quyền địa phương, đồng thời phản ánh mức độ đầu tư cho sự phát triển của từng khu vực. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -3398,7 +3496,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp tỉnh là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn thuộc ngân sách nhà nước được phân bổ cho các tỉnh, thành phố trực thuộc trung ương để thực hiện các nhiệm vụ, dự án và chương trình đầu tư công theo quy định của pháp luật. Nguồn vốn này được quản lý và sử dụng bởi chính quyền địa phương, nhằm đáp ứng nhu cầu phát triển hạ tầng, cung cấp dịch vụ công và đảm bảo an sinh xã hội tại địa phương. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -3451,7 +3549,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp xã là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn từ ngân sách nhà nước được phân bổ cho cấp xã, nhằm phục vụ các hoạt động đầu tư và phát triển tại cấp cơ sở. Nguồn vốn này được sử dụng để đầu tư vào các dự án, công trình hạ tầng, giáo dục, y tế, văn hóa và các hoạt động xã hội khác trên địa bàn xã. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -3523,7 +3621,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đầu tư ngân sách nhà nước (Vốn NSNN) là chỉ số phản ánh tổng số vốn mà Nhà nước đầu tư từ ngân sách để phát triển kinh tế và đảm bảo an sinh xã hội. Trong đó, Vốn NSNN tổng bao gồm: các khoản chi đầu tư cho cơ sở hạ tầng, giáo dục, y tế, và các dự án phát triển khác. Chỉ số này giúp đo lường quy mô và hiệu quả của việc phân bổ nguồn lực từ ngân sách nhà nước cho các chính sách đầu tư công và sự phát triển của nền kinh tế",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3576,7 +3674,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Trung ương trong tiểu mục trong Tổng vốn NSNN, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước được phân bổ cho khu vực Trung ương để phân bổ cho các bộ ngành có liên quan như Bộ giao thông, Bộ y tế, Bộ giáo dục,... Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3629,7 +3727,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Xây dựng là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ Xây dựng để thực hiện các dự án, chương trình đầu tư công thuộc thẩm quyền quản lý của bộ. Chỉ số này đo lường mức độ đầu tư của Nhà nước vào lĩnh vực xây dựng, bao gồm cả việc phát triển hạ tầng kỹ thuật, công trình công cộng, nhà ở xã hội và các dự án phục vụ mục tiêu phát triển kinh tế - xã hội. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Xây dựng mới là hợp nhất Bộ Xây dựng cũ với Bộ GTVT.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3682,7 +3780,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Y tế là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà Nhà nước phân bổ cho ngành y tế để thực hiện các mục tiêu phát triển hệ thống y tế công lập. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng y tế, mua sắm trang thiết bị y tế hiện đại, nâng cao chất lượng dịch vụ khám chữa bệnh, đầu tư cho các chương trình phòng chống bệnh tật và chăm sóc sức khỏe cộng đồng.Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3735,7 +3833,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Nông Nghiệp và Môi trường là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách trung ương được phân bổ cho Bộ NN và MT. Vốn này nhằm thực hiện các chương trình, dự án phục vụ xây dựng, phát triển nông nghiệp, nông thôn, đảm bảo an ninh lương thực, ứng phó biến đổi khí hậu, khai thác hợp lý tài nguyên thiên nhiên và bảo vệ môi trường, xử lý ô nhiễm. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Nông nghiệp và Môi trường hợp nhất Bộ NN và PTNN với Bộ Tài nguyên môi trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3788,7 +3886,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Giáo dục - Đào tạo là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng số vốn đầu tư từ ngân sách nhà nước dành cho ngành giáo dục và đào tạo. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng giáo dục, mua sắm trang thiết bị dạy học, hỗ trợ các chương trình đào tạo và phát triển nguồn nhân lực chất lượng cao. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3841,7 +3939,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Văn hóa, Thể thao và Du lịch là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Văn hóa, Thể thao và Du lịch để đầu tư cho các hoạt động văn hóa, thể thao và du lịch, bao gồm việc xây dựng, tu sửa cơ sở hạ tầng, hỗ trợ các chương trình, dự án văn hóa, thể thao và du lịch nhằm phát triển ngành nghề này. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3894,7 +3992,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Công Thương  là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Công Thương để đầu tư cho các hoạt động như đầu tư vào hạ tầng công nghiệp, dự án sản xuất, công nghệ cao, năng lượng và các lĩnh vực then chốt khác. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -3947,7 +4045,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Khoa học và Công nghệ là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ khoa học và công nghệ. Vốn này được sử dụng để tài trợ cho các hoạt động nghiên cứu khoa học, hạ tầng số, phát triển công nghệ, an toàn thông tin, truyền thông và các dịch vụ công trực tuyến. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Khoa học và công nghệ mới là hợp nhất Bộ Khoa học và Công nghệ với Bộ Thông tin và truyền thông.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4000,7 +4098,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Địa phương là một tiểu mục quan trọng trong tổng Vốn NSNN, phản ánh số vốn được NSNN nhà nước cấp cho chính quyền địa phương. Vốn NSNN Địa phương được sử dụng để đầu tư vào các dự án, công trình hạ tầng, chương trình xã hội và các hoạt động phát triển kinh tế tại cấp tỉnh, thành phố hoặc huyện. Chỉ số này giúp đánh giá hiệu quả quản lý và sử dụng vốn của chính quyền địa phương, đồng thời phản ánh mức độ đầu tư cho sự phát triển của từng khu vực. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4053,7 +4151,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp tỉnh là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn thuộc ngân sách nhà nước được phân bổ cho các tỉnh, thành phố trực thuộc trung ương để thực hiện các nhiệm vụ, dự án và chương trình đầu tư công theo quy định của pháp luật. Nguồn vốn này được quản lý và sử dụng bởi chính quyền địa phương, nhằm đáp ứng nhu cầu phát triển hạ tầng, cung cấp dịch vụ công và đảm bảo an sinh xã hội tại địa phương. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4106,7 +4204,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp xã là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn từ ngân sách nhà nước được phân bổ cho cấp xã, nhằm phục vụ các hoạt động đầu tư và phát triển tại cấp cơ sở. Nguồn vốn này được sử dụng để đầu tư vào các dự án, công trình hạ tầng, giáo dục, y tế, văn hóa và các hoạt động xã hội khác trên địa bàn xã. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4150,7 +4248,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn đầu tư ngân sách nhà nước (Vốn NSNN) là chỉ số phản ánh tổng số vốn mà Nhà nước đầu tư từ ngân sách để phát triển kinh tế và đảm bảo an sinh xã hội. Trong đó, Vốn NSNN tổng bao gồm: các khoản chi đầu tư cho cơ sở hạ tầng, giáo dục, y tế, và các dự án phát triển khác. Chỉ số này giúp đo lường quy mô và hiệu quả của việc phân bổ nguồn lực từ ngân sách nhà nước cho các chính sách đầu tư công và sự phát triển của nền kinh tế",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4179,7 +4277,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Trung ương trong tiểu mục trong Tổng vốn NSNN, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước được phân bổ cho khu vực Trung ương để phân bổ cho các bộ ngành có liên quan như Bộ giao thông, Bộ y tế, Bộ giáo dục,... Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4208,7 +4306,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Xây dựng là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ Xây dựng để thực hiện các dự án, chương trình đầu tư công thuộc thẩm quyền quản lý của bộ. Chỉ số này đo lường mức độ đầu tư của Nhà nước vào lĩnh vực xây dựng, bao gồm cả việc phát triển hạ tầng kỹ thuật, công trình công cộng, nhà ở xã hội và các dự án phục vụ mục tiêu phát triển kinh tế - xã hội. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Xây dựng mới là hợp nhất Bộ Xây dựng cũ với Bộ GTVT.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4237,7 +4335,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Y tế là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà Nhà nước phân bổ cho ngành y tế để thực hiện các mục tiêu phát triển hệ thống y tế công lập. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng y tế, mua sắm trang thiết bị y tế hiện đại, nâng cao chất lượng dịch vụ khám chữa bệnh, đầu tư cho các chương trình phòng chống bệnh tật và chăm sóc sức khỏe cộng đồng.Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4266,7 +4364,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Nông Nghiệp và Môi trường là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách trung ương được phân bổ cho Bộ NN và MT. Vốn này nhằm thực hiện các chương trình, dự án phục vụ xây dựng, phát triển nông nghiệp, nông thôn, đảm bảo an ninh lương thực, ứng phó biến đổi khí hậu, khai thác hợp lý tài nguyên thiên nhiên và bảo vệ môi trường, xử lý ô nhiễm. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Nông nghiệp và Môi trường hợp nhất Bộ NN và PTNN với Bộ Tài nguyên môi trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4295,7 +4393,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Giáo dục - Đào tạo là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng số vốn đầu tư từ ngân sách nhà nước dành cho ngành giáo dục và đào tạo. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng giáo dục, mua sắm trang thiết bị dạy học, hỗ trợ các chương trình đào tạo và phát triển nguồn nhân lực chất lượng cao. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4324,7 +4422,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Văn hóa, Thể thao và Du lịch là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Văn hóa, Thể thao và Du lịch để đầu tư cho các hoạt động văn hóa, thể thao và du lịch, bao gồm việc xây dựng, tu sửa cơ sở hạ tầng, hỗ trợ các chương trình, dự án văn hóa, thể thao và du lịch nhằm phát triển ngành nghề này. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4353,7 +4451,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Công Thương  là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Công Thương để đầu tư cho các hoạt động như đầu tư vào hạ tầng công nghiệp, dự án sản xuất, công nghệ cao, năng lượng và các lĩnh vực then chốt khác. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4382,7 +4480,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Bộ Khoa học và Công nghệ là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ khoa học và công nghệ. Vốn này được sử dụng để tài trợ cho các hoạt động nghiên cứu khoa học, hạ tầng số, phát triển công nghệ, an toàn thông tin, truyền thông và các dịch vụ công trực tuyến. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Khoa học và công nghệ mới là hợp nhất Bộ Khoa học và Công nghệ với Bộ Thông tin và truyền thông.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4411,7 +4509,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Vốn NSNN Địa phương là một tiểu mục quan trọng trong tổng Vốn NSNN, phản ánh số vốn được NSNN nhà nước cấp cho chính quyền địa phương. Vốn NSNN Địa phương được sử dụng để đầu tư vào các dự án, công trình hạ tầng, chương trình xã hội và các hoạt động phát triển kinh tế tại cấp tỉnh, thành phố hoặc huyện. Chỉ số này giúp đánh giá hiệu quả quản lý và sử dụng vốn của chính quyền địa phương, đồng thời phản ánh mức độ đầu tư cho sự phát triển của từng khu vực. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4440,7 +4538,7 @@
                   "unit": "Tỷ VND",
                   "description": "Vốn NSNN cấp tỉnh là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn thuộc ngân sách nhà nước được phân bổ cho các tỉnh, thành phố trực thuộc trung ương để thực hiện các nhiệm vụ, dự án và chương trình đầu tư công theo quy định của pháp luật. Nguồn vốn này được quản lý và sử dụng bởi chính quyền địa phương, nhằm đáp ứng nhu cầu phát triển hạ tầng, cung cấp dịch vụ công và đảm bảo an sinh xã hội tại địa phương. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4469,7 +4567,7 @@
                   "unit": "Tỷ VND",
                   "description": "Vốn NSNN cấp xã là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn từ ngân sách nhà nước được phân bổ cho cấp xã, nhằm phục vụ các hoạt động đầu tư và phát triển tại cấp cơ sở. Nguồn vốn này được sử dụng để đầu tư vào các dự án, công trình hạ tầng, giáo dục, y tế, văn hóa và các hoạt động xã hội khác trên địa bàn xã. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4511,7 +4609,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn đầu tư ngân sách nhà nước (Vốn NSNN) là chỉ số phản ánh tổng số vốn mà Nhà nước đầu tư từ ngân sách để phát triển kinh tế và đảm bảo an sinh xã hội. Trong đó, Vốn NSNN tổng bao gồm: các khoản chi đầu tư cho cơ sở hạ tầng, giáo dục, y tế, và các dự án phát triển khác. Chỉ số này giúp đo lường quy mô và hiệu quả của việc phân bổ nguồn lực từ ngân sách nhà nước cho các chính sách đầu tư công và sự phát triển của nền kinh tế",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4540,7 +4638,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Trung ương trong tiểu mục trong Tổng vốn NSNN, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước được phân bổ cho khu vực Trung ương để phân bổ cho các bộ ngành có liên quan như Bộ giao thông, Bộ y tế, Bộ giáo dục,... Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4569,7 +4667,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Xây dựng là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ Xây dựng để thực hiện các dự án, chương trình đầu tư công thuộc thẩm quyền quản lý của bộ. Chỉ số này đo lường mức độ đầu tư của Nhà nước vào lĩnh vực xây dựng, bao gồm cả việc phát triển hạ tầng kỹ thuật, công trình công cộng, nhà ở xã hội và các dự án phục vụ mục tiêu phát triển kinh tế - xã hội. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Xây dựng mới là hợp nhất Bộ Xây dựng cũ với Bộ GTVT.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4598,7 +4696,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Y tế là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà Nhà nước phân bổ cho ngành y tế để thực hiện các mục tiêu phát triển hệ thống y tế công lập. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng y tế, mua sắm trang thiết bị y tế hiện đại, nâng cao chất lượng dịch vụ khám chữa bệnh, đầu tư cho các chương trình phòng chống bệnh tật và chăm sóc sức khỏe cộng đồng.Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4627,7 +4725,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Nông Nghiệp và Môi trường là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách trung ương được phân bổ cho Bộ NN và MT. Vốn này nhằm thực hiện các chương trình, dự án phục vụ xây dựng, phát triển nông nghiệp, nông thôn, đảm bảo an ninh lương thực, ứng phó biến đổi khí hậu, khai thác hợp lý tài nguyên thiên nhiên và bảo vệ môi trường, xử lý ô nhiễm. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Nông nghiệp và Môi trường hợp nhất Bộ NN và PTNN với Bộ Tài nguyên môi trường.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4656,7 +4754,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Giáo dục - Đào tạo là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng số vốn đầu tư từ ngân sách nhà nước dành cho ngành giáo dục và đào tạo. Vốn này được sử dụng để đầu tư xây dựng cơ sở hạ tầng giáo dục, mua sắm trang thiết bị dạy học, hỗ trợ các chương trình đào tạo và phát triển nguồn nhân lực chất lượng cao. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4685,7 +4783,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Văn hóa, Thể thao và Du lịch là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Văn hóa, Thể thao và Du lịch để đầu tư cho các hoạt động văn hóa, thể thao và du lịch, bao gồm việc xây dựng, tu sửa cơ sở hạ tầng, hỗ trợ các chương trình, dự án văn hóa, thể thao và du lịch nhằm phát triển ngành nghề này. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4714,7 +4812,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Công Thương  là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính mà ngân sách trung ương cấp cho Bộ Công Thương để đầu tư cho các hoạt động như đầu tư vào hạ tầng công nghiệp, dự án sản xuất, công nghệ cao, năng lượng và các lĩnh vực then chốt khác. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4743,7 +4841,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Bộ Khoa học và Công nghệ là một tiểu mục trong Vốn NSNN Trung ương, phản ánh tổng nguồn lực tài chính từ ngân sách nhà nước trung ương được phân bổ cho Bộ khoa học và công nghệ. Vốn này được sử dụng để tài trợ cho các hoạt động nghiên cứu khoa học, hạ tầng số, phát triển công nghệ, an toàn thông tin, truyền thông và các dịch vụ công trực tuyến. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các bộ và cơ quan nhà nước gửi về. Bộ Khoa học và công nghệ mới là hợp nhất Bộ Khoa học và Công nghệ với Bộ Thông tin và truyền thông.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập bộ ngành. Cập nhật từ năm 2025",
                   "related_blog": null
@@ -4772,7 +4870,7 @@
                   "unit": "%",
                   "description": "Chỉ số Vốn NSNN Địa phương là một tiểu mục quan trọng trong tổng Vốn NSNN, phản ánh số vốn được NSNN nhà nước cấp cho chính quyền địa phương. Vốn NSNN Địa phương được sử dụng để đầu tư vào các dự án, công trình hạ tầng, chương trình xã hội và các hoạt động phát triển kinh tế tại cấp tỉnh, thành phố hoặc huyện. Chỉ số này giúp đánh giá hiệu quả quản lý và sử dụng vốn của chính quyền địa phương, đồng thời phản ánh mức độ đầu tư cho sự phát triển của từng khu vực. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4801,7 +4899,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp tỉnh là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn thuộc ngân sách nhà nước được phân bổ cho các tỉnh, thành phố trực thuộc trung ương để thực hiện các nhiệm vụ, dự án và chương trình đầu tư công theo quy định của pháp luật. Nguồn vốn này được quản lý và sử dụng bởi chính quyền địa phương, nhằm đáp ứng nhu cầu phát triển hạ tầng, cung cấp dịch vụ công và đảm bảo an sinh xã hội tại địa phương. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
@@ -4830,7 +4928,7 @@
                   "unit": "%",
                   "description": "Vốn NSNN cấp xã là một tiểu mục quan trọng trong tổng Vốn NSNN địa phương, phản ánh nguồn vốn từ ngân sách nhà nước được phân bổ cho cấp xã, nhằm phục vụ các hoạt động đầu tư và phát triển tại cấp cơ sở. Nguồn vốn này được sử dụng để đầu tư vào các dự án, công trình hạ tầng, giáo dục, y tế, văn hóa và các hoạt động xã hội khác trên địa bàn xã. Dữ liệu được GSO tổng hợp, tính toán dựa trên các báo cáo tình hình sử dụng vốn ngân sách được các ban ngành và địa phương gửi về.",
                   "frequency": "Ngày 6 tháng sau",
-                  "last_updated": "2026-11-03T04:03:54.086Z",
+                  "last_updated": "2026-12-03T03:52:07.380Z",
                   "source": "Tổng cục Thống kê - GSO",
                   "note": "Dữ liệu sau sáp nhập đơn vị hành chính. Cập nhật từ tháng 7 năm 2025",
                   "related_blog": null
