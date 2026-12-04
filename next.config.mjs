@@ -102,9 +102,6 @@ const nextConfig = {
     '/cang-bien': [
       './data/maritime/**/*',
     ],
-    '/dau-thau': [
-      './data/bidding/**/*',
-    ],
     '/nganh': [
       './data/industry/**/*',
     ],
@@ -146,7 +143,6 @@ const nextConfig = {
       'data/notes-cache/**',
       'data/price_history/**',
       'data/customs_*.json',
-      'data/bidding/**',
       'data/maritime/**',
       'data/widata_archive/**',
       'data/*.db',

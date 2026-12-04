@@ -95,16 +95,6 @@ export const PRESET_SEARCH_ITEMS: SearchPaletteItem[] = [
     keywords: ['cang bien', 'hang hai', 'tau bien', 'dwt', 'maritime'],
   },
   {
-    id: 'layout-dauthau',
-    title: 'Tình Báo Đấu Thầu Y Tế & Đầu Tư Công',
-    subtitle: 'Theo dõi gói thầu trúng kênh ETC, 6 cổ phiếu Dược & 71 đại dự án ĐTC',
-    icon: '⚖️',
-    category: 'layout',
-    categoryLabel: 'Bố cục',
-    href: '/dau-thau',
-    keywords: ['dau thau', 'y te', 'duoc', 'dp1', 'dtp', 'dan', 'tra', 'cdp', 'dtg', 'dau tu cong', 'dtc'],
-  },
-  {
     id: 'layout-nganhdien',
     title: 'Dữ Liệu Ngành Điện NSMO & EAV (36 Cổ Phiếu)',
     subtitle: 'Giá cận biên thị trường SMP, quan trắc 16 hồ chứa & dự báo 36 mã điện',

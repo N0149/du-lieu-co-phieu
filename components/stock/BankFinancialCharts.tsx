@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ResponsiveContainer,
@@ -20,6 +20,7 @@ import type { BankAnalysisData } from '@/lib/banking-types'
 import { Landmark, ExternalLink, Maximize2 } from 'lucide-react'
 import { ChartModal } from './ChartModal'
 import { ChartWatermark } from '@/components/ChartWatermark'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 
 interface BankFinancialChartsProps {
   symbol: string
@@ -29,6 +30,10 @@ interface BankFinancialChartsProps {
 export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) {
   const router = useRouter()
   const [expandedChart, setExpandedChart] = useState<'radar' | 'loanTerm' | 'customerGroup' | null>(null)
+  const radarRef = useRef<HTMLDivElement>(null)
+  const loanTermRef = useRef<HTMLDivElement>(null)
+  const customerGroupRef = useRef<HTMLDivElement>(null)
+  const modalBankRef = useRef<HTMLDivElement>(null)
 
   if (!data.isBank || !data.spider) {
     return null
@@ -109,6 +114,13 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
                 <span className="text-[11px] font-semibold text-emerald-400">
                   {symbol} #{spider.overall_place}/{spider.totalBanks}
                 </span>
+                <ChartDownloadButton
+                  targetRef={radarRef}
+                  title={`${symbol} · So sánh 11 chỉ tiêu ngành Ngân hàng`}
+                  subtitle={`Xếp hạng #${spider.overall_place}/${spider.totalBanks} · ${spider.period}`}
+                  fileName={`${symbol}-ngan-hang-radar`}
+                  className="text-[10px] px-1.5 py-0.5 bg-white/5 hover:bg-white/10 border-white/10 text-slate-300"
+                />
                 <button
                   type="button"
                   onClick={() => setExpandedChart('radar')}
@@ -126,6 +138,7 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
           </div>
 
           <div
+            ref={radarRef}
             className="my-2 h-72 w-full cursor-pointer group relative"
             onClick={() => setExpandedChart('radar')}
             title="Bấm vào để phóng lớn biểu đồ"
@@ -196,6 +209,13 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-[#8B98A5]">100% Stacked</span>
+                  <ChartDownloadButton
+                    targetRef={loanTermRef}
+                    title={`${symbol} · ${loanTermChart.title}`}
+                    subtitle={`Cơ cấu kỳ hạn vay · ${spider.period}`}
+                    fileName={`${symbol}-co-cau-ky-han-vay`}
+                    className="text-[10px] px-1.5 py-0.5 bg-white/5 hover:bg-white/10 border-white/10 text-slate-300"
+                  />
                   <button
                     type="button"
                     onClick={() => setExpandedChart('loanTerm')}
@@ -213,6 +233,7 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
             </div>
 
             <div
+              ref={loanTermRef}
               className="my-2 h-72 w-full cursor-pointer group relative"
               onClick={() => setExpandedChart('loanTerm')}
               title="Bấm vào để phóng lớn biểu đồ"
@@ -351,6 +372,13 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-[#8B98A5]">100% Stacked</span>
+                  <ChartDownloadButton
+                    targetRef={customerGroupRef}
+                    title={`${symbol} · ${customerGroupChart.title}`}
+                    subtitle={`Cơ cấu nhóm khách hàng · ${spider.period}`}
+                    fileName={`${symbol}-co-cau-khach-hang`}
+                    className="text-[10px] px-1.5 py-0.5 bg-white/5 hover:bg-white/10 border-white/10 text-slate-300"
+                  />
                   <button
                     type="button"
                     onClick={() => setExpandedChart('customerGroup')}
@@ -368,6 +396,7 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
             </div>
 
             <div
+              ref={customerGroupRef}
               className="my-2 h-72 w-full cursor-pointer group relative"
               onClick={() => setExpandedChart('customerGroup')}
               title="Bấm vào để phóng lớn biểu đồ"
@@ -509,6 +538,15 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
               Điểm: {spider.overall_points}/{spider.max_points} đ
             </span>
           }
+          headerExtra={
+            <ChartDownloadButton
+              targetRef={modalBankRef}
+              title={`${symbol} · So sánh 11 chỉ tiêu ngành Ngân hàng`}
+              subtitle={`Xếp hạng #${spider.overall_place}/${spider.totalBanks} · ${spider.period}`}
+              fileName={`${symbol}-ngan-hang-radar`}
+              size="sm"
+            />
+          }
           footerExtra={
             <div className="flex items-center justify-between w-full text-xs text-slate-400">
               <span>(Dữ liệu chuẩn hóa đến {spider.period} · Vùng phủ xanh càng lớn thể hiện năng lực vượt trội)</span>
@@ -516,7 +554,7 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
             </div>
           }
         >
-          <div className="relative h-[520px] w-full">
+          <div ref={modalBankRef} className="relative h-[520px] w-full">
             <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
             <ResponsiveContainer width="100%" height={520}>
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={spider.radarData}>
@@ -577,6 +615,15 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
               100% Stacked
             </span>
           }
+          headerExtra={
+            <ChartDownloadButton
+              targetRef={modalBankRef}
+              title={`${symbol} · ${loanTermChart.title}`}
+              subtitle={`Cơ cấu kỳ hạn vay · ${spider.period}`}
+              fileName={`${symbol}-co-cau-ky-han-vay`}
+              size="sm"
+            />
+          }
           footerExtra={
             <div className="flex flex-wrap items-center justify-start gap-5 text-xs text-slate-400">
               <div className="flex items-center gap-1.5">
@@ -591,7 +638,7 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
             </div>
           }
         >
-          <div className="relative h-[520px] w-full">
+          <div ref={modalBankRef} className="relative h-[520px] w-full">
             <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
             <ResponsiveContainer width="100%" height={520}>
               <BarChart
@@ -712,6 +759,15 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
               100% Stacked
             </span>
           }
+          headerExtra={
+            <ChartDownloadButton
+              targetRef={modalBankRef}
+              title={`${symbol} · ${customerGroupChart.title}`}
+              subtitle={`Cơ cấu nhóm khách hàng · ${spider.period}`}
+              fileName={`${symbol}-co-cau-khach-hang`}
+              size="sm"
+            />
+          }
           footerExtra={
             <div className="flex flex-wrap items-center justify-start gap-5 text-xs text-slate-400">
               <div className="flex items-center gap-1.5">
@@ -726,7 +782,7 @@ export function BankFinancialCharts({ symbol, data }: BankFinancialChartsProps) 
             </div>
           }
         >
-          <div className="relative h-[520px] w-full">
+          <div ref={modalBankRef} className="relative h-[520px] w-full">
             <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
             <ResponsiveContainer width="100%" height={520}>
               <BarChart

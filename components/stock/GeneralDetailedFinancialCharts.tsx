@@ -39,6 +39,7 @@ import {
 import { cn } from '@/lib/utils'
 import { ChartModal } from './ChartModal'
 import { ChartWatermark } from '@/components/ChartWatermark'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 import { WiDataStandardRow } from './WiDataStandardRow'
 import { MWGSegmentCharts } from './MWGSegmentCharts'
 
@@ -306,6 +307,8 @@ export const ExpandableChartCard = React.memo(function ExpandableChartCard({
   children,
 }: ExpandableChartCardProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const chartAreaRef = useRef<HTMLDivElement>(null)
+  const modalChartAreaRef = useRef<HTMLDivElement>(null)
   const effectiveHeight = cardHeight || 280
 
   return (
@@ -315,13 +318,19 @@ export const ExpandableChartCard = React.memo(function ExpandableChartCard({
         hoverBorderColor
       )}
     >
-      <div className="flex items-center justify-between border-b border-border/50 pb-3 mb-3">
-        <div className="flex items-center gap-2 text-xs font-black uppercase text-foreground">
-          <Icon className={cn('size-4', iconColor)} />
-          <span>{title}</span>
+      <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-3 mb-3">
+        <div className="flex items-center gap-2 text-xs font-black uppercase text-foreground min-w-0">
+          <Icon className={cn('size-4 shrink-0', iconColor)} />
+          <span className="truncate">{title}</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {latestBadge}
+          <ChartDownloadButton
+            targetRef={chartAreaRef}
+            title={modalTitle || title}
+            subtitle={modalSubtitle}
+            fileName={modalTitle || title}
+          />
           <button
             type="button"
             onClick={(e) => {
@@ -338,6 +347,7 @@ export const ExpandableChartCard = React.memo(function ExpandableChartCard({
       </div>
 
       <div
+        ref={chartAreaRef}
         className="w-full cursor-pointer group relative"
         style={{ height: effectiveHeight, minHeight: effectiveHeight }}
         onClick={() => setIsExpanded(true)}
@@ -354,8 +364,17 @@ export const ExpandableChartCard = React.memo(function ExpandableChartCard({
           title={modalTitle || title}
           subtitle={modalSubtitle}
           badge={latestBadge}
+          headerExtra={
+            <ChartDownloadButton
+              targetRef={modalChartAreaRef}
+              title={modalTitle || title}
+              subtitle={modalSubtitle}
+              fileName={modalTitle || title}
+              size="sm"
+            />
+          }
         >
-          <div className="relative h-[480px] sm:h-[540px] w-full pt-2">
+          <div ref={modalChartAreaRef} className="relative h-[480px] sm:h-[540px] w-full pt-2">
             <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
             {children(520)}
           </div>

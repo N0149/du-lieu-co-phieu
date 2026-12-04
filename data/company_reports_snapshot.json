@@ -15,6 +15,21 @@
     "thumbnailUrl": ""
   },
   {
+    "id": "vc_37786",
+    "symbol": "GVR",
+    "title": "GVR [KHẢ QUAN +14,4%] - Thu nhập từ đền bù đất dự kiến sẽ duy trì lợi nhuận năm 2027 - Cập nhật",
+    "slug": "gvr-kha-quan-14-4-thu-nhap-tu-den-bu-dat-du-kien-se-duy-tri-loi-nhuan-nam-2027-cap-nhat",
+    "source": "Vietcap",
+    "date": "2026-12-04",
+    "displayDate": "04/12/2026",
+    "recommendation": "KHẢ QUAN",
+    "targetPrice": 32200,
+    "pageCount": 0,
+    "description": "- Chúng tôi tiếp tục giữ nguyên giá mục tiêu ở mức 32.200 đồng/cổ phiếu và nâng khuyến nghị từ PHÙ HỢP THỊ TRƯỜNG lên KHẢ QUAN đối với cổ phiếu của Tập đoàn Công nghiệp Cao su Việt Nam (GVR). - Giá mục tiêu nhìn chung không thay đổi do tác động tích cực từ (1) mức tăng đối với dự báo số dư tiền mặt ròng tại cuối năm 2026 và (2) việc chuyển thời điểm định giá sang cuối năm 2027, qua đó bù trừ cho (3) mức giảm trong giá trị định giá theo phương pháp chiết khấu dòng tiền (CKDT) đối với mảng cao su và gỗ (do chúng tôi điều chỉnh tăng giả định vốn đầu tư XDCB); cùng với (4) việc điều chỉnh giảm dự báo doanh số cho thuê đất KCN. - Chúng tôi lần lượt nâng dự báo LNST sau lợi ích CĐTS các năm 2026/2027 lên thêm 39%/26%, chủ yếu nhờ mức điều chỉnh tăng đối với dự báo thu nhập từ đền bù đất và sản lượng bán cao su. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 sẽ tăng 79% YoY lên mức 9,5 nghìn tỷ đồng, tương ứng lợi nhuận quý 4/2026 dự kiến đạt 1,8 nghìn tỷ đồng (gấp 2,5 lần YoY; -48% QoQ). Sang năm 2027, lợi nhuận dự kiến sẽ đi ngang YoY ở mức 9,5 nghìn tỷ đồng, nhờ việc ghi nhận mức thu nhập từ đền bù đất và doanh thu tài chính cao hơn, qua đó bù đắp cho tác động từ sự sụt giảm của sản",
+    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/GVR-20261202-KQ.pdf",
+    "thumbnailUrl": ""
+  },
+  {
     "id": "wd_27097",
     "symbol": "HHV",
     "title": "Báo cáo cập nhật KQKD quý 3/2026",
@@ -585,6 +600,21 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BWE/bwe-khuyen-nghi-mua-voi-gia-muc-tieu-48900-dongco-phieu-23321.jpg"
   },
   {
+    "id": "23318",
+    "symbol": "DHC",
+    "title": "DHC: Khuyến nghị MUA với giá mục tiêu 46,200 đồng/cổ phiếu",
+    "slug": "dhc-khuyen-nghi-mua-voi-gia-muc-tieu-46200-dongco-phieu",
+    "source": "DSC",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": "MUA",
+    "targetPrice": 46200,
+    "pageCount": 5,
+    "description": "Công ty chứng khoán DSC khuyến nghị MUA mã cổ phiếu DHC với giá mục tiêu 46.200 đồng, upside +32,4%. Quý 3/2026, DHC đạt doanh thu thuần 1.093 tỷ đồng (+17% YoY) và LNTT đạt 185 tỷ đồng (+60% YoY). Lũy kế 9T/2026, doanh thu đạt 3.107 tỷ đồng (+18% YoY, hoàn thành 77,9% kế hoạch năm) và LNTT đạt 576 tỷ đồng (+92% YoY, hoàn thành 92,8% kế hoạch). DSC nâng dự phóng năm 2027 với doanh thu thuần 4.802 tỷ đồng (+16% YoY), LNTT 709 tỷ đồng (+6% YoY), P/E dự phóng 2027 ở mức 7,1 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DHC/dhc-khuyen-nghi-mua-voi-gia-muc-tieu-46200-dongco-phieu-23318.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DHC/dhc-khuyen-nghi-mua-voi-gia-muc-tieu-46200-dongco-phieu-23318.jpg"
+  },
+  {
     "id": "23317",
     "symbol": "KDH",
     "title": "KDH: Khuyến nghị MUA với giá mục tiêu 18,200 đồng/cổ phiếu",
@@ -613,6 +643,21 @@
     "description": "Công ty chứng khoán VCBS khuyến nghị MUA mã cổ phiếu VHM với giá mục tiêu 63.000 đồng, upside +7,49% (vùng giá mua 58,70 – 59,00 đồng). Báo cáo phân tích kỹ thuật chỉ ra VHM kiểm tra vùng hỗ trợ 57–58 thành công với nến đảo chiều Hammer, các chỉ báo MACD và RSI xuất hiện phân kỳ dương báo hiệu nhịp hồi phục ngắn hạn hướng tới vùng kháng cự 61–63. Chỉ số định giá hiện tại của VHM ghi nhận P/E ở mức 4,92 lần, P/B ở mức 1,57 lần và EPS đạt 11,94.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/VHM/vhm-bao-cao-phan-tich-ky-thuat-01122026-23315.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VHM/vhm-bao-cao-phan-tich-ky-thuat-01122026-23315.jpg"
+  },
+  {
+    "id": "23313",
+    "symbol": "DBD",
+    "title": "DBD: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "dbd-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-12-01",
+    "displayDate": "01/12/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu DBD. Quý 3/2026, DBD đạt doanh thu thuần 460 tỷ đồng (+4,6% YoY) và LNST đạt 84 tỷ đồng (+40,9% YoY). Lũy kế 9 tháng, LNTT đạt 305 tỷ đồng, hoàn thành 81,3% kế hoạch ĐHĐCĐ. TCBS dự phóng cả năm 2026 doanh thu thuần đạt 1.919 tỷ đồng (+2,9% YoY, hoàn thành 71,9% dự phóng), LNST đạt 325 tỷ đồng (+11,3% YoY, hoàn thành 78,2% dự phóng), EPS 3.438 đồng, P/E dự phóng 12,4 lần và P/B 2,13 lần. Kế hoạch chi trả cổ tức tiền mặt 2.000 đồng/cổ phiếu (tỷ suất cổ tức 4,7%).",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DBD/dbd-bao-cao-cap-nhat-kqkd-q32026-23313.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DBD/dbd-bao-cao-cap-nhat-kqkd-q32026-23313.jpg"
   },
   {
     "id": "wd_27044",
@@ -808,6 +853,36 @@
     "description": "Công ty chứng khoán Shinhan Securities khuyến nghị MUA mã cổ phiếu VNM với giá mục tiêu 70.900 đồng, upside +35% (suất sinh lời kỳ vọng 31% so với giá hiện tại). Cập nhật kết quả kinh doanh Q3/2026, doanh thu thuần đạt 18.465 tỷ đồng (+8.7% YoY), LNST đạt 2.962 tỷ đồng (+18.0% YoY); lũy kế 9T/2026 LNST đạt 8.605 tỷ đồng (+30.7% YoY). Dự phóng cả năm 2026F, doanh thu đạt 72.209 tỷ đồng (+13.5% YoY, vượt kế hoạch năm) và LNST đạt 11.451 tỷ đồng (+21.6% YoY). Định giá P/E dự phóng 2026F đạt 14.2x và P/B đạt 4.6x. Doanh nghiệp dự kiến chi trả cổ tức bằng tiền mặt với DPS đạt 4.350 đồng/cổ phiếu (tỷ lệ chi trả 79.4%, tỷ suất cổ tức 8.2%).",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/VNM/vnm-khuyen-nghi-mua-voi-gia-muc-tieu-70900-dongco-phieu-23327.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VNM/vnm-khuyen-nghi-mua-voi-gia-muc-tieu-70900-dongco-phieu-23327.jpg"
+  },
+  {
+    "id": "23324",
+    "symbol": "DPM",
+    "title": "DPM: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "dpm-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "Beta",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": null,
+    "targetPrice": 19500,
+    "pageCount": 7,
+    "description": "Công ty chứng khoán BETA cập nhật kết quả kinh doanh mã cổ phiếu DPM với giá mục tiêu 19.500 đồng, upside +8,6%. Dự phóng năm 2026 doanh thu thuần đạt 20.985 tỷ đồng (+26,7% YoY), LNST CĐCTM đạt 1.462 tỷ đồng (+36,2% YoY), EPS đạt 2.150 đồng; năm 2027 LNST CĐCTM đạt 1.202 tỷ đồng. Lũy kế 9T2026, DPM ghi nhận doanh thu 16.737 tỷ đồng và LNST CĐCTM 1.348 tỷ đồng, hoàn thành 88,1% kế hoạch doanh thu và 98,0% kế hoạch LNTT điều chỉnh. Kế hoạch cổ tức là 1.200 đồng/cổ phiếu.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/DPM/dpm-bao-cao-cap-nhat-kqkd-q32026-23324.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DPM/dpm-bao-cao-cap-nhat-kqkd-q32026-23324.jpg"
+  },
+  {
+    "id": "23316",
+    "symbol": "CTD",
+    "title": "CTD: Khuyến nghị MUA với giá mục tiêu 79,000 đồng/cổ phiếu",
+    "slug": "ctd-khuyen-nghi-mua-voi-gia-muc-tieu-79000-dongco-phieu",
+    "source": "Vietinbank Securities",
+    "date": "2026-11-30",
+    "displayDate": "30/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 79000,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán VBSE khuyến nghị MUA mã cổ phiếu CTD với giá mục tiêu 79.000 đồng, upside +15,33%. Q1 NĐTC 2027, doanh thu thuần đạt 11.269 tỷ đồng (+51,2% YoY) và LNST đạt 305 tỷ đồng (+3,6% YoY), hoàn thành lần lượt 26,8% và 29,1% kế hoạch năm. Dự phóng NĐTC 2027F doanh thu đạt 41.370 tỷ đồng (+20,5% YoY) và LNST 1.007 tỷ đồng (+27,7% YoY). Điểm nhấn đến từ giá trị backlog chuyển tiếp lập đỉnh 77.082 tỷ đồng, tỷ lệ repeat sales đạt 72% trong NĐTC 2026 và mảng hạ tầng mở rộng đạt 19.900 tỷ đồng ký mới. Cổ phiếu giao dịch tại P/E TTM 9,6 lần và P/B 0,77 lần.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/CTD/ctd-khuyen-nghi-mua-voi-gia-muc-tieu-79000-dongco-phieu-23316.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/CTD/ctd-khuyen-nghi-mua-voi-gia-muc-tieu-79000-dongco-phieu-23316.jpg"
   },
   {
     "id": "23312",
@@ -1018,6 +1093,36 @@
     "description": "- Chúng tôi hạ khuyến nghị đối với Tổng CTCP Bia - Rượu - Nước giải khát Sài Gòn (SAB) xuống KHẢ QUAN và điều chỉnh giảm 14% giá mục tiêu xuống 46.500 đồng/cổ phiếu, chủ yếu do (1) hạ P/E mục tiêu từ 14,7 lần xuống 13,2 lần sau khi điều chỉnh giảm 10% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30, và (2) hạ giả định tốc độ tăng trưởng dài hạn từ 2,0% xuống 1,0%, qua đó phản ánh quan điểm thận trọng hơn về triển vọng dài hạn trong bối cảnh thị trường Việt Nam ngày càng phân hóa theo mô hình chữ K, gây áp lực lên phân khúc phổ thông của SAB. - Chúng tôi điều chỉnh giảm 10% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30, phản ánh chi phí quảng cáo và khuyến mãi (A&P) tăng mạnh trong bối cảnh cạnh tranh gay gắt trên thị trường bia. Trong khi đó, chúng tôi dự báo CAGR doanh thu mảng bia ở mức 3,6%, chủ yếu nhờ tăng giá bán trung bình (ASP). Dự báo của chúng tôi tương ứng với tốc độ tăng trưởng kép (CAGR) EPS đạt 3,3% trong giai đoạn 2026-31. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 tăng 6% YoY, sau khi điều chỉnh giảm 9% so với dự báo trước đó do KQKD 9T thấp hơn kỳ vọng trong bối cảnh chi phí A&P duy trì ở mức cao, mặc dù biên lợi nhuận gộp mảng bia đã cải thiện nhờ",
     "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/SAB-20261125-KQ.pdf",
     "thumbnailUrl": ""
+  },
+  {
+    "id": "23325",
+    "symbol": "FRT",
+    "title": "FRT: Khuyến nghị MUA với giá mục tiêu 168,000 đồng/cổ phiếu",
+    "slug": "frt-khuyen-nghi-mua-voi-gia-muc-tieu-168000-dongco-phieu",
+    "source": "GTJA (Vietnam)",
+    "date": "2026-11-27",
+    "displayDate": "27/11/2026",
+    "recommendation": "MUA",
+    "targetPrice": 168000,
+    "pageCount": 9,
+    "description": "Công ty chứng khoán Guotai Haitong khuyến nghị MUA mã cổ phiếu FRT với giá mục tiêu 168.000 đồng, upside +20,8%. Lũy kế 9T2026, FRT đạt doanh thu thuần 48.273 tỷ đồng (+33,5% YoY) và LNST thuộc CĐ mẹ 1.069 tỷ đồng (+111,6% YoY). Chuỗi Long Châu đóng góp 69% doanh thu với 33.408 tỷ đồng (+34,7% YoY), mở ròng 324 nhà thuốc lên 2.741 điểm. Dự phóng năm 2026F doanh thu đạt 66.052 tỷ đồng (+29,3% YoY), LNST 1.690 tỷ đồng (+71,8% YoY); năm 2027F doanh thu đạt 81.724 tỷ đồng. EPS TTM đạt 7.598 đồng, cổ phiếu được định giá bằng phương pháp P/E (16x) và P/B (29% ROE).",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/FRT/frt-khuyen-nghi-mua-voi-gia-muc-tieu-168000-dongco-phieu-23325.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FRT/frt-khuyen-nghi-mua-voi-gia-muc-tieu-168000-dongco-phieu-23325.jpg"
+  },
+  {
+    "id": "23310",
+    "symbol": "GEG",
+    "title": "GEG: Báo cáo cập nhật KQKD Q3/2026",
+    "slug": "geg-bao-cao-cap-nhat-kqkd-q32026",
+    "source": "TCBS",
+    "date": "2026-11-27",
+    "displayDate": "27/11/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 8,
+    "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu GEG. Quý 3/2026, GEG đạt LNST cổ đông mẹ 90 tỷ đồng (+20,2% YoY) trên doanh thu thuần 722 tỷ đồng (+7,5% YoY). Lũy kế 9 tháng, LNTT đạt 420 tỷ đồng (hoàn thành 91,2% kế hoạch năm) và LNST hợp nhất đạt 372 tỷ đồng (hoàn thành 97,9% kế hoạch năm). TCBS dự phóng LNST cổ đông mẹ năm 2026 đạt 376 tỷ đồng (-47,0% YoY), EPS dự phóng 999 đồng, P/E dự phóng 11,3 lần và P/B 0,81 lần. Công ty có kế hoạch chi trả cổ tức 5% bằng cổ phiếu.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/GEG/geg-bao-cao-cap-nhat-kqkd-q32026-23310.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GEG/geg-bao-cao-cap-nhat-kqkd-q32026-23310.jpg"
   },
   {
     "id": "23300",

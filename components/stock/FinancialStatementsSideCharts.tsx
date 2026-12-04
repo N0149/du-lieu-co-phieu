@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -35,6 +35,7 @@ import {
   CustomChartTooltip,
 } from "@/components/stock/GeneralDetailedFinancialCharts";
 import { ChartWatermark } from "@/components/ChartWatermark";
+import { ChartDownloadButton } from "@/components/ChartDownloadButton";
 
 export interface FinancialStatementsSideChartsProps {
   ticker: string;
@@ -218,6 +219,7 @@ export function FinancialStatementsSideCharts({
 }: FinancialStatementsSideChartsProps) {
   // Bộ chọn số kỳ hiển thị: 8 kỳ, 12 kỳ, 16 kỳ (mặc định), 'all' (tất cả), 'sync' (theo bảng)
   const [periodLimit, setPeriodLimit] = useState<number | 'all' | 'sync'>(16);
+  const selectedRowChartRef = useRef<HTMLDivElement>(null);
 
   // 1. DỮ LIỆU CÂN ĐỐI KẾ TOÁN & DÒNG TIỀN (Chuẩn 100% WiData)
   const allBalancePoints = useMemo(() => {
@@ -443,6 +445,12 @@ export function FinancialStatementsSideCharts({
               </h4>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
+              <ChartDownloadButton
+                targetRef={selectedRowChartRef}
+                title={`${ticker} · ${selectedRowChart.title}`}
+                subtitle={periodMode === 'quarter' ? 'Dữ liệu theo Quý (tỷ đồng)' : 'Dữ liệu theo Năm (tỷ đồng)'}
+                fileName={`${ticker}-${selectedRowChart.title}`}
+              />
               <button
                 type="button"
                 onClick={() => onExpandModal(selectedRowChart)}
@@ -487,7 +495,7 @@ export function FinancialStatementsSideCharts({
           </div>
 
           {/* Biểu đồ diện tích + cột */}
-          <div className="relative h-[230px] w-full pt-2">
+          <div ref={selectedRowChartRef} className="relative h-[230px] w-full pt-2">
             <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="sm" />
             <ResponsiveContainer width="100%" height={230} minWidth={100} minHeight={230}>
               <ComposedChart data={selectedRowData.points} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>

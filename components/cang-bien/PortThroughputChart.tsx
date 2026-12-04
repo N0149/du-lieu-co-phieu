@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef } from 'react'
 import { MonthlyRecord, formatDWT, formatCalls } from '@/lib/maritime-types'
 import { BarChart3, TrendingUp, Calendar, Info, Scale, Sparkles } from 'lucide-react'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 
 interface Props {
   monthlyData: MonthlyRecord[]
@@ -14,6 +15,7 @@ export function PortThroughputChart({ monthlyData, tickerName }: Props) {
   const [chartMode, setChartMode] = useState<'both' | 'in' | 'out'>('both')
   const [timeRange, setTimeRange] = useState<number>(24) // 12, 24, 36, or 0 (all)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const chartContainerRef = useRef<HTMLDivElement>(null)
 
   // Check if DWT data is available in the dataset
   const hasDwtData = useMemo(() => {
@@ -176,6 +178,14 @@ export function PortThroughputChart({ monthlyData, tickerName }: Props) {
             <option value={36}>36 tháng gần nhất</option>
             <option value={0}>Toàn bộ ({monthlyData.length} tháng)</option>
           </select>
+
+          <ChartDownloadButton
+            targetRef={chartContainerRef}
+            title={`${metric === 'dwt' ? 'Trọng Tải Tàu (DWT) Theo Tháng' : 'Sản Lượng Tàu Qua Cảng Theo Tháng'} (${tickerName})`}
+            subtitle={`${dataToDisplay.length} tháng lịch sử · dulieudautu.com`}
+            fileName={`${tickerName}-cang-bien-${metric}`}
+            size="sm"
+          />
         </div>
       </div>
 
@@ -220,7 +230,7 @@ export function PortThroughputChart({ monthlyData, tickerName }: Props) {
       </div>
 
       {/* Responsive Horizontal Scroll SVG Chart */}
-      <div className="w-full overflow-x-auto rounded-xl border border-white/8 bg-[#1A1D26]/70 p-3 shadow-inner">
+      <div ref={chartContainerRef} className="w-full overflow-x-auto rounded-xl border border-white/8 bg-[#1A1D26]/70 p-3 shadow-inner">
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           className="w-full min-w-[700px] h-[310px] select-none"

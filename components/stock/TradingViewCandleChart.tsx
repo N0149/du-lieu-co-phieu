@@ -25,6 +25,7 @@ import {
   ZoomOut,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 
 interface TradingViewCandleChartProps {
   symbol: string
@@ -740,8 +741,16 @@ export function TradingViewCandleChart({
               )}
             </div>
 
-            {/* Nút tiện ích bên phải: Phóng to (+), Thu nhỏ (-), Reset Zoom & Fullscreen */}
+            {/* Nút tiện ích bên phải: Tải ảnh, Phóng to (+), Thu nhỏ (-), Reset Zoom & Fullscreen */}
             <div className="flex items-center gap-1 shrink-0">
+              <ChartDownloadButton
+                targetRef={containerRef}
+                title={`${symbol} · Biểu đồ kỹ thuật (${timeframe})`}
+                subtitle={companyName || 'Giá cổ phiếu, MA20, MA50 & Khối lượng giao dịch'}
+                fileName={`${symbol}-ky-thuat-${timeframe}`}
+                showLabel={false}
+                className="flex size-7 sm:size-8 items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-white/5 hover:text-white px-0"
+              />
               <button
                 type="button"
                 onClick={handleZoomIn}

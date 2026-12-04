@@ -19,7 +19,6 @@ import {
   PanelLeftOpen,
   ChevronRight,
   Sparkles,
-  Gavel,
   Zap,
   Fish,
   Bot,
@@ -109,13 +108,6 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Anchor,
         badge: 'Tàu bè',
         description: 'Tình báo hàng hải & sản lượng cảng biển',
-      },
-      {
-        label: 'Đấu Thầu & ĐTC',
-        href: '/dau-thau',
-        icon: Gavel,
-        badge: 'Mới',
-        description: 'Tình báo đấu thầu y tế (ETC), cổ phiếu Dược & đại dự án ĐTC',
       },
       {
         label: 'Ngành Điện & NSMO',

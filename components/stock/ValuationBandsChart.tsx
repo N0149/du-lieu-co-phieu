@@ -1,11 +1,12 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef } from 'react'
 import type { ValuationHistoryPayload } from '@/lib/valuation-history-service'
 import { Target, TrendingUp, TrendingDown, Clock, ShieldCheck, Maximize2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ChartModal } from './ChartModal'
 import { ValuationBandsCanvas } from './ValuationBandsCanvas'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 
 interface ValuationBandsChartProps {
   symbol: string
@@ -49,6 +50,10 @@ function calculateStats(values: number[]) {
 export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) {
   const [timeframe, setTimeframe] = useState<TimeframeOption>('3Y')
   const [expandedBand, setExpandedBand] = useState<'pe' | 'pb' | 'ps' | null>(null)
+  const peChartRef = useRef<HTMLDivElement>(null)
+  const pbChartRef = useRef<HTMLDivElement>(null)
+  const psChartRef = useRef<HTMLDivElement>(null)
+  const modalBandRef = useRef<HTMLDivElement>(null)
 
   // Lọc dữ liệu theo khung thời gian
   const filteredPoints = useMemo(() => {
@@ -209,6 +214,12 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
                 {peDiffMed >= 0 ? `CAO HƠN TRUNG VỊ ${peDiffMed.toFixed(1)}%` : `THẤP HƠN TRUNG VỊ ${Math.abs(peDiffMed).toFixed(1)}%`}
               </div>
             )}
+            <ChartDownloadButton
+              targetRef={peChartRef}
+              title={`${symbol} · Dải định giá P/E (${timeframe})`}
+              subtitle={`Trung vị: ${peStats.median}x · Trung bình: ${peStats.mean}x`}
+              fileName={`${symbol}-dinh-gia-PE-${timeframe}`}
+            />
             <button
               type="button"
               onClick={() => setExpandedBand('pe')}
@@ -221,7 +232,7 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
           </div>
         </div>
 
-        <div className="h-[260px] w-full">
+        <div ref={peChartRef} className="h-[260px] w-full">
           <ValuationBandsCanvas
             data={peCanvasPoints}
             stats={peStats}
@@ -256,6 +267,12 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
                 {pbDiffMed >= 0 ? `CAO HƠN TRUNG VỊ ${pbDiffMed.toFixed(1)}%` : `THẤP HƠN TRUNG VỊ ${Math.abs(pbDiffMed).toFixed(1)}%`}
               </div>
             )}
+            <ChartDownloadButton
+              targetRef={pbChartRef}
+              title={`${symbol} · Dải định giá P/B (${timeframe})`}
+              subtitle={`Trung vị: ${pbStats.median}x · Trung bình: ${pbStats.mean}x`}
+              fileName={`${symbol}-dinh-gia-PB-${timeframe}`}
+            />
             <button
               type="button"
               onClick={() => setExpandedBand('pb')}
@@ -268,7 +285,7 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
           </div>
         </div>
 
-        <div className="h-[260px] w-full">
+        <div ref={pbChartRef} className="h-[260px] w-full">
           <ValuationBandsCanvas
             data={pbCanvasPoints}
             stats={pbStats}
@@ -303,6 +320,12 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
                 {psDiffMed >= 0 ? `CAO HƠN TRUNG VỊ ${psDiffMed.toFixed(1)}%` : `THẤP HƠN TRUNG VỊ ${Math.abs(psDiffMed).toFixed(1)}%`}
               </div>
             )}
+            <ChartDownloadButton
+              targetRef={psChartRef}
+              title={`${symbol} · Dải định giá P/S (${timeframe})`}
+              subtitle={`Trung vị: ${psStats.median}x · Trung bình: ${psStats.mean}x`}
+              fileName={`${symbol}-dinh-gia-PS-${timeframe}`}
+            />
             <button
               type="button"
               onClick={() => setExpandedBand('ps')}
@@ -315,7 +338,7 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
           </div>
         </div>
 
-        <div className="h-[260px] w-full">
+        <div ref={psChartRef} className="h-[260px] w-full">
           <ValuationBandsCanvas
             data={psCanvasPoints}
             stats={psStats}
@@ -352,8 +375,17 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
                 : 'Định giá'}
             </span>
           }
+          headerExtra={
+            <ChartDownloadButton
+              targetRef={modalBandRef}
+              title={`${symbol} · Dải Định Giá ${expandedBand.toUpperCase()} Lịch Sử (${timeframe})`}
+              subtitle={`Dải ±1SD, ±2SD và Trung vị · ${filteredPoints.length} phiên`}
+              fileName={`${symbol}-dinh-gia-${expandedBand}-${timeframe}`}
+              size="sm"
+            />
+          }
         >
-          <div className="h-[500px] sm:h-[540px] w-full pt-2">
+          <div ref={modalBandRef} className="h-[500px] sm:h-[540px] w-full pt-2">
             {expandedBand === 'pe' && (
               <ValuationBandsCanvas
                 data={peCanvasPoints}
