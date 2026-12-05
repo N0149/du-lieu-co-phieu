@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { TrendingUp, Sparkles, ShieldCheck, Database, CheckCircle2, Lock, ArrowRight } from 'lucide-react'
-import { getCurrentUser } from '@/lib/session'
+import { resolveCurrentMcpUser } from '@/lib/mcp/vip-status'
 import { approveOAuthAction, denyOAuthAction } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +18,7 @@ interface AuthorizePageProps {
 
 export default async function AuthorizePage({ searchParams }: AuthorizePageProps) {
   const params = await searchParams
-  const user = await getCurrentUser()
+  const user = await resolveCurrentMcpUser()
 
   const clientId = params.client_id || 'Gemini/Claude'
   const redirectUri = params.redirect_uri || ''
@@ -80,7 +80,7 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
           <div className="flex items-center justify-between">
             <span className="text-[#9eacb9]">Gói dịch vụ:</span>
             <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
-              {user?.status === 'active' ? 'Thành viên VIP' : 'Thành viên'}
+              {user?.isVip ? 'Thành viên VIP' : 'Thành viên'}
             </span>
           </div>
         </div>

@@ -1,9 +1,8 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { getCurrentUser } from '@/lib/session'
 import { createAuthCode, getClient } from '@/lib/mcp/oauth'
-import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
+import { resolveCurrentMcpUser } from '@/lib/mcp/vip-status'
 
 function isValidRedirectUri(redirectUri: string, clientId: string): boolean {
   if (!redirectUri) return false
@@ -48,11 +47,11 @@ export async function approveOAuthAction(formData: FormData) {
     redirect('/')
   }
 
-  const user = await getCurrentUser()
-  const userId = user?.id || `mcp_user_${Date.now()}`
+  const user = await resolveCurrentMcpUser()
+  const userId = user?.userId || `mcp_user_${Date.now()}`
   const email = user?.email || 'guest@dulieudautu.com'
 
-  const isVip = isAdminEmail(email) || isVipUser(user) || user?.status === 'active'
+  const isVip = Boolean(user?.isVip)
   const scope = isVip ? 'mcp mcp:vip' : 'mcp'
 
   const code = createAuthCode({

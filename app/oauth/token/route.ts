@@ -7,6 +7,7 @@ import {
   verifyRefreshToken,
   MCP_CORS_HEADERS,
 } from '@/lib/mcp/oauth'
+import { verifyLiveMcpVip } from '@/lib/mcp/vip-status'
 
 export const dynamic = 'force-dynamic'
 
@@ -106,15 +107,17 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      // Cấp mới access_token và refresh_token từ refresh_token hợp lệ
-      const accessToken = createAccessToken(tokenPayload.userId, tokenPayload.email)
+      // Cấp mới access_token và refresh_token từ refresh_token hợp lệ (giữ đúng trạng thái VIP mới nhất)
+      const liveIsVip = await verifyLiveMcpVip(tokenPayload.userId, tokenPayload.email)
+      const refreshedScope = liveIsVip ? 'mcp mcp:vip' : 'mcp'
+      const accessToken = createAccessToken(tokenPayload.userId, tokenPayload.email, refreshedScope)
       const newRefreshToken = createRefreshToken(tokenPayload.userId, tokenPayload.email)
       return NextResponse.json(
         {
           access_token: accessToken,
           token_type: 'Bearer',
           expires_in: 30 * 24 * 60 * 60,
-          scope: 'mcp',
+          scope: refreshedScope,
           refresh_token: newRefreshToken,
         },
         {

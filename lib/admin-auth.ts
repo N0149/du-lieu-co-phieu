@@ -43,18 +43,19 @@ export function isVipUser(user?: {
   const meta = user.user_metadata || {}
   const appMeta = user.app_metadata || {}
 
-  if (meta.is_vip === true || appMeta.is_vip === true) return true
-  if (meta.plan === 'vip' || appMeta.plan === 'vip') return true
-  if (meta.status === 'active' || appMeta.status === 'active') return true
-
-  // Kiểm tra hạn VIP nếu có trường vip_until / expires_at
-  const vipUntil = meta.vip_until || appMeta.vip_until || meta.expires_at || appMeta.expires_at
+  // Nếu có mốc hết hạn vip_until / expires_at thì ưu tiên kiểm tra còn hạn hay không
+  const vipUntil = appMeta.vip_until || meta.vip_until || appMeta.expires_at || meta.expires_at
   if (vipUntil && typeof vipUntil === 'string') {
     const time = new Date(vipUntil).getTime()
-    if (!Number.isNaN(time) && time > Date.now()) {
-      return true
+    if (!Number.isNaN(time)) {
+      return time > Date.now()
     }
   }
+
+  // Fallback cho tài khoản VIP vĩnh viễn không đặt ngày hết hạn
+  if (appMeta.is_vip === true || meta.is_vip === true) return true
+  if (appMeta.plan === 'vip' || meta.plan === 'vip') return true
+  if (appMeta.status === 'active' || meta.status === 'active') return true
 
   return false
 }

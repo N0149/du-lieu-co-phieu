@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import {
   Crown,
   Sparkles,
@@ -10,16 +10,16 @@ import {
   X,
   Landmark,
   ShieldCheck,
-  Clock,
   MessageCircle,
   Copy,
   Check,
   Zap,
-  Star,
-  Flame,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/use-auth'
+import { createClient } from '@/lib/supabase/client'
 import { AuthModal } from '@/components/auth/AuthModal'
 
 /**
@@ -101,15 +101,94 @@ export function VipUpgradeModal({
   title = 'Nâng Cấp Hội Viên VIP',
   subtitle = 'Mở khóa toàn bộ Nghiên cứu chuyên sâu AI, Báo cáo độc quyền Admin, Định giá RNAV, Tình báo Cảng biển và P/E thực tế.',
 }: VipUpgradeModalProps) {
-  const { user, isLoggedIn } = useAuth()
+  const router = useRouter()
+  const { user, isLoggedIn, isVip } = useAuth()
   const [selectedPlanId, setSelectedPlanId] = useState<VipPlanId>(initialPlanId)
   const [copiedField, setCopiedField] = useState<string | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [checkingPayment, setCheckingPayment] = useState(false)
+  const [paymentCheckMessage, setPaymentCheckMessage] = useState<string | null>(null)
+  const [activatedSuccess, setActivatedSuccess] = useState<{ vipUntilFormatted: string | null } | null>(null)
+  const wasVipOnOpenRef = useRef(false)
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Ghi nhận trạng thái VIP lúc mới mở modal (để phân biệt khách mới nâng cấp vs đang xem gia hạn)
+  useEffect(() => {
+    if (open) {
+      wasVipOnOpenRef.current = isVip
+      setActivatedSuccess(null)
+      setPaymentCheckMessage(null)
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleVipUnlocked = useCallback(
+    async (vipUntilFormatted: string | null) => {
+      setActivatedSuccess({ vipUntilFormatted })
+      setPaymentCheckMessage(null)
+
+      const supabase = createClient()
+      if (supabase) {
+        try {
+          await supabase.auth.refreshSession()
+        } catch {}
+      }
+
+      try {
+        window.dispatchEvent(new CustomEvent('dulieudautu_vip_updated'))
+      } catch {}
+
+      router.refresh()
+    },
+    [router]
+  )
+
+  const checkPaymentStatus = useCallback(
+    async (manual = false) => {
+      if (!isLoggedIn) {
+        if (manual) setAuthModalOpen(true)
+        return
+      }
+      if (manual) {
+        setCheckingPayment(true)
+        setPaymentCheckMessage(null)
+      }
+      try {
+        const res = await fetch('/api/payment/status', { cache: 'no-store' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (data?.isVip) {
+          await handleVipUnlocked(data.vipUntilFormatted || null)
+        } else if (manual) {
+          setPaymentCheckMessage(
+            'Chưa nhận được tín hiệu giao dịch mới. Nếu bạn vừa chuyển xong, hệ thống sẽ tự kích hoạt trong 5–15 giây tới.'
+          )
+        }
+      } catch {
+        if (manual) {
+          setPaymentCheckMessage('Không thể kiểm tra lúc này, hệ thống vẫn đang tự động theo dõi.')
+        }
+      } finally {
+        if (manual) setCheckingPayment(false)
+      }
+    },
+    [isLoggedIn, handleVipUnlocked]
+  )
+
+  // Tự động kiểm tra thanh toán mỗi 4 giây khi modal đang mở và khách chưa lên VIP mới
+  useEffect(() => {
+    if (!open || !isLoggedIn || activatedSuccess || wasVipOnOpenRef.current) return
+
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
+      checkPaymentStatus(false)
+    }, 4000)
+
+    return () => clearInterval(timer)
+  }, [open, isLoggedIn, activatedSuccess, checkPaymentStatus])
 
   // Đóng bằng phím Escape
   useEffect(() => {
@@ -206,6 +285,35 @@ export function VipUpgradeModal({
 
         {/* ── NỘI DUNG CUỘN CHÍNH ─────────────────────────────────────── */}
         <div className="space-y-5 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+          {activatedSuccess ? (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center space-y-4">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 ring-4 ring-emerald-500/10">
+                <CheckCircle2 className="size-8" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg sm:text-xl font-black text-white">
+                  Nâng cấp Hội viên VIP thành công!
+                </h3>
+                <p className="text-xs sm:text-sm text-emerald-200/90">
+                  Hệ thống đã nhận thanh toán và mở khóa toàn bộ đặc quyền VIP cho tài khoản{' '}
+                  <strong className="text-white">{user?.email}</strong>
+                  {activatedSuccess.vipUntilFormatted
+                    ? ` (Hạn đến ${activatedSuccess.vipUntilFormatted})`
+                    : ''}
+                  .
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-2.5 text-sm font-black text-slate-950 transition cursor-pointer"
+              >
+                <Crown className="size-4" />
+                <span>Bắt đầu sử dụng VIP ngay</span>
+              </button>
+            </div>
+          ) : (
+            <>
           {/* 1. LỰA CHỌN GÓI ĐĂNG KÝ (3 GÓI) */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
@@ -405,30 +513,67 @@ export function VipUpgradeModal({
             </div>
           </div>
 
-          {/* 4. FOOTER HỖ TRỢ KÍCH HOẠT NHANH QUA ZALO */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3.5 text-xs">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400">
-                <Clock className="size-4.5" />
+          {/* 4. TRẠNG THÁI TỰ ĐỘNG KÍCH HOẠT & HỖ TRỢ ZALO */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs">
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                  {isLoggedIn ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="size-4" />
+                  )}
+                </div>
+                <div>
+                  <p className="font-bold text-white">
+                    {isLoggedIn
+                      ? 'Đang tự động chờ xác nhận chuyển khoản...'
+                      : 'Kích hoạt tự động trong 3 - 10 giây'}
+                  </p>
+                  <p className="text-[11px] text-emerald-200/80">
+                    {isLoggedIn
+                      ? 'Sau khi quét QR, giữ nguyên cửa sổ này — tài khoản sẽ tự mở VIP ngay lập tức.'
+                      : 'Vui lòng đăng nhập trước khi quét QR để hệ thống tự động nhận diện tài khoản.'}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-bold text-white">Kích hoạt nhanh trong 5 - 15 phút</p>
-                <p className="text-[11px] text-slate-300">
-                  Sau khi chuyển khoản, chụp màn hình gửi Zalo để được duyệt tài khoản ngay.
-                </p>
-              </div>
+
+              <button
+                type="button"
+                onClick={() => checkPaymentStatus(true)}
+                disabled={checkingPayment}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 px-3.5 py-2 font-bold text-slate-950 shadow-xs transition cursor-pointer"
+              >
+                {checkingPayment ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="size-3.5" />
+                )}
+                <span>{checkingPayment ? 'Đang kiểm tra...' : 'Tôi đã chuyển khoản'}</span>
+              </button>
             </div>
 
-            <a
-              href={BANK_INFO.zaloLink}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 font-bold text-white shadow-xs transition cursor-pointer"
-            >
-              <MessageCircle className="size-3.5" />
-              <span>Zalo: {BANK_INFO.zaloContact}</span>
-            </a>
+            {paymentCheckMessage && (
+              <p className="text-[11px] text-amber-300 text-center px-2">
+                {paymentCheckMessage}
+              </p>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-[11px] text-slate-300">
+              <span>Gặp sự cố hoặc cần hỗ trợ gấp khi chuyển khoản?</span>
+              <a
+                href={BANK_INFO.zaloLink}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-blue-600/90 hover:bg-blue-500 px-3 py-1.5 font-bold text-white transition cursor-pointer"
+              >
+                <MessageCircle className="size-3.5" />
+                <span>Zalo hỗ trợ: {BANK_INFO.zaloContact}</span>
+              </a>
+            </div>
           </div>
+            </>
+          )}
         </div>
 
         {/* AuthModal phụ nếu người dùng bấm đăng nhập trước */}

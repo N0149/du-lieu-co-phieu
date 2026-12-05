@@ -115,7 +115,7 @@ const SAMPLE_PROMPTS = [
 const FAQ_ITEMS = [
   {
     q: 'Hạn mức tra cứu MCP là bao nhiêu? Làm sao để biết khi nào hết hạn mức?',
-    a: 'Tài khoản thành viên miễn phí được tặng 5 câu hỏi trải nghiệm mỗi ngày (24 giờ). Trong mỗi câu trả lời của AI sẽ luôn hiển thị số câu còn lại (ví dụ: "còn lại 3/5 lượt"). Khi dùng hết 5 lượt, AI sẽ gửi thông báo nâng cấp và tạm dừng tra cứu đến ngày hôm sau. Hội viên VIP được tra cứu không giới hạn (150 câu hỏi/ngày) với toàn quyền truy xuất Thuyết minh BCTC, BCTN 2025, ĐHĐCĐ & Nghiên cứu AI.',
+    a: 'Tài khoản thành viên miễn phí được tặng 5 câu hỏi trải nghiệm mỗi ngày (tối đa 3 mã cổ phiếu/ngày). Trong mỗi câu trả lời của AI sẽ luôn hiển thị số câu còn lại. Hội viên VIP được nâng hạn mức lên 45 câu hỏi/ngày (tối đa 15 mã cổ phiếu khác nhau/ngày) để phân tích chuyên sâu Thuyết minh BCTC, BCTN 2025, ĐHĐCĐ & Nghiên cứu AI đồng thời chống lạm dụng cào dữ liệu.',
   },
   {
     q: 'Chi phí sử dụng MCP là bao nhiêu? Có tốn phí chủ web không?',

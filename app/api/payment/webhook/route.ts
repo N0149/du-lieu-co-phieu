@@ -1,33 +1,146 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { Redis } from '@upstash/redis'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { sendDiscordNotification } from '@/lib/discord-notify'
 
 export const dynamic = 'force-dynamic'
 
 /**
  * VIP Webhook Handler tự động kích hoạt VIP khi có tiền vào tài khoản ngân hàng.
  * Tương thích chính thức với:
- * 1. SePay (sepay.vn - Miễn phí cho TPBank, MBBank, VCB...)
+ * 1. SePay (sepay.vn - Hỗ trợ header Authorization: Apikey <SECRET>)
  * 2. Casso (casso.vn)
- * 3. App đẩy thông báo ngân hàng / Tự động hóa webhook
+ * 3. Webhook thủ công / tự động hóa
  *
  * Cú pháp chuyển khoản định danh: nap <ten_tai_khoan>
- * Ví dụ: "nap bigzero0149" hoặc "nap BigZero0149"
+ * Ví dụ: "nap bigzero0149" hoặc "nap nguyenanh123"
  */
 
-// Bảng quy đổi gói VIP theo số tiền chuyển khoản
+const MIN_VIP_AMOUNT = 95000
+const processedTxMemory = new Set<string>()
+
+const hasRedis = Boolean(
+  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+)
+const redis = hasRedis
+  ? new Redis({
+      url: process.env.UPSTASH_REDIS_REST_URL!,
+      token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+    })
+  : null
+
 function resolveVipPlanByAmount(amount: number): {
   planId: string
   planName: string
   days: number
-} {
+} | null {
+  if (!Number.isFinite(amount) || amount < MIN_VIP_AMOUNT) {
+    return null
+  }
   if (amount >= 890000) {
     return { planId: '1_year', planName: 'Gói 1 Năm (890.000 đ)', days: 365 }
   }
   if (amount >= 495000) {
     return { planId: '6_months', planName: 'Gói 6 Tháng (495.000 đ)', days: 180 }
   }
-  // Mặc định hoặc từ 95.000 đ trở lên
   return { planId: '1_month', planName: 'Gói 1 Tháng (95.000 đ)', days: 30 }
+}
+
+function formatVnd(amount: number): string {
+  return `${Math.round(amount).toLocaleString('vi-VN')} đ`
+}
+
+function extractAccountIdentifier(rawContent: string): string | null {
+  // Ưu tiên khớp chuẩn "nap <identifier>" (cho phép có hoặc không có khoảng trắng sau nap nếu ngân hàng ghép chữ)
+  const spacedMatch = rawContent.match(/(?:^|[^a-zA-Z0-9])nap\s+([a-zA-Z0-9_.-]{3,64})/i)
+  if (spacedMatch?.[1]) {
+    return spacedMatch[1].trim()
+  }
+  const compactMatch = rawContent.match(/(?:^|[^a-zA-Z0-9])nap([a-zA-Z0-9]{4,64})/i)
+  if (compactMatch?.[1]) {
+    return compactMatch[1].trim()
+  }
+  return null
+}
+
+async function listAllUsers(adminSb: NonNullable<ReturnType<typeof createAdminClient>>) {
+  const allUsers: any[] = []
+  const perPage = 1000
+  for (let page = 1; page <= 10; page++) {
+    const { data, error } = await adminSb.auth.admin.listUsers({ page, perPage })
+    if (error) {
+      throw new Error(error.message || 'Không thể truy vấn danh sách người dùng Supabase')
+    }
+    const users = data?.users || []
+    allUsers.push(...users)
+    if (users.length < perPage) break
+  }
+  return allUsers
+}
+
+function findMatchingUser(users: any[], accountIdentifier: string) {
+  const targetLower = accountIdentifier.toLowerCase()
+  const targetAlphaNum = targetLower.replace(/[^a-z0-9]/g, '')
+
+  // 1. Khớp chính xác username, emailPrefix, email đầy đủ hoặc payment_code
+  const exact = users.find((u) => {
+    const emailLower = (u.email || '').toLowerCase()
+    const emailPrefix = emailLower.split('@')[0]
+    const customUserName = ((u.user_metadata?.user_name || '') as string).toLowerCase()
+    const paymentCode = ((u.user_metadata?.payment_code || '') as string).toLowerCase()
+    const idPrefix = (u.id || '').replace(/-/g, '').slice(0, 10).toLowerCase()
+
+    return (
+      customUserName === targetLower ||
+      emailPrefix === targetLower ||
+      emailLower === targetLower ||
+      (paymentCode && paymentCode === targetLower) ||
+      (targetLower.length >= 8 && idPrefix === targetLower)
+    )
+  })
+  if (exact) return exact
+
+  // 2. Fallback: ngân hàng thường bỏ dấu '.' / '_' / '-' khỏi nội dung CK
+  if (targetAlphaNum.length >= 4) {
+    const normalizedMatches = users.filter((u) => {
+      const emailPrefixNorm = ((u.email || '').toLowerCase().split('@')[0] || '').replace(
+        /[^a-z0-9]/g,
+        ''
+      )
+      const customNorm = ((u.user_metadata?.user_name || '') as string)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+      return emailPrefixNorm === targetAlphaNum || (customNorm && customNorm === targetAlphaNum)
+    })
+    if (normalizedMatches.length >= 1) {
+      return normalizedMatches[0]
+    }
+  }
+
+  return null
+}
+
+async function claimTransactionId(txKey: string): Promise<boolean> {
+  if (!txKey) return true
+  if (processedTxMemory.has(txKey)) return false
+
+  if (redis) {
+    try {
+      const result = await redis.set(`sepay:tx:${txKey}`, '1', { nx: true, ex: 60 * 60 * 24 * 30 })
+      if (result === null) {
+        return false
+      }
+    } catch (err) {
+      console.warn('[VIP PAYMENT WEBHOOK] Lỗi Redis idempotency, dùng fallback:', err)
+    }
+  }
+
+  processedTxMemory.add(txKey)
+  if (processedTxMemory.size > 5000) {
+    const first = processedTxMemory.values().next().value
+    if (first) processedTxMemory.delete(first)
+  }
+  return true
 }
 
 export async function GET() {
@@ -46,15 +159,22 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Kiểm tra mã bảo mật Webhook Secret nếu đã cấu hình trong .env.local
-    const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET
+    // 1. Kiểm tra mã bảo mật Webhook Secret nếu đã cấu hình
+    const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET?.trim()
     if (webhookSecret) {
-      const authHeader = req.headers.get('authorization') || ''
-      const secretHeader = req.headers.get('x-api-key') || req.headers.get('x-sepay-key') || ''
-      const urlSecret = req.nextUrl.searchParams.get('secret') || ''
+      const authHeader = (req.headers.get('authorization') || '').trim()
+      const secretHeader = (
+        req.headers.get('x-api-key') ||
+        req.headers.get('x-sepay-key') ||
+        ''
+      ).trim()
+      const urlSecret = (req.nextUrl.searchParams.get('secret') || '').trim()
 
+      // SePay dùng chuẩn: Authorization: Apikey <API_KEY>
       const isAuthorized =
+        authHeader === `Apikey ${webhookSecret}` ||
         authHeader === `Bearer ${webhookSecret}` ||
+        authHeader === webhookSecret ||
         secretHeader === webhookSecret ||
         urlSecret === webhookSecret
 
@@ -68,21 +188,42 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}))
 
-    // 2. Trích xuất nội dung chuyển khoản và số tiền từ payload (Hỗ trợ cả SePay & Casso)
-    const rawContent: string =
+    // 2. Bỏ qua giao dịch tiền RA (transferType === 'out') của SePay
+    const transferType = String(body.transferType || body.data?.[0]?.transferType || '').toLowerCase()
+    if (transferType && transferType !== 'in') {
+      return NextResponse.json({
+        success: true,
+        ignored: true,
+        message: `Bỏ qua giao dịch loại "${transferType}" (không phải tiền vào).`,
+      })
+    }
+
+    // 3. Trích xuất nội dung, số tiền và mã giao dịch (Hỗ trợ SePay & Casso)
+    const rawContent: string = String(
       body.content ||
-      body.description ||
-      body.data?.[0]?.description ||
-      body.data?.[0]?.content ||
-      ''
+        body.description ||
+        body.data?.[0]?.description ||
+        body.data?.[0]?.content ||
+        ''
+    ).trim()
 
     const rawAmount: number = Number(
-      body.transferAmount ||
-      body.amount ||
-      body.data?.[0]?.amount ||
-      body.data?.[0]?.transferAmount ||
-      0
+      body.transferAmount ??
+        body.amount ??
+        body.data?.[0]?.amount ??
+        body.data?.[0]?.transferAmount ??
+        0
     )
+
+    const txId = String(
+      body.id ||
+        body.referenceCode ||
+        body.data?.[0]?.id ||
+        body.data?.[0]?.tid ||
+        ''
+    ).trim()
+
+    const gateway = String(body.gateway || body.bank_brand_name || 'TPBank / SePay')
 
     if (!rawContent) {
       return NextResponse.json(
@@ -91,11 +232,55 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 3. Phân tích cú pháp: nap <ten_tai_khoan>
-    // Regex linh hoạt: tìm "nap" đứng trước tên tài khoản (bất kể ngân hàng tự viết hoa hoa toàn bộ hay không)
-    const match = rawContent.match(/(?:^|\s)nap\s+([a-zA-Z0-9_.-]+)/i)
+    // 4. Chống xử lý trùng lặp nếu SePay/Casso retry webhook
+    if (txId) {
+      const claimed = await claimTransactionId(txId)
+      if (!claimed) {
+        return NextResponse.json({
+          success: true,
+          duplicate: true,
+          message: `Giao dịch ${txId} đã được xử lý trước đó.`,
+        })
+      }
+    }
 
-    if (!match || !match[1]) {
+    // 5. Kiểm tra số tiền hợp lệ (tối thiểu 95.000đ)
+    const planInfo = resolveVipPlanByAmount(rawAmount)
+    if (!planInfo) {
+      await sendDiscordNotification({
+        title: '⚠️ Tiền vào chưa đủ mức VIP (95.000 đ)',
+        color: 0xf59e0b,
+        fields: [
+          { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
+          { name: 'Ngân hàng', value: gateway, inline: true },
+          { name: 'Nội dung CK', value: `\`${rawContent.slice(0, 200)}\``, inline: false },
+          { name: 'Xử lý nhanh', value: 'https://www.dulieudautu.com/admin', inline: false },
+        ],
+      })
+
+      return NextResponse.json({
+        success: false,
+        message: `Số tiền ${formatVnd(rawAmount)} nhỏ hơn mức tối thiểu ${formatVnd(MIN_VIP_AMOUNT)} để kích hoạt VIP.`,
+        rawAmount,
+        rawContent,
+      })
+    }
+
+    // 6. Phân tích cú pháp: nap <ten_tai_khoan>
+    const accountIdentifier = extractAccountIdentifier(rawContent)
+    if (!accountIdentifier) {
+      await sendDiscordNotification({
+        title: '⚠️ Nhận tiền nhưng khách GHI SAI CÚ PHÁP',
+        description: 'Khách chuyển tiền nhưng thiếu cú pháp `nap <tên_tài_khoản>`. Hãy kiểm tra và nâng cấp 1 chạm trên trang Admin.',
+        color: 0xf59e0b,
+        fields: [
+          { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
+          { name: 'Gói tương ứng', value: planInfo.planName, inline: true },
+          { name: 'Nội dung CK', value: `\`${rawContent.slice(0, 200)}\``, inline: false },
+          { name: 'Nâng cấp nhanh', value: 'https://www.dulieudautu.com/admin', inline: false },
+        ],
+      })
+
       return NextResponse.json({
         success: false,
         message: 'Nội dung chuyển khoản không khớp cú pháp "nap <tên tài khoản>"',
@@ -103,9 +288,7 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const accountIdentifier = match[1].trim()
-
-    // 4. Khởi tạo Supabase Admin Client
+    // 7. Khởi tạo Supabase Admin Client & tìm người dùng
     const adminSb = createAdminClient()
     if (!adminSb) {
       return NextResponse.json(
@@ -114,35 +297,22 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 5. Tìm kiếm người dùng trong hệ thống Auth
-    // Duyệt danh sách người dùng để so khớp username hoặc phần đầu email
-    const { data: usersData, error: listErr } = await adminSb.auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    })
-
-    if (listErr || !usersData?.users) {
-      return NextResponse.json(
-        { error: 'Không thể truy vấn danh sách người dùng từ Supabase', detail: listErr },
-        { status: 500 }
-      )
-    }
-
-    const targetLower = accountIdentifier.toLowerCase()
-    const matchedUser = usersData.users.find((u) => {
-      const emailLower = (u.email || '').toLowerCase()
-      const emailPrefix = emailLower.split('@')[0]
-      const customUserName = ((u.user_metadata?.user_name || '') as string).toLowerCase()
-
-      // Khớp theo tên tài khoản hoặc email prefix (không phân biệt chữ hoa/thường)
-      return (
-        customUserName === targetLower ||
-        emailPrefix === targetLower ||
-        emailLower === targetLower
-      )
-    })
+    const users = await listAllUsers(adminSb)
+    const matchedUser = findMatchingUser(users, accountIdentifier)
 
     if (!matchedUser) {
+      await sendDiscordNotification({
+        title: '⚠️ Nhận tiền nhưng KHÔNG TÌM THẤY TÀI KHOẢN',
+        description: `Tìm thấy cú pháp \`nap ${accountIdentifier}\` nhưng không khớp user nào trên Supabase.`,
+        color: 0xef4444,
+        fields: [
+          { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
+          { name: 'Gói', value: planInfo.planName, inline: true },
+          { name: 'Nội dung CK', value: `\`${rawContent.slice(0, 200)}\``, inline: false },
+          { name: 'Nâng cấp tay', value: 'https://www.dulieudautu.com/admin', inline: false },
+        ],
+      })
+
       return NextResponse.json({
         success: false,
         message: `Đã tìm thấy cú pháp nap "${accountIdentifier}", nhưng không tìm thấy tài khoản tương ứng trong hệ thống.`,
@@ -150,10 +320,19 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // 6. Tính toán thời hạn VIP được cộng thêm
-    const planInfo = resolveVipPlanByAmount(rawAmount)
+    // Kiểm tra chống trùng theo metadata lưu bền vững trong Supabase
+    const previousTxIds: string[] = Array.isArray(matchedUser.app_metadata?.processed_tx_ids)
+      ? matchedUser.app_metadata.processed_tx_ids
+      : []
+    if (txId && previousTxIds.includes(txId)) {
+      return NextResponse.json({
+        success: true,
+        duplicate: true,
+        message: `Giao dịch ${txId} đã được ghi nhận trước đó cho ${matchedUser.email}.`,
+      })
+    }
 
-    // Nếu tài khoản đang còn hạn VIP thì cộng dồn tiếp từ hạn cũ
+    // 8. Tính toán thời hạn VIP được cộng thêm
     const existingUntilStr =
       matchedUser.app_metadata?.vip_until ||
       matchedUser.user_metadata?.vip_until ||
@@ -168,22 +347,34 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const nowIso = new Date().toISOString()
     const newVipUntil = new Date(baseTimestamp + planInfo.days * 24 * 60 * 60 * 1000)
+    const vipUntilFormatted = newVipUntil.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    })
 
-    // 7. Cập nhật quyền VIP tức thì vào cả app_metadata và user_metadata
+    const nextProcessedTxIds = txId
+      ? [...previousTxIds.slice(-19), txId]
+      : previousTxIds
+
+    // 9. Cập nhật quyền VIP tức thì vào cả app_metadata và user_metadata
     const updatePayload = {
       is_vip: true,
       plan: planInfo.planId,
       status: 'active',
-      vip_since: matchedUser.app_metadata?.vip_since || new Date().toISOString(),
+      vip_since: matchedUser.app_metadata?.vip_since || nowIso,
       vip_until: newVipUntil.toISOString(),
-      updated_at: new Date().toISOString(),
+      expires_at: newVipUntil.toISOString(),
+      updated_at: nowIso,
       last_payment: {
+        txId: txId || null,
         amount: rawAmount,
         content: rawContent,
-        gateway: body.gateway || 'BankTransfer',
-        referenceCode: body.referenceCode || body.data?.[0]?.tid || null,
-        paidAt: new Date().toISOString(),
+        gateway,
+        referenceCode: body.referenceCode || body.data?.[0]?.tid || txId || null,
+        paidAt: nowIso,
       },
     }
 
@@ -191,6 +382,7 @@ export async function POST(req: NextRequest) {
       app_metadata: {
         ...(matchedUser.app_metadata || {}),
         ...updatePayload,
+        processed_tx_ids: nextProcessedTxIds,
       },
       user_metadata: {
         ...(matchedUser.user_metadata || {}),
@@ -205,10 +397,24 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Ghi log ra console server
     console.log(
-      `[VIP PAYMENT WEBHOOK] Kích hoạt thành công gói ${planInfo.planName} cho user: ${matchedUser.email} (Hạn đến: ${newVipUntil.toLocaleDateString('vi-VN')})`
+      `[VIP PAYMENT WEBHOOK] Kích hoạt thành công ${planInfo.planName} cho user: ${matchedUser.email} (Hạn đến: ${vipUntilFormatted})`
     )
+
+    // 10. Thông báo tức thì qua Discord cho Admin
+    await sendDiscordNotification({
+      title: '💰 Khách vừa thanh toán & TỰ ĐỘNG LÊN VIP!',
+      color: 0x10b981,
+      fields: [
+        { name: 'Khách hàng', value: matchedUser.email || matchedUser.id, inline: true },
+        { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
+        { name: 'Gói kích hoạt', value: `${planInfo.planName} (+${planInfo.days} ngày)`, inline: true },
+        { name: 'Hạn VIP mới', value: vipUntilFormatted, inline: true },
+        { name: 'Cổng / Ngân hàng', value: gateway, inline: true },
+        { name: 'Mã GD', value: txId || 'Không có', inline: true },
+      ],
+      footer: 'Dữ Liệu Đầu Tư • Tự động kích hoạt VIP',
+    })
 
     return NextResponse.json({
       success: true,
@@ -221,7 +427,7 @@ export async function POST(req: NextRequest) {
       plan: planInfo.planId,
       daysAdded: planInfo.days,
       vipUntil: newVipUntil.toISOString(),
-      vipUntilFormatted: newVipUntil.toLocaleDateString('vi-VN'),
+      vipUntilFormatted,
     })
   } catch (error: any) {
     console.error('[VIP PAYMENT WEBHOOK] Lỗi xử lý:', error)

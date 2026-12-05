@@ -37,13 +37,28 @@ export function useAuth(): AuthState {
       return
     }
 
-    // 1. Lấy session tức thì từ storage/cookie
+    // 1. Lấy session tức thì từ storage/cookie, sau đó đồng bộ user mới nhất từ server
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (cancelled) return
       const u = session?.user ?? null
       setUser(u)
       setIsVip(recomputeVip(u))
       setLoading(false)
+
+      if (u) {
+        supabase.auth
+          .getUser()
+          .then(({ data: { user: freshUser } }) => {
+            if (cancelled || !freshUser) return
+            setUser(freshUser)
+            const freshVip = recomputeVip(freshUser)
+            setIsVip(freshVip)
+            if (freshVip !== recomputeVip(u)) {
+              supabase.auth.refreshSession().catch(() => {})
+            }
+          })
+          .catch(() => {})
+      }
     })
 
     // 2. Lắng nghe thay đổi trạng thái đăng nhập
@@ -61,6 +76,15 @@ export function useAuth(): AuthState {
     const handleVipChanged = () => {
       if (!cancelled) {
         setIsVip(true)
+        supabase.auth
+          .getUser()
+          .then(({ data: { user: freshUser } }) => {
+            if (!cancelled && freshUser) {
+              setUser(freshUser)
+              setIsVip(recomputeVip(freshUser))
+            }
+          })
+          .catch(() => {})
       }
     }
     window.addEventListener('dulieudautu_vip_updated', handleVipChanged)
