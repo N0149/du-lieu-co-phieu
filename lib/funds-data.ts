@@ -95,7 +95,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "ACBC",
     "issuerFullName": "CÔNG TY TNHH MTV QUẢN LÝ QUỸ ACB",
     "nav": 10000,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -114,7 +114,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "ACBC",
     "issuerFullName": "CÔNG TY TNHH MTV QUẢN LÝ QUỸ ACB",
     "nav": 10000,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -133,7 +133,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETCOMBANK FUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN VIETCOMBANK",
     "nav": 10079.72,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 0.8,
     "return1Y": null,
     "return3Y": null,
@@ -152,7 +152,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MIRAE ASSET",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ MIREA ASSET VIỆT NAM",
     "nav": 10000,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -171,7 +171,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DCVFM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ DRAGON CAPITAL VIỆT NAM",
     "nav": 9555.33,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -4.45,
     "return1Y": null,
     "return3Y": null,
@@ -251,7 +251,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "UOBAM VIETNAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ UOB ASSET MANAGEMENT (VIỆT NAM)",
     "nav": 10056.16,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -270,7 +270,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "SSIAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ SSI",
     "nav": 10120.15,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -338,7 +338,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "AMBER CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ AMBER",
     "nav": 8845.54,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -11.54,
     "return1Y": null,
     "return3Y": null,
@@ -418,7 +418,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "KIM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ KIM VIỆT NAM",
     "nav": 10320.51,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -468,7 +468,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETINBANK CAPITAL",
     "issuerFullName": "CÔNG TY TNHH MTV QUẢN LÝ QUỸ NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN CÔNG THƯƠNG VIỆT NAM",
     "nav": 10221.37,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -524,7 +524,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "LPBA",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ LPB",
     "nav": 8896.3,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -604,7 +604,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "ABF",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN AN BÌNH",
     "nav": 8455.86,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": null,
     "return1Y": null,
     "return3Y": null,
@@ -684,7 +684,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "LIGHTHOUSE CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ LIGHTHOUSE",
     "nav": 10437.53,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 4.38,
     "return1Y": null,
     "return3Y": null,
@@ -740,7 +740,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "HDCAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ HD",
     "nav": 7715.25,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -15.53,
     "return1Y": -17.59,
     "return3Y": null,
@@ -820,7 +820,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "UOBAM VIETNAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ UOB ASSET MANAGEMENT (VIỆT NAM)",
     "nav": 10377.57,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 3.78,
     "return1Y": null,
     "return3Y": null,
@@ -900,7 +900,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "SSIAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ SSI",
     "nav": 9258.41,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -5.8,
     "return1Y": -5.88,
     "return3Y": null,
@@ -980,7 +980,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "EASTSPRING VIET NAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ EASTSPRING INVESTMENTS",
     "nav": 11248,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -7.9,
     "return1Y": -4.88,
     "return3Y": null,
@@ -1060,7 +1060,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MBCAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ MB",
     "nav": 11473,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 3.84,
     "return1Y": 4.11,
     "return3Y": null,
@@ -1070,28 +1070,22 @@ export const FUNDS_DATA: Fund[] = [
     "description": "Là sản phẩm quỹ mở trái phiếu mang lại giải pháp đầu tư linh hoạt ở kỳ ngắn hạn, lợi nhuận ổn định và hấp dẫn cho nhà đầu tư.",
     "holdings": [
       {
-        "symbol": "BAF126003",
-        "name": "BAF126003",
-        "industry": "Nông - Lâm - Ngư",
-        "weight": 27.67
-      },
-      {
         "symbol": "NLG12501",
         "name": "NLG12501",
         "industry": "Bất động sản",
-        "weight": 23.33
+        "weight": 20.69
       },
       {
-        "symbol": "VHM121025",
-        "name": "VHM121025",
-        "industry": "Bất động sản",
-        "weight": 13.42
+        "symbol": "BAF126003",
+        "name": "BAF126003",
+        "industry": "Nông - Lâm - Ngư",
+        "weight": 16.35
       },
       {
         "symbol": "DSE125004",
         "name": "DSE125004",
         "industry": "Chứng khoán",
-        "weight": 0.2
+        "weight": 0.18
       }
     ]
   },
@@ -1104,7 +1098,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MBCAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ MB",
     "nav": 15292,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -3.46,
     "return1Y": -4.28,
     "return3Y": 45.25,
@@ -1117,61 +1111,61 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "ACB",
         "name": "Ngân hàng Á Châu",
         "industry": "Ngân hàng",
-        "weight": 11.98
+        "weight": 11.57
       },
       {
         "symbol": "TCB",
         "name": "Techcombank",
         "industry": "Ngân hàng",
-        "weight": 8.38
+        "weight": 8.17
       },
       {
         "symbol": "VIB",
         "name": "VIBank",
         "industry": "Ngân hàng",
-        "weight": 6.13
+        "weight": 6.09
       },
       {
         "symbol": "TPB",
         "name": "TPBank",
         "industry": "Ngân hàng",
-        "weight": 5.01
+        "weight": 5
       },
       {
         "symbol": "HPG",
         "name": "Tập đoàn Hòa Phát",
         "industry": "Vật liệu xây dựng",
-        "weight": 3.94
+        "weight": 3.89
       },
       {
         "symbol": "CTG",
         "name": "VietinBank",
         "industry": "Ngân hàng",
-        "weight": 3.77
+        "weight": 3.86
       },
       {
         "symbol": "TCI",
         "name": "TCI",
         "industry": "Chứng khoán",
-        "weight": 3.22
+        "weight": 3.17
       },
       {
         "symbol": "QNS",
         "name": "Đường Quảng Ngãi",
         "industry": "Thực phẩm - Đồ uống",
-        "weight": 3.03
-      },
-      {
-        "symbol": "DPR",
-        "name": "DPR",
-        "industry": "Sản xuất Nhựa - Hóa chất",
-        "weight": 2.95
+        "weight": 3.08
       },
       {
         "symbol": "DSE125018",
         "name": "DSE125018",
         "industry": "Chứng khoán",
-        "weight": 5.78
+        "weight": 5.97
+      },
+      {
+        "symbol": "NAB125004",
+        "name": "NAB125004",
+        "industry": "Ngân hàng",
+        "weight": 5.35
       }
     ]
   },
@@ -1184,7 +1178,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "KIM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ KIM VIỆT NAM",
     "nav": 10385.08,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -19.6,
     "return1Y": -19.85,
     "return3Y": null,
@@ -1264,7 +1258,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VDAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ RỒNG VIỆT",
     "nav": 8967.41,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -18.51,
     "return1Y": -21.21,
     "return3Y": null,
@@ -1344,7 +1338,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETCOMBANK FUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN VIETCOMBANK",
     "nav": 10038.41,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -12.83,
     "return1Y": -12.72,
     "return3Y": null,
@@ -1424,7 +1418,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "EASTSPRING VIET NAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ EASTSPRING INVESTMENTS",
     "nav": 38353,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -7.92,
     "return1Y": -6.52,
     "return3Y": 25.55,
@@ -1504,7 +1498,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 10799.46,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -8.31,
     "return1Y": -8.58,
     "return3Y": null,
@@ -1514,64 +1508,64 @@ export const FUNDS_DATA: Fund[] = [
     "description": "Quỹ VDEF đầu tư vào cổ phiếu của những doanh nghiệp ít được thị trường chú ý và đang được định giá hấp dẫn. Thông qua chiến lược quản lý chủ động và xây dựng danh mục đầu tư một cách kỷ luật, Quỹ hướng tới mục tiêu đạt lợi nhuận vượt trội trong trung và dài hạn cho nhà đầu tư, đồng thời tối ưu hóa mối tương quan giữa lợi nhuận và rủi ro. Quỹ theo đuổi chiến lược đầu tư chủ động với mức độ tập trung cao, ưu tiên cổ phiếu vốn hóa vừa và nhỏ có mô hình kinh doanh khả năng mở rộng hoặc được kỳ vọng có bước đột phá, kèm theo các động lực đủ mạnh để mở ra dư địa định giá cao hơn, điều chỉnh tỷ trọng ngành nghề và cổ phiếu phù hợp với từng chu kỳ kinh tế dưới quy trình kiểm soát rủi ro kỷ luật.",
     "holdings": [
       {
-        "symbol": "PHR",
-        "name": "PHR",
-        "industry": "Sản xuất Nhựa - Hóa chất",
-        "weight": 6.57
-      },
-      {
-        "symbol": "MBB",
-        "name": "Ngân hàng Quân Đội",
-        "industry": "Ngân hàng",
-        "weight": 6.19
-      },
-      {
-        "symbol": "VCB",
-        "name": "Vietcombank",
-        "industry": "Ngân hàng",
-        "weight": 5.04
-      },
-      {
-        "symbol": "DPR",
-        "name": "DPR",
-        "industry": "Sản xuất Nhựa - Hóa chất",
-        "weight": 5.02
-      },
-      {
-        "symbol": "HPG",
-        "name": "Tập đoàn Hòa Phát",
-        "industry": "Vật liệu xây dựng",
-        "weight": 4.92
-      },
-      {
-        "symbol": "HDB",
-        "name": "HDBank",
-        "industry": "Ngân hàng",
-        "weight": 4.9
-      },
-      {
-        "symbol": "STB",
-        "name": "Sacombank",
-        "industry": "Ngân hàng",
-        "weight": 4.87
-      },
-      {
-        "symbol": "PVI",
-        "name": "Bảo hiểm PVI",
-        "industry": "Bảo hiểm",
-        "weight": 4.77
-      },
-      {
-        "symbol": "BVH",
-        "name": "Tập đoàn Bảo Việt",
-        "industry": "Bảo hiểm",
-        "weight": 4.71
+        "symbol": "PHP",
+        "name": "PHP",
+        "industry": "Vận tải - Kho bãi",
+        "weight": 8.14
       },
       {
         "symbol": "CTG",
         "name": "VietinBank",
         "industry": "Ngân hàng",
-        "weight": 4.69
+        "weight": 6.66
+      },
+      {
+        "symbol": "MBB",
+        "name": "Ngân hàng Quân Đội",
+        "industry": "Ngân hàng",
+        "weight": 5.95
+      },
+      {
+        "symbol": "PHR",
+        "name": "PHR",
+        "industry": "Sản xuất Nhựa - Hóa chất",
+        "weight": 5.9
+      },
+      {
+        "symbol": "REE",
+        "name": "Cơ Điện Lạnh",
+        "industry": "Thiết bị điện",
+        "weight": 5.28
+      },
+      {
+        "symbol": "STB",
+        "name": "Sacombank",
+        "industry": "Ngân hàng",
+        "weight": 5.1
+      },
+      {
+        "symbol": "PVI",
+        "name": "Bảo hiểm PVI",
+        "industry": "Bảo hiểm",
+        "weight": 4.76
+      },
+      {
+        "symbol": "HDB",
+        "name": "HDBank",
+        "industry": "Ngân hàng",
+        "weight": 4.74
+      },
+      {
+        "symbol": "DPR",
+        "name": "DPR",
+        "industry": "Sản xuất Nhựa - Hóa chất",
+        "weight": 4.61
+      },
+      {
+        "symbol": "VCB",
+        "name": "Vietcombank",
+        "industry": "Ngân hàng",
+        "weight": 4.51
       }
     ]
   },
@@ -1584,7 +1578,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "TCAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ THÀNH CÔNG",
     "nav": 10060.36,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -16.29,
     "return1Y": -14.99,
     "return3Y": null,
@@ -1652,7 +1646,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "UOBAM VIETNAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ UOB ASSET MANAGEMENT (VIỆT NAM)",
     "nav": 10399.97,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -2.38,
     "return1Y": -1.27,
     "return3Y": null,
@@ -1732,7 +1726,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MANULIFE INVESTMENTS",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ MANULIFE INVESTMENT (VIỆT NAM)",
     "nav": 11308,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -7.38,
     "return1Y": -6.2,
     "return3Y": null,
@@ -1812,7 +1806,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "LIGHTHOUSE CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ LIGHTHOUSE",
     "nav": 10343.12,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -10.72,
     "return1Y": -12.27,
     "return3Y": null,
@@ -1892,7 +1886,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VCAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN BẢN VIỆT",
     "nav": 9632.37,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -12.44,
     "return1Y": -16.31,
     "return3Y": null,
@@ -1972,7 +1966,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MANULIFE INVESTMENTS",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ MANULIFE INVESTMENT (VIỆT NAM)",
     "nav": 18140,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -13.6,
     "return1Y": -11.43,
     "return3Y": 25.1,
@@ -2052,7 +2046,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MANULIFE INVESTMENTS",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ MANULIFE INVESTMENT (VIỆT NAM)",
     "nav": 17090,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -4.94,
     "return1Y": -3.97,
     "return3Y": 21.77,
@@ -2132,7 +2126,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VCAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN BẢN VIỆT",
     "nav": 19957.98,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -8.72,
     "return1Y": -9.26,
     "return3Y": 23.66,
@@ -2212,7 +2206,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "LPBA",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ LPB",
     "nav": 11000.47,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 6.85,
     "return1Y": 7.14,
     "return3Y": null,
@@ -2280,7 +2274,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "IPA PARTNER",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ IPA PARTNER",
     "nav": 12011.6,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 5.42,
     "return1Y": 5.72,
     "return3Y": 17.6,
@@ -2324,7 +2318,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 14199.08,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -13.19,
     "return1Y": -14.57,
     "return3Y": 29.61,
@@ -2337,61 +2331,61 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "HPG",
         "name": "Tập đoàn Hòa Phát",
         "industry": "Vật liệu xây dựng",
-        "weight": 8.56
-      },
-      {
-        "symbol": "VCB",
-        "name": "Vietcombank",
-        "industry": "Ngân hàng",
-        "weight": 7.53
-      },
-      {
-        "symbol": "MBB",
-        "name": "Ngân hàng Quân Đội",
-        "industry": "Ngân hàng",
-        "weight": 7.01
-      },
-      {
-        "symbol": "CTG",
-        "name": "VietinBank",
-        "industry": "Ngân hàng",
-        "weight": 6.67
-      },
-      {
-        "symbol": "ACB",
-        "name": "Ngân hàng Á Châu",
-        "industry": "Ngân hàng",
-        "weight": 4.73
-      },
-      {
-        "symbol": "TCB",
-        "name": "Techcombank",
-        "industry": "Ngân hàng",
-        "weight": 4.64
+        "weight": 8.74
       },
       {
         "symbol": "MWG",
         "name": "Thế Giới Di Động",
         "industry": "Bán lẻ",
-        "weight": 4.62
+        "weight": 7.15
       },
       {
-        "symbol": "HDB",
-        "name": "HDBank",
+        "symbol": "VCB",
+        "name": "Vietcombank",
         "industry": "Ngân hàng",
-        "weight": 4.08
+        "weight": 7.11
       },
       {
-        "symbol": "REE",
-        "name": "Cơ Điện Lạnh",
-        "industry": "Thiết bị điện",
-        "weight": 3.93
+        "symbol": "CTG",
+        "name": "VietinBank",
+        "industry": "Ngân hàng",
+        "weight": 7.05
+      },
+      {
+        "symbol": "MBB",
+        "name": "Ngân hàng Quân Đội",
+        "industry": "Ngân hàng",
+        "weight": 6.63
+      },
+      {
+        "symbol": "TCB",
+        "name": "Techcombank",
+        "industry": "Ngân hàng",
+        "weight": 4.67
+      },
+      {
+        "symbol": "ACB",
+        "name": "Ngân hàng Á Châu",
+        "industry": "Ngân hàng",
+        "weight": 4.31
       },
       {
         "symbol": "NLG",
         "name": "Nam Long",
         "industry": "Bất động sản",
-        "weight": 3.61
+        "weight": 3.88
+      },
+      {
+        "symbol": "VNM",
+        "name": "Vinamilk",
+        "industry": "Thực phẩm - Đồ uống",
+        "weight": 3.72
+      },
+      {
+        "symbol": "HDB",
+        "name": "HDBank",
+        "industry": "Ngân hàng",
+        "weight": 3.4
       }
     ]
   },
@@ -2404,7 +2398,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DCVFM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ DRAGON CAPITAL VIỆT NAM",
     "nav": 12567.2,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 5.95,
     "return1Y": 6.51,
     "return3Y": 18.43,
@@ -2472,7 +2466,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "PHFM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ PHÚ HƯNG",
     "nav": 11590.91,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -13.75,
     "return1Y": -14.44,
     "return3Y": 12.75,
@@ -2552,7 +2546,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "ABF",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN AN BÌNH",
     "nav": 14901.58,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 7.11,
     "return1Y": 7.65,
     "return3Y": 20.59,
@@ -2626,7 +2620,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "LIGHTHOUSE CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ LIGHTHOUSE",
     "nav": 15502.83,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 5.78,
     "return1Y": 6.1,
     "return3Y": 27.7,
@@ -2706,7 +2700,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VCAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN BẢN VIỆT",
     "nav": 12685.94,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 4.19,
     "return1Y": 4.16,
     "return3Y": 17.9,
@@ -2768,7 +2762,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "HDCAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ HD",
     "nav": 12207.94,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -0.65,
     "return1Y": -1.88,
     "return3Y": 12.8,
@@ -2848,7 +2842,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "PVCB CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ NGÂN HÀNG TMCP ĐẠI CHÚNG VIỆT NAM",
     "nav": 5889.25,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -42.03,
     "return1Y": -25.62,
     "return3Y": -43.23,
@@ -2904,7 +2898,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "UOBAM VIETNAM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ UOB ASSET MANAGEMENT (VIỆT NAM)",
     "nav": 15102.08,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -17.61,
     "return1Y": -15.91,
     "return3Y": 25.47,
@@ -2917,61 +2911,61 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "VIC",
         "name": "Tập đoàn Vingroup",
         "industry": "Bất động sản",
-        "weight": 18.85
-      },
-      {
-        "symbol": "VCB",
-        "name": "Vietcombank",
-        "industry": "Ngân hàng",
-        "weight": 5.54
-      },
-      {
-        "symbol": "MBB",
-        "name": "Ngân hàng Quân Đội",
-        "industry": "Ngân hàng",
-        "weight": 4.67
-      },
-      {
-        "symbol": "VHM",
-        "name": "CTCP Vinhomes",
-        "industry": "Bất động sản",
-        "weight": 4.53
-      },
-      {
-        "symbol": "TCB",
-        "name": "Techcombank",
-        "industry": "Ngân hàng",
-        "weight": 4.51
+        "weight": 19.45
       },
       {
         "symbol": "CTG",
         "name": "VietinBank",
         "industry": "Ngân hàng",
-        "weight": 4.42
+        "weight": 4.73
+      },
+      {
+        "symbol": "VHM",
+        "name": "CTCP Vinhomes",
+        "industry": "Bất động sản",
+        "weight": 4.52
       },
       {
         "symbol": "MWG",
         "name": "Thế Giới Di Động",
         "industry": "Bán lẻ",
-        "weight": 4.06
+        "weight": 4.26
+      },
+      {
+        "symbol": "MBB",
+        "name": "Ngân hàng Quân Đội",
+        "industry": "Ngân hàng",
+        "weight": 4.1
+      },
+      {
+        "symbol": "VCB",
+        "name": "Vietcombank",
+        "industry": "Ngân hàng",
+        "weight": 4.04
+      },
+      {
+        "symbol": "TCB",
+        "name": "Techcombank",
+        "industry": "Ngân hàng",
+        "weight": 3.99
+      },
+      {
+        "symbol": "HPG",
+        "name": "Tập đoàn Hòa Phát",
+        "industry": "Vật liệu xây dựng",
+        "weight": 3.76
       },
       {
         "symbol": "GMD",
         "name": "Gemadept",
         "industry": "Vận tải - Kho bãi",
-        "weight": 3.71
+        "weight": 3.75
       },
       {
         "symbol": "HDB",
         "name": "HDBank",
         "industry": "Ngân hàng",
-        "weight": 3.71
-      },
-      {
-        "symbol": "VPB",
-        "name": "VPBank",
-        "industry": "Ngân hàng",
-        "weight": 3.37
+        "weight": 3.5
       }
     ]
   },
@@ -2984,7 +2978,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 12925.56,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 5.15,
     "return1Y": 5.79,
     "return3Y": 15.16,
@@ -2997,25 +2991,19 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "MSN123010",
         "name": "MSN123010",
         "industry": "Thực phẩm - Đồ uống",
-        "weight": 15.52
+        "weight": 15.68
       },
       {
         "symbol": "VHM12612",
         "name": "VHM12612",
         "industry": "Bất động sản",
-        "weight": 8.83
+        "weight": 8.92
       },
       {
         "symbol": "HDC12501",
         "name": "HDC12501",
         "industry": "Bất động sản",
-        "weight": 6.62
-      },
-      {
-        "symbol": "VHM121025",
-        "name": "VHM121025",
-        "industry": "Bất động sản",
-        "weight": 0.67
+        "weight": 6.69
       }
     ]
   },
@@ -3028,7 +3016,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "NTP AM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ NTP",
     "nav": 9158.45,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -15.23,
     "return1Y": -15.99,
     "return3Y": -7.14,
@@ -3108,7 +3096,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "AMBER CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ AMBER",
     "nav": 13420.75,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 6.44,
     "return1Y": 6.84,
     "return3Y": 18.46,
@@ -3134,7 +3122,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MIRAE ASSET",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ MIREA ASSET VIỆT NAM",
     "nav": 14190.64,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 6.67,
     "return1Y": 7.53,
     "return3Y": 22.84,
@@ -3214,7 +3202,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "SSIAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ SSI",
     "nav": 11065.43,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -17.39,
     "return1Y": -18.47,
     "return3Y": 20.1,
@@ -3227,61 +3215,61 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "MWG",
         "name": "Thế Giới Di Động",
         "industry": "Bán lẻ",
-        "weight": 14.8
+        "weight": 15.06
       },
       {
         "symbol": "MSN",
         "name": "Tập đoàn Masan",
         "industry": "Thực phẩm - Đồ uống",
-        "weight": 7.77
-      },
-      {
-        "symbol": "VCB",
-        "name": "Vietcombank",
-        "industry": "Ngân hàng",
-        "weight": 7.47
+        "weight": 8.12
       },
       {
         "symbol": "CTG",
         "name": "VietinBank",
         "industry": "Ngân hàng",
-        "weight": 7.3
+        "weight": 7.8
+      },
+      {
+        "symbol": "VCB",
+        "name": "Vietcombank",
+        "industry": "Ngân hàng",
+        "weight": 6.68
       },
       {
         "symbol": "ACB",
         "name": "Ngân hàng Á Châu",
         "industry": "Ngân hàng",
-        "weight": 4.83
+        "weight": 4.87
       },
       {
         "symbol": "HDB",
         "name": "HDBank",
         "industry": "Ngân hàng",
-        "weight": 4.68
-      },
-      {
-        "symbol": "GMD",
-        "name": "Gemadept",
-        "industry": "Vận tải - Kho bãi",
-        "weight": 4.61
+        "weight": 4.83
       },
       {
         "symbol": "TCB",
         "name": "Techcombank",
         "industry": "Ngân hàng",
-        "weight": 4.37
+        "weight": 4.5
       },
       {
         "symbol": "MBB",
         "name": "Ngân hàng Quân Đội",
         "industry": "Ngân hàng",
-        "weight": 4.21
+        "weight": 4.31
       },
       {
         "symbol": "DGW",
         "name": "Thế Giới Số (Digiworld)",
         "industry": "Bán buôn",
         "weight": 3.91
+      },
+      {
+        "symbol": "VHM",
+        "name": "CTCP Vinhomes",
+        "industry": "Bất động sản",
+        "weight": 3.88
       }
     ]
   },
@@ -3294,7 +3282,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MBCAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ MB",
     "nav": 25653,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -4.58,
     "return1Y": -5.58,
     "return3Y": 45.25,
@@ -3374,7 +3362,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MBCAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ MB",
     "nav": 17331,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 6.33,
     "return1Y": 6.84,
     "return3Y": 24.12,
@@ -3387,19 +3375,19 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "NVL122001",
         "name": "NVL122001",
         "industry": "Bất động sản",
-        "weight": 64.79
+        "weight": 65.2
       },
       {
         "symbol": "NLG12501",
         "name": "NLG12501",
         "industry": "Bất động sản",
-        "weight": 5.41
+        "weight": 5.45
       },
       {
         "symbol": "BAF126003",
         "name": "BAF126003",
         "industry": "Nông - Lâm - Ngư",
-        "weight": 1.31
+        "weight": 0.56
       }
     ]
   },
@@ -3412,7 +3400,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETCOMBANK FUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN VIETCOMBANK",
     "nav": 12247.16,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -14.48,
     "return1Y": -14.68,
     "return3Y": 19.93,
@@ -3492,7 +3480,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "PVCB CAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ NGÂN HÀNG TMCP ĐẠI CHÚNG VIỆT NAM",
     "nav": 15775.69,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 4.09,
     "return1Y": 4.97,
     "return3Y": 18.6,
@@ -3530,7 +3518,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "SGIC",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ ĐẦU TƯ SGI",
     "nav": 10852.18,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -1.01,
     "return1Y": 0.48,
     "return3Y": 41.9,
@@ -3610,7 +3598,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "IPA PARTNER",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ IPA PARTNER",
     "nav": 16581.62,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 6.84,
     "return1Y": 7.11,
     "return3Y": 23.73,
@@ -3690,7 +3678,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "IPA PARTNER",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ IPA PARTNER",
     "nav": 17335.19,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -6.57,
     "return1Y": -4.26,
     "return3Y": 26.05,
@@ -3770,7 +3758,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "MIRAE ASSET",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ MIREA ASSET VIỆT NAM",
     "nav": 19474.26,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -12.15,
     "return1Y": -10.94,
     "return3Y": 45.09,
@@ -3850,7 +3838,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETCOMBANK FUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN VIETCOMBANK",
     "nav": 37388.28,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -14.94,
     "return1Y": -14.19,
     "return3Y": 38.2,
@@ -3930,7 +3918,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETCOMBANK FUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN VIETCOMBANK",
     "nav": 16414.15,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 6.96,
     "return1Y": 7.22,
     "return3Y": 22.45,
@@ -4010,7 +3998,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VIETCOMBANK FUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ ĐẦU TƯ CHỨNG KHOÁN VIETCOMBANK",
     "nav": 35841.07,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -6.95,
     "return1Y": -6.25,
     "return3Y": 33.84,
@@ -4090,7 +4078,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 30567.22,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -13.45,
     "return1Y": -14.68,
     "return3Y": 25.67,
@@ -4103,61 +4091,61 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "MBB",
         "name": "Ngân hàng Quân Đội",
         "industry": "Ngân hàng",
-        "weight": 7.93
+        "weight": 7.71
       },
       {
         "symbol": "CTG",
         "name": "VietinBank",
         "industry": "Ngân hàng",
-        "weight": 6.63
-      },
-      {
-        "symbol": "MWG",
-        "name": "Thế Giới Di Động",
-        "industry": "Bán lẻ",
-        "weight": 5.73
+        "weight": 6.73
       },
       {
         "symbol": "HPG",
         "name": "Tập đoàn Hòa Phát",
         "industry": "Vật liệu xây dựng",
-        "weight": 5.71
+        "weight": 5.6
       },
       {
-        "symbol": "VCB",
-        "name": "Vietcombank",
-        "industry": "Ngân hàng",
-        "weight": 5.26
+        "symbol": "MWG",
+        "name": "Thế Giới Di Động",
+        "industry": "Bán lẻ",
+        "weight": 5.54
       },
       {
         "symbol": "HDB",
         "name": "HDBank",
         "industry": "Ngân hàng",
-        "weight": 5.17
+        "weight": 5.07
       },
       {
         "symbol": "FRT",
         "name": "Bán lẻ FPT (Long Châu)",
         "industry": "Bán lẻ",
-        "weight": 4.75
+        "weight": 4.85
       },
       {
-        "symbol": "PHR",
-        "name": "PHR",
-        "industry": "Sản xuất Nhựa - Hóa chất",
-        "weight": 4.37
-      },
-      {
-        "symbol": "STB",
-        "name": "Sacombank",
+        "symbol": "VCB",
+        "name": "Vietcombank",
         "industry": "Ngân hàng",
-        "weight": 4.33
+        "weight": 4.77
       },
       {
         "symbol": "TCB",
         "name": "Techcombank",
         "industry": "Ngân hàng",
-        "weight": 4.01
+        "weight": 4.3
+      },
+      {
+        "symbol": "PHR",
+        "name": "PHR",
+        "industry": "Sản xuất Nhựa - Hóa chất",
+        "weight": 3.97
+      },
+      {
+        "symbol": "REE",
+        "name": "Cơ Điện Lạnh",
+        "industry": "Thiết bị điện",
+        "weight": 3.65
       }
     ]
   },
@@ -4170,7 +4158,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 27409.64,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 7.39,
     "return1Y": 8.58,
     "return3Y": 23.69,
@@ -4250,7 +4238,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 18467.11,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -6.79,
     "return1Y": -6.78,
     "return3Y": 24.46,
@@ -4263,61 +4251,61 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "VCB",
         "name": "Vietcombank",
         "industry": "Ngân hàng",
-        "weight": 5.18
+        "weight": 4.73
       },
       {
         "symbol": "HPG",
         "name": "Tập đoàn Hòa Phát",
         "industry": "Vật liệu xây dựng",
-        "weight": 3.92
+        "weight": 3.88
       },
       {
         "symbol": "MBB",
         "name": "Ngân hàng Quân Đội",
         "industry": "Ngân hàng",
-        "weight": 3.65
+        "weight": 3.58
       },
       {
-        "symbol": "VPB",
-        "name": "VPBank",
-        "industry": "Ngân hàng",
-        "weight": 3.04
+        "symbol": "MWG",
+        "name": "Thế Giới Di Động",
+        "industry": "Bán lẻ",
+        "weight": 2.91
       },
       {
         "symbol": "TCB",
         "name": "Techcombank",
         "industry": "Ngân hàng",
-        "weight": 2.83
+        "weight": 2.76
       },
       {
         "symbol": "MSN123010",
         "name": "MSN123010",
         "industry": "Thực phẩm - Đồ uống",
-        "weight": 14.08
+        "weight": 14.58
       },
       {
         "symbol": "BCM12406",
         "name": "BCM12406",
         "industry": "Bất động sản",
-        "weight": 4.06
+        "weight": 4.21
       },
       {
         "symbol": "NLG12501",
         "name": "NLG12501",
         "industry": "Bất động sản",
-        "weight": 4.06
+        "weight": 4.2
       },
       {
         "symbol": "HDC12502",
         "name": "HDC12502",
         "industry": "Bất động sản",
-        "weight": 3.73
+        "weight": 3.86
       },
       {
         "symbol": "MSN123008",
         "name": "MSN123008",
         "industry": "Thực phẩm - Đồ uống",
-        "weight": 3.27
+        "weight": 2.97
       }
     ]
   },
@@ -4330,7 +4318,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "VINACAPITAL",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ VINACAPITAL",
     "nav": 29217.75,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -12.96,
     "return1Y": -15.46,
     "return3Y": 15.48,
@@ -4410,7 +4398,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DCVFM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ DRAGON CAPITAL VIỆT NAM",
     "nav": 31087.1,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 7.23,
     "return1Y": 7.93,
     "return3Y": 23.76,
@@ -4478,7 +4466,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DCVFM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ DRAGON CAPITAL VIỆT NAM",
     "nav": 23151.57,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -19.2,
     "return1Y": -19.91,
     "return3Y": 13.37,
@@ -4558,7 +4546,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DCVFM",
     "issuerFullName": "CÔNG TY CỔ PHẦN QUẢN LÝ QUỸ DRAGON CAPITAL VIỆT NAM",
     "nav": 86723.43,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -19.05,
     "return1Y": -18,
     "return3Y": 36.7,
@@ -4638,7 +4626,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "BAOVIETFUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ BẢO VIỆT",
     "nav": 19371,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -14.77,
     "return1Y": -15.11,
     "return3Y": 17.78,
@@ -4718,7 +4706,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "BAOVIETFUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ BẢO VIỆT",
     "nav": 22765,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 4.56,
     "return1Y": 4.97,
     "return3Y": 18.75,
@@ -4756,7 +4744,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "BAOVIETFUND",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ BẢO VIỆT",
     "nav": 27689,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -10.78,
     "return1Y": -11.24,
     "return3Y": 46.26,
@@ -4836,7 +4824,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DFVN",
     "issuerFullName": "CÔNG TY TNHH MTV QUẢN LÝ QUỸ DAIICHI LIFE VIỆT NAM",
     "nav": 15022.37,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -14.89,
     "return1Y": -15.27,
     "return3Y": 11.73,
@@ -4846,64 +4834,64 @@ export const FUNDS_DATA: Fund[] = [
     "description": "Quỹ đầu tư vào danh mục cổ phiếu niêm yết trên TTCK VN một cách chủ động và linh hoạt, nhằm tăng trưởng tài sản cao hơn mức tăng của Thị trường trong dài hạn.",
     "holdings": [
       {
+        "symbol": "SAB",
+        "name": "Sabeco",
+        "industry": "Thực phẩm - Đồ uống",
+        "weight": 4.84
+      },
+      {
         "symbol": "GMD",
         "name": "Gemadept",
         "industry": "Vận tải - Kho bãi",
-        "weight": 5.02
+        "weight": 4.54
       },
       {
         "symbol": "MWG",
         "name": "Thế Giới Di Động",
         "industry": "Bán lẻ",
-        "weight": 5.01
-      },
-      {
-        "symbol": "VCB",
-        "name": "Vietcombank",
-        "industry": "Ngân hàng",
-        "weight": 4.87
+        "weight": 4.23
       },
       {
         "symbol": "TCB",
         "name": "Techcombank",
         "industry": "Ngân hàng",
-        "weight": 4.84
+        "weight": 4.01
       },
       {
-        "symbol": "SAB",
-        "name": "Sabeco",
-        "industry": "Thực phẩm - Đồ uống",
-        "weight": 4.56
-      },
-      {
-        "symbol": "VPB",
-        "name": "VPBank",
+        "symbol": "VCB",
+        "name": "Vietcombank",
         "industry": "Ngân hàng",
-        "weight": 4.27
+        "weight": 3.94
       },
       {
-        "symbol": "PVD",
-        "name": "Khoan Dầu khí",
-        "industry": "Khai khoáng",
-        "weight": 3.85
-      },
-      {
-        "symbol": "MBB",
-        "name": "Ngân hàng Quân Đội",
-        "industry": "Ngân hàng",
-        "weight": 3.85
-      },
-      {
-        "symbol": "BSR",
-        "name": "Lọc hóa dầu Bình Sơn",
-        "industry": "Sản xuất",
-        "weight": 3.82
+        "symbol": "NT2",
+        "name": "NT2",
+        "industry": "Tiện ích",
+        "weight": 3.7
       },
       {
         "symbol": "HDB",
         "name": "HDBank",
         "industry": "Ngân hàng",
-        "weight": 3.48
+        "weight": 3.41
+      },
+      {
+        "symbol": "BMP",
+        "name": "Nhựa Bình Minh",
+        "industry": "Sản xuất Nhựa - Hóa chất",
+        "weight": 3.41
+      },
+      {
+        "symbol": "STB",
+        "name": "Sacombank",
+        "industry": "Ngân hàng",
+        "weight": 3.31
+      },
+      {
+        "symbol": "MBB",
+        "name": "Ngân hàng Quân Đội",
+        "industry": "Ngân hàng",
+        "weight": 3.29
       }
     ]
   },
@@ -4916,7 +4904,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "DFVN",
     "issuerFullName": "CÔNG TY TNHH MTV QUẢN LÝ QUỸ DAIICHI LIFE VIỆT NAM",
     "nav": 12464.49,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 4.51,
     "return1Y": 4.91,
     "return3Y": 13.59,
@@ -4929,37 +4917,25 @@ export const FUNDS_DATA: Fund[] = [
         "symbol": "HDB125011",
         "name": "HDB125011",
         "industry": "Ngân hàng",
-        "weight": 12.42
+        "weight": 12.61
       },
       {
         "symbol": "VBA123036",
         "name": "VBA123036",
         "industry": "Ngân hàng",
-        "weight": 10.41
+        "weight": 10.09
       },
       {
         "symbol": "VBA124019",
         "name": "VBA124019",
         "industry": "Ngân hàng",
-        "weight": 7.24
-      },
-      {
-        "symbol": "CTG121031",
-        "name": "CTG121031",
-        "industry": "Ngân hàng",
-        "weight": 2.09
+        "weight": 6.32
       },
       {
         "symbol": "CTG123019",
         "name": "CTG123019",
         "industry": "Ngân hàng",
         "weight": 0.22
-      },
-      {
-        "symbol": "CTG123033",
-        "name": "CTG123033",
-        "industry": "Ngân hàng",
-        "weight": 0.03
       }
     ]
   },
@@ -4972,7 +4948,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "SSIAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ SSI",
     "nav": 17283.05,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": 4.82,
     "return1Y": 5.51,
     "return3Y": 17.72,
@@ -5004,7 +4980,7 @@ export const FUNDS_DATA: Fund[] = [
     "issuer": "SSIAM",
     "issuerFullName": "CÔNG TY TNHH QUẢN LÝ QUỸ SSI",
     "nav": 39064.88,
-    "navDate": "04/12/2026",
+    "navDate": "05/12/2026",
     "ytdReturn": -14.27,
     "return1Y": -14.65,
     "return3Y": 33.11,
@@ -5084,31 +5060,31 @@ export const TOP_STOCK_HOLDINGS: StockHoldingStats[] = [
     "name": "Ngân hàng Quân Đội",
     "industry": "Ngân hàng",
     "fundCount": 32,
-    "avgWeight": 5.18
+    "avgWeight": 5.12
   },
   {
     "rank": 2,
+    "symbol": "MWG",
+    "name": "Thế Giới Di Động",
+    "industry": "Bán lẻ",
+    "fundCount": 31,
+    "avgWeight": 4.8
+  },
+  {
+    "rank": 3,
     "symbol": "HPG",
     "name": "Tập đoàn Hòa Phát",
     "industry": "Vật liệu xây dựng",
     "fundCount": 31,
-    "avgWeight": 4.62
+    "avgWeight": 4.59
   },
   {
-    "rank": 3,
+    "rank": 4,
     "symbol": "TCB",
     "name": "Techcombank",
     "industry": "Ngân hàng",
     "fundCount": 31,
-    "avgWeight": 4.34
-  },
-  {
-    "rank": 4,
-    "symbol": "MWG",
-    "name": "Thế Giới Di Động",
-    "industry": "Bán lẻ",
-    "fundCount": 30,
-    "avgWeight": 4.8
+    "avgWeight": 4.3
   },
   {
     "rank": 5,
@@ -5116,7 +5092,7 @@ export const TOP_STOCK_HOLDINGS: StockHoldingStats[] = [
     "name": "VietinBank",
     "industry": "Ngân hàng",
     "fundCount": 28,
-    "avgWeight": 4.33
+    "avgWeight": 4.45
   },
   {
     "rank": 6,
@@ -5124,31 +5100,31 @@ export const TOP_STOCK_HOLDINGS: StockHoldingStats[] = [
     "name": "Vietcombank",
     "industry": "Ngân hàng",
     "fundCount": 25,
-    "avgWeight": 4.9
+    "avgWeight": 4.7
   },
   {
     "rank": 7,
-    "symbol": "VPB",
-    "name": "VPBank",
-    "industry": "Ngân hàng",
-    "fundCount": 18,
-    "avgWeight": 3.56
-  },
-  {
-    "rank": 8,
     "symbol": "HDB",
     "name": "HDBank",
     "industry": "Ngân hàng",
     "fundCount": 17,
-    "avgWeight": 4.34
+    "avgWeight": 4.27
   },
   {
-    "rank": 9,
+    "rank": 8,
     "symbol": "MSN",
     "name": "Tập đoàn Masan",
     "industry": "Thực phẩm - Đồ uống",
     "fundCount": 15,
-    "avgWeight": 4.06
+    "avgWeight": 4.08
+  },
+  {
+    "rank": 9,
+    "symbol": "VPB",
+    "name": "VPBank",
+    "industry": "Ngân hàng",
+    "fundCount": 15,
+    "avgWeight": 3.56
   },
   {
     "rank": 10,
@@ -5156,7 +5132,7 @@ export const TOP_STOCK_HOLDINGS: StockHoldingStats[] = [
     "name": "Ngân hàng Á Châu",
     "industry": "Ngân hàng",
     "fundCount": 14,
-    "avgWeight": 5.82
+    "avgWeight": 5.76
   }
 ]
 
@@ -5165,13 +5141,13 @@ export const TOP_INDUSTRY_HOLDINGS: IndustryHoldingStats[] = [
     "rank": 1,
     "industry": "Ngân hàng",
     "fundCount": 43,
-    "avgWeight": 26.03
+    "avgWeight": 25.77
   },
   {
     "rank": 2,
     "industry": "Thực phẩm - Đồ uống",
     "fundCount": 42,
-    "avgWeight": 6.84
+    "avgWeight": 6.92
   },
   {
     "rank": 3,
@@ -5183,42 +5159,42 @@ export const TOP_INDUSTRY_HOLDINGS: IndustryHoldingStats[] = [
     "rank": 4,
     "industry": "Bất động sản",
     "fundCount": 41,
-    "avgWeight": 11.82
+    "avgWeight": 11.84
   },
   {
     "rank": 5,
     "industry": "Vận tải - Kho bãi",
     "fundCount": 39,
-    "avgWeight": 2.98
+    "avgWeight": 3.08
   },
   {
     "rank": 6,
     "industry": "Bán lẻ",
     "fundCount": 38,
-    "avgWeight": 5.07
+    "avgWeight": 5.13
   },
   {
     "rank": 7,
     "industry": "Chứng khoán",
-    "fundCount": 37,
-    "avgWeight": 4.11
+    "fundCount": 38,
+    "avgWeight": 4.18
   },
   {
     "rank": 8,
     "industry": "Tiện ích",
     "fundCount": 34,
-    "avgWeight": 3.59
+    "avgWeight": 3.73
   },
   {
     "rank": 9,
-    "industry": "Công nghệ và thông tin",
-    "fundCount": 33,
-    "avgWeight": 2.97
+    "industry": "Sản xuất Nhựa - Hóa chất",
+    "fundCount": 30,
+    "avgWeight": 4.23
   },
   {
     "rank": 10,
-    "industry": "Sản xuất Nhựa - Hóa chất",
-    "fundCount": 30,
-    "avgWeight": 4.33
+    "industry": "Công nghệ và thông tin",
+    "fundCount": 29,
+    "avgWeight": 3.25
   }
 ]
