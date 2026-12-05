@@ -85,6 +85,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // Cho phép SePay/Casso gọi thẳng vào Payment Webhook (đã bảo vệ bằng PAYMENT_WEBHOOK_SECRET)
+  if (pathname === '/api/payment/webhook') {
+    return NextResponse.next()
+  }
+
   // 1. Nếu URL chứa mã xác thực auth code mà không ở /auth/callback hoặc /auth/google/callback -> Tự động chuyển hướng về /auth/callback
   if (
     pathname !== '/auth/callback' &&
