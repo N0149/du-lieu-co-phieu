@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "updated_at": "2026-12-04T17:51:23.192435",
+  "updated_at": "2026-12-05T15:05:45.275492",
   "indices": {
     "BDI": {
       "symbol": "BDI",
@@ -15,13 +15,13 @@
       ],
       "summary": "Đo lường chi phí thuê tàu vận tải hàng rời (than đá, quặng sắt, ngũ cốc) toàn cầu. Tác động trực tiếp tới biên lợi nhuận của VOS và các đội tàu hàng khô.",
       "source": "Baltic Exchange / Hellenic",
-      "latest_date": "2026-12-04",
-      "latest_value": 3229.0,
-      "previous_value": 3237,
-      "change_val": -8.0,
+      "latest_date": "2026-12-05",
+      "latest_value": 3298.0,
+      "previous_value": 3307,
+      "change_val": -9.0,
       "change_pct": 1.2,
       "stats_52w": {
-        "high": 3238,
+        "high": 3309,
         "low": 1520
       },
       "stats_10y": {
@@ -3361,92 +3361,98 @@
         },
         {
           "date": "2026-08-28",
-          "value": 2969,
-          "change_val": 2,
-          "change_pct": 0.07
+          "value": 2980,
+          "change_val": 13,
+          "change_pct": 0.44
         },
         {
           "date": "2026-09-04",
-          "value": 3042,
-          "change_val": 73,
-          "change_pct": 2.46
+          "value": 3057,
+          "change_val": 77,
+          "change_pct": 2.58
         },
         {
           "date": "2026-09-11",
-          "value": 3114,
-          "change_val": 72,
-          "change_pct": 2.37
+          "value": 3134,
+          "change_val": 77,
+          "change_pct": 2.52
         },
         {
           "date": "2026-09-18",
-          "value": 3107,
-          "change_val": -7,
-          "change_pct": -0.22
+          "value": 3131,
+          "change_val": -3,
+          "change_pct": -0.1
         },
         {
           "date": "2026-09-25",
-          "value": 3107,
-          "change_val": 0,
-          "change_pct": 0.0
+          "value": 3136,
+          "change_val": 5,
+          "change_pct": 0.16
         },
         {
           "date": "2026-10-02",
-          "value": 3117,
-          "change_val": 10,
-          "change_pct": 0.32
+          "value": 3150,
+          "change_val": 14,
+          "change_pct": 0.45
         },
         {
           "date": "2026-10-09",
-          "value": 3133,
-          "change_val": 16,
-          "change_pct": 0.51
+          "value": 3170,
+          "change_val": 20,
+          "change_pct": 0.63
         },
         {
           "date": "2026-10-16",
-          "value": 3152,
-          "change_val": 19,
-          "change_pct": 0.61
-        },
-        {
-          "date": "2026-10-23",
-          "value": 3175,
+          "value": 3193,
           "change_val": 23,
           "change_pct": 0.73
         },
         {
+          "date": "2026-10-23",
+          "value": 3220,
+          "change_val": 27,
+          "change_pct": 0.85
+        },
+        {
           "date": "2026-10-30",
-          "value": 3197,
-          "change_val": 22,
-          "change_pct": 0.69
+          "value": 3247,
+          "change_val": 27,
+          "change_pct": 0.84
         },
         {
           "date": "2026-11-06",
-          "value": 3215,
-          "change_val": 18,
-          "change_pct": 0.56
+          "value": 3270,
+          "change_val": 23,
+          "change_pct": 0.71
         },
         {
           "date": "2026-11-13",
-          "value": 3230,
-          "change_val": 15,
-          "change_pct": 0.47
+          "value": 3290,
+          "change_val": 20,
+          "change_pct": 0.61
         },
         {
           "date": "2026-11-20",
-          "value": 3238,
-          "change_val": 8,
-          "change_pct": 0.25
+          "value": 3303,
+          "change_val": 13,
+          "change_pct": 0.4
         },
         {
           "date": "2026-11-27",
-          "value": 3237,
-          "change_val": -1,
-          "change_pct": -0.03
+          "value": 3309,
+          "change_val": 6,
+          "change_pct": 0.18
         },
         {
           "date": "2026-12-04",
-          "value": 3229.0,
-          "change_val": -8.0,
+          "value": 3307,
+          "change_val": -2,
+          "change_pct": -0.06
+        },
+        {
+          "date": "2026-12-05",
+          "value": 3298.0,
+          "change_val": -9.0,
           "change_pct": 1.2
         }
       ]
@@ -3464,10 +3470,10 @@
       ],
       "summary": "Đo lường giá cước giao ngay cho 1 container 40ft (FEU) trên các tuyến xuyên đại dương. Kim chỉ nam doanh thu cho HAH và các liên doanh cảng nước sâu của Gemadept.",
       "source": "Drewry Shipping Consultants",
-      "latest_date": "2026-12-04",
+      "latest_date": "2026-12-05",
       "latest_value": 4308.0,
-      "previous_value": 4320,
-      "change_val": -12.0,
+      "previous_value": 4319,
+      "change_val": -11.0,
       "change_pct": 7.0,
       "stats_52w": {
         "high": 4680,
@@ -6810,92 +6816,98 @@
         },
         {
           "date": "2026-08-28",
-          "value": 4509,
-          "change_val": -14,
-          "change_pct": -0.31
+          "value": 4520,
+          "change_val": -3,
+          "change_pct": -0.07
         },
         {
           "date": "2026-09-04",
-          "value": 4492,
+          "value": 4503,
           "change_val": -17,
           "change_pct": -0.38
         },
         {
           "date": "2026-09-11",
-          "value": 4478,
-          "change_val": -14,
-          "change_pct": -0.31
+          "value": 4488,
+          "change_val": -15,
+          "change_pct": -0.33
         },
         {
           "date": "2026-09-18",
-          "value": 4466,
-          "change_val": -12,
-          "change_pct": -0.27
+          "value": 4477,
+          "change_val": -11,
+          "change_pct": -0.25
         },
         {
           "date": "2026-09-25",
-          "value": 4453,
+          "value": 4464,
           "change_val": -13,
           "change_pct": -0.29
         },
         {
           "date": "2026-10-02",
-          "value": 4439,
+          "value": 4450,
           "change_val": -14,
           "change_pct": -0.31
         },
         {
           "date": "2026-10-09",
-          "value": 4425,
+          "value": 4436,
           "change_val": -14,
-          "change_pct": -0.32
+          "change_pct": -0.31
         },
         {
           "date": "2026-10-16",
-          "value": 4408,
-          "change_val": -17,
-          "change_pct": -0.38
-        },
-        {
-          "date": "2026-10-23",
-          "value": 4393,
-          "change_val": -15,
-          "change_pct": -0.34
-        },
-        {
-          "date": "2026-10-30",
-          "value": 4377,
+          "value": 4420,
           "change_val": -16,
           "change_pct": -0.36
         },
         {
-          "date": "2026-11-06",
-          "value": 4360,
+          "date": "2026-10-23",
+          "value": 4403,
           "change_val": -17,
-          "change_pct": -0.39
+          "change_pct": -0.38
+        },
+        {
+          "date": "2026-10-30",
+          "value": 4388,
+          "change_val": -15,
+          "change_pct": -0.34
+        },
+        {
+          "date": "2026-11-06",
+          "value": 4372,
+          "change_val": -16,
+          "change_pct": -0.36
         },
         {
           "date": "2026-11-13",
-          "value": 4346,
-          "change_val": -14,
-          "change_pct": -0.32
+          "value": 4357,
+          "change_val": -15,
+          "change_pct": -0.34
         },
         {
           "date": "2026-11-20",
-          "value": 4332,
+          "value": 4343,
           "change_val": -14,
           "change_pct": -0.32
         },
         {
           "date": "2026-11-27",
-          "value": 4320,
-          "change_val": -12,
-          "change_pct": -0.28
+          "value": 4330,
+          "change_val": -13,
+          "change_pct": -0.3
         },
         {
           "date": "2026-12-04",
+          "value": 4319,
+          "change_val": -11,
+          "change_pct": -0.25
+        },
+        {
+          "date": "2026-12-05",
           "value": 4308.0,
-          "change_val": -12.0,
+          "change_val": -11.0,
           "change_pct": 7.0
         }
       ]
@@ -6913,17 +6925,17 @@
       ],
       "summary": "Đo lường giá cước thuê các siêu tàu dầu thô viễn dương (VLCC, Suezmax, Aframax). Đang trong siêu chu kỳ tăng giá kỷ lục năm 2026 do căng thẳng an ninh eo biển Hormuz/Trung Đông và tái định tuyến Mũi Hảo Vọng.",
       "source": "Baltic Exchange",
-      "latest_date": "2026-12-04",
+      "latest_date": "2026-12-05",
       "latest_value": 5366.0,
-      "previous_value": 5363,
-      "change_val": 3.0,
+      "previous_value": 5366,
+      "change_val": 0.0,
       "change_pct": 2.21,
       "stats_52w": {
-        "high": 5366.0,
-        "low": 2438
+        "high": 5366,
+        "low": 2484
       },
       "stats_10y": {
-        "all_time_high": 5366.0,
+        "all_time_high": 5366,
         "all_time_low": 410
       },
       "history": [
@@ -10289,15 +10301,15 @@
         },
         {
           "date": "2026-10-02",
-          "value": 5254,
-          "change_val": 4,
-          "change_pct": 0.08
+          "value": 5253,
+          "change_val": 3,
+          "change_pct": 0.06
         },
         {
           "date": "2026-10-09",
           "value": 5262,
-          "change_val": 8,
-          "change_pct": 0.15
+          "change_val": 9,
+          "change_pct": 0.17
         },
         {
           "date": "2026-10-16",
@@ -10307,44 +10319,50 @@
         },
         {
           "date": "2026-10-23",
-          "value": 5292,
-          "change_val": 17,
-          "change_pct": 0.32
+          "value": 5291,
+          "change_val": 16,
+          "change_pct": 0.3
         },
         {
           "date": "2026-10-30",
-          "value": 5309,
+          "value": 5308,
           "change_val": 17,
           "change_pct": 0.32
         },
         {
           "date": "2026-11-06",
-          "value": 5327,
-          "change_val": 18,
-          "change_pct": 0.34
+          "value": 5325,
+          "change_val": 17,
+          "change_pct": 0.32
         },
         {
           "date": "2026-11-13",
-          "value": 5343,
+          "value": 5341,
           "change_val": 16,
           "change_pct": 0.3
         },
         {
           "date": "2026-11-20",
-          "value": 5355,
-          "change_val": 12,
-          "change_pct": 0.22
+          "value": 5354,
+          "change_val": 13,
+          "change_pct": 0.24
         },
         {
           "date": "2026-11-27",
           "value": 5363,
-          "change_val": 8,
-          "change_pct": 0.15
+          "change_val": 9,
+          "change_pct": 0.17
         },
         {
           "date": "2026-12-04",
+          "value": 5366,
+          "change_val": 3,
+          "change_pct": 0.06
+        },
+        {
+          "date": "2026-12-05",
           "value": 5366.0,
-          "change_val": 3.0,
+          "change_val": 0.0,
           "change_pct": 2.21
         }
       ]
@@ -10362,17 +10380,17 @@
       ],
       "summary": "Theo dõi cước vận tải xăng dầu tinh chế, nhiên liệu hàng không Jet-A1 và hóa chất lỏng sạch. Tăng trưởng trên 110% YoY trong năm 2026, tạo động lực tăng trưởng doanh thu vượt trội cho đội tàu PVTrans.",
       "source": "Baltic Exchange / Macro Benchmark",
-      "latest_date": "2026-12-04",
+      "latest_date": "2026-12-05",
       "latest_value": 2160.0,
-      "previous_value": 2158,
-      "change_val": 2.0,
+      "previous_value": 2160,
+      "change_val": 0.0,
       "change_pct": 4.05,
       "stats_52w": {
-        "high": 2160.0,
-        "low": 1368
+        "high": 2160,
+        "low": 1377
       },
       "stats_10y": {
-        "all_time_high": 2160.0,
+        "all_time_high": 2160,
         "all_time_low": 340
       },
       "history": [
@@ -13756,33 +13774,33 @@
         },
         {
           "date": "2026-10-23",
-          "value": 2107,
-          "change_val": 12,
-          "change_pct": 0.57
+          "value": 2106,
+          "change_val": 11,
+          "change_pct": 0.53
         },
         {
           "date": "2026-10-30",
-          "value": 2120,
+          "value": 2119,
           "change_val": 13,
           "change_pct": 0.62
         },
         {
           "date": "2026-11-06",
-          "value": 2132,
+          "value": 2131,
           "change_val": 12,
           "change_pct": 0.57
         },
         {
           "date": "2026-11-13",
-          "value": 2144,
+          "value": 2143,
           "change_val": 12,
           "change_pct": 0.56
         },
         {
           "date": "2026-11-20",
           "value": 2152,
-          "change_val": 8,
-          "change_pct": 0.37
+          "change_val": 9,
+          "change_pct": 0.42
         },
         {
           "date": "2026-11-27",
@@ -13792,8 +13810,14 @@
         },
         {
           "date": "2026-12-04",
+          "value": 2160,
+          "change_val": 2,
+          "change_pct": 0.09
+        },
+        {
+          "date": "2026-12-05",
           "value": 2160.0,
-          "change_val": 2.0,
+          "change_val": 0.0,
           "change_pct": 4.05
         }
       ]
