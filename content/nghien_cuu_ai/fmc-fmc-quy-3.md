@@ -1,7 +1,7 @@
 ---
 title: "[FMC] Nghiên Cứu Định Giá 183.2 Điểm - FMC quý 3"
 ticker: "FMC"
-date: "21/10/2026"
+date: "02/12/2026"
 score: 183.2
 classification: "Khả Quan"
 price: 35.4
@@ -424,3 +424,73 @@ DOCX+ 1
 Đồng thời, chúng ta tính điểm tại cả **2 mức giá** : Giá đóng cửa trên báo cáo VDSC (**33.150 đ/CP** ) và Giá tham chiếu trên file Quý 3 của bạn (**35.400 đ/CP** ), đồng thời hạ hệ số hiệu quả tái đầu tư KROICK_{ROIC}KROIC​ từ 1,001,001,00 về lại 0,950,950,95 để loại trừ hiệu ứng đỉnh chu kỳ biên gộp.
 
 PDF+ 1
+
+Hai bản tin hoạt động tháng 11/2026 mới công bố mang tính **tích cực rõ rệt**  đối với nền tảng kinh doanh cốt lõi của FMC, giúp điểm xếp hạng chuẩn hóa **tăng thêm +8,2 điểm (từ 206,0 lên 214,2 điểm)**  nếu quy chiếu trên cùng mức giá tham chiếu **32.000 đồng/cổ phiếu** , và đạt **205,7 điểm**  tại thị giá đóng cửa phiên 02/12/2026 là **33.200 đồng/cổ phiếu**  (tiếp tục duy trì vững chắc trong vùng **Cơ hội Trọng điểm >200 điểm** ).
+
+TIN VẮN THÁNG 11.docx
+
+**1. Đánh giá 3 điểm nhấn từ hai bản tin tháng 11/2026**
+
+**A. Hai điểm tích cực vượt kỳ vọng (Củng cố trực tiếp lợi nhuận Q4/2026 và 2027)**
+
+**Doanh số bứt tốc trở lại (+26% YoY), xóa tan lo ngại sụt giảm do né thị trường Mỹ:**
+
+Sau 4 tháng liên tiếp (tháng 6–9/2026) ghi nhận doanh số tăng trưởng âm do chủ động cắt giảm xuất khẩu sang Mỹ, doanh số của FMC đã đảo chiều tăng **+6% YoY**  trong tháng 10 (đạt 27,38 triệu USD) và bứt tốc mạnh lên **+26% YoY**  trong tháng 11 (đạt **20,33 triệu USD** ).
+
+TIN VẮN THÁNG 11.docx
+
+Động lực tăng trưởng đến từ sản lượng tiêu thụ tôm thành phẩm tăng **+18% YoY**  (1.760 tấn) và tiêu thụ nông sản thành phẩm tăng **+252% YoY**  (104 tấn) phục vụ mùa cao điểm Giáng sinh và năm mới. Con số này xác nhận chiến lược xoay trục sang Nhật Bản, Anh/EU và các thị trường gần đã bù đắp thành công phần sụt giảm tại Mỹ.
+
+TIN VẮN THÁNG 11.docx+ 1
+
+**Vượt tiến độ thả nuôi 10 ngày và nâng tỷ lệ tự chủ con giống lên 1/3 (33,3%):**
+
+FMC đã hoàn tất thả giống toàn bộ cả 2 khu nuôi ngay trong tháng 11 — riêng khu Xuân Phú hoàn thành từ ngày 19/11, **sớm hơn kế hoạch 10 ngày**  trong điều kiện nhiệt độ thuận lợi. Đây là nguồn nguyên liệu giá vốn thấp gối đầu trực tiếp cho mùa thu hoạch Quý 1 – Quý 2/2027.
+
+TIN VẮN THÁNG 11.docx
+
+Đáng chú ý nhất là **1/3 (33,3%) lượng tôm giống thả tại khu Xuân Phú là giống tự cung ứng**  — tăng đáng kể so với mức ~20% (200 triệu post) được báo cáo tại ĐHĐCĐ đầu năm 2026. Tự chủ con giống khỏe mạnh giúp kiểm soát rủi ro dịch bệnh (như EHP) và bảo vệ biên lợi nhuận gộp năm 2027.
+
+TIN VẮN THÁNG 11.docx+ 1
+
+**B. Một biến số thận trọng cần theo dõi (Không làm xấu đi, nhưng chưa thể chủ quan)**
+
+**Hồ sơ rà soát chống trợ cấp lần thứ nhất (CVD/POR1):**  Bản tin ngày 25/11/2026 cho biết FMC đã cơ bản hoàn tất giải trình toàn bộ câu hỏi của DOC liên quan đến kỳ rà soát hành chính lần đầu vụ kiện thuế chống trợ cấp (hiện FMC đang chịu mức thuế CVD gốc 2,84%) dưới sự tư vấn của hãng luật Mỹ. Vì đây là lần đầu tiên doanh nghiệp trải qua kỳ rà soát CVD nên kết quả cuối cùng trong năm 2027 vẫn là một ẩn số cần theo dõi, dù tác động tài chính trực tiếp đã được khoanh vùng nhờ tỷ trọng doanh thu tại Mỹ hiện chỉ còn dưới 18%.
+
+TIN VẮN THÁNG 11.docx+ 1
+
+**2. Cập nhật Định giá & Điểm số Chuẩn hóa sau tin tháng 11/2026**
+
+Nhờ đà tăng trưởng doanh số thực tế (+26% YoY trong tháng 11) và tiến độ tự chủ 33,3% tôm giống vượt kế hoạch, dự phóng **LNST cổ đông công ty mẹ năm 2027**  trong kịch bản cơ sở được nâng nhẹ từ **445,0 tỷ đồng lên 460,0 tỷ đồng**  (vẫn giữ nguyên mức chiết khấu thận trọng đối với rủi ro thuế Mục 301 và CVD/POR1, cũng như gán **0 đồng**  cho khoản hoàn nhập dự phòng thuế AD 399,45 tỷ đồng).
+
+TIN VẮN THÁNG 11.docx+ 2
+
+Sau khi trừ Quỹ khen thưởng phúc lợi phần cổ đông mẹ (giữ nguyên mức thực trích **48,39 tỷ đồng**  trên BCTC 9T/2026), **Lợi nhuận thực nhận (Owner's Earnings)**  nâng từ 396,61 tỷ lên **411,61 tỷ đồng/năm**  (EPS thực nhận = **6.295 đ/cp** ), trong đó LNST cốt lõi thuần SXKD (sau khi trừ ~50 tỷ lãi tiền gửi ròng) đạt **361,61 tỷ đồng** .
+
+FMC_Q3_2026_HN.md+ 1
+
+**BẢNG A: SO SÁNH ĐIỂM SỐ CHUẨN HÓA TRƯỚC VÀ SAU TIN THÁNG 11/2026**
+
+| Thành phần Động cơ Lãi kép | Trước tin T11 (Giá 32.000đ) | Sau tin T11 – Quy chiếu cùng giá 32.000đ | Sau tin T11 – Tại giá thị trường 33.200đ | Giải trình Biến động |
+| --- | --- | --- | --- | --- |
+| Mốc chuẩn (Benchmark) | 100,0 điểm | Gửi tiết kiệm 12 tháng tái tục lãi kép 10,00%/năm. |  |  |
+| 1. Cổ tức tiền mặt (YdivY_{\text{div}}Ydiv​) | 62,5 điểm (6,25%) | 60,2 điểm (6,02%) | Cổ tức sàn 2.000 đ/cp; tại giá 33.200đ lợi suất điều chỉnh nhẹ -0,23%/năm. [FMC] Định Giá Chuẩn Hóa & Hệ Điểm Lãi Kép Duy Nhất (10/2026) |  |
+| 2. Lãi kép nội sinh (Yret×KROICY_{\text{ret}} \times K_{\text{ROIC}}Yret​×KROIC​) | 120,7 điểm (12,07%) | 127,5 điểm (12,75%) | 122,9 điểm (12,29%) | Nâng Owner's Earnings 2027F lên 411,61 tỷ nhờ doanh số +26% và tự chủ 1/3 giống; giữ nguyên KROIC=0,95K_{\text{ROIC}} = 0,95KROIC​=0,95. TIN VẮN THÁNG 11.docx |
+| 3. Biên an toàn Tài sản (RSOTPR_{\text{SOTP}}RSOTP​) | +13,0 điểm (+1,30%) | +14,0 điểm (+1,40%) | +12,8 điểm (+1,28%) | SOTP Chuẩn hóa tăng từ 48.448đ lên 49.939 đ/cp (gồm 595 tỷ Net Cash, 0đ hoàn nhập thuế). FMC quý 3.docx |
+| Tổng Lãi kép gốc (G-Score=1,00\text{G-Score} = 1,00G-Score=1,00) | 196,2 điểm | 204,0 điểm | 195,9 điểm | Nội lực lõi vượt mốc 200 điểm ở vùng giá 32.000đ. |
+| 4. Hệ số Quản trị (G-Score\text{G-Score}G-Score) | Nhân 1,05 | Giữ đồng nhất chuẩn quản trị Big 4, không pha loãng, công bố số liệu hàng tháng minh bạch. |  |  |
+| TỔNG ĐIỂM XẾP HẠNG | 206,0 ĐIỂM | 214,2 ĐIỂM (+8,2đ) | 205,7 ĐIỂM | Tăng điểm về nội tại; giữ vững hạng Cơ hội Trọng điểm (>200đ). FMC quý 3.docx |
+| P/E Lõi Thực Tế (Đã trừ 595 tỷ Net Cash) | 3,63 lần | 3,48 lần | 3,69 lần | Rẻ hơn một nửa so với ngưỡng giá trị P/E < 7,0x. |
+
+**BẢNG B: MÔ PHỎNG LÃI KÉP 100 TRIỆU ĐỒNG TRONG 5 NĂM (TẠI THỊ GIÁ 33.200 ĐỒNG/CP HIỆN TẠI)**
+
+| Kịch bản Phân bổ Vốn (Khởi đầu 100,0 triệu đồng) | Sau 1 Năm | Sau 3 Năm | Sau 5 Năm | CAGR Kỳ vọng | ĐIỂM QUY CHUẨN | Bản chất & Giả định Cốt lõi sau tin T11/2026 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0. Gửi Tiết kiệm 10%/năm (Mốc chuẩn) | 110,0 tr | 133,1 tr | 161,1 tr | 10,00%/năm | 100,0 ĐIỂM | Đáo hạn 12 tháng gộp gốc + lãi liên tục. |
+| 1. FMC – Cấp độ Phòng thủ Tuyệt đối (Cấp 1) | 119,2 tr | 169,5 tr | 241,0 tr | 19,23%/năm | 192,3 ĐIỂM | Chỉ tính cổ tức + lãi kép nội sinh tại giá 33.200đ, 0đ mở khóa SOTP, 0đ hoàn nhập thuế. |
+| 2. FMC – Cấp độ Chuẩn hóa Thực tế (CHÍNH THỨC) | 120,6 tr | 175,2 tr | 254,6 tr | 20,57%/năm | 205,7 ĐIỂM | Dòng tiền nội sinh + Phần thưởng biên an toàn SOTP 49.939 đ/cp tại giá 33.200đ (0đ hoàn nhập thuế). |
+| 3. FMC – Cấp độ Mở khóa Toàn diện (Cấp 3) | 123,8 tr | 189,8 tr | 290,9 tr | 23,80%/năm | 238,0 ĐIỂM | Ký hiệp định ART / miễn trừ tôm + Thắng kiện CIT hoàn nhập quỹ thuế 399,5 tỷ trong 2–3 năm tới. FMC quý 3.docx+ 1 |
+
+**3. Tổng hợp vị thế hiện tại**
+
+So với thời điểm trước khi có hai bản tin trên, **chất lượng cơ bản của FMC đã cải thiện thực chất**  (+8,2 điểm trên cùng hệ quy chiếu giá), xác nhận cú sốc thuế Mỹ không làm đứt gãy đà tiêu thụ và biên lợi nhuận của doanh nghiệp. Việc thị giá cổ phiếu nhích nhẹ từ 32.000đ lên **33.200đ**  (+3,75%) chỉ làm giảm biên chiết khấu giá một phần nhỏ, trong khi điểm chuẩn hóa tại thị giá hiện tại vẫn đạt **205,7 điểm**  với **P/E Lõi thực tế chỉ 3,69 lần** , P/B **0,85 lần**  và lợi suất cổ tức tiền mặt sàn **6,02%/năm** .

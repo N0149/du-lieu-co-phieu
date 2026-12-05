@@ -44,9 +44,11 @@ export function StockBctnReportView({
   const [data, setData] = useState<BctnReportData | null>(bctnData || null)
   const [tickers, setTickers] = useState<string[]>(availableTickers)
   const [isLoading, setIsLoading] = useState<boolean>(!bctnData && (!availableTickers || availableTickers.length === 0))
+  const yearCacheRef = useRef<Record<number, BctnReportData>>({})
 
   useEffect(() => {
     if (bctnData) {
+      yearCacheRef.current[bctnData.year] = bctnData
       setData(bctnData)
       setTickers(availableTickers)
       setIsLoading(false)
@@ -62,6 +64,9 @@ export function StockBctnReportView({
       })
       .then((res) => {
         if (!isMounted) return
+        if (res.bctnData) {
+          yearCacheRef.current[res.bctnData.year] = res.bctnData
+        }
         setData(res.bctnData || null)
         if (res.availableTickers && Array.isArray(res.availableTickers)) {
           setTickers(res.availableTickers)
@@ -78,6 +83,34 @@ export function StockBctnReportView({
       isMounted = false
     }
   }, [bctnData, availableTickers, ticker])
+
+  const handleYearChange = (targetYear: number) => {
+    if (data?.year === targetYear && !isLoading) return
+    setSelectedSectionId("all")
+    setSearchKeyword("")
+    if (yearCacheRef.current[targetYear]) {
+      setData(yearCacheRef.current[targetYear])
+      return
+    }
+    setIsLoading(true)
+    fetch(`/api/stock/${encodeURIComponent(ticker)}/bctn?year=${targetYear}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Lỗi tải BCTN năm " + targetYear)
+        return res.json()
+      })
+      .then((res) => {
+        if (res.bctnData) {
+          yearCacheRef.current[targetYear] = res.bctnData
+          setData(res.bctnData)
+        }
+      })
+      .catch((err) => {
+        console.error("Lỗi chuyển năm BCTN:", err)
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
 
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")
@@ -210,10 +243,10 @@ export function StockBctnReportView({
         </div>
         <div className="max-w-md mx-auto space-y-2">
           <h3 className="text-lg font-bold text-foreground">
-            Chưa có Báo Cáo Thường Niên 2025 cho {ticker}
+            Chưa có Báo Cáo Thường Niên cho {ticker}
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Dữ liệu báo cáo thường niên của {companyName || ticker} đang được xử lý trích xuất hoặc doanh nghiệp chưa công bố báo cáo thường niên năm 2025.
+            Dữ liệu báo cáo thường niên của {companyName || ticker} đang được xử lý trích xuất hoặc doanh nghiệp chưa công bố tài liệu báo cáo thường niên.
           </p>
         </div>
 
@@ -221,7 +254,7 @@ export function StockBctnReportView({
           <div className="pt-4 border-t border-border/50 max-w-2xl mx-auto text-left">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Các mã đã có Báo Cáo Thường Niên 2025 ({tickers.length} mã):
+                Các mã đã có Báo Cáo Thường Niên ({tickers.length} mã):
               </p>
               <div className="relative">
                 <Search className="size-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
@@ -296,6 +329,25 @@ export function StockBctnReportView({
                 <BookOpen className="size-3" />
                 BÁO CÁO THƯỜNG NIÊN {year}
               </span>
+              {data.availableYears && data.availableYears.length > 1 && (
+                <div className="inline-flex items-center gap-1 rounded-lg bg-muted/60 p-0.5 border border-border/70">
+                  {data.availableYears.map((y) => (
+                    <button
+                      key={y}
+                      type="button"
+                      onClick={() => handleYearChange(y)}
+                      className={cn(
+                        "px-2 py-0.5 rounded-md font-mono text-[11px] font-bold transition-all cursor-pointer",
+                        y === year
+                          ? "bg-indigo-500 text-white shadow-2xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {y}
+                    </button>
+                  ))}
+                </div>
+              )}
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30">
                 <Sparkles className="size-3" />
                 {stats.sectionCount} chương / phần
@@ -527,7 +579,7 @@ export function StockBctnReportView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-wider">
               <BookOpen className="size-3.5 text-indigo-400" />
-              <span>Khám phá Báo Cáo Thường Niên 2025 của các doanh nghiệp khác ({tickers.length} mã):</span>
+              <span>Khám phá Báo Cáo Thường Niên của các doanh nghiệp khác ({tickers.length} mã):</span>
             </div>
             <div className="relative">
               <Search className="size-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />

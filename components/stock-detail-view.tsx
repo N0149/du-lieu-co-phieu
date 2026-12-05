@@ -1101,7 +1101,7 @@ export function StockDetailView({
         shortLabel: 'BCTN',
         icon: BookOpen,
         iconColor: 'text-indigo-400',
-        badge: (bctnData?.hasReport || availableBctnTickers?.includes(ticker)) ? '2025' : undefined,
+        badge: bctnData?.hasReport ? String(bctnData.year) : availableBctnTickers?.includes(ticker) ? 'MỚI' : undefined,
       },
     )
 

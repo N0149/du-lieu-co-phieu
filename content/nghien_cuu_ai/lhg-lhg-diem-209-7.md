@@ -366,3 +366,55 @@ Nhờ $\text{SOTP Chuẩn hóa}$ tăng lên **3.804,66 tỷ VNĐ**  (gấp **2,9
 ### Kết luận dành cho anh:
 
 BCTC Quý 3/2026 là mảnh ghép quan trọng nhất mà cổ đông giá trị của LHG chờ đợi suốt 2 năm qua: **Tiền mặt không còn nằm ngủ trong ngân hàng nữa mà đã thực sự biến thành mặt bằng sạch tại Cần Giuộc (587 tỷ đồng giải ngân trong 1 quý)** , trong khi mảng Nhà xưởng RBF tự thân đã đủ sức tạo ra **~200 tỷ lợi nhuận gộp/năm**  với biên lãi gộp lên tới **71,4%** . Với điểm số tăng từ **192,4 lên 209,7 điểm**  tại giá 26.1, LHG chính thức bước vào nhóm **Cơ hội Trọng điểm (>200 điểm)** .
+
+Đây là thông tin **tích cực rõ rệt đối với triển vọng trung và dài hạn (2027–2030)**  của LHG, đi kèm **một số lưu ý thận trọng về áp lực giải ngân vốn (CAPEX) và chi phí tài chính trong ngắn hạn** .
+
+### 1. Nội dung cốt lõi của Nghị quyết mới (027/2026/NQ-LHC-HĐQT)
+
+Ngày 01/12/2026 (công bố ngày 02/12/2026), HĐQT LHG chính thức phê duyệt chủ trương đầu tư **Dự án Nhà xưởng công nghệ cao Long Hậu – Đà Nẵng – Lô J4 (Giai đoạn 2)**  với các thông số chính:
+
+**Tổng mức đầu tư (bao gồm VAT):**  **473,79 tỷ đồng**  (473.789.673.548 đồng).
+
+**Hành động triển khai ngay:**  Phê duyệt giá trị phần việc chuẩn bị dự án, phê duyệt kế hoạch lựa chọn nhà thầu chuẩn bị dự án và giao Tổng Giám đốc tổ chức đấu thầu, ký kết hợp đồng, lập Báo cáo nghiên cứu khả thi (FS) trình phê duyệt.
+
+### 2. Bốn điểm TÍCH CỰC dưới góc độ Đầu tư Giá trị
+
+**Tháo gỡ xong nút thắt pháp lý tại Đà Nẵng – Chuyển từ "nằm trên giấy" sang "thực thi":**
+
+Tại ĐHĐCĐ thường niên tháng 4/2026, dự án Lô J4 (Giai đoạn 2) vẫn đang vướng thủ tục xin điều chỉnh tiến độ trên Giấy chứng nhận đăng ký đầu tư.
+
+Việc HĐQT chốt tổng mức đầu tư 473,79 tỷ đồng và mở gói thầu chuẩn bị dự án cho thấy hồ sơ pháp lý tại Khu Công nghệ cao Đà Nẵng đã được khơi thông, dự án chính thức bước vào chu kỳ đầu tư xây dựng thực tế.
+
+**Mở rộng +42,9% tổng quỹ sàn nhà xưởng toàn công ty & Gấp 3,8 lần quy mô tại Đà Nẵng:**
+
+Theo Báo cáo thường niên 2025 và Tài liệu ĐHĐCĐ 2026, **Lô J4 (Giai đoạn 2) có quy mô lên tới 85.730 m²**  (khai thác tiếp phần quỹ đất sạch ~17,9 ha còn lại của LHG tại Khu CNC Đà Nẵng).
+
+Trước đó, LHG mới vận hành **30.863 m²**  tại Đà Nẵng (gồm Lô J4 GĐ1: 15.797 m² và GĐ1 mở rộng: 15.066 m²). Như vậy, Giai đoạn 2 này có quy mô **gấp 2,78 lần**  tổng diện tích hiện hữu tại Đà Nẵng, và làm **tăng thêm +42,9% tổng quỹ sàn nhà xưởng toàn hệ thống LHG**  (từ ~200.000 m² lên ~285.730 m²).
+
+**Suất đầu tư hợp lý & Tỷ suất sinh lời (ROIC) vượt trội (~16%/năm):**
+
+Với tổng mức đầu tư 473,79 tỷ đồng (tương đương **~430,7 tỷ đồng trước VAT** ), suất đầu tư xây dựng chỉ rơi vào khoảng **5,02 triệu đồng/m²**  (chưa VAT).
+
+Tại Khu CNC Đà Nẵng, đơn giá thuê nhà xưởng đạt chuẩn hiện đạt **4,5 – 5,0 USD/m²/tháng** . Khi đạt tỷ lệ lấp đầy ổn định 90% (dự kiến từ cuối 2027 – 2028), dự án sẽ đóng góp thêm **~98 – 104 tỷ đồng doanh thu/năm**  và **~67 – 73 tỷ đồng lợi nhuận gộp/năm**  (biên lãi gộp ~68% – 70%, tương đương mức biên kỷ lục 71,4% của mảng xưởng LHG trong Q3/2026). Hiệu quả sinh lời trên vốn đầu tư (**ROIC** ) đạt **~15,5% – 16,5%/năm** , giúp nâng nền lợi nhuận định kỳ (recurring earnings) thêm ~45 – 50 tỷ đồng/năm sau thuế.
+
+**Kỷ luật phân bổ vốn nhất quán sau khi dừng dự án KCN An Định:**
+
+Thay vì dàn trải vốn vào các dự án xa trung tâm bị đội vốn đền bù (như KCN An Định - Vĩnh Long), Ban lãnh đạo đang dồn toàn lực vào **2 mũi nhọn có biên lợi nhuận cao nhất** : mở rộng cụm Long Hậu tại Cần Giuộc và nhân rộng chuỗi nhà xưởng công nghệ cao trên **quỹ đất sạch sẵn có**  tại Đà Nẵng.
+
+### 3. Hai điểm THẬN TRỌNG cần theo dõi (Áp lực ngắn hạn)
+
+**Áp lực dòng tiền giải ngân CAPEX đồng thời trên nhiều mặt trận:**
+
+Tại thời điểm 30/09/2026 (BCTC Quý 3/2026), LHG đã rút 561,3 tỷ đồng tiền gửi ngân hàng (còn lại **470,66 tỷ đồng**  tiền & tiền gửi) để bơm **586,9 tỷ đồng**  vào đền bù KDC Long Hậu 3 và KCN Long Hậu 2 mở rộng, đồng thời nợ vay đã tăng lên **323,25 tỷ đồng** .
+
+Khi triển khai thêm gói đầu tư **473,79 tỷ đồng**  tại Đà Nẵng trong năm 2027, LHG sẽ tiếp tục phải sử dụng dòng tiền tự có từ cho thuê kết hợp vay vốn ngân hàng (tương tự cách công ty vay Vietcombank cho Lô J4 GĐ1 mở rộng và Lô 3F). Điều này đồng nghĩa nguồn thu lãi tiền gửi ngân hàng trong năm 2027 sẽ giữ ở mức thấp (~20 tỷ/năm) và chi phí lãi vay sẽ tăng lên khi dự án đi vào vận hành.
+
+**Độ trễ lấp đầy trong 6–12 tháng đầu bàn giao:**
+
+Quy mô 85.730 m² là rất lớn đối với thị trường miền Trung. Trong giai đoạn đầu mới nghiệm thu đưa vào sử dụng (dự kiến cuối 2027 – đầu 2028), nếu tốc độ lấp đầy đạt 30%–50% như Nhà xưởng đa năng 9 tầng GĐ2 trước đây, chi phí khấu hao (~21,5 tỷ/năm) và lãi vay sẽ bào mòn phần lớn lợi nhuận của riêng dự án này trong năm đầu tiên trước khi bứt phá ở các năm kế tiếp.
+
+### 4. Tác động tới Định giá & Điểm số của LHG
+
+**Về điểm số hiện tại:**  Thông tin này **củng cố vững chắc mức điểm 209,7 điểm**  (tại giá 26.100 đ/cp) mà em vừa chấm sau BCTC Quý 3/2026, đặc biệt bảo chứng cho hệ số hiệu quả tái đầu tư **$K_{\text{ROIC}} = 0,90$**  vì dòng vốn của LHG đang được luân chuyển trực tiếp vào các tài sản sinh lời 16%/năm.
+
+**Về dư địa tương lai:**  Dự án chưa tạo dòng tiền ngay trong năm 2026 nên chưa cần nâng ngay dự phóng lợi nhuận 2027, nhưng đây là **động lực tăng trưởng lợi nhuận cứng cho giai đoạn 2028–2030** , giúp LHG tiếp tục duy trì đà tăng trưởng kép ngay cả khi quỹ đất KCN Long Hậu 3 (GĐ1) dần lấp đầy.

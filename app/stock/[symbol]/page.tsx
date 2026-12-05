@@ -192,8 +192,8 @@ export default async function StockDetailPage({
     isBctcTab ? getBctcReportAsync(ticker, 'HopNhat', targetSsrPeriod) : Promise.resolve(null),
     isBctcTab ? getBctcReportAsync(ticker, 'CongTyMe', targetSsrPeriod) : Promise.resolve(null),
     Promise.resolve(getAvailableBctcTickers()),
-    isBctnTab ? getBctnReportAsync(ticker, 2025) : Promise.resolve(null),
-    Promise.resolve(getAvailableBctnTickers(2025)),
+    isBctnTab ? getBctnReportAsync(ticker) : Promise.resolve(null),
+    Promise.resolve(getAvailableBctnTickers()),
     isArticlesTab ? getStockArticlesAsync(ticker, manifestItem.n) : Promise.resolve(null),
   ])
 

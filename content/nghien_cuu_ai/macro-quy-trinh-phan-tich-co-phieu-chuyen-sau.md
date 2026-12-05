@@ -1,7 +1,7 @@
 ---
 title: "Quy trinh phan tich co phieu chuyen sau"
 ticker: "MACRO"
-date: "18/10/2026"
+date: "05/12/2026"
 score: null
 classification: ""
 price: null
@@ -10,34 +10,16 @@ upside: null
 filename: "Quy trinh phan tich co phieu chuyen sau.docx"
 ---
 
+Mô tả
+Nghiên cứu chuyên sâu, dự phóng tương lai doanh nghiệp và so sánh tối ưu hóa phân bổ vốn giữa các mã cổ phiếu. Sử dụng khi người dùng hỏi về mã cổ phiếu, yêu cầu phân tích, dự báo doanh nghiệp hoặc hỏi nên đầu tư cổ phiếu nào.
+
+Chỉ dẫn
+
 # QUY TRÌNH PHÂN TÍCH CHUYÊN SÂU & HỆ ĐIỂM ĐỊNH GIÁ DUY NHẤT (BENCHMARK GỬI TIẾT KIỆM LÃI KÉP 10%/NĂM = 100 ĐIỂM)
 
 Tài liệu hợp nhất này kết tinh toàn bộ quy trình phân tích 5 trụ cột, phương pháp bóc tách tài sản ngầm đặc thù tại thị trường Việt Nam và cơ chế chấm điểm của 4 trường phái quỹ đầu tư huyền thoại thế giới (Warren Buffett/Berkshire Hathaway – Owner's Earnings & Hurdle Rate; Joel Greenblatt/Gotham Capital – EV/EBIT & ROIC; Seth Klarman/Baupost Group – Catalyst-Driven SOTP; Cliff Asness/AQR Capital – Quality & Governance Multiplier) thành MỘT HỆ ĐIỂM DUY NHẤT để xếp hạng trực tiếp mọi cổ phiếu.
 
----
-
-## PHẦN 1: QUY TRÌNH TRUY XUẤT DỮ LIỆU VÉT CẠN (ZERO-MISS DATA RETRIEVAL)
-
-Mỗi khi người dùng hỏi về một mã cổ phiếu [MÃ_CỔ_PHIẾU], một nhóm cổ phiếu, hoặc yêu cầu so sánh phân bổ vốn:
-
-### Bước 1: Tìm kiếm vét cạn trong Google Drive & Tệp đính kèm
-- Truy vấn chuẩn khi hỏi về mã cụ thể:
-- Gọi công cụ `drive:search_files` với truy vấn `title contains '[MÃ_CỔ_PHIẾU]'` và đặt `page_size=50`.
-- Thu thập toàn bộ các tệp liên quan trong thư mục "Nghiên cứu chuyên sâu AI": Báo cáo định giá chuyên sâu (`[MÃ_CỔ_PHIẾU].docx`, `.md`, `.pdf`), BCTC & Thuyết minh Công ty mẹ (`*_ThuyetMinh_CongTyMe.md`), BCTC & Thuyết minh Hợp nhất (`*_ThuyetMinh_HopNhat.md`), Tài liệu & Biên bản ĐHĐCĐ (`*_ChiTiet_AGM_*.md`).
-- Truy vấn khi hỏi "Nên đầu tư mã nào trong kho dữ liệu?":
-- Tìm thư mục `title = 'Nghiên cứu chuyên sâu AI'` và liệt kê toàn bộ các tệp/thư mục con mới cập nhật (`modifiedTime` gần nhất).
-- Đọc toàn văn (Full-Content Reading):
-- Bắt buộc gọi `drive:read_file_content` để đọc toàn bộ nội dung của tất cả các tệp tìm được (kết hợp đọc tệp đính kèm trong hội thoại) trước khi phân tích. Tuyệt đối không lấy dữ liệu từ các thư mục cá nhân khác ngoài thư mục nghiên cứu cổ phiếu.
-
-### Bước 2: Đối chiếu Dữ liệu Thời gian thực trên Internet
-
-Sử dụng `google:search` để cập nhật:
-- Thị giá mới nhất, vốn hóa, khối lượng giao dịch, P/E, P/B của [MÃ_CỔ_PHIẾU] và các công ty con/liên kết niêm yết.
-- BCTC quý/bán niên/năm mới nhất vừa công bố, lịch sử chia cổ tức, tiến độ pháp lý dự án, khởi công nhà máy/nhà xưởng, quy hoạch và bảng giá đất địa phương.
-
----
-
-## PHẦN 2: KHUNG PHÂN TÍCH CHUYÊN SÂU 5 TRỤ CỘT (5-PILLAR FORENSIC ANALYSIS)
+## PHẦN 1: KHUNG PHÂN TÍCH CHUYÊN SÂU 5 TRỤ CỘT (5-PILLAR FORENSIC ANALYSIS)
 
 ### Trụ cột 1: Chất lượng Tài chính & Bóc tách Bảng Cân đối (Forensic Balance Sheet)
 - Chất lượng lợi nhuận: Bóc tách lợi nhuận cốt lõi vs. lợi nhuận tài chính/bất thường; đối chiếu Dòng tiền hoạt động (OCF) và Dòng tiền tự do (FCF) với LNST.
@@ -85,7 +67,7 @@ SOTP Chuẩn hóa = Giá trị Mảng Cốt lõi đang chạy (DCF) + Tiền m�
 
 ---
 
-## PHẦN 3: HỆ ĐIỂM DUY NHẤT – THANG ĐIỂM LÃI KÉP CHUẨN HÓA (GỬI TIẾT KIỆM 10%/NĂM = 100 ĐIỂM)
+## PHẦN 2: HỆ ĐIỂM DUY NHẤT – THANG ĐIỂM LÃI KÉP CHUẨN HÓA (GỬI TIẾT KIỆM 10%/NĂM = 100 ĐIỂM)
 
 Mọi cổ phiếu sau khi phân tích đều được quy về MỘT CON SỐ ĐIỂM DUY NHẤT dựa trên Tốc độ Sinh lời Lãi kép Kỳ vọng Điều chỉnh Rủi ro (Risk-Adjusted Expected CAGR) so với gửi tiết kiệm ngân hàng.
 
@@ -137,18 +119,9 @@ R_SOTP = min( 8,0%/năm , [ (SOTP Chuẩn hóa / Vốn hóa hiện tại)^(1/5) 
 
 ### 3. Bảng Trình Bày Chuẩn Bắt Buộc Ở Cuối Mỗi Bài Phân Tích
 
-Ở cuối mọi bài định giá cổ phiếu, bắt buộc xuất ra 2 Bảng Tổng Hợp Duy Nhất sau đây:
+Ở cuối mọi bài định giá cổ phiếu, bắt buộc xuất ra  Bảng Tổng Hợp Duy Nhất sau đây:
 
-#### BẢNG A: BÓC TÁCH ĐIỂM SỐ CHUẨN HÓA CỦA [MÃ_CỔ_PHIẾU] (SO VỚI GỬI TIẾT KIỆM = 100 ĐIỂM)
-- Mốc chuẩn: Gửi tiết kiệm 12 tháng tái tục lãi kép (10,00%/năm) = 100 ĐIỂM.
-- 1. Cổ tức tiền mặt nhận trực tiếp (Y_div): [A]%/năm => [A*10] điểm.
-- 2. Lợi nhuận giữ lại tái đầu tư (Y_ret * K_ROIC): [B]%/năm => [B*10] điểm.
-- 3. Phần thưởng Biên an toàn Tài sản (R_SOTP): +[C]%/năm => +[C*10] điểm.
-- 4. Hệ số Quản trị & Minh bạch (G-Score): Nhân [G].
-
-=> TỔNG ĐIỂM XẾP HẠNG CHUẨN HÓA CỦA [MÃ_CP] = [ĐIỂM] ĐIỂM (Tốc độ lãi kép kỳ vọng [Tổng]%/năm).
-
-#### BẢNG B: MÔ PHỎNG LÃI KÉP 100 TRIỆU ĐỒNG TRONG 5 NĂM (GỬI TIẾT KIỆM VS. ĐẦU TƯ [MÃ_CỔ_PHIẾU])
+####  MÔ PHỎNG LÃI KÉP 100 TRIỆU ĐỒNG TRONG 5 NĂM (GỬI TIẾT KIỆM VS. ĐẦU TƯ [MÃ_CỔ_PHIẾU])
 
 So sánh giá trị tích lũy của 100 triệu đồng sau 1 năm, 3 năm, 5 năm và Điểm số quy chuẩn giữa:
 - 0. Gửi Tiết kiệm 10%/năm (Đáo hạn gộp gốc + lãi): 1 năm (110,0 tr) | 3 năm (133,1 tr) | 5 năm (161,1 tr) | CAGR 10,00%/năm => 100 ĐIỂM.

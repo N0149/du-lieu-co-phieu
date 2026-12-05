@@ -17,10 +17,10 @@ export async function GET(
   try {
     const { searchParams } = new URL(request.url)
     const yearParam = searchParams.get('year')
-    const year = yearParam ? parseInt(yearParam, 10) : 2025
+    const year = yearParam ? parseInt(yearParam, 10) : undefined
 
     const bctnData = await getBctnReportAsync(ticker, year)
-    const availableTickers = getAvailableBctnTickers(year)
+    const availableTickers = getAvailableBctnTickers()
 
     return NextResponse.json(
       { bctnData, availableTickers },

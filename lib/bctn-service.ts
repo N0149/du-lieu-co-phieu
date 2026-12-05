@@ -143,139 +143,168 @@ function formatMarkdownToHtml(markdown: string): string {
   return html
 }
 
-const EXTERNAL_DIR = 'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat\\BCTN_2026'
+const IS_LOCAL_DEV = process.env.NODE_ENV !== 'production' && process.platform === 'win32'
+const EXTERNAL_DIRS = IS_LOCAL_DEV
+  ? [
+      'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat\\BCTN_2026',
+      'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat\\BCTN_2025',
+    ]
+  : []
 
-export function hasBctnReport(ticker: string, year = 2025): boolean {
+export function hasBctnReport(ticker: string, year?: number): boolean {
   if (!ticker) return false
   const sym = ticker.toUpperCase().trim()
+  const yearsToCheck = year ? [year] : [2026, 2025]
 
-  // 1. Kiểm tra thư mục ngoài
-  if (fs.existsSync(EXTERNAL_DIR)) {
-    const extPath = path.join(EXTERNAL_DIR, `${sym}_BCTN_${year}.md`)
-    if (fs.existsSync(extPath)) return true
+  for (const y of yearsToCheck) {
+    if (IS_LOCAL_DEV) {
+      for (const extDir of EXTERNAL_DIRS) {
+        if (fs.existsSync(/*turbopackIgnore: true*/ extDir)) {
+          const extPath = path.join(extDir, `${sym}_BCTN_${y}.md`)
+          if (fs.existsSync(/*turbopackIgnore: true*/ extPath)) return true
+        }
+      }
+    }
+
+    const localPath = path.join(process.cwd(), 'content', 'bctn', String(y), `${sym}_BCTN_${y}.md`)
+    if (fs.existsSync(/*turbopackIgnore: true*/ localPath)) return true
+
+    if (hasR2ManifestKey(`content/bctn/${y}/${sym}_BCTN_${y}.md`)) return true
   }
 
-  // 2. Kiểm tra thư mục nội bộ dự án
-  const localPath = path.join(process.cwd(), 'content', 'bctn', String(year), `${sym}_BCTN_${year}.md`)
-  if (fs.existsSync(localPath)) return true
-
-  // 3. Fallback: kiểm tra trên R2 manifest (Production khi loại trừ content/bctn khỏi bundle)
-  return hasR2ManifestKey(`content/bctn/${year}/${sym}_BCTN_${year}.md`)
+  return false
 }
 
-let _cachedBctnTickers: { year: number; list: string[]; time: number } | null = null
+const _cachedBctnTickers = new Map<string, { list: string[]; time: number }>()
 
-export function getAvailableBctnTickers(year = 2025): string[] {
+export function getAvailableBctnTickers(year?: number): string[] {
+  const cacheKey = year ? String(year) : 'all'
   const now = Date.now()
-  if (_cachedBctnTickers && _cachedBctnTickers.year === year && now - _cachedBctnTickers.time < 60000) {
-    return _cachedBctnTickers.list
+  const cached = _cachedBctnTickers.get(cacheKey)
+  if (cached && now - cached.time < 60000) {
+    return cached.list
   }
 
   const tickerSet = new Set<string>()
-
-  // 1. Quét thư mục ngoài (ưu tiên nguồn trực tiếp mới nhất)
-  if (fs.existsSync(EXTERNAL_DIR)) {
-    try {
-      fs.readdirSync(EXTERNAL_DIR)
-        .filter((f) => f.endsWith('.md'))
-        .forEach((f) => {
-          const parts = f.split('_')
-          if (parts.length >= 2 && parts[0]) {
-            tickerSet.add(parts[0].toUpperCase())
-          }
-        })
-    } catch {
-      // ignore
-    }
-  }
-
-  // 2. Quét thư mục nội bộ content/bctn/{year}
-  const localDir = path.join(process.cwd(), 'content', 'bctn', String(year))
-  if (fs.existsSync(localDir)) {
-    try {
-      fs.readdirSync(localDir)
-        .filter((f) => f.endsWith('.md'))
-        .forEach((f) => {
-          const parts = f.split('_')
-          if (parts.length >= 2 && parts[0]) {
-            tickerSet.add(parts[0].toUpperCase())
-          }
-        })
-    } catch {
-      // ignore
-    }
-  }
-
-  // 3. Fallback: quét từ R2 manifest khi content/bctn không nằm trong bundle
-  for (const key of listR2KeysByPrefix(`content/bctn/${year}/`)) {
-    if (!key.endsWith('.md')) continue
-    const base = path.basename(key)
-    const parts = base.split('_')
+  const addFileTicker = (filename: string) => {
+    if (!filename.endsWith('.md')) return
+    const parts = path.basename(filename).split('_')
     if (parts.length >= 2 && parts[0]) {
       tickerSet.add(parts[0].toUpperCase())
     }
   }
 
+  // 1. Quét thư mục ngoài (ưu tiên nguồn trực tiếp mới nhất)
+  if (IS_LOCAL_DEV) {
+    for (const extDir of EXTERNAL_DIRS) {
+      if (!fs.existsSync(/*turbopackIgnore: true*/ extDir)) continue
+      try {
+        fs.readdirSync(/*turbopackIgnore: true*/ extDir).forEach((f) => {
+          if (year && !f.endsWith(`_${year}.md`)) return
+          addFileTicker(f)
+        })
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  // 2. Quét thư mục nội bộ content/bctn/{year}
+  const baseDir = path.join(process.cwd(), 'content', 'bctn')
+  if (year) {
+    const localDir = path.join(baseDir, String(year))
+    if (fs.existsSync(localDir)) {
+      try {
+        fs.readdirSync(localDir).forEach(addFileTicker)
+      } catch {}
+    }
+  } else if (fs.existsSync(baseDir)) {
+    try {
+      const yearDirs = fs
+        .readdirSync(baseDir)
+        .filter((d) => fs.statSync(path.join(baseDir, d)).isDirectory() && !isNaN(Number(d)))
+      for (const y of yearDirs) {
+        fs.readdirSync(path.join(baseDir, y)).forEach(addFileTicker)
+      }
+    } catch {}
+  }
+
+  // 3. Fallback: quét từ R2 manifest khi content/bctn không nằm trong bundle
+  const r2Prefix = year ? `content/bctn/${year}/` : 'content/bctn/'
+  for (const key of listR2KeysByPrefix(r2Prefix)) {
+    addFileTicker(key)
+  }
+
   const result = Array.from(tickerSet).sort((a, b) => a.localeCompare(b))
-  _cachedBctnTickers = { year, list: result, time: now }
+  _cachedBctnTickers.set(cacheKey, { list: result, time: now })
   return result
 }
 
-export function getBctnReport(ticker: string, targetYear = 2025): BctnReportData | null {
+export function getBctnReport(ticker: string, targetYear?: number): BctnReportData | null {
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
 
-  const availableYears: number[] = []
+  const availableYearsSet = new Set<number>()
 
-  // Tìm các năm có dữ liệu
+  // Tìm các năm có dữ liệu trong content/bctn
   const baseDir = path.join(process.cwd(), 'content', 'bctn')
   if (fs.existsSync(baseDir)) {
     const yearDirs = fs
       .readdirSync(baseDir)
       .filter((d) => fs.statSync(path.join(baseDir, d)).isDirectory() && !isNaN(Number(d)))
       .map(Number)
-      .sort((a, b) => b - a)
 
     for (const y of yearDirs) {
       const p = path.join(baseDir, String(y), `${sym}_BCTN_${y}.md`)
       if (fs.existsSync(p)) {
-        availableYears.push(y)
+        availableYearsSet.add(y)
       }
     }
   }
 
-  // Kiểm tra EXTERNAL_DIR
-  if (fs.existsSync(EXTERNAL_DIR)) {
-    const extPath = path.join(EXTERNAL_DIR, `${sym}_BCTN_${targetYear}.md`)
-    if (fs.existsSync(extPath) && !availableYears.includes(targetYear)) {
-      availableYears.push(targetYear)
+  // Kiểm tra tất cả EXTERNAL_DIRS
+  if (IS_LOCAL_DEV) {
+    for (const extDir of EXTERNAL_DIRS) {
+      if (!fs.existsSync(/*turbopackIgnore: true*/ extDir)) continue
+      for (const y of [2026, 2025]) {
+        const extPath = path.join(extDir, `${sym}_BCTN_${y}.md`)
+        if (fs.existsSync(/*turbopackIgnore: true*/ extPath)) {
+          availableYearsSet.add(y)
+        }
+      }
     }
   }
 
+  const availableYears = Array.from(availableYearsSet).sort((a, b) => b - a)
   if (availableYears.length === 0) {
     return null
   }
 
-  const selectedYear = availableYears.includes(targetYear) ? targetYear : availableYears[0]
+  const selectedYear =
+    targetYear && availableYears.includes(targetYear) ? targetYear : availableYears[0]
 
-  // Tìm file path ưu tiên: EXTERNAL_DIR -> local content
+  // Tìm file path ưu tiên: EXTERNAL_DIRS -> local content
   let filePath = path.join(baseDir, String(selectedYear), `${sym}_BCTN_${selectedYear}.md`)
-  if (fs.existsSync(EXTERNAL_DIR)) {
-    const extPath = path.join(EXTERNAL_DIR, `${sym}_BCTN_${selectedYear}.md`)
-    if (fs.existsSync(extPath)) {
-      filePath = extPath
+  if (IS_LOCAL_DEV) {
+    for (const extDir of EXTERNAL_DIRS) {
+      if (!fs.existsSync(/*turbopackIgnore: true*/ extDir)) continue
+      const extPath = path.join(extDir, `${sym}_BCTN_${selectedYear}.md`)
+      if (fs.existsSync(/*turbopackIgnore: true*/ extPath)) {
+        filePath = extPath
+        break
+      }
     }
   }
 
-  if (!fs.existsSync(filePath)) {
+  if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
     return null
   }
 
-  const raw = fs.readFileSync(filePath, 'utf-8')
+  const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf-8')
   return parseBctnMarkdown(sym, selectedYear, availableYears, raw)
 }
 
-export async function getBctnReportAsync(ticker: string, targetYear = 2025): Promise<BctnReportData | null> {
+export async function getBctnReportAsync(ticker: string, targetYear?: number): Promise<BctnReportData | null> {
   const local = getBctnReport(ticker, targetYear)
   if (local) return local
 
@@ -299,7 +328,8 @@ export async function getBctnReportAsync(ticker: string, targetYear = 2025): Pro
   availableYears.sort((a, b) => b - a)
   if (availableYears.length === 0) return null
 
-  const selectedYear = availableYears.includes(targetYear) ? targetYear : availableYears[0]
+  const selectedYear =
+    targetYear && availableYears.includes(targetYear) ? targetYear : availableYears[0]
   const key = yearKeyMap.get(selectedYear)
   if (!key) return null
 

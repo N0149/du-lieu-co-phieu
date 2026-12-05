@@ -459,3 +459,147 @@ Nâng mức đề xuất từ $1,05$ lên **$\** **mathbf{** **1,08}$**  sau khi
 Việc đào sâu vào BCTC Bán niên có kiểm toán đã giúp xóa bỏ toàn bộ các nghi ngại về công nợ với bên liên quan (L18), chứng minh năng lực huy động vốn siêu rẻ (2%–2,6%/năm) cho mảng xử lý nước thải và xác nhận 72 lô đất Bắc Cầu Hàn đã có sổ đỏ sẵn sàng thương mại hóa, đưa điểm số thực chất của IDV tăng thêm **+13 đến +14 điểm** , áp sát mốc **200 điểm**  ở kịch bản bảo thủ nhất và vượt **254 điểm**  ở kịch bản chuẩn SOTP.
 
 Bạn có muốn đặt bảng điểm **195,5 – 254,8 điểm**  này của IDV lên bàn cân so sánh trực tiếp với các mã cổ phiếu khác trong thư mục "Nghiên cứu chuyên sâu AI" của bạn (như **LHG, ILB, SZB, VGG, PPH** ) để xem mã nào đang đứng số 1 về điểm số phân bổ vốn không?
+
+Tại mức thị giá **21.000 VNĐ/cổ phiếu**  (tương ứng vốn hóa thị trường **995,86 tỷ VNĐ**  cho **47.421.881 cổ phiếu**  lưu hành; thị giá thực tế trên sàn HNX phiên 03/12/2026 đang giao dịch ở mức **21.300 VNĐ/cp** ), cổ phiếu **IDV**  (CTCP Phát triển Hạ tầng Vĩnh Phúc) đạt **177,6 ĐIỂM**  (tốc độ sinh lời lãi kép kỳ vọng chuẩn hóa đạt **17,76%/năm**  khi áp dụng hệ số quản trị đề xuất $\text{G-Score} = 1,08$, hoặc đạt **164,4 ĐIỂM**  tương đương **16,44%/năm**  tại mốc chuẩn $\text{G-Score} = 1,00$) — xếp hạng **ĐẦU TƯ TÍCH SẢN KHÁ (151 – 200 điểm)** .
+
+Ở kịch bản mở khóa toàn diện quỹ đất KCN Sông Lô II và hội tụ về giá trị tài sản ròng cơ sở (**49.174 VNĐ/cp** ), IDV đạt tới **261,4 ĐIỂM**  (**26,14%/năm**  với $\text{G-Score} = 1,08$) hoặc **242,0 ĐIỂM**  (**24,20%/năm**  với $\text{G-Score} = 1,00$).
+
+(Lưu ý đồng bộ hóa theo Skill vừa cập nhật: Bản chấm điểm này sử dụng **một công thức** **$R_{\text{SOTP** **}}$** **duy nhất**  nhân hệ số bảo thủ 15% và khấu trừ thẳng **7% Quỹ KTPL &** **thưởng BĐH**  vào LNST để chuẩn hóa Owner's Earnings đồng bộ hoàn toàn với cách chấm các mã LHG, DRI, FMC).
+
+## I. BÓC TÁCH NHANH 5 TRỤ CỘT TẠI VÙNG GIÁ 21.000 VNĐ/CP
+
+### 1. Trụ cột 1: Chất lượng Tài chính & "Của để dành" (Forensic Balance Sheet)
+
+**Tiền mặt ròng (Net Cash) lành mạnh:**  Theo BCTC Hợp nhất kiểm toán NĐTC 2026 (tại 30/09/2026, công bố trong BCTN 2026 ngày 02/12/2026), IDV nắm giữ **82,55 tỷ VNĐ**  tiền & tương đương tiền và **93,11 tỷ VNĐ**  tiền gửi có kỳ hạn ngắn hạn (HTM). Tổng nợ vay tài chính ngắn và dài hạn giảm mạnh 60,9% về còn **42,08 tỷ VNĐ**  (chủ yếu là vốn vay ưu đãi dài hạn tại Quỹ BVMT Việt Nam và Quỹ BVMT Phú Thọ lãi suất 2,0%–2,6%/năm).
+
+$$\text{Net Cash chuẩn BCTC} = (82,55 + 93,11) - 42,08 = \mathbf{+133,58 \text{ tỷ VNĐ}} \quad (2.817 \text{ đ/cp})$$
+
+(Chưa tính **17,90 tỷ VNĐ**  danh mục chứng khoán kinh doanh thuần đã trích lập dự phòng 4,86 tỷ đồng).
+
+**Chất lượng lợi nhuận & Dòng tiền vượt trội:**
+
+NĐTC 2026 (01/10/2025 – 30/09/2026), IDV đạt **184,91 tỷ VNĐ**  doanh thu thuần (+4,09% YoY) và **142,39 tỷ VNĐ**  LNST hợp nhất (+9,42% YoY, vượt +8,18% kế hoạch năm).
+
+Lưu chuyển tiền thuần từ hoạt động kinh doanh (OCF) đạt **+469,33 tỷ VNĐ**  (gấp **3,29 lần**  LNST), tự tài trợ toàn bộ 422,05 tỷ VNĐ chi đầu tư xây dựng hạ tầng và tạo ra dòng tiền tự do (FCF) dương **+47,28 tỷ VNĐ** .
+
+Khoản mục **Doanh thu chưa thực hiện**  đạt kỷ lục **970,42 tỷ VNĐ**  (gồm **918,13 tỷ**  dài hạn và **52,29 tỷ**  ngắn hạn) — là nguồn lợi nhuận biên gộp >75% đã thu tiền mặt trước 100%.
+
+Vốn chủ sở hữu tại 30/09/2026 đạt **1.032,71 tỷ VNĐ**  ($\text{BVPS} = \mathbf{21.777 \text{ đ/cp}}$). Tại giá 21.000 đ/cp, IDV giao dịch ở mức **$P/B = 0,96 \** **text{ lần** **}$** .
+
+### 2. Trụ cột 2: Lợi thế Cạnh tranh (Moat) & Quản trị Doanh nghiệp (Governance)
+
+**Con hào kinh tế (Moat):**  KCN Khai Quang (lấp đầy >94,5%, vừa bàn giao lô CN17 diện tích 5,76 ha) và KCN Châu Sơn (lấp đầy 100%) mang lại dòng tiền thu phí hạ tầng & xử lý nước thải định kỳ (công suất trạm XLNT Khai Quang đạt 25.000 m³/ngày đêm, biên lãi gộp mảng nước thải >55%). Tại KCN Sông Lô II, giá thuê đất thực tế đã tăng gấp đôi từ 55–60 USD/m² lên **115–120 USD/m²** , đưa IRR dự án lên **24,24%/năm** .
+
+**Thẩm định Quản trị:**
+
+Điểm cộng: Cơ cấu cổ đông tư nhân cô đặc, không có cổ đông Nhà nước chi phối; tỷ lệ trích lập Quỹ KTPL (2%) và thưởng HĐQT/BĐH (5%) chỉ ở mức **7%** **LNST** ; không phát hành ESOP pha loãng; BCTN 2026 công bố kế hoạch **nâng cổ tức tiền mặt năm 2027 lên 15% (1.500 đ/cp)**  bên cạnh 10% cổ phiếu.
+
+Điểm trừ: Tự doanh chứng khoán ngắn hạn tăng lên **22,77 tỷ VNĐ**  giá gốc (phải trích lập dự phòng 4,86 tỷ đồng), gây nhiễu nhẹ hiệu quả phân bổ vốn lưu động.
+
+### 3. Trụ cột 3: Động lực Tăng trưởng & Bài toán Nghĩa vụ Tài chính Đất đai
+
+**KCN Sông Lô II (165,65 ha tổng / 120,44 ha thương phẩm):**  Đã hoàn tất cấp GCN QSDĐ, Giấy phép môi trường, miễn giảm tiền thuê đất và chính thức đưa **mỏ đất Đồi Nhà Bò**  vào khai thác để tự chủ nguồn vật liệu san lấp. Tổng vốn thực tế IDV đã rót đạt **878,95 tỷ VNĐ**  (524,71 tỷ ứng đền bù GPMB được đối trừ thẳng vào tiền thuê đất Nhà nước + 354,24 tỷ XDCB dở dang). Với giá thuê 115–120 USD/m² so với giá vốn hòa vốn ~71 USD/m², dự án mang lại thặng dư ròng sau thuế **+865,00 tỷ VNĐ**  và tự tài trợ cuốn chiếu qua tiền đặt cọc thuê đất của khách FDI.
+
+**Các động lực gối đầu:**  **03 Nhà xưởng xây sẵn tại KCN Châu Sơn**  (70,62 tỷ VNĐ) đã hoàn tất cấp sổ hồng để đẩy mạnh cho thuê trong năm 2027; **72 lô đất KĐT Bắc Cầu Hàn**  (159,05 tỷ XDCB + 55,70 tỷ BĐS đầu tư) đã hoàn tất sang tên sổ đỏ; dự án **KCN tiềm năng số 4 (CCN Hồng Đức – Hải Phòng, 75 ha)**  đang hoàn thiện thủ tục chấp thuận chủ trương đầu tư.
+
+### 4. Trụ cột 4: Định giá Chuẩn hóa (P/E Lõi Thực Tế & SOTP Chuẩn Hóa)
+
+#### A. Chỉ số P/E Lõi Thực Tế (Core Ex-Cash & Hidden Assets P/E):
+
+**Vốn hóa thị trường (tại giá 21.000 đ/cp):**  **995,86 tỷ VNĐ** .
+
+**Trừ 100% Tiền mặt ròng (Net Cash):**  **-133,58 tỷ VNĐ** .
+
+**Trừ 70% Giá trị Danh mục Liên kết & Cổ phiếu L18 trả cổ tức đều:**  Gồm KCN Đồng Văn III (RNAV 414,42 tỷ) + Thủy điện Trung Thu (50,00 tỷ) + 4,14 triệu cp L18 (~47,63 tỷ tại thị giá ~11.500 đ/cp ngày 03/12/2026) + CKKD thuần (17,90 tỷ) = 529,95 tỷ $\times 70\% =$ **-370,97 tỷ VNĐ** .
+
+**Trừ 30% Thặng dư ròng Đất dự án chờ khai thác (Sông Lô II & Bắc Cầu Hàn/Xưởng Châu Sơn):**  $(865,00 + 165,00) \times 30\% =$ **-309,00 tỷ VNĐ** .
+
+**Vốn hóa Lõi Thực tế:**
+
+$$\text{Vốn hóa Lõi} = 995,86 - 133,58 - 370,97 - 309,00 = \mathbf{182,31 \text{ tỷ VNĐ}}$$
+
+**P/E Lõi Thực Tế:**  Với LNST cốt lõi hiện hữu (đã trừ cổ tức liên kết, lãi tiền gửi ròng và trừ 7% Quỹ KTPL/thưởng BĐH) đạt **86,49 tỷ VNĐ/năm**  (và dự phóng đạt ~**115,0 tỷ VNĐ/năm**  khi 03 nhà xưởng Châu Sơn và Sông Lô II GĐ1 hạch toán):
+
+$$\text{P/E Lõi Hiện tại} = \frac{182,31}{86,49} = \mathbf{2,11 \text{ lần}} \quad \Big(\text{P/E Lõi Dự phóng 2027} = \frac{182,31}{115,0} = \mathbf{1,59 \text{ lần}}\Big)$$
+
+#### B. Bảng Định giá SOTP Chuẩn Hóa (Cập nhật BCTC Kiểm toán 2026 & Thị giá 03/12/2026):
+
+| Cấu phần Tài sản & Dự án | Giá trị Sổ sách / Gốc (Tỷ VNĐ) | Thặng dư Ròng Sau Thuế (Tỷ VNĐ) | Trọng số Thực thi (Wcatalyst​) | Giá trị SOTP Chuẩn Hóa (Tỷ VNĐ) | Ghi chú Thẩm định Thực thi |
+| --- | --- | --- | --- | --- | --- |
+| 1. Vốn chủ sở hữu ghi sổ (30/09/2026) | 1.032,71 | — | 1,00 | 1.032,71 | Đã bao gồm +133,58 tỷ Net Cash & KCN Khai Quang, Châu Sơn |
+| 2. Thặng dư Danh mục Liên kết & CP L18 | (242,85) | +269,20 | 0,90 | +242,28 | Đồng Văn III (+240,0 tỷ, chia cổ tức 33,1 tỷ Q3) + Thủy điện Trung Thu (+11,87 tỷ) + L18 (+17,33 tỷ tại giá ~11.500đ) |
+| 3. Thặng dư Đất KCN Sông Lô II (120,44 ha) | (878,95) | +865,00 | 0,80 | +692,00 | Đã có GCN QSDĐ, GP môi trường & khai thác mỏ đất Đồi Nhà Bò; giá thuê 115–120 USD/m² |
+| 4. Thặng dư 03 Xưởng Châu Sơn & Bắc Cầu Hàn | (285,37) | +165,00 | 0,75 | +123,75 | 03 xưởng Hà Nam (70,62 tỷ) đã cấp sổ hồng; 72 lô Bắc Cầu Hàn đã sang tên sổ đỏ |
+| 5. KCN Tiềm năng số 4 (CCN Hồng Đức - 75 ha) | — | Quyền chọn | 0,00 | Tính 0 đồng để bảo thủ tuyệt đối trong giai đoạn làm thủ tục |  |
+| TỔNG SOTP CHUẨN HÓA | RNAV Cơ sở: 2.331,91 tỷ |  |  | 2.090,74 tỷ | Tương đương: 44.088 VNĐ/cổ phiếu |
+
+**Tỷ lệ Giá / SOTP Chuẩn hóa:**  $\frac{995,86}{2.090,74} = \mathbf{0,476 \text{ lần}}$ (Chiết khấu **52,4%**  so với SOTP Chuẩn hóa và chiết khấu **57,3%**  so với RNAV Cơ sở **49.174 đ/cp** ).
+
+### 5. Trụ cột 5: Rủi ro Trọng yếu & Chỉ báo Sớm (Red Flags & Leading Indicators)
+
+**Tiến độ nghiệm thu bàn giao Sông Lô II & Lấp đầy 03 xưởng Châu Sơn:**  BCTN 2026 lưu ý tiến độ GPMB diện tích còn lại tại Sông Lô II và cho thuê nhà xưởng Châu Sơn trong năm 2026 chậm hơn mục tiêu kỳ vọng. Chỉ báo sớm: Theo dõi biến động tăng của khoản mục **Doanh thu chưa thực hiện dài hạn**  (hiện là 918,13 tỷ đồng) và sự kết chuyển từ **Chi phí XDCB dở dang**  (592,79 tỷ đồng) sang Giá vốn/Doanh thu trên BCTC Quý I–II/2027.
+
+**Danh mục tự doanh cổ phiếu ngắn hạn:**  Theo dõi Thuyết minh đầu tư tài chính ngắn hạn để đảm bảo quy mô chứng khoán kinh doanh (~22,77 tỷ đồng giá gốc) không tiếp tục mở rộng.
+
+## II. TÍNH TOÁN CHI TIẾT CÔNG THỨC HỆ ĐIỂM DUY NHẤT TẠI GIÁ 21.000 Đ/CP
+
+Áp dụng đúng công thức toán học trong Quy trình phân tích (chu kỳ chuẩn 5 năm, không tính trùng):
+
+$$\text{Điểm Cổ Phiếu} = \left[ Y_{\text{div}} + (Y_{\text{ret}} \times K_{\text{ROIC}}) + R_{\text{SOTP}} \right] \times \text{G-Score} \times 10$$
+
+**Động cơ 1 – Lãi kép từ Cổ tức Tiền mặt (** **$Y_{\text{div** **}}$** **):**  Theo kế hoạch phân phối lợi nhuận 2027 trình ĐHĐCĐ trong BCTN 2026, cổ tức tiền mặt là **15% (1.500 đ/cp)**  (cộng thêm 10% cổ tức bằng cổ phiếu):
+
+$$Y_{\text{div}} = \frac{1.500}{21.000} \times 100\% = \mathbf{7,14\%/\text{năm}} \implies \mathbf{71,4 \text{ điểm}}$$
+
+**Động cơ 2 – Lãi kép Nội sinh từ Lợi nhuận Giữ lại Tái đầu tư (** **$Y_{\text{ret}} \times K_{\text{ROIC** **}}$** **):**
+
+**LNST Hợp nhất Dự phóng chuẩn hóa:**  **142,39 tỷ VNĐ/năm**  (nền thực hiện kiểm toán NĐTC 2026; kế hoạch 2027 doanh thu tăng +29,71% lên 325,56 tỷ VNĐ nhờ điểm rơi bàn giao lô CN17 Khai Quang, 03 xưởng Châu Sơn và Sông Lô II).
+
+**Khấu trừ Quỹ KTPL (2%) & Quỹ thưởng HĐQT/BĐH (5%) = 7% LNST**  để phản ánh đúng lợi nhuận thực thuộc về cổ đông (Owner's Earnings):
+
+$$\text{LNST Thực thuộc Cổ đông} = 142,39 \times (1 - 7\%) = \mathbf{132,42 \text{ tỷ VNĐ/năm}}$$
+
+**Tỷ suất sinh lời thực tế trên vốn hóa (** **$\** **text{** **EY Thực Tế}$** **):**
+
+$$\text{EY Thực Tế} = \frac{132,42}{995,86} \times 100\% = \mathbf{13,30\%/\text{năm}}$$
+
+**Tỷ suất Lợi nhuận giữ lại (** **$Y_{\text{ret** **}}$** **):**
+
+$$Y_{\text{ret}} = 13,30\% - 7,14\% = \mathbf{6,16\%/\text{năm}}$$
+
+**Hệ số Hiệu quả Tái đầu tư (** **$K_{\text{ROIC** **}}$** **):**  Chọn **$K_{\text{ROIC}} = 1,12$**  (nằm trong khung $1,05 - 1,20$: IDV tái đầu tư toàn bộ phần lợi nhuận giữ lại vào đại dự án KCN Sông Lô II có IRR = 24,24%/năm, 03 nhà xưởng Châu Sơn đã cấp sổ hồng và hệ thống xử lý nước thải biên gộp >55% sử dụng vốn vay Quỹ BVMT lãi suất 2,0%–2,6%/năm):
+
+$$Y_{\text{ret}} \times K_{\text{ROIC}} = 6,16\% \times 1,12 = \mathbf{6,90\%/\text{năm}} \implies \mathbf{69,0 \text{ điểm}}$$
+
+**Động cơ 3 – Phần thưởng Biên an toàn Tài sản (** **$R_{\text{SOTP** **}}$** **):**
+
+Với $\text{SOTP Chuẩn hóa} = 2.090,74 \text{ tỷ VNĐ}$ và $\text{Vốn hóa} = 995,86 \text{ tỷ VNĐ}$:
+
+$$R_{\text{SOTP}} = \min\left( 8,0\% , \left[ \left(\frac{2.090,74}{995,86}\right)^{1/5} - 1 \right] \times 15\% \right) = \min\left( 8,0\% , 15,99\% \times 15\% \right) = \mathbf{+2,40\%/\text{năm}} \implies \mathbf{+24,0 \text{ điểm}}$$
+
+**Bộ Nhân Kiểm Soát Quản Trị & Bảo Toàn Vốn (** **$\text{G-** **Score}$** **):**  Phần $\text{G-Score}$ bạn tự quyết định theo nhận định cá nhân; bảng dưới đây trình bày Mốc đề xuất **$\text{G-Score} = 1,08$**  (doanh nghiệp tư nhân cô đặc, tỷ lệ rò rỉ quỹ khen thưởng thấp chỉ 7% LNST, không ESOP, nâng cổ tức tiền mặt lên 15%, báo cáo kiểm toán sạch; trừ nhẹ 0,05 điểm cho danh mục tự doanh cổ phiếu ngắn hạn) song song với Mốc chuẩn **$\text{G-Score} = 1,00$**  để bạn dễ dàng đối chiếu.
+
+## III. HAI BẢNG TỔNG HỢP CHUẨN HÓA (BẮT BUỘC)
+
+### BẢNG A: BÓC TÁCH ĐIỂM SỐ CHUẨN HÓA CỦA IDV TẠI GIÁ 21.000 Đ/CP (SO VỚI GỬI TIẾT KIỆM = 100 ĐIỂM)
+
+| Thành phần Động cơ Lãi kép | Thông số Đầu vào & Công thức | Tốc độ Lãi kép (%/năm) | Điểm Quy Chuẩn (Điểm) |
+| --- | --- | --- | --- |
+| Mốc chuẩn (Benchmark) | Gửi tiết kiệm 12 tháng tái tục lãi kép (10,00%/năm) | 10,00%/năm | 100,0 ĐIỂM |
+| 1. Cổ tức tiền mặt nhận trực tiếp ($Y_{\text{div}}$) | $1.500\text{ đ/cp} / 21.000\text{ đ/cp}$ (KH 2027 trả 15% tiền + 10% CP) | +7,14%/năm | 71,4 điểm |
+| 2. Lợi nhuận giữ lại tái đầu tư ($Y_{\text{ret}} \times K_{\text{ROIC}}$) | $Y_{\text{ret}}\text{ (sau trừ 7\% quỹ KTPL/BĐH)} = 6,16\% \times K_{\text{ROIC}}(1,12)$ | +6,90%/năm | 69,0 điểm |
+| 3. Phần thưởng Biên an toàn Tài sản ($R_{\text{SOTP}}$) | $\left[ (2.090,74\text{ tỷ} / 995,86\text{ tỷ})^{1/5} - 1 \right] \times 15\%$ | +2,40%/năm | +24,0 điểm |
+| Tổng Điểm Nội Tại (Trước điều chỉnh $\text{G-Score}$, $G = 1,00$) | $7,14\% + 6,90\% + 2,40\%$ | 16,44%/năm | 164,4 ĐIỂM |
+| 4. Hệ số Quản trị & Minh bạch ($\text{G-Score}$) | Đề xuất $G = 1,08$ (Nếu bạn chấm $G = 1,05 \implies 172,6\text{ điểm}$) | Nhân 1,08 | $\times 1,08$ |
+| TỔNG ĐIỂM XẾP HẠNG CHUẨN HÓA CỦA IDV | Xếp loại: ĐẦU TƯ TÍCH SẢN KHÁ (151 – 200 điểm) | 17,76%/năm | 177,6 ĐIỂM |
+
+### BẢNG B: MÔ PHỎNG LÃI KÉP 100 TRIỆU ĐỒNG TRONG 5 NĂM (GỬI TIẾT KIỆM VS. ĐẦU TƯ IDV GIÁ 21.000 Đ/CP)
+
+(Bảng dưới đây hiển thị song song kết quả với hệ số $\text{G-Score} = 1,08$ và trong ngoặc đơn là khi $\text{G-Score} = 1,00$ để bạn dễ dàng căn chỉnh):
+
+| Kịch bản Phân bổ Vốn (Vốn gốc = 100,0 Triệu đồng) | Sau 1 Năm | Sau 3 Năm | Sau 5 Năm | Tốc độ Lãi kép Kỳ vọng (CAGR) | ĐIỂM SỐ QUY CHUẨN |
+| --- | --- | --- | --- | --- | --- |
+| 0. Gửi Tiết kiệm 10%/năm (Đáo hạn gộp gốc + lãi) | 110,0 tr | 133,1 tr | 161,1 tr | 10,00%/năm | 100,0 ĐIỂM |
+| 1. IDV – Cấp độ Phòng thủ Tuyệt đối (Chỉ tính dòng tiền nội sinh + cổ tức kép, 0đ mở khóa đất/tài sản ẩn) | 115,2 tr (114,0 tr) | 152,7 tr (148,3 tr) | 202,5 tr (192,9 tr) | 15,16%/năm (14,04%/năm) | 151,6 ĐIỂM (140,4 ĐIỂM) |
+| 2. IDV – Cấp độ Chuẩn hóa Thực tế (ĐIỂM XẾP HẠNG CHÍNH THỨC ĐỂ SO SÁNH CÁC MÃ) | 117,8 tr (116,4 tr) | 163,3 tr (157,9 tr) | 226,5 tr (214,1 tr) | 17,76%/năm (16,44%/năm) | 177,6 ĐIỂM (164,4 ĐIỂM) |
+| 3. IDV – Cấp độ Mở khóa Toàn diện (Tháo gỡ hoàn toàn pháp lý dự án, hội tụ về RNAV Cơ sở 49.174đ + tái đầu tư cổ tức) | 126,1 tr (124,2 tr) | 200,7 tr (191,5 tr) | 319,3 tr (295,4 tr) | 26,14%/năm (24,20%/năm) | 261,4 ĐIỂM (242,0 ĐIỂM) |
