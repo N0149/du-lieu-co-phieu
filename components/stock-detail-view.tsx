@@ -1089,8 +1089,8 @@ export function StockDetailView({
       },
       {
         id: 'bctc' as StockDetailTab,
-        label: 'Thuyết Minh BCTC',
-        shortLabel: 'Thuyết minh',
+        label: 'BCTC Đầy Đủ & Chi Tiết',
+        shortLabel: 'BCTC Chi Tiết',
         icon: ScrollText,
         iconColor: 'text-emerald-400',
         badge: (hasBctcQ3 || hasBctcBanNien || hasBctc2025 || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
@@ -2605,14 +2605,14 @@ export function StockDetailView({
             requiredTier="member"
             variant="blur"
             blurHeight={340}
-            title="Đăng nhập để xem Thuyết Minh Báo Cáo Tài Chính"
+            title="Đăng nhập để xem BCTC Đầy Đủ & Chi Tiết"
             subtitle="Đăng nhập tài khoản miễn phí để tra cứu chi tiết từng khoản mục nợ vay, dự án dở dang, người mua trả tiền trước không cần đọc PDF."
             features={[
               'Chi tiết danh mục hàng tồn kho, dự án xây dựng dở dang và trích lập dự phòng',
               'Bóc tách người mua trả tiền trước và nợ phải trả theo từng ngân hàng/đối tác',
               'Đầy đủ dữ liệu Hợp nhất & Công ty mẹ',
             ]}
-            ctaText="Đăng nhập để xem Thuyết minh BCTC"
+            ctaText="Đăng nhập để xem BCTC đầy đủ và chi tiết"
           >
             <StockBctcReportView
             ticker={ticker}

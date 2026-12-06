@@ -1,0 +1,21 @@
+{
+  "symbol": "DMX",
+  "events": [
+    {
+      "date": "2025-12-09",
+      "cashVnd": null,
+      "stockPct": 150,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 150.0%"
+      ]
+    },
+    {
+      "date": "2026-08-17",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 40%"
+      ]
+    }
+  ]
+}

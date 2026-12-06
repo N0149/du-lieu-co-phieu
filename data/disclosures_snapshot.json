@@ -1118,6 +1118,19 @@
     "is_important": 1
   },
   {
+    "id": "vci_12252340",
+    "symbol": "DMX",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Đầu tư Điện Máy Xanh",
+    "title": "DMX: Thông báo về ngày đăng ký cuối cùng tạm ứng cổ tức bằng tiền mặt năm 2026",
+    "doc_type": "CO_TUC",
+    "doc_type_label": "Cổ tức & Quyền",
+    "published_at": "2026-12-04 14:06:18",
+    "file_url": "https://cdn.fiingroup.vn/medialib/82/I/2026/05/25/17143136321500700_DMX.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 1
+  },
+  {
     "id": "cf_DMX_2026-12-04_9169d8ae4b",
     "symbol": "DMX",
     "exchange": "HOSE",
@@ -4420,6 +4433,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12249649",
+    "symbol": "DMX",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Đầu tư Điện Máy Xanh",
+    "title": "DMX: Nghị quyết HĐQT về việc điều chỉnh ngày ĐKCC tạm ứng cổ tức năm 2026 bằng tiền",
+    "doc_type": "CO_TUC",
+    "doc_type_label": "Cổ tức & Quyền",
+    "published_at": "2026-12-02 17:48:29",
+    "file_url": "https://cdn.fiingroup.vn/medialib/82/I/2026/05/25/17143136321500700_DMX.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 1
+  },
+  {
     "id": "cf_DMX_2026-12-02_c751979b89",
     "symbol": "DMX",
     "exchange": "HOSE",
@@ -6470,32 +6496,6 @@
     "doc_type_label": "Nghị quyết HĐQT",
     "published_at": "2026-12-01 17:43:00",
     "file_url": "https://cafef.vn/du-lieu/SBT-3033109/sbt-nghi-quyet-hdqt-so-232026-ngay-01122026.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_MHC_2026-12-01_13d07eaca8",
-    "symbol": "MHC",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần MHC",
-    "title": "MHC: Thông báo đơn xin từ nhiệm của TGĐ",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-01 17:43:00",
-    "file_url": "https://cafef.vn/du-lieu/MHC-3033108/mhc-thong-bao-don-xin-tu-nhiem-cua-tgd.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_QNC_2026-12-01_e99f0ef088",
-    "symbol": "QNC",
-    "exchange": "UPCOM",
-    "company_name": "Công ty Cổ phần Xi măng và Xây dựng Quảng Ninh",
-    "title": "QNC: Báo cáo tiến độ sử dụng vốn thu được từ đợt chào bán riêng lẻ năm 2026",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-01 17:42:00",
-    "file_url": "https://cafef.vn/du-lieu/QNC-3033117/qnc-bao-cao-tien-do-su-dung-von-thu-duoc-tu-dot-chao-ban-rieng-le-nam-2026.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
     "is_important": 0
   }

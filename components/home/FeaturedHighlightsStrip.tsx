@@ -6,15 +6,13 @@ import {
   Bot,
   Anchor,
   Filter,
-  Sparkles,
+  Building2,
   ArrowUpRight,
   X,
   Compass,
   Zap,
   Fish,
-  Gavel,
   Package,
-  Headphones,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -24,7 +22,6 @@ const SECTOR_PILLS = [
   { label: 'Cảng biển', href: '/cang-bien', icon: Anchor },
   { label: 'Điện NSMO', href: '/nganh-dien', icon: Zap },
   { label: 'Thủy sản', href: '/thuy-san', icon: Fish },
-  { label: 'Đấu thầu ĐTC', href: '/dau-thau', icon: Gavel },
   { label: 'Hải quan', href: '/xuat-nhap-khau', icon: Package },
 ]
 
@@ -70,6 +67,13 @@ export function FeaturedHighlightsStrip() {
               Kết nối AI (MCP)
             </Link>
             <Link
+              href="/stock/MWG"
+              prefetch={false}
+              className="rounded-md border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold text-violet-300 hover:bg-violet-500/20 transition-colors"
+            >
+              Phân tích Doanh nghiệp
+            </Link>
+            <Link
               href="/cang-bien"
               prefetch={false}
               className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/20 transition-colors"
@@ -82,13 +86,6 @@ export function FeaturedHighlightsStrip() {
               className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors"
             >
               Bộ lọc 1.530+ mã
-            </Link>
-            <Link
-              href="/nghien-cuu-ai"
-              prefetch={false}
-              className="rounded-md border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold text-violet-300 hover:bg-violet-500/20 transition-colors"
-            >
-              Nghiên cứu AI & Audio
             </Link>
           </div>
           <button
@@ -165,7 +162,37 @@ export function FeaturedHighlightsStrip() {
           </div>
         </Link>
 
-        {/* 2. Alternative Data */}
+        {/* 2. Enterprise Deep Dive (Promoted to #2) */}
+        <Link
+          href="/stock/MWG"
+          prefetch={false}
+          className="group relative flex flex-col justify-between rounded-xl border border-violet-500/35 bg-gradient-to-br from-violet-950/25 via-[#141923]/95 to-[#141923]/90 p-3.5 shadow-sm shadow-violet-500/10 transition-all hover:border-violet-400/60 hover:bg-[#171e2b]"
+        >
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex size-7 items-center justify-center rounded-lg border border-violet-500/35 bg-violet-500/15 text-violet-400">
+                  <Building2 className="size-4" />
+                </span>
+                <span className="text-[13px] font-bold text-[#f0f3f6] group-hover:text-violet-300 transition-colors">
+                  Phân tích Doanh nghiệp
+                </span>
+              </div>
+              <span className="rounded-md border border-violet-500/30 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-300">
+                10+ Công cụ
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed text-[#9aa0a6]">
+              Đầy đủ BCTC 16 năm, Thuyết minh, Biểu đồ tài chính, ĐHĐCĐ 2026, Cổ tức, GD nội bộ & Báo cáo CTCK.
+            </p>
+          </div>
+          <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-violet-400">
+            <span>Khám phá hồ sơ doanh nghiệp (MWG)</span>
+            <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+        </Link>
+
+        {/* 3. Alternative Data */}
         <div className="group flex flex-col justify-between rounded-xl border border-sky-500/25 bg-[#141923]/90 p-3.5 transition-all hover:border-sky-400/50 hover:bg-[#171e2b]">
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -184,7 +211,7 @@ export function FeaturedHighlightsStrip() {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-[#9aa0a6]">
-              Theo dõi sản lượng thực tế trước khi ra BCTC: tàu cập cảng, thủy văn hồ điện, xuất khẩu & đấu thầu.
+              Theo dõi sản lượng thực tế trước khi ra BCTC: tàu cập cảng, thủy văn hồ điện, thủy sản & xuất nhập khẩu.
             </p>
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -208,7 +235,7 @@ export function FeaturedHighlightsStrip() {
           </div>
         </div>
 
-        {/* 3. Smart Screener & Real P/E */}
+        {/* 4. Smart Screener & Real P/E */}
         <Link
           href="/bo-loc"
           prefetch={false}
@@ -237,48 +264,6 @@ export function FeaturedHighlightsStrip() {
             <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </Link>
-
-        {/* 4. AI Research & Audio */}
-        <div className="group flex flex-col justify-between rounded-xl border border-violet-500/25 bg-[#141923]/90 p-3.5 transition-all hover:border-violet-400/50 hover:bg-[#171e2b]">
-          <div>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <Link
-                href="/nghien-cuu-ai"
-                prefetch={false}
-                className="flex items-center gap-2 text-[13px] font-bold text-[#f0f3f6] hover:text-violet-300 transition-colors"
-              >
-                <span className="flex size-7 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/15 text-violet-400">
-                  <Sparkles className="size-4" />
-                </span>
-                <span>Nghiên cứu AI & Audio</span>
-              </Link>
-              <span className="rounded-md border border-violet-500/30 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-300">
-                RNAV
-              </span>
-            </div>
-            <p className="text-xs leading-relaxed text-[#9aa0a6]">
-              Chấm điểm định giá lãi kép 5 trụ cột, bóc tách tài sản ngầm RNAV & nghe tóm tắt 94+ báo cáo phân tích.
-            </p>
-          </div>
-          <div className="mt-2.5 flex items-center justify-between gap-2">
-            <Link
-              href="/nghien-cuu-ai"
-              prefetch={false}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-400 hover:text-violet-300 transition-colors"
-            >
-              <span>Xem điểm AI 360</span>
-              <ArrowUpRight className="size-3" />
-            </Link>
-            <Link
-              href="/bao-cao"
-              prefetch={false}
-              className="inline-flex items-center gap-1 rounded-md border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-violet-300 hover:bg-violet-500/20 transition-colors"
-            >
-              <Headphones className="size-3" />
-              <span>Kho 94+ Báo cáo</span>
-            </Link>
-          </div>
-        </div>
       </div>
     </section>
   )
