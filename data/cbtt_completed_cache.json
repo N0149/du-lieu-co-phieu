@@ -7508,5 +7508,15 @@
     "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET DHCD/VN/PVP_Nghiquyet_DHDCD bat thuong_2026.pdf",
     "source": "Vietstock_Document",
     "alerted_at": "2026-12-04 20:52:19"
+  },
+  "vts_news_1521187": {
+    "ticker": "SZG",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "SZG: Nghị quyết Đại hội đồng cổ đông bất thường năm 2026",
+    "date": "06/12/2026 22:57",
+    "url": "https://vietstock.vn/2026/12/szg-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-nam-2026-737-1521187.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-07 03:42:16"
   }
 }
