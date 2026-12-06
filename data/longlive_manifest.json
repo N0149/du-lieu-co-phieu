@@ -1864,7 +1864,7 @@
       "roe": 5.3,
       "port": false,
       "g": "Hàng Tiêu dùng",
-      "s2": "Hàng c�� nhân & Gia dụng",
+      "s2": "Hàng cá nhân & Gia dụng",
       "w1": null,
       "d": "2026-11-25",
       "div": 400,
@@ -3971,7 +3971,7 @@
     },
     {
       "t": "CDR",
-      "n": "Công ty Cổ phần Xây dựng Cao su Đ���ng Nai",
+      "n": "Công ty Cổ phần Xây dựng Cao su Đồng Nai",
       "s": "Xây dựng, xây lắp",
       "e": "",
       "et": "nonbank",
@@ -9860,7 +9860,7 @@
     {
       "t": "GTD",
       "n": "Công ty Cổ phần Giầy Thượng Đình",
-      "s": "Da gi���y",
+      "s": "Da giầy",
       "e": "",
       "et": "nonbank",
       "px": 90,
@@ -10328,7 +10328,7 @@
     },
     {
       "t": "HBS",
-      "n": "Công ty Cổ phần Chứng khoán Hòa Bình",
+      "n": "Công ty C�� phần Chứng khoán Hòa Bình",
       "s": "Công ty Chứng khoán",
       "e": "",
       "et": "stock",
@@ -10448,7 +10448,7 @@
     },
     {
       "t": "HCM",
-      "n": "Công ty C��� phần Chứng khoán Thành phố Hồ Chí Minh",
+      "n": "Công ty Cổ phần Chứng khoán Thành phố Hồ Chí Minh",
       "s": "Công ty Chứng khoán",
       "e": "",
       "et": "stock",
@@ -15420,7 +15420,7 @@
     },
     {
       "t": "MCP",
-      "n": "Công ty Cổ phần In và Bao bì M�� Châu",
+      "n": "Công ty Cổ phần In và Bao bì Mỹ Châu",
       "s": "Thùng, hộp, bao bì",
       "e": "",
       "et": "nonbank",
@@ -29007,7 +29007,7 @@
     },
     {
       "t": "VEC",
-      "n": "Tổng Công ty C�� phần Điện tử và Tin học Việt Nam",
+      "n": "Tổng Công ty Cổ phần Điện tử và Tin học Việt Nam",
       "s": "Các thiết bị điện tử",
       "e": "",
       "et": "nonbank",
@@ -31204,7 +31204,7 @@
       "pb": 0.19,
       "roe": 0.9,
       "port": false,
-      "g": "D���ch vụ Tiêu dùng",
+      "g": "Dịch vụ Tiêu dùng",
       "s2": "Du lịch và Giải trí",
       "w1": -25,
       "d": "2026-12-04",

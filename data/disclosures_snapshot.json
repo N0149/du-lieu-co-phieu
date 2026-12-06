@@ -1,5 +1,18 @@
 [
   {
+    "id": "cf_VNM_2026-12-06_2815bedc1d",
+    "symbol": "VNM",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Sữa Việt Nam",
+    "title": "10 năm trước nông dân phải đổ bỏ sữa, nay siêu nhà máy 800 triệu lít lớn nhất Đông Nam Á của Vinamilk lại thiếu nguyên liệu",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-06 12:47:00",
+    "file_url": "https://cafef.vn/10-nam-truoc-nong-dan-phai-do-bo-sua-nay-sieu-nha-may-800-trieu-lit-lon-nhat-dong-nam-a-cua-vinamilk-lai-thieu-nguyen-lieu-188261206124805933.chn?utm_source=du-lieu.chn",
+    "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
     "id": "cf_DGW_2026-12-05_9c1e53ffe2",
     "symbol": "DGW",
     "exchange": "HOSE",
@@ -5538,6 +5551,19 @@
     "is_important": 0
   },
   {
+    "id": "cf_DGC_2026-12-02_4f9f2eb515",
+    "symbol": "DGC",
+    "exchange": "HOSE",
+    "company_name": "",
+    "title": "Cổ phiếu DGC của Hóa chất Đức Giang được đưa ra khỏi diện hạn chế giao dịch",
+    "doc_type": "CANH_BAO_KIEM_SOAT",
+    "doc_type_label": "Cảnh báo & Kiểm soát",
+    "published_at": "2026-12-02 07:47:00",
+    "file_url": "https://cafef.vn/co-phieu-dgc-cua-hoa-chat-duc-giang-duoc-dua-ra-khoi-dien-han-che-giao-dich-188261202074807911.chn?utm_source=du-lieu.chn",
+    "source": "CafeF_Sở",
+    "is_important": 1
+  },
+  {
     "id": "cf_UPC_2026-12-02_a963ed653e",
     "symbol": "UPC",
     "exchange": "UPCOM",
@@ -6470,32 +6496,6 @@
     "doc_type_label": "Công bố thông tin",
     "published_at": "2026-12-01 17:46:00",
     "file_url": "https://cafef.vn/du-lieu/TAL-3033114/tal-bao-cao-ket-qua-phat-hanh-co-phieu-esop.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_SBT_2026-12-01_c0685dfa93",
-    "symbol": "SBT",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Thành Thành Công - Biên Hòa",
-    "title": "SBT: Nghị quyết HĐQT thông qua hồ sơ đăng ký chào bán trái phiếu ra công chúng",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-01 17:45:00",
-    "file_url": "https://cafef.vn/du-lieu/SBT-3033110/sbt-nghi-quyet-hdqt-thong-qua-ho-so-dang-ky-chao-ban-trai-phieu-ra-cong-chung.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_SBT_2026-12-01_0c1f41dcb6",
-    "symbol": "SBT",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Thành Thành Công - Biên Hòa",
-    "title": "SBT: Nghị quyết HĐQT số 23/2026 ngày 01/12/2026",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-01 17:43:00",
-    "file_url": "https://cafef.vn/du-lieu/SBT-3033109/sbt-nghi-quyet-hdqt-so-232026-ngay-01122026.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
     "is_important": 0
   }
