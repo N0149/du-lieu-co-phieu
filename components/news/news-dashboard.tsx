@@ -39,6 +39,31 @@ export type NewsSnapshotItem = {
   tickers?: string[]
   category: string
   summary?: string
+  resolveId?: string
+}
+
+type ExtendedDisclosure = CorporateDisclosure & {
+  resolveId?: string
+}
+
+function normalizeTitleKey(title: string): string {
+  return (title || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 90)
+}
+
+function parseSortableTime(dateStr: string): number {
+  if (!dateStr) return 0
+  const trimmed = dateStr.trim()
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(trimmed) && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(trimmed)) {
+    const ms = Date.parse(trimmed.replace(' ', 'T') + '+07:00')
+    if (!Number.isNaN(ms)) return ms
+  }
+  const ms = Date.parse(trimmed)
+  return Number.isNaN(ms) ? 0 : ms
 }
 
 type TabType = 'cong-bo' | 'giao-dich-noi-bo' | 'all' | 'thi-truong' | 'co-phieu' | 'saved'
@@ -119,7 +144,13 @@ export function NewsDashboard({
   const [watchlistOnly, setWatchlistOnly] = useState(false)
   const [userWatchlist, setUserWatchlist] = useState<string[]>(initialWatchlist)
   const [news, setNews] = useState<NewsSnapshotItem[]>(initialNews)
-  const [disclosures, setDisclosures] = useState<CorporateDisclosure[]>(initialDisclosures)
+  const [disclosures, setDisclosures] = useState<ExtendedDisclosure[]>(initialDisclosures)
+  const [watchlistDisclosures, setWatchlistDisclosures] = useState<ExtendedDisclosure[]>([])
+  const [watchlistNews, setWatchlistNews] = useState<NewsSnapshotItem[]>([])
+  const [watchlistStockPrices, setWatchlistStockPrices] = useState<Record<string, { px: number | null; w1: number | null }>>({})
+  const [watchlistDays, setWatchlistDays] = useState<7 | 14 | 30>(30)
+  const [isLoadingWatchlistFeed, setIsLoadingWatchlistFeed] = useState(false)
+  const [resolvingLinkId, setResolvingLinkId] = useState<string | null>(null)
   const [discExchange, setDiscExchange] = useState<string>('ALL')
   const [discImportantOnly, setDiscImportantOnly] = useState<boolean>(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -129,6 +160,11 @@ export function NewsDashboard({
   const [, setTick] = useState(0)
   const [mounted, setMounted] = useState(false)
   const [insiderRefreshTrigger, setInsiderRefreshTrigger] = useState(0)
+
+  const mergedStockPriceMap = useMemo(
+    () => ({ ...stockPriceMap, ...watchlistStockPrices }),
+    [stockPriceMap, watchlistStockPrices]
+  )
 
 
   useEffect(() => {
@@ -255,6 +291,100 @@ export function NewsDashboard({
 
   const lastFetchedNewsAtRef = useRef<number>(initialNews.length > 0 ? Date.now() : 0)
   const lastFetchedDiscAtRef = useRef<number>(initialDisclosures.length > 0 ? Date.now() : 0)
+  const isFetchingWatchlistRef = useRef(false)
+  const watchlistLoadedKeyRef = useRef<string>('')
+
+  // Lấy lịch sử nội bộ (30 ngày) + tin mới toàn sàn cho từng mã trong Watchlist (tốc độ tức thì)
+  const fetchWatchlistFeed = useCallback(async (tickers: string[], days: number = 30, force = false) => {
+    const clean = Array.from(new Set(tickers.map((t) => t.trim().toUpperCase()).filter(Boolean)))
+    if (clean.length === 0) {
+      setWatchlistDisclosures([])
+      setWatchlistNews([])
+      watchlistLoadedKeyRef.current = ''
+      return
+    }
+    if (isFetchingWatchlistRef.current && !force) return
+
+    const key = `${[...clean].sort().join(',')}|${days}`
+    isFetchingWatchlistRef.current = true
+    if (force) setIsRefreshing(true)
+    else setIsLoadingWatchlistFeed(true)
+
+    try {
+      const res = await fetch(
+        `/api/watchlist/feed?symbols=${encodeURIComponent(clean.join(','))}&days=${days}${force ? '&refresh=true' : ''}`
+      )
+      if (res.ok) {
+        const data = await res.json()
+        if (Array.isArray(data.disclosures)) {
+          setWatchlistDisclosures(data.disclosures)
+        }
+        if (Array.isArray(data.news)) {
+          setWatchlistNews(data.news)
+        }
+        if (data.stockPrices && typeof data.stockPrices === 'object') {
+          setWatchlistStockPrices((prev) => ({ ...prev, ...data.stockPrices }))
+        }
+        if (data.meta?.asOf) {
+          setLastUpdated(new Date(data.meta.asOf))
+        }
+        watchlistLoadedKeyRef.current = key
+      }
+    } catch (err) {
+      console.error('Error fetching watchlist feed:', err)
+    } finally {
+      isFetchingWatchlistRef.current = false
+      setIsLoadingWatchlistFeed(false)
+      if (force) setIsRefreshing(false)
+    }
+  }, [])
+
+  // Tự động kích hoạt tải dữ liệu Watchlist theo khung thời gian đã chọn (7/14/30 ngày)
+  useEffect(() => {
+    if (!watchlistOnly || userWatchlist.length === 0) return
+    const key = `${[...userWatchlist].map((t) => t.toUpperCase()).sort().join(',')}|${watchlistDays}`
+    if (watchlistLoadedKeyRef.current !== key) {
+      fetchWatchlistFeed(userWatchlist, watchlistDays, false)
+    }
+  }, [watchlistOnly, userWatchlist, watchlistDays, fetchWatchlistFeed])
+
+  // Lazy-resolve link gốc cho các bài từ Vietcap IQ chưa có URL trực tiếp
+  const handleResolveAndOpen = useCallback(
+    async (resolveId: string, exchange = 'HOSE', itemId?: string, kind: 'disclosure' | 'news' = 'disclosure') => {
+      if (!resolveId || resolvingLinkId) return
+      setResolvingLinkId(itemId || resolveId)
+      try {
+        const res = await fetch(
+          `/api/articles/resolve-link?id=${encodeURIComponent(resolveId)}&exchange=${encodeURIComponent(exchange || 'HOSE')}`
+        )
+        if (res.ok) {
+          const json = await res.json()
+          const resolvedUrl = json?.data?.link
+          if (resolvedUrl) {
+            if (kind === 'disclosure') {
+              setWatchlistDisclosures((prev) =>
+                prev.map((it) =>
+                  it.resolveId === resolveId ? { ...it, file_url: resolvedUrl, resolveId: undefined } : it
+                )
+              )
+            } else {
+              setWatchlistNews((prev) =>
+                prev.map((it) =>
+                  it.resolveId === resolveId ? { ...it, link: resolvedUrl, resolveId: undefined } : it
+                )
+              )
+            }
+            window.open(resolvedUrl, '_blank', 'noopener,noreferrer')
+          }
+        }
+      } catch (err) {
+        console.warn('Error resolving article link:', err)
+      } finally {
+        setResolvingLinkId(null)
+      }
+    },
+    [resolvingLinkId]
+  )
 
   // Tự động kiểm tra và làm mới tin tức khi chuyển sang tab tin tức (nếu quá 30s)
   useEffect(() => {
@@ -282,6 +412,10 @@ export function NewsDashboard({
   useEffect(() => {
     const pollInterval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return
+      if (watchlistOnly && userWatchlist.length > 0) {
+        fetchWatchlistFeed(userWatchlist, watchlistDays, false)
+        return
+      }
       if (activeTab === 'cong-bo') {
         fetchDisclosures(false)
       } else {
@@ -299,11 +433,59 @@ export function NewsDashboard({
       clearInterval(pollInterval)
       clearInterval(tickInterval)
     }
-  }, [activeTab, fetchDisclosures, fetchNews])
+  }, [activeTab, watchlistOnly, userWatchlist, watchlistDays, fetchDisclosures, fetchNews, fetchWatchlistFeed])
+
+  // Hợp nhất dữ liệu công bố 90 ngày theo mã khi bật Watchlist
+  const effectiveDisclosures = useMemo(() => {
+    if (!watchlistOnly || watchlistDisclosures.length === 0) return disclosures
+    const map = new Map<string, ExtendedDisclosure>()
+    for (const item of watchlistDisclosures) {
+      const key = `${(item.symbol || '').toUpperCase()}:${normalizeTitleKey(item.title)}`
+      map.set(key, item)
+    }
+    for (const item of disclosures) {
+      const sym = (item.symbol || '').toUpperCase()
+      if (!userWatchlist.includes(sym)) continue
+      const key = `${sym}:${normalizeTitleKey(item.title)}`
+      const existing = map.get(key)
+      if (!existing) {
+        map.set(key, item)
+      } else if (!existing.file_url && item.file_url) {
+        map.set(key, { ...existing, file_url: item.file_url, resolveId: undefined })
+      }
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => parseSortableTime(b.published_at || '') - parseSortableTime(a.published_at || '')
+    )
+  }, [watchlistOnly, watchlistDisclosures, disclosures, userWatchlist])
+
+  // Hợp nhất tin tức 90 ngày theo mã khi bật Watchlist
+  const effectiveNews = useMemo(() => {
+    if (!watchlistOnly || watchlistNews.length === 0) return news
+    const map = new Map<string, NewsSnapshotItem>()
+    for (const item of watchlistNews) {
+      const key = normalizeTitleKey(item.title) || item.id
+      map.set(key, item)
+    }
+    for (const item of news) {
+      const t = item.ticker?.toUpperCase()
+      const matches =
+        (t && userWatchlist.includes(t)) ||
+        (item.tickers && item.tickers.some((tk) => userWatchlist.includes(tk.toUpperCase())))
+      if (!matches) continue
+      const key = normalizeTitleKey(item.title) || item.id
+      if (!map.has(key)) {
+        map.set(key, item)
+      }
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => parseSortableTime(b.pubDate || '') - parseSortableTime(a.pubDate || '')
+    )
+  }, [watchlistOnly, watchlistNews, news, userWatchlist])
 
   // Filter news
   const filteredNews = useMemo(() => {
-    let result = news
+    let result = effectiveNews
 
     // 1. Tab filter
     if (activeTab === 'saved') {
@@ -352,14 +534,14 @@ export function NewsDashboard({
     }
 
     return result
-  }, [news, activeTab, selectedSource, searchQuery, savedIds, watchlistOnly, userWatchlist])
+  }, [effectiveNews, activeTab, selectedSource, searchQuery, savedIds, watchlistOnly, userWatchlist])
 
   const displayedNews = useMemo(() => {
     return filteredNews.slice(0, visibleCount)
   }, [filteredNews, visibleCount])
 
   const filteredDisclosures = useMemo(() => {
-    return disclosures.filter((item) => {
+    return effectiveDisclosures.filter((item) => {
       if (discImportantOnly && !item.is_important) return false
       if (watchlistOnly) {
         if (userWatchlist.length === 0) return false
@@ -376,16 +558,16 @@ export function NewsDashboard({
       }
       return true
     })
-  }, [disclosures, discExchange, discImportantOnly, watchlistOnly, userWatchlist, searchQuery])
+  }, [effectiveDisclosures, discExchange, discImportantOnly, watchlistOnly, userWatchlist, searchQuery])
 
   // Available unique sources
   const availableSources = useMemo(() => {
     const s = new Set<string>()
-    news.forEach((i) => {
+    effectiveNews.forEach((i) => {
       if (i.source) s.add(i.source)
     })
     return ['all', ...Array.from(s)]
-  }, [news])
+  }, [effectiveNews])
 
   return (
     <div className="min-h-screen w-full bg-[#0b0d11] text-[#9aa0a6] font-sans antialiased">
@@ -536,6 +718,13 @@ export function NewsDashboard({
             <button
               type="button"
               onClick={() => {
+                if (watchlistOnly && userWatchlist.length > 0) {
+                  fetchWatchlistFeed(userWatchlist, watchlistDays, true)
+                  if (activeTab === 'giao-dich-noi-bo') {
+                    setInsiderRefreshTrigger((t) => t + 1)
+                  }
+                  return
+                }
                 if (activeTab === 'cong-bo') {
                   fetchDisclosures(true)
                 } else if (activeTab === 'giao-dich-noi-bo') {
@@ -544,14 +733,16 @@ export function NewsDashboard({
                   fetchNews(true)
                 }
               }}
-              disabled={isRefreshing}
+              disabled={isRefreshing || isLoadingWatchlistFeed}
               className="flex h-7.5 items-center gap-1.5 rounded border border-[#232a36] bg-[#12161f] px-2 text-xs text-[#8b949e] transition-colors hover:border-[#384356] hover:text-white"
               title="Nhấn để quét dữ liệu mới nhất ngay lập tức"
             >
-              <RefreshCw className={cn('size-3.5', isRefreshing && 'animate-spin text-emerald-400')} />
+              <RefreshCw className={cn('size-3.5', (isRefreshing || isLoadingWatchlistFeed) && 'animate-spin text-emerald-400')} />
               <span className="hidden sm:inline font-medium text-[11px]">
-                {isRefreshing
-                  ? activeTab === 'cong-bo'
+                {isRefreshing || isLoadingWatchlistFeed
+                  ? watchlistOnly
+                    ? 'Đang quét Watchlist…'
+                    : activeTab === 'cong-bo'
                     ? 'Đang quét Sở…'
                     : activeTab === 'giao-dich-noi-bo'
                     ? 'Đang quét CĐNB…'
@@ -583,6 +774,31 @@ export function NewsDashboard({
                 <Star className={cn('size-3.5', watchlistOnly ? 'fill-black' : 'fill-amber-400')} />
                 <span>Watchlist ({userWatchlist.length} mã)</span>
               </button>
+
+              {/* Bộ chọn khung thời gian cho Watchlist (7N / 14N / 30N) */}
+              {watchlistOnly && userWatchlist.length > 0 && (
+                <div className="flex items-center rounded-lg border border-amber-500/30 bg-[#12161f] p-0.5 shrink-0">
+                  {([7, 14, 30] as const).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => {
+                        setWatchlistDays(d)
+                        setVisibleCount(40)
+                      }}
+                      className={cn(
+                        'rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+                        watchlistDays === d
+                          ? 'bg-amber-500/20 text-amber-300'
+                          : 'text-[#8b949e] hover:text-white'
+                      )}
+                      title={`Lọc tin tức & công bố trong ${d} ngày gần nhất`}
+                    >
+                      {d} ngày
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* 2. Nút Tin nhạy cảm giá & bộ lọc 3 sàn (khi ở tab công bố) */}
               {activeTab === 'cong-bo' && (
@@ -639,8 +855,18 @@ export function NewsDashboard({
 
             {/* Tag thông báo số mã đang lọc */}
             {watchlistOnly && userWatchlist.length > 0 && (
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-[#9EACB9] shrink-0 truncate max-w-md">
-                <span className="text-[#64748b]">Đang lọc:</span>
+              <div className="hidden sm:flex items-center gap-2 text-[11px] text-[#9EACB9] shrink-0 max-w-lg">
+                {isLoadingWatchlistFeed ? (
+                  <span className="inline-flex items-center gap-1.5 text-amber-400 font-medium">
+                    <RefreshCw className="size-3 animate-spin" />
+                    <span>Đang tải {watchlistDays} ngày cho {userWatchlist.length} mã…</span>
+                  </span>
+                ) : (
+                  <span className="rounded bg-amber-500/10 border border-amber-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400 shrink-0">
+                    {watchlistDays} ngày gần nhất
+                  </span>
+                )}
+                <span className="text-[#64748b] shrink-0">Đang lọc:</span>
                 <span className="font-mono text-amber-400 font-semibold truncate">
                   {userWatchlist.slice(0, 10).join(', ')}
                   {userWatchlist.length > 10 ? ` (+${userWatchlist.length - 10} mã)` : ''}
@@ -665,7 +891,7 @@ export function NewsDashboard({
         >
           <InsiderActionsView
             initialActions={initialInsiderActions}
-            disclosures={disclosures}
+            disclosures={effectiveDisclosures}
             userWatchlist={userWatchlist}
             watchlistOnly={watchlistOnly}
             searchQuery={searchQuery}
@@ -675,6 +901,12 @@ export function NewsDashboard({
         </AuthGate>
       ) : activeTab === 'cong-bo' ? (
         <div className="w-full">
+          {watchlistOnly && isLoadingWatchlistFeed && (
+            <div className="flex items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/5 px-4 py-2 text-xs text-amber-300">
+              <RefreshCw className="size-3.5 animate-spin text-amber-400" />
+              <span>Đang đồng bộ tài liệu & công bố {watchlistDays} ngày gần nhất cho {userWatchlist.length} mã trong Watchlist…</span>
+            </div>
+          )}
 
           {/* Desktop Table Header (>= md) */}
           <div className="hidden md:flex h-10 w-full items-center border-b border-[#181d26] bg-[#0b0d11] px-4 text-xs font-medium text-[#7d8590] lg:px-6">
@@ -687,7 +919,19 @@ export function NewsDashboard({
           </div>
 
           {/* Table Body */}
-          {filteredDisclosures.length === 0 ? (
+          {watchlistOnly && isLoadingWatchlistFeed && filteredDisclosures.length === 0 ? (
+            <div className="divide-y divide-[#141820]">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="flex h-12 animate-pulse items-center gap-4 px-4 lg:px-6">
+                  <div className="h-3.5 w-20 rounded bg-[#161a22]" />
+                  <div className="h-3.5 w-12 rounded bg-[#161a22]" />
+                  <div className="h-3.5 w-28 rounded bg-[#161a22]" />
+                  <div className="h-3.5 flex-1 rounded bg-[#161a22]" />
+                  <div className="h-3.5 w-28 rounded bg-[#161a22]" />
+                </div>
+              ))}
+            </div>
+          ) : filteredDisclosures.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center text-[#64748b] px-4">
               <div className="size-12 rounded-2xl bg-[#161b24] flex items-center justify-center mb-3 text-2xl border border-[#232a36]">
                 📋
@@ -726,9 +970,10 @@ export function NewsDashboard({
             <div className="divide-y divide-[#141820]">
               {filteredDisclosures.slice(0, visibleCount).map((item, idx) => {
                 const sym = (item.symbol || '').toUpperCase()
-                const priceInfo = stockPriceMap[sym]
+                const priceInfo = mergedStockPriceMap[sym]
                 const isImportant = Boolean(item.is_important)
                 const inWatchlist = userWatchlist.includes(sym)
+                const isResolvingThis = Boolean(item.resolveId && resolvingLinkId === (item.id || item.resolveId))
 
                 return (
                   <div
@@ -801,6 +1046,15 @@ export function NewsDashboard({
                           >
                             {item.title}
                           </a>
+                        ) : item.resolveId ? (
+                          <button
+                            type="button"
+                            onClick={() => handleResolveAndOpen(item.resolveId!, item.exchange, item.id, 'disclosure')}
+                            disabled={isResolvingThis}
+                            className="text-left text-[13px] sm:text-[13.5px] font-medium text-[#e2e8f0] leading-snug hover:text-[#38bdf8] transition-colors line-clamp-3 cursor-pointer"
+                          >
+                            {item.title}
+                          </button>
                         ) : (
                           <p className="text-[13px] sm:text-[13.5px] font-medium text-[#e2e8f0] leading-snug line-clamp-3">
                             {item.title}
@@ -832,6 +1086,16 @@ export function NewsDashboard({
                               <span>Xem file</span>
                               <ExternalLink className="size-3" />
                             </a>
+                          ) : item.resolveId ? (
+                            <button
+                              type="button"
+                              onClick={() => handleResolveAndOpen(item.resolveId!, item.exchange, item.id, 'disclosure')}
+                              disabled={isResolvingThis}
+                              className="inline-flex items-center gap-1 rounded bg-sky-500/15 hover:bg-sky-500/25 px-2.5 py-1 text-[11px] font-bold text-sky-400 transition-colors border border-sky-500/30 cursor-pointer"
+                            >
+                              <span>{isResolvingThis ? 'Đang mở…' : 'Xem file'}</span>
+                              <ExternalLink className="size-3" />
+                            </button>
                           ) : (
                             <span className="text-[11px] text-[#475569] px-1">Chưa có file</span>
                           )}
@@ -896,6 +1160,16 @@ export function NewsDashboard({
                           >
                             {item.title}
                           </a>
+                        ) : item.resolveId ? (
+                          <button
+                            type="button"
+                            onClick={() => handleResolveAndOpen(item.resolveId!, item.exchange, item.id, 'disclosure')}
+                            disabled={isResolvingThis}
+                            className="text-left text-[13px] font-normal text-[#e2e8f0] leading-snug hover:text-[#38bdf8] transition-colors block truncate w-full cursor-pointer"
+                            title={item.title}
+                          >
+                            {item.title}
+                          </button>
                         ) : (
                           <p className="text-[13px] font-normal text-[#e2e8f0] leading-snug truncate" title={item.title}>
                             {item.title}
@@ -920,6 +1194,16 @@ export function NewsDashboard({
                             <span>Xem file</span>
                             <ExternalLink className="size-3" />
                           </a>
+                        ) : item.resolveId ? (
+                          <button
+                            type="button"
+                            onClick={() => handleResolveAndOpen(item.resolveId!, item.exchange, item.id, 'disclosure')}
+                            disabled={isResolvingThis}
+                            className="inline-flex items-center gap-1 rounded bg-[#161b24] hover:bg-[#222a38] px-2 py-1 text-[11px] font-medium text-[#38bdf8] transition-colors border border-[#232a36] cursor-pointer"
+                          >
+                            <span>{isResolvingThis ? 'Đang mở…' : 'Xem file'}</span>
+                            <ExternalLink className="size-3" />
+                          </button>
                         ) : (
                           <span className="text-xs text-[#475569]">—</span>
                         )}
@@ -947,6 +1231,12 @@ export function NewsDashboard({
       ) : (
         /* Main WiData Table Header */
         <div className="w-full">
+          {watchlistOnly && isLoadingWatchlistFeed && (
+            <div className="flex items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/5 px-4 py-2 text-xs text-amber-300">
+              <RefreshCw className="size-3.5 animate-spin text-amber-400" />
+              <span>Đang đồng bộ tin tức {watchlistDays} ngày gần nhất cho {userWatchlist.length} mã trong Watchlist…</span>
+            </div>
+          )}
           <div className="flex h-10 w-full items-center border-b border-[#181d26] bg-[#0b0d11] px-4 text-xs font-medium text-[#7d8590] lg:px-6">
             <div className="w-10 text-center">
               {/* Bookmark column header */}
@@ -963,7 +1253,7 @@ export function NewsDashboard({
           </div>
 
           {/* Loading skeletons */}
-          {isLoading && (
+          {(isLoading || (watchlistOnly && isLoadingWatchlistFeed && displayedNews.length === 0)) && (
             <div className="divide-y divide-[#141820]">
               {[...Array(14)].map((_, i) => (
                 <div key={i} className="flex h-12 animate-pulse items-center px-4 lg:px-6">
@@ -979,7 +1269,7 @@ export function NewsDashboard({
           )}
 
           {/* Empty State */}
-          {!isLoading && displayedNews.length === 0 && (
+          {!isLoading && !(watchlistOnly && isLoadingWatchlistFeed) && displayedNews.length === 0 && (
             <div className="flex flex-col items-center justify-center py-28 text-center text-[#64748b] px-4">
               <p className="text-sm font-semibold text-[#f1f5f9]">
                 {watchlistOnly
@@ -1090,21 +1380,36 @@ export function NewsDashboard({
                     {/* Col 3: Title + Ticker Pills (WiData Style) */}
                     <div className="flex-1 pl-2 pr-4">
                       {/* Title */}
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block text-[13px] font-normal leading-snug text-[#e2e8f0] transition-colors hover:text-[#60a5fa]"
-                      >
-                        {decodeHtmlEntities(item.title || '')}
-                      </a>
+                      {item.link ? (
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-[13px] font-normal leading-snug text-[#e2e8f0] transition-colors hover:text-[#60a5fa]"
+                        >
+                          {decodeHtmlEntities(item.title || '')}
+                        </a>
+                      ) : item.resolveId ? (
+                        <button
+                          type="button"
+                          onClick={() => handleResolveAndOpen(item.resolveId!, 'HOSE', item.id, 'news')}
+                          disabled={resolvingLinkId === (item.id || item.resolveId)}
+                          className="block text-left text-[13px] font-normal leading-snug text-[#e2e8f0] transition-colors hover:text-[#60a5fa] cursor-pointer"
+                        >
+                          {decodeHtmlEntities(item.title || '')}
+                        </button>
+                      ) : (
+                        <span className="block text-[13px] font-normal leading-snug text-[#e2e8f0]">
+                          {decodeHtmlEntities(item.title || '')}
+                        </span>
+                      )}
 
                       {/* Ticker Badges (Pills placed directly under title like WiData) */}
                       {tickersList.length > 0 && (
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           {tickersList.map((tickerCode) => {
                             if (!tickerCode || !/^[A-Z0-9]{3}$/.test(tickerCode)) return null
-                            const stockData = stockPriceMap[tickerCode]
+                            const stockData = mergedStockPriceMap[tickerCode]
                             const chg = stockData?.w1 ?? 0
                             const isPos = chg > 0
                             const isNeg = chg < 0

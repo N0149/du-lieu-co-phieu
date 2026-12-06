@@ -873,7 +873,12 @@ export function getStockArticles(
  * Trích xuất bài viết và công bố thông tin (Async)
  * Luôn đồng bộ song song CafeF live + Vietcap IQ theo mã (có cache RAM TTL 5 phút để đạt ~0ms cho lần sau)
  */
-export async function getStockArticlesAsync(ticker: string, companyName = ''): Promise<StockArticlesPayload> {
+export async function getStockArticlesAsync(
+  ticker: string,
+  companyName = '',
+  forceRefresh = false,
+  skipPreResolve = false
+): Promise<StockArticlesPayload> {
   const sym = ticker.toUpperCase().trim()
   if (!sym) {
     return { ticker: sym, companyName, total: 0, disclosureCount: 0, newsCount: 0, items: [] }
@@ -881,13 +886,13 @@ export async function getStockArticlesAsync(ticker: string, companyName = ''): P
 
   const cache = globalForArticles.__stockArticlesCache!
   const cached = cache.get(sym)
-  if (cached && Date.now() - cached.timestamp < ARTICLES_TTL_MS) {
+  if (!forceRefresh && cached && Date.now() - cached.timestamp < ARTICLES_TTL_MS) {
     return cached.payload
   }
 
   // Gộp các request trùng thời điểm cho cùng 1 mã cổ phiếu
   const inFlightMap = globalForArticles.__stockArticlesInFlight!
-  const existingFlight = inFlightMap.get(sym)
+  const existingFlight = !forceRefresh ? inFlightMap.get(sym) : undefined
   if (existingFlight) {
     return existingFlight
   }
@@ -895,7 +900,7 @@ export async function getStockArticlesAsync(ticker: string, companyName = ''): P
   const task = (async (): Promise<StockArticlesPayload> => {
     try {
       const [cafefRes, vietcapRes] = await Promise.allSettled([
-        fetchLiveDisclosuresForSymbol(sym),
+        fetchLiveDisclosuresForSymbol(sym, forceRefresh),
         fetchVietcapNewsForSymbol(sym),
       ])
 
@@ -905,10 +910,12 @@ export async function getStockArticlesAsync(ticker: string, companyName = ''): P
       const payload = getStockArticles(sym, companyName, liveDisclosures, vietcapItems)
 
       // Pre-resolve song song tối đa 8 bài mới nhất chưa có link gốc (ưu tiên tin báo chí)
-      const candidates = payload.items
-        .filter((it) => !it.link && it.resolveId)
-        .sort((a, b) => (a.type === 'news' ? -1 : 1) - (b.type === 'news' ? -1 : 1))
-        .slice(0, MAX_PRE_RESOLVE_DETAILS)
+      const candidates = skipPreResolve
+        ? []
+        : payload.items
+            .filter((it) => !it.link && it.resolveId)
+            .sort((a, b) => (a.type === 'news' ? -1 : 1) - (b.type === 'news' ? -1 : 1))
+            .slice(0, MAX_PRE_RESOLVE_DETAILS)
 
       if (candidates.length > 0) {
         await Promise.allSettled(

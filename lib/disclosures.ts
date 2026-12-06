@@ -29,8 +29,10 @@ export type CorporateDisclosure = {
 const DATA_DIR = path.resolve(process.cwd(), 'data')
 const DB_PATH = path.join(DATA_DIR, 'corporate_disclosures.db')
 const SNAPSHOT_PATH = path.join(DATA_DIR, 'disclosures_snapshot.json')
+const SNAPSHOT_30D_PATH = path.join(DATA_DIR, 'disclosures_30d.json')
 
 let cachedSnapshot: CorporateDisclosure[] | null = null
+let cachedSnapshot30d: CorporateDisclosure[] | null = null
 let dbInstance: DatabaseSync | null = null
 
 // In-memory cache cho Live Disclosures (lưu trên globalThis để giữ cache qua các lần HMR)
@@ -530,6 +532,68 @@ function loadSnapshot(): CorporateDisclosure[] {
     console.warn('[Disclosures] Error reading snapshot:', err)
   }
   return []
+}
+
+function loadSnapshot30d(): CorporateDisclosure[] {
+  if (cachedSnapshot30d) return cachedSnapshot30d
+  try {
+    if (fs.existsSync(SNAPSHOT_30D_PATH)) {
+      const raw = fs.readFileSync(SNAPSHOT_30D_PATH, 'utf-8')
+      cachedSnapshot30d = JSON.parse(raw) as CorporateDisclosure[]
+      return cachedSnapshot30d || []
+    }
+  } catch (err) {
+    console.warn('[Disclosures] Error reading 30d snapshot:', err)
+  }
+  return loadSnapshot()
+}
+
+/**
+ * Truy vấn siêu tốc công bố thông tin từ kho nội bộ (SQLite trên Local, hoặc disclosures_30d.json trên Vercel)
+ * cho danh sách nhiều mã trong Watchlist (6 mã, 20 mã VIP, hoặc 114-278 mã Admin) với độ trễ < 5ms.
+ */
+export function getInternalDisclosuresForSymbols(
+  symbols: string[],
+  days: number = 30
+): CorporateDisclosure[] {
+  const cleanSymbols = Array.from(
+    new Set(symbols.map((s) => s.trim().toUpperCase()).filter((s) => /^[A-Z0-9]{2,6}$/.test(s)))
+  )
+  if (cleanSymbols.length === 0) return []
+
+  const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+  // 1. Ưu tiên đọc trực tiếp từ SQLite cục bộ (indexed < 2ms)
+  try {
+    const db = getDisclosuresDb()
+    if (db) {
+      const placeholders = cleanSymbols.map(() => '?').join(', ')
+      const stmt = db.prepare(`
+        SELECT id, symbol, exchange, company_name, title, doc_type, doc_type_label,
+               published_at, file_url, source, is_important
+        FROM disclosures
+        WHERE symbol IN (${placeholders}) AND published_at >= ?
+        ORDER BY published_at DESC
+      `)
+      const rows = stmt.all(...cleanSymbols, cutoffDate) as CorporateDisclosure[]
+      if (rows && rows.length > 0) {
+        return rows.map((r) => ({ ...r }))
+      }
+    }
+  } catch (err) {
+    console.warn('[Disclosures] SQLite batch read error:', err)
+  }
+
+  // 2. Đọc từ kho nội bộ 35 ngày trên RAM (Vercel / Production)
+  const symbolSet = new Set(cleanSymbols)
+  const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000
+  const pool = loadSnapshot30d()
+  return pool.filter((item) => {
+    const sym = item.symbol?.toUpperCase()
+    if (!sym || !symbolSet.has(sym)) return false
+    const ts = toSortMs(item.published_at)
+    return ts === 0 || ts >= cutoffMs
+  })
 }
 
 /**

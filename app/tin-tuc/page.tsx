@@ -96,6 +96,9 @@ export default async function NewsPage(props: NewsPageProps) {
   const initialWatchlist = userWatchlistResult.items.map((it) => it.ticker)
 
   const relevantTickers = new Set<string>()
+  initialWatchlist.forEach((t) => {
+    if (t) relevantTickers.add(t.toUpperCase())
+  })
   initialDisclosures.forEach((d) => {
     if (d.symbol) relevantTickers.add(d.symbol.toUpperCase())
   })

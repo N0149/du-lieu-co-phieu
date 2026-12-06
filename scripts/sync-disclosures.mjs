@@ -31,6 +31,7 @@ const DATA_DIR = path.resolve(ROOT_DIR, "data");
 
 const DB_PATH = path.join(DATA_DIR, "corporate_disclosures.db");
 const SNAPSHOT_PATH = path.join(DATA_DIR, "disclosures_snapshot.json");
+const SNAPSHOT_30D_PATH = path.join(DATA_DIR, "disclosures_30d.json");
 
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
@@ -543,6 +544,20 @@ export function exportSnapshot(db, limit = 500) {
 
   fs.writeFileSync(SNAPSHOT_PATH, JSON.stringify(rows, null, 2), "utf-8");
   console.log(`[Snapshot] Đã xuất ${rows.length} tin CBTT mới nhất sang: ${SNAPSHOT_PATH}`);
+
+  // Xuất thêm kho nội bộ 35 ngày (minified JSON) để phục vụ lọc Watchlist tức thì (< 50ms) trên cả Vercel lẫn Local
+  const cutoffDate = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const rows30d = db.prepare(`
+    SELECT id, symbol, exchange, company_name, title, doc_type, doc_type_label,
+           published_at, file_url, source, is_important
+    FROM disclosures
+    WHERE published_at >= ?
+    ORDER BY published_at DESC
+  `).all(cutoffDate);
+
+  fs.writeFileSync(SNAPSHOT_30D_PATH, JSON.stringify(rows30d), "utf-8");
+  const sizeKb = (fs.statSync(SNAPSHOT_30D_PATH).size / 1024).toFixed(1);
+  console.log(`[Snapshot 30D] Đã xuất ${rows30d.length} tin CBTT (35 ngày gần nhất, ${sizeKb} KB) sang: ${SNAPSHOT_30D_PATH}`);
   return rows;
 }
 

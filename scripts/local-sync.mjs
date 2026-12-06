@@ -46,6 +46,7 @@ const TRACKED_DATA_TARGETS = [
   'data/company_profiles.db',
   'data/funds_snapshot.json',
   'data/disclosures_snapshot.json',
+  'data/disclosures_30d.json',
   'data/corporate_disclosures.db',
   'data/r2_content_manifest.json',
   'lib/funds-data.ts',
