@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getRequestSupabaseUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminEmail } from '@/lib/admin-auth'
+import { sendDiscordNotification } from '@/lib/discord-notify'
 
 export const dynamic = 'force-dynamic'
 
@@ -130,6 +131,15 @@ export async function POST(req: NextRequest) {
         )
       }
 
+      await sendDiscordNotification({
+        title: '🚫 Admin đã THU HỒI quyền VIP',
+        color: 0xef4444,
+        fields: [
+          { name: 'Tài khoản', value: targetUser.email || targetUser.id, inline: true },
+          { name: 'Thực hiện bởi', value: adminUser.email || 'Admin', inline: true },
+        ],
+      })
+
       return NextResponse.json({
         success: true,
         message: `Đã thu hồi quyền VIP của tài khoản ${targetUser.email}.`,
@@ -220,6 +230,17 @@ export async function POST(req: NextRequest) {
     console.log(
       `[ADMIN VIP] ${adminUser.email} đã kích hoạt ${planLabel} cho ${targetUser.email} (Hạn đến: ${vipUntilFormatted})`
     )
+
+    await sendDiscordNotification({
+      title: '👑 Admin kích hoạt VIP thủ công',
+      color: 0xf59e0b,
+      fields: [
+        { name: 'Khách hàng', value: targetUser.email || targetUser.id, inline: true },
+        { name: 'Gói kích hoạt', value: `${planLabel} (+${days} ngày)`, inline: true },
+        { name: 'Hạn VIP mới', value: vipUntilFormatted, inline: true },
+        { name: 'Thực hiện bởi', value: adminUser.email || 'Admin', inline: true },
+      ],
+    })
 
     return NextResponse.json({
       success: true,

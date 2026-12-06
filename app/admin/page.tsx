@@ -30,6 +30,7 @@ import {
   Zap,
   Ban,
   Home,
+  Bell,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { isAdminEmail } from '@/lib/admin-auth'
@@ -132,6 +133,8 @@ export default function AdminPage() {
   const [vipCustomDays, setVipCustomDays] = useState('30')
   const [vipSubmitting, setVipSubmitting] = useState(false)
   const [vipFeedback, setVipFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [discordTesting, setDiscordTesting] = useState(false)
+  const [discordFeedback, setDiscordFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const vipInputRef = useRef<HTMLInputElement>(null)
 
   // 1. Kiểm tra phiên đăng nhập người dùng hiện tại
@@ -209,6 +212,36 @@ export default function AdminPage() {
       fetchAdminData()
     }
   }, [currentUser])
+
+  const handleTestDiscord = async () => {
+    setDiscordTesting(true)
+    setDiscordFeedback(null)
+    try {
+      const authHeaders = await getAuthHeaders()
+      const res = await fetch('/api/admin/test-discord', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          ...authHeaders,
+        },
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(json.error || `HTTP ${res.status}`)
+      }
+      setDiscordFeedback({
+        type: 'success',
+        text: json.message || 'Đã gửi thông báo thử tới Discord thành công!',
+      })
+    } catch (err: any) {
+      setDiscordFeedback({
+        type: 'error',
+        text: err?.message || 'Không thể gửi tin nhắn thử tới Discord.',
+      })
+    } finally {
+      setDiscordTesting(false)
+    }
+  }
 
   // Lọc người dùng theo từ khóa tìm kiếm
   const filteredUsers = useMemo(() => {
@@ -434,6 +467,16 @@ export default function AdminPage() {
 
               <button
                 type="button"
+                onClick={handleTestDiscord}
+                disabled={discordTesting}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-300 transition-colors hover:bg-indigo-500/25 cursor-pointer disabled:opacity-50"
+              >
+                <Bell className={`size-3.5 ${discordTesting ? 'animate-pulse' : ''}`} />
+                <span>{discordTesting ? 'Đang gửi Discord...' : 'Test Discord'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={fetchAdminData}
                 disabled={dataLoading}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer disabled:opacity-50"
@@ -467,6 +510,25 @@ export default function AdminPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8 sm:px-6 space-y-6">
+        {discordFeedback && (
+          <div
+            className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-xs font-medium ${
+              discordFeedback.type === 'success'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-red-500/40 bg-red-500/10 text-red-300'
+            }`}
+          >
+            <span>{discordFeedback.text}</span>
+            <button
+              type="button"
+              onClick={() => setDiscordFeedback(null)}
+              className="rounded-lg p-1 hover:bg-white/10 cursor-pointer"
+              aria-label="Đóng"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        )}
         {/* THÔNG BÁO LỖI KHI TẢI DỮ LIỆU QUẢN TRỊ */}
         {(error || adminApiError) && (
           <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 sm:p-5">
