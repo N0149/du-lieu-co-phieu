@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import {
   Sparkles,
@@ -90,6 +90,13 @@ export function NghienCuuAiExplorer({ initialReports, kpis: initialKpis }: Props
       setLoadingDetail(false)
     }
   }
+
+  // Nếu khách vừa đăng nhập / nâng VIP xong trong lúc đang mở bản xem trước -> tự tải lại toàn văn bài viết
+  useEffect(() => {
+    if (isVip && selectedSlug && (detailData as any)?.isLockedPreview) {
+      handleOpenReport(selectedSlug)
+    }
+  }, [isVip, selectedSlug, detailData]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Đóng modal
   const handleCloseModal = () => {
