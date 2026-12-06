@@ -25,6 +25,9 @@ export interface UserAuthProfile {
   email: string
   name?: string
   avatar?: string
+  isVip?: boolean
+  user_metadata?: Record<string, any>
+  app_metadata?: Record<string, any>
 }
 
 import os from 'node:os'

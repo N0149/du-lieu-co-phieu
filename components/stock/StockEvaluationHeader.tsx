@@ -60,8 +60,8 @@ export function StockEvaluationHeader({
   isLoggedIn: serverIsLoggedIn,
 }: StockEvaluationHeaderProps) {
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
-  const isAuthenticated = serverIsLoggedIn !== undefined ? serverIsLoggedIn : clientIsLoggedIn
-  const isVip = isVipProp !== undefined ? isVipProp : clientIsVip
+  const isAuthenticated = Boolean(serverIsLoggedIn) || clientIsLoggedIn
+  const isVip = Boolean(isVipProp) || clientIsVip
   const [authModalConfig, setAuthModalConfig] = React.useState<{
     open: boolean
     title: string

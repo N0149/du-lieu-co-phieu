@@ -74,7 +74,7 @@ export function AuthGate({
 
   // Trạng thái xác thực và quyền VIP
   const isAuthenticated = Boolean(serverIsLoggedIn) || clientIsLoggedIn
-  const isEffectiveVip = serverIsVip !== undefined ? serverIsVip : clientIsVip
+  const isEffectiveVip = Boolean(serverIsVip) || clientIsVip
 
   // 1. Kiểm tra điều kiện mở khóa hoàn toàn
   if (requiredTier === 'vip') {

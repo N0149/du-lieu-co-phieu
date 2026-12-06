@@ -1,6 +1,7 @@
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
 import { getCurrentUser as getCookieSessionUser } from '@/lib/session'
 import { checkUserAccess } from '@/lib/auth-check'
+import { isVipUser } from '@/lib/admin-auth'
 import type { UserAuthProfile } from '@/lib/article-interactions-service'
 
 /**
@@ -22,6 +23,9 @@ export async function getAuthenticatedUser(request?: Request): Promise<UserAuthP
               email: user.email || '',
               name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Nhà đầu tư',
               avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
+              isVip: isVipUser(user),
+              user_metadata: user.user_metadata,
+              app_metadata: user.app_metadata,
             }
           }
         }
@@ -38,6 +42,9 @@ export async function getAuthenticatedUser(request?: Request): Promise<UserAuthP
           email: user.email || '',
           name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Nhà đầu tư',
           avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
+          isVip: isVipUser(user),
+          user_metadata: user.user_metadata,
+          app_metadata: user.app_metadata,
         }
       }
     }
@@ -48,10 +55,19 @@ export async function getAuthenticatedUser(request?: Request): Promise<UserAuthP
     if (cookieUser && cookieUser.id && cookieUser.email && !cookieUser.email.includes('guest@')) {
       const access = checkUserAccess(cookieUser)
       if (access.status === 'SUBSCRIPTION_ACTIVE' || access.status === 'TRIAL_ACTIVE') {
+        const isCookieVip = access.status === 'SUBSCRIPTION_ACTIVE'
         return {
           id: cookieUser.id,
           email: cookieUser.email,
           name: cookieUser.name || cookieUser.email.split('@')[0] || 'Nhà đầu tư',
+          isVip: isCookieVip,
+          app_metadata: isCookieVip
+            ? {
+                is_vip: true,
+                status: 'active',
+                plan: cookieUser.plan || 'vip',
+              }
+            : undefined,
         }
       }
     }
