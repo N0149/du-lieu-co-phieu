@@ -117,6 +117,7 @@ export default function AdminPage() {
   // Dữ liệu Admin
   const [dataLoading, setDataLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [adminApiError, setAdminApiError] = useState<string | null>(null)
   const [users, setUsers] = useState<UserInfo[]>([])
   const [traffic, setTraffic] = useState<TrafficData | null>(null)
   const [topStocks, setTopStocks] = useState<TopStock[]>([])
@@ -155,28 +156,47 @@ export default function AdminPage() {
     }
   }, [])
 
+  // Lấy header Authorization (fallback nếu cookie SSR chưa đồng bộ)
+  const getAuthHeaders = async (): Promise<Record<string, string>> => {
+    try {
+      const supabase = createClient()
+      if (supabase) {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session?.access_token) {
+          return { Authorization: `Bearer ${session.access_token}` }
+        }
+      }
+    } catch {}
+    return {}
+  }
+
   // 2. Tải dữ liệu Admin từ API khi đã xác thực đúng email
   const fetchAdminData = async () => {
     if (!currentUser || !isAdminEmail(currentUser.email)) return
     setDataLoading(true)
     setError(null)
+    setAdminApiError(null)
 
     try {
+      const authHeaders = await getAuthHeaders()
       const res = await fetch('/api/admin/overview', {
+        credentials: 'include',
         headers: {
           'Cache-Control': 'no-cache',
+          ...authHeaders,
         },
       })
-      const json = await res.json()
+      const json = await res.json().catch(() => ({}))
 
       if (!res.ok) {
-        throw new Error(json.error || 'Không thể tải dữ liệu quản trị')
+        throw new Error(json.error || json.message || `Không thể tải dữ liệu quản trị (HTTP ${res.status})`)
       }
 
       setUsers(json.users || [])
       setTraffic(json.traffic || null)
       setTopStocks(json.topStocks || [])
       setHasServiceRoleKey(Boolean(json.hasServiceRoleKey))
+      setAdminApiError(json.adminApiError || null)
     } catch (err: any) {
       setError(err.message || 'Lỗi kết nối')
     } finally {
@@ -228,9 +248,11 @@ export default function AdminPage() {
     setVipFeedback(null)
 
     try {
+      const authHeaders = await getAuthHeaders()
       const res = await fetch('/api/admin/vip', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({
           email: cleanAccount,
           action: opts.action || 'activate',
@@ -445,6 +467,34 @@ export default function AdminPage() {
       </header>
 
       <main className="container mx-auto px-4 py-8 sm:px-6 space-y-6">
+        {/* THÔNG BÁO LỖI KHI TẢI DỮ LIỆU QUẢN TRỊ */}
+        {(error || adminApiError) && (
+          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="size-5 text-red-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 text-xs">
+                  <h4 className="font-bold text-red-300">
+                    Không thể đồng bộ dữ liệu quản trị từ máy chủ
+                  </h4>
+                  <p className="text-red-200/85 leading-relaxed">
+                    {error || `Supabase Admin API báo lỗi: ${adminApiError}`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={fetchAdminData}
+                disabled={dataLoading}
+                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-red-400/40 bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/30 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`size-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
+                <span>Thử lại</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* BANNER HƯỚNG DẪN NẾU CHƯA CÓ SERVICE ROLE KEY */}
         {!hasServiceRoleKey && !bannerDismissed && (
           <div className="relative rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">

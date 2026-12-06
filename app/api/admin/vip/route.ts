@@ -2,7 +2,7 @@
 // API Kích hoạt / Gia hạn / Hủy VIP nhanh theo Email (Chỉ dành cho Quản trị viên)
 
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminEmail } from '@/lib/admin-auth'
 
@@ -40,18 +40,13 @@ async function findUserByQuery(adminSb: NonNullable<ReturnType<typeof createAdmi
 export async function POST(req: NextRequest) {
   try {
     // 1. Xác thực phiên Quản trị viên
-    const supabase = await createClient()
+    const { supabase, user: adminUser, error: authErr } = await getRequestSupabaseUser(req)
     if (!supabase) {
       return NextResponse.json(
         { error: 'Supabase chưa được cấu hình biến môi trường.' },
         { status: 500 }
       )
     }
-
-    const {
-      data: { user: adminUser },
-      error: authErr,
-    } = await supabase.auth.getUser()
 
     if (authErr || !adminUser) {
       return NextResponse.json(

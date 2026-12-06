@@ -237,11 +237,13 @@ export function verifyApiOriginAccess(
     return { allowed: true }
   }
 
-  // 2. Ngoại lệ các route hệ thống, auth callback, webhook thanh toán, cron job và bẫy honeypot
+  // 2. Ngoại lệ các route hệ thống, auth callback, admin (tự xác thực JWT), analytics, webhook thanh toán, cron job và bẫy honeypot
   if (
     pathname === '/api/security/trap' ||
     pathname === '/api/payment/webhook' ||
     pathname.startsWith('/api/auth/') ||
+    pathname.startsWith('/api/admin/') ||
+    pathname.startsWith('/api/analytics/') ||
     pathname.startsWith('/api/sync-')
   ) {
     return { allowed: true }

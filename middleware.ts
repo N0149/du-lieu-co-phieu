@@ -164,18 +164,23 @@ export function middleware(request: NextRequest) {
       )
     }
 
-    // Rate Limiting cho API Endpoints (tối đa 60 requests / phút / IP)
-    // Không rate-limit honeypot trap để cho bot chạy thẳng vào bẫy
-    // Miễn rate-limit cho localhost/development
+    // Rate Limiting cho API Endpoints (tối đa 240 requests / phút / IP cho API dữ liệu)
+    // Miễn trừ honeypot trap, admin, auth, analytics, payment và môi trường localhost/development
     const isLocalhost = ip === '127.0.0.1' || ip === '::1' || process.env.NODE_ENV !== 'production'
-    if (pathname !== '/api/security/trap' && !isLocalhost) {
+    const isExemptApiRateLimit =
+      pathname === '/api/security/trap' ||
+      pathname.startsWith('/api/admin/') ||
+      pathname.startsWith('/api/auth/') ||
+      pathname.startsWith('/api/analytics/') ||
+      pathname.startsWith('/api/payment/')
+    if (!isExemptApiRateLimit && !isLocalhost) {
       const apiLimiter = checkInMemoryRateLimit(`rl:api:${ip}`, {
         windowMs: 60_000,
-        max: 60,
+        max: 240,
       })
 
       if (!apiLimiter.success) {
-        console.warn(`[RateLimit Exceeded] IP: ${ip} gọi API quá 60 req/phút trên ${pathname}`)
+        console.warn(`[RateLimit Exceeded] IP: ${ip} gọi API quá 240 req/phút trên ${pathname}`)
         return new NextResponse(
           JSON.stringify({
             error: 'RATE_LIMIT_EXCEEDED',
