@@ -1,0 +1,868 @@
+// lib/mcp/sector-tools.ts
+// 1. handleMarketDomainQuery: Xử lý tool toàn ngành / vĩ mô / hàng hóa / sự kiện toàn thị trường.
+// 2. buildStockAutoEnrichment: Tự động đính kèm dữ liệu sống (giá, P/E, P/B, ROE, CBTT, giao dịch nội bộ,
+//    quỹ mở, và dữ liệu chuyên ngành tương ứng nếu mã thuộc Cảng biển / XNK / Điện / Thủy sản)
+//    vào tool tra_cuu_ho_so_tai_chinh chỉ trong 1 lần gọi.
+
+import fs from 'node:fs'
+import path from 'node:path'
+
+export type MarketDomain =
+  | 'CANG_BIEN'
+  | 'XUAT_NHAP_KHAU'
+  | 'QUY_MO'
+  | 'NGANH_DIEN'
+  | 'THUY_SAN'
+  | 'VI_MO'
+  | 'HANG_HOA'
+  | 'SU_KIEN_THI_TRUONG'
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ])
+}
+
+/**
+ * Tự động tổng hợp bổ sung 360° cho 1 mã cổ phiếu (cực nhẹ, ~2-4 KB, chỉ gắn chuyên ngành nếu mã có dữ liệu):
+ * - Thị giá mới nhất, P/E, P/E thực tế (sau KTPL), P/B, ROE, ROA, Cổ tức, Điểm AI 360
+ * - Top 10 Công bố thông tin, Lịch cổ tức & Sự kiện gần nhất
+ * - Giao dịch nội bộ của lãnh đạo / cổ đông lớn
+ * - Danh sách Quỹ mở đang nắm giữ mã này (nếu có)
+ * - Chuyên ngành đặc thù (Cảng biển DWT / Hải quan XNK / Nhà máy Điện / Thủy sản) nếu mã có dữ liệu
+ */
+export async function buildStockAutoEnrichment(tickerSymbol: string): Promise<string> {
+  const sym = tickerSymbol.toUpperCase().trim()
+  const sections: string[] = []
+
+  const [
+    liveQuoteRes,
+    screenerRes,
+    disclosuresRes,
+    insiderRes,
+    fundsRes,
+    maritimeRes,
+    customsRes,
+    powerRes,
+    seafoodRes,
+  ] = await Promise.allSettled([
+    withTimeout(
+      import('@/lib/live-quote-service').then((m) => m.getLiveStockQuote(sym)),
+      1200,
+      null
+    ),
+    import('@/lib/screener-data-service').then((m) =>
+      m.getEnrichedScreenerStocks().find((s) => s.ticker.toUpperCase() === sym) || null
+    ),
+    import('@/lib/disclosures').then((m) => m.getDisclosuresBySymbol(sym, 20)),
+    withTimeout(
+      import('@/lib/insider-actions-service').then((m) =>
+        m.getInsiderActions({ symbol: sym, limit: 8 })
+      ),
+      2000,
+      []
+    ),
+    import('@/lib/fund-service').then((m) => m.getFundsSnapshot()),
+    import('@/lib/maritime').then((m) => ({
+      intel: m.getStockIntel(sym),
+      summary: m.getDashboardSummary(),
+      formatDWT: m.formatDWT,
+    })),
+    Promise.resolve().then(() => {
+      const profPath = path.join(process.cwd(), 'data', 'customs_driver_profiles.json')
+      if (!fs.existsSync(profPath)) return null
+      const profiles = JSON.parse(fs.readFileSync(profPath, 'utf-8'))
+      return profiles[sym] || null
+    }),
+    import('@/lib/nganh-dien-data').then(
+      (m) => m.POWER_STOCKS.find((p) => p.ticker.toUpperCase() === sym) || null
+    ),
+    import('@/lib/thuy-san-data').then(
+      (m) => m.SEAFOOD_STOCKS.find((s) => s.ticker.toUpperCase() === sym) || null
+    ),
+  ])
+
+  // 1. Bảng chỉ số định giá & thị giá live (ưu tiên live quote + screener enriched)
+  const liveQuote = liveQuoteRes.status === 'fulfilled' ? liveQuoteRes.value : null
+  const sc = screenerRes.status === 'fulfilled' ? screenerRes.value : null
+  if (liveQuote || sc) {
+    const priceVal = liveQuote?.priceK ?? sc?.price ?? null
+    const chgStr =
+      liveQuote && typeof liveQuote.changePercent === 'number'
+        ? ` (${liveQuote.changePercent >= 0 ? '+' : ''}${liveQuote.changePercent.toFixed(2)}%${liveQuote.tradingDate ? ` • ${liveQuote.tradingDate}` : ''})`
+        : ''
+    const parts: string[] = [
+      `================================================================================`,
+      `💹 DỮ LIỆU THỊ TRƯỜNG, ĐỊNH GIÁ & CHỈ SỐ TÀI CHÍNH CẬP NHẬT: ${sym}`,
+      `================================================================================`,
+      `- **Thị giá hiện tại**: ${priceVal != null ? `${priceVal.toLocaleString('vi-VN')} nghìn VNĐ${chgStr}` : '—'}${sc?.marketCap != null ? ` | **Vốn hóa**: ${Math.round(sc.marketCap).toLocaleString('vi-VN')} tỷ VNĐ` : ''}`,
+      `- **Định giá**: P/E ${sc?.pe != null ? `${sc.pe.toFixed(1)}x` : '—'} | **P/E thực tế (sau KTPL)**: ${sc?.peAdjusted != null ? `${sc.peAdjusted.toFixed(1)}x` : '—'} | P/B ${sc?.pb != null ? `${sc.pb.toFixed(2)}x` : '—'} | Cổ tức tiền mặt ${sc?.dy != null ? `${sc.dy.toFixed(1)}%` : '—'}`,
+      `- **Hiệu quả & An toàn**: ROE ${sc?.roe != null ? `${sc.roe.toFixed(1)}%` : '—'} | ROA ${sc?.roa != null ? `${sc.roa.toFixed(1)}%` : '—'} | Biên LN gộp ${sc?.grossMargin != null ? `${sc.grossMargin.toFixed(1)}%` : '—'} | Biên LN ròng ${sc?.netMargin != null ? `${sc.netMargin.toFixed(1)}%` : '—'}`,
+      `- **Quản trị & Điểm số**: Tỷ lệ trích Quỹ KTPL ${sc?.ktplRate != null ? `${sc.ktplRate.toFixed(1)}%` : '—'} | Điểm đánh giá 360: ${sc?.score360 != null ? `${sc.score360}/100` : '—'}${sc?.upside != null ? ` | Dư địa tăng ước tính: ${sc.upside >= 0 ? '+' : ''}${sc.upside.toFixed(1)}%` : ''}`,
+    ]
+    sections.push(parts.join('\n'))
+  }
+
+  // 2. Công bố thông tin, Cổ tức & Sự kiện doanh nghiệp mới nhất
+  const disclosures = disclosuresRes.status === 'fulfilled' ? disclosuresRes.value : []
+  if (disclosures && disclosures.length > 0) {
+    const recentItems = disclosures.slice(0, 10).map((it, idx) => {
+      const badge = it.doc_type_label || it.doc_type || 'CBTT'
+      return `${idx + 1}. [${it.published_at}] **(${badge})** ${it.title}`
+    })
+    sections.push(
+      [
+        `================================================================================`,
+        `📰 CÔNG BỐ THÔNG TIN, CỔ TỨC & SỰ KIỆN MỚI NHẤT CỦA ${sym} (${recentItems.length} tin gần nhất)`,
+        `================================================================================`,
+        ...recentItems,
+      ].join('\n')
+    )
+  }
+
+  // 3. Giao dịch nội bộ lãnh đạo & cổ đông lớn
+  const insiderItems = insiderRes.status === 'fulfilled' ? insiderRes.value : []
+  if (insiderItems && insiderItems.length > 0) {
+    const rows = insiderItems.slice(0, 8).map(
+      (it) =>
+        `| ${it.date} | ${it.name} (${it.position}) | **${it.transaction}** | ${it.sharesFormatted} cp${it.estimatedValue ? ` (~${it.estimatedValue.toFixed(1)} tỷ)` : ''} |`
+    )
+    sections.push(
+      [
+        `================================================================================`,
+        `👤 GIAO DỊCH NỘI BỘ LÃNH ĐẠO & CỔ ĐÔNG LỚN: ${sym}`,
+        `================================================================================`,
+        `| Ngày | Người thực hiện & Chức vụ | Loại giao dịch | Khối lượng |`,
+        `|:---|:---|:---|:---|`,
+        ...rows,
+      ].join('\n')
+    )
+  } else if (disclosures && disclosures.length > 0) {
+    const insiderDisc = disclosures
+      .filter((d) => d.doc_type === 'GIAO_DICH_NOI_BO')
+      .slice(0, 5)
+    if (insiderDisc.length > 0) {
+      sections.push(
+        [
+          `### 👤 Tin Giao dịch nội bộ gần nhất (${sym}):`,
+          ...insiderDisc.map((d) => `- [${d.published_at}] ${d.title}`),
+        ].join('\n')
+      )
+    }
+  }
+
+  // 4. Dòng tiền 69 Quỹ mở đang nắm giữ mã này (chỉ gắn nếu có >= 1 quỹ nắm)
+  const fundsSnap = fundsRes.status === 'fulfilled' ? fundsRes.value : null
+  if (fundsSnap?.funds?.length) {
+    const holders = fundsSnap.funds
+      .map((f) => {
+        const h = (f.holdings || []).find((it) => it.symbol.toUpperCase() === sym)
+        return h ? { code: f.code, issuer: f.issuer, weight: h.weight } : null
+      })
+      .filter((x): x is { code: string; issuer: string; weight: number } => x !== null)
+      .sort((a, b) => b.weight - a.weight)
+
+    if (holders.length > 0) {
+      const avgWeight = holders.reduce((s, h) => s + h.weight, 0) / holders.length
+      const top5 = holders
+        .slice(0, 5)
+        .map((h) => `${h.code} (${h.weight.toFixed(2)}%)`)
+        .join(', ')
+      sections.push(
+        `### 💼 Dòng tiền Quỹ mở nắm giữ ${sym}:\n- Có **${holders.length}/${fundsSnap.fundsCount} quỹ mở** công bố nắm giữ (tỷ trọng TB **${avgWeight.toFixed(2)}%** • cập nhật ${fundsSnap.formattedDate}).\n- Top quỹ nắm lớn nhất: ${top5}.`
+      )
+    }
+  }
+
+  // 5. Smart Auto-Attach theo ngành đặc thù (chỉ gắn khi mã thực sự có dữ liệu ngành đó)
+  const maritime = maritimeRes.status === 'fulfilled' ? maritimeRes.value : null
+  if (maritime?.intel) {
+    const intel = maritime.intel
+    const monthly = intel.free?.monthly || []
+    const last12 = monthly.slice(-12).reverse()
+    const monthlyMap = new Map(monthly.map((m) => [m.ym, m]))
+    const rows = last12.map((m) => {
+      const calls = (m.in || 0) + (m.out || 0)
+      const dwt = (m.dwt_in || 0) + (m.dwt_out || 0)
+      const [yStr, moStr] = (m.ym || '').split('-')
+      const prev = yStr && moStr ? monthlyMap.get(`${Number(yStr) - 1}-${moStr}`) : undefined
+      const prevDwt = prev ? (prev.dwt_in || 0) + (prev.dwt_out || 0) : 0
+      const yoy =
+        prevDwt > 0 && dwt > 0
+          ? `${(((dwt - prevDwt) / prevDwt) * 100 >= 0 ? '+' : '')}${(((dwt - prevDwt) / prevDwt) * 100).toFixed(1)}%`
+          : '—'
+      return `| ${m.ym} | ${calls} lượt | ${dwt > 0 ? maritime.formatDWT(dwt) : '—'} | ${yoy} |`
+    })
+    const recentCalls = (maritime.summary?.recent_port_calls || [])
+      .filter((c: any) => String(c.stock_ticker || '').toUpperCase() === sym)
+      .slice(0, 5)
+      .map(
+        (c: any) =>
+          `- [${c.call_date || '—'}] Tàu **${c.vessel_name || '—'}** (${c.dwt ? maritime.formatDWT(c.dwt) : '—'}) tại ${c.berth_name || '—'}`
+      )
+    sections.push(
+      [
+        `================================================================================`,
+        `⚓ DỮ LIỆU VẬN HÀNH CẢNG BIỂN ĐẶC THÙ: ${sym} (${intel.name})`,
+        `================================================================================`,
+        `- **Khu vực**: ${intel.region || 'Việt Nam'} | **Cầu bến (${(intel.berths || []).length})**: ${(intel.berths || []).join(', ') || '—'}`,
+        intel.scope_note ? `- **Phạm vi**: ${intel.scope_note}` : '',
+        `| Tháng | Số lượt tàu | Tổng DWT | Tăng trưởng DWT YoY |`,
+        `|:---|:---:|:---:|:---:|`,
+        ...rows,
+        ...(recentCalls.length > 0 ? [`**5 chuyến tàu cập cảng gần nhất:**`, ...recentCalls] : []),
+      ]
+        .filter(Boolean)
+        .join('\n')
+    )
+  }
+
+  const customsProf = customsRes.status === 'fulfilled' ? customsRes.value : null
+  if (customsProf) {
+    const segs = (customsProf.segments || [])
+      .slice(0, 6)
+      .map((s: any) => `- **${s.ten}**: ${s.chitiet}`)
+      .join('\n')
+    const mkts = (customsProf.markets || [])
+      .slice(0, 6)
+      .map((m: any) => `- ${String(m).replace(/<[^>]+>/g, '')}`)
+      .join('\n')
+    const drivers = (customsProf.drivers || [])
+      .slice(0, 5)
+      .map((d: any) => `- ${String(d).replace(/<[^>]+>/g, '')}`)
+      .join('\n')
+    sections.push(
+      [
+        `### 🚢 Hồ sơ Xuất nhập khẩu & Hải quan (${sym}):`,
+        `- **Ngành hàng**: ${customsProf.nganh || '—'} | **Thị trường chủ lực**: ${customsProf.main_market || '—'}`,
+        segs ? `**Mảng sản phẩm:**\n${segs}` : '',
+        mkts ? `**Thị trường trọng điểm:**\n${mkts}` : '',
+        drivers ? `**Động lực & Thuế quan:**\n${drivers}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    )
+  }
+
+  const powerStock = powerRes.status === 'fulfilled' ? powerRes.value : null
+  if (powerStock) {
+    const plants = powerStock.powerPlants
+      .slice(0, 10)
+      .map(
+        (pl) =>
+          `| ${pl.name} | ${pl.type} | ${pl.capacityMW} MW | ${pl.estSellingPrice ? `${pl.estSellingPrice.toLocaleString('vi-VN')} đ/kWh` : pl.pricingType || '—'} |`
+      )
+    sections.push(
+      [
+        `### ⚡ Dữ liệu đặc thù Ngành Điện (${sym}):`,
+        `- **Phân loại**: ${powerStock.category} | **Tổng công suất**: ${powerStock.totalCapacityMW.toLocaleString('vi-VN')} MW | **Cơ chế giá**: ${powerStock.pricingMechanism}`,
+        `- **Tín hiệu NSMO/EAV**: ${powerStock.q3Forecast.nsmoEavSignal}`,
+        `| Nhà máy | Loại hình | Công suất | Giá bán / Cơ chế |`,
+        `|:---|:---|:---:|:---|`,
+        ...plants,
+      ].join('\n')
+    )
+  }
+
+  const seafoodStock = seafoodRes.status === 'fulfilled' ? seafoodRes.value : null
+  if (seafoodStock) {
+    const mkts = seafoodStock.keyMarkets
+      .map(
+        (m) =>
+          `- **${m.market}** (${m.share}% tỷ trọng, ${m.growthYoY >= 0 ? '+' : ''}${m.growthYoY}% YoY — ${m.status}): ${m.note}`
+      )
+      .join('\n')
+    sections.push(
+      [
+        `### 🐟 Dữ liệu đặc thù Ngành Thủy sản (${sym}):`,
+        `- **Nhóm sản phẩm**: ${seafoodStock.category} (${seafoodStock.mainProducts.join(', ')}) | **Tự chủ vùng nuôi**: ${seafoodStock.farmingAutonomy.rate}`,
+        `- **Tín hiệu VASEP**: ${seafoodStock.q3Forecast.vasepSignal}`,
+        mkts,
+      ].join('\n')
+    )
+  }
+
+  return sections.join('\n\n')
+}
+
+export async function handleMarketDomainQuery(params: {
+  linhVuc: MarketDomain
+  symbol?: string
+  query?: string
+}): Promise<string> {
+  const { linhVuc } = params
+  const sym = params.symbol?.trim().toUpperCase() || ''
+  const q = params.query?.trim() || ''
+
+  switch (linhVuc) {
+    case 'CANG_BIEN':
+      return handleCangBien(sym)
+    case 'XUAT_NHAP_KHAU':
+      return handleXuatNhapKhau(sym)
+    case 'QUY_MO':
+      return handleQuyMo(sym || q.toUpperCase(), q)
+    case 'NGANH_DIEN':
+      return handleNganhDien(sym, q)
+    case 'THUY_SAN':
+      return handleThuySan(sym, q)
+    case 'VI_MO':
+      return handleViMo(q || sym)
+    case 'HANG_HOA':
+      return handleHangHoa()
+    case 'SU_KIEN_THI_TRUONG':
+      return handleSuKienThiTruong(sym, q)
+    default:
+      return 'Lĩnh vực không hợp lệ. Vui lòng chọn một trong: CANG_BIEN, XUAT_NHAP_KHAU, QUY_MO, NGANH_DIEN, THUY_SAN, VI_MO, HANG_HOA, SU_KIEN_THI_TRUONG.'
+  }
+}
+
+// 1. CẢNG BIỂN & VẬN TẢI BIỂN
+async function handleCangBien(sym: string): Promise<string> {
+  const {
+    getStockIntel,
+    getAllStocksIntel,
+    getDashboardSummary,
+    getFreightRates,
+    formatDWT,
+    formatCalls,
+  } = await import('@/lib/maritime')
+
+  const summary = getDashboardSummary()
+
+  if (sym) {
+    const intel = getStockIntel(sym)
+    if (!intel) {
+      const available = Object.keys(getAllStocksIntel()).join(', ')
+      return `Không tìm thấy dữ liệu vận hành cảng biển cho mã **${sym}**.\nCác mã cảng biển đang theo dõi: **${available || 'GMD, HAH, PHP, DVP, VSC, SGP, PDN, CDN...'}**.`
+    }
+
+    const monthly = intel.free?.monthly || []
+    const last12 = monthly.slice(-12).reverse()
+    const monthlyMap = new Map(monthly.map((m) => [m.ym, m]))
+
+    const monthRows = last12.map((m) => {
+      const totalCalls = (m.in || 0) + (m.out || 0)
+      const totalDwt = (m.dwt_in || 0) + (m.dwt_out || 0)
+      const [yStr, moStr] = (m.ym || '').split('-')
+      const prevYm = yStr && moStr ? `${Number(yStr) - 1}-${moStr}` : ''
+      const prev = prevYm ? monthlyMap.get(prevYm) : undefined
+      const prevDwt = prev ? (prev.dwt_in || 0) + (prev.dwt_out || 0) : 0
+      const yoyStr =
+        prevDwt > 0 && totalDwt > 0
+          ? `${(((totalDwt - prevDwt) / prevDwt) * 100 >= 0 ? '+' : '')}${(((totalDwt - prevDwt) / prevDwt) * 100).toFixed(1)}%`
+          : '—'
+      return `| ${m.ym} | ${totalCalls} (Vào ${m.in || 0} / Ra ${m.out || 0}) | ${totalDwt > 0 ? formatDWT(totalDwt) : '—'} | ${yoyStr} |`
+    })
+
+    const berths = intel.berths || []
+    const recentCalls = (summary?.recent_port_calls || [])
+      .filter((c: any) => String(c.stock_ticker || '').toUpperCase() === sym)
+      .slice(0, 10)
+      .map(
+        (c: any) =>
+          `| ${c.call_date || '—'} | ${c.vessel_name || '—'} | ${c.dwt ? formatDWT(c.dwt) : '—'} | ${c.berth_name || '—'} |`
+      )
+
+    const lines = [
+      `# ⚓ DỮ LIỆU VẬN HÀNH CẢNG BIỂN: ${intel.ticker} — ${intel.name}`,
+      `- **Khu vực**: ${intel.region || 'Việt Nam'} | **Phân loại**: ${intel.pure_play ? 'Cảng thuần' : intel.category === 'fleet' ? 'Đội tàu' : 'Đa cảng'}`,
+      intel.scope_note ? `- **Phạm vi dữ liệu**: ${intel.scope_note}` : '',
+      berths.length > 0 ? `- **Cầu bến quản lý (${berths.length})**: ${berths.join(', ')}` : '',
+      `\n### 📊 Sản lượng tàu & DWT 12 tháng gần nhất:`,
+      `| Tháng | Lượt tàu (Vào/Ra) | Tổng trọng tải (DWT) | Tăng trưởng DWT YoY |`,
+      `|:---|:---:|:---:|:---:|`,
+      ...(monthRows.length > 0 ? monthRows : ['| — | Chưa có dữ liệu theo tháng | — | — |']),
+    ]
+
+    if (recentCalls.length > 0) {
+      lines.push(
+        `\n### 🚢 10 chuyến tàu cập cảng gần nhất của ${sym}:`,
+        `| Ngày | Tên tàu | Trọng tải DWT | Cầu bến |`,
+        `|:---|:---|:---:|:---|`,
+        ...recentCalls
+      )
+    }
+
+    lines.push(`\n*Nguồn: Tình báo Hàng hải dulieudautu.com (từ 15 Cảng vụ Hàng hải Việt Nam).*`)
+    return lines.filter(Boolean).join('\n')
+  }
+
+  const allStocks = getAllStocksIntel()
+  const kpis = summary?.kpis
+  const stockRows = Object.values(allStocks).map((st) => {
+    const monthly = st.free?.monthly || []
+    const latest = monthly[monthly.length - 1]
+    const calls = latest ? (latest.in || 0) + (latest.out || 0) : 0
+    const dwt = latest ? (latest.dwt_in || 0) + (latest.dwt_out || 0) : 0
+    return `| **${st.ticker}** | ${st.name} | ${st.region || 'VN'} | ${(st.berths || []).length} bến | ${latest?.ym || '—'}: ${calls} lượt (${dwt > 0 ? formatDWT(dwt) : '—'}) |`
+  })
+
+  const freight = getFreightRates()
+  const freightRows = freight?.indices
+    ? Object.values(freight.indices).map((ind: any) => {
+        const chg = ind.change_val > 0 ? `+${ind.change_val}` : String(ind.change_val)
+        return `| **${ind.name} (${ind.symbol})** | ${ind.latest_value} ${ind.unit || 'pts'} | ${chg} (${ind.change_pct}%) | ${ind.latest_date} |`
+      })
+    : []
+
+  const lines = [
+    `# ⚓ TỔNG QUAN TÌNH BÁO CẢNG BIỂN VIỆT NAM`,
+    kpis
+      ? `- **Quy mô theo dõi**: ${kpis.total_port_authorities || 15} Cảng vụ | **30 ngày gần nhất**: ${formatCalls(kpis.total_calls_30d || 0)} • ${formatDWT(kpis.total_dwt_30d || 0)}`
+      : '',
+    `\n### 📋 Danh sách doanh nghiệp Cảng biển niêm yết (${stockRows.length} mã):`,
+    `| Mã | Doanh nghiệp | Khu vực | Cầu bến | Tháng gần nhất |`,
+    `|:---|:---|:---|:---:|:---|`,
+    ...stockRows,
+  ]
+
+  if (freightRows.length > 0) {
+    lines.push(
+      `\n### 🌊 Chỉ số cước vận tải biển quốc tế:`,
+      `| Chỉ số | Giá trị | Biến động | Cập nhật |`,
+      `|:---|:---:|:---:|:---:|`,
+      ...freightRows
+    )
+  }
+
+  lines.push(`\n> **Gợi ý**: Truyền thêm \`symbol\` (vd: \`"GMD"\`, \`"PHP"\`, \`"HAH"\`, \`"DVP"\`) để xem bảng DWT 12 tháng, YoY và lịch tàu cập bến chi tiết.`)
+  return lines.filter(Boolean).join('\n')
+}
+
+// 2. XUẤT NHẬP KHẨU HẢI QUAN
+async function handleXuatNhapKhau(sym: string): Promise<string> {
+  const dataDir = path.join(process.cwd(), 'data')
+
+  if (sym) {
+    const profPath = path.join(dataDir, 'customs_driver_profiles.json')
+    if (fs.existsSync(profPath)) {
+      const profiles = JSON.parse(fs.readFileSync(profPath, 'utf-8'))
+      const prof = profiles[sym]
+      if (prof) {
+        const segs = (prof.segments || [])
+          .slice(0, 10)
+          .map((s: any) => `- **${s.ten}**: ${s.chitiet}${s.vaitro ? ` *(${s.vaitro})*` : ''}`)
+          .join('\n')
+        const mkts = (prof.markets || [])
+          .slice(0, 10)
+          .map((m: any) => `- ${String(m).replace(/<[^>]+>/g, '')}`)
+          .join('\n')
+        const drivers = (prof.drivers || [])
+          .slice(0, 10)
+          .map((d: any) => `- ${String(d).replace(/<[^>]+>/g, '')}`)
+          .join('\n')
+
+        return [
+          `# 🚢 HỒ SƠ XUẤT NHẬP KHẨU HẢI QUAN: ${sym} (${prof.name || sym})`,
+          `- **Ngành hàng**: ${prof.nganh || '—'} | **Thị trường chủ lực**: ${prof.main_market || '—'}`,
+          segs ? `\n### Các mảng sản phẩm xuất nhập khẩu:\n${segs}` : '',
+          mkts ? `\n### Thị trường trọng điểm:\n${mkts}` : '',
+          drivers ? `\n### Động lực thương mại & Thuế quan:\n${drivers}` : '',
+          `\n*Nguồn: Tổng cục Hải quan Việt Nam & dulieudautu.com.*`,
+        ]
+          .filter(Boolean)
+          .join('\n')
+      }
+      const sampleKeys = Object.keys(profiles).slice(0, 25).join(', ')
+      return `Chưa có hồ sơ hải quan chi tiết cho mã **${sym}**.\nMột số mã xuất nhập khẩu tiêu biểu có sẵn: ${sampleKeys}...`
+    }
+  }
+
+  const tbPath = path.join(dataDir, 'customs_trade_balance.json')
+  if (fs.existsSync(tbPath)) {
+    const tb = JSON.parse(fs.readFileSync(tbPath, 'utf-8'))
+    const latest = Array.isArray(tb) ? tb.slice(-12).reverse() : []
+    const rows = latest.map((it: any) => {
+      const exp = (Number(it.export || 0) / 1e9).toFixed(2)
+      const imp = (Number(it.import || 0) / 1e9).toFixed(2)
+      const balNum = Number(it.balance || 0) / 1e9
+      const balFmt = `${balNum >= 0 ? '+' : ''}${balNum.toFixed(2)}`
+      return `| **${it.label}** | ${exp} tỷ USD | ${imp} tỷ USD | ${balFmt} tỷ USD |`
+    })
+
+    return [
+      `# 🚢 CÁN CÂN XUẤT NHẬP KHẨU VIỆT NAM (12 KỲ GẦN NHẤT)`,
+      `| Kỳ thống kê | Xuất khẩu | Nhập khẩu | Cán cân XNK |`,
+      `|:---|:---:|:---:|:---:|`,
+      ...rows,
+      `\n> **Gợi ý**: Truyền thêm \`symbol\` (vd: \`"VHC"\`, \`"HPG"\`, \`"TNG"\`, \`"FMC"\`, \`"ANV"\`) để xem bóc tách thị trường xuất khẩu & thuế quan theo doanh nghiệp.`,
+    ].join('\n')
+  }
+
+  return 'Chưa tìm thấy dữ liệu thống kê Xuất nhập khẩu trên server.'
+}
+
+// 3. QUỸ MỞ & DÒNG TIỀN SMART MONEY
+async function handleQuyMo(symUpper: string, rawQuery: string): Promise<string> {
+  const { getFundsSnapshot } = await import('@/lib/fund-service')
+  const snap = await getFundsSnapshot()
+
+  if (symUpper) {
+    const matchedFund = snap.funds.find(
+      (f) => f.code.toUpperCase() === symUpper || f.name.toUpperCase().includes(symUpper)
+    )
+    if (matchedFund) {
+      const holdRows = (matchedFund.holdings || [])
+        .slice(0, 12)
+        .map(
+          (h, idx) =>
+            `| ${idx + 1} | **${h.symbol}** | ${h.name || '—'} | ${h.industry || '—'} | ${h.weight.toFixed(2)}% |`
+        )
+      return [
+        `# 💼 QUỸ ĐẦU TƯ MỞ: ${matchedFund.code} — ${matchedFund.name}`,
+        `- **Công ty quản lý**: ${matchedFund.issuer} | **Loại quỹ**: ${matchedFund.category} | **NAV (${matchedFund.navDate})**: ${matchedFund.nav.toLocaleString('vi-VN')} đ`,
+        `- **Hiệu suất**: YTD ${matchedFund.ytdReturn != null ? `${matchedFund.ytdReturn.toFixed(2)}%` : '—'} | 1 Năm ${matchedFund.return1Y != null ? `${matchedFund.return1Y.toFixed(2)}%` : '—'} | 3 Năm ${matchedFund.return3Y != null ? `${matchedFund.return3Y.toFixed(2)}%` : '—'}`,
+        matchedFund.aumBillionVnd ? `- **Quy mô AUM**: ~${matchedFund.aumBillionVnd.toLocaleString('vi-VN')} tỷ VNĐ` : '',
+        `\n### Top cổ phiếu nắm giữ:`,
+        `| # | Mã | Doanh nghiệp | Ngành | Tỷ trọng |`,
+        `|:---:|:---|:---|:---|:---:|`,
+        ...(holdRows.length > 0 ? holdRows : ['| — | Chưa công bố danh mục chi tiết | — | — | — |']),
+      ]
+        .filter(Boolean)
+        .join('\n')
+    }
+
+    const holdingFunds = snap.funds
+      .map((f) => {
+        const h = (f.holdings || []).find((it) => it.symbol.toUpperCase() === symUpper)
+        return h ? { fund: f, weight: h.weight } : null
+      })
+      .filter((x): x is { fund: (typeof snap.funds)[number]; weight: number } => x !== null)
+      .sort((a, b) => b.weight - a.weight)
+
+    if (holdingFunds.length > 0) {
+      const avgWeight =
+        holdingFunds.reduce((sum, x) => sum + x.weight, 0) / holdingFunds.length
+      const rows = holdingFunds.slice(0, 15).map(
+        (x, i) =>
+          `| ${i + 1} | **${x.fund.code}** | ${x.fund.issuer} | ${x.weight.toFixed(2)}% | ${x.fund.ytdReturn != null ? `${x.fund.ytdReturn.toFixed(1)}%` : '—'} |`
+      )
+      return [
+        `# 💼 DÒNG TIỀN QUỸ MỞ NẮM GIỮ MÃ ${symUpper}`,
+        `- **Số lượng quỹ mở đang nắm giữ**: **${holdingFunds.length}/${snap.fundsCount}** quỹ | **Tỷ trọng TB**: **${avgWeight.toFixed(2)}%** *(cập nhật ${snap.formattedDate})*`,
+        `\n| # | Mã quỹ | Công ty QLQ | Tỷ trọng ${symUpper} | Lợi nhuận YTD |`,
+        `|:---:|:---|:---|:---:|:---:|`,
+        ...rows,
+      ].join('\n')
+    }
+
+    return `Không tìm thấy quỹ mở nào công bố nắm giữ top đầu mã **${rawQuery || symUpper}** (trong ${snap.fundsCount} quỹ mở cập nhật ${snap.formattedDate}).`
+  }
+
+  const stockRows = snap.topStocks.slice(0, 15).map(
+    (s) =>
+      `| ${s.rank} | **${s.symbol}** | ${s.name || '—'} | ${s.industry} | ${s.fundCount} quỹ | ${s.avgWeight.toFixed(2)}% |`
+  )
+  const indRows = snap.topIndustries.slice(0, 8).map(
+    (ind) => `| ${ind.rank} | **${ind.industry}** | ${ind.fundCount} quỹ | ${ind.avgWeight.toFixed(2)}% |`
+  )
+  const topYtd = [...snap.funds]
+    .filter((f) => f.category === 'equity' && f.ytdReturn != null)
+    .sort((a, b) => (b.ytdReturn ?? -999) - (a.ytdReturn ?? -999))
+    .slice(0, 8)
+    .map(
+      (f, i) =>
+        `| ${i + 1} | **${f.code}** | ${f.issuer} | ${f.ytdReturn?.toFixed(2)}% | ${f.return1Y != null ? `${f.return1Y.toFixed(2)}%` : '—'} |`
+    )
+
+  return [
+    `# 💼 KHẨU VỊ ${snap.fundsCount} QUỸ ĐẦU TƯ MỞ VIỆT NAM (Cập nhật ${snap.formattedDate})`,
+    `\n### 🏆 Top 15 cổ phiếu được các Quỹ mở nắm giữ nhiều nhất:`,
+    `| # | Mã | Doanh nghiệp | Ngành | Số quỹ giữ | Tỷ trọng TB |`,
+    `|:---:|:---|:---|:---|:---:|:---:|`,
+    ...stockRows,
+    `\n### 🏭 Top 8 nhóm ngành dẫn đầu tỷ trọng quỹ:`,
+    `| # | Nhóm ngành | Số quỹ | Tỷ trọng TB |`,
+    `|:---:|:---|:---:|:---:|`,
+    ...indRows,
+    `\n### 🚀 Top 8 Quỹ cổ phiếu hiệu suất YTD cao nhất:`,
+    `| # | Mã quỹ | Công ty QLQ | YTD | 1 Năm |`,
+    `|:---:|:---|:---|:---:|:---:|`,
+    ...topYtd,
+    `\n> **Gợi ý**: Truyền thêm \`symbol\` là mã cổ phiếu (vd \`"MWG"\`, \`"FPT"\`) hoặc mã quỹ (vd \`"DCDS"\`, \`"VEOF"\`) để soi chi tiết.`,
+  ].join('\n')
+}
+
+// 4. NGÀNH ĐIỆN
+async function handleNganhDien(sym: string, query: string): Promise<string> {
+  const { POWER_STOCKS } = await import('@/lib/nganh-dien-data')
+
+  if (sym) {
+    const st = POWER_STOCKS.find((p) => p.ticker.toUpperCase() === sym)
+    if (!st) {
+      return `Không tìm thấy mã **${sym}** trong danh mục Ngành Điện.\nCác mã đang theo dõi: **${POWER_STOCKS.map((p) => p.ticker).join(', ')}**.`
+    }
+
+    const plantRows = st.powerPlants.slice(0, 12).map(
+      (pl) =>
+        `| **${pl.name}** | ${pl.type} | ${pl.capacityMW} MW | ${pl.location} | ${pl.estSellingPrice ? `${pl.estSellingPrice.toLocaleString('vi-VN')} đ/kWh` : pl.pricingType || '—'} |`
+    )
+
+    return [
+      `# ⚡ HỒ SƠ NGÀNH ĐIỆN: ${st.ticker} — ${st.name} (${st.exchange})`,
+      `- **Nhóm**: ${st.category} | **Tổng công suất**: **${st.totalCapacityMW.toLocaleString('vi-VN')} MW**`,
+      `- **Định giá**: Vốn hóa ${st.marketCap.toLocaleString('vi-VN')} tỷ | P/E ${st.pe}x | **P/E thực tế (sau KTPL)**: ${st.peAdjusted}x | P/B ${st.pb}x | Cổ tức ${st.dividendYield}%`,
+      `- **Cơ chế giá**: ${st.pricingMechanism}`,
+      `- **Kênh theo dõi**: ${st.eavTrackingChannel} • ${st.nsmoTrackingChannel}`,
+      `\n### 🏭 Danh mục nhà máy điện (${st.powerPlants.length} nhà máy):`,
+      `| Nhà máy | Loại hình | Công suất | Vị trí | Giá bán / Cơ chế |`,
+      `|:---|:---|:---:|:---|:---|`,
+      ...plantRows,
+      `\n### 📈 Đánh giá kỳ gần nhất (${st.q3Forecast.periodLabel || 'Q3/2026'}): **${st.q3Forecast.rating}**`,
+      `- **Doanh thu**: ${st.q3Forecast.revenueEst} tỷ (${st.q3Forecast.revenueGrowthYoY >= 0 ? '+' : ''}${st.q3Forecast.revenueGrowthYoY}% YoY) | **LNST**: ${st.q3Forecast.profitEst} tỷ (${st.q3Forecast.profitGrowthYoY >= 0 ? '+' : ''}${st.q3Forecast.profitGrowthYoY}% YoY)`,
+      `- **Tín hiệu NSMO/EAV**: ${st.q3Forecast.nsmoEavSignal}`,
+      st.q3Forecast.drivers.length > 0 ? `- **Động lực**: ${st.q3Forecast.drivers.join('; ')}` : '',
+      st.q3Forecast.headwinds.length > 0 ? `- **Rủi ro**: ${st.q3Forecast.headwinds.join('; ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+
+  let list = POWER_STOCKS
+  if (query) {
+    const qLower = query.toLowerCase()
+    const filtered = POWER_STOCKS.filter(
+      (p) =>
+        p.category.toLowerCase().includes(qLower) ||
+        p.name.toLowerCase().includes(qLower) ||
+        p.powerPlants.some((pl) => pl.type.toLowerCase().includes(qLower))
+    )
+    if (filtered.length > 0) list = filtered
+  }
+
+  const rows = list.map(
+    (p) =>
+      `| **${p.ticker}** | ${p.category} | ${p.totalCapacityMW} MW | ${p.peAdjusted}x | ${p.dividendYield}% | ${p.q3Forecast.rating} |`
+  )
+
+  return [
+    `# ⚡ TỔNG QUAN DOANH NGHIỆP NGÀNH ĐIỆN (${list.length} mã)`,
+    `| Mã | Phân loại | Công suất | P/E thực tế | Cổ tức | Đánh giá kỳ gần nhất |`,
+    `|:---|:---|:---:|:---:|:---:|:---|`,
+    ...rows,
+    `\n> **Gợi ý**: Truyền thêm \`symbol\` (vd: \`"REE"\`, \`"POW"\`, \`"PC1"\`, \`"NT2"\`, \`"VSH"\`, \`"QTP"\`) để xem chi tiết từng nhà máy điện & giá bán.`,
+  ].join('\n')
+}
+
+// 5. NGÀNH THỦY SẢN
+async function handleThuySan(sym: string, query: string): Promise<string> {
+  const { SEAFOOD_STOCKS } = await import('@/lib/thuy-san-data')
+
+  if (sym) {
+    const st = SEAFOOD_STOCKS.find((s) => s.ticker.toUpperCase() === sym)
+    if (!st) {
+      return `Không tìm thấy mã **${sym}** trong danh mục Ngành Thủy sản.\nCác mã đang theo dõi: **${SEAFOOD_STOCKS.map((s) => s.ticker).join(', ')}**.`
+    }
+
+    const mktRows = st.keyMarkets.map(
+      (m) =>
+        `| **${m.market}** | ${m.share}% | ${m.growthYoY >= 0 ? '+' : ''}${m.growthYoY}% | ${m.status} | ${m.note} |`
+    )
+
+    return [
+      `# 🐟 HỒ SƠ NGÀNH THỦY SẢN: ${st.ticker} — ${st.name} (${st.exchange})`,
+      `- **Nhóm sản phẩm**: ${st.category} (${st.mainProducts.join(', ')})`,
+      `- **Định giá**: Vốn hóa ${st.marketCap.toLocaleString('vi-VN')} tỷ | P/E ${st.pe}x | P/B ${st.pb}x`,
+      `- **Tự chủ vùng nuôi**: ${st.farmingAutonomy.rate}${st.farmingAutonomy.areaHa ? ` (${st.farmingAutonomy.areaHa} ha)` : ''} — ${st.farmingAutonomy.description}`,
+      `\n### 🌍 Cơ cấu thị trường xuất khẩu:`,
+      `| Thị trường | Tỷ trọng | Tăng trưởng YoY | Trạng thái | Ghi chú |`,
+      `|:---|:---:|:---:|:---:|:---|`,
+      ...mktRows,
+      `\n### 📈 Kết quả & Triển vọng (**${st.q3Forecast.rating}**):`,
+      `- **Q2 thực tế**: DT ${st.q2Actual.revenue} tỷ | LNST ${st.q2Actual.netProfit} tỷ (${st.q2Actual.growthYoY >= 0 ? '+' : ''}${st.q2Actual.growthYoY}% YoY)`,
+      `- **Kỳ Q3**: DT ${st.q3Forecast.revenueEst} tỷ (${st.q3Forecast.revenueGrowthYoY >= 0 ? '+' : ''}${st.q3Forecast.revenueGrowthYoY}% YoY) | LNST ${st.q3Forecast.profitEst} tỷ (${st.q3Forecast.profitGrowthYoY >= 0 ? '+' : ''}${st.q3Forecast.profitGrowthYoY}% YoY)`,
+      `- **Tín hiệu VASEP**: ${st.q3Forecast.vasepSignal}`,
+      st.q3Forecast.drivers.length > 0 ? `- **Động lực**: ${st.q3Forecast.drivers.join('; ')}` : '',
+      st.q3Forecast.headwinds.length > 0 ? `- **Rủi ro**: ${st.q3Forecast.headwinds.join('; ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+
+  let list = SEAFOOD_STOCKS
+  if (query) {
+    const qLower = query.toLowerCase()
+    const filtered = SEAFOOD_STOCKS.filter(
+      (s) =>
+        s.category.toLowerCase().includes(qLower) ||
+        s.name.toLowerCase().includes(qLower)
+    )
+    if (filtered.length > 0) list = filtered
+  }
+
+  const rows = list.map(
+    (s) =>
+      `| **${s.ticker}** | ${s.category} | ${s.pe}x | ${s.farmingAutonomy.rate} | ${s.q3Forecast.rating} |`
+  )
+
+  return [
+    `# 🐟 TỔNG QUAN DOANH NGHIỆP THỦY SẢN (${list.length} mã)`,
+    `| Mã | Phân nhóm | P/E | Tự chủ vùng nuôi | Triển vọng |`,
+    `|:---|:---|:---:|:---:|:---|`,
+    ...rows,
+    `\n> **Gợi ý**: Truyền thêm \`symbol\` (vd: \`"VHC"\`, \`"ANV"\`, \`"FMC"\`, \`"IDI"\`, \`"MPC"\`) để xem chi tiết thị trường xuất khẩu & tín hiệu VASEP.`,
+  ].join('\n')
+}
+
+// 6. KINH TẾ VĨ MÔ VIỆT NAM
+async function handleViMo(query: string): Promise<string> {
+  const { getMacroSummary, getMacroIndicator, formatMacroValue, formatPeriodLabel } = await import(
+    '@/lib/macro-service'
+  )
+
+  const summary = getMacroSummary()
+  if (!summary || !summary.summary?.length) {
+    return 'Chưa có dữ liệu Kinh tế Vĩ mô trên server.'
+  }
+
+  if (query) {
+    const qNorm = query
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, '-')
+
+    const matched = summary.summary.find((it) => {
+      const nameNorm = it.name
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+      return (
+        it.slug.toLowerCase().includes(qNorm) ||
+        nameNorm.includes(query.toLowerCase()) ||
+        it.group.toLowerCase().includes(query.toLowerCase())
+      )
+    })
+
+    if (matched) {
+      const rec = getMacroIndicator(matched.slug)
+      if (rec) {
+        const tf = rec.meta.defaultTimeFrame
+        const vt = rec.meta.defaultValueType
+        const ds = rec.datasets?.[tf]?.[vt]
+        if (ds && ds.headers?.length) {
+          const topHeaders = ds.headers.slice(0, 8)
+          const formattedHeaders = topHeaders.map((h) => formatPeriodLabel(h, tf))
+          const metricRows: string[] = []
+          for (const grp of ds.parent || []) {
+            for (const ch of (grp.child || []).slice(0, 6)) {
+              const vals = topHeaders.map((_, idx) => {
+                const pair = ch.data?.[idx]
+                return formatMacroValue(pair ? pair[1] : null)
+              })
+              metricRows.push(`| ${ch.name} | ${vals.join(' | ')} |`)
+            }
+          }
+          return [
+            `# 🏛️ CHỈ TIÊU VĨ MÔ: ${rec.meta.name} (${rec.meta.unit})`,
+            `- **Nhóm**: ${rec.meta.group} | **Mô tả**: ${rec.meta.description}`,
+            `\n| Chỉ tiêu | ${formattedHeaders.join(' | ')} |`,
+            `|:---|${formattedHeaders.map(() => ':---:').join('|')}|`,
+            ...metricRows.slice(0, 18),
+            `\n*Nguồn: Tổng cục Thống kê (GSO), NHNN & dulieudautu.com.*`,
+          ].join('\n')
+        }
+      }
+    }
+  }
+
+  const rows = summary.summary.map(
+    (it) =>
+      `| **${it.name}** (\`${it.slug}\`) | ${it.group} | ${it.latestPeriod || '—'} | **${formatMacroValue(it.latestValue, it.unit)}** |`
+  )
+
+  return [
+    `# 🏛️ BẢNG TỔNG HỢP KINH TẾ VĨ MÔ VIỆT NAM (${summary.total} chỉ tiêu)`,
+    `| Chỉ tiêu (slug) | Nhóm | Kỳ mới nhất | Giá trị |`,
+    `|:---|:---|:---:|:---:|`,
+    ...rows,
+    `\n> **Gợi ý**: Truyền thêm \`query\` bằng tên hoặc slug (vd: \`"gdp-thuc"\`, \`"chi-so-gia-cpi"\`, \`"tin-dung"\`, \`"pmi-san-xuat"\`, \`"cung-tien"\`) để xem chuỗi số liệu chi tiết 8 kỳ gần nhất.`,
+  ].join('\n')
+}
+
+// 7. GIÁ HÀNG HÓA THẾ GIỚI & CƯỚC VẬN TẢI BIỂN
+async function handleHangHoa(): Promise<string> {
+  const p = path.join(process.cwd(), 'data', 'world_market_snapshot.json')
+  const data = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf-8')) : {}
+  const coms = data.commodity || []
+  const rows = coms.map(
+    (c: any) =>
+      `| **${c.name || c.code}** | ${c.price} ${c.market || ''} | ${c.change || ''} (${c.percent || ''}) | ${c.date || ''} |`
+  )
+
+  const fp = path.join(process.cwd(), 'data', 'maritime', 'freight_rates.json')
+  let freightRows: string[] = []
+  if (fs.existsSync(fp)) {
+    const fdata = JSON.parse(fs.readFileSync(fp, 'utf-8'))
+    const indices = fdata.indices || {}
+    freightRows = Object.values(indices).map((ind: any) => {
+      const chg = ind.change_val > 0 ? `+${ind.change_val}` : String(ind.change_val)
+      return `| **${ind.name} (${ind.symbol})** | ${ind.latest_value} ${ind.unit || 'pts'} | ${chg} (${ind.change_pct}%) | ${ind.latest_date} |`
+    })
+  }
+
+  return [
+    `# 🌐 GIÁ HÀNG HÓA THẾ GIỚI & CƯỚC VẬN TẢI BIỂN`,
+    `| Mặt hàng / Chỉ số | Giá thị trường | Biến động | Cập nhật |`,
+    `|:---|:---:|:---:|:---:|`,
+    ...rows,
+    ...freightRows,
+    `\n*Nguồn: WiData, Bloomberg, Baltic Exchange, TradingEconomics.*`,
+  ].join('\n')
+}
+
+// 8. SỰ KIỆN, CÔNG BỐ THÔNG TIN & GIAO DỊCH NỘI BỘ TOÀN THỊ TRƯỜNG
+async function handleSuKienThiTruong(sym: string, query: string): Promise<string> {
+  const { getDisclosuresBySymbol, getRecentMarketDisclosures } = await import('@/lib/disclosures')
+
+  const qUpper = query.toUpperCase()
+  const docTypeFilter =
+    qUpper.includes('CO_TUC') || qUpper.includes('CỔ TỨC')
+      ? 'CO_TUC'
+      : qUpper.includes('NOI_BO') || qUpper.includes('NỘI BỘ')
+        ? 'GIAO_DICH_NOI_BO'
+        : qUpper.includes('DHDCD') || qUpper.includes('ĐHĐCĐ')
+          ? 'DHDCD'
+          : undefined
+
+  // Nếu hỏi riêng giao dịch nội bộ toàn thị trường -> gọi Stockbiz insider actions (kèm fallback)
+  if (docTypeFilter === 'GIAO_DICH_NOI_BO' && !sym) {
+    const insiders = await withTimeout(
+      import('@/lib/insider-actions-service').then((m) => m.getInsiderActions({ limit: 20 })),
+      2500,
+      []
+    )
+    if (insiders.length > 0) {
+      const rows = insiders.map(
+        (it) =>
+          `| ${it.date} | **${it.symbol}** | ${it.name} (${it.position}) | **${it.transaction}** | ${it.sharesFormatted} cp |`
+      )
+      return [
+        `# 👤 GIAO DỊCH NỘI BỘ LÃNH ĐẠO MỚI NHẤT TOÀN THỊ TRƯỜNG`,
+        `| Ngày | Mã | Người thực hiện | Giao dịch | Khối lượng |`,
+        `|:---|:---:|:---|:---|:---|`,
+        ...rows,
+      ].join('\n')
+    }
+  }
+
+  const list = sym
+    ? getDisclosuresBySymbol(sym, 20)
+    : getRecentMarketDisclosures({ limit: 25, docType: docTypeFilter })
+
+  const items = list.slice(0, 20)
+  if (items.length === 0) {
+    return `Không tìm thấy sự kiện công bố thông tin mới nào${sym ? ` cho mã ${sym}` : ''}.`
+  }
+
+  const lines = items.map(
+    (it, idx) =>
+      `${idx + 1}. **[${it.symbol}]** (${it.published_at}) \`${it.doc_type_label || it.doc_type}\` — ${it.title}`
+  )
+
+  return [
+    `# 📰 CÔNG BỐ THÔNG TIN & SỰ KIỆN MỚI NHẤT${sym ? ` — MÃ ${sym}` : ' TOÀN THỊ TRƯỜNG'}`,
+    ...lines,
+  ].join('\n')
+}

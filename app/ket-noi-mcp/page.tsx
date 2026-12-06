@@ -131,7 +131,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Tôi phải làm gì nếu Claude báo "This connector has no tools available"?',
-    a: 'Tại trang connector trong Cài đặt của Claude, hãy bấm vào nút ba chấm (⋯) cạnh chữ Disconnect, sau đó chọn "Refresh tools list" và đợi 3-5 giây để Claude đồng bộ lại danh sách 6 công cụ.',
+    a: 'Tại trang connector trong Cài đặt của Claude, hãy bấm vào nút ba chấm (⋯) cạnh chữ Disconnect, sau đó chọn "Refresh tools list" và đợi 3-5 giây để Claude đồng bộ lại danh sách 3 công cụ phân tích.',
   },
   {
     q: 'ChatGPT gói Team/Enterprise không thấy nút "Add custom MCP server"?',
