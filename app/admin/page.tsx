@@ -134,6 +134,7 @@ export default function AdminPage() {
   const [vipSubmitting, setVipSubmitting] = useState(false)
   const [vipFeedback, setVipFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [discordTesting, setDiscordTesting] = useState(false)
+  const [watchlistScanning, setWatchlistScanning] = useState(false)
   const [discordFeedback, setDiscordFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const vipInputRef = useRef<HTMLInputElement>(null)
 
@@ -240,6 +241,36 @@ export default function AdminPage() {
       })
     } finally {
       setDiscordTesting(false)
+    }
+  }
+
+  const handleScanWatchlistNews = async () => {
+    setWatchlistScanning(true)
+    setDiscordFeedback(null)
+    try {
+      const authHeaders = await getAuthHeaders()
+      const res = await fetch('/api/cron/watchlist-news?manual=1', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          ...authHeaders,
+        },
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(json.error || `HTTP ${res.status}`)
+      }
+      setDiscordFeedback({
+        type: 'success',
+        text: `Đã quét ${json.watchlistCount ?? 0} mã Watchlist: tìm thấy ${json.newItemsCount ?? 0} tin mới, đã báo ${json.sentCount ?? 0} tin về Discord!`,
+      })
+    } catch (err: any) {
+      setDiscordFeedback({
+        type: 'error',
+        text: err?.message || 'Không thể quét tin Watchlist lúc này.',
+      })
+    } finally {
+      setWatchlistScanning(false)
     }
   }
 
@@ -473,6 +504,16 @@ export default function AdminPage() {
               >
                 <Bell className={`size-3.5 ${discordTesting ? 'animate-pulse' : ''}`} />
                 <span>{discordTesting ? 'Đang gửi Discord...' : 'Test Discord'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleScanWatchlistNews}
+                disabled={watchlistScanning}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/25 cursor-pointer disabled:opacity-50"
+              >
+                <Sparkles className={`size-3.5 ${watchlistScanning ? 'animate-spin' : ''}`} />
+                <span>{watchlistScanning ? 'Đang quét tin...' : 'Quét tin Watchlist'}</span>
               </button>
 
               <button

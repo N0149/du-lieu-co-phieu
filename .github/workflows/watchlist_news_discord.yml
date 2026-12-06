@@ -1,0 +1,44 @@
+name: Báo Tin Tức & CBTT Watchlist 114 Mã Về Discord
+
+on:
+  schedule:
+    # Múi giờ Việt Nam (UTC+7): mỗi 30 phút từ 07:36 đến 15:36, Thứ 2 đến Thứ 6
+    # 07:36 VN = 00:36 UTC
+    - cron: '36 0 * * 1-5'
+    # 08:06, 08:36, 09:06, ..., 15:06, 15:36 VN = 01:06..08:36 UTC
+    - cron: '6,36 1-8 * * 1-5'
+
+  workflow_dispatch:
+
+jobs:
+  watchlist-news-discord:
+    runs-on: ubuntu-latest
+    env:
+      TZ: 'Asia/Ho_Chi_Minh'
+
+    steps:
+      - name: Trigger Watchlist News & CBTT Scan on Vercel
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PAYMENT_WEBHOOK_SECRET: ${{ secrets.PAYMENT_WEBHOOK_SECRET }}
+        run: |
+          SECRET="${CRON_SECRET:-$PAYMENT_WEBHOOK_SECRET}"
+          if [ -z "$SECRET" ]; then
+            echo "Thiếu secret (CRON_SECRET hoặc PAYMENT_WEBHOOK_SECRET) trong GitHub Repository Secrets!"
+            exit 1
+          fi
+
+          RESPONSE=$(curl -sS -w "\nHTTP_CODE:%{http_code}" -X POST \
+            "https://www.dulieudautu.com/api/cron/watchlist-news" \
+            -H "Authorization: Bearer $SECRET" \
+            -H "Content-Type: application/json")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1 | sed 's/HTTP_CODE://')
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          echo "HTTP $HTTP_CODE"
+          echo "$BODY"
+
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "Lỗi gọi /api/cron/watchlist-news (HTTP $HTTP_CODE). Nếu là 403/Challenge, hãy kiểm tra rule Skip trên Cloudflare cho /api/cron/."
+            exit 1
+          fi

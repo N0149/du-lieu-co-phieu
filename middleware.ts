@@ -85,8 +85,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Cho phép SePay/Casso gọi thẳng vào Payment Webhook (đã bảo vệ bằng PAYMENT_WEBHOOK_SECRET)
-  if (pathname === '/api/payment/webhook') {
+  // Cho phép SePay/Casso Payment Webhook & Cron theo dõi tin Watchlist
+  if (pathname === '/api/payment/webhook' || pathname.startsWith('/api/cron/')) {
     return NextResponse.next()
   }
 

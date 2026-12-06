@@ -241,6 +241,7 @@ export function verifyApiOriginAccess(
   if (
     pathname === '/api/security/trap' ||
     pathname === '/api/payment/webhook' ||
+    pathname.startsWith('/api/cron/') ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/admin/') ||
     pathname.startsWith('/api/analytics/') ||
