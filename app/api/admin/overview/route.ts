@@ -2,7 +2,7 @@
 // API trả về toàn bộ dữ liệu thống kê Quản trị viên (Chỉ trungnhat232@gmail.com)
 
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 import { isAdminEmail } from '@/lib/admin-auth'
 import {
   getAllUsers,
@@ -13,9 +13,9 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const supabase = await createClient()
+    const { supabase, user, error: authErr } = await getRequestSupabaseUser(request)
 
     if (!supabase) {
       return NextResponse.json(
@@ -23,11 +23,6 @@ export async function GET() {
         { status: 500 }
       )
     }
-
-    const {
-      data: { user },
-      error: authErr,
-    } = await supabase.auth.getUser()
 
     if (authErr || !user) {
       return NextResponse.json(
@@ -63,6 +58,7 @@ export async function GET() {
         name: user.user_metadata?.full_name || 'Quản trị viên',
       },
       hasServiceRoleKey: userRes.hasServiceRoleKey,
+      adminApiError: userRes.adminApiError || null,
       usersSource: userRes.source,
       users: userRes.users,
       traffic,

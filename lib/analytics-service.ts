@@ -175,9 +175,11 @@ export async function getAllUsers(): Promise<{
   users: UserAdminInfo[]
   source: 'supabase_admin_api' | 'supabase_table' | 'observed_sessions'
   hasServiceRoleKey: boolean
+  adminApiError?: string | null
 }> {
   const serviceKeyReady = hasServiceRoleKey()
   const adminSb = createAdminClient()
+  let adminApiError: string | null = null
 
   // 1. Thử lấy danh sách trực tiếp qua Supabase Auth Admin API (Đầy đủ và chính xác nhất)
   if (adminSb) {
@@ -187,7 +189,10 @@ export async function getAllUsers(): Promise<{
         perPage: 1000,
       })
 
-      if (!error && data?.users && data.users.length > 0) {
+      if (error) {
+        adminApiError = error.message || 'Lỗi truy vấn Supabase Auth Admin API'
+        console.warn('[Admin Overview] listUsers error:', adminApiError)
+      } else if (data?.users && data.users.length > 0) {
         // Lấy số lượng watchlist items của từng user
         const { data: watchlists } = await adminSb
           .from('watchlists')
@@ -251,9 +256,11 @@ export async function getAllUsers(): Promise<{
           users,
           source: 'supabase_admin_api',
           hasServiceRoleKey: true,
+          adminApiError: null,
         }
       }
-    } catch (err) {
+    } catch (err: any) {
+      adminApiError = err?.message || 'Exception khi gọi listUsers'
       console.warn('[Admin Overview] listUsers failed:', err)
     }
   }
@@ -284,6 +291,7 @@ export async function getAllUsers(): Promise<{
           users,
           source: 'supabase_table',
           hasServiceRoleKey: serviceKeyReady,
+          adminApiError,
         }
       }
     }
@@ -301,6 +309,7 @@ export async function getAllUsers(): Promise<{
     users: fallbackUsers,
     source: 'observed_sessions',
     hasServiceRoleKey: serviceKeyReady,
+    adminApiError,
   }
 }
 
