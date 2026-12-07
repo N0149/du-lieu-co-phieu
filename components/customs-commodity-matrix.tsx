@@ -1514,7 +1514,7 @@ export function CustomsCommodityMatrix({
                                   onSwitchToTierA?.()
                                 }}
                                 className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/20"
-                                title={`Có ${matched.length} mã niêm yết Tier A liên quan: ${matched.map((s) => s.ticker).join(', ')}. Bấm để xem phân loại.`}
+                                title={`Có ${matched.length} mã niêm yết liên quan: ${matched.map((s) => s.ticker).join(', ')}. Bấm để xem phân loại.`}
                               >
                                 <Building2 className="size-2.5" />
                                 <span>{matched.length} mã</span>

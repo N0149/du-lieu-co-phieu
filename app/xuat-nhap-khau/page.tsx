@@ -29,26 +29,24 @@ export default async function XuatNhapKhauPage({
         {/* Page heading */}
         <div className="mb-5 flex flex-col gap-4 border-b border-border pb-5">
           <p className="mb-1 text-xs font-medium uppercase tracking-widest text-primary">
-            Dữ liệu · Thống kê Hải quan & Cổ phiếu Tier A
+            Dữ liệu · Thống kê Hải quan
           </p>
           <h1 className="text-balance text-2xl font-bold tracking-tight text-foreground lg:text-3xl">
-            Thống Kê Xuất Nhập Khẩu & Phân Loại Cổ Phiếu
+            Thống Kê Xuất Nhập Khẩu
           </h1>
           <p className="mt-2 max-w-3xl text-pretty text-sm text-muted-foreground">
-            Số liệu xuất nhập khẩu hàng hóa theo kỳ báo cáo của Tổng cục Hải quan Việt Nam (nhóm
-            mặt hàng chủ yếu) liên kết trực tiếp với <b>57+ mã niêm yết (Tier A)</b> và hồ sơ chuỗi giá trị BCTN <b>640+ doanh nghiệp</b> —
-            phục vụ nhận diện sớm tín hiệu kinh doanh và phân tích vĩ mô.
+            Số liệu xuất nhập khẩu hàng hóa theo kỳ báo cáo của Tổng cục Hải quan Việt Nam.
           </p>
         </div>
 
         <AuthGate
           variant="blur"
           blurHeight={380}
-          title="Mở khóa Thống Kê Hải Quan & Chuỗi Giá Trị Cổ Phiếu Tier A"
-          subtitle="Đăng nhập tài khoản miễn phí để xem dữ liệu 2.500+ dòng hàng hóa hải quan và hồ sơ chuỗi giá trị 57+ mã Tier A."
+          title="Mở khóa Thống Kê Hải Quan & Chuỗi Giá Trị Cổ Phiếu"
+          subtitle="Đăng nhập tài khoản miễn phí để xem dữ liệu 2.500+ dòng hàng hóa hải quan và hồ sơ chuỗi giá trị 57+ mã niêm yết."
           features={[
             'Số liệu xuất nhập khẩu chi tiết từng kỳ của Tổng cục Hải quan',
-            'Bóc tách chuỗi giá trị liên kết trực tiếp với cổ phiếu Tier A',
+            'Bóc tách chuỗi giá trị liên kết trực tiếp với cổ phiếu niêm yết',
             'Đăng nhập nhanh 1-click bằng Google',
           ]}
           ctaText="Đăng nhập để xem dữ liệu xuất nhập khẩu"

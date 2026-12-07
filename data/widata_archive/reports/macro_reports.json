@@ -1,5 +1,41 @@
 [
   {
+    "id": 27106,
+    "title": "Báo cáo vĩ mô tháng 11/2026: Rẽ mây đón mặt trời",
+    "source": "DSC",
+    "date": "2026-12-04T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27525_DSC_2026-12-04.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-07T11:20:20.093Z"
+  },
+  {
+    "id": 27109,
+    "title": "Kinh tế Việt Nam: Giữ đà tăng trưởng và ổn định vĩ mô trước gió ngược bên ngoài",
+    "source": "MAS",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27513_MAS_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-07T11:20:20.093Z"
+  },
+  {
+    "id": 27113,
+    "title": "Báo cáo triển vọng vĩ mô tháng 12.2026",
+    "source": "TPS",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27515_TPS_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-07T11:20:20.093Z"
+  },
+  {
+    "id": 27100,
+    "title": "Cập nhật kinh tế vĩ mô 11 tháng năm 2026",
+    "source": "AGRISECO",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27510_AGRISECO_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-07T11:20:20.093Z"
+  },
+  {
     "id": 27095,
     "title": "Tháng 11/2026: lạm phát hạ về 3,1%, xuất siêu tháng thứ 3 liên tiếp, sản xuất tăng tốc",
     "source": "SHS",

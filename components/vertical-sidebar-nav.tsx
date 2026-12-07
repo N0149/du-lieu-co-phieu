@@ -190,9 +190,13 @@ export function VerticalSidebarNav({
       )
     }
     if (href === '/cang-bien') {
-      return target.startsWith('/cang-bien') || target.startsWith('/cang/')
+      return (
+        target === '/cang-bien' ||
+        target.startsWith('/cang-bien/') ||
+        target.startsWith('/cang/')
+      )
     }
-    return target.startsWith(href)
+    return target === href || target.startsWith(`${href}/`)
   }
 
   return (

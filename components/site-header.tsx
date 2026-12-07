@@ -66,9 +66,13 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
       )
     }
     if (href === '/cang-bien') {
-      return pathname.startsWith('/cang-bien') || pathname.startsWith('/cang/')
+      return (
+        pathname === '/cang-bien' ||
+        pathname?.startsWith('/cang-bien/') ||
+        pathname?.startsWith('/cang/')
+      )
     }
-    return pathname.startsWith(href)
+    return pathname === href || Boolean(pathname?.startsWith(`${href}/`))
   }
 
   return (

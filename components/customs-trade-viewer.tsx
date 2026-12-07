@@ -204,7 +204,7 @@ export function CustomsTradeViewer({
             )}
           >
             <Building2 className="size-3.5" />
-            <span>57 Mã Niêm Yết Theo Ngành XNK (Tier A)</span>
+            <span>57 Mã Niêm Yết Theo Ngành XNK</span>
             <span className="rounded bg-primary/20 px-1.5 py-0.2 text-[10px] font-bold text-primary dark:bg-white/20 dark:text-white">
               57+
             </span>

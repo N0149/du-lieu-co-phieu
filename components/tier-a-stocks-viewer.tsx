@@ -91,7 +91,7 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
           if (stock) {
             setActiveProfile({
               name: stock.name,
-              sub_head: `Mã Tier A · ${stock.groupLabel}`,
+              sub_head: `Mã niêm yết · ${stock.groupLabel}`,
               nganh: stock.groupLabel,
               main_market: stock.keyMarkets?.join(', ') || 'Xuất nhập khẩu',
               segments: [
@@ -106,7 +106,7 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
               drivers: [
                 `<b>Kim ngạch hải quan ${stock.customsCommodities.join(', ')}</b> · Tương quan r = ${stock.correlationR?.toFixed(2) || '0.80'}`,
               ],
-              cite: `Hồ sơ phân loại Tier A Hải quan (theo dõi ${stock.yearsTracked || 15} năm).`,
+              cite: `Hồ sơ phân loại Hải quan (theo dõi ${stock.yearsTracked || 15} năm).`,
             })
           }
         }
@@ -203,7 +203,7 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
                 <span>Kho Dữ Liệu Hải Quan & Hồ Sơ BCTN Doanh Nghiệp</span>
               </div>
               <h2 className="mt-3 text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
-                Phân Loại <span className="text-teal-400">57 Mã Niêm Yết (Tier A)</span> & Chuỗi Dữ Liệu Hải Quan
+                Phân Loại <span className="text-teal-400">57 Mã Niêm Yết</span> & Chuỗi Dữ Liệu Hải Quan
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Tập hợp các doanh nghiệp niêm yết trên sàn (HOSE, HNX, UPCOM) có hoạt động kinh doanh
@@ -218,7 +218,7 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
                 <div className="text-2xl font-bold font-mono text-foreground">
                   {TIER_A_STOCKS.length}
                 </div>
-                <div className="text-[11px] text-muted-foreground">Mã niêm yết Tier A</div>
+                <div className="text-[11px] text-muted-foreground">Mã niêm yết XNK</div>
               </div>
               <div className="rounded-xl border border-border/60 bg-background/60 p-3 text-center backdrop-blur shadow-xs">
                 <div className="text-2xl font-bold font-mono text-teal-400">
