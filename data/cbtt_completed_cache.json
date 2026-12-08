@@ -7958,5 +7958,55 @@
     "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261205___lcg___cbtt_nq_hdqt_so_11.pdf",
     "source": "Vietstock_Document",
     "alerted_at": "2026-12-08 09:12:04"
+  },
+  "vts_doc_972d88aaec3e": {
+    "ticker": "POS",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 29/NQ-POS-HĐQT ngày 03/12/2026 về việc triệu tập họp ĐHĐCĐ bất thường năm 2027",
+    "date": "08/12/2026 10:34",
+    "url": "https://static2.vietstock.vn/data/UPCOM/2026/NGHI%20QUYET%20HDQT/VN/1_pos_2026_12_7_0cd59fc_vi_nghiquyethoidongquantri_1(NhieuFile).zip?ver=60b38f66",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 10:52:21"
+  },
+  "vts_doc_a5ac96ef2c6e": {
+    "ticker": "TOT",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 36/2026/NQ.HĐQT-TOT ngày 04/12/2026 về việc thông qua việc triển khai phương án chào bán thêm cổ phiếu cho cổ đông hiện hữu",
+    "date": "08/12/2026 10:17",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/1_tot_2026_12_7_ce10090_04122026__tot__cbtt_nghi_quyet_hdqt_so_36_vnenky_so_1.pdf?ver=faf07481",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 10:52:22"
+  },
+  "vts_doc_2542550161bc": {
+    "ticker": "TOT",
+    "category": "INSIDER_SELL",
+    "category_label": "CỔ ĐÔNG NỘI BỘ BÁN RA",
+    "title": "Nghị quyết HĐQT số 37/2026/NQ.HĐQT-TOT ngày 04/12/2026 về việc thông qua phương án chi tiết sử dụng vốn từ đợt chào bán cổ phiếu cho cổ đông hiện hữu của Công ty",
+    "date": "08/12/2026 10:15",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/1_tot_2026_12_7_31a1a74_04122026__tot__cbtt_nghi_quyet_hdqt_so_37_vnenky_so_1.pdf?ver=68b2e707",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 10:52:23"
+  },
+  "vts_doc_a75c6d8be7c8": {
+    "ticker": "TOT",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 38/2026/NQ.HĐQT-TOT ngày 04/12/2026",
+    "date": "08/12/2026 10:12",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/1_tot_2026_12_7_3f3e2fb_04122026__tot__cbtt_nghi_quyet_hdqt_so_38_vnenky_so_1.pdf?ver=193e95ce",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 10:52:23"
+  },
+  "vts_news_1521703": {
+    "ticker": "VNR",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "VNR: Tạm ứng cổ tức năm 2026 bằng tiền_Ngày ĐKCC và tỷ lệ thực hiện",
+    "date": "08/12/2026 09:41",
+    "url": "https://vietstock.vn/2026/12/vnr-tam-ung-co-tuc-nam-2026-bang-tien_ngay-dkcc-va-ty-le-thuc-hien-738-1521703.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 10:52:24"
   }
 }
