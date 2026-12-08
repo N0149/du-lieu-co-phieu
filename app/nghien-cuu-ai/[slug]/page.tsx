@@ -102,23 +102,48 @@ export default async function NghienCuuAiDetailPage({
               </span>
             )}
 
-            {report.score != null ? (
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1 text-xs font-bold text-emerald-400">
-                ⭐ {report.score} ĐIỂM · {report.classification}
+            {isVip && (report.currentScore ?? report.score) != null ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1 text-xs font-bold text-emerald-400">
+                <span>⭐ {(report.currentScore ?? report.score)!.toFixed(1)} ĐIỂM HÔM NAY</span>
+                {report.dailyScoreDelta != null && Math.abs(report.dailyScoreDelta) >= 0.1 && (
+                  <span className={report.dailyScoreDelta > 0 ? 'text-emerald-300 font-mono' : 'text-amber-300 font-mono'}>
+                    ({report.dailyScoreDelta > 0 ? `+${report.dailyScoreDelta.toFixed(1)}` : report.dailyScoreDelta.toFixed(1)}đ phiên nay)
+                  </span>
+                )}
+                <span>· {report.currentClassification ?? report.classification}</span>
               </span>
-            ) : (
+            ) : report.score == null ? (
               <span className="rounded-full bg-purple-500/15 border border-purple-500/30 px-3 py-1 text-xs font-semibold text-purple-400">
                 Chuyên Đề Phân Tích
+              </span>
+            ) : (
+              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-3.5 py-1 text-xs font-bold text-amber-300">
+                🔒 ??? ĐIỂM (VIP)
               </span>
             )}
 
             <span className="text-xs text-[#9EACB9] font-mono">
-              Ngày nghiên cứu: {report.date}
+              Ngày NC: {report.date}
             </span>
+
+            {report.currentPrice && (
+              <span className="text-xs text-[#9EACB9]">
+                Thị giá {report.priceTradingDate ? `(${report.priceTradingDate})` : 'hiện tại'}:{' '}
+                <b className="font-mono text-emerald-400">{report.currentPrice.toFixed(2)} k₫</b>
+                {report.priceChangePct1D != null && report.priceChangePct1D !== 0 && (
+                  <span className={report.priceChangePct1D > 0 ? 'ml-1 font-mono text-emerald-400' : 'ml-1 font-mono text-rose-400'}>
+                    ({report.priceChangePct1D > 0 ? `+${report.priceChangePct1D.toFixed(2)}%` : `${report.priceChangePct1D.toFixed(2)}%`})
+                  </span>
+                )}
+              </span>
+            )}
 
             {report.price && (
               <span className="text-xs text-[#9EACB9]">
-                Thị giá tại thời điểm phân tích: <b className="font-mono text-white">{report.price} k₫</b>
+                Giá lúc NC: <b className="font-mono text-white">{report.price.toFixed(1)} k₫</b>
+                {isVip && report.score != null && (
+                  <span className="font-mono text-[#64748B]"> ({report.score.toFixed(1)}đ)</span>
+                )}
               </span>
             )}
           </div>
@@ -126,6 +151,64 @@ export default async function NghienCuuAiDetailPage({
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
             {report.displayTitle}
           </h1>
+
+          {/* Bóc tách 3 động cơ theo giá hôm nay (dành cho VIP) */}
+          {isVip && report.currentBreakdown && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2">
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
+                <div className="text-[10px] text-emerald-300/80 uppercase font-semibold">Điểm Hôm Nay (Cấp 2)</div>
+                <div className="mt-1 text-lg font-black font-mono text-emerald-400">
+                  {report.currentBreakdown.score.toFixed(1)}đ
+                </div>
+                <div className="text-[10px] text-[#9EACB9] font-mono">
+                  CAGR {report.currentBreakdown.cagrPct.toFixed(2)}%/năm
+                </div>
+              </div>
+              <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">
+                <div className="text-[10px] text-cyan-300/80 uppercase font-semibold">Phòng Thủ (Cấp 1)</div>
+                <div className="mt-1 text-lg font-black font-mono text-cyan-300">
+                  {report.currentBreakdown.defensiveScore.toFixed(1)}đ
+                </div>
+                <div className="text-[10px] text-[#9EACB9]">0đ mở khóa SOTP</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] text-[#9EACB9] uppercase font-semibold">Cổ Tức Y_div</div>
+                <div className="mt-1 text-lg font-bold font-mono text-white">
+                  {report.currentBreakdown.yDivPct.toFixed(2)}%
+                </div>
+                <div className="text-[10px] text-[#64748B] font-mono">
+                  {report.scoringParams?.dividendPerShare.toFixed(2)} k₫/cp
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] text-[#9EACB9] uppercase font-semibold">Tái Đầu Tư (Y_ret×K)</div>
+                <div className="mt-1 text-lg font-bold font-mono text-white">
+                  {report.currentBreakdown.reinvestPct.toFixed(2)}%
+                </div>
+                <div className="text-[10px] text-[#64748B] font-mono">
+                  K={report.scoringParams?.kRoic} · G={report.currentBreakdown.gScore}
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] text-[#9EACB9] uppercase font-semibold">Thưởng SOTP (R_SOTP)</div>
+                <div className="mt-1 text-lg font-bold font-mono text-amber-300">
+                  +{report.currentBreakdown.rSotpPct.toFixed(2)}%
+                </div>
+                <div className="text-[10px] text-[#64748B] font-mono">
+                  SOTP {report.scoringParams?.sotpPerShare.toFixed(1)}k ({report.currentBreakdown.sotpUpsidePct != null ? `${report.currentBreakdown.sotpUpsidePct > 0 ? '+' : ''}${report.currentBreakdown.sotpUpsidePct}%` : '—'})
+                </div>
+              </div>
+              <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 p-3">
+                <div className="text-[10px] text-purple-300/80 uppercase font-semibold">Giá Mua ≥200đ</div>
+                <div className="mt-1 text-lg font-bold font-mono text-purple-300">
+                  {report.currentBreakdown.buyPrice200 ? `≤ ${report.currentBreakdown.buyPrice200.toFixed(1)}k` : '—'}
+                </div>
+                <div className="text-[10px] text-[#9EACB9] font-mono">
+                  100tr/5N → {report.currentBreakdown.compound100m5Y.toFixed(0)}tr
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Tóm tắt cốt lõi công khai */}
           {report.summary && (

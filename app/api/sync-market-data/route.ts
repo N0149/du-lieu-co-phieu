@@ -86,6 +86,7 @@ async function handleSync(request: NextRequest) {
     try {
       revalidatePath('/')
       revalidatePath('/tra-cuu')
+      revalidatePath('/nghien-cuu-ai')
       revalidatePath('/stock/[symbol]', 'page')
     } catch {}
 
