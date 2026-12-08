@@ -7818,5 +7818,145 @@
     "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261204___tra___nghi_quyet_hdqt_vv_chi_tra_co_tuc_loi_nhuan_2025_va_tam_ung_nam_2026_final.pdf",
     "source": "Vietstock_Document",
     "alerted_at": "2026-12-07 16:12:38"
+  },
+  "vts_news_1521610": {
+    "ticker": "SZG",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "SZG: Thay đổi nhân sự",
+    "date": "07/12/2026 17:59",
+    "url": "https://vietstock.vn/2026/12/szg-thay-doi-nhan-su-214-1521610.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:11:56"
+  },
+  "vts_news_1521568": {
+    "ticker": "MDG",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "MDG: Báo cáo kết quả giao dịch cổ phiếu của tổ chức có liên quan đến người nội bộ Công ty TNHH Miền Đông Holdings",
+    "date": "07/12/2026 17:42",
+    "url": "https://vietstock.vn/2026/12/mdg-bao-cao-ket-qua-giao-dich-co-phieu-cua-to-chuc-co-lien-quan-den-nguoi-noi-bo-cong-ty-tnhh-mien-dong-holdings-739-1521568.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:11:57"
+  },
+  "vts_news_1521421": {
+    "ticker": "NBP",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "NBP: Quyết định của cục thuế tỉnh Ninh Bình về việc xử phạt vi phạm hành chính",
+    "date": "07/12/2026 15:58",
+    "url": "https://vietstock.vn/2026/12/nbp-quyet-dinh-cua-cuc-thue-tinh-ninh-binh-ve-viec-xu-phat-vi-pham-hanh-chinh-830-1521421.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:11:58"
+  },
+  "vts_news_1521443": {
+    "ticker": "TOT",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "TOT muốn huy động hơn 104 tỷ đồng từ cổ đông để trả nợ trái phiếu",
+    "date": "07/12/2026 17:34",
+    "url": "https://vietstock.vn/2026/12/tot-muon-huy-dong-hon-104-ty-dong-tu-co-dong-de-tra-no-trai-phieu-764-1521443.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:11:58"
+  },
+  "vts_doc_f12a43a25aa4": {
+    "ticker": "DXP",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Điều lệ năm 2026",
+    "date": "08/12/2026 08:08",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/KHAC/VN/DXP_DIEULE_2026.zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 09:11:59"
+  },
+  "vts_news_1521567": {
+    "ticker": "DXP",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DXP: Sửa đổi bổ sung Điều lệ Công ty",
+    "date": "07/12/2026 17:35",
+    "url": "https://vietstock.vn/2026/12/dxp-sua-doi-bo-sung-dieu-le-cong-ty-737-1521567.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:12:00"
+  },
+  "vts_news_1521533": {
+    "ticker": "DXP",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "DXP: Thông báo thay đổi số lượng cổ phiếu có quyền biểu quyết và Báo cáo Kết quả đợt phát hành cổ phiếu",
+    "date": "07/12/2026 17:15",
+    "url": "https://vietstock.vn/2026/12/dxp-thong-bao-thay-doi-so-luong-co-phieu-co-quyen-bieu-quyet-va-bao-cao-ket-qua-dot-phat-hanh-co-phieu-830-1521533.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:12:01"
+  },
+  "vts_doc_7dd960fd5349": {
+    "ticker": "THG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Thông báo và Nghị quyết HĐQT về ngày đăng ký cuối cùng để thực hiện quyền tạm ứng cổ tức đợt 1 năm 2026 bằng tiền mặt cho cổ đông",
+    "date": "08/12/2026 08:44",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261207___thg___thong_bao_ngay_dkcc_thuc_hien_quyen_tra_co_tuc_dot_1_2026_bang_tm.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 09:12:01"
+  },
+  "vts_news_1521591": {
+    "ticker": "VIP",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "VIP: Giấy xác nhận về việc thay đổi nội dung đăng ký doanh nghiệp và Giấy chứng nhận đăng ký doanh nghiệp thay đổi lần thứ 23",
+    "date": "07/12/2026 17:47",
+    "url": "https://vietstock.vn/2026/12/vip-giay-xac-nhan-ve-viec-thay-doi-noi-dung-dang-ky-doanh-nghiep-va-giay-chung-nhan-dang-ky-doanh-nghiep-thay-doi-lan-thu-23-737-1521591.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:12:02"
+  },
+  "vts_news_1521453": {
+    "ticker": "DVN",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "DVN: Tài liệu lấy ý kiến cổ đông bằng văn bản",
+    "date": "07/12/2026 16:40",
+    "url": "https://vietstock.vn/2026/12/dvn-tai-lieu-lay-y-kien-co-dong-bang-van-ban-830-1521453.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:12:02"
+  },
+  "vts_doc_53d2eb9a2745": {
+    "ticker": "GDT",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT triển khai phương án phát hành CP ESOP năm 2026 và các tài liệu kèm theo",
+    "date": "08/12/2026 08:44",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261207___gdt___cbtt_nq_trien_khai_phat_hanh_esop_2026_signed.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 09:12:02"
+  },
+  "vts_news_1521557": {
+    "ticker": "GDT",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "GDT: Nghị quyết HĐQT triển khai phương án phát hành CP ESOP năm 2026 và các tài liệu kèm theo",
+    "date": "07/12/2026 17:38",
+    "url": "https://vietstock.vn/2026/12/gdt-nghi-quyet-hdqt-trien-khai-phuong-an-phat-hanh-cp-esop-nam-2026-va-cac-tai-lieu-kem-theo-737-1521557.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:12:03"
+  },
+  "vts_news_1521624": {
+    "ticker": "KSV",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Cựu Tổng Giám đốc KSV bị khởi tố trong vụ án Hóa chất Đức Giang",
+    "date": "07/12/2026 20:52",
+    "url": "https://vietstock.vn/2026/12/cuu-tong-giam-doc-ksv-bi-khoi-to-trong-vu-an-hoa-chat-duc-giang-214-1521624.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-08 09:12:04"
+  },
+  "vts_doc_bf4cd0424770": {
+    "ticker": "LCG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 11 ngày 05/12/2026",
+    "date": "08/12/2026 08:44",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261205___lcg___cbtt_nq_hdqt_so_11.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-08 09:12:04"
   }
 }
