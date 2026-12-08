@@ -57,8 +57,8 @@ export function BusinessPlanComparison({ ticker, plans = [] }: BusinessPlanCompa
       .then((data: RawBusinessPlanPayload) => {
         if (isMounted) {
           if (data && Array.isArray(data.data) && data.data.length > 0) {
-            // Sort ascending by year
-            const sorted = [...data.data].sort((a, b) => a.year - b.year)
+            // Sort descending by year (newest year first, e.g., 2026 -> 2025 -> ...)
+            const sorted = [...data.data].sort((a, b) => b.year - a.year)
             setPlanData(sorted)
           }
           setLoading(false)
@@ -97,7 +97,7 @@ export function BusinessPlanComparison({ ticker, plans = [] }: BusinessPlanCompa
     }
 
     if (plans && plans.length > 0) {
-      return [...plans].sort((a, b) => a.year - b.year)
+      return [...plans].sort((a, b) => b.year - a.year)
     }
 
     return []
@@ -110,7 +110,7 @@ export function BusinessPlanComparison({ ticker, plans = [] }: BusinessPlanCompa
     selectedRange === '3' ? 3 :
     selectedRange === '5' ? 5 : 10
 
-  const displayedItems = items.slice(-count)
+  const displayedItems = items.slice(0, count)
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
