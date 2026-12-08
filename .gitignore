@@ -66,6 +66,7 @@ check_account_quota.py
 go-bo-vi-mo-khoi-web-chinh.bat
 khoi-phuc-vi-mo-ve-web-chinh.bat
 data/discord_config.json
+data/ssi_live_quotes.json
 
 Chay_Trich_Xuat_*.bat
 Kiem_Tra_Han_Muc_*.bat

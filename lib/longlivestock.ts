@@ -166,19 +166,76 @@ export type StockDetailData = {
   coreCard?: CoreCardData | null
 }
 
+let cachedServerManifest: MarketManifestData | null = null
+let cachedServerManifestMtime = 0
+let lastManifestCheckAt = 0
+
+let cachedServerIndices: MarketIndicesData | null = null
+let cachedServerIndicesMtime = 0
+let lastIndicesCheckAt = 0
+
+let cachedAllStocks: StockManifestItem[] | null = null
+let cachedAllStocksMtime = -1
+const LIVE_FILE_CHECK_MS = 15_000
+
 export function getManifestData(): MarketManifestData {
+  if (typeof window === 'undefined') {
+    const now = Date.now()
+    if (!cachedServerManifest || now - lastManifestCheckAt > LIVE_FILE_CHECK_MS) {
+      lastManifestCheckAt = now
+      try {
+        const req = typeof eval !== 'undefined' ? eval('require') : null
+        const fs = req ? req('fs') : null
+        const path = req ? req('path') : null
+        if (fs && path) {
+          const p = path.join(process.cwd(), 'data', 'longlive_manifest.json')
+          if (fs.existsSync(p)) {
+            const mtime = fs.statSync(p).mtimeMs
+            if (!cachedServerManifest || mtime !== cachedServerManifestMtime) {
+              cachedServerManifest = JSON.parse(fs.readFileSync(p, 'utf-8')) as MarketManifestData
+              cachedServerManifestMtime = mtime
+              cachedAllStocks = null
+            }
+          }
+        }
+      } catch {}
+    }
+    if (cachedServerManifest) return cachedServerManifest
+  }
   return manifestRaw as unknown as MarketManifestData
 }
 
 export function getIndicesData(): MarketIndicesData {
+  if (typeof window === 'undefined') {
+    const now = Date.now()
+    if (!cachedServerIndices || now - lastIndicesCheckAt > LIVE_FILE_CHECK_MS) {
+      lastIndicesCheckAt = now
+      try {
+        const req = typeof eval !== 'undefined' ? eval('require') : null
+        const fs = req ? req('fs') : null
+        const path = req ? req('path') : null
+        if (fs && path) {
+          const p = path.join(process.cwd(), 'data', 'longlive_indices.json')
+          if (fs.existsSync(p)) {
+            const mtime = fs.statSync(p).mtimeMs
+            if (!cachedServerIndices || mtime !== cachedServerIndicesMtime) {
+              cachedServerIndices = JSON.parse(fs.readFileSync(p, 'utf-8')) as MarketIndicesData
+              cachedServerIndicesMtime = mtime
+            }
+          }
+        }
+      } catch {}
+    }
+    if (cachedServerIndices) return cachedServerIndices
+  }
   return indicesRaw as unknown as MarketIndicesData
 }
 
-let cachedAllStocks: StockManifestItem[] | null = null
-
 export function getAllStocks(): StockManifestItem[] {
-  if (cachedAllStocks) return cachedAllStocks
   const data = getManifestData()
+  if (cachedAllStocks && cachedAllStocksMtime === cachedServerManifestMtime) {
+    return cachedAllStocks
+  }
   const items = data.items || []
   
   // Tự động gộp các mã cổ phiếu bổ sung từ custom_stocks_manifest (không bao giờ bị ghi đè bởi GitHub Action sync)
@@ -192,6 +249,7 @@ export function getAllStocks(): StockManifestItem[] {
     ...s,
     e: s.e || exchangeMap[s.t] || 'UPCOM',
   }))
+  cachedAllStocksMtime = cachedServerManifestMtime
   return cachedAllStocks
 }
 

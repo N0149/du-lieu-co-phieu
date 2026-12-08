@@ -1,8 +1,14 @@
 /**
  * Live Stock Quote Service
  * Lấy dữ liệu thị giá thời gian thực (khớp lệnh, tham chiếu, trần/sàn, % tăng giảm, ngày giờ giao dịch)
- * Nguồn: 24hMoney Live Ticker API (cùng nguồn ruatichsan.com sử dụng)
+ *
+ * Kiến trúc tối ưu độ trễ 0ms cho khách hàng:
+ * 1. Ưu tiên #1 (100% nội bộ từ RAM/đĩa): Đọc trực tiếp kho giá nội bộ `data/ssi_live_quotes.json`
+ *    được VPS cron đồng bộ ngầm từ SSI iBoard (HOSE + HNX + UPCoM). Khách truy cập KHÔNG phải chờ gọi bên thứ 3!
+ * 2. Dự phòng (Fallback): Chỉ gọi 24hMoney API nếu mã chưa có trong kho nội bộ SSI.
  */
+
+import { getLocalSsiQuote } from '@/lib/ssi-market-sync'
 
 export interface LiveStockQuote {
   symbol: string
@@ -43,6 +49,11 @@ function formatTradingDate(ms: number | null | undefined): string | null {
 export function getLiveStockQuoteFromCache(symbol: string): LiveStockQuote | null {
   const sym = symbol?.toUpperCase().trim()
   if (!sym) return null
+
+  // Ưu tiên đọc từ kho nội bộ SSI trong RAM (0ms, không gọi mạng ngoài)
+  const localSsi = getLocalSsiQuote(sym)
+  if (localSsi) return localSsi
+
   const cached = MEMORY_CACHE.get(sym)
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data
@@ -54,7 +65,13 @@ export async function getLiveStockQuote(symbol: string): Promise<LiveStockQuote 
   const sym = symbol.toUpperCase().trim()
   if (!sym) return null
 
-  // 1. Kiểm tra in-memory cache
+  // 1. Ưu tiên đọc 100% nội bộ từ RAM/đĩa (do cron VPS đồng bộ ngầm từ SSI iBoard) -> 0ms delay!
+  const localSsi = getLocalSsiQuote(sym)
+  if (localSsi) {
+    return localSsi
+  }
+
+  // 2. Fallback: kiểm tra in-memory cache của 24hMoney cho các mã ngoài danh sách SSI
   const cached = MEMORY_CACHE.get(sym)
   const now = Date.now()
   if (cached && cached.expiresAt > now) {

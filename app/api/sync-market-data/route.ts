@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
+import { syncMarketDataFromSsi } from '@/lib/ssi-market-sync'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,12 +14,67 @@ export async function POST(request: NextRequest) {
   return handleSync(request)
 }
 
+async function syncFallbackLonglivestock() {
+  const results: { indices?: string; manifest?: string; errors: string[] } = {
+    errors: [],
+  }
+
+  const indicesRes = await fetch('https://longlivestock.com/data/indices.json', {
+    cache: 'no-store',
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
+    signal: AbortSignal.timeout(10_000),
+  })
+
+  if (indicesRes.ok) {
+    const indicesData = await indicesRes.text()
+    const indicesPath = path.join(process.cwd(), 'data', 'longlive_indices.json')
+    try {
+      fs.writeFileSync(indicesPath, indicesData, 'utf-8')
+      results.indices = 'Đồng bộ indices.json (fallback) thành công'
+    } catch {
+      results.indices = 'Đã tải indices mới từ nguồn dự phòng'
+    }
+  } else {
+    results.errors.push(`indices.json HTTP ${indicesRes.status}`)
+  }
+
+  const manifestRes = await fetch('https://longlivestock.com/data/manifest.json', {
+    cache: 'no-store',
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
+    signal: AbortSignal.timeout(15_000),
+  })
+
+  if (manifestRes.ok) {
+    const manifestData = await manifestRes.text()
+    const manifestPath = path.join(process.cwd(), 'data', 'longlive_manifest.json')
+    try {
+      fs.writeFileSync(manifestPath, manifestData, 'utf-8')
+      results.manifest = 'Đồng bộ manifest.json (fallback) thành công'
+    } catch {
+      results.manifest = 'Đã tải manifest mới từ nguồn dự phòng'
+    }
+  } else {
+    results.errors.push(`manifest.json HTTP ${manifestRes.status}`)
+  }
+
+  return results
+}
+
+function revalidateMarketPages() {
+  try {
+    revalidatePath('/')
+    revalidatePath('/tra-cuu')
+    revalidatePath('/bo-loc')
+    revalidatePath('/thi-truong')
+    revalidatePath('/nghien-cuu-ai')
+    revalidatePath('/stock/[symbol]', 'page')
+  } catch {}
+}
+
 async function handleSync(request: NextRequest) {
-  // Kiểm tra xác thực Cron Secret để ngăn chặn truy cập trái phép
   const authHeader = request.headers.get('authorization')
   const cronSecret = process.env.CRON_SECRET
 
-  // Trên môi trường production hoặc khi đã cấu hình CRON_SECRET: bắt buộc phải khớp xác thực
   if (process.env.NODE_ENV === 'production' || cronSecret) {
     const url = new URL(request.url)
     const querySecret = url.searchParams.get('secret')
@@ -34,73 +90,63 @@ async function handleSync(request: NextRequest) {
     }
   }
 
-  const results: { indices?: string; manifest?: string; errors: string[] } = {
-    errors: [],
+  const url = new URL(request.url)
+  const forcedSource = url.searchParams.get('source')
+
+  // 1. Nguồn chính: SSI iBoard (3 request song song cho toàn bộ HOSE/HNX/UPCoM + chỉ số, ~0.7s)
+  if (forcedSource !== 'longlivestock') {
+    try {
+      const ssi = await syncMarketDataFromSsi()
+      revalidateMarketPages()
+
+      return NextResponse.json({
+        success: true,
+        source: 'ssi-iboard',
+        timestamp: new Date().toISOString(),
+        message: `Đã đồng bộ nội bộ ${ssi.totalQuotes} mã (HOSE ${ssi.exchanges.hose}, HNX ${ssi.exchanges.hnx}, UPCoM ${ssi.exchanges.upcom}) và ${ssi.updatedIndicesCount} chỉ số từ SSI iBoard trong ${ssi.durationMs}ms!`,
+        results: ssi,
+      })
+    } catch (ssiErr: any) {
+      console.warn('[Sync Market Data] SSI iBoard lỗi, tự động chuyển sang nguồn dự phòng:', ssiErr?.message)
+      // Fallback sang longlivestock.com nếu SSI bảo trì
+      try {
+        const fallback = await syncFallbackLonglivestock()
+        revalidateMarketPages()
+        const success = fallback.errors.length === 0
+        return NextResponse.json({
+          success,
+          source: 'longlivestock-fallback',
+          ssiError: ssiErr?.message || 'SSI unavailable',
+          timestamp: new Date().toISOString(),
+          message: success
+            ? 'SSI tạm lỗi — đã đồng bộ thành công qua nguồn dự phòng longlivestock.com!'
+            : 'Đồng bộ dự phòng hoàn tất một phần',
+          results: fallback,
+        })
+      } catch (fbErr: any) {
+        return NextResponse.json(
+          {
+            success: false,
+            timestamp: new Date().toISOString(),
+            error: `SSI error: ${ssiErr?.message}; Fallback error: ${fbErr?.message}`,
+          },
+          { status: 500 }
+        )
+      }
+    }
   }
 
+  // 2. Trường hợp ép dùng longlivestock thủ công (?source=longlivestock)
   try {
-    // 1. Fetch indices.json
-    const indicesRes = await fetch('https://longlivestock.com/data/indices.json', {
-      cache: 'no-store',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-      },
-    })
-
-    if (indicesRes.ok) {
-      const indicesData = await indicesRes.text()
-      const indicesPath = path.join(process.cwd(), 'data', 'longlive_indices.json')
-      try {
-        fs.writeFileSync(indicesPath, indicesData, 'utf-8')
-        results.indices = 'Đồng bộ indices.json thành công'
-      } catch (err: any) {
-        // In serverless environments fs might be read-only, which is fine as ISR handles dynamic cache
-        results.indices = 'Đã tải indices mới từ nguồn'
-      }
-    } else {
-      results.errors.push(`indices.json HTTP ${indicesRes.status}`)
-    }
-
-    // 2. Fetch manifest.json (1.530 stocks)
-    const manifestRes = await fetch('https://longlivestock.com/data/manifest.json', {
-      cache: 'no-store',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-      },
-    })
-
-    if (manifestRes.ok) {
-      const manifestData = await manifestRes.text()
-      const manifestPath = path.join(process.cwd(), 'data', 'longlive_manifest.json')
-      try {
-        fs.writeFileSync(manifestPath, manifestData, 'utf-8')
-        results.manifest = 'Đồng bộ manifest.json (1.530 mã) thành công'
-      } catch (err: any) {
-        results.manifest = 'Đã tải manifest mới từ nguồn'
-      }
-    } else {
-      results.errors.push(`manifest.json HTTP ${manifestRes.status}`)
-    }
-
-    // 3. Revalidate Next.js cached pages on-demand
-    try {
-      revalidatePath('/')
-      revalidatePath('/tra-cuu')
-      revalidatePath('/nghien-cuu-ai')
-      revalidatePath('/stock/[symbol]', 'page')
-    } catch {}
-
-    const success = results.errors.length === 0
+    const fallback = await syncFallbackLonglivestock()
+    revalidateMarketPages()
     return NextResponse.json({
-      success,
+      success: fallback.errors.length === 0,
+      source: 'longlivestock',
       timestamp: new Date().toISOString(),
-      message: success
-        ? 'Dữ liệu giá thị trường và 1.530 mã cổ phiếu đã được đồng bộ mới nhất!'
-        : 'Đồng bộ hoàn tất một phần',
-      results,
+      results: fallback,
     })
   } catch (error: any) {
-    console.error('[Sync Market Data] Error:', error)
     return NextResponse.json(
       {
         success: false,
