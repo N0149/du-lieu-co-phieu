@@ -1,5 +1,35 @@
 [
   {
+    "slug": "qns-08-12-2026",
+    "ticker": "QNS",
+    "title": "QNS điểm.docx",
+    "category": "Phân Tích",
+    "date": "08/12/2026",
+    "reportDate": "08/12/2026",
+    "driveDocId": "1VtvAXr41p6136w5VIBdic5v7pK_JIxrQ",
+    "summary": null,
+    "targetPrice": null,
+    "currentPrice": null,
+    "recommendation": null,
+    "upside": null,
+    "bonusWelfareRate": null
+  },
+  {
+    "slug": "fpt-08-12-2026",
+    "ticker": "FPT",
+    "title": "FPT điểm.docx",
+    "category": "Phân Tích",
+    "date": "08/12/2026",
+    "reportDate": "08/12/2026",
+    "driveDocId": "10lWomqkABrW67pFM4xQJLzn4r4KQf12z",
+    "summary": null,
+    "targetPrice": null,
+    "currentPrice": null,
+    "recommendation": null,
+    "upside": null,
+    "bonusWelfareRate": null
+  },
+  {
     "slug": "nas-07-12-2026",
     "ticker": "NAS",
     "title": "NAS điểm.docx",

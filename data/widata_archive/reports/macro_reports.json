@@ -1,219 +1,12 @@
 [
   {
-    "id": 27121,
-    "title": "Báo cáo vĩ mô tháng 11.2026",
-    "source": "BETA",
-    "date": "2026-12-07T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27534_BETA_2026-12-07.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-08T23:53:55.272Z"
-  },
-  {
-    "id": 27122,
-    "title": "Báo cáo vĩ mô tháng 11/2026",
-    "source": "BVSC",
-    "date": "2026-12-08T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27529_BVSC_2026-12-08.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-08T23:53:55.272Z"
-  },
-  {
-    "id": 27133,
-    "title": "Báo cáo vĩ mô tháng 11/2026",
-    "source": "VCBS",
-    "date": "2026-12-08T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27538_VCBS_2026-12-08.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-08T23:53:55.272Z"
-  },
-  {
-    "id": 27138,
-    "title": "Báo cáo vĩ mô tháng 11/2026",
-    "source": "VIKKIBANKS",
-    "date": "2026-12-08T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27543_VIKKIBANKS_2026-12-08.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-08T23:53:55.272Z"
-  },
-  {
-    "id": 27106,
-    "title": "Báo cáo vĩ mô tháng 11/2026: Rẽ mây đón mặt trời",
-    "source": "DSC",
-    "date": "2026-12-04T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27525_DSC_2026-12-04.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-07T11:20:20.093Z"
-  },
-  {
-    "id": 27109,
-    "title": "Kinh tế Việt Nam: Giữ đà tăng trưởng và ổn định vĩ mô trước gió ngược bên ngoài",
-    "source": "MAS",
-    "date": "2026-12-07T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27513_MAS_2026-12-07.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-07T11:20:20.093Z"
-  },
-  {
-    "id": 27113,
-    "title": "Báo cáo triển vọng vĩ mô tháng 12.2026",
-    "source": "TPS",
-    "date": "2026-12-07T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27515_TPS_2026-12-07.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-07T11:20:20.093Z"
-  },
-  {
-    "id": 27100,
-    "title": "Cập nhật kinh tế vĩ mô 11 tháng năm 2026",
-    "source": "AGRISECO",
-    "date": "2026-12-07T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27510_AGRISECO_2026-12-07.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-07T11:20:20.093Z"
-  },
-  {
-    "id": 27095,
-    "title": "Tháng 11/2026: lạm phát hạ về 3,1%, xuất siêu tháng thứ 3 liên tiếp, sản xuất tăng tốc",
-    "source": "SHS",
-    "date": "2026-12-04T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27497_SHS_2026-12-04.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-04T10:52:03.960Z"
-  },
-  {
-    "id": 27055,
-    "title": "Thuế quan gia tăng rủi ro xuất khẩu năm 2027",
-    "source": "VPBS",
-    "date": "2026-11-26T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27365_VPBS_2026-11-26.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-03T12:10:49.255Z"
-  },
-  {
-    "id": 27034,
-    "title": "Triển vọng vĩ mô Việt Nam năm 2027",
-    "source": "MAS",
-    "date": "2026-11-30T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27431_MAS_2026-11-30.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-02T10:55:38.954Z"
-  },
-  {
-    "id": 26675,
-    "title": "Báo cáo vĩ mô tháng 10/2026",
-    "source": "BVSC",
-    "date": "2026-11-09T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27016_BVSC_2026-11-09.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26670,
-    "title": "NHNN mua ngoại tệ: tín hiệu thanh khoản cho cổ phiếu",
-    "source": "AAS",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27013_AAS_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26678,
-    "title": "Thị trường tiền tệ: Ngân hàng Nhà nước triển khai hai biện pháp can thiệp ngoại hối",
-    "source": "KAFI",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27020_KAFI_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26738,
-    "title": "Báo cáo vĩ mô tháng 10/2026",
-    "source": "VCBS",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27075_VCBS_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26727,
-    "title": "Báo cáo Kinh tế Vĩ mô - Tháng 10/2026",
-    "source": "PSI",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27069_PSI_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26706,
-    "title": "NHNN mua ngoại tệ giao ngay: Bơm VND dài hạn, hỗ trợ giảm lãi suất",
-    "source": "ACBS",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27057_ACBS_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26745,
-    "title": "NHNN mua USD: đặt sàn tỷ giá, mở van thanh khoản hỗ trợ giảm lãi suất",
-    "source": "VNDS",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27080_VNDS_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26693,
-    "title": "Báo cáo vĩ mô tháng 10/2026",
-    "source": "VFS",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27045_VFS_2026-11-10.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26739,
-    "title": "Báo cáo chuyên đề - Dự báo tỷ giá",
-    "source": "VCBS",
-    "date": "2026-11-11T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27074_VCBS_2026-11-11.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26714,
-    "title": "Báo cáo kinh tế vĩ mô tháng 10 và mười tháng đầu năm 2026",
-    "source": "CSI",
-    "date": "2026-11-11T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27061_CSI_2026-11-11.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26746,
-    "title": "Lăng Kính Vĩ mô Tháng 11/2026: Cán cân thương mại bứt phá: cơ hội nào cho Thủy sản và Dệt may?",
-    "source": "YUANTA",
-    "date": "2026-11-11T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27089_YUANTA_2026-11-11.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
     "id": 26818,
     "title": "Cập nhật Vĩ mô Việt Nam tháng 10 và điểm nhấn chính",
     "source": "GTJA",
     "date": "2026-11-13T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27178_GTJA_2026-11-13.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
-  },
-  {
-    "id": 26824,
-    "title": "Xuất nhập khẩu lập kỷ lục trong T10",
-    "source": "MBS",
-    "date": "2026-11-13T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27190_MBS_2026-11-13.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26843,
@@ -222,16 +15,16 @@
     "date": "2026-11-13T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27225_CTS_2026-11-17.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
-    "id": 26875,
-    "title": "Kinh tế Việt Nam 2027 - Liệu có tiếp tục tăng trưởng bứt phá?",
-    "source": "TCB",
-    "date": "2026-11-17T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27252_TCB_2026-11-17.pdf",
+    "id": 26824,
+    "title": "Xuất nhập khẩu lập kỷ lục trong T10",
+    "source": "MBS",
+    "date": "2026-11-13T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27190_MBS_2026-11-13.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26859,
@@ -240,7 +33,7 @@
     "date": "2026-11-17T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27231_VPBS_2026-11-17.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26842,
@@ -249,7 +42,16 @@
     "date": "2026-11-17T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27226_CTS_2026-11-17.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 26875,
+    "title": "Kinh tế Việt Nam 2027 - Liệu có tiếp tục tăng trưởng bứt phá?",
+    "source": "TCB",
+    "date": "2026-11-17T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27252_TCB_2026-11-17.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26903,
@@ -258,7 +60,7 @@
     "date": "2026-11-18T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27278_VNDS_2026-11-18.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26959,
@@ -267,7 +69,7 @@
     "date": "2026-11-23T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27319_EVS_2026-11-23.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26960,
@@ -276,7 +78,7 @@
     "date": "2026-11-23T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27330_VNDS_2026-11-23.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26962,
@@ -285,7 +87,7 @@
     "date": "2026-11-25T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27348_CTS_2026-11-25.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26976,
@@ -294,7 +96,16 @@
     "date": "2026-11-25T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27360_SHS_2026-11-25.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27055,
+    "title": "Thuế quan gia tăng rủi ro xuất khẩu năm 2027",
+    "source": "VPBS",
+    "date": "2026-11-26T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27365_VPBS_2026-11-26.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26991,
@@ -303,7 +114,7 @@
     "date": "2026-11-26T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27377_OCBS_2026-11-27.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 26988,
@@ -312,7 +123,7 @@
     "date": "2026-11-27T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27378_KBSV_2026-11-27.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.782Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
     "id": 27024,
@@ -321,6 +132,96 @@
     "date": "2026-11-27T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27403_VNDS_2026-11-27.pdf",
     "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-01T12:27:42.781Z"
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27034,
+    "title": "Triển vọng vĩ mô Việt Nam năm 2027",
+    "source": "MAS",
+    "date": "2026-11-30T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27431_MAS_2026-11-30.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27106,
+    "title": "Báo cáo vĩ mô tháng 11/2026: Rẽ mây đón mặt trời",
+    "source": "DSC",
+    "date": "2026-12-04T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27525_DSC_2026-12-04.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27095,
+    "title": "Tháng 11/2026: lạm phát hạ về 3,1%, xuất siêu tháng thứ 3 liên tiếp, sản xuất tăng tốc",
+    "source": "SHS",
+    "date": "2026-12-04T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27497_SHS_2026-12-04.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27113,
+    "title": "Báo cáo triển vọng vĩ mô tháng 12.2026",
+    "source": "TPS",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27515_TPS_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27121,
+    "title": "Báo cáo vĩ mô tháng 11.2026",
+    "source": "BETA",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27534_BETA_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27100,
+    "title": "Cập nhật kinh tế vĩ mô 11 tháng năm 2026",
+    "source": "AGRISECO",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27510_AGRISECO_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27109,
+    "title": "Kinh tế Việt Nam: Giữ đà tăng trưởng và ổn định vĩ mô trước gió ngược bên ngoài",
+    "source": "MAS",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27513_MAS_2026-12-07.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27122,
+    "title": "Báo cáo vĩ mô tháng 11/2026",
+    "source": "BVSC",
+    "date": "2026-12-08T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27529_BVSC_2026-12-08.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27138,
+    "title": "Báo cáo vĩ mô tháng 11/2026",
+    "source": "VIKKIBANKS",
+    "date": "2026-12-08T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27543_VIKKIBANKS_2026-12-08.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
+  },
+  {
+    "id": 27133,
+    "title": "Báo cáo vĩ mô tháng 11/2026",
+    "source": "VCBS",
+    "date": "2026-12-08T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27538_VCBS_2026-12-08.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T11:01:36.055Z"
   }
 ]

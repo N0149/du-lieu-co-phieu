@@ -1,165 +1,12 @@
 [
   {
-    "id": 27131,
-    "title": "Dự báo kỳ cơ cấu Q4/26 của Xtrackers Vietnam và VanEck Vietnam",
-    "source": "MBS",
-    "date": "2026-12-07T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27545_MBS_2026-12-08.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-08T23:53:57.391Z"
-  },
-  {
-    "id": 27135,
-    "title": "Chiến lược thị trường ngắn hạn tháng 12/2026 - Thị trường đang vận động trong vùng đáy",
-    "source": "Vietcap",
-    "date": "2026-12-07T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27544_Vietcap_2026-12-07.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-08T23:53:57.391Z"
-  },
-  {
-    "id": 27132,
-    "title": "Báo cáo chiến lược tháng 12/2026: Vững niềm tin, bền ý chí",
-    "source": "PHS",
-    "date": "2026-12-08T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27542_PHS_2026-12-08.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-08T23:53:57.391Z"
-  },
-  {
-    "id": 27114,
-    "title": "Báo cáo tổng kết thị trường tháng 11/2026 - VN-Index giảm điểm tháng thứ ba liên tiếp trong bối cảnh thanh khoản thấp và lo ngại thuế quan quay trở lại",
-    "source": "Vietcap",
-    "date": "2026-12-02T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27518_Vietcap_2026-12-02.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-07T11:20:21.856Z"
-  },
-  {
-    "id": 27086,
-    "title": "Dự báo kỳ cơ cấu tháng 12/2026",
-    "source": "ACBS",
-    "date": "2026-12-03T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27490_ACBS_2026-12-04.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-04T10:52:05.721Z"
-  },
-  {
-    "id": 27053,
-    "title": "Dự báo cổ phiếu thành phần ETF ngoại Q4/2026",
-    "source": "MAS",
-    "date": "2026-12-02T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27452_MAS_2026-12-02.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-03T12:10:50.997Z"
-  },
-  {
-    "id": 27075,
-    "title": "Báo cáo chiến lược thị trường T12/2026: Gieo hạt cuối năm",
-    "source": "TPS",
-    "date": "2026-12-03T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27466_TPS_2026-12-03.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-03T12:10:50.997Z"
-  },
-  {
-    "id": 27030,
-    "title": "Báo cáo Cập nhật Chiến lược đầu tư dựa trên yếu tố Động lượng ngành - Tháng 11/2026",
-    "source": "FPTS",
-    "date": "2026-11-30T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27426_FPTS_2026-11-30.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-02T10:55:40.707Z"
-  },
-  {
-    "id": 26698,
-    "title": "Một số đánh giá về KQKD quý 3/2026",
-    "source": "VIX",
-    "date": "2026-11-05T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_26952_VIX_2026-11-05.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26441,
-    "title": "FTSE GEIS Việt Nam: Dự báo thay đổi danh mục",
-    "source": "MAS",
-    "date": "2026-11-05T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_26857_MAS_2026-11-05.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26489,
-    "title": "Báo cáo cập nhật KQKD toàn thị trường Q3/2026",
-    "source": "TCBS",
-    "date": "2026-11-06T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26488,
-    "title": "Báo cáo Chiến lược tháng 11/2026",
-    "source": "GTJA",
-    "date": "2026-11-06T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_26924_GTJA_2026-11-06.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
     "id": 26705,
     "title": "Báo cáo chiến lược tháng 11/2026: Niềm tin dần trở lại",
     "source": "ABS",
     "date": "2026-11-09T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27056_ABS_2026-11-10.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26676,
-    "title": "Báo cáo triển vọng thị trường tháng 11/2026",
-    "source": "BVSC",
-    "date": "2026-11-09T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27015_BVSC_2026-11-09.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26699,
-    "title": "Báo cáo cập nhật kết quả kinh doanh toàn thị trường - Quý 3/2026",
-    "source": "YUANTA",
-    "date": "2026-11-09T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27044_YUANTA_2026-11-09.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26683,
-    "title": "Kinh tế vĩ mô & thị trường chứng khoán tháng 11/2026",
-    "source": "SHS",
-    "date": "2026-11-09T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27024_SHS_2026-11-09.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26743,
-    "title": "Danh mục khuyến nghị tháng 11/2026",
-    "source": "VIKKIBANKS",
-    "date": "2026-11-09T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27078_VIKKIBANKS_2026-11-09.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26744,
-    "title": "La bàn đầu tư Tháng 11/2026 - Định giá hấp dẫn, chờ cú hích tái định giá",
-    "source": "VNDS",
-    "date": "2026-11-10T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27081_VNDS_2026-11-10.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26682,
@@ -168,7 +15,16 @@
     "date": "2026-11-10T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27025_PSI_2026-11-10.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 26744,
+    "title": "La bàn đầu tư Tháng 11/2026 - Định giá hấp dẫn, chờ cú hích tái định giá",
+    "source": "VNDS",
+    "date": "2026-11-10T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27081_VNDS_2026-11-10.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26764,
@@ -177,25 +33,7 @@
     "date": "2026-11-11T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27125_FPTS_2026-11-11.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26815,
-    "title": "Nghiên cứu trung tâm dữ liệu và ứng dụng trong lĩnh vực tài chính",
-    "source": "CTS",
-    "date": "2026-11-12T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27180_CTS_2026-11-13.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26765,
-    "title": "Chiến lược đầu tư 11/2026: Kỳ vọng bước vào giai đoạn tăng trưởng",
-    "source": "KIS",
-    "date": "2026-11-12T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27131_KIS_2026-11-12.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26766,
@@ -204,7 +42,25 @@
     "date": "2026-11-12T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27139_PHS_2026-11-12.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 26765,
+    "title": "Chiến lược đầu tư 11/2026: Kỳ vọng bước vào giai đoạn tăng trưởng",
+    "source": "KIS",
+    "date": "2026-11-12T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27131_KIS_2026-11-12.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 26815,
+    "title": "Nghiên cứu trung tâm dữ liệu và ứng dụng trong lĩnh vực tài chính",
+    "source": "CTS",
+    "date": "2026-11-12T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27180_CTS_2026-11-13.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26874,
@@ -213,7 +69,7 @@
     "date": "2026-11-15T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27200_OCBS_2026-11-15.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26836,
@@ -222,16 +78,7 @@
     "date": "2026-11-16T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27203_AAS_2026-11-16.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
-  },
-  {
-    "id": 26902,
-    "title": "Báo cáo đánh giá KQKD Quý 3/2026: Lợi nhuận doanh nghiệp HoSE duy trì tăng trưởng mạnh nhưng phân hóa",
-    "source": "VNDS",
-    "date": "2026-11-17T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27279_VNDS_2026-11-17.pdf",
-    "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26863,
@@ -240,16 +87,16 @@
     "date": "2026-11-17T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27240_AAS_2026-11-18.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
-    "id": 26913,
-    "title": "Tổng quan KQKD Q3/2026: Tăng trưởng lợi nhuận, tập trung ở nhóm doanh nghiệp dẫn đầu",
-    "source": "KAFI",
-    "date": "2026-11-20T00:00:00.000Z",
-    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27294_KAFI_2026-11-20.pdf",
+    "id": 26902,
+    "title": "Báo cáo đánh giá KQKD Quý 3/2026: Lợi nhuận doanh nghiệp HoSE duy trì tăng trưởng mạnh nhưng phân hóa",
+    "source": "VNDS",
+    "date": "2026-11-17T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27279_VNDS_2026-11-17.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26928,
@@ -258,7 +105,16 @@
     "date": "2026-11-20T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27342_DSC_2026-11-20.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 26913,
+    "title": "Tổng quan KQKD Q3/2026: Tăng trưởng lợi nhuận, tập trung ở nhóm doanh nghiệp dẫn đầu",
+    "source": "KAFI",
+    "date": "2026-11-20T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27294_KAFI_2026-11-20.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26929,
@@ -267,7 +123,7 @@
     "date": "2026-11-23T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27327_OCBS_2026-11-23.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26971,
@@ -276,7 +132,7 @@
     "date": "2026-11-25T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27352_VNDS_2026-11-25.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 26974,
@@ -285,7 +141,7 @@
     "date": "2026-11-26T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27358_AAS_2026-11-26.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
   },
   {
     "id": 27018,
@@ -294,6 +150,78 @@
     "date": "2026-11-30T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27404_MBS_2026-11-30.pdf",
     "category": "Báo cáo Chiến lược",
-    "created_at": "2026-12-01T12:27:44.563Z"
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27030,
+    "title": "Báo cáo Cập nhật Chiến lược đầu tư dựa trên yếu tố Động lượng ngành - Tháng 11/2026",
+    "source": "FPTS",
+    "date": "2026-11-30T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27426_FPTS_2026-11-30.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27053,
+    "title": "Dự báo cổ phiếu thành phần ETF ngoại Q4/2026",
+    "source": "MAS",
+    "date": "2026-12-02T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27452_MAS_2026-12-02.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27114,
+    "title": "Báo cáo tổng kết thị trường tháng 11/2026 - VN-Index giảm điểm tháng thứ ba liên tiếp trong bối cảnh thanh khoản thấp và lo ngại thuế quan quay trở lại",
+    "source": "Vietcap",
+    "date": "2026-12-02T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27518_Vietcap_2026-12-02.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27086,
+    "title": "Dự báo kỳ cơ cấu tháng 12/2026",
+    "source": "ACBS",
+    "date": "2026-12-03T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27490_ACBS_2026-12-04.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27075,
+    "title": "Báo cáo chiến lược thị trường T12/2026: Gieo hạt cuối năm",
+    "source": "TPS",
+    "date": "2026-12-03T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27466_TPS_2026-12-03.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27131,
+    "title": "Dự báo kỳ cơ cấu Q4/26 của Xtrackers Vietnam và VanEck Vietnam",
+    "source": "MBS",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27545_MBS_2026-12-08.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27135,
+    "title": "Chiến lược thị trường ngắn hạn tháng 12/2026 - Thị trường đang vận động trong vùng đáy",
+    "source": "Vietcap",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27544_Vietcap_2026-12-07.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
+  },
+  {
+    "id": 27132,
+    "title": "Báo cáo chiến lược tháng 12/2026: Vững niềm tin, bền ý chí",
+    "source": "PHS",
+    "date": "2026-12-08T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27542_PHS_2026-12-08.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-09T11:01:37.951Z"
   }
 ]
