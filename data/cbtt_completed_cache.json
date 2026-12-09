@@ -8458,5 +8458,495 @@
     "url": "https://vietstock.vn/2026/12/nam-long-du-kien-thuong-co-phieu-cho-55-nhan-su-764-1521977.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-12-09 08:03:31"
+  },
+  "vts_news_1522225": {
+    "ticker": "VRG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "VRG: Nghị quyết Hội đồng quản trị",
+    "date": "09/12/2026 14:01",
+    "url": "https://vietstock.vn/2026/12/vrg-nghi-quyet-hoi-dong-quan-tri-737-1522225.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:01"
+  },
+  "vts_news_1522224": {
+    "ticker": "VRG",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "VRG: Thông báo ngày đăng ký cuối cùng chốt Danh sách cổ đông nhận cổ phiếu",
+    "date": "09/12/2026 14:00",
+    "url": "https://vietstock.vn/2026/12/vrg-thong-bao-ngay-dang-ky-cuoi-cung-chot-danh-sach-co-dong-nhan-co-phieu-737-1522224.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:02"
+  },
+  "vts_doc_f6006c1dc4df": {
+    "ticker": "PCT",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "Nghị quyết HĐQT số 14/2026/NQ-PCT-HĐQT ngày 07/12/2026 chấp thuận giao dịch giữa Công ty và người có liên quan",
+    "date": "09/12/2026 10:25",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/3_pct_2026_12_8_c23b425_en_boardresolution_1(NhieuFile).zip?ver=008f1fdd",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:02"
+  },
+  "vts_news_1522442": {
+    "ticker": "CCI",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "CCI: Nghị quyết HĐQT về việc tạm ứng cổ tức đợt 1 năm 2026",
+    "date": "09/12/2026 17:18",
+    "url": "https://vietstock.vn/2026/12/cci-nghi-quyet-hdqt-ve-viec-tam-ung-co-tuc-dot-1-nam-2026-737-1522442.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:03"
+  },
+  "vts_doc_0014ad3ba47f": {
+    "ticker": "HND",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "Nghị quyết đại hội đồng cổ đông bất thường năm 2026",
+    "date": "09/12/2026 11:37",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI QUYET DHCD/VN/HND_Nghiquyet_DHDCD bat thuong_2026.zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:03"
+  },
+  "vts_news_1522163": {
+    "ticker": "SAS",
+    "category": "INSIDER_SELL",
+    "category_label": "CỔ ĐÔNG NỘI BỘ BÁN RA",
+    "title": "SAS: Công ty TNHH Thời trang và Mỹ phẩm Âu Châu - người có liên quan đến Ủy viên Hội đồng quản trị - đã bán 513,100 CP",
+    "date": "08/12/2026 17:56",
+    "url": "https://vietstock.vn/2026/12/sas-cong-ty-tnhh-thoi-trang-va-my-pham-au-chau-nguoi-co-lien-quan-den-uy-vien-hoi-dong-quan-tri-da-ban-513100-cp-739-1522163.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:04"
+  },
+  "vts_news_1522381": {
+    "ticker": "POS",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "POS: Ngày đăng ký cuối cùng Đại hội đồng cổ đông bất thường năm 2027",
+    "date": "09/12/2026 16:32",
+    "url": "https://vietstock.vn/2026/12/pos-ngay-dang-ky-cuoi-cung-dai-hoi-dong-co-dong-bat-thuong-nam-2027-737-1522381.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:05"
+  },
+  "vts_doc_e1128fc7dda8": {
+    "ticker": "TOT",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 39/2026/NQ.HĐQT-TOT ngày 04/12/2026",
+    "date": "09/12/2026 11:12",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/1_tot_2026_12_8_9fdeb17_04122026__tot__cbtt_nghi_quyet_hdqt_so_39_vnenky_so_1.pdf?ver=6005fae2",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:06"
+  },
+  "vts_news_1522394": {
+    "ticker": "NTP",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "NTP: Nghị quyết Đại hội đồng cổ đông bất thường năm 2026",
+    "date": "09/12/2026 16:42",
+    "url": "https://vietstock.vn/2026/12/ntp-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-nam-2026-737-1522394.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:06"
+  },
+  "vts_doc_1892753fbc0d": {
+    "ticker": "TNG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 675/NQ-HĐQT thông qua hạn mức tín dụng với Ngân hàng TMCP Công Thương Việt Nam – Chi nhánh Thái Nguyên",
+    "date": "09/12/2026 10:41",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/1_tng_2026_12_8_6e549a2_en_675_nq_hdqt_resolutionofbod_1(NhieuFile).zip?ver=180200db",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:07"
+  },
+  "vts_news_1522253": {
+    "ticker": "TNG",
+    "category": "INSIDER_SELL",
+    "category_label": "CỔ ĐÔNG NỘI BỘ BÁN RA",
+    "title": "TTL: Công ty TNHH Đầu tư và Xây dựng TNG - người có liên quan đến Giám đốc - đăng ký bán 1,900,000 CP",
+    "date": "09/12/2026 14:26",
+    "url": "https://vietstock.vn/2026/12/ttl-cong-ty-tnhh-dau-tu-va-xay-dung-tng-nguoi-co-lien-quan-den-giam-doc-dang-ky-ban-1900000-cp-737-1522253.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:09"
+  },
+  "vts_doc_2d719d7f4412": {
+    "ticker": "GTS",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 36/NQ-HĐQT-CTGTSG tạm ứng cổ tức năm 2026 đợt 1",
+    "date": "09/12/2026 10:28",
+    "url": "https://static2.vietstock.vn/data/UPCOM/2026/NGHI%20QUYET%20HDQT/VN/1_gts_2026_12_8_3b40333_vi_nghiquyethoidongquantri_1(NhieuFile).zip?ver=ad852d0e",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:09"
+  },
+  "vts_doc_20fb6b010bfa": {
+    "ticker": "IDV",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 0712.1/2026/NQ-HĐQT/IDV chi tạm ứng trả cổ tức năm 2026 bằng tiền mặt cho cổ đông",
+    "date": "09/12/2026 09:52",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20HDQT/VN/2_idv_2026_12_8_98a7695_en_boardresolution_advance_payment_of_2026_cash_dividends_to_shareholders(NhieuFile).zip?ver=a30558ec",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:10"
+  },
+  "vts_doc_0cbf475da5f9": {
+    "ticker": "HTG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 41 ngày 08/12/2026",
+    "date": "09/12/2026 08:35",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___htg___nq_hdqt_thong_qua_viec_vay_von_tai_ngan_hang_agribank.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:10"
+  },
+  "vts_news_1522180": {
+    "ticker": "PPP",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "LGC: Thông báo giao dịch cổ phiếu của tổ chức có liên quan đến người nội bộ CII PPP",
+    "date": "09/12/2026 10:38",
+    "url": "https://vietstock.vn/2026/12/lgc-thong-bao-giao-dich-co-phieu-cua-to-chuc-co-lien-quan-den-nguoi-noi-bo-cii-ppp-739-1522180.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:11"
+  },
+  "vts_doc_c5060f91ae4d": {
+    "ticker": "DPR",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc thay đổi nhân sự Thư ký HĐQT, Người Phụ trách QTCT",
+    "date": "09/12/2026 09:37",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___dpr___cbtt_bo_nhiem_nguoi_ptqtct.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:11"
+  },
+  "vts_news_1522106": {
+    "ticker": "DPR",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DPR: Thông báo thay đổi nhân sự",
+    "date": "09/12/2026 09:05",
+    "url": "https://vietstock.vn/2026/12/dpr-thong-bao-thay-doi-nhan-su-214-1522106.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:12"
+  },
+  "vts_news_1522105": {
+    "ticker": "DPR",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "DPR: Nghị quyết HĐQT về việc thay đổi nhân sự Thư ký HĐQT, Người Phụ trách QTCT",
+    "date": "09/12/2026 09:04",
+    "url": "https://vietstock.vn/2026/12/dpr-nghi-quyet-hdqt-ve-viec-thay-doi-nhan-su-thu-ky-hdqt-nguoi-phu-trach-qtct-737-1522105.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:13"
+  },
+  "vts_doc_1d80bc9cbd66": {
+    "ticker": "ABR",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "Nghị quyết đại hội đồng cổ đông bất thường năm 2026",
+    "date": "09/12/2026 11:37",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET DHCD/VN/ABR_Nghiquyet_DHDCD bat thuong_2026.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:13"
+  },
+  "web_b4d3aba435e0": {
+    "ticker": "VFG",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "CBTT Quyết định số 8573/QĐ-XPHC  xử phạt hành chính về thuế",
+    "date": "20261209",
+    "url": "https://vfc.com.vn/storage/quan-he-co-dong/cong-bo-thong-tin/20261209-vfg-cbtt-qd-xu-phat-hanh-chinh-ve-thuesig.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-09 19:12:14"
+  },
+  "web_2c99ccfac497": {
+    "ticker": "VFG",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Xem chi tiết",
+    "date": "20261209",
+    "url": "https://vfc.com.vn/storage/quan-he-co-dong/cong-bo-thong-tin/20261209-vfg-cbtt-qd-xu-phat-hanh-chinh-ve-thuesig.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-09 19:12:15"
+  },
+  "vts_doc_ef94c52501a6": {
+    "ticker": "MSN",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Thông báo thay đổi nhân sự - Miễn nhiệm TV HĐQT (kèm Nghị quyết)",
+    "date": "09/12/2026 08:35",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___msn___tb_thay_doi_nhan_su__mien_nhiem_tv_hdqt____signed.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:15"
+  },
+  "vts_doc_265bf00c4eb0": {
+    "ticker": "MSN",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "Nghị quyết ĐHĐCĐ theo hình thức lấy ý kiến bằng văn bản năm 2026",
+    "date": "09/12/2026 11:28",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20DHCD/VN/MSN_Nghiquyet_DHDCD%20thuong%20nien_2026_1.pdf?ver=f10db19f",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:16"
+  },
+  "web_7351c3e71ec5": {
+    "ticker": "NLG",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "NLG – TB về ngày đăng ký cuối cùng để nhận tạm ứng cổ tức đợt 1 năm 2026 bằng tiền",
+    "date": "20261207",
+    "url": "https://www.namlongvn.com/uploads/2026/12/20261207-HSX-TB-ve-ngay-dang-ky-cuoi-cung-de-nhan-tam-ung-co-tuc-dot-1-nam-2026-bang-tien.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-09 19:12:17"
+  },
+  "vts_doc_61ddec2f66c5": {
+    "ticker": "THG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc thay đổi nhân sự",
+    "date": "09/12/2026 08:36",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261207___thg___nq_hdqt_ve_viec_thay_doi_nhan_su_ban_rut_gon.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:17"
+  },
+  "vts_doc_debe92c42035": {
+    "ticker": "TYA",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về chỉ tiêu kế hoạch sản xuất năm 2027",
+    "date": "09/12/2026 08:36",
+    "url": "https://static2.vietstock.vn/data/HOSE/2027/NGHI QUYET HDQT/VN/20261208___tya___nq_hdqt_ve_chi_tieu_ke_hoach_san_xuat_nam_2027.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:17"
+  },
+  "vts_doc_f7373420d411": {
+    "ticker": "HD6",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 18/2026/NQ-HĐQT điều chỉnh thời gian chi trả cổ tức năm 2025",
+    "date": "09/12/2026 11:08",
+    "url": "https://static2.vietstock.vn/data/UPCOM/2026/NGHI%20QUYET%20HDQT/VN/1_hd6_2026_12_8_5b4dfa9_eng_nqhdqt_18_2026_hoanchitracotuc2025_1(NhieuFile).zip?ver=2e6ac057",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:18"
+  },
+  "vts_news_1522267": {
+    "ticker": "AAA",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "AAA: Thông báo Quyết định của Cục thuế về việc xử phạt vi phạm hành chính về thuế qua kiểm tra thuế",
+    "date": "09/12/2026 14:19",
+    "url": "https://vietstock.vn/2026/12/aaa-thong-bao-quyet-dinh-cua-cuc-thue-ve-viec-xu-phat-vi-pham-hanh-chinh-ve-thue-qua-kiem-tra-thue-830-1522267.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:19"
+  },
+  "vts_doc_b6af48b0ada3": {
+    "ticker": "C47",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc phê duyệt phương án vay vốn lưu động tại SeABank - Chi nhánh Bình Định",
+    "date": "09/12/2026 08:35",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___c47___nghi_quyet_hdqt_phe_duyet_phuong_an_vay_von_tai_ngan_hang_seabank.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:19"
+  },
+  "vts_news_1522338": {
+    "ticker": "DPG",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "DPG: Báo cáo thay đổi sở hữu của nhóm nhà đầu tư nước ngoài có liên quan là CĐ lớn",
+    "date": "09/12/2026 15:46",
+    "url": "https://vietstock.vn/2026/12/dpg-bao-cao-thay-doi-so-huu-cua-nhom-nha-dau-tu-nuoc-ngoai-co-lien-quan-la-cd-lon-737-1522338.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:20"
+  },
+  "vts_news_1522336": {
+    "ticker": "DPG",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "DPG: Thông báo giao dịch cổ phiếu của người có liên quan đến người nội bộ Đặng Thị Thanh Hương",
+    "date": "09/12/2026 15:45",
+    "url": "https://vietstock.vn/2026/12/dpg-thong-bao-giao-dich-co-phieu-cua-nguoi-co-lien-quan-den-nguoi-noi-bo-dang-thi-thanh-huong-739-1522336.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:20"
+  },
+  "vts_news_1522268": {
+    "ticker": "DTK",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "DTK: Ngày đăng ký cuối cùng trả cổ tức bằng tiền mặt",
+    "date": "09/12/2026 14:40",
+    "url": "https://vietstock.vn/2026/12/dtk-ngay-dang-ky-cuoi-cung-tra-co-tuc-bang-tien-mat-737-1522268.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:21"
+  },
+  "vts_news_1522261": {
+    "ticker": "DTK",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "DTK: CBTT: Thông báo về việc chi trả cổ tức bổ sung",
+    "date": "09/12/2026 14:36",
+    "url": "https://vietstock.vn/2026/12/dtk-cbtt-thong-bao-ve-viec-chi-tra-co-tuc-bo-sung-738-1522261.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:22"
+  },
+  "vts_news_1522410": {
+    "ticker": "DTK",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "DTK: Thông báo về việc chi trả cổ tức bổ sung",
+    "date": "09/12/2026 14:36",
+    "url": "https://vietstock.vn/2026/12/dtk-thong-bao-ve-viec-chi-tra-co-tuc-bo-sung-738-1522410.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:23"
+  },
+  "vts_doc_ad8afcb3e8a7": {
+    "ticker": "HHV",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 33 ngày 08/12/2026",
+    "date": "09/12/2026 10:01",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___hhv___nq_hdqt_thong_qua_trien_khai_pa_chao_ban_cp_rieng_le_nam_2026__cong_bo_.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:23"
+  },
+  "vts_news_1522149": {
+    "ticker": "HHV",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "HHV: Nghị quyết HĐQT số 33 ngày 08/12/2026",
+    "date": "09/12/2026 09:53",
+    "url": "https://vietstock.vn/2026/12/hhv-nghi-quyet-hdqt-so-33-ngay-08-12-2026-737-1522149.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:24"
+  },
+  "vts_doc_430f41a00053": {
+    "ticker": "POW",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc chấp thuận giao dịch với PVTS",
+    "date": "09/12/2026 08:35",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___pow___nq_chap_thuan_gd_voi_pvts.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:24"
+  },
+  "vts_doc_d511f4ba77fe": {
+    "ticker": "POW",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "Nghị quyết HĐQT về việc chấp thuận giao dịch với người có liên quan",
+    "date": "09/12/2026 08:35",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___pow___nq_chap_thuan_gd_voi_nguoi_co_lien_quan.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:24"
+  },
+  "vts_news_1522447": {
+    "ticker": "SD9",
+    "category": "INSIDER_BUY",
+    "category_label": "CỔ ĐÔNG NỘI BỘ MUA VÀO",
+    "title": "SD9: Công ty cổ phần HIPT - người có liên quan đến Ủy viên HĐQT - đăng ký mua 500,000 CP",
+    "date": "09/12/2026 17:19",
+    "url": "https://vietstock.vn/2026/12/sd9-cong-ty-co-phan-hipt-nguoi-co-lien-quan-den-uy-vien-hdqt-dang-ky-mua-500000-cp-739-1522447.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:25"
+  },
+  "vts_news_1522254": {
+    "ticker": "SD9",
+    "category": "INSIDER_BUY",
+    "category_label": "CỔ ĐÔNG NỘI BỘ MUA VÀO",
+    "title": "SD9: Công ty cổ phần HIPT - người có liên quan đến Ủy viên HĐQT - đã mua 274,444 CP",
+    "date": "09/12/2026 14:24",
+    "url": "https://vietstock.vn/2026/12/sd9-cong-ty-co-phan-hipt-nguoi-co-lien-quan-den-uy-vien-hdqt-da-mua-274444-cp-739-1522254.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:26"
+  },
+  "vts_news_1522401": {
+    "ticker": "SD9",
+    "category": "INSIDER_BUY",
+    "category_label": "CỔ ĐÔNG NỘI BỘ MUA VÀO",
+    "title": "SD9: Công ty cổ phần HIPT - người có liên quan đến Ủy viên Hội đồng quản trị - đã mua 274,444 CP",
+    "date": "09/12/2026 14:24",
+    "url": "https://vietstock.vn/2026/12/sd9-cong-ty-co-phan-hipt-nguoi-co-lien-quan-den-uy-vien-hoi-dong-quan-tri-da-mua-274444-cp-739-1522401.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:27"
+  },
+  "vts_news_1522161": {
+    "ticker": "SFI",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "SFI: Thông báo ngày ĐKCC sử dụng cổ phiếu quỹ để chia cho cổ đông hiện hữu",
+    "date": "09/12/2026 09:55",
+    "url": "https://vietstock.vn/2026/12/sfi-thong-bao-ngay-dkcc-su-dung-co-phieu-quy-de-chia-cho-co-dong-hien-huu-739-1522161.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:28"
+  },
+  "vts_news_1522208": {
+    "ticker": "SJG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "SJG: Nghị quyết HĐQT về việc điều chỉnh kế hoạch sản xuất kinh doanh năm 2026",
+    "date": "09/12/2026 13:45",
+    "url": "https://vietstock.vn/2026/12/sjg-nghi-quyet-hdqt-ve-viec-dieu-chinh-ke-hoach-san-xuat-kinh-doanh-nam-2026-737-1522208.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:28"
+  },
+  "vts_news_1522406": {
+    "ticker": "SJG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "SJG: Nghị quyết Hội đồng quản trị về việc điều chỉnh kế hoạch sản xuất kinh doanh năm 2026",
+    "date": "09/12/2026 13:45",
+    "url": "https://vietstock.vn/2026/12/sjg-nghi-quyet-hoi-dong-quan-tri-ve-viec-dieu-chinh-ke-hoach-san-xuat-kinh-doanh-nam-2026-737-1522406.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-09 19:12:29"
+  },
+  "vts_doc_a52fc84add6f": {
+    "ticker": "SNZ",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 260/NQ-SNZ-QTTH ký Hợp đồng với Công ty CP Dịch vụ Sonadezi",
+    "date": "09/12/2026 10:03",
+    "url": "https://static2.vietstock.vn/data/UPCOM/2026/NGHI%20QUYET%20HDQT/VN/2_snz_2026_12_8_cc14170_vi_thongbaocbtt_977_signed(NhieuFile).zip?ver=46bf8784",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:31"
+  },
+  "vts_doc_0f49102696a3": {
+    "ticker": "SNZ",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 259/NQ-SNZ-QTTH ngày 08/12/2026 ký Hợp đồng với Công ty CP Môi trường Sonadezi",
+    "date": "09/12/2026 09:57",
+    "url": "https://static2.vietstock.vn/data/UPCOM/2026/NGHI%20QUYET%20HDQT/VN/2_snz_2026_12_8_6e1f7f4_en_announcement_976_signed_2(NhieuFile).zip?ver=d1314c2a",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:32"
+  },
+  "vts_doc_3b8ff0a0d8ce": {
+    "ticker": "TRA",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc điều chỉnh ngày chi trả cổ tức lợi nhuận năm 2025 và tạm ứng cổ tức đợt 1 năm 2026",
+    "date": "09/12/2026 08:36",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261208___tra___nghi_quyet_hdqt_vv_dieu_chinh_chi_tra_co_tuc_loi_nhuan_2025_va_tam_ung_nam_2026.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-09 19:12:32"
+  },
+  "web_fbe4d623ca3c": {
+    "ticker": "VNF",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "Thông báo thực hiện giao dịch cổ phiếu của người có liên quan của người nội bộ ngày 09/12/2026",
+    "date": "09/12/2026",
+    "url": "https://vinafreight.com/thong-tin-co-dong/thong-bao-thuc-hien-giao-dich-co-phieu-cua-nguoi-co-lien-quan-cua-nguoi-noi-bo-ngay-09-12-2026.html",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-09 19:12:33"
+  },
+  "web_480e0cb0dff7": {
+    "ticker": "VNF",
+    "category": "INSIDER_TRADE",
+    "category_label": "GIAO DỊCH CỔ ĐÔNG / NỘI BỘ",
+    "title": "Xem chi tiết | Tải xuống",
+    "date": "20261209",
+    "url": "https://vinafreight.com/assets/uploads/myfiles/files/gdcp/20261209%20-%20TMS%20-%20Thong%20bao%20giao%20dich%20co%20phieu%20cua%20NCLQ%20(VNF)%20-%20CBTT.pdf",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-09 19:12:34"
   }
 }
