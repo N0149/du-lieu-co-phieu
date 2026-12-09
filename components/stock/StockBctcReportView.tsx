@@ -6,9 +6,6 @@ import {
   FileSpreadsheet,
   FileText,
   Search,
-  Copy,
-  Check,
-  Printer,
   Table as TableIcon,
   ChevronLeft,
   ChevronRight,
@@ -27,11 +24,13 @@ import {
   Calendar,
   Download,
   FolderDown,
+  Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { BctcReportData, BctcPeriodOption } from "@/lib/bctc-service"
 import { BctcDocumentModal } from "./BctcDocumentModal"
 import type { BctcCompanyDocumentsPayload } from "@/lib/bctc-document-service"
+import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
 
 interface StockBctcReportViewProps {
   bctcDataHopNhat?: BctcReportData | null
@@ -147,25 +146,28 @@ export function StockBctcReportView({
     }
   }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, targetPeriod])
 
+  const hasHopNhat = Boolean(dataHopNhat?.hasReport && dataHopNhat.reportType === 'HopNhat')
+  const hasCongTyMe = Boolean(dataCongTyMe?.hasReport && dataCongTyMe.reportType === 'CongTyMe')
+
   // Chọn giữa Hợp nhất và Công ty mẹ
   const [selectedType, setSelectedType] = useState<'HopNhat' | 'CongTyMe'>(() => {
-    if (bctcDataHopNhat?.hasReport) return 'HopNhat'
-    if (bctcDataCongTyMe?.hasReport) return 'CongTyMe'
+    if (bctcDataHopNhat?.hasReport && bctcDataHopNhat.reportType === 'HopNhat') return 'HopNhat'
+    if (bctcDataCongTyMe?.hasReport && bctcDataCongTyMe.reportType === 'CongTyMe') return 'CongTyMe'
     return 'HopNhat'
   })
 
   // Đồng bộ selectedType và availablePeriods khi data nạp xong
   useEffect(() => {
-    if (selectedType === 'HopNhat' && !dataHopNhat?.hasReport && dataCongTyMe?.hasReport) {
+    if (selectedType === 'HopNhat' && !hasHopNhat && hasCongTyMe) {
       setSelectedType('CongTyMe')
-    } else if (selectedType === 'CongTyMe' && !dataCongTyMe?.hasReport && dataHopNhat?.hasReport) {
+    } else if (selectedType === 'CongTyMe' && !hasCongTyMe && hasHopNhat) {
       setSelectedType('HopNhat')
     }
     const pers = dataHopNhat?.availablePeriods || dataCongTyMe?.availablePeriods
     if (pers && pers.length > 0) {
       setAvailablePeriods(pers)
     }
-  }, [dataHopNhat, dataCongTyMe, selectedType])
+  }, [dataHopNhat, dataCongTyMe, hasHopNhat, hasCongTyMe, selectedType])
 
   // Danh sách các tab con: Báo cáo tài chính bán niên & Báo cáo tài chính quý 3 (mở rộng tự động cho Quý 4...)
   const subTabs = useMemo(() => {
@@ -310,7 +312,6 @@ export function StockBctcReportView({
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")
   const [tickerSearch, setTickerSearch] = useState<string>("")
-  const [copied, setCopied] = useState<boolean>(false)
   const [isCompactLayout, setIsCompactLayout] = useState<boolean>(true)
 
   const filteredTickers = useMemo(() => {
@@ -372,7 +373,10 @@ export function StockBctcReportView({
 
     if (searchKeyword.trim()) {
       const q = searchKeyword.toLowerCase().trim()
-      list = list.filter((s) => s.rawMarkdown.toLowerCase().includes(q) || s.title.toLowerCase().includes(q))
+      list = list.filter((s) => {
+        const plainText = (s.rawMarkdown || s.contentHtml.replace(/<[^>]+>/g, " ")).toLowerCase()
+        return plainText.includes(q) || s.title.toLowerCase().includes(q)
+      })
     }
 
     return list
@@ -482,21 +486,6 @@ export function StockBctcReportView({
     )
   }
 
-  const handleCopy = () => {
-    if (typeof window === "undefined" || !currentData) return
-    const fullText = `${title}\n\n` + sections.map((s) => `${s.title}\n\n${s.rawMarkdown}`).join("\n\n---\n\n")
-    navigator.clipboard.writeText(fullText).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    })
-  }
-
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print()
-    }
-  }
-
   const getSectionIcon = (num: number) => {
     switch (num) {
       case 0:
@@ -548,37 +537,39 @@ export function StockBctcReportView({
           {/* Cụm điều khiển: Phạm vi số liệu (Hợp nhất vs Công ty mẹ) & Thao tác */}
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Bộ chọn Phạm vi số liệu */}
-            <div className="inline-flex items-center p-1 rounded-xl bg-muted/70 border border-border shadow-2xs">
-              <span className="text-[11px] font-bold text-muted-foreground px-2">Phạm vi:</span>
-              <button
-                type="button"
-                onClick={() => setSelectedType('HopNhat')}
-                disabled={!dataHopNhat?.hasReport}
-                className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
-                  selectedType === 'HopNhat'
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                  !dataHopNhat?.hasReport && "opacity-40 cursor-not-allowed"
+            {(hasHopNhat || hasCongTyMe) && (
+              <div className="inline-flex items-center p-1 rounded-xl bg-muted/70 border border-border shadow-2xs">
+                <span className="text-[11px] font-bold text-muted-foreground px-2">Phạm vi:</span>
+                {hasHopNhat && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedType('HopNhat')}
+                    className={cn(
+                      "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                      selectedType === 'HopNhat'
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    BCTC Hợp nhất
+                  </button>
                 )}
-              >
-                BCTC Hợp nhất
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedType('CongTyMe')}
-                disabled={!dataCongTyMe?.hasReport}
-                className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
-                  selectedType === 'CongTyMe'
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                  !dataCongTyMe?.hasReport && "opacity-40 cursor-not-allowed"
+                {hasCongTyMe && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedType('CongTyMe')}
+                    className={cn(
+                      "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                      selectedType === 'CongTyMe'
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    BCTC Công ty mẹ
+                  </button>
                 )}
-              >
-                BCTC Công ty mẹ
-              </button>
-            </div>
+              </div>
+            )}
 
             {/* Nút chuyển đổi nhanh giữa Bán niên và Quý 3 */}
             {onSwitchPeriod && (
@@ -594,24 +585,6 @@ export function StockBctcReportView({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-background/80 hover:bg-muted text-xs font-medium text-foreground transition-colors"
-            >
-              {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
-              <span>{copied ? "Đã chép" : "Chép Markdown"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-background/80 hover:bg-muted text-xs font-medium text-foreground transition-colors"
-            >
-              <Printer className="size-3.5" />
-              <span>In BCTC</span>
-            </button>
-
             {docs && (
               <button
                 type="button"
@@ -623,6 +596,15 @@ export function StockBctcReportView({
                 <span>File gốc ({docs.totalFiles})</span>
               </button>
             )}
+
+            <Link
+              href="/ket-noi-mcp"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-xs font-bold text-sky-400 transition-colors shadow-2xs"
+              title="Kết nối MCP để phân tích toàn bộ BCTC này bằng AI (Claude, ChatGPT, Gemini)"
+            >
+              <Sparkles className="size-3.5" />
+              <span>Phân tích qua MCP</span>
+            </Link>
 
             <button
               type="button"
@@ -730,7 +712,7 @@ export function StockBctcReportView({
           Không tìm thấy nội dung phù hợp với từ khóa &quot;{searchKeyword}&quot;.
         </div>
       ) : (
-        <div className="space-y-8">
+        <ProtectedReportContent documentLabel="BCTC chi tiết" className="space-y-8">
           {visibleSections.map((sec, idx) => (
             <div
               key={sec.id || `sec-${idx}`}
@@ -780,7 +762,7 @@ export function StockBctcReportView({
               />
             </div>
           ))}
-        </div>
+        </ProtectedReportContent>
       )}
 
       {/* ── 4. CHÂN TRANG: TÀI LIỆU GỐC & CỔNG THÔNG TIN ĐỐI CHIẾU ── */}

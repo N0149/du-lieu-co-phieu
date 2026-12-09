@@ -618,7 +618,8 @@ function buildBctcCandidateFiles(
 export function getBctcReport(
   ticker: string,
   preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
-  preferredPeriod?: string
+  preferredPeriod?: string,
+  strictType = false
 ): BctcReportData | null {
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
@@ -662,6 +663,10 @@ export function getBctcReport(
     return null
   }
 
+  if (strictType && !availableTypes.includes(preferredType)) {
+    return null
+  }
+
   const selectedType: 'HopNhat' | 'CongTyMe' = availableTypes.includes(preferredType)
     ? preferredType
     : availableTypes[0]
@@ -678,9 +683,10 @@ export function getBctcReport(
 export async function getBctcReportAsync(
   ticker: string,
   preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
-  preferredPeriod?: string
+  preferredPeriod?: string,
+  strictType = false
 ): Promise<BctcReportData | null> {
-  const local = getBctcReport(ticker, preferredType, preferredPeriod)
+  const local = getBctcReport(ticker, preferredType, preferredPeriod, strictType)
   if (local) return local
 
   if (!ticker) return null
@@ -706,6 +712,10 @@ export async function getBctcReportAsync(
   if (congTyMeKey) availableTypes.push('CongTyMe')
 
   if (availableTypes.length === 0) return null
+
+  if (strictType && !availableTypes.includes(preferredType)) {
+    return null
+  }
 
   const selectedType: 'HopNhat' | 'CongTyMe' = availableTypes.includes(preferredType)
     ? preferredType

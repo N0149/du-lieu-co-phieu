@@ -1,5 +1,41 @@
 [
   {
+    "id": 27164,
+    "title": "Áp lực kép từ thanh khoản và tỷ giá",
+    "source": "VPBS",
+    "date": "2026-11-25T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27366_VPBS_2026-11-25.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T13:00:46.957Z"
+  },
+  {
+    "id": 27160,
+    "title": "Cập nhật Vĩ mô - Lạm phát giảm mạnh, thương mại hàng hóa tiếp tục xuất siêu",
+    "source": "Vietcap",
+    "date": "2026-12-07T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28084_Vietcap_2026-12-09.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T13:00:46.957Z"
+  },
+  {
+    "id": 27159,
+    "title": "Tăng trưởng, lạm phát tiến sát mục tiêu năm, mở rộng dư địa điều hành",
+    "source": "VFS",
+    "date": "2026-12-09T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28091_VFS_2026-12-09.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T13:00:46.957Z"
+  },
+  {
+    "id": 27161,
+    "title": "Báo cáo Kinh tế Vĩ mô Việt Nam: Tháng 11/2026",
+    "source": "VinaCapital",
+    "date": "2026-12-09T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28088_VinaCapital_2026-12-09.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-09T13:00:46.957Z"
+  },
+  {
     "id": 26818,
     "title": "Cập nhật Vĩ mô Việt Nam tháng 10 và điểm nhấn chính",
     "source": "GTJA",

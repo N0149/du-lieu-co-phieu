@@ -517,3 +517,33 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   BẢO VỆ TÀI LIỆU ĐỘC QUYỀN (CHỐNG BÔI ĐEN, SAO CHÉP & IN / LƯU PDF)
+   ════════════════════════════════════════════════════════════════ */
+.protected-report-content,
+.protected-report-content * {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+@media print {
+  .protected-report-content {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .protected-print-notice {
+    display: block !important;
+    padding: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #0f172a;
+    background: #f8fafc;
+    margin: 16px 0;
+  }
+}

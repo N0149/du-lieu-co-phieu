@@ -14,9 +14,6 @@ import {
   FileSpreadsheet,
   FileText,
   Search,
-  Copy,
-  Check,
-  Printer,
   Table as TableIcon,
   ChevronLeft,
   ChevronRight,
@@ -27,6 +24,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { BctnReportData, BctnSection, BctnSectionCategory } from "@/lib/bctn-service"
+import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
 
 interface StockBctnReportViewProps {
   bctnData?: BctnReportData | null
@@ -115,7 +113,6 @@ export function StockBctnReportView({
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")
   const [tickerSearch, setTickerSearch] = useState<string>("")
-  const [copied, setCopied] = useState<boolean>(false)
 
   const filteredTickers = useMemo(() => {
     if (!tickerSearch.trim()) return tickers
@@ -188,18 +185,20 @@ export function StockBctnReportView({
 
     // Lọc các section có chứa từ khóa
     const kw = searchKeyword.toLowerCase().trim()
-    return list.filter((s) =>
-      s.title.toLowerCase().includes(kw) || s.rawMarkdown.toLowerCase().includes(kw)
-    )
+    return list.filter((s) => {
+      const plainText = (s.rawMarkdown || s.contentHtml.replace(/<[^>]+>/g, " ")).toLowerCase()
+      return s.title.toLowerCase().includes(kw) || plainText.includes(kw)
+    })
   }, [sections, selectedSectionId, searchKeyword])
 
   // Đếm số kết quả tìm kiếm khớp
   const searchMatchCount = useMemo(() => {
     if (!searchKeyword.trim() || !data) return 0
     const kw = searchKeyword.toLowerCase().trim()
-    return sections.filter((s) =>
-      s.title.toLowerCase().includes(kw) || s.rawMarkdown.toLowerCase().includes(kw)
-    ).length
+    return sections.filter((s) => {
+      const plainText = (s.rawMarkdown || s.contentHtml.replace(/<[^>]+>/g, " ")).toLowerCase()
+      return s.title.toLowerCase().includes(kw) || plainText.includes(kw)
+    }).length
   }, [sections, searchKeyword, data])
 
   const getSectionIcon = (category: BctnSectionCategory) => {
@@ -299,25 +298,6 @@ export function StockBctnReportView({
 
   const { title, subtitle, year, stats } = data
 
-  const handleCopy = () => {
-    if (typeof window === "undefined" || !data) return
-    const contentToCopy =
-      selectedSectionId === "all"
-        ? `${title}\n\n` + sections.map((s) => `${s.title}\n\n${s.rawMarkdown}`).join("\n\n---\n\n")
-        : visibleSections.map((s) => `${s.title}\n\n${s.rawMarkdown}`).join("\n\n---\n\n")
-
-    navigator.clipboard.writeText(contentToCopy).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    })
-  }
-
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print()
-    }
-  }
-
   return (
     <div className="space-y-6">
       {/* ── 1. HERO HEADER CARD ── */}
@@ -393,34 +373,14 @@ export function StockBctnReportView({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card/80 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted cursor-pointer shadow-2xs"
-              title="Sao chép nội dung"
+            <Link
+              href="/ket-noi-mcp"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-400 transition-colors hover:bg-sky-500/20 shadow-2xs"
+              title="Kết nối MCP để phân tích toàn bộ Báo Cáo Thường Niên này bằng AI (Claude, ChatGPT, Gemini)"
             >
-              {copied ? (
-                <>
-                  <Check className="size-3.5 text-emerald-400" />
-                  <span>Đã sao chép</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5 text-muted-foreground" />
-                  <span>Sao chép</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card/80 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted cursor-pointer shadow-2xs"
-              title="In / Lưu PDF"
-            >
-              <Printer className="size-3.5 text-muted-foreground" />
-              <span>In</span>
-            </button>
+              <Sparkles className="size-3.5" />
+              <span>Phân tích qua MCP</span>
+            </Link>
           </div>
         </div>
 
@@ -527,18 +487,18 @@ export function StockBctnReportView({
       </div>
 
       {/* ── 3. SECTIONS CONTENT ── */}
-      <div className="space-y-6">
-        {visibleSections.length === 0 ? (
-          <div className="rounded-2xl border border-border/70 bg-card/60 p-8 text-center space-y-2">
-            <p className="text-sm font-semibold text-foreground">
-              Không tìm thấy mục nào khớp với &ldquo;{searchKeyword}&rdquo;
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Vui lòng thử tìm với từ khóa khác hoặc chuyển sang xem &ldquo;Toàn bộ báo cáo&rdquo;.
-            </p>
-          </div>
-        ) : (
-          visibleSections.map((sec) => (
+      {visibleSections.length === 0 ? (
+        <div className="rounded-2xl border border-border/70 bg-card/60 p-8 text-center space-y-2">
+          <p className="text-sm font-semibold text-foreground">
+            Không tìm thấy mục nào khớp với &ldquo;{searchKeyword}&rdquo;
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Vui lòng thử tìm với từ khóa khác hoặc chuyển sang xem &ldquo;Toàn bộ báo cáo&rdquo;.
+          </p>
+        </div>
+      ) : (
+        <ProtectedReportContent documentLabel="Báo Cáo Thường Niên" className="space-y-6">
+          {visibleSections.map((sec) => (
             <div
               key={sec.id}
               id={sec.id}
@@ -569,9 +529,9 @@ export function StockBctnReportView({
                 dangerouslySetInnerHTML={{ __html: sec.contentHtml }}
               />
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </ProtectedReportContent>
+      )}
 
       {/* ── 4. QUICK STOCK SWITCHER (CHUYỂN NHANH GIỮA CÁC MÃ CÓ BCTN) ── */}
       {tickers.length > 1 && (

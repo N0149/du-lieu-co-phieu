@@ -24,6 +24,7 @@ import { buildCapexFinancialData } from '@/lib/capex-financial-service'
 import { buildDebtDupontData } from '@/lib/debt-dupont-service'
 import { getAgmReportAsync, getAvailableAgmTickers, getAgmKtpl } from '@/lib/agm-service'
 import { getBctcReportAsync, getAvailableBctcTickers, hasBctcReportForPeriod } from '@/lib/bctc-service'
+import { stripAgmRawMarkdown, stripBctcRawMarkdown, stripBctnRawMarkdown } from '@/lib/content-guard'
 import { getBctnReportAsync, getAvailableBctnTickers } from '@/lib/bctn-service'
 import { getStockIcbHierarchy } from '@/lib/icb-service'
 import { getFinancialStatements } from '@/lib/financial-statements-db'
@@ -189,8 +190,8 @@ export default async function StockDetailPage({
     Promise.resolve(getAvailableAgmTickers(2026)),
     // Tối ưu Payload chuẩn FireAnt: Chỉ nạp 676KB văn bản thuyết minh BCTC khi người dùng thực sự mở Tab Thuyết minh
     // Ở các tab khác, thuyết minh được client tải ngầm không làm phình to HTML/RSC ban đầu
-    isBctcTab ? getBctcReportAsync(ticker, 'HopNhat', targetSsrPeriod) : Promise.resolve(null),
-    isBctcTab ? getBctcReportAsync(ticker, 'CongTyMe', targetSsrPeriod) : Promise.resolve(null),
+    isBctcTab ? getBctcReportAsync(ticker, 'HopNhat', targetSsrPeriod, true) : Promise.resolve(null),
+    isBctcTab ? getBctcReportAsync(ticker, 'CongTyMe', targetSsrPeriod, true) : Promise.resolve(null),
     Promise.resolve(getAvailableBctcTickers()),
     isBctnTab ? getBctnReportAsync(ticker) : Promise.resolve(null),
     Promise.resolve(getAvailableBctnTickers()),
@@ -316,12 +317,12 @@ export default async function StockDetailPage({
           capexFinancialAnnual={capexFinancialAnnual}
           debtDupontQuarter={debtDupontQuarter}
           debtDupontAnnual={debtDupontAnnual}
-          agmData={agmData}
+          agmData={stripAgmRawMarkdown(agmData)}
           availableAgmTickers={availableAgmTickers}
-          bctcDataHopNhat={bctcDataHopNhat}
-          bctcDataCongTyMe={bctcDataCongTyMe}
+          bctcDataHopNhat={stripBctcRawMarkdown(bctcDataHopNhat)}
+          bctcDataCongTyMe={stripBctcRawMarkdown(bctcDataCongTyMe)}
           availableBctcTickers={availableBctcTickers}
-          bctnData={bctnData}
+          bctnData={stripBctnRawMarkdown(bctnData)}
           availableBctnTickers={availableBctnTickers}
           hasBctcQ3={hasBctcQ3}
           hasBctcBanNien={hasBctcBanNien}

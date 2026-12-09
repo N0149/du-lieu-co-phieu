@@ -3,7 +3,7 @@ import { getBctcReportAsync, getAvailableBctcTickers, getAvailableBctcPeriods } 
 import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
 import { getCompanyWebsiteMeta } from '@/lib/company-website-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
-import { checkWebDocumentQuota, sanitizeBctcPreview } from '@/lib/content-guard'
+import { checkWebDocumentQuota, sanitizeBctcPreview, stripBctcRawMarkdown } from '@/lib/content-guard'
 import { getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -25,8 +25,8 @@ export async function GET(
     const period = searchParams.get('period') || undefined
 
     const [bctcDataHopNhat, bctcDataCongTyMe] = await Promise.all([
-      getBctcReportAsync(ticker, 'HopNhat', period),
-      getBctcReportAsync(ticker, 'CongTyMe', period),
+      getBctcReportAsync(ticker, 'HopNhat', period, true),
+      getBctcReportAsync(ticker, 'CongTyMe', period, true),
     ])
     const availablePeriods = getAvailableBctcPeriods(ticker)
     const websiteMeta = getCompanyWebsiteMeta(ticker)
@@ -65,7 +65,13 @@ export async function GET(
 
     const availableTickers = getAvailableBctcTickers()
     return NextResponse.json(
-      { bctcDataHopNhat, bctcDataCongTyMe, availableTickers, availablePeriods, bctcDocuments },
+      {
+        bctcDataHopNhat: stripBctcRawMarkdown(bctcDataHopNhat),
+        bctcDataCongTyMe: stripBctcRawMarkdown(bctcDataCongTyMe),
+        availableTickers,
+        availablePeriods,
+        bctcDocuments,
+      },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
   } catch (err) {

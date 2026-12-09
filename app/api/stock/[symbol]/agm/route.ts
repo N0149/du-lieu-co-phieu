@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAgmReportAsync, getAvailableAgmTickers } from '@/lib/agm-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
-import { checkWebDocumentQuota, sanitizeAgmPreview } from '@/lib/content-guard'
+import { checkWebDocumentQuota, sanitizeAgmPreview, stripAgmRawMarkdown } from '@/lib/content-guard'
 import { getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -50,7 +50,7 @@ export async function GET(
 
     const availableTickers = getAvailableAgmTickers(2026)
     return NextResponse.json(
-      { agmData, availableTickers },
+      { agmData: stripAgmRawMarkdown(agmData), availableTickers },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
   } catch (err) {

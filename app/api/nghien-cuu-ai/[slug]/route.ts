@@ -5,7 +5,7 @@ import {
 } from '@/lib/nghien-cuu-ai-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { isVipUser } from '@/lib/admin-auth'
-import { checkWebDocumentQuota, sanitizeNghienCuuAiPreview } from '@/lib/content-guard'
+import { checkWebDocumentQuota, sanitizeNghienCuuAiPreview, stripNghienCuuAiMarkdown } from '@/lib/content-guard'
 import { getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -63,7 +63,7 @@ export async function GET(
       )
     }
 
-    return NextResponse.json(report, {
+    return NextResponse.json(stripNghienCuuAiMarkdown(report), {
       headers: { 'Cache-Control': 'private, no-store' },
     })
   } catch (error) {

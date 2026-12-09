@@ -145,6 +145,13 @@ export function sanitizeNghienCuuAiPreview(report: NghienCuuAiDetail): NghienCuu
   }
 }
 
+export function stripNghienCuuAiMarkdown(report: NghienCuuAiDetail): NghienCuuAiDetail {
+  return {
+    ...report,
+    markdown: '',
+  }
+}
+
 export function sanitizeBctcPreview(report: BctcReportData | null): BctcReportData | null {
   if (!report) return null
   return {
@@ -155,6 +162,21 @@ export function sanitizeBctcPreview(report: BctcReportData | null): BctcReportDa
       contentHtml: LOCKED_SECTION_HTML,
     })),
     notes: [],
+  }
+}
+
+export function stripBctcRawMarkdown(report: BctcReportData | null): BctcReportData | null {
+  if (!report) return null
+  return {
+    ...report,
+    sections: (report.sections || []).map((sec) => ({
+      ...sec,
+      rawMarkdown: '',
+    })),
+    notes: (report.notes || []).map((note) => ({
+      ...note,
+      rawMarkdown: '',
+    })),
   }
 }
 
@@ -170,6 +192,17 @@ export function sanitizeBctnPreview(report: BctnReportData | null): BctnReportDa
   }
 }
 
+export function stripBctnRawMarkdown(report: BctnReportData | null): BctnReportData | null {
+  if (!report) return null
+  return {
+    ...report,
+    sections: (report.sections || []).map((sec) => ({
+      ...sec,
+      rawMarkdown: '',
+    })),
+  }
+}
+
 export function sanitizeAgmPreview(report: AgmReportData | null): AgmReportData | null {
   if (!report) return null
   return {
@@ -178,6 +211,17 @@ export function sanitizeAgmPreview(report: AgmReportData | null): AgmReportData 
       ...sec,
       rawMarkdown: '',
       contentHtml: LOCKED_SECTION_HTML,
+    })),
+  }
+}
+
+export function stripAgmRawMarkdown(report: AgmReportData | null): AgmReportData | null {
+  if (!report) return null
+  return {
+    ...report,
+    sections: (report.sections || []).map((sec) => ({
+      ...sec,
+      rawMarkdown: '',
     })),
   }
 }

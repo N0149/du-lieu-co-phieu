@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getBctnReportAsync, getAvailableBctnTickers } from '@/lib/bctn-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
-import { checkWebDocumentQuota, sanitizeBctnPreview } from '@/lib/content-guard'
+import { checkWebDocumentQuota, sanitizeBctnPreview, stripBctnRawMarkdown } from '@/lib/content-guard'
 import { getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -54,7 +54,7 @@ export async function GET(
 
     const availableTickers = getAvailableBctnTickers()
     return NextResponse.json(
-      { bctnData, availableTickers },
+      { bctnData: stripBctnRawMarkdown(bctnData), availableTickers },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
   } catch (err) {

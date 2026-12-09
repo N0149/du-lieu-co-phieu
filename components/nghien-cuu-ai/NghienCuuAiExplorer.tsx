@@ -10,13 +10,11 @@ import {
   Calendar,
   ExternalLink,
   X,
-  Copy,
   Check,
   BookOpen,
   LayoutGrid,
   Table as TableIcon,
   ShieldAlert,
-  Printer,
   RefreshCw,
   Zap,
   Crown,
@@ -34,6 +32,7 @@ import { DailyScoreComparePanel } from './DailyScoreComparePanel'
 import { useAuth } from '@/lib/use-auth'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
+import { ProtectedReportContent } from '@/components/security/ProtectedReportContent'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -86,7 +85,6 @@ export function NghienCuuAiExplorer({
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
   const [detailData, setDetailData] = useState<NghienCuuAiDetail | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [simPrice, setSimPrice] = useState<number | null>(null)
   const [simGScore, setSimGScore] = useState<number | null>(null)
 
@@ -148,7 +146,6 @@ export function NghienCuuAiExplorer({
     setSelectedSlug(slug)
     setLoadingDetail(true)
     setDetailData(null)
-    setCopied(false)
     setSimPrice(null)
     setSimGScore(null)
 
@@ -183,26 +180,6 @@ export function NghienCuuAiExplorer({
     setDetailData(null)
     setSimPrice(null)
     setSimGScore(null)
-  }
-
-  const handleCopyMarkdown = () => {
-    if (!isVip) {
-      setVipModalOpen(true)
-      return
-    }
-    if (!detailData?.markdown) return
-    navigator.clipboard.writeText(detailData.markdown).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    })
-  }
-
-  const handlePrint = () => {
-    if (!isVip) {
-      setVipModalOpen(true)
-      return
-    }
-    window.print()
   }
 
   const getActiveScore = (r: NghienCuuAiReport): number | null => {
@@ -1530,32 +1507,15 @@ export function NghienCuuAiExplorer({
                   </Link>
                 )}
 
-                <button
-                  onClick={handleCopyMarkdown}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors border cursor-pointer',
-                    isVip
-                      ? 'bg-white/5 hover:bg-white/10 text-[#9EACB9] hover:text-white border-white/10'
-                      : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30'
-                  )}
+                <Link
+                  href="/ket-noi-mcp"
+                  target="_blank"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors border bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border-sky-500/30"
+                  title="Kết nối MCP để phân tích báo cáo này cùng AI (Claude, ChatGPT, Gemini)"
                 >
-                  {copied ? (
-                    <Check className="size-3.5 text-emerald-400" />
-                  ) : isVip ? (
-                    <Copy className="size-3.5" />
-                  ) : (
-                    <Crown className="size-3.5" />
-                  )}
-                  <span>{copied ? 'Đã chép' : isVip ? 'Chép MD' : 'Chép MD (VIP)'}</span>
-                </button>
-
-                <button
-                  onClick={handlePrint}
-                  className="rounded-lg p-1.5 transition-colors border bg-white/5 hover:bg-white/10 text-[#9EACB9] hover:text-white border-white/10 cursor-pointer"
-                  title="In báo cáo"
-                >
-                  <Printer className="size-4" />
-                </button>
+                  <Sparkles className="size-3.5" />
+                  <span>Phân tích qua MCP</span>
+                </Link>
 
                 <button
                   onClick={handleCloseModal}
@@ -1735,10 +1695,12 @@ export function NghienCuuAiExplorer({
                     ]}
                     ctaText="👑 Nâng cấp VIP để đọc toàn bộ"
                   >
-                    <div
-                      className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
-                      dangerouslySetInnerHTML={{ __html: detailData.contentHtml }}
-                    />
+                    <ProtectedReportContent documentLabel="báo cáo Nghiên cứu AI">
+                      <div
+                        className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
+                        dangerouslySetInnerHTML={{ __html: detailData.contentHtml }}
+                      />
+                    </ProtectedReportContent>
                   </AuthGate>
                 </article>
               ) : (

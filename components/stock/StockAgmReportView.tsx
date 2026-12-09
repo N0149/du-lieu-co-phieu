@@ -12,9 +12,6 @@ import {
   Coins,
   Sparkles,
   Search,
-  Copy,
-  Check,
-  Printer,
   Table as TableIcon,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +22,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { AgmReportData } from "@/lib/agm-service"
+import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
 
 interface StockAgmReportViewProps {
   agmData: AgmReportData | null
@@ -80,7 +78,6 @@ export function StockAgmReportView({
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")
   const [tickerSearch, setTickerSearch] = useState<string>("")
-  const [copied, setCopied] = useState<boolean>(false)
 
   const filteredTickers = useMemo(() => {
     if (!tickerSearch.trim()) return tickers
@@ -221,21 +218,6 @@ export function StockAgmReportView({
 
   const { title, subtitle, year, stats } = data
 
-  const handleCopy = () => {
-    if (typeof window === "undefined" || !data) return
-    const fullText = `${title}\n\n` + sections.map((s) => `${s.title}\n\n${s.rawMarkdown}`).join("\n\n---\n\n")
-    navigator.clipboard.writeText(fullText).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    })
-  }
-
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print()
-    }
-  }
-
   const getSectionIcon = (number: number) => {
     switch (number) {
       case 1:
@@ -284,35 +266,16 @@ export function StockAgmReportView({
             )}
           </div>
 
-          {/* Quick Action Buttons */}
+          {/* Quick Action: Kết nối MCP */}
           <div className="flex items-center gap-2 self-start md:self-center shrink-0">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card/80 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted cursor-pointer shadow-2xs"
-              title="Sao chép toàn bộ nội dung"
+            <Link
+              href="/ket-noi-mcp"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-400 transition-colors hover:bg-sky-500/20 shadow-2xs"
+              title="Kết nối MCP để phân tích toàn bộ tài liệu ĐHĐCĐ bằng AI (Claude, ChatGPT, Gemini)"
             >
-              {copied ? (
-                <>
-                  <Check className="size-3.5 text-emerald-400" />
-                  <span>Đã sao chép</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5 text-muted-foreground" />
-                  <span>Sao chép</span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card/80 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted cursor-pointer shadow-2xs"
-              title="In / Lưu PDF"
-            >
-              <Printer className="size-3.5 text-muted-foreground" />
-              <span>In trang</span>
-            </button>
+              <Sparkles className="size-3.5" />
+              <span>Phân tích qua MCP</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -410,7 +373,7 @@ export function StockAgmReportView({
       </div>
 
       {/* ── 3. SECTIONS CONTENT ── */}
-      <div className="space-y-6">
+      <ProtectedReportContent documentLabel="tài liệu ĐHĐCĐ" className="space-y-6">
         {visibleSections.map((sec) => {
           return (
             <div
@@ -449,7 +412,7 @@ export function StockAgmReportView({
             </div>
           )
         })}
-      </div>
+      </ProtectedReportContent>
     </div>
   )
 }

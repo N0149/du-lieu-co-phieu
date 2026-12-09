@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BctcNoteItem } from "@/lib/bctc-service";
+import { ProtectedReportContent } from "@/components/security/ProtectedReportContent";
 
 interface FinancialNoteModalProps {
   isOpen: boolean;
@@ -55,14 +56,18 @@ export function FinancialNoteModal({
 
   // Đồng bộ loại báo cáo khởi tạo khi mở modal
   useEffect(() => {
-    if (noteHopNhat) {
+    if (noteHopNhat && hasHopNhat) {
       setSelectedType("HopNhat");
-    } else if (noteCongTyMe) {
+    } else if (noteCongTyMe && hasCongTyMe) {
+      setSelectedType("CongTyMe");
+    } else if (hasHopNhat && !hasCongTyMe) {
+      setSelectedType("HopNhat");
+    } else if (hasCongTyMe && !hasHopNhat) {
       setSelectedType("CongTyMe");
     } else {
       setSelectedType(initialReportType);
     }
-  }, [noteHopNhat, noteCongTyMe, initialReportType, isOpen]);
+  }, [noteHopNhat, noteCongTyMe, hasHopNhat, hasCongTyMe, initialReportType, isOpen]);
 
   // Phím tắt ESC để đóng modal
   useEffect(() => {
@@ -159,36 +164,38 @@ export function FinancialNoteModal({
 
           {/* Thanh công cụ chuyển đổi Hợp nhất / Công ty mẹ */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <div className="inline-flex items-center p-0.5 rounded-lg bg-background/80 border border-border shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setSelectedType("HopNhat")}
-                disabled={!hasHopNhat}
-                className={cn(
-                  "px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md text-xs font-bold transition-all cursor-pointer",
-                  selectedType === "HopNhat"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                  !hasHopNhat && "opacity-40 cursor-not-allowed"
+            {(hasHopNhat || hasCongTyMe) && (
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-background/80 border border-border shadow-2xs">
+                {hasHopNhat && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedType("HopNhat")}
+                    className={cn(
+                      "px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md text-xs font-bold transition-all cursor-pointer",
+                      selectedType === "HopNhat"
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    Thuyết minh Hợp nhất
+                  </button>
                 )}
-              >
-                Thuyết minh Hợp nhất
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedType("CongTyMe")}
-                disabled={!hasCongTyMe}
-                className={cn(
-                  "px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md text-xs font-bold transition-all cursor-pointer",
-                  selectedType === "CongTyMe"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                  !hasCongTyMe && "opacity-40 cursor-not-allowed"
+                {hasCongTyMe && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedType("CongTyMe")}
+                    className={cn(
+                      "px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md text-xs font-bold transition-all cursor-pointer",
+                      selectedType === "CongTyMe"
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    Thuyết minh Công ty mẹ
+                  </button>
                 )}
-              >
-                Thuyết minh Công ty mẹ
-              </button>
-            </div>
+              </div>
+            )}
 
             {currentNote && (
               <span className="text-[11px] sm:text-[11.5px] font-medium text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg flex items-center gap-1.5 max-w-full truncate">
@@ -202,12 +209,12 @@ export function FinancialNoteModal({
         {/* ── NỘI DUNG THUYẾT MINH CHI TIẾT (SCROLLABLE) ── */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
           {currentNote ? (
-            <div className="space-y-3">
+            <ProtectedReportContent documentLabel="Thuyết minh BCTC" className="space-y-3">
               <div
                 className="agm-markdown-content agm-compact-layout text-xs sm:text-sm leading-relaxed text-foreground/90"
                 dangerouslySetInnerHTML={{ __html: currentNote.contentHtml }}
               />
-            </div>
+            </ProtectedReportContent>
           ) : (
             <div className="py-12 px-4 rounded-xl border border-dashed border-border/80 text-center space-y-3 bg-muted/20">
               <FileSpreadsheet className="size-10 mx-auto text-muted-foreground/60" />
