@@ -20,17 +20,35 @@ export async function GET(
 
   try {
     if (format === 'candles') {
-      const { getLocalStockCandles, getStockCandles } = await import('@/lib/stock-price-history-service')
-      // Chuẩn WiData: Ưu tiên đọc cache nội bộ 0ms, không gọi API ngoài khi đang phục vụ người dùng
+      const {
+        getLocalStockCandles,
+        getStockCandles,
+        isCandleDateStale,
+        mergeLiveQuoteIntoCandles,
+      } = await import('@/lib/stock-price-history-service')
+      const { getLiveStockQuote } = await import('@/lib/live-quote-service')
+
       let candles = getLocalStockCandles(ticker)
-      if (!candles || candles.length === 0) {
-        candles = await getStockCandles(ticker, years)
+      const lastTime = candles.length > 0 ? candles[candles.length - 1].time : null
+      const needsRefresh = !candles || candles.length === 0 || isCandleDateStale(lastTime)
+
+      if (needsRefresh) {
+        candles = await getStockCandles(ticker, years, {
+          forceRefreshIfStale: true,
+          mergeLiveQuote: true,
+        })
+      } else {
+        try {
+          const liveQuote = await getLiveStockQuote(ticker)
+          candles = mergeLiveQuoteIntoCandles(candles, liveQuote)
+        } catch {}
       }
+
       const hasData = Array.isArray(candles) && candles.length > 0
       return NextResponse.json({ symbol: ticker, candles: candles || [] }, {
         headers: {
           'Cache-Control': hasData
-            ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=86400'
+            ? 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600'
             : 'no-cache, no-store, must-revalidate',
         },
       })

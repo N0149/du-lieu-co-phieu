@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { getLiveStockQuote, type LiveStockQuote } from './live-quote-service'
 
 export interface DailyPricePoint {
   time: number // unix timestamp in seconds
@@ -29,6 +30,105 @@ export interface StockPriceHistoryPayload {
 }
 
 const CACHE_DIR = path.join(process.cwd(), 'data', 'price_history')
+const MEMORY_HISTORY_CACHE = new Map<string, { data: StockPriceHistoryPayload; expiresAt: number }>()
+const LIVE_REFRESH_FAIL_COOLDOWN = new Map<string, number>()
+const MEMORY_CACHE_TTL_MS = 10 * 60 * 1000 // 10 phút RAM cache
+const FAIL_COOLDOWN_MS = 3 * 60 * 1000 // 3 phút cooldown khi API ngoài lỗi
+
+/**
+ * Tính ngày giao dịch gần nhất kỳ vọng theo giờ Việt Nam (UTC+7).
+ * - Thứ 7 / Chủ nhật -> Thứ 6 gần nhất
+ * - Ngày thường trước 09:00 giờ VN -> ngày giao dịch trước đó
+ */
+export function getExpectedLatestTradingDateYmd(nowMs: number = Date.now()): string {
+  // Dịch sang UTC+7 để lấy năm/tháng/ngày/giờ theo giờ Việt Nam
+  const vnMs = nowMs + 7 * 3600 * 1000
+  const vn = new Date(vnMs)
+  const day = vn.getUTCDay() // 0 = CN, 6 = T7
+  const hour = vn.getUTCHours()
+
+  let shiftDays = 0
+  if (day === 6) {
+    shiftDays = 1 // Thứ 7 -> Thứ 6
+  } else if (day === 0) {
+    shiftDays = 2 // Chủ nhật -> Thứ 6
+  } else if (hour < 9) {
+    shiftDays = day === 1 ? 3 : 1 // Thứ 2 trước 9h -> Thứ 6; các ngày khác -> hôm qua
+  }
+
+  const target = new Date(vnMs - shiftDays * 86400 * 1000)
+  const y = target.getUTCFullYear()
+  const m = String(target.getUTCMonth() + 1).padStart(2, '0')
+  const d = String(target.getUTCDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/**
+ * Kiểm tra xem ngày nến mới nhất (YYYY-MM-DD) đã cũ hơn ngày giao dịch gần nhất chưa.
+ */
+export function isCandleDateStale(lastYmd: string | null | undefined): boolean {
+  if (!lastYmd || !/^\d{4}-\d{2}-\d{2}$/.test(lastYmd)) return true
+  const expectedYmd = getExpectedLatestTradingDateYmd()
+  return lastYmd < expectedYmd
+}
+
+function parseDmyToYmd(dmy: string | null | undefined): string | null {
+  if (!dmy) return null
+  const trimmed = dmy.trim()
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed
+  const m = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  if (!m) return null
+  return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
+}
+
+/**
+ * Đồng bộ giá live (SSI / 24hMoney) vào nến cuối cùng để giá header và biểu đồ nến luôn khớp 100%.
+ */
+export function mergeLiveQuoteIntoCandles(
+  candles: CandleDataPoint[],
+  quote: LiveStockQuote | null
+): CandleDataPoint[] {
+  if (!candles.length || !quote || !quote.priceK || quote.priceK <= 0) return candles
+  const quoteYmd = parseDmyToYmd(quote.tradingDate)
+  if (!quoteYmd) return candles
+
+  const last = candles[candles.length - 1]
+  // Bỏ qua nếu dữ liệu live cũ hơn nến cuối cùng
+  if (quoteYmd < last.time) return candles
+
+  const closeK = Math.round(quote.priceK * 100) / 100
+  const openK = quote.openPrice && quote.openPrice > 0 ? normalizePriceUnit(quote.openPrice, closeK) : closeK
+  const highK = quote.highestPrice && quote.highestPrice > 0 ? normalizePriceUnit(quote.highestPrice, Math.max(openK, closeK)) : Math.max(openK, closeK)
+  const lowK = quote.lowestPrice && quote.lowestPrice > 0 ? normalizePriceUnit(quote.lowestPrice, Math.min(openK, closeK)) : Math.min(openK, closeK)
+  const vol = quote.volume && quote.volume > 0 ? quote.volume : last.volume
+
+  const result = [...candles]
+  if (quoteYmd === last.time) {
+    result[result.length - 1] = {
+      ...last,
+      open: quote.openPrice && quote.openPrice > 0 ? openK : last.open,
+      high: Math.max(last.high, highK, closeK),
+      low: Math.min(last.low, lowK, closeK),
+      close: closeK,
+      volume: quote.volume && quote.volume > 0 ? vol : last.volume,
+    }
+  } else {
+    // Ngày giao dịch mới hơn nến cuối cùng -> nối thêm nến hôm nay
+    const [y, m, d] = quoteYmd.split('-')
+    const ts = Math.floor(new Date(`${quoteYmd}T00:00:00Z`).getTime() / 1000)
+    result.push({
+      time: quoteYmd,
+      open: openK,
+      high: Math.max(highK, openK, closeK),
+      low: Math.min(lowK, openK, closeK),
+      close: closeK,
+      volume: quote.volume || 0,
+      dateStr: `${d}/${m}/${y}`,
+      timestamp: ts,
+    })
+  }
+  return result
+}
 
 function formatDDMMYYYY(sec: number): string {
   if (!sec || isNaN(sec)) return ''
@@ -181,10 +281,20 @@ export function getLocalStockCandles(symbol: string): CandleDataPoint[] {
  */
 export async function getStockPriceHistory(
   symbol: string,
-  years: number = 3
+  years: number = 3,
+  options?: { forceRefreshIfStale?: boolean }
 ): Promise<StockPriceHistoryPayload | null> {
   const sym = symbol.toUpperCase().trim()
   if (!sym) return null
+
+  const forceRefreshIfStale = options?.forceRefreshIfStale ?? false
+  const now = Date.now()
+
+  // 0. Kiểm tra RAM cache nóng (đã đồng bộ trong 10 phút gần nhất)
+  const memCached = MEMORY_HISTORY_CACHE.get(sym)
+  if (memCached && memCached.expiresAt > now) {
+    return memCached.data
+  }
 
   if (!fs.existsSync(CACHE_DIR)) {
     try {
@@ -193,9 +303,9 @@ export async function getStockPriceHistory(
   }
 
   const cacheFile = path.join(CACHE_DIR, `${sym}.json`)
-  const now = Date.now()
 
   let cachedPayload: StockPriceHistoryPayload | null = null
+  let cachedLastYmd: string | null = null
   // 1. Kiểm tra cache đĩa cục bộ
   if (fs.existsSync(cacheFile)) {
     try {
@@ -222,6 +332,9 @@ export async function getStockPriceHistory(
             close: c,
             volume: pt.volume || 0,
           })
+          if (!cachedLastYmd || info.timeStr > cachedLastYmd) {
+            cachedLastYmd = info.timeStr
+          }
         }
         if (normalizedPoints.length > 0) {
           cachedPayload = {
@@ -229,10 +342,13 @@ export async function getStockPriceHistory(
             updatedAt: cached.updatedAt || new Date().toISOString(),
             points: normalizedPoints,
           }
-          // Chuẩn WiData: Ưu tiên tuyệt đối dữ liệu nội bộ.
-          // Đã có nến trong cache đĩa là trả về ngay lập tức 0ms,
-          // KHÔNG BAO GIỜ gọi API bên thứ ba khi đang phục vụ người dùng.
-          return cachedPayload
+          const isStale = isCandleDateStale(cachedLastYmd)
+          const inFailCooldown = (LIVE_REFRESH_FAIL_COOLDOWN.get(sym) || 0) > now
+          // Nếu không yêu cầu làm mới, hoặc dữ liệu đã là phiên mới nhất, hoặc đang trong cooldown lỗi -> trả ngay 0ms
+          if (!forceRefreshIfStale || !isStale || inFailCooldown) {
+            MEMORY_HISTORY_CACHE.set(sym, { data: cachedPayload, expiresAt: now + MEMORY_CACHE_TTL_MS })
+            return cachedPayload
+          }
         }
       }
     } catch {}
@@ -251,8 +367,8 @@ export async function getStockPriceHistory(
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         Accept: 'application/json',
       },
-      signal: AbortSignal.timeout(3000),
-      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(3500),
+      cache: 'no-store',
     })
 
     if (res.ok) {
@@ -289,6 +405,7 @@ export async function getStockPriceHistory(
           points,
         }
 
+        MEMORY_HISTORY_CACHE.set(sym, { data: payload, expiresAt: now + MEMORY_CACHE_TTL_MS })
         try {
           fs.writeFileSync(cacheFile, JSON.stringify(payload), 'utf-8')
         } catch {}
@@ -308,8 +425,8 @@ export async function getStockPriceHistory(
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         Accept: 'application/json',
       },
-      signal: AbortSignal.timeout(3000),
-      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(3500),
+      cache: 'no-store',
     })
 
     if (res.ok) {
@@ -346,6 +463,7 @@ export async function getStockPriceHistory(
           points,
         }
 
+        MEMORY_HISTORY_CACHE.set(sym, { data: payload, expiresAt: now + MEMORY_CACHE_TTL_MS })
         try {
           fs.writeFileSync(cacheFile, JSON.stringify(payload), 'utf-8')
         } catch {}
@@ -356,6 +474,8 @@ export async function getStockPriceHistory(
   } catch (e) {
     console.warn(`[StockPriceHistory] Lỗi nạp DNSE cho ${sym}:`, e)
   }
+
+  LIVE_REFRESH_FAIL_COOLDOWN.set(sym, now + FAIL_COOLDOWN_MS)
 
   // 4. Fallback cuối cùng: dùng cache cũ đã nạp (dù thiếu OHLC thì tự ước lượng)
   if (cachedPayload) {
@@ -383,9 +503,12 @@ export async function getStockPriceHistory(
  */
 export async function getStockCandles(
   symbol: string,
-  years: number = 3
+  years: number = 3,
+  options?: { forceRefreshIfStale?: boolean; mergeLiveQuote?: boolean }
 ): Promise<CandleDataPoint[]> {
-  const history = await getStockPriceHistory(symbol, years)
+  const history = await getStockPriceHistory(symbol, years, {
+    forceRefreshIfStale: options?.forceRefreshIfStale ?? false,
+  })
   if (!history || !Array.isArray(history.points) || history.points.length === 0) return []
 
   // Sắp xếp các điểm theo unix timestamp tăng dần
@@ -427,5 +550,14 @@ export async function getStockCandles(
   }
 
   // Đảm bảo danh sách trả về strictly sorted theo thời gian
-  return Array.from(candleMap.values()).sort((a, b) => a.time.localeCompare(b.time))
+  let candles = Array.from(candleMap.values()).sort((a, b) => a.time.localeCompare(b.time))
+
+  if (options?.mergeLiveQuote) {
+    try {
+      const liveQuote = await getLiveStockQuote(symbol)
+      candles = mergeLiveQuoteIntoCandles(candles, liveQuote)
+    } catch {}
+  }
+
+  return candles
 }

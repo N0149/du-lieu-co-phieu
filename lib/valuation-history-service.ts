@@ -19,16 +19,21 @@ function getSupabase(): SupabaseClient | null {
 }
 
 const VAL_MEMORY_CACHE = new Map<string, { data: ValuationHistoryPayload; expiresAt: number }>()
-const VAL_CACHE_TTL_MS = 10 * 60 * 1000 // 10 phút RAM cache
+const VAL_LIVE_FAIL_CACHE = new Map<string, number>()
+const VAL_CACHE_TTL_MS = 15 * 60 * 1000 // 15 phút RAM cache
+const VAL_LIVE_FAIL_COOLDOWN_MS = 5 * 60 * 1000 // 5 phút cooldown khi live fetch lỗi
+const VAL_STALE_DAYS = 7
 
 export interface ValuationHistoryPayload {
   symbol: string
   updated?: string
+  priceDataThrough?: string
   dates: number[]
   pe: (number | null)[]
   pb: (number | null)[]
   ps: (number | null)[]
   lastEps?: number
+  lastBvps?: number
   snapshot?: {
     pe?: number
     pb?: number
@@ -83,8 +88,70 @@ async function decryptApiResponse(res: Response): Promise<any> {
 
 const DB_EVAL_PATH = path.join(DATA_DIR, 'stock_evaluations.db')
 
-export async function getValuationHistory(symbol: string): Promise<ValuationHistoryPayload | null> {
+function isValuationStale(payload: ValuationHistoryPayload): boolean {
+  if (!payload.dates || payload.dates.length === 0) return true
+  const lastSec = payload.dates[payload.dates.length - 1]
+  if (!lastSec || isNaN(lastSec)) return true
+  const ageDays = (Date.now() / 1000 - lastSec) / 86400
+  return ageDays > VAL_STALE_DAYS
+}
+
+async function fetchLiveValuationHistory(
+  sym: string,
+  timeoutMs: number
+): Promise<ValuationHistoryPayload | null> {
+  const failUntil = VAL_LIVE_FAIL_CACHE.get(sym)
+  if (failUntil && failUntil > Date.now()) return null
+
+  try {
+    const res = await fetch(`https://api.ruatichsan.com/api/v1/data/public/valuation/${encodeURIComponent(sym)}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Origin: 'https://ruatichsan.com',
+        Referer: `https://ruatichsan.com/company?symbol=${sym}`,
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: 'no-store',
+    })
+    if (!res.ok) {
+      VAL_LIVE_FAIL_CACHE.set(sym, Date.now() + VAL_LIVE_FAIL_COOLDOWN_MS)
+      return null
+    }
+    const data = await decryptApiResponse(res)
+    if (data && Array.isArray(data.dates) && data.dates.length > 0) {
+      const payload = data as ValuationHistoryPayload
+      VAL_MEMORY_CACHE.set(sym, { data: payload, expiresAt: Date.now() + VAL_CACHE_TTL_MS })
+      LOCAL_VAL_LRU.set(sym, payload)
+      // Lưu cache đĩa cục bộ nếu môi trường cho phép ghi (bỏ qua lỗi read-only trên Vercel)
+      try {
+        if (!fs.existsSync(VAL_DIR)) fs.mkdirSync(VAL_DIR, { recursive: true })
+        fs.writeFileSync(path.join(VAL_DIR, `${sym}.json`), JSON.stringify(payload), 'utf-8')
+      } catch {}
+      return payload
+    }
+  } catch {
+    VAL_LIVE_FAIL_CACHE.set(sym, Date.now() + VAL_LIVE_FAIL_COOLDOWN_MS)
+  }
+  return null
+}
+
+export async function getValuationHistory(
+  symbol: string,
+  options?: { allowLiveFetch?: boolean }
+): Promise<ValuationHistoryPayload | null> {
   const sym = symbol.toUpperCase().trim()
+  if (!sym) return null
+
+  const allowLiveFetch = options?.allowLiveFetch ?? false
+  const now = Date.now()
+
+  // 0. Kiểm tra RAM cache nóng
+  const cachedVal = VAL_MEMORY_CACHE.get(sym)
+  if (cachedVal && cachedVal.expiresAt > now) {
+    return cachedVal.data
+  }
+
+  let fallbackData: ValuationHistoryPayload | null = null
   const cacheFile = path.join(VAL_DIR, `${sym}.json`)
 
   // 1. Đọc cache đĩa cục bộ
@@ -92,60 +159,86 @@ export async function getValuationHistory(symbol: string): Promise<ValuationHist
     try {
       const raw = fs.readFileSync(cacheFile, 'utf-8')
       const data = JSON.parse(raw)
-      if (data && data.dates && data.dates.length > 0) {
-        return data as ValuationHistoryPayload
+      if (data && Array.isArray(data.dates) && data.dates.length > 0) {
+        fallbackData = data as ValuationHistoryPayload
       }
     } catch {}
   }
 
   // 2. Đọc từ SQLite stock_evaluations.db (Singleton pool + LRU cache < 0.01ms)
-  const lruVal = LOCAL_VAL_LRU.get(sym)
-  if (lruVal) return lruVal
-  try {
-    const db = getReadOnlyDb(DB_EVAL_PATH)
-    if (db) {
-      const row = db.prepare('SELECT raw_json FROM stock_evaluations WHERE symbol = ?').get(sym) as any
-      if (row?.raw_json) {
-        const data = JSON.parse(row.raw_json)
-        if (data && Array.isArray(data.dates) && data.dates.length > 0) {
-          LOCAL_VAL_LRU.set(sym, data as ValuationHistoryPayload)
-          return data as ValuationHistoryPayload
+  if (!fallbackData) {
+    const lruVal = LOCAL_VAL_LRU.get(sym)
+    if (lruVal) {
+      fallbackData = lruVal
+    } else {
+      try {
+        const db = getReadOnlyDb(DB_EVAL_PATH)
+        if (db) {
+          const row = db.prepare('SELECT raw_json FROM stock_evaluations WHERE symbol = ?').get(sym) as any
+          if (row?.raw_json) {
+            const data = JSON.parse(row.raw_json)
+            if (data && Array.isArray(data.dates) && data.dates.length > 0) {
+              LOCAL_VAL_LRU.set(sym, data as ValuationHistoryPayload)
+              fallbackData = data as ValuationHistoryPayload
+            }
+          }
         }
-      }
+      } catch {}
     }
-  } catch {}
-
-  // 3. Đọc từ Cloudflare R2 CDN + Supabase Cloud Database (<30ms, Vercel 24/7 khi tắt máy)
-  const now = Date.now()
-  const cachedVal = VAL_MEMORY_CACHE.get(sym)
-  if (cachedVal && cachedVal.expiresAt > now) {
-    return cachedVal.data
   }
 
-  const r2Data = await fetchR2Json<ValuationHistoryPayload>(`data/valuation_history/${sym}.json`)
-  if (r2Data && Array.isArray(r2Data.dates) && r2Data.dates.length > 0) {
-    VAL_MEMORY_CACHE.set(sym, { data: r2Data, expiresAt: now + VAL_CACHE_TTL_MS })
-    return r2Data
-  }
-
-  try {
-    const supabase = getSupabase()
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('stock_evaluations')
-        .select('raw_json')
-        .eq('symbol', sym)
-        .maybeSingle()
-      if (!error && data?.raw_json) {
-        const d = typeof data.raw_json === 'string' ? JSON.parse(data.raw_json) : data.raw_json
-        if (d && Array.isArray(d.dates) && d.dates.length > 0) {
-          const payload = d as ValuationHistoryPayload
-          VAL_MEMORY_CACHE.set(sym, { data: payload, expiresAt: now + VAL_CACHE_TTL_MS })
-          return payload
-        }
+  // 3. Nếu chưa có dữ liệu cục bộ: ưu tiên gọi live ngay (nếu allowLiveFetch) hoặc đọc R2 + Supabase song song
+  if (!fallbackData) {
+    if (allowLiveFetch) {
+      const liveData = await fetchLiveValuationHistory(sym, 4000)
+      if (liveData) {
+        return liveData
       }
     }
-  } catch {}
+
+    const r2Data = await fetchR2Json<ValuationHistoryPayload>(`data/valuation_history/${sym}.json`)
+    if (r2Data && Array.isArray(r2Data.dates) && r2Data.dates.length > 0) {
+      fallbackData = r2Data
+    }
+  }
+
+  if (!fallbackData) {
+    try {
+      const supabase = getSupabase()
+      if (supabase) {
+        const { data, error } = await supabase
+          .from('stock_evaluations')
+          .select('raw_json')
+          .eq('symbol', sym)
+          .maybeSingle()
+        if (!error && data?.raw_json) {
+          const d = typeof data.raw_json === 'string' ? JSON.parse(data.raw_json) : data.raw_json
+          if (d && Array.isArray(d.dates) && d.dates.length > 0) {
+            fallbackData = d as ValuationHistoryPayload
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // 4. Nếu dữ liệu còn mới hoặc không bật live fetch -> trả về ngay
+  if (fallbackData && (!allowLiveFetch || !isValuationStale(fallbackData))) {
+    VAL_MEMORY_CACHE.set(sym, { data: fallbackData, expiresAt: now + VAL_CACHE_TTL_MS })
+    return fallbackData
+  }
+
+  // 5. Cập nhật live cho dữ liệu cũ > 7 ngày (chỉ gọi từ API route)
+  if (allowLiveFetch && fallbackData) {
+    const liveData = await fetchLiveValuationHistory(sym, 3000)
+    if (liveData) {
+      return liveData
+    }
+  }
+
+  if (fallbackData) {
+    VAL_MEMORY_CACHE.set(sym, { data: fallbackData, expiresAt: now + VAL_CACHE_TTL_MS })
+    return fallbackData
+  }
 
   return null
 }

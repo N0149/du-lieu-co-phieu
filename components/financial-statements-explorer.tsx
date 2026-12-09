@@ -1397,16 +1397,16 @@ export function FinancialStatementsExplorer({
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-slate-800/80 bg-[#12161f] p-2.5 sm:p-3 shadow-sm" style={RUATICHSAN_FONT_STYLE}>
-      {/* ── THANH ĐIỀU HƯỚNG TAB & CÔNG CỤ (TỐI GIẢN 1 DÒNG DUY NHẤT) ── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-        {/* 4 SUB-TABS: Cân Đối Kế Toán | Kết Quả Kinh Doanh | Lưu Chuyển Tiền Tệ | Chỉ Số Tài Chính */}
-        <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-col gap-2 rounded-xl border border-slate-800/80 bg-[#12161f] p-2 sm:p-3 shadow-sm" style={RUATICHSAN_FONT_STYLE}>
+      {/* ── THANH ĐIỀU HƯỚNG TAB & CÔNG CỤ (TỐI ƯU MOBILE CUỘN NGANG + DESKTOP 1 DÒNG) ── */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 border-b border-slate-800/80 pb-2">
+        {/* 5 SUB-TABS: Cân Đối Kế Toán | Kết Quả Kinh Doanh | Lưu Chuyển Tiền Tệ | Chỉ Số Tài Chính */}
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 -mx-0.5 px-0.5">
           <button
             type="button"
             onClick={() => setActiveTab("cdkt")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
               activeTab === "cdkt"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
@@ -1418,7 +1418,7 @@ export function FinancialStatementsExplorer({
             type="button"
             onClick={() => setActiveTab("kqkd")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
               activeTab === "kqkd"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
@@ -1430,7 +1430,7 @@ export function FinancialStatementsExplorer({
             type="button"
             onClick={() => setActiveTab("lctt_direct")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
               activeTab === "lctt_direct"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
@@ -1442,7 +1442,7 @@ export function FinancialStatementsExplorer({
             type="button"
             onClick={() => setActiveTab("lctt")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
               activeTab === "lctt"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
@@ -1457,7 +1457,7 @@ export function FinancialStatementsExplorer({
             type="button"
             onClick={() => setActiveTab("ratios")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
               activeTab === "ratios"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
@@ -1573,7 +1573,7 @@ export function FinancialStatementsExplorer({
               type="button"
               onClick={() => setIsCompactLayout(!isCompactLayout)}
               className={cn(
-                "inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-semibold border transition-all cursor-pointer",
+                "hidden sm:inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-semibold border transition-all cursor-pointer",
                 isCompactLayout
                   ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
                   : "border-slate-700 bg-[#1b222d] text-slate-300 hover:text-white hover:bg-slate-700/60"
@@ -1686,7 +1686,64 @@ export function FinancialStatementsExplorer({
             )}
           >
             <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#141922] shadow-sm transition-all w-full">
-              <div className="overflow-x-auto w-full">
+              {/* Thanh điều khiển kỳ & đơn vị riêng cho điện thoại (để cột Tên chỉ tiêu không bị ép rộng che mất số liệu) */}
+              <div className="flex sm:hidden flex-wrap items-center justify-between gap-1.5 border-b border-slate-800 bg-[#161c24] px-2 py-2">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handlePrevPeriods}
+                    disabled={!canGoBack}
+                    className="size-7 rounded flex items-center justify-center bg-[#252f3f] border border-slate-700 text-slate-300 hover:text-white disabled:opacity-25 cursor-pointer"
+                    title={periodMode === "quarter" ? "Lùi về 1 quý trước" : "Lùi về 1 năm trước"}
+                  >
+                    <ChevronLeft className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextPeriods}
+                    disabled={!canGoForward}
+                    className="size-7 rounded flex items-center justify-center bg-[#252f3f] border border-slate-700 text-slate-300 hover:text-white disabled:opacity-25 cursor-pointer"
+                    title={periodMode === "quarter" ? "Tiến tới 1 quý sau" : "Tiến tới 1 năm sau"}
+                  >
+                    <ChevronRight className="size-3.5" />
+                  </button>
+
+                  <div className="relative">
+                    <select
+                      value={periodMode}
+                      onChange={(e) => {
+                        userManuallyChangedPeriodRef.current = true;
+                        setPeriodMode(e.target.value as "quarter" | "annual");
+                      }}
+                      className="h-7 appearance-none rounded border border-slate-700 bg-[#252f3f] pl-2 pr-5 text-[11px] font-semibold text-slate-200 outline-none cursor-pointer"
+                    >
+                      <option value="quarter">Theo quý</option>
+                      <option value="annual">Theo năm</option>
+                    </select>
+                    <ChevronsUpDown className="pointer-events-none absolute right-1 top-1/2 size-3 -translate-y-1/2 text-slate-400" />
+                  </div>
+
+                  <div className="relative">
+                    <select
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value as FinancialUnit)}
+                      className="h-7 appearance-none rounded border border-slate-700 bg-[#252f3f] pl-2 pr-5 text-[11px] font-semibold text-slate-200 outline-none cursor-pointer"
+                    >
+                      <option value="bil">Tỷ đồng</option>
+                      <option value="mil">Triệu đ</option>
+                      <option value="thou">Nghìn đ</option>
+                      <option value="one">Đồng</option>
+                    </select>
+                    <ChevronsUpDown className="pointer-events-none absolute right-1 top-1/2 size-3 -translate-y-1/2 text-slate-400" />
+                  </div>
+                </div>
+
+                <span className="text-[10px] text-slate-400 font-medium">
+                  ← Vuốt ngang →
+                </span>
+              </div>
+
+              <div className="overflow-x-auto w-full touch-pan-x">
                 <table
                   className={cn(
                     "text-left border-collapse select-none transition-all",
@@ -1696,16 +1753,23 @@ export function FinancialStatementsExplorer({
                 >
               <thead>
                 <tr className="sticky top-0 z-20 bg-[#161c24] text-slate-300 border-b border-slate-700/70">
-                  {/* Cột 1: Controls (◀, ▶, Theo quý, 1.000.000) */}
+                  {/* Cột 1: Mobile hiện nhãn gọn "Chỉ tiêu", Desktop hiện Controls (◀, ▶, Theo quý, 1.000.000) */}
                   <th
                     className={cn(
-                      "py-2 px-3 sticky left-0 z-30 bg-[#161c24] border-r border-slate-700/60 transition-all",
+                      "py-2 px-2 sm:px-3 sticky left-0 z-30 bg-[#161c24] border-r border-slate-700/60 transition-all",
                       isCompactLayout
-                        ? "w-[310px] sm:w-[350px] min-w-[280px] max-w-[380px]"
-                        : "min-w-[280px] sm:min-w-[340px]"
+                        ? "w-[148px] min-w-[140px] max-w-[162px] sm:w-[310px] md:w-[350px] sm:min-w-[280px] sm:max-w-[380px]"
+                        : "w-[148px] min-w-[140px] max-w-[162px] sm:w-auto sm:min-w-[280px] md:min-w-[340px] sm:max-w-none"
                     )}
                   >
-                    <div className="flex items-center gap-1.5 sm:gap-2">
+                    <div className="flex sm:hidden items-center justify-between gap-1 text-[11px] font-bold text-slate-200">
+                      <span>Chỉ tiêu</span>
+                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9.5px] font-mono text-emerald-400">
+                        {unit === "bil" ? "Tỷ" : unit === "mil" ? "Triệu" : unit === "thou" ? "Nghìn" : "đ"}
+                      </span>
+                    </div>
+
+                    <div className="hidden sm:flex items-center gap-1.5 sm:gap-2">
                       <div className="flex items-center gap-0.5">
                         <button
                           type="button"
@@ -1758,9 +1822,9 @@ export function FinancialStatementsExplorer({
                     </div>
                   </th>
 
-                  {/* Cột 2: Header cho Sparkline */}
+                  {/* Cột 2: Header cho Sparkline (ẩn trên mobile để dành diện tích cho số liệu) */}
                   <th
-                    className="w-[48px] min-w-[48px] max-w-[48px] py-2 px-1 text-center bg-[#161c24] border-b border-slate-700/70 font-normal"
+                    className="hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] py-2 px-1 text-center bg-[#161c24] border-b border-slate-700/70 font-normal"
                     title="Biểu đồ xu hướng (Bấm vào cột để phóng to biểu đồ chi tiết)"
                   >
                     {/* Empty matching screenshot */}
@@ -1785,7 +1849,7 @@ export function FinancialStatementsExplorer({
                         key={dateStr}
                         style={thHighlightStyle}
                         className={cn(
-                          "w-[92px] sm:w-[100px] min-w-[85px] max-w-[110px] px-2.5 sm:px-3 py-2 text-right whitespace-nowrap text-xs sm:text-[13px] font-bold transition-colors select-none tracking-tight",
+                          "w-[78px] min-w-[74px] sm:w-[100px] sm:min-w-[85px] max-w-[110px] px-1.5 sm:px-3 py-2 text-right whitespace-nowrap text-[11px] sm:text-[13px] font-bold transition-colors select-none tracking-tight",
                           isLatest
                             ? "text-sky-200 font-bold"
                             : "text-slate-200"
@@ -1839,24 +1903,24 @@ export function FinancialStatementsExplorer({
                     ? "bg-[#252f3f] group-hover:bg-[#2d384c]"
                     : "bg-[#1b222d] group-hover:bg-[#222938]";
 
-                  // Thụt lề theo cấp bậc (indentation)
+                  // Thụt lề theo cấp bậc (nhỏ gọn trên mobile để không đẩy mất chữ)
                   const padLeftClass =
                     node.level === 0
-                      ? "pl-2.5 sm:pl-3"
+                      ? "pl-1.5 sm:pl-3"
                       : node.level === 1
-                      ? "pl-5 sm:pl-6"
+                      ? "pl-3 sm:pl-6"
                       : node.level === 2
-                      ? "pl-8 sm:pl-9"
-                      : "pl-11 sm:pl-12";
+                      ? "pl-4.5 sm:pl-9"
+                      : "pl-6 sm:pl-12";
 
                   const subRowPadLeft =
                     node.level === 0
-                      ? "pl-7 sm:pl-8"
+                      ? "pl-4 sm:pl-8"
                       : node.level === 1
-                      ? "pl-10 sm:pl-11"
+                      ? "pl-6 sm:pl-11"
                       : node.level === 2
-                      ? "pl-13 sm:pl-14"
-                      : "pl-16 sm:pl-17";
+                      ? "pl-7.5 sm:pl-14"
+                      : "pl-9 sm:pl-17";
 
                   const isLatestColumn = (cIdx: number) => cIdx === values.length - 1 && currentOffset === 0;
 
@@ -1870,18 +1934,18 @@ export function FinancialStatementsExplorer({
                     <Fragment key={rowCode}>
                       {/* 1. DÒNG CHÍNH */}
                       <tr className={cn("group transition-colors fast-table-row", rowBgClass, isSelectedThisRow && "bg-teal-500/10")}>
-                        {/* Cột tiêu chí (Sticky Left) */}
+                        {/* Cột tiêu chí (Sticky Left - thu gọn thông minh trên mobile) */}
                         <td
                           className={cn(
-                            "py-2 sm:py-2.5 pr-2 sticky left-0 z-10 border-r border-slate-700/60 shadow-[2px_0_5px_rgba(0,0,0,0.12)] transition-colors",
+                            "py-1.5 sm:py-2.5 pr-1.5 sm:pr-2 sticky left-0 z-10 border-r border-slate-700/60 shadow-[2px_0_5px_rgba(0,0,0,0.18)] transition-colors",
                             isCompactLayout
-                              ? "w-[310px] sm:w-[350px] min-w-[280px] max-w-[380px]"
-                              : "min-w-[280px] sm:min-w-[340px]",
+                              ? "w-[148px] min-w-[140px] max-w-[162px] sm:w-[310px] md:w-[350px] sm:min-w-[280px] sm:max-w-[380px]"
+                              : "w-[148px] min-w-[140px] max-w-[162px] sm:w-auto sm:min-w-[280px] md:min-w-[340px] sm:max-w-none",
                             stickyBgClass,
                             padLeftClass
                           )}
                         >
-                          <div className="flex items-center gap-1.5 sm:gap-2">
+                          <div className="flex items-center gap-1 sm:gap-2">
                             {/* Nút Toggle [+] / [-] */}
                             {node.hasChildren ? (
                               <button
@@ -1890,12 +1954,12 @@ export function FinancialStatementsExplorer({
                                   e.stopPropagation();
                                   toggleCollapse(node.idx);
                                 }}
-                                className="size-4.5 rounded flex items-center justify-center font-bold text-slate-300 hover:text-white hover:bg-slate-700/60 cursor-pointer shrink-0 select-none transition-colors"
+                                className="size-4 sm:size-4.5 rounded flex items-center justify-center font-bold text-slate-300 hover:text-white hover:bg-slate-700/60 cursor-pointer shrink-0 select-none transition-colors"
                                 title={isCollapsed ? "Mở rộng danh mục này" : "Thu gọn danh mục này"}
                               >
                                 <span
                                   className={cn(
-                                    "text-[13px] font-bold leading-none select-none",
+                                    "text-[12px] sm:text-[13px] font-bold leading-none select-none",
                                     isCollapsed ? "text-emerald-400" : "text-slate-400"
                                   )}
                                 >
@@ -1903,18 +1967,18 @@ export function FinancialStatementsExplorer({
                                 </span>
                               </button>
                             ) : (
-                              <span className="size-4.5 shrink-0 inline-block" />
+                              <span className="size-3 sm:size-4.5 shrink-0 inline-block" />
                             )}
 
                             <span
                               onClick={() => node.hasChildren && toggleCollapse(node.idx)}
                               className={cn(
-                                "truncate",
+                                "line-clamp-2 whitespace-normal leading-snug sm:line-clamp-none sm:truncate",
                                 node.hasChildren && "cursor-pointer select-none",
-                                isMajor && "uppercase tracking-wide text-xs sm:text-[13px] font-black text-slate-100",
-                                !isMajor && isSub && "text-[12.5px] sm:text-[13px] font-bold text-white",
-                                !isMajor && !isSub && node.level === 2 && "text-[12px] sm:text-[12.5px] font-semibold text-slate-200",
-                                !isMajor && !isSub && node.level > 2 && "text-[11.5px] sm:text-[12px] text-slate-300"
+                                isMajor && "uppercase tracking-wide text-[10.5px] sm:text-[13px] font-black text-slate-100",
+                                !isMajor && isSub && "text-[11px] sm:text-[13px] font-bold text-white",
+                                !isMajor && !isSub && node.level === 2 && "text-[11px] sm:text-[12.5px] font-semibold text-slate-200",
+                                !isMajor && !isSub && node.level > 2 && "text-[10.5px] sm:text-[12px] text-slate-300"
                               )}
                               title={node.displayName}
                             >
@@ -1939,7 +2003,7 @@ export function FinancialStatementsExplorer({
                                     noteCongTyMe
                                   );
                                 }}
-                                className="ml-auto inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:text-emerald-300 transition-colors shrink-0 cursor-pointer shadow-2xs"
+                                className="ml-auto inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:text-emerald-300 transition-colors shrink-0 cursor-pointer shadow-2xs"
                                 title={`Xem Thuyết minh BCTC: ${matchedNote.rawTitle || matchedNote.title}`}
                               >
                                 <span>{getNoteShortBadge(matchedNote)}</span>
@@ -1948,7 +2012,7 @@ export function FinancialStatementsExplorer({
                           </div>
                         </td>
 
-                        {/* Cột Biểu đồ xu hướng Sparkline */}
+                        {/* Cột Biểu đồ xu hướng Sparkline (ẩn trên mobile để ưu tiên hiển thị số liệu) */}
                         {(() => {
                           const hasAnyData = allValues.some((v) => v != null && v !== 0);
                           return (
@@ -1970,7 +2034,7 @@ export function FinancialStatementsExplorer({
                                 }
                               }}
                               className={cn(
-                                "w-[48px] min-w-[48px] max-w-[48px] px-1 py-2 sm:py-2.5 text-center align-middle transition-colors select-none",
+                                "hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-2 sm:py-2.5 text-center align-middle transition-colors select-none",
                                 hasAnyData && "cursor-pointer hover:bg-teal-500/20 group/spark",
                                 isSelectedThisRow && "bg-teal-500/20 ring-1 ring-inset ring-teal-500/40"
                               )}
@@ -2010,7 +2074,7 @@ export function FinancialStatementsExplorer({
                             <td
                               key={cIdx}
                               style={cellStyle}
-                              className="w-[92px] sm:w-[100px] min-w-[85px] max-w-[110px] px-2.5 sm:px-3 py-2 sm:py-2.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-[13px] sm:text-[13.5px]"
+                              className="w-[78px] min-w-[74px] sm:w-[100px] sm:min-w-[85px] max-w-[110px] px-1.5 sm:px-3 py-1.5 sm:py-2.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-[11.5px] sm:text-[13.5px]"
                             >
                               {val == null ? (
                                 <span className="text-slate-600 font-sans">—</span>
@@ -2020,7 +2084,7 @@ export function FinancialStatementsExplorer({
                                 <span
                                   className={cn(
                                     "text-rose-400 font-semibold",
-                                    isMajor && "font-bold text-[14px]"
+                                    isMajor && "font-bold text-[12px] sm:text-[14px]"
                                   )}
                                 >
                                   {formatted}
@@ -2044,20 +2108,20 @@ export function FinancialStatementsExplorer({
                         <tr className="group transition-colors border-b border-slate-800/80 bg-purple-950/20 hover:bg-purple-950/30 fast-table-subrow">
                           <td
                             className={cn(
-                              "py-1.5 pr-2 sticky left-0 z-10 bg-[#1e1b2e] border-r border-slate-700/60 shadow-[2px_0_5px_rgba(0,0,0,0.12)] transition-colors",
+                              "py-1 sm:py-1.5 pr-1.5 sm:pr-2 sticky left-0 z-10 bg-[#1e1b2e] border-r border-slate-700/60 shadow-[2px_0_5px_rgba(0,0,0,0.18)] transition-colors",
                               isCompactLayout
-                                ? "w-[310px] sm:w-[350px] min-w-[280px] max-w-[380px]"
-                                : "min-w-[280px] sm:min-w-[340px]",
+                                ? "w-[148px] min-w-[140px] max-w-[162px] sm:w-[310px] md:w-[350px] sm:min-w-[280px] sm:max-w-[380px]"
+                                : "w-[148px] min-w-[140px] max-w-[162px] sm:w-auto sm:min-w-[280px] md:min-w-[340px] sm:max-w-none",
                               subRowPadLeft
                             )}
                           >
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-slate-600 tracking-wider text-xs">......</span>
+                            <div className="flex items-center gap-1 sm:gap-1.5">
+                              <span className="hidden sm:inline text-slate-600 tracking-wider text-xs">......</span>
                               <Activity className="size-3 text-purple-400 shrink-0" />
-                              <span className="font-bold text-purple-300 text-[11px] sm:text-xs">QoQ</span>
+                              <span className="font-bold text-purple-300 text-[10.5px] sm:text-xs">QoQ</span>
                             </div>
                           </td>
-                          <td className="w-[48px] min-w-[48px] max-w-[48px] px-1 py-1.5 text-center align-middle" />
+                          <td className="hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-1.5 text-center align-middle" />
                           {values.map((val, cIdx) => {
                             const globalIdx = startIndex + cIdx;
                             const prevQoQVal = globalIdx > 0 ? allValues[globalIdx - 1] : null;
@@ -2065,7 +2129,7 @@ export function FinancialStatementsExplorer({
                             return (
                               <td
                                 key={cIdx}
-                                className="w-[92px] sm:w-[100px] min-w-[85px] max-w-[110px] px-2.5 sm:px-3 py-1.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-xs transition-colors"
+                                className="w-[78px] min-w-[74px] sm:w-[100px] sm:min-w-[85px] max-w-[110px] px-1.5 sm:px-3 py-1 sm:py-1.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-[10.5px] sm:text-xs transition-colors"
                               >
                                 {qoq != null ? (
                                   <span className={cn("font-semibold", qoq > 0 ? "text-emerald-400" : qoq < 0 ? "text-rose-400" : "text-slate-500")}>
@@ -2086,20 +2150,20 @@ export function FinancialStatementsExplorer({
                         <tr className="group transition-colors border-b border-slate-800/80 bg-sky-950/20 hover:bg-sky-950/30 fast-table-subrow">
                           <td
                             className={cn(
-                              "py-1.5 pr-2 sticky left-0 z-10 bg-[#172230] border-r border-slate-700/60 shadow-[2px_0_5px_rgba(0,0,0,0.12)] transition-colors",
+                              "py-1 sm:py-1.5 pr-1.5 sm:pr-2 sticky left-0 z-10 bg-[#172230] border-r border-slate-700/60 shadow-[2px_0_5px_rgba(0,0,0,0.18)] transition-colors",
                               isCompactLayout
-                                ? "w-[310px] sm:w-[350px] min-w-[280px] max-w-[380px]"
-                                : "min-w-[280px] sm:min-w-[340px]",
+                                ? "w-[148px] min-w-[140px] max-w-[162px] sm:w-[310px] md:w-[350px] sm:min-w-[280px] sm:max-w-[380px]"
+                                : "w-[148px] min-w-[140px] max-w-[162px] sm:w-auto sm:min-w-[280px] md:min-w-[340px] sm:max-w-none",
                               subRowPadLeft
                             )}
                           >
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-slate-600 tracking-wider text-xs">......</span>
+                            <div className="flex items-center gap-1 sm:gap-1.5">
+                              <span className="hidden sm:inline text-slate-600 tracking-wider text-xs">......</span>
                               <Activity className="size-3 text-sky-400 shrink-0" />
-                              <span className="font-bold text-sky-300 text-[11px] sm:text-xs">YoY</span>
+                              <span className="font-bold text-sky-300 text-[10.5px] sm:text-xs">YoY</span>
                             </div>
                           </td>
-                          <td className="w-[48px] min-w-[48px] max-w-[48px] px-1 py-1.5 text-center align-middle" />
+                          <td className="hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-1.5 text-center align-middle" />
                           {values.map((val, cIdx) => {
                             const globalIdx = startIndex + cIdx;
                             const yoyOffset = periodMode === "quarter" ? 4 : 1;
@@ -2108,7 +2172,7 @@ export function FinancialStatementsExplorer({
                             return (
                               <td
                                 key={cIdx}
-                                className="w-[92px] sm:w-[100px] min-w-[85px] max-w-[110px] px-2.5 sm:px-3 py-1.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-xs transition-colors"
+                                className="w-[78px] min-w-[74px] sm:w-[100px] sm:min-w-[85px] max-w-[110px] px-1.5 sm:px-3 py-1 sm:py-1.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-[10.5px] sm:text-xs transition-colors"
                               >
                                 {yoy != null ? (
                                   <span className={cn("font-semibold", yoy > 0 ? "text-emerald-400" : yoy < 0 ? "text-rose-400" : "text-slate-500")}>

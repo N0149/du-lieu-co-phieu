@@ -289,8 +289,8 @@ export default async function StockDetailPage({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
-      <main className="w-full py-5">
-        <div className="px-3 sm:px-6 lg:px-8 w-full">
+      <main className="w-full py-3 sm:py-5">
+        <div className="px-2 sm:px-6 lg:px-8 w-full">
           <StockDetailView
           stockData={stockData}
           relatedStocks={relatedStocks}

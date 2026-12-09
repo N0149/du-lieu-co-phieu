@@ -241,6 +241,14 @@ const ValuationBandsChart = dynamic(
   }
 )
 
+const StockPePbValuationCharts = dynamic(
+  () => import('@/components/stock/StockPePbValuationCharts').then((m) => m.StockPePbValuationCharts),
+  {
+    loading: () => <TabLoadingSkeleton tabLabel="Biểu đồ định giá P/E & P/B lịch sử" />,
+    ssr: false,
+  }
+)
+
 const BankFinancialCharts = dynamic(
   () => import('@/components/stock/BankFinancialCharts').then((m) => m.BankFinancialCharts),
   {
@@ -1486,6 +1494,12 @@ export function StockDetailView({
               </div>
             </div>
           </div>
+
+          {/* ── CẶP BIỂU ĐỒ ĐỊNH GIÁ LỊCH SỬ P/E & P/B SO SÁNH VỚI TRUNG VỊ ── */}
+          <StockPePbValuationCharts
+            symbol={ticker}
+            initialData={valuationHistory}
+          />
 
           {/* ── CẶP BIỂU ĐỒ THỊ TRƯỜNG: GIÁ KHUYẾN NGHỊ CTCK & GIAO DỊCH NỘI BỘ ── */}
           <div className="space-y-3 pt-1 fast-section">

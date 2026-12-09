@@ -47,8 +47,9 @@ function formatCompactNumber(num: number | null | undefined): string {
   return num.toLocaleString('vi-VN')
 }
 
-// Global in-memory cache lưu nến kỹ thuật giữa các lần chuyển mã cổ phiếu (Chuẩn FireAnt 0ms)
-const globalCandlesCache = new Map<string, CandleDataPoint[]>()
+// Global in-memory cache lưu nến kỹ thuật giữa các lần chuyển mã cổ phiếu (TTL 5 phút để luôn khớp phiên mới nhất)
+const globalCandlesCache = new Map<string, { candles: CandleDataPoint[]; fetchedAt: number }>()
+const GLOBAL_CANDLES_TTL_MS = 5 * 60 * 1000
 
 export function TradingViewCandleChart({
   symbol,
@@ -101,44 +102,47 @@ export function TradingViewCandleChart({
     ma50?: number
   } | null>(null)
 
-  // 1. Nạp dữ liệu nến: Ưu tiên RAM Cache 0ms -> SSR -> API Nội Bộ -> Fallback Entrade Open CORS -> VNDirect
+  // 1. Nạp dữ liệu nến: Hiển thị tức thì từ RAM/SSR (0ms) và tự động đồng bộ nền nếu dữ liệu chưa phải phiên mới nhất
   useEffect(() => {
     let isMounted = true
     const sym = symbol.toUpperCase().trim()
+    const now = Date.now()
 
-    // Kiểm tra initialCandles nếu có
-    if (reloadKey === 0 && initialCandles && initialCandles.length > 0) {
-      globalCandlesCache.set(sym, initialCandles)
-      setCandles(initialCandles)
+    // Kiểm tra In-Memory RAM Cache còn mới (trong vòng 5 phút)
+    const cachedEntry = globalCandlesCache.get(sym)
+    if (
+      reloadKey === 0 &&
+      cachedEntry &&
+      cachedEntry.candles.length > 0 &&
+      now - cachedEntry.fetchedAt < GLOBAL_CANDLES_TTL_MS
+    ) {
+      setCandles(cachedEntry.candles)
       setLoading(false)
       setError(null)
       return
     }
 
-    // Kiểm tra In-Memory RAM Cache (0ms Instant Return chuẩn FireAnt)
-    if (reloadKey === 0 && globalCandlesCache.has(sym)) {
-      const cached = globalCandlesCache.get(sym)!
-      if (cached && cached.length > 0) {
-        setCandles(cached)
-        setLoading(false)
-        setError(null)
-        return
-      }
+    // Nếu có initialCandles từ SSR: hiển thị ngay 0ms để không nhấp nháy, sau đó đồng bộ ngầm từ API nội bộ
+    const hasInitial = reloadKey === 0 && Array.isArray(initialCandles) && initialCandles.length > 0
+    if (hasInitial) {
+      setCandles(initialCandles!)
+      setLoading(false)
+      setError(null)
     }
 
     async function fetchCandles() {
       try {
-        setLoading(true)
+        if (!hasInitial) {
+          setLoading(true)
+        }
         setError(null)
 
-        // Chuẩn WiData: 100% nạp từ API nội bộ (đọc từ cache đĩa / SQLite 0ms),
-        // Tuyệt đối không kết nối trực tiếp ra bên thứ ba từ trình duyệt
         const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/prices?format=candles&years=5`)
         if (res.ok) {
           const data = await res.json()
           if (data && Array.isArray(data.candles) && data.candles.length > 0) {
             if (isMounted) {
-              globalCandlesCache.set(sym, data.candles)
+              globalCandlesCache.set(sym, { candles: data.candles, fetchedAt: Date.now() })
               setCandles(data.candles)
               setLoading(false)
               return
@@ -146,12 +150,12 @@ export function TradingViewCandleChart({
           }
         }
 
-        if (isMounted) {
+        if (isMounted && !hasInitial) {
           setError(`Chưa có dữ liệu nến kỹ thuật cho ${sym}.`)
           setLoading(false)
         }
       } catch (err: any) {
-        if (isMounted) {
+        if (isMounted && !hasInitial) {
           console.error('[TradingViewChart] Lỗi tải dữ liệu nội bộ:', err)
           setError(`Không thể tải dữ liệu nến cho ${sym}.`)
         }

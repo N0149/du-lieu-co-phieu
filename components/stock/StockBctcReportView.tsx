@@ -251,8 +251,8 @@ export function StockBctcReportView({
 
   // Thanh tab con: Báo cáo tài chính bán niên & Báo cáo tài chính quý 3 (hiển thị nổi bật ở phía trên)
   const renderSubTabsBar = () => (
-    <div className="flex flex-wrap items-center justify-between gap-3 p-1.5 sm:p-2 rounded-2xl border border-border/80 bg-card/90 backdrop-blur-xs shadow-xs">
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 sm:gap-3 p-1.5 sm:p-2 rounded-2xl border border-border/80 bg-card/90 backdrop-blur-xs shadow-xs">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
         {subTabs.map((tab) => {
           const isActive = selectedPeriod === tab.id
           return (
@@ -261,14 +261,15 @@ export function StockBctcReportView({
               type="button"
               onClick={() => handlePeriodChange(tab.id)}
               className={cn(
-                "inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer select-none",
+                "shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer select-none",
                 isActive
                   ? "bg-emerald-500 text-slate-950 shadow-sm font-bold"
                   : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/40"
               )}
             >
-              <ScrollText className={cn("size-4", isActive ? "text-slate-950" : "text-emerald-400")} />
-              <span>{tab.label}</span>
+              <ScrollText className={cn("size-3.5 sm:size-4", isActive ? "text-slate-950" : "text-emerald-400")} />
+              <span className="sm:hidden">{tab.shortLabel}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
               {tab.badge && (
                 <span
                   className={cn(
@@ -286,16 +287,18 @@ export function StockBctcReportView({
         })}
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-muted-foreground px-2">
-        <span className="font-mono text-emerald-400 font-bold hidden sm:inline">{ticker}</span>
-        {currentData?.hasReport && tableCount > 0 && (
-          <span className="hidden md:inline">· {tableCount} bảng chi tiết</span>
-        )}
+      <div className="flex items-center justify-between sm:justify-end gap-2 text-xs text-muted-foreground px-1 sm:px-2">
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-emerald-400 font-bold">{ticker}</span>
+          {currentData?.hasReport && tableCount > 0 && (
+            <span className="text-[11px] sm:text-xs">· {tableCount} bảng</span>
+          )}
+        </div>
         {docs && (
           <button
             type="button"
             onClick={() => setIsDocsModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold transition-all cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-2xs"
             title={`Xem & tải danh mục ${docs.totalFiles} file scan BCTC gốc có dấu đỏ`}
           >
             <FolderDown className="size-3.5" />
@@ -509,43 +512,43 @@ export function StockBctcReportView({
       {renderSubTabsBar()}
 
       {/* ── 1. HEADER BÁO CÁO THUYẾT MINH BCTC ── */}
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-linear-to-br from-card/90 via-card/60 to-background p-5 sm:p-7 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
-                <ShieldCheck className="size-3.5" />
+      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-linear-to-br from-card/90 via-card/60 to-background p-3.5 sm:p-6 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 sm:gap-5">
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-emerald-400">
+                <ShieldCheck className="size-3 sm:size-3.5" />
                 <span>{currentData?.periodLabel || "Báo cáo tài chính"}</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 text-xs font-medium text-sky-400">
+              <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 border border-sky-500/25 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-medium text-sky-400">
                 <TableIcon className="size-3" />
-                <span>{tableCount} Bảng số liệu chi tiết</span>
+                <span>{tableCount} Bảng số liệu</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-purple-500/10 border border-purple-500/25 px-2 py-0.5 text-xs font-medium text-purple-400">
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-md bg-purple-500/10 border border-purple-500/25 px-2.5 py-0.5 text-xs font-medium text-purple-400">
                 <span>BCTC Đầy Đủ</span>
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            <h2 className="text-base sm:text-2xl font-bold tracking-tight text-foreground leading-snug">
               {title}
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-[11.5px] sm:text-sm text-muted-foreground leading-relaxed">
               Trích xuất toàn văn Báo cáo tài chính & Thuyết minh chi tiết từ tài liệu chính thức của {companyName || ticker}. Mọi bảng biểu và chú thích số liệu được bảo toàn nguyên vẹn.
             </p>
           </div>
 
           {/* Cụm điều khiển: Phạm vi số liệu (Hợp nhất vs Công ty mẹ) & Thao tác */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Bộ chọn Phạm vi số liệu */}
             {(hasHopNhat || hasCongTyMe) && (
-              <div className="inline-flex items-center p-1 rounded-xl bg-muted/70 border border-border shadow-2xs">
-                <span className="text-[11px] font-bold text-muted-foreground px-2">Phạm vi:</span>
+              <div className="inline-flex items-center p-0.5 sm:p-1 rounded-xl bg-muted/70 border border-border shadow-2xs">
+                <span className="text-[10.5px] sm:text-[11px] font-bold text-muted-foreground px-1.5 sm:px-2">Phạm vi:</span>
                 {hasHopNhat && (
                   <button
                     type="button"
                     onClick={() => setSelectedType('HopNhat')}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                      "px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer",
                       selectedType === 'HopNhat'
                         ? "bg-primary text-primary-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground"
@@ -559,7 +562,7 @@ export function StockBctcReportView({
                     type="button"
                     onClick={() => setSelectedType('CongTyMe')}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                      "px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer",
                       selectedType === 'CongTyMe'
                         ? "bg-primary text-primary-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground"
@@ -576,7 +579,7 @@ export function StockBctcReportView({
               <button
                 type="button"
                 onClick={() => onSwitchPeriod(currentData?.periodKey === 'Quy_3_2026' ? 'Ban_Nien_2026' : 'Quy_3_2026')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/80 bg-background/80 hover:bg-muted text-xs font-bold text-foreground transition-all cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-border/80 bg-background/80 hover:bg-muted text-[11px] sm:text-xs font-bold text-foreground transition-all cursor-pointer shadow-2xs"
                 title={currentData?.periodKey === 'Quy_3_2026' ? "Xem Báo cáo Bán niên 2026" : "Xem Báo cáo Quý 3/2026"}
               >
                 <Calendar className="size-3.5 text-primary" />
@@ -589,7 +592,7 @@ export function StockBctcReportView({
               <button
                 type="button"
                 onClick={() => setIsDocsModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold text-emerald-400 transition-colors cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-[11px] sm:text-xs font-bold text-emerald-400 transition-colors cursor-pointer shadow-2xs"
                 title={`Xem và tải toàn bộ ${docs.totalFiles} file PDF/ZIP BCTC gốc`}
               >
                 <FolderDown className="size-3.5" />
@@ -599,7 +602,7 @@ export function StockBctcReportView({
 
             <Link
               href="/ket-noi-mcp"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-xs font-bold text-sky-400 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-[11px] sm:text-xs font-bold text-sky-400 transition-colors shadow-2xs"
               title="Kết nối MCP để phân tích toàn bộ BCTC này bằng AI (Claude, ChatGPT, Gemini)"
             >
               <Sparkles className="size-3.5" />
@@ -610,7 +613,7 @@ export function StockBctcReportView({
               type="button"
               onClick={() => setIsCompactLayout(!isCompactLayout)}
               className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer",
+                "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer",
                 isCompactLayout
                   ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25"
                   : "border-border bg-background/80 hover:bg-muted text-foreground"
@@ -712,50 +715,57 @@ export function StockBctcReportView({
           Không tìm thấy nội dung phù hợp với từ khóa &quot;{searchKeyword}&quot;.
         </div>
       ) : (
-        <ProtectedReportContent documentLabel="BCTC chi tiết" className="space-y-8">
+        <ProtectedReportContent documentLabel="BCTC chi tiết" className="space-y-5 sm:space-y-8">
           {visibleSections.map((sec, idx) => (
             <div
               key={sec.id || `sec-${idx}`}
-              className="rounded-2xl border border-border/80 bg-card/50 p-5 sm:p-7 shadow-xs space-y-4"
+              className="rounded-2xl border border-border/80 bg-card/50 p-3 sm:p-6 shadow-xs space-y-3 sm:space-y-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
-                <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-border/60 pb-2.5 sm:pb-3">
+                <div className="flex items-center gap-2 min-w-0">
                   {getSectionIcon(sec.number)}
-                  <h3 className="text-base sm:text-lg font-bold text-foreground">
+                  <h3 className="text-sm sm:text-lg font-bold text-foreground leading-snug">
                     {sec.title}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   {sec.hasAttachedNotes && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <a
                         href={`#bang-chinh-${sec.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-muted/80 hover:bg-muted text-foreground border border-border/60 transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-muted/80 hover:bg-muted text-foreground border border-border/60 transition-colors shadow-2xs"
                         title="Cuộn tới Bảng số liệu chính"
                       >
                         <span>📊 Bảng chính</span>
                       </a>
                       <a
                         href={`#thuyet-minh-${sec.id}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-colors shadow-2xs"
                         title="Cuộn tới Thuyết minh chi tiết"
                       >
-                        <span>📑 Thuyết minh chi tiết</span>
+                        <span>📑 Thuyết minh</span>
                         <span className="text-[10px] font-mono opacity-80 font-bold">({sec.tableCount > 1 ? `${sec.tableCount - 1} bảng` : 'Đầy đủ'})</span>
                       </a>
                     </div>
                   )}
                   {sec.tableCount > 0 && (
-                    <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
+                    <span className="text-[11px] sm:text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
                       {sec.tableCount} bảng
                     </span>
                   )}
                 </div>
               </div>
 
+              {sec.tableCount > 0 && (
+                <div className="flex sm:hidden items-center justify-between text-[10.5px] text-muted-foreground bg-muted/30 rounded-lg px-2.5 py-1 border border-border/40">
+                  <span>Cột khoản mục được ghim bên trái</span>
+                  <span className="font-semibold text-sky-400">← Vuốt ngang bảng →</span>
+                </div>
+              )}
+
               <div
                 className={cn(
-                  "agm-markdown-content text-xs sm:text-sm leading-relaxed text-foreground/90 space-y-4",
+                  "agm-markdown-content text-xs sm:text-sm leading-relaxed text-foreground/90 space-y-3 sm:space-y-4",
                   isCompactLayout ? "agm-compact-layout" : "agm-wide-layout"
                 )}
                 dangerouslySetInnerHTML={{ __html: sec.contentHtml }}
