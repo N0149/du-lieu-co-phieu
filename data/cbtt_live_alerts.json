@@ -1,30 +1,16 @@
 [
   {
-    "ticker": "IDV",
-    "title": "IDV: Nghị quyết Hội đồng quản trị",
-    "url": "https://vietstock.vn/2026/12/idv-nghi-quyet-hoi-dong-quan-tri-737-1522043.htm",
-    "date": "08/12/2026 18:48",
+    "ticker": "NLG",
+    "title": "Nam Long dự kiến thưởng cổ phiếu cho 55 nhân sự",
+    "url": "https://vietstock.vn/2026/12/nam-long-du-kien-thuong-co-phieu-cho-55-nhan-su-764-1521977.htm",
+    "date": "08/12/2026 19:44",
     "source": "Vietstock_News",
-    "category": "RESOLUTION_HDQT",
-    "category_label": "NGHỊ QUYẾT HĐQT",
-    "color": 9133302,
-    "icon": "📜",
-    "unique_id": "vts_news_1522043",
-    "company_name": "Công ty Cổ phần Phát triển Hạ tầng Vĩnh Phúc",
-    "exchange": "HNX"
-  },
-  {
-    "ticker": "HVT",
-    "title": "HVT: Ngày đăng ký cuối cùng Đại hội đồng cổ đông bất thường lần 1 năm 2027",
-    "url": "https://vietstock.vn/2026/12/hvt-ngay-dang-ky-cuoi-cung-dai-hoi-dong-co-dong-bat-thuong-lan-1-nam-2027-737-1522042.htm",
-    "date": "08/12/2026 18:47",
-    "source": "Vietstock_News",
-    "category": "EGM_EXTRAORDINARY",
-    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
-    "color": 16096779,
-    "icon": "🏛️",
-    "unique_id": "vts_news_1522042",
-    "company_name": "Công ty Cổ phần Hóa chất Việt Trì",
-    "exchange": "HNX"
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "color": 15381256,
+    "icon": "💰",
+    "unique_id": "vts_news_1521977",
+    "company_name": "Công ty Cổ phần Đầu tư Nam Long",
+    "exchange": "HOSE"
   }
 ]
