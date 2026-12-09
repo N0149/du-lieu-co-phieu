@@ -578,6 +578,23 @@
     "updatedAt": "2026-12-05T12:10:22.651000"
   },
   {
+    "slug": "qns-qns-diem",
+    "ticker": "QNS",
+    "title": "QNS điểm",
+    "displayTitle": "[QNS] QNS điểm",
+    "date": "08/12/2026",
+    "score": null,
+    "classification": null,
+    "price": 49.0,
+    "targetPrice": null,
+    "upside": null,
+    "summary": "Tại mức thị giá 49.000 đồng/cổ phiếu, QNS (Công ty Cổ phần Đường Quảng Ngãi) đạt 147,1 điểm (tương đương tốc độ sinh lời lãi kép kỳ vọng điều chỉnh rủi ro CAGR = 14,71%/năm — tiệm cận ngưỡng Đầu tư Tích sản Khá 150 điểm và vượt trội +47,1% so với lãi suất gửi tiết kiệm 10%/năm). (Lưu ý về mẫu số cổ phần: Trên BCTC hợp nhất Q3/2026, tổng số cổ phần ...",
+    "filename": "QNS điểm.docx",
+    "charCount": 10041,
+    "tableCount": 0,
+    "updatedAt": "2026-12-08T22:11:48.893000"
+  },
+  {
     "slug": "vsm-vsm-diem",
     "ticker": "VSM",
     "title": "VSM điểm",
@@ -763,5 +780,39 @@
     "charCount": 14881,
     "tableCount": 0,
     "updatedAt": "2026-11-13T20:08:31.862000"
+  },
+  {
+    "slug": "fpt-fpt-diem",
+    "ticker": "FPT",
+    "title": "FPT điểm",
+    "displayTitle": "[FPT] FPT điểm",
+    "date": "30/09/2026",
+    "score": null,
+    "classification": null,
+    "price": null,
+    "targetPrice": null,
+    "upside": null,
+    "summary": "Tại vùng thị giá 48,4 nghìn VNĐ/cổ phiếu (tương ứng vốn hóa thị trường 91.269 tỷ đồng trên tổng số 1.885,73 triệu cổ phiếu đang lưu hành tại ngày 30/09/2026), cổ phiếu FPT đạt 142,1 ĐIỂM ở cấp độ Chuẩn hóa Thực tế (tương đương tốc độ lãi kép kỳ vọng điều chỉnh rủi ro CAGR = 14,21%/năm, vượt 42,1% so với gửi tiết kiệm 10%/năm) và mở rộng lên 164,0 Đ...",
+    "filename": "FPT điểm.docx",
+    "charCount": 13260,
+    "tableCount": 0,
+    "updatedAt": "2026-12-08T22:11:13.410000"
+  },
+  {
+    "slug": "nas-nas-diem",
+    "ticker": "NAS",
+    "title": "NAS điểm",
+    "displayTitle": "[NAS] NAS điểm",
+    "date": "31/12/2025",
+    "score": null,
+    "classification": null,
+    "price": null,
+    "targetPrice": null,
+    "upside": null,
+    "summary": "Tại thị giá 29.000 VND/CP (vốn hóa 241,15 tỷ đồng trên 8.315.482 cổ phiếu lưu hành), NAS (CTCP Dịch vụ Hàng không Sân bay Việt Nam - NASCO) đạt 159,2 điểm chuẩn hóa (tại mức nền G-Score = 1,00) — tương đương tốc độ lãi kép kỳ vọng 15,92%/năm, nằm ở ngưỡng ĐẦU TƯ TÍCH SẢN KHÁ (hiệu suất gấp ~1,6 lần gửi tiết kiệm 10%/năm). Nếu chiết khấu thận trọng ...",
+    "filename": "NAS điểm.docx",
+    "charCount": 15226,
+    "tableCount": 0,
+    "updatedAt": "2026-12-07T23:03:12.773000"
   }
 ]
