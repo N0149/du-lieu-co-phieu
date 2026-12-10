@@ -9048,5 +9048,65 @@
     "url": "https://vietstock.vn/2026/12/vgt-thay-doi-nhan-su-214-1522522.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-12-10 10:14:29"
+  },
+  "vts_news_1522574": {
+    "ticker": "CMD",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "CMD: Nghị quyết Hội đồng quản trị",
+    "date": "10/12/2026 10:07",
+    "url": "https://vietstock.vn/2026/12/cmd-nghi-quyet-hoi-dong-quan-tri-737-1522574.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 12:19:12"
+  },
+  "vts_news_1522607": {
+    "ticker": "CPC",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "CPC: Ngày đăng ký cuối cùng lấy ý kiến cổ đông bằng văn bản",
+    "date": "10/12/2026 11:17",
+    "url": "https://vietstock.vn/2026/12/cpc-ngay-dang-ky-cuoi-cung-lay-y-kien-co-dong-bang-van-ban-737-1522607.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 12:19:13"
+  },
+  "vts_doc_d298a05124c1": {
+    "ticker": "GCF",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Báo cáo thay đổi phương án sử dụng vốn theo Nghị quyết Hội đồng quản trị số 11",
+    "date": "10/12/2026 10:11",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI QUYET HDQT/VN/1_gcf_2026_12_9_6b09e27_01_2026_gcf_reportonchangestoutilizationofproceeds_3(NhieuFile).zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-10 12:19:13"
+  },
+  "vts_doc_74949c6c2b42": {
+    "ticker": "GCF",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Báo cáo thay đổi phương án sử dụng vốn theo Nghị quyết Hội đồng quản trị số 14",
+    "date": "10/12/2026 10:11",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI QUYET HDQT/VN/1_gcf_2026_12_9_16a657e_02_2026_gcf_reportonchangestoutilizationofproceeds_3(NhieuFile).zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-10 12:19:13"
+  },
+  "web_dca625f3a2a5": {
+    "ticker": "DTK",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "Điều lệ Tổ chức và Hoạt động của Tổng công ty Điện lực TKV – CTCP /Charter on Organization and Operation of Vinacomin-Power Holding Corporation (9 December 2026)",
+    "date": "09/12/2026",
+    "url": "https://www.dienluctkv.vn/dieu-le-to-chuc-va-hoat-dong-cua-tong-cong-ty-dien-luc-tkv-ctcp-09-12-2026-charter-on-organization-and-operation-of-vinacomin-power-holding-corporation-9-december-2026/",
+    "source": "Company_Web",
+    "alerted_at": "2026-12-10 12:19:14"
+  },
+  "vts_news_1522601": {
+    "ticker": "SJE",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "SJE: Nghị quyết Đại hội đồng cổ đông bất thường lần 2 năm 2026",
+    "date": "10/12/2026 11:14",
+    "url": "https://vietstock.vn/2026/12/sje-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-lan-2-nam-2026-737-1522601.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 12:19:15"
   }
 }
