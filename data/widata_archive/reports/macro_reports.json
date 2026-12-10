@@ -1,5 +1,50 @@
 [
   {
+    "id": 27174,
+    "title": "Báo cáo vĩ mô tháng 11/2026 - Triển vọng tháng 12/2026",
+    "source": "VCBS",
+    "date": "2026-12-09T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28081_VCBS_2026-12-09.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-10T11:56:59.427Z"
+  },
+  {
+    "id": 27175,
+    "title": "Sản xuất tăng tốc khi lạm phát hạ nhiệt",
+    "source": "VPBS",
+    "date": "2026-12-09T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28109_VPBS_2026-12-09.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-10T11:56:59.427Z"
+  },
+  {
+    "id": 27169,
+    "title": "Quyết định tăng lãi suất của Fed trong cuộc họp tháng 12 và lộ trình tăng lãi suất năm 2027 phù hợp với mức thị trường đã chiết khấu",
+    "source": "MAS",
+    "date": "2026-12-10T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28104_MAS_2026-12-10.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-10T11:56:59.427Z"
+  },
+  {
+    "id": 27172,
+    "title": "Fed tăng lãi suất lần thứ hai trong năm: Việt Nam chịu áp lực nhẹ, nhưng vẫn được nâng đỡ bởi các yếu tố nội tại",
+    "source": "TPS",
+    "date": "2026-12-10T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28106_TPS_2026-12-10.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-10T11:56:59.427Z"
+  },
+  {
+    "id": 27165,
+    "title": "Fed tăng lần hai, thị trường nhẹ nhõm",
+    "source": "AAS",
+    "date": "2026-12-10T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28102_AAS_2026-12-10.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-10T11:56:59.427Z"
+  },
+  {
     "id": 27164,
     "title": "Áp lực kép từ thanh khoản và tỷ giá",
     "source": "VPBS",
