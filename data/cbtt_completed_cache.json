@@ -8948,5 +8948,105 @@
     "url": "https://vinafreight.com/assets/uploads/myfiles/files/gdcp/20261209%20-%20TMS%20-%20Thong%20bao%20giao%20dich%20co%20phieu%20cua%20NCLQ%20(VNF)%20-%20CBTT.pdf",
     "source": "Company_Web",
     "alerted_at": "2026-12-09 19:12:34"
+  },
+  "vts_doc_e56422b8315e": {
+    "ticker": "VRG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT số 433/NQ-HĐQT ngày 08/12/2026 thông qua việc chốt danh sách cổ đông nhận cổ phiếu phát hành để tăng vốn điều lệ Công ty từ nguồn vốn chủ sở hữu",
+    "date": "10/12/2026 09:00",
+    "url": "https://static2.vietstock.vn/data/UPCOM/2026/NGHI%20QUYET%20HDQT/VN/2_vrg_2026_12_9_b0932f0_53_en_resolution_on_finalizing_the_list_of_shareholders_receiving_shares_1(NhieuFile).zip?ver=4970969d",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-10 10:14:23"
+  },
+  "vts_doc_b88ac6030170": {
+    "ticker": "CCI",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết HĐQT về việc tạm ứng cổ tức đợt 1 năm 2026",
+    "date": "10/12/2026 08:21",
+    "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI QUYET HDQT/VN/20261209___cci___nghi_quyet_hdqt_tam_ung_co_tuc_dot_1_nam_2026.pdf",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-10 10:14:23"
+  },
+  "vts_doc_5902d9b46568": {
+    "ticker": "NTP",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "Nghị quyết ĐHĐCĐ theo hình thức lấy ý kiến bằng văn bản năm 2026",
+    "date": "10/12/2026 09:16",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI%20QUYET%20DHCD/VN/NTP_Nghiquyet_DHDCD%20bat%20thuong_2026_1.zip?ver=37a16cf0",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-10 10:14:24"
+  },
+  "vts_news_1522539": {
+    "ticker": "GCF",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "GCF: Báo cáo thay đổi phương án sử dụng vốn theo Nghị quyết Hội đồng quản trị số 14",
+    "date": "09/12/2026 17:13",
+    "url": "https://vietstock.vn/2026/12/gcf-bao-cao-thay-doi-phuong-an-su-dung-von-theo-nghi-quyet-hoi-dong-quan-tri-so-14-737-1522539.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 10:14:25"
+  },
+  "vts_news_1522537": {
+    "ticker": "GCF",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "GCF: Báo cáo thay đổi phương án sử dụng vốn theo Nghị quyết Hội đồng quản trị số 11",
+    "date": "09/12/2026 17:12",
+    "url": "https://vietstock.vn/2026/12/gcf-bao-cao-thay-doi-phuong-an-su-dung-von-theo-nghi-quyet-hoi-dong-quan-tri-so-11-737-1522537.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 10:14:25"
+  },
+  "vts_news_1522552": {
+    "ticker": "THG",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "THG: Thông báo ngày ĐKCC tạm ứng cổ tức đợt 1 năm 2026 bằng tiền",
+    "date": "10/12/2026 09:31",
+    "url": "https://vietstock.vn/2026/12/thg-thong-bao-ngay-dkcc-tam-ung-co-tuc-dot-1-nam-2026-bang-tien-738-1522552.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 10:14:26"
+  },
+  "vts_news_1522531": {
+    "ticker": "SD9",
+    "category": "INSIDER_BUY",
+    "category_label": "CỔ ĐÔNG NỘI BỘ MUA VÀO",
+    "title": "SD9: Công ty cổ phần HIPT - người có liên quan đến Ủy viên Hội đồng quản trị - đăng ký mua 500,000 CP",
+    "date": "09/12/2026 17:19",
+    "url": "https://vietstock.vn/2026/12/sd9-cong-ty-co-phan-hipt-nguoi-co-lien-quan-den-uy-vien-hoi-dong-quan-tri-dang-ky-mua-500000-cp-739-1522531.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 10:14:27"
+  },
+  "vts_doc_8fbd8d206d13": {
+    "ticker": "SJG",
+    "category": "RESOLUTION_HDQT",
+    "category_label": "NGHỊ QUYẾT HĐQT",
+    "title": "Nghị quyết Hội đồng quản trị về việc điều chỉnh kế hoạch sản xuất kinh doanh năm 2026",
+    "date": "10/12/2026 08:52",
+    "url": "https://static2.vietstock.vn/data/HNX/2026/NGHI QUYET HDQT/VN/3_sjg_2026_12_9_9f12d48_nq_119_tct_hdqt_081226__nq_tieng_anh__ky_2(NhieuFile).zip",
+    "source": "Vietstock_Document",
+    "alerted_at": "2026-12-10 10:14:27"
+  },
+  "vts_news_1522398": {
+    "ticker": "SJG",
+    "category": "DIVIDEND_RIGHTS",
+    "category_label": "CỔ TỨC & QUYỀN DOANH NGHIỆP",
+    "title": "Sông Đà hạ 30% kế hoạch lợi nhuận trước thuế 2026, chốt ngày tạm ứng cổ tức tiền 10%",
+    "date": "10/12/2026 09:49",
+    "url": "https://vietstock.vn/2026/12/song-da-ha-30-ke-hoach-loi-nhuan-truoc-thue-2026-chot-ngay-tam-ung-co-tuc-tien-10-738-1522398.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 10:14:28"
+  },
+  "vts_news_1522522": {
+    "ticker": "VGT",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "VGT: Thay đổi nhân sự",
+    "date": "10/12/2026 08:53",
+    "url": "https://vietstock.vn/2026/12/vgt-thay-doi-nhan-su-214-1522522.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-10 10:14:29"
   }
 }
