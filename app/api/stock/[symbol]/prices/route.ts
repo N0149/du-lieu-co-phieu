@@ -25,6 +25,7 @@ export async function GET(
         getStockCandles,
         isCandleDateStale,
         mergeLiveQuoteIntoCandles,
+        buildUnifiedQuoteFromCandles,
       } = await import('@/lib/stock-price-history-service')
       const { getLiveStockQuote } = await import('@/lib/live-quote-service')
 
@@ -32,26 +33,30 @@ export async function GET(
       const lastTime = candles.length > 0 ? candles[candles.length - 1].time : null
       const needsRefresh = !candles || candles.length === 0 || isCandleDateStale(lastTime)
 
-      if (needsRefresh) {
-        candles = await getStockCandles(ticker, years, {
-          forceRefreshIfStale: true,
-          mergeLiveQuote: true,
-        })
-      } else {
-        try {
-          const liveQuote = await getLiveStockQuote(ticker)
-          candles = mergeLiveQuoteIntoCandles(candles, liveQuote)
-        } catch {}
-      }
+      const [freshCandles, liveQuote] = await Promise.all([
+        needsRefresh
+          ? getStockCandles(ticker, years, {
+              forceRefreshIfStale: true,
+              mergeLiveQuote: false,
+            })
+          : Promise.resolve(candles),
+        getLiveStockQuote(ticker).catch(() => null),
+      ])
 
+      candles = mergeLiveQuoteIntoCandles(freshCandles || [], liveQuote)
+      const latestQuote = buildUnifiedQuoteFromCandles(candles, liveQuote)
       const hasData = Array.isArray(candles) && candles.length > 0
-      return NextResponse.json({ symbol: ticker, candles: candles || [] }, {
-        headers: {
-          'Cache-Control': hasData
-            ? 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600'
-            : 'no-cache, no-store, must-revalidate',
-        },
-      })
+
+      return NextResponse.json(
+        { symbol: ticker, candles: candles || [], latestQuote },
+        {
+          headers: {
+            'Cache-Control': hasData
+              ? 'public, max-age=60, s-maxage=60, stale-while-revalidate=300'
+              : 'no-cache, no-store, must-revalidate',
+          },
+        }
+      )
     }
 
     const data = await getStockPriceHistory(ticker, years)

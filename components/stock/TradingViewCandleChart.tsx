@@ -14,7 +14,7 @@ import {
   createTextWatermark,
   Time,
 } from 'lightweight-charts'
-import type { CandleDataPoint } from '@/lib/stock-price-history-service'
+import type { CandleDataPoint, UnifiedStockQuote } from '@/lib/stock-price-history-service'
 import {
   Maximize2,
   Minimize2,
@@ -31,6 +31,11 @@ interface TradingViewCandleChartProps {
   symbol: string
   companyName?: string
   initialCandles?: CandleDataPoint[]
+  /** Nguồn nến và giá thống nhất từ StockDetailView (Single Source of Truth) */
+  sharedCandles?: CandleDataPoint[]
+  sharedQuote?: UnifiedStockQuote | null
+  externalLoading?: boolean
+  onRequestRefresh?: () => void
   height?: number
   className?: string
   defaultTimeframe?: '1M' | '3M' | '6M' | '1Y' | '3Y' | 'ALL'
@@ -55,10 +60,15 @@ export function TradingViewCandleChart({
   symbol,
   companyName,
   initialCandles,
+  sharedCandles,
+  sharedQuote = null,
+  externalLoading = false,
+  onRequestRefresh,
   className,
   defaultTimeframe = '6M',
   showToolbar = true,
 }: TradingViewCandleChartProps) {
+  const isControlled = sharedCandles !== undefined
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -71,11 +81,19 @@ export function TradingViewCandleChart({
   const ma20DataRef = useRef<{ time: string; value: number }[]>([])
   const ma50DataRef = useRef<{ time: string; value: number }[]>([])
   const candleMapRef = useRef<Map<string, CandleDataPoint>>(new Map())
+  const sharedQuoteRef = useRef<UnifiedStockQuote | null>(sharedQuote)
 
-  const [candles, setCandles] = useState<CandleDataPoint[]>(initialCandles || [])
-  const [loading, setLoading] = useState<boolean>(!initialCandles || initialCandles.length === 0)
+  const [internalCandles, setInternalCandles] = useState<CandleDataPoint[]>(initialCandles || [])
+  const [internalLoading, setInternalLoading] = useState<boolean>(!initialCandles || initialCandles.length === 0)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState<number>(0)
+
+  const candles = isControlled ? sharedCandles! : internalCandles
+  const loading = isControlled ? (externalLoading && candles.length === 0) : internalLoading
+
+  useEffect(() => {
+    sharedQuoteRef.current = sharedQuote
+  }, [sharedQuote])
 
   // Chỉ báo hiển thị
   const [showMA20, setShowMA20] = useState<boolean>(true)
@@ -102,8 +120,12 @@ export function TradingViewCandleChart({
     ma50?: number
   } | null>(null)
 
-  // 1. Nạp dữ liệu nến: Hiển thị tức thì từ RAM/SSR (0ms) và tự động đồng bộ nền nếu dữ liệu chưa phải phiên mới nhất
+  // 1. Chỉ tự fetch khi component dùng độc lập (không nhận sharedCandles từ StockDetailView)
   useEffect(() => {
+    if (isControlled) {
+      setError(null)
+      return
+    }
     let isMounted = true
     const sym = symbol.toUpperCase().trim()
     const now = Date.now()
@@ -116,8 +138,8 @@ export function TradingViewCandleChart({
       cachedEntry.candles.length > 0 &&
       now - cachedEntry.fetchedAt < GLOBAL_CANDLES_TTL_MS
     ) {
-      setCandles(cachedEntry.candles)
-      setLoading(false)
+      setInternalCandles(cachedEntry.candles)
+      setInternalLoading(false)
       setError(null)
       return
     }
@@ -125,26 +147,28 @@ export function TradingViewCandleChart({
     // Nếu có initialCandles từ SSR: hiển thị ngay 0ms để không nhấp nháy, sau đó đồng bộ ngầm từ API nội bộ
     const hasInitial = reloadKey === 0 && Array.isArray(initialCandles) && initialCandles.length > 0
     if (hasInitial) {
-      setCandles(initialCandles!)
-      setLoading(false)
+      setInternalCandles(initialCandles!)
+      setInternalLoading(false)
       setError(null)
     }
 
     async function fetchCandles() {
       try {
         if (!hasInitial) {
-          setLoading(true)
+          setInternalLoading(true)
         }
         setError(null)
 
-        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/prices?format=candles&years=5`)
+        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/prices?format=candles&years=5&v=2`, {
+          cache: 'no-store',
+        })
         if (res.ok) {
           const data = await res.json()
           if (data && Array.isArray(data.candles) && data.candles.length > 0) {
             if (isMounted) {
               globalCandlesCache.set(sym, { candles: data.candles, fetchedAt: Date.now() })
-              setCandles(data.candles)
-              setLoading(false)
+              setInternalCandles(data.candles)
+              setInternalLoading(false)
               return
             }
           }
@@ -152,7 +176,7 @@ export function TradingViewCandleChart({
 
         if (isMounted && !hasInitial) {
           setError(`Chưa có dữ liệu nến kỹ thuật cho ${sym}.`)
-          setLoading(false)
+          setInternalLoading(false)
         }
       } catch (err: any) {
         if (isMounted && !hasInitial) {
@@ -160,7 +184,7 @@ export function TradingViewCandleChart({
           setError(`Không thể tải dữ liệu nến cho ${sym}.`)
         }
       } finally {
-        if (isMounted) setLoading(false)
+        if (isMounted) setInternalLoading(false)
       }
     }
 
@@ -168,7 +192,7 @@ export function TradingViewCandleChart({
     return () => {
       isMounted = false
     }
-  }, [symbol, initialCandles, reloadKey])
+  }, [symbol, initialCandles, reloadKey, isControlled])
 
   // 2. Đảm bảo nến luôn được khử trùng lặp ngày và sắp xếp tăng dần nghiêm ngặt theo thời gian
   const validCandles = useMemo(() => {
@@ -230,29 +254,30 @@ export function TradingViewCandleChart({
     return { ma20Data: ma20, ma50Data: ma50 }
   }, [validCandles])
 
-  // Cập nhật nến mặc định vào Legend
+  // Cập nhật nến mặc định vào Legend (dùng cùng nguồn sharedQuote với Header phía trên)
   useEffect(() => {
     if (!validCandles || validCandles.length === 0) return
     const last = validCandles[validCandles.length - 1]
     const prev = validCandles.length > 1 ? validCandles[validCandles.length - 2] : null
-    const chg = prev ? last.close - prev.close : 0
-    const chgPct = prev && prev.close > 0 ? (chg / prev.close) * 100 : 0
+    const fallbackChg = prev ? last.close - prev.close : 0
+    const fallbackChgPct = prev && prev.close > 0 ? (fallbackChg / prev.close) * 100 : 0
+    const q = sharedQuote
     const lastMA20 = ma20Data.length > 0 ? ma20Data[ma20Data.length - 1]?.value : undefined
     const lastMA50 = ma50Data.length > 0 ? ma50Data[ma50Data.length - 1]?.value : undefined
 
     setLegendData({
-      date: last.dateStr || last.time,
+      date: q?.tradingDate || last.dateStr || last.time,
       open: last.open,
       high: last.high,
       low: last.low,
-      close: last.close,
+      close: q && q.priceK > 0 ? q.priceK : last.close,
       volume: last.volume,
-      change: Math.round(chg * 100) / 100,
-      changePct: Math.round(chgPct * 100) / 100,
+      change: q?.change != null ? q.change : Math.round(fallbackChg * 100) / 100,
+      changePct: q?.changePct != null ? q.changePct : Math.round(fallbackChgPct * 100) / 100,
       ma20: lastMA20,
       ma50: lastMA50,
     })
-  }, [validCandles, ma20Data, ma50Data])
+  }, [validCandles, ma20Data, ma50Data, sharedQuote])
 
   // 4. Hàm áp dụng phạm vi thời gian (Timeframe) theo số phiên (Logical Range)
   const applyTimeframeRange = useCallback((tf: TimeframeOption, chartInstance?: IChartApi) => {
@@ -447,23 +472,24 @@ export function TradingViewCandleChart({
       if (!curCandles || curCandles.length === 0) return
 
       if (!param || !param.time || !param.seriesData) {
-        // Khôi phục nến mới nhất khi chuột rời vùng vẽ
+        // Khôi phục nến mới nhất khi chuột rời vùng vẽ (đồng bộ 100% với sharedQuote)
         const last = curCandles[curCandles.length - 1]
         if (last) {
           const prev = curCandles.length > 1 ? curCandles[curCandles.length - 2] : null
-          const chg = prev ? last.close - prev.close : 0
-          const chgPct = prev && prev.close > 0 ? (chg / prev.close) * 100 : 0
+          const fallbackChg = prev ? last.close - prev.close : 0
+          const fallbackChgPct = prev && prev.close > 0 ? (fallbackChg / prev.close) * 100 : 0
+          const q = sharedQuoteRef.current
           const ma20List = ma20DataRef.current
           const ma50List = ma50DataRef.current
           setLegendData({
-            date: last.dateStr || last.time,
+            date: q?.tradingDate || last.dateStr || last.time,
             open: last.open,
             high: last.high,
             low: last.low,
-            close: last.close,
+            close: q && q.priceK > 0 ? q.priceK : last.close,
             volume: last.volume,
-            change: Math.round(chg * 100) / 100,
-            changePct: Math.round(chgPct * 100) / 100,
+            change: q?.change != null ? q.change : Math.round(fallbackChg * 100) / 100,
+            changePct: q?.changePct != null ? q.changePct : Math.round(fallbackChgPct * 100) / 100,
             ma20: ma20List.length > 0 ? ma20List[ma20List.length - 1]?.value : undefined,
             ma50: ma50List.length > 0 ? ma50List[ma50List.length - 1]?.value : undefined,
           })
@@ -932,9 +958,13 @@ export function TradingViewCandleChart({
             <button
               type="button"
               onClick={() => {
-                setLoading(true)
                 setError(null)
-                setReloadKey((k) => k + 1)
+                if (isControlled) {
+                  onRequestRefresh?.()
+                } else {
+                  setInternalLoading(true)
+                  setReloadKey((k) => k + 1)
+                }
               }}
               className="mt-2 rounded-xl bg-primary/20 px-3.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/30 transition-all cursor-pointer"
             >

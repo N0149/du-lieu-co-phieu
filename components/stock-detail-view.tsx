@@ -48,7 +48,7 @@ import type { BctnReportData } from '@/lib/bctn-service'
 import { StockEvaluationHeader } from '@/components/stock/StockEvaluationHeader'
 import { TradingViewCandleChart } from '@/components/stock/TradingViewCandleChart'
 import type { DetailedFinancialSnapshot } from '@/lib/local-financials'
-import type { CandleDataPoint } from '@/lib/stock-price-history-service'
+import type { CandleDataPoint, UnifiedStockQuote } from '@/lib/stock-price-history-service'
 import type { BankAnalysisData } from '@/lib/banking-types'
 import type { StockEvaluationData } from '@/lib/stock-evaluation-service'
 import type { CompanyFullProfileData } from '@/lib/company-profile-types'
@@ -458,6 +458,54 @@ export function StockDetailView({
   const [activeTab, setActiveTab] = useState<StockDetailTab>(() => resolveValidTab(initialTab))
   const [lazyProfileData, setLazyProfileData] = useState<CompanyFullProfileData | null>(companyProfileData)
   const profileFetchedRef = useRef<string | null>(companyProfileData ? stockData.ticker : null)
+
+  // ── NGUỒN GIÁ & NẾN THỐNG NHẤT (SINGLE SOURCE OF TRUTH) ──
+  // Cả Header phía trên (StockEvaluationHeader) và Đồ thị nến phía dưới (TradingViewCandleChart)
+  // dùng chung 1 API và 1 state duy nhất -> đảm bảo khớp 100% giá, biến động % và ngày giao dịch.
+  const [unifiedCandles, setUnifiedCandles] = useState<CandleDataPoint[]>(initialCandles || [])
+  const [unifiedQuote, setUnifiedQuote] = useState<UnifiedStockQuote | null>(null)
+  const [unifiedMarketLoading, setUnifiedMarketLoading] = useState<boolean>(!initialCandles || initialCandles.length === 0)
+  const [marketRefreshTick, setMarketRefreshTick] = useState<number>(0)
+
+  useEffect(() => {
+    setUnifiedCandles(initialCandles || [])
+    setUnifiedQuote(null)
+    setUnifiedMarketLoading(!initialCandles || initialCandles.length === 0)
+  }, [stockData.ticker, initialCandles])
+
+  useEffect(() => {
+    let isMounted = true
+    const sym = stockData.ticker.toUpperCase().trim()
+
+    const fetchUnifiedMarket = async (forceOnMount = false) => {
+      if (!forceOnMount && typeof document !== 'undefined' && document.hidden) return
+      try {
+        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/prices?format=candles&years=5&v=2`, {
+          cache: 'no-store',
+        })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!isMounted || !data) return
+
+        if (Array.isArray(data.candles) && data.candles.length > 0) {
+          setUnifiedCandles(data.candles)
+        }
+        if (data.latestQuote && data.latestQuote.price > 0) {
+          setUnifiedQuote(data.latestQuote)
+        }
+      } catch {
+      } finally {
+        if (isMounted) setUnifiedMarketLoading(false)
+      }
+    }
+
+    fetchUnifiedMarket(true)
+    const timer = setInterval(() => fetchUnifiedMarket(false), 60000)
+    return () => {
+      isMounted = false
+      clearInterval(timer)
+    }
+  }, [stockData.ticker, marketRefreshTick])
 
   useEffect(() => {
     setLazyProfileData(companyProfileData)
@@ -1220,6 +1268,9 @@ export function StockDetailView({
           ktplRate={bonusWelfareRate}
           isLoggedIn={effectiveIsLoggedIn}
           isVip={effectiveIsVip}
+          sharedQuote={unifiedQuote}
+          sharedCandles={unifiedCandles}
+          useSharedSource={true}
         />
       </div>
 
@@ -1326,6 +1377,10 @@ export function StockDetailView({
                 symbol={ticker}
                 companyName={company?.name}
                 initialCandles={initialCandles}
+                sharedCandles={unifiedCandles}
+                sharedQuote={unifiedQuote}
+                externalLoading={unifiedMarketLoading}
+                onRequestRefresh={() => setMarketRefreshTick((n) => n + 1)}
                 className="w-full h-[460px] sm:h-[500px] lg:h-[560px]"
               />
             </div>

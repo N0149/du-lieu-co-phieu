@@ -3,6 +3,7 @@
 import React from 'react'
 import type { StockEvaluationData } from '@/lib/stock-evaluation-service'
 import type { StockDetailData } from '@/lib/longlivestock'
+import type { CandleDataPoint, UnifiedStockQuote } from '@/lib/stock-price-history-service'
 import { ArrowDown, ArrowUp, Minus, Sparkles, ChevronDown, ChevronUp, X, Lock, Crown } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
@@ -22,6 +23,10 @@ interface StockEvaluationHeaderProps {
   onToggleVip?: () => void
   onOpenPaywall?: () => void
   isLoggedIn?: boolean
+  /** Nguồn dữ liệu giá thống nhất (Single Source of Truth) dùng chung với biểu đồ nến */
+  sharedQuote?: UnifiedStockQuote | null
+  sharedCandles?: CandleDataPoint[]
+  useSharedSource?: boolean
 }
 
 function fmtNum(n: number | null | undefined, dec = 0): string {
@@ -58,6 +63,9 @@ export function StockEvaluationHeader({
   onToggleVip,
   onOpenPaywall,
   isLoggedIn: serverIsLoggedIn,
+  sharedQuote = null,
+  sharedCandles,
+  useSharedSource = false,
 }: StockEvaluationHeaderProps) {
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
   const isAuthenticated = Boolean(serverIsLoggedIn) || clientIsLoggedIn
@@ -127,51 +135,42 @@ export function StockEvaluationHeader({
     }
   }, [evaluationData, market.price])
 
-  // Tự động đồng bộ giá mới nhất NGAY KHI VÀO TRANG và làm mới mỗi 60 giây khi đang mở tab
+  // Đồng bộ trực tiếp từ nguồn chung (Single Source of Truth) với biểu đồ nến
   React.useEffect(() => {
+    if (sharedQuote && sharedQuote.price > 0) {
+      setLiveData({
+        price: sharedQuote.price,
+        change: sharedQuote.change,
+        changePct: sharedQuote.changePct,
+        tradingDate: sharedQuote.tradingDate,
+      })
+    }
+  }, [sharedQuote])
+
+  // Chỉ tự fetch nếu component dùng độc lập (không nhận sharedQuote từ StockDetailView)
+  React.useEffect(() => {
+    if (useSharedSource) return
     let isMounted = true
     const fetchLiveQuote = async (forceOnMount = false) => {
       if (!forceOnMount && document.hidden) return
       try {
-        const res = await fetch(`/api/stock/${ticker}/live-quote`)
+        const res = await fetch(`/api/stock/${encodeURIComponent(ticker)}/prices?format=candles&years=1&v=2`, {
+          cache: 'no-store',
+        })
         if (res.ok) {
           const data = await res.json()
-          if (isMounted && data && data.price > 0) {
+          const q = data?.latestQuote
+          if (isMounted && q && q.price > 0) {
             setLiveData({
-              price: data.price,
-              change: data.change,
-              changePct: data.changePercent,
-              tradingDate: data.tradingDate,
+              price: q.price,
+              change: q.change ?? null,
+              changePct: q.changePct ?? null,
+              tradingDate: q.tradingDate ?? null,
             })
             return
           }
         }
       } catch {}
-
-      // Fallback cùng nguồn nến với biểu đồ Tab Tổng quan nếu live-quote không phản hồi
-      if (forceOnMount) {
-        try {
-          const res = await fetch(`/api/stock/${encodeURIComponent(ticker)}/prices?format=candles&years=1`)
-          if (res.ok) {
-            const data = await res.json()
-            const candles = Array.isArray(data?.candles) ? data.candles : []
-            if (isMounted && candles.length > 0) {
-              const last = candles[candles.length - 1]
-              const prev = candles.length > 1 ? candles[candles.length - 2] : null
-              if (last?.close > 0) {
-                const diffK = prev?.close > 0 ? Math.round((last.close - prev.close) * 100) / 100 : null
-                const diffPct = prev?.close > 0 ? Math.round(((last.close - prev.close) / prev.close) * 10000) / 100 : null
-                setLiveData({
-                  price: Math.round(last.close * 1000),
-                  change: diffK,
-                  changePct: diffPct,
-                  tradingDate: last.dateStr ?? null,
-                })
-              }
-            }
-          }
-        } catch {}
-      }
     }
 
     fetchLiveQuote(true)
@@ -180,9 +179,9 @@ export function StockEvaluationHeader({
       isMounted = false
       clearInterval(timer)
     }
-  }, [ticker])
+  }, [ticker, useSharedSource])
 
-  // 1b. Khối lượng giao dịch bình quân 15 ngày (KLGD TB15D)
+  // 1b. Khối lượng giao dịch bình quân 15 ngày (KLGD TB15D) — ưu tiên tính trực tiếp từ sharedCandles
   const [vol15d, setVol15d] = React.useState<number | null>(evaluationData?.metrics?.volume10d ?? null)
 
   React.useEffect(() => {
@@ -190,7 +189,17 @@ export function StockEvaluationHeader({
       setVol15d(evaluationData.metrics.volume10d)
       return
     }
-    // Fallback: nếu server chưa có, nạp từ API lịch sử giá 15 ngày gần nhất
+    if (sharedCandles && sharedCandles.length > 0) {
+      const last15 = sharedCandles.slice(-15)
+      const sum = last15.reduce((acc, p) => acc + (Number(p.volume) || 0), 0)
+      const avg = Math.round(sum / last15.length)
+      if (avg > 0) {
+        setVol15d(avg)
+        return
+      }
+    }
+    if (useSharedSource) return
+    // Fallback nếu component dùng độc lập
     let isMounted = true
     fetch(`/api/stock/${ticker}/prices?years=1`)
       .then((res) => (res.ok ? res.json() : null))
@@ -208,7 +217,7 @@ export function StockEvaluationHeader({
     return () => {
       isMounted = false
     }
-  }, [ticker, evaluationData?.metrics?.volume10d])
+  }, [ticker, evaluationData?.metrics?.volume10d, sharedCandles, useSharedSource])
 
   const currentPrice = liveData.price ?? (evaluationData?.price != null ? evaluationData.price : market.price != null ? market.price * 1000 : 11000)
   const priceDisplay = Number(currentPrice).toLocaleString('vi-VN', { maximumFractionDigits: 0 })

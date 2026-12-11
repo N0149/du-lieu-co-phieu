@@ -23,6 +23,14 @@ export interface CandleDataPoint {
   timestamp: number
 }
 
+export interface UnifiedStockQuote {
+  price: number // VNĐ (ví dụ 70800)
+  priceK: number // nghìn VNĐ (ví dụ 70.8)
+  change: number | null // điểm tăng/giảm theo nghìn VNĐ (ví dụ +1.70)
+  changePct: number | null // % tăng/giảm (ví dụ +2.46)
+  tradingDate: string | null // DD/MM/YYYY (ví dụ 09/12/2026)
+}
+
 export interface StockPriceHistoryPayload {
   symbol: string
   updatedAt: string
@@ -128,6 +136,56 @@ export function mergeLiveQuoteIntoCandles(
     })
   }
   return result
+}
+
+/**
+ * Tạo đối tượng giá chuẩn duy nhất (Single Source of Truth) từ chuỗi nến đã ghép live quote.
+ * Đảm bảo Header phía trên và Đồ thị nến phía dưới luôn khớp 100% giá, biến động và ngày giao dịch.
+ */
+export function buildUnifiedQuoteFromCandles(
+  candles: CandleDataPoint[],
+  liveQuote?: LiveStockQuote | null
+): UnifiedStockQuote | null {
+  if (!candles || candles.length === 0) {
+    if (liveQuote && liveQuote.price > 0) {
+      return {
+        price: Math.round(liveQuote.price),
+        priceK: Math.round(liveQuote.priceK * 100) / 100,
+        change: liveQuote.change != null ? Math.round(liveQuote.change * 100) / 100 : null,
+        changePct: liveQuote.changePercent != null ? Math.round(liveQuote.changePercent * 100) / 100 : null,
+        tradingDate: liveQuote.tradingDate ?? null,
+      }
+    }
+    return null
+  }
+
+  const last = candles[candles.length - 1]
+  const prev = candles.length > 1 ? candles[candles.length - 2] : null
+  const priceK = Math.round(last.close * 100) / 100
+  const price = Math.round(priceK * 1000)
+
+  const liveYmd = parseDmyToYmd(liveQuote?.tradingDate)
+  const sameDateAsLive = Boolean(liveQuote && liveYmd && liveYmd === last.time)
+
+  let change: number | null = null
+  let changePct: number | null = null
+
+  if (sameDateAsLive && liveQuote && liveQuote.change != null && liveQuote.changePercent != null) {
+    change = Math.round(liveQuote.change * 100) / 100
+    changePct = Math.round(liveQuote.changePercent * 100) / 100
+  } else if (prev && prev.close > 0) {
+    const diff = last.close - prev.close
+    change = Math.round(diff * 100) / 100
+    changePct = Math.round(((diff / prev.close) * 100) * 100) / 100
+  }
+
+  return {
+    price,
+    priceK,
+    change,
+    changePct,
+    tradingDate: last.dateStr || last.time,
+  }
 }
 
 function formatDDMMYYYY(sec: number): string {
