@@ -9448,5 +9448,25 @@
     "url": "https://vietstock.vn/2026/12/vlc-nghi-quyet-hoi-dong-quan-tri-thong-qua-chu-truong-thoai-von-tai-cong-ty-lien-ket-va-don-vi-dau-tu-khac-737-1522865.htm",
     "source": "Vietstock_News",
     "alerted_at": "2026-12-11 13:02:52"
+  },
+  "vts_news_1522959": {
+    "ticker": "DHB",
+    "category": "EXTRAORDINARY_EVENT",
+    "category_label": "CÔNG BỐ BẤT THƯỜNG",
+    "title": "DHB: Thay đổi nhân sự",
+    "date": "11/12/2026 14:07",
+    "url": "https://vietstock.vn/2026/12/dhb-thay-doi-nhan-su-214-1522959.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-11 14:24:34"
+  },
+  "vts_news_1522940": {
+    "ticker": "AIG",
+    "category": "EGM_EXTRAORDINARY",
+    "category_label": "ĐHĐCĐ BẤT THƯỜNG / LẤY Ý KIẾN",
+    "title": "AIG: Nghị quyết Đại hội đồng cổ đông bất thường lần 1 năm 2026",
+    "date": "11/12/2026 13:43",
+    "url": "https://vietstock.vn/2026/12/aig-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-lan-1-nam-2026-737-1522940.htm",
+    "source": "Vietstock_News",
+    "alerted_at": "2026-12-11 14:24:35"
   }
 }
