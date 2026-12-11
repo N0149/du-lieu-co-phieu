@@ -214,8 +214,8 @@ export async function POST(req: NextRequest) {
   // 2. Xác định quyền VIP trực tiếp từ Supabase (cache 60s) để đồng bộ nâng cấp / thu hồi tức thì
   const isVip = await verifyLiveMcpVip(authPayload.userId, authPayload.email, authPayload.scope)
 
-  // Phát hiện script cào tự động gọi thẳng /mcp bằng token OAuth (không qua Claude/Gemini/ChatGPT)
-  if (isToolCall && SCRAPER_USER_AGENTS.some((re) => re.test(userAgent))) {
+  // Phát hiện script cào tự động gọi thẳng /mcp bằng token OAuth (bỏ qua Admin)
+  if (isToolCall && !isAdmin && SCRAPER_USER_AGENTS.some((re) => re.test(userAgent))) {
     await notifyMcpSuspiciousActivity({
       userKey: `ua:${userIdentifier}`,
       email: authPayload.email,
@@ -226,9 +226,9 @@ export async function POST(req: NextRequest) {
     })
   }
 
-  // 3. Kiểm tra hạn mức lượt gọi: Miễn phí = 5 lượt/ngày; VIP = 45 lượt/ngày
+  // 3. Kiểm tra hạn mức lượt gọi: Miễn phí = 5 lượt/ngày; VIP = 45 lượt/ngày (Admin miễn giới hạn)
   let limitCheck: any = null
-  if (isToolCall) {
+  if (isToolCall && !isAdmin) {
     limitCheck = await checkMcpDailyLimit(userIdentifier, isVip)
     if (!limitCheck.success) {
       const limitMessage = isVip
@@ -313,23 +313,6 @@ export async function POST(req: NextRequest) {
 
     const response = await transport.handleRequest(req)
     let finalBody = await response.text()
-
-    // Với tài khoản Admin (trungnhat232@gmail.com): gửi log test MCP về Discord để kiểm chứng hoạt động thực tế
-    if (isToolCall && isAdmin) {
-      const rem = typeof limitCheck?.remaining === 'number' ? limitCheck.remaining : '—'
-      await sendDiscordNotification({
-        title: '🤖 [Admin Test MCP] Vừa gọi công cụ thành công',
-        color: 0x3b82f6,
-        fields: [
-          { name: 'Tài khoản', value: authPayload.email, inline: true },
-          { name: 'Tool', value: `\`${toolName || 'unknown'}\``, inline: true },
-          { name: 'Mã cổ phiếu', value: requestedSymbols.join(', ') || 'Tổng quan / Vĩ mô', inline: true },
-          { name: 'Lượt còn lại hôm nay', value: `${rem}/${MCP_VIP_DAILY_LIMIT}`, inline: true },
-          { name: 'IP', value: clientIp || 'unknown', inline: true },
-        ],
-        footer: 'Chỉ gửi log chi tiết cho tài khoản Admin để test',
-      })
-    }
 
     // Gắn watermark bản quyền theo tài khoản + thông báo hạn mức dùng thử nếu là Free
     if (isToolCall && limitCheck && limitCheck.success) {
