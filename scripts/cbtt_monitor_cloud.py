@@ -592,11 +592,13 @@ def send_discord_alert(item):
             "inline": False
         })
 
-    content_msg = f"{icon} **CÔNG BỐ THÔNG TIN BẤT THƯỜNG: `{ticker}` - {category_label}!** @everyone"
+    # Đưa thẳng mã cổ phiếu & tiêu đề tin thật lên dòng đầu tiên (hiển thị đầy đủ trên điện thoại & smartwatch)
+    clean_headline = " ".join(str(title).split())[:180]
+    content_msg = f"{icon} **[{ticker}] {clean_headline}**"
     payload = {
         "content": content_msg,
         "embeds": [{
-            "title": f"🚀 [{ticker}] {title[:240]}",
+            "title": f"📂 {category_label} • {company_name} ({exchange})",
             "url": doc_url or "https://vietstock.vn",
             "color": color,
             "fields": fields,

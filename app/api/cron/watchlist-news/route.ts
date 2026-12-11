@@ -306,23 +306,41 @@ async function runWatchlistNewsCheck(manualTest = false) {
     }
   }
 
-  const embeds: DiscordNotifyOptions[] = toSend.map((item) => ({
-    title: `[${item.ticker}] ${item.title}`,
+  const buildEmbed = (item: AlertCandidate): DiscordNotifyOptions => ({
+    title: `${item.kindLabel} • [${item.ticker}]`,
+    description: item.title,
     url: item.url,
     color: item.color,
     fields: [
-      { name: 'Phân loại', value: item.kindLabel, inline: true },
       { name: 'Thời gian', value: item.timeLabel, inline: true },
       { name: 'Mở nhanh', value: `[Xem chi tiết](${item.url})`, inline: true },
     ],
     footer: `Watchlist ${watchlistSet.size} mã (${WATCHLIST_OWNER_EMAIL})`,
-  }))
+  })
 
-  const headerText = isFirstRun
-    ? `🚀 **Khởi động theo dõi tự động ${watchlistSet.size} mã Watchlist** (gửi ${toSend.length} tin mới nhất làm mốc):`
-    : `🔔 **Phát hiện ${toSend.length} tin tức & CBTT mới** trong Watchlist **${watchlistSet.size} mã** của bạn:`
-
-  const ok = await sendDiscordEmbeds(embeds, headerText)
+  let ok = true
+  if (toSend.length <= 3) {
+    // Gửi từng tin với tiêu đề thật ngay trên dòng đầu (content) để điện thoại & smartwatch đọc được trọn tin
+    for (let i = 0; i < toSend.length; i++) {
+      const item = toSend[i]
+      const cleanTitle = item.title.replace(/\s+/g, ' ').trim().slice(0, 175)
+      const icon = item.kind === 'NOI_BO' ? '👤' : item.kind === 'TIN_TUC' ? '📰' : '🔔'
+      const sent = await sendDiscordEmbeds([buildEmbed(item)], `${icon} **[${item.ticker}] ${cleanTitle}**`)
+      if (!sent) ok = false
+      if (i + 1 < toSend.length) {
+        await new Promise((r) => setTimeout(r, 350))
+      }
+    }
+  } else {
+    const embeds = toSend.map(buildEmbed)
+    const first = toSend[0]
+    const firstTitle = first.title.replace(/\s+/g, ' ').trim().slice(0, 130)
+    const extraTickers = Array.from(new Set(toSend.slice(1).map((x) => x.ticker))).slice(0, 6).join(', ')
+    const headerText = isFirstRun
+      ? `🚀 **[${first.ticker}] ${firstTitle}** (+${toSend.length - 1} tin mốc Watchlist ${watchlistSet.size} mã)`
+      : `🔔 **[${first.ticker}] ${firstTitle}** (+${toSend.length - 1} tin mới: ${extraTickers})`
+    ok = await sendDiscordEmbeds(embeds, headerText)
+  }
 
   return {
     success: ok,
