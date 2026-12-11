@@ -1,0 +1,69 @@
+name: Radar Hợp Nhất 6 Nguồn (Watchlist -> 1 Bot Discord)
+
+on:
+  schedule:
+    # Múi giờ Việt Nam (UTC+7): Thứ 2 đến Thứ 6
+    # 07:36 VN = 00:36 UTC
+    - cron: '36 0 * * 1-5'
+    # Mỗi 30 phút từ 08:06 đến 15:36 VN = 01:06..08:36 UTC
+    - cron: '6,36 1-8 * * 1-5'
+    # Quét bổ sung 2 lượt buổi tối (19:15 & 21:35 VN) để bắt CBTT muộn cuối ngày
+    - cron: '15 12 * * 1-5'
+    - cron: '35 14 * * 1-5'
+
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Số ngày nhìn lại cho nguồn sâu (mặc định: 2)'
+        required: false
+        default: '2'
+        type: string
+      dry_run:
+        description: 'Chạy thử không gửi Discord (true/false)'
+        required: false
+        default: 'false'
+        type: string
+
+concurrency:
+  group: unified-news-radar
+  cancel-in-progress: false
+
+jobs:
+  unified-radar:
+    runs-on: ubuntu-latest
+    env:
+      TZ: 'Asia/Ho_Chi_Minh'
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install beautifulsoup4
+
+      - name: Run Unified 6-Source News & CBTT Radar
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PAYMENT_WEBHOOK_SECRET: ${{ secrets.PAYMENT_WEBHOOK_SECRET }}
+          SITE_API_BASE: 'https://www.dulieudautu.com'
+        run: |
+          ARGS="--days=${{ github.event.inputs.days || '2' }}"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python scripts/unified_news_radar.py $ARGS
+
+      - name: Commit unified deduplication cache
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/unified_news_cache.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(radar): update unified 6-source dedup cache [skip ci]" && git push)

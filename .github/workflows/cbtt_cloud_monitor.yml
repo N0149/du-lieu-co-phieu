@@ -1,20 +1,7 @@
-name: Giám sát Công bố Thông tin & Tài liệu Doanh nghiệp (Cloud Định kỳ)
+name: "[ĐÃ HỢP NHẤT - CHỈ CHẠY TAY] Giám sát CBTT Cũ"
 
 on:
-  schedule:
-    # --- KHỞI ĐỘNG ĐẦU NGÀY TRƯỚC GIỜ GIAO DỊCH (07:50 VN = 00:50 UTC, tránh kẹt hàng đợi) ---
-    - cron: '50 0 * * 1-5'
-
-    # --- PHIÊN BAN NGÀY (THỨ 2 - THỨ 6): TẦN SUẤT 1 TIẾNG / LẦN TỪ 08:20 ĐẾN 15:20 ---
-    # Phút 20 lẻ tránh giờ cao điểm :00 và :30 của GitHub Actions
-    - cron: '20 1-8 * * 1-5'
-
-    # --- BUỔI TỐI: QUÉT 2 LẦN VÀO 19:15 VÀ 21:35 ---
-    # 19:15 VN (12:15 UTC)
-    - cron: '15 12 * * *'
-    # 21:35 VN (14:35 UTC)
-    - cron: '35 14 * * *'
-
+  # Đã tắt lịch tự động — hợp nhất toàn bộ vào workflow "Radar Hợp Nhất 6 Nguồn" (unified_news_radar.yml) để không bao giờ báo trùng 2 lần!
   workflow_dispatch:
     inputs:
       days:
