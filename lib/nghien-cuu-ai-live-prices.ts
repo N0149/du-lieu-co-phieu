@@ -384,7 +384,7 @@ export async function fetchAllResearchQuotes(
   }
 
   if (toFetch.length > 0) {
-    const fetched = await runWithConcurrency(toFetch, 10, async (sym) => {
+    const fetched = await runWithConcurrency(toFetch, 16, async (sym) => {
       // 1. Ưu tiên 24hMoney
       const q = await fetchSingle24hMoneyQuote(sym)
       if (q) return q
@@ -458,7 +458,7 @@ export async function fetchBatchDailyCloseHistories(
     new Set(tickers.map((t) => t.toUpperCase().trim()).filter((t) => t && t !== 'MACRO'))
   )
 
-  const histories = await runWithConcurrency(unique, 8, async (sym) => {
+  const histories = await runWithConcurrency(unique, 16, async (sym) => {
     const pts = await fetchDailyCloseHistory(sym, calendarDays, forceRefresh)
     const cloned = pts.map((p) => ({ ...p }))
 
