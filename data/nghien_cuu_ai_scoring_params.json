@@ -1258,5 +1258,19 @@
     "reportPeriod": "T12/2026",
     "note": "Cập nhật BCTC Q3/2026 (Giá vốn Post-rights 1:1 = 11,0k; G-Score = 0,90)",
     "isPrimaryForTicker": true
+  },
+  "aam-aam-diem": {
+    "basePrice": 7.81,
+    "dividendPerShare": 2.068,
+    "ownerEps": 0.909,
+    "kRoic": 0.5,
+    "sotpPerShare": 7.81,
+    "sotpWeight": 0.15,
+    "gScore": 1,
+    "baseScore": 98.7,
+    "defensiveBaseScore": 264.8,
+    "reportPeriod": "Q3/2026",
+    "note": "Cập nhật BCTC Q3/2026 (12/12/2026)",
+    "isPrimaryForTicker": true
   }
 }
