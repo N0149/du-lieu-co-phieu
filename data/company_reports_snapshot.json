@@ -30,6 +30,36 @@
     "thumbnailUrl": ""
   },
   {
+    "id": "23479",
+    "symbol": "VHM",
+    "title": "VHM: Khuyến nghị KHẢ QUAN với giá mục tiêu 70,000 đồng/cổ phiếu",
+    "slug": "vhm-khuyen-nghi-kha-quan-voi-gia-muc-tieu-70000-dongco-phieu",
+    "source": "MBS",
+    "date": "2026-12-10",
+    "displayDate": "10/12/2026",
+    "recommendation": "KHẢ QUAN",
+    "targetPrice": 70000,
+    "pageCount": 12,
+    "description": "Công ty chứng khoán MBS khuyến nghị KHẢ QUAN mã cổ phiếu VHM với giá mục tiêu 70.000 đồng, upside +27%. Dự phóng năm 2026F doanh thu thuần đạt 239.634 tỷ đồng (+56% YoY), LN ròng đạt 76.464 tỷ đồng (+83% YoY); năm 2027F LN ròng đạt 60.640 tỷ đồng (-21% YoY). Lũy kế 9T2026, VHM ghi nhận doanh thu đạt 202.586 tỷ đồng (+302% YoY, đạt 144% dự phóng MBS) và LN ròng đạt 71.381 tỷ đồng (+396% YoY, đạt 168% dự phóng MBS). Định giá P/E dự phóng 2026F ở mức 5.9x (2027F là 7.5x), P/B 2026F ở mức 1.5x (2027F là 1.4x). Tỷ suất cổ tức đạt 10,9%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/VHM/vhm-khuyen-nghi-kha-quan-voi-gia-muc-tieu-70000-dongco-phieu-23479.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VHM/vhm-khuyen-nghi-kha-quan-voi-gia-muc-tieu-70000-dongco-phieu-23479.jpg"
+  },
+  {
+    "id": "23478",
+    "symbol": "GMD",
+    "title": "GMD: Khuyến nghị MUA với giá mục tiêu 57,400 đồng/cổ phiếu",
+    "slug": "gmd-khuyen-nghi-mua-voi-gia-muc-tieu-57400-dongco-phieu",
+    "source": "KBSV",
+    "date": "2026-12-10",
+    "displayDate": "10/12/2026",
+    "recommendation": "MUA",
+    "targetPrice": 57400,
+    "pageCount": 10,
+    "description": "Công ty chứng khoán KBSV khuyến nghị MUA mã cổ phiếu GMD với giá mục tiêu 57.400 đồng, upside +17.1%. Dự phóng năm 2026F doanh số thuần đạt 7.742 tỷ đồng (+30% YoY), LNST công ty mẹ đạt 2.565 tỷ đồng (+46% YoY), LNTT đạt 3.584 tỷ đồng (hoàn thành 128% kế hoạch). Lũy kế 9M2026, GMD đạt doanh thu 5.424 tỷ đồng (+25% YoY, hoàn thành 83% kế hoạch 6.500 tỷ đồng) và LNTT đạt 2.977 tỷ đồng (+68% YoY, hoàn thành 106% kế hoạch 2.800 tỷ đồng). Định giá P/E dự phóng 2026F ở mức 10.3x, P/B dự phóng ở mức 1.7x. Tỷ suất cổ tức dự kiến 2026F đạt 3%.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/GMD/gmd-khuyen-nghi-mua-voi-gia-muc-tieu-57400-dongco-phieu-23478.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GMD/gmd-khuyen-nghi-mua-voi-gia-muc-tieu-57400-dongco-phieu-23478.jpg"
+  },
+  {
     "id": "23457",
     "symbol": "TCB",
     "title": "TCB: Báo cáo Phân tích Kỹ thuật 10/12/2026",
@@ -822,6 +852,21 @@
     "pageCount": 0,
     "description": "Ngân hàng TMCP Công Thương Việt Nam | Ngành: Ngân hàng | Kỳ vọng tăng giá (Upside): 47.8% | Dự phóng LNST: 39891 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27494_KAFI_2026-12-04.pdf",
+    "thumbnailUrl": ""
+  },
+  {
+    "id": "vc_37809",
+    "symbol": "VIC",
+    "title": "VinFast Auto (Nasdaq: VFS) - Các ghi nhận chính từ cuộc họp công bố KQKD quý 3/2026 - Báo cáo Gặp gỡ NĐT",
+    "slug": "vinfast-auto-nasdaq-vfs-cac-ghi-nhan-chinh-tu-cuoc-hop-cong-bo-kqkd-quy-3-2026-bao-cao-gap-go-ndt",
+    "source": "Vietcap",
+    "date": "2026-12-04",
+    "displayDate": "04/12/2026",
+    "recommendation": null,
+    "targetPrice": null,
+    "pageCount": 0,
+    "description": "Chúng tôi đã tham dự cuộc họp công bố KQKD quý 3/2026 của VinFast (Nasdaq: VFS) được tổ chức vào ngày 2/12. Các nội dung cập nhật chính gồm (1) tóm tắt kết quả giao xe và KQKD quý 3/2026 và 9T 2026 của công ty, và (2) việc mở rộng mạng lưới sản xuất quốc tế, bao gồm thỏa thuận mua lại nhà máy COMPAS tại Mexico (~370 triệu USD) và kế hoạch xây dựng nhà máy CKD tại Philippines. Bên cạnh đó, ban lãnh đạo tái khẳng định kế hoạch năm 2026 với sản lượng giao xe toàn cầu đạt tối thiểu 300.000 xe điện (EV) và sản lượng giao xe hai bánh (2W) đạt tối thiểu 2,5 lần so với năm 2025. Chúng tôi dự báo sản lượng giao xe EV của VinFast sẽ duy trì tăng trưởng hai chữ số, lần lượt đạt 31%/23% YoY trong năm 2027/28, trong đó Việt Nam tiếp tục là thị trường cốt lõi và việc mở rộng đội xe của GSM (VinFast sẽ cung cấp ~1 triệu xe EV và 4 triệu xe hai bánh cho GSM trong giai đoạn 2026–2030) sẽ hỗ trợ sản lượng. Chúng tôi kỳ vọng mức lỗ từ HĐKD của mảng công nghiệp của VIC sẽ thu hẹp đáng kể trong năm 2027 khi biên lợi nhuận gộp chuyển sang dương, và đạt hòa vốn EBITDA vào năm 2028. Powered by Froala Editor",
+    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/VFS-20261203-NDT.pdf",
     "thumbnailUrl": ""
   },
   {
