@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { fetchAllRssFeeds, getCachedNews, getLastFetchedTime, type RawNewsItem } from '@/lib/rss-news-service'
+import { fetchAllRssFeeds, getLastFetchedTime, type RawNewsItem } from '@/lib/rss-news-service'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30 // Cho phép Next.js serverless chạy tối đa 30s khi quét RSS
@@ -13,23 +13,10 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category') || searchParams.get('tab') || 'all'
     const limit = parseInt(searchParams.get('limit') || '50', 10)
     const page = parseInt(searchParams.get('page') || '1', 10)
-    const forceRefresh = searchParams.get('refresh') === 'true' || searchParams.get('refresh') === '1' || searchParams.get('refresh') === 'force'
 
-    // Lấy dữ liệu tin tức (tự động fetch RSS mới nếu quá 3 phút hoặc khi forceRefresh)
-    let items: RawNewsItem[] = []
-    if (forceRefresh) {
-      items = await fetchAllRssFeeds(true)
-    } else {
-      // Background revalidation: Lấy cached trước nếu có, kích hoạt fetch mới nếu hết TTL
-      const cached = getCachedNews()
-      if (cached && cached.length > 0) {
-        items = cached
-        // Kích hoạt fetch ngầm nếu quá 3 phút mà không block response
-        fetchAllRssFeeds(false).catch((e) => console.warn('[API /api/news] Background fetch error:', e))
-      } else {
-        items = await fetchAllRssFeeds(false)
-      }
-    }
+    // Public GET luôn tuân thủ cache 10 phút trên RAM (không cho user/bot ép cào nguồn gốc liên tục gây block IP VPS).
+    // Khi hết 10 phút, đúng 1 lượt cào chạy chung (Promise coalescing) và chia sẻ cho toàn bộ người dùng.
+    let items: RawNewsItem[] = await fetchAllRssFeeds(false)
 
     // 1. Lọc theo danh mục
     if (category && category !== 'all') {
@@ -92,16 +79,25 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => b.count - a.count)
       .slice(0, 15)
 
-    return NextResponse.json({
-      success: true,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-      lastUpdated: getLastFetchedTime() || Date.now(),
-      trendingTickers,
-      items: paginatedItems,
-    })
+    const cacheControl = 'public, max-age=60, s-maxage=600, stale-while-revalidate=300'
+
+    return NextResponse.json(
+      {
+        success: true,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        lastUpdated: getLastFetchedTime() || Date.now(),
+        trendingTickers,
+        items: paginatedItems,
+      },
+      {
+        headers: {
+          'Cache-Control': cacheControl,
+        },
+      }
+    )
   } catch (error: any) {
     console.error('[API /api/news] Error:', error)
     return NextResponse.json(
@@ -115,12 +111,15 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
-    const items = await fetchAllRssFeeds(true)
+    const cronSecret = process.env.CRON_SECRET
+    const authHeader = request.headers.get('authorization')
+    const isAuthorizedForce = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`)
+    const items = await fetchAllRssFeeds(isAuthorizedForce)
     return NextResponse.json({
       success: true,
-      message: `Đã làm mới thành công ${items.length} tin tức từ các nguồn RSS`,
+      message: `Đã đồng bộ thành công ${items.length} tin tức từ các nguồn RSS`,
       total: items.length,
       lastUpdated: getLastFetchedTime(),
     })

@@ -43,6 +43,11 @@ export const RSS_SOURCES = [
   { name: 'CafeF', url: 'https://cafef.vn/doanh-nghiep.rss', defaultCategory: 'doanh-nghiep' },
   { name: 'CafeF', url: 'https://cafef.vn/thi-truong-chung-khoan.rss', defaultCategory: 'thi-truong' },
   { name: 'CafeF', url: 'https://cafef.vn/tai-chinh-ngan-hang.rss', defaultCategory: 'tai-chinh' },
+
+  // 6. Tin Nhanh Chứng Khoán (RSS chính thức có pubDate chính xác)
+  { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/chung-khoan-1.rss', defaultCategory: 'thi-truong' },
+  { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/doanh-nghiep-2.rss', defaultCategory: 'doanh-nghiep' },
+  { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/home.rss', defaultCategory: 'thi-truong' },
 ]
 
 // Từ khóa loại trừ tin rác / giật gân / xã hội
@@ -359,16 +364,14 @@ export function parseRssItemsFromXml(xmlText: string, source: { name: string; de
       link = link.replace('http://vietstock.vn', 'https://vietstock.vn')
     }
 
-    // Ngày xuất bản
+    // Ngày xuất bản (bỏ qua bài không có pubDate hợp lệ để tránh bài cũ đội lốt "vừa xong")
     const pubDateMatch = itemXml.match(/<pubDate>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/pubDate>/i)
     const rawDate = (pubDateMatch ? pubDateMatch[1] || pubDateMatch[2] || '' : '').trim()
-    let pubDate = new Date().toISOString()
-    if (rawDate) {
-      const parsed = new Date(rawDate)
-      if (!isNaN(parsed.getTime())) {
-        pubDate = parsed.toISOString()
-      }
-    }
+    if (!rawDate) continue
+    const parsed = new Date(rawDate)
+    if (isNaN(parsed.getTime())) continue
+    const clampedMs = Math.min(parsed.getTime(), Date.now())
+    const pubDate = new Date(clampedMs).toISOString()
 
     // Tóm tắt
     const descMatch =
@@ -567,11 +570,23 @@ export async function fetchTinNhanhCKNews(): Promise<RawNewsItem[]> {
         const timeMatch =
           art.match(/<time[^>]*datetime=["']([^"']+)["']/i) ||
           art.match(/<time[^>]*>([\s\S]*?)<\/time>/i)
-        let pubDate = new Date().toISOString()
+        let pubDate: string | null = null
         if (timeMatch && timeMatch[1]) {
-          const parsed = new Date(timeMatch[1].trim())
-          if (!isNaN(parsed.getTime())) pubDate = parsed.toISOString()
+          const rawT = timeMatch[1].trim()
+          const parsed = new Date(rawT)
+          if (!isNaN(parsed.getTime())) {
+            pubDate = new Date(Math.min(parsed.getTime(), Date.now())).toISOString()
+          } else {
+            const vnMatch = rawT.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{1,2})/)
+            if (vnMatch) {
+              const [, d, mo, y, h, min] = vnMatch
+              const vnParsed = new Date(`${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}T${h.padStart(2, '0')}:${min.padStart(2, '0')}:00+07:00`)
+              if (!isNaN(vnParsed.getTime())) pubDate = vnParsed.toISOString()
+            }
+          }
         }
+        // Bỏ qua các thẻ bài quảng bá/sidebar không có thời gian xuất bản
+        if (!pubDate) continue
 
         const summaryMatch =
           art.match(/<div[^>]*class=["'][^"']*(?:story__summary|summary|s-content)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) ||
@@ -605,143 +620,157 @@ export async function fetchTinNhanhCKNews(): Promise<RawNewsItem[]> {
   return items
 }
 
+// TTL chuẩn cho tin tức báo chí RSS: 10 phút (bảo vệ IP VPS & tiết kiệm tài nguyên)
+export const NEWS_CACHE_TTL_MS = 10 * 60 * 1000
+// Hard cooldown tối thiểu kể cả khi forceRefresh = true (chống spam / chống bị báo chặn IP VPS)
+const MIN_FORCE_REFRESH_COOLDOWN_MS = 2 * 60 * 1000
+
 // In-memory cache (lưu trên globalThis để giữ ổn định qua các lần HMR trên môi trường dev)
 const globalForRss = globalThis as unknown as {
   __inMemoryNewsCache?: RawNewsItem[] | null
   __lastFetchedTimestamp?: number
-  __isFetchingInProgress?: boolean
+  __fetchPromise?: Promise<RawNewsItem[]> | null
+}
+
+export function isNewsCacheFresh(): boolean {
+  return Boolean(
+    globalForRss.__inMemoryNewsCache &&
+      globalForRss.__inMemoryNewsCache.length > 0 &&
+      globalForRss.__lastFetchedTimestamp &&
+      Date.now() - globalForRss.__lastFetchedTimestamp < NEWS_CACHE_TTL_MS
+  )
 }
 
 export async function fetchAllRssFeeds(force = false): Promise<RawNewsItem[]> {
-  const now = Date.now()
-  const TTL = 180 * 1000 // 3 phút cache
+  const hasCache = Boolean(globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0)
+  const elapsed = globalForRss.__lastFetchedTimestamp ? Date.now() - globalForRss.__lastFetchedTimestamp : Infinity
 
-  if (
-    !force &&
-    globalForRss.__inMemoryNewsCache &&
-    globalForRss.__inMemoryNewsCache.length > 0 &&
-    now - (globalForRss.__lastFetchedTimestamp || 0) < TTL
-  ) {
-    return globalForRss.__inMemoryNewsCache
+  if (!force && hasCache && elapsed < NEWS_CACHE_TTL_MS) {
+    return globalForRss.__inMemoryNewsCache!
   }
 
-  if (
-    globalForRss.__isFetchingInProgress &&
-    globalForRss.__inMemoryNewsCache &&
-    globalForRss.__inMemoryNewsCache.length > 0
-  ) {
-    return globalForRss.__inMemoryNewsCache
+  // Chống spam forceRefresh: dù force=true vẫn không cào lại nếu vừa mới cào trong vòng 2 phút
+  if (force && hasCache && elapsed < MIN_FORCE_REFRESH_COOLDOWN_MS) {
+    return globalForRss.__inMemoryNewsCache!
   }
 
-  globalForRss.__isFetchingInProgress = true
+  // Nếu đang có request cào RSS chạy song song, chờ chung 1 promise (tránh trả snapshot cũ và tránh cào trùng)
+  if (globalForRss.__fetchPromise) {
+    return globalForRss.__fetchPromise
+  }
 
-  try {
-    const rssFetchTasks = RSS_SOURCES.map(async (source) => {
-      try {
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => controller.abort(), 6500)
+  globalForRss.__fetchPromise = (async () => {
+    try {
+      const rssFetchTasks = RSS_SOURCES.map(async (source) => {
+        try {
+          const controller = new AbortController()
+          const timeoutId = setTimeout(() => controller.abort(), 5000)
 
-        const res = await fetch(source.url, {
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-            Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-          },
-          signal: controller.signal,
-        })
-        clearTimeout(timeoutId)
-
-        if (!res.ok) return []
-        const xmlText = await res.text()
-        return parseRssItemsFromXml(xmlText, source)
-      } catch {
-        return []
-      }
-    })
-
-    const allTasks = [
-      ...rssFetchTasks,
-      fetchStockbizNews(),
-      fetchTinNhanhCKNews(),
-    ]
-
-    const results = await Promise.allSettled(allTasks)
-    const allItems: RawNewsItem[] = []
-
-    for (const r of results) {
-      if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-        allItems.push(...r.value)
-      }
-    }
-
-    if (allItems.length === 0 && globalForRss.__inMemoryNewsCache) {
-      globalForRss.__isFetchingInProgress = false
-      return globalForRss.__inMemoryNewsCache
-    }
-
-    const seenLinks = new Set<string>()
-    const seenTitles = new Set<string>()
-    const uniqueItems: RawNewsItem[] = []
-
-    for (const it of allItems) {
-      if (!it.title || !it.link) continue
-      const cleanLink = it.link.split('?')[0].trim()
-      const cleanTitle = it.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
-
-      if (seenLinks.has(cleanLink) || seenTitles.has(cleanTitle)) {
-        continue
-      }
-
-      seenLinks.add(cleanLink)
-      seenTitles.add(cleanTitle)
-
-      // Sanitize item tickers strictly
-      let tickers: string[] = []
-      if (Array.isArray(it.tickers)) {
-        tickers = it.tickers
-          .map((t) => {
-            if (typeof t === 'string') return t.toUpperCase().trim()
-            if (t && typeof t === 'object') {
-              const s = (t as any).symbol || (t as any).ticker || (t as any).code
-              return typeof s === 'string' ? s.toUpperCase().trim() : null
-            }
-            return null
+          const res = await fetch(source.url, {
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+              Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+            },
+            ...(force ? { cache: 'no-store' as const } : { next: { revalidate: 600 } }),
+            signal: controller.signal,
           })
-          .filter((t): t is string => !!t && /^[A-Z0-9]{3}$/.test(t) && !t.includes('OBJECT'))
-      }
-      let primary = it.ticker
-      if (primary) {
-        if (typeof primary !== 'string' || !/^[A-Z0-9]{3}$/.test(primary) || primary.includes('OBJECT')) {
-          primary = tickers.length > 0 ? tickers[0] : null
+          clearTimeout(timeoutId)
+
+          if (!res.ok) return []
+          const xmlText = await res.text()
+          return parseRssItemsFromXml(xmlText, source)
+        } catch {
+          return []
         }
-      } else if (tickers.length > 0) {
-        primary = tickers[0]
+      })
+
+      const allTasks = [
+        ...rssFetchTasks,
+        fetchStockbizNews(),
+      ]
+
+      const results = await Promise.allSettled(allTasks)
+      const allItems: RawNewsItem[] = []
+
+      for (const r of results) {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+          allItems.push(...r.value)
+        }
       }
 
-      uniqueItems.push({
-        ...it,
-        ticker: primary,
-        tickers: Array.from(new Set(tickers)),
-      })
+      if (allItems.length === 0) {
+        if (globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0) {
+          return globalForRss.__inMemoryNewsCache
+        }
+        return getCachedNews()
+      }
+
+      const seenLinks = new Set<string>()
+      const seenTitles = new Set<string>()
+      const uniqueItems: RawNewsItem[] = []
+
+      for (const it of allItems) {
+        if (!it.title || !it.link) continue
+        const cleanLink = it.link.split('?')[0].trim()
+        const cleanTitle = it.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+
+        if (seenLinks.has(cleanLink) || seenTitles.has(cleanTitle)) {
+          continue
+        }
+
+        seenLinks.add(cleanLink)
+        seenTitles.add(cleanTitle)
+
+        // Sanitize item tickers strictly
+        let tickers: string[] = []
+        if (Array.isArray(it.tickers)) {
+          tickers = it.tickers
+            .map((t) => {
+              if (typeof t === 'string') return t.toUpperCase().trim()
+              if (t && typeof t === 'object') {
+                const s = (t as any).symbol || (t as any).ticker || (t as any).code
+                return typeof s === 'string' ? s.toUpperCase().trim() : null
+              }
+              return null
+            })
+            .filter((t): t is string => !!t && /^[A-Z0-9]{3}$/.test(t) && !t.includes('OBJECT'))
+        }
+        let primary = it.ticker
+        if (primary) {
+          if (typeof primary !== 'string' || !/^[A-Z0-9]{3}$/.test(primary) || primary.includes('OBJECT')) {
+            primary = tickers.length > 0 ? tickers[0] : null
+          }
+        } else if (tickers.length > 0) {
+          primary = tickers[0]
+        }
+
+        uniqueItems.push({
+          ...it,
+          ticker: primary,
+          tickers: Array.from(new Set(tickers)),
+        })
+      }
+
+      // Sắp xếp giảm dần theo thời gian công bố
+      uniqueItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
+
+      globalForRss.__inMemoryNewsCache = uniqueItems
+      globalForRss.__lastFetchedTimestamp = Date.now()
+
+      return uniqueItems
+    } catch (err) {
+      console.warn('[RSS Service] Fetch error, falling back to cache/bundled:', err)
+      if (globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0) {
+        return globalForRss.__inMemoryNewsCache
+      }
+      return getCachedNews()
+    } finally {
+      globalForRss.__fetchPromise = null
     }
+  })()
 
-    // Sắp xếp giảm dần theo thời gian công bố
-    uniqueItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
-
-    globalForRss.__inMemoryNewsCache = uniqueItems
-    globalForRss.__lastFetchedTimestamp = Date.now()
-
-    // Lưu ý: Không ghi đè file data/news_snapshot.json trực tiếp trong runtime của Next.js server
-    // để tránh kích hoạt Turbopack/HMR reload trang liên tục trên môi trường development.
-
-    return uniqueItems
-  } catch (err) {
-    console.warn('[RSS Service] Fetch error, falling back to cache/bundled:', err)
-    if (globalForRss.__inMemoryNewsCache) return globalForRss.__inMemoryNewsCache
-    return (newsSnapshotRaw as unknown as RawNewsItem[]) || []
-  } finally {
-    globalForRss.__isFetchingInProgress = false
-  }
+  return globalForRss.__fetchPromise
 }
 
 export function getCachedNews(): RawNewsItem[] {
@@ -779,28 +808,16 @@ export function getCachedNews(): RawNewsItem[] {
   if (globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0) {
     return sanitizeList(globalForRss.__inMemoryNewsCache)
   }
+  // Đọc snapshot tĩnh làm fallback — KHÔNG gán __lastFetchedTimestamp = Date.now()
+  // để lần gọi fetchAllRssFeeds() đầu tiên luôn biết cache chưa được cào live và chủ động cập nhật ngay.
   try {
     const filePath = path.join(process.cwd(), 'data', 'news_snapshot.json')
     if (fs.existsSync(filePath)) {
       const content = fs.readFileSync(filePath, 'utf-8')
-      globalForRss.__inMemoryNewsCache = sanitizeList(JSON.parse(content))
-      if (!globalForRss.__lastFetchedTimestamp) {
-        try {
-          const stats = fs.statSync(filePath)
-          globalForRss.__lastFetchedTimestamp = stats.mtimeMs
-        } catch {
-          globalForRss.__lastFetchedTimestamp = Date.now()
-        }
-      }
-      return globalForRss.__inMemoryNewsCache || []
+      return sanitizeList(JSON.parse(content))
     }
   } catch {}
-  const fallback = sanitizeList((newsSnapshotRaw as unknown as RawNewsItem[]) || [])
-  globalForRss.__inMemoryNewsCache = fallback
-  if (!globalForRss.__lastFetchedTimestamp) {
-    globalForRss.__lastFetchedTimestamp = Date.now()
-  }
-  return fallback
+  return sanitizeList((newsSnapshotRaw as unknown as RawNewsItem[]) || [])
 }
 
 export function getLastFetchedTime(): number {

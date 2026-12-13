@@ -238,19 +238,20 @@ export function NewsDashboard({
   const isFetchingNewsRef = useRef(false)
   const hasFetchedNewsRef = useRef(initialNews.length > 0)
 
-  const fetchNews = useCallback(async (force = false) => {
+  const fetchNews = useCallback(async (showSpinner = false) => {
     if (isFetchingNewsRef.current) return
     isFetchingNewsRef.current = true
-    if (force) setIsRefreshing(true)
+    if (showSpinner) setIsRefreshing(true)
     else if (news.length === 0) setIsLoading(true)
 
     try {
-      const res = await fetch(`/api/news?limit=1000${force ? '&refresh=true' : ''}`)
+      const res = await fetch('/api/news?limit=1000')
       if (res.ok) {
         const data = await res.json()
         if (data.items && Array.isArray(data.items)) {
           setNews(data.items)
           setLastUpdated(new Date(data.lastUpdated || Date.now()))
+          lastFetchedNewsAtRef.current = Date.now()
           hasFetchedNewsRef.current = true
         }
       }
@@ -263,21 +264,22 @@ export function NewsDashboard({
     }
   }, [news.length])
 
-  // Fetch disclosures data (Hỗ trợ force refresh và polling)
+  // Fetch disclosures data (tuân thủ cache 3 phút toàn server)
   const isFetchingDiscRef = useRef(false)
   const hasFetchedDiscRef = useRef(initialDisclosures.length > 0)
 
-  const fetchDisclosures = useCallback(async (force = false) => {
+  const fetchDisclosures = useCallback(async (showSpinner = false) => {
     if (isFetchingDiscRef.current) return
     isFetchingDiscRef.current = true
-    if (force) setIsRefreshing(true)
+    if (showSpinner) setIsRefreshing(true)
     try {
-      const res = await fetch(`/api/disclosures?limit=400${force ? '&refresh=true' : ''}`)
+      const res = await fetch('/api/disclosures?limit=400')
       if (res.ok) {
         const data = await res.json()
         if (data.data && Array.isArray(data.data)) {
           setDisclosures(data.data)
           setLastUpdated(new Date(data.asOf || Date.now()))
+          lastFetchedDiscAtRef.current = Date.now()
           hasFetchedDiscRef.current = true
         }
       }
@@ -285,12 +287,15 @@ export function NewsDashboard({
       console.error('Error fetching disclosures:', err)
     } finally {
       isFetchingDiscRef.current = false
-      if (force) setIsRefreshing(false)
+      if (showSpinner) setIsRefreshing(false)
     }
   }, [])
 
-  const lastFetchedNewsAtRef = useRef<number>(initialNews.length > 0 ? Date.now() : 0)
-  const lastFetchedDiscAtRef = useRef<number>(initialDisclosures.length > 0 ? Date.now() : 0)
+  const NEWS_POLL_MS = 10 * 60 * 1000 // 10 phút cho tin tức báo chí RSS
+  const DISC_POLL_MS = 3 * 60 * 1000 // 3 phút cho công bố thông tin 3 sàn
+
+  const lastFetchedNewsAtRef = useRef<number>(0)
+  const lastFetchedDiscAtRef = useRef<number>(0)
   const isFetchingWatchlistRef = useRef(false)
   const watchlistLoadedKeyRef = useRef<string>('')
 
@@ -386,42 +391,61 @@ export function NewsDashboard({
     [resolvingLinkId]
   )
 
-  // Tự động kiểm tra và làm mới tin tức khi chuyển sang tab tin tức (nếu quá 30s)
+  // Tự động đồng bộ khi chuyển sang tab tin tức (lần đầu mở tab hoặc đã quá 10 phút)
   useEffect(() => {
     if (activeTab === 'all' || activeTab === 'thi-truong' || activeTab === 'co-phieu') {
       const now = Date.now()
-      if (now - lastFetchedNewsAtRef.current > 30000) {
+      if (lastFetchedNewsAtRef.current === 0 || now - lastFetchedNewsAtRef.current >= NEWS_POLL_MS) {
         lastFetchedNewsAtRef.current = now
         fetchNews(false)
       }
     }
-  }, [activeTab, fetchNews])
+  }, [activeTab, fetchNews, NEWS_POLL_MS])
 
-  // Tự động kiểm tra và làm mới công bố thông tin khi chuyển sang tab công bố (nếu quá 30s)
+  // Tự động đồng bộ khi chuyển sang tab công bố (lần đầu mở tab hoặc đã quá 3 phút)
   useEffect(() => {
     if (activeTab === 'cong-bo') {
       const now = Date.now()
-      if (now - lastFetchedDiscAtRef.current > 30000) {
+      if (lastFetchedDiscAtRef.current === 0 || now - lastFetchedDiscAtRef.current >= DISC_POLL_MS) {
         lastFetchedDiscAtRef.current = now
         fetchDisclosures(false)
       }
     }
-  }, [activeTab, fetchDisclosures])
+  }, [activeTab, fetchDisclosures, DISC_POLL_MS])
 
-  // TỰ ĐỘNG CẬP NHẬT: Polling mỗi 60 giây (tạm dừng khi tab trình duyệt đang ẩn)
+  // TỰ ĐỘNG CẬP NHẬT: Tin tức RSS mỗi 10 phút · Công bố thông tin 3 sàn mỗi 3 phút (tạm dừng khi ẩn tab)
   useEffect(() => {
-    const pollInterval = setInterval(() => {
+    const isDiscTab = activeTab === 'cong-bo'
+    const intervalMs = isDiscTab || (watchlistOnly && userWatchlist.length > 0) ? DISC_POLL_MS : NEWS_POLL_MS
+
+    const runRefresh = () => {
       if (typeof document !== 'undefined' && document.hidden) return
       if (watchlistOnly && userWatchlist.length > 0) {
         fetchWatchlistFeed(userWatchlist, watchlistDays, false)
         return
       }
       if (activeTab === 'cong-bo') {
+        lastFetchedDiscAtRef.current = Date.now()
         fetchDisclosures(false)
-      } else {
+      } else if (activeTab === 'all' || activeTab === 'thi-truong' || activeTab === 'co-phieu') {
+        lastFetchedNewsAtRef.current = Date.now()
         fetchNews(false)
       }
-    }, 60000)
+    }
+
+    const pollInterval = setInterval(runRefresh, intervalMs)
+
+    // Khi người dùng quay lại tab sau thời gian dài hơn chu kỳ, làm mới ngay lập tức
+    const handleVisibilityChange = () => {
+      if (document.hidden) return
+      const now = Date.now()
+      if (activeTab === 'cong-bo') {
+        if (now - lastFetchedDiscAtRef.current >= DISC_POLL_MS) runRefresh()
+      } else if (activeTab === 'all' || activeTab === 'thi-truong' || activeTab === 'co-phieu') {
+        if (now - lastFetchedNewsAtRef.current >= NEWS_POLL_MS) runRefresh()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     // Tự động tính toán lại relative time ("x phút trước") mỗi 30 giây (chỉ khi tab đang hiển thị)
     const tickInterval = setInterval(() => {
@@ -432,8 +456,9 @@ export function NewsDashboard({
     return () => {
       clearInterval(pollInterval)
       clearInterval(tickInterval)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [activeTab, watchlistOnly, userWatchlist, watchlistDays, fetchDisclosures, fetchNews, fetchWatchlistFeed])
+  }, [activeTab, watchlistOnly, userWatchlist, watchlistDays, fetchDisclosures, fetchNews, fetchWatchlistFeed, DISC_POLL_MS, NEWS_POLL_MS])
 
   // Hợp nhất dữ liệu công bố 90 ngày theo mã khi bật Watchlist
   const effectiveDisclosures = useMemo(() => {
@@ -714,12 +739,12 @@ export function NewsDashboard({
               </span>
             </div>
 
-            {/* Refresh Button */}
+            {/* Refresh Button (kéo bản mới nhất từ cache server, không ép cào nguồn gốc để bảo vệ IP VPS) */}
             <button
               type="button"
               onClick={() => {
                 if (watchlistOnly && userWatchlist.length > 0) {
-                  fetchWatchlistFeed(userWatchlist, watchlistDays, true)
+                  fetchWatchlistFeed(userWatchlist, watchlistDays, false)
                   if (activeTab === 'giao-dich-noi-bo') {
                     setInsiderRefreshTrigger((t) => t + 1)
                   }
@@ -735,7 +760,7 @@ export function NewsDashboard({
               }}
               disabled={isRefreshing || isLoadingWatchlistFeed}
               className="flex h-7.5 items-center gap-1.5 rounded border border-[#232a36] bg-[#12161f] px-2 text-xs text-[#8b949e] transition-colors hover:border-[#384356] hover:text-white"
-              title="Nhấn để quét dữ liệu mới nhất ngay lập tức"
+              title="Cập nhật bản tin mới nhất từ máy chủ (Tin tức tự động làm mới mỗi 10 phút, Công bố mỗi 3 phút)"
             >
               <RefreshCw className={cn('size-3.5', (isRefreshing || isLoadingWatchlistFeed) && 'animate-spin text-emerald-400')} />
               <span className="hidden sm:inline font-medium text-[11px]">

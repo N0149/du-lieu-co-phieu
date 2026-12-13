@@ -4,13 +4,19 @@ import { FeaturedHighlightsStrip } from '@/components/home/FeaturedHighlightsStr
 import { NowcastSectorStrip } from '@/components/home/NowcastSectorStrip'
 import { NewsDashboard, NewsSnapshotItem } from '@/components/news/news-dashboard'
 import { getHomeNowcastOverview } from '@/lib/nowcast-service'
-import { getCachedNews, fetchAllRssFeeds, getLastFetchedTime } from '@/lib/rss-news-service'
+import { getCachedNews, fetchAllRssFeeds } from '@/lib/rss-news-service'
 import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
 import manifestRaw from '@/data/longlive_manifest.json'
 
-// Kích hoạt bộ nhớ đệm CDN Edge Vercel (ISR) 30 phút (1800 giây):
-// Tin tức thời gian thực trong phiên vẫn được cập nhật tự động qua cơ chế polling client-side
-export const revalidate = 1800
+// Kích hoạt bộ nhớ đệm CDN Edge Vercel (ISR) 10 phút (600 giây) khớp chu kỳ làm mới tin tức:
+export const revalidate = 600
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ])
+}
 
 export const metadata: Metadata = {
   title: 'Công Bố Thông Tin 3 Sàn & Tin Tức Doanh Nghiệp Realtime | Dữ Liệu Đầu Tư',
@@ -29,21 +35,14 @@ export const metadata: Metadata = {
 }
 
 async function getInitialNews(): Promise<NewsSnapshotItem[]> {
+  const fallback = getCachedNews()
   try {
-    const cached = getCachedNews()
-    const lastTime = getLastFetchedTime()
-    const isStale = !lastTime || Date.now() - lastTime > 15 * 60 * 1000
-    if (cached && cached.length > 0) {
-      if (isStale) {
-        // Stale-While-Revalidate: Trả snapshot nội bộ ngay <2ms, cào mới ngầm ở nền không chặn SSR
-        fetchAllRssFeeds(false).catch(() => {})
-      }
-      return cached
-    }
-    return await fetchAllRssFeeds(false)
+    // Await trực tiếp có timeout 4.5s để Vercel ISR thực sự lưu tin mới thay vì ngắt tiến trình nền
+    const fresh = await withTimeout(fetchAllRssFeeds(false), 4500, fallback)
+    return fresh.length > 0 ? fresh : fallback
   } catch (err) {
     console.warn('[HomePage] Fallback to cached:', err)
-    return getCachedNews()
+    return fallback
   }
 }
 
@@ -72,13 +71,7 @@ export default async function HomePage() {
   const localDisclosures = getRecentMarketDisclosures({ limit: 300 })
   const [initialNews, initialDisclosures] = await Promise.all([
     getInitialNews(),
-    localDisclosures.length > 0
-      ? (() => {
-          // Đã có công bố từ SQLite/Snapshot nội bộ: trả ngay <2ms và cập nhật nền không block SSR
-          getLiveMarketDisclosures({ limit: 300 }).catch(() => {})
-          return Promise.resolve(localDisclosures)
-        })()
-      : getLiveMarketDisclosures({ limit: 300 }).catch(() => localDisclosures),
+    withTimeout(getLiveMarketDisclosures({ limit: 300 }), 4500, localDisclosures),
   ])
 
   const initialWatchlist: string[] = []

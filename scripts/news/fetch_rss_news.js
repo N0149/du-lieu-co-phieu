@@ -29,6 +29,11 @@ const RSS_SOURCES = [
   { name: 'CafeF', url: 'https://cafef.vn/doanh-nghiep.rss', defaultCategory: 'doanh-nghiep' },
   { name: 'CafeF', url: 'https://cafef.vn/thi-truong-chung-khoan.rss', defaultCategory: 'thi-truong' },
   { name: 'CafeF', url: 'https://cafef.vn/tai-chinh-ngan-hang.rss', defaultCategory: 'tai-chinh' },
+
+  // 6. Tin Nhanh Chứng Khoán (RSS chính thức có pubDate chính xác)
+  { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/chung-khoan-1.rss', defaultCategory: 'thi-truong' },
+  { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/doanh-nghiep-2.rss', defaultCategory: 'doanh-nghiep' },
+  { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/home.rss', defaultCategory: 'thi-truong' },
 ];
 
 // Từ khóa loại trừ tin rác / giật gân / xã hội không liên quan tài chính
@@ -360,16 +365,13 @@ function parseRssItemsFromXml(xmlText, source) {
       link = link.replace('http://vietstock.vn', 'https://vietstock.vn');
     }
 
-    // Ngày xuất bản
+    // Ngày xuất bản (bỏ qua bài không có pubDate hợp lệ)
     const pubDateMatch = itemXml.match(/<pubDate>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/pubDate>/i);
     const rawDate = (pubDateMatch ? (pubDateMatch[1] || pubDateMatch[2] || '') : '').trim();
-    let pubDate = new Date().toISOString();
-    if (rawDate) {
-      const parsed = new Date(rawDate);
-      if (!isNaN(parsed.getTime())) {
-        pubDate = parsed.toISOString();
-      }
-    }
+    if (!rawDate) continue;
+    const parsed = new Date(rawDate);
+    if (isNaN(parsed.getTime())) continue;
+    const pubDate = new Date(Math.min(parsed.getTime(), Date.now())).toISOString();
 
     // Tóm tắt
     const descMatch = itemXml.match(/<description>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([\s\S]*?))<\/description>/i) ||
@@ -575,11 +577,14 @@ async function fetchTinNhanhCKNews() {
         const timeMatch =
           art.match(/<time[^>]*datetime=["']([^"']+)["']/i) ||
           art.match(/<time[^>]*>([\s\S]*?)<\/time>/i);
-        let pubDate = new Date().toISOString();
+        let pubDate = null;
         if (timeMatch && timeMatch[1]) {
           const parsed = new Date(timeMatch[1].trim());
-          if (!isNaN(parsed.getTime())) pubDate = parsed.toISOString();
+          if (!isNaN(parsed.getTime())) {
+            pubDate = new Date(Math.min(parsed.getTime(), Date.now())).toISOString();
+          }
         }
+        if (!pubDate) continue;
 
         const summaryMatch =
           art.match(/<div[^>]*class=["'][^"']*(?:story__summary|summary|s-content)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) ||
@@ -653,7 +658,6 @@ async function fetchAllRssFeeds() {
   const allTasks = [
     ...rssTasks,
     fetchStockbizNews(),
-    fetchTinNhanhCKNews(),
   ];
 
   const results = await Promise.allSettled(allTasks);

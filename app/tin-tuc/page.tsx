@@ -1,14 +1,21 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { NewsDashboard, NewsSnapshotItem } from '@/components/news/news-dashboard'
-import { getCachedNews, fetchAllRssFeeds, getLastFetchedTime } from '@/lib/rss-news-service'
+import { getCachedNews, fetchAllRssFeeds } from '@/lib/rss-news-service'
 import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
 import { getUserWatchlist } from '@/lib/watchlist-service'
 import { getInsiderActions } from '@/lib/insider-actions-service'
 import manifestRaw from '@/data/longlive_manifest.json'
 
-// Bộ nhớ đệm ISR 15 phút - Tin tức mới tự động polling nền client:
-export const revalidate = 900
+// Bộ nhớ đệm ISR 10 phút khớp chu kỳ làm mới tin tức:
+export const revalidate = 600
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ])
+}
 
 export const metadata: Metadata = {
   title: 'Tổng Hợp Tin Tức Thị Trường & Công Bố Doanh Nghiệp Mới Nhất',
@@ -27,20 +34,13 @@ export const metadata: Metadata = {
 }
 
 async function getInitialNews(): Promise<NewsSnapshotItem[]> {
+  const fallback = getCachedNews()
   try {
-    const cached = getCachedNews()
-    const lastTime = getLastFetchedTime()
-    const isStale = !lastTime || Date.now() - lastTime > 15 * 60 * 1000
-    if (cached && cached.length > 0) {
-      if (isStale) {
-        fetchAllRssFeeds(false).catch(() => {})
-      }
-      return cached
-    }
-    return await fetchAllRssFeeds(false)
+    const fresh = await withTimeout(fetchAllRssFeeds(false), 4500, fallback)
+    return fresh.length > 0 ? fresh : fallback
   } catch (err) {
     console.warn('[NewsPage] Fallback to cached:', err)
-    return getCachedNews()
+    return fallback
   }
 }
 
@@ -86,12 +86,7 @@ export default async function NewsPage(props: NewsPageProps) {
     getInitialNews(),
     getUserWatchlist(),
     getInsiderActions({ limit: 80 }).catch(() => []),
-    localDisclosures.length > 0
-      ? (() => {
-          getLiveMarketDisclosures({ limit: 300 }).catch(() => {})
-          return Promise.resolve(localDisclosures)
-        })()
-      : getLiveMarketDisclosures({ limit: 300 }).catch(() => localDisclosures),
+    withTimeout(getLiveMarketDisclosures({ limit: 300 }), 4500, localDisclosures),
   ])
   const initialWatchlist = userWatchlistResult.items.map((it) => it.ticker)
 

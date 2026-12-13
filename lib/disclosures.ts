@@ -700,12 +700,17 @@ export async function getLiveMarketDisclosures(options?: {
 }): Promise<CorporateDisclosure[]> {
   const { limit = 150, exchange, docType, importantOnly, forceRefresh = false } = options || {}
   const now = Date.now()
+  const MIN_FORCE_COOLDOWN_MS = 60 * 1000 // Chống spam: tối thiểu 60 giây giữa 2 lần cào CafeF kể cả khi forceRefresh
 
-  const cacheFresh =
-    !forceRefresh &&
+  const hasMem = Boolean(
     globalForDisclosures.__inMemoryLiveDisclosures &&
-    globalForDisclosures.__inMemoryLiveDisclosures.length > 0 &&
-    now - (globalForDisclosures.__lastLiveFetchTime || 0) < LIVE_TTL_MS
+      globalForDisclosures.__inMemoryLiveDisclosures.length > 0
+  )
+  const elapsed = globalForDisclosures.__lastLiveFetchTime
+    ? now - globalForDisclosures.__lastLiveFetchTime
+    : Infinity
+
+  const cacheFresh = hasMem && ((!forceRefresh && elapsed < LIVE_TTL_MS) || (forceRefresh && elapsed < MIN_FORCE_COOLDOWN_MS))
 
   // 1. Kiểm tra cache trong bộ nhớ (đảm bảo đủ số lượng nếu cần)
   if (cacheFresh && globalForDisclosures.__inMemoryLiveDisclosures!.length >= Math.min(limit, 300)) {
