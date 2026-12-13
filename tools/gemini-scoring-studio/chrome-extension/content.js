@@ -81,25 +81,35 @@
         </div>
       </div>
 
-      <!-- CHẾ ĐỘ 2: BÓC TÁCH PDF BCTC / BCTN / AGM -> MARKDOWN -->
+      <!-- CHẾ ĐỘ 2: BÓC TÁCH PDF BCTC / BCTN -> MARKDOWN -->
       <div id="dldt-panel-pdf" style="display:none;flex-direction:column;gap:8px;">
         <div class="dldt-row">
-          <input class="dldt-input" id="dldt-pdf-ticker-input" maxlength="3" placeholder="Auto" title="Để trống để lấy gói PDF kế tiếp, hoặc gõ mã (VD: NAS)" />
-          <button class="dldt-btn dldt-btn-sky" id="dldt-pdf-load-btn">▶ Nạp PDF kế tiếp</button>
+          <button class="dldt-btn dldt-btn-sky" id="dldt-paste-bctc-btn" title="Dán câu lệnh chuyển đổi BCTC (PDF -> MD) vào ô chat Gemini">📊 Dán lệnh BCTC</button>
+          <button class="dldt-btn dldt-btn-purple" id="dldt-paste-bctn-btn" title="Dán câu lệnh chuyển đổi BCTN (PDF -> MD) vào ô chat Gemini">📘 Dán lệnh BCTN</button>
         </div>
 
         <div class="dldt-row">
-          <input class="dldt-input" id="dldt-pdf-outname" style="width:100%;text-transform:none;font-weight:600;font-size:11.5px;" placeholder="Tên file .md (tự đặt chuẩn, VD: NAS_2025_HN.md)" />
+          <input class="dldt-input" id="dldt-pdf-ticker-input" maxlength="3" placeholder="Auto" title="Để trống để tự nhận diện mã CK từ file tải về, hoặc gõ mã 3 chữ (VD: KGM)" />
+          <select id="dldt-pdf-target-select" style="flex:1;background:#0b1120;border:1px solid rgba(255,255,255,0.14);color:#e2e8f0;border-radius:8px;padding:6px 7px;font-size:11.5px;outline:none;">
+            <option value="AUTO">🎯 Tự chọn thư mục</option>
+            <option value="Quy_3_2026">Quy_3_2026</option>
+            <option value="Ban_Nien_2026">Ban_Nien_2026</option>
+            <option value="BCTC_2025">BCTC_2025</option>
+            <option value="BCTN_2025">BCTN_2025</option>
+            <option value="BCTN_2026">BCTN_2026</option>
+            <option value="AGM_2026">AGM_2026</option>
+            <option value="Quy_4_2026">Quy_4_2026</option>
+          </select>
         </div>
 
         <div class="dldt-row">
-          <button class="dldt-btn dldt-btn-primary" id="dldt-pdf-save-btn" title="Đọc trực tiếp từ Canvas / Chat Gemini, lưu .md chuẩn & chuyển PDF gốc sang da_hoan_thanh">💾 Lưu MD &amp; Xong PDF</button>
-          <button class="dldt-btn" id="dldt-pdf-clip-btn" style="flex:0.45;" title="Bấm Copy trên thanh Canvas rồi bấm nút này để lưu 100% nguyên bản">📋 Clip</button>
+          <button class="dldt-btn dldt-btn-primary" id="dldt-pdf-grab-dl-btn" title="Lấy ngay file .md vừa tải trong Downloads, đổi tên chuẩn và chuyển vào ket_qua_trich_xuat">📥 Bắt Downloads</button>
+          <button class="dldt-btn" id="dldt-pdf-clip-btn" style="flex:0.48;" title="Lưu trực tiếp sau khi bấm Copy trên thanh Canvas">📋 Clip</button>
         </div>
 
         <div class="dldt-row">
           <button class="dldt-btn" id="dldt-pdf-newchat-btn">🆕 Chat mới</button>
-          <button class="dldt-btn" id="dldt-pdf-open-studio-btn">⚙️ Chọn thư mục</button>
+          <button class="dldt-btn" id="dldt-pdf-open-studio-btn">⚙️ Lịch sử</button>
         </div>
       </div>
 
@@ -127,9 +137,10 @@
   const $newChatBtn = dock.querySelector('#dldt-newchat-btn')
   const $publishBtn = dock.querySelector('#dldt-publish-btn')
   const $pdfTickerInput = dock.querySelector('#dldt-pdf-ticker-input')
-  const $pdfOutName = dock.querySelector('#dldt-pdf-outname')
-  const $pdfLoadBtn = dock.querySelector('#dldt-pdf-load-btn')
-  const $pdfSaveBtn = dock.querySelector('#dldt-pdf-save-btn')
+  const $pdfTargetSelect = dock.querySelector('#dldt-pdf-target-select')
+  const $pasteBctcBtn = dock.querySelector('#dldt-paste-bctc-btn')
+  const $pasteBctnBtn = dock.querySelector('#dldt-paste-bctn-btn')
+  const $pdfGrabDlBtn = dock.querySelector('#dldt-pdf-grab-dl-btn')
   const $pdfClipBtn = dock.querySelector('#dldt-pdf-clip-btn')
   const $pdfNewChatBtn = dock.querySelector('#dldt-pdf-newchat-btn')
   const $pdfOpenStudioBtn = dock.querySelector('#dldt-pdf-open-studio-btn')
@@ -150,12 +161,14 @@
     $saveClipBtn.disabled = disabled
     $appendBtn.disabled = disabled
     $publishBtn.disabled = disabled
-    $pdfLoadBtn.disabled = disabled
-    $pdfSaveBtn.disabled = disabled
+    $pasteBctcBtn.disabled = disabled
+    $pasteBctnBtn.disabled = disabled
+    $pdfGrabDlBtn.disabled = disabled
     $pdfClipBtn.disabled = disabled
   }
 
   let lastStatusData = null
+  let lastSeenAutoDlId = null
 
   function applyDockMode(mode) {
     dockMode = mode === 'pdf' ? 'pdf' : 'score'
@@ -173,7 +186,23 @@
     const d = lastStatusData
     if (dockMode === 'pdf') {
       const ps = d.pdfSummary || {}
-      $queueInfo.textContent = `${ps.sourceSubdir || 'gốc'} → ${ps.targetSubdir || 'Quy_3_2026'} · Còn ${ps.pendingCount ?? 0} gói`
+      const watchTag = ps.autoWatchDownloads ? '👀 Tự canh Downloads' : 'Canh thủ công'
+      $queueInfo.textContent = `${watchTag} · Đích: ${ps.targetSubdir || 'AUTO'}`
+      if (ps.targetSubdir && $pdfTargetSelect && document.activeElement !== $pdfTargetSelect) {
+        const hasOpt = Array.from($pdfTargetSelect.options).some((o) => o.value === ps.targetSubdir)
+        if (hasOpt) $pdfTargetSelect.value = ps.targetSubdir
+      }
+      if (ps.lastAutoDownload && ps.lastAutoDownload.id !== lastSeenAutoDlId) {
+        const isFirstSync = lastSeenAutoDlId === null
+        lastSeenAutoDlId = ps.lastAutoDownload.id
+        if (!isFirstSync) {
+          const ev = ps.lastAutoDownload
+          setStatus(
+            `✅ <b>Tự động đổi tên & lưu:</b> <code>${ev.fileName}</code> (${ev.sizeKB} KB) → <code>${ev.targetSubdir}</code>`,
+            'ok'
+          )
+        }
+      }
     } else {
       const qNote = d.customQueue?.length ? `Ưu tiên: ${d.customQueue.length}` : `Q3 chưa chấm: ${d.richUnscoredCount}`
       $queueInfo.textContent = `${qNote} · Đã có: ${d.scoredCount}`
@@ -268,7 +297,7 @@
   }
 
   refreshStatus()
-  setInterval(refreshStatus, 10000)
+  setInterval(refreshStatus, 3500)
 
   // =========================================================================
   // 3. Tìm ô nhập liệu Gemini, đính kèm file .md & điền prompt
@@ -1112,150 +1141,87 @@
   setTimeout(injectPerMessageAppendButtons, 1200)
 
   // =========================================================================
-  // 6. CHẾ ĐỘ BÓC TÁCH PDF BCTC / BCTN / AGM -> MARKDOWN (CANVAS + CHAT)
+  // 6. CHẾ ĐỘ BÓC TÁCH PDF BCTC / BCTN -> MARKDOWN (2 NÚT DÁN LỆNH + TỰ BẮT DOWNLOADS)
   // =========================================================================
-  $pdfTickerInput.addEventListener('input', () => {
-    const val = $pdfTickerInput.value.trim().toUpperCase()
-    $pdfLoadBtn.textContent = val ? `▶ Nạp PDF ${val}` : '▶ Nạp PDF kế tiếp'
-  })
-  $pdfTickerInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleLoadNextPdf()
-    }
-  })
-
-  function extractCanvasOrChatMarkdown() {
-    // 1. Ưu tiên đọc từ khung Canvas đang mở trên Gemini (BCTC Hợp nhất 2025 & Giải trình...)
-    const canvasSelectors = [
-      'immersive-panel .ProseMirror',
-      'response-canvas .ProseMirror',
-      'code-immersive-panel .markdown',
-      'immersive-panel .markdown',
-      '[class*="immersive"] .ProseMirror',
-      '[class*="canvas"] .ProseMirror',
-      '[class*="immersive"] .markdown',
-      'extended-response-panel .markdown',
-    ]
-    for (const sel of canvasSelectors) {
-      const els = Array.from(document.querySelectorAll(sel)).filter(
-        (el) => el.offsetParent !== null && (el.textContent || '').trim().length > 150
-      )
-      if (els.length > 0) {
-        const md = nodeToMd(els[els.length - 1])
-          .replace(/\n{3,}/g, '\n\n')
-          .trim()
-        if (md.length > 150) return { md, source: 'canvas' }
-      }
-    }
-
-    // 2. Fallback: đọc câu trả lời mới nhất trong khung chat chính
-    const chatMd = extractLatestResponseMarkdown()
-    if (chatMd && chatMd.length > 150) {
-      return { md: chatMd, source: 'chat' }
-    }
-    return null
+  const BUILTIN_PDF_PROMPTS = {
+    bctc: [
+      'Hãy giúp tôi chuyển đổi đợt Báo cáo tài chính (PDF) tiếp theo sang định dạng Markdown (.md).',
+      '- Dùng `read_file` đọc trực tiếp các trang BCTC (Báo cáo tình hình tài chính, Báo cáo KQKD, Báo cáo LCTT, Thuyết minh chi tiết).',
+      '- Bảo toàn 100% tính chính xác của các con số, mã số, cột thuyết minh, số cuối kỳ/đầu năm, kỳ này/kỳ trước. Giữ nguyên 100% nội dung các chú thích chân trang, ghi chú đánh dấu sao (*), dấu (**) ..... Định dạng bảng chuẩn.',
+      '- Lược bỏ phần chữ lý thuyết về chính sách kế toán áp dụng (Mục "Chuẩn mực và chính sách kế toán áp dụng") để tiết kiệm dung lượng, chỉ giữ lại tiêu đề tóm lược.',
+      '- NỐI THÊM PHẦN GIẢI TRÌNH: Nếu mã cổ phiếu có file PDF giải trình kèm theo, dùng `read_file` đọc và nối thêm một mục riêng ở cuối file Markdown nói về lí do thay đổi doanh thu, lợi nhuận.',
+    ].join('\n'),
+    bctn: [
+      'Hãy giúp tôi chuyển đổi 01 Báo cáo thường niên (PDF) tiếp theo sang định dạng Markdown (.md) để làm cơ sở dữ liệu phân tích chuyên sâu cổ phiếu',
+      '',
+      '1. ĐỌC CUỐN CHIẾU THEO CỤM TRANG: Không đọc toàn bộ file trong 1 lần. Hãy gọi `read_file` theo từng cụm 10–12 trang cho đến hết Mục V (Quản trị công ty).',
+      '',
+      '2. NGẮT ĐỌC SỚM: BỎ QUA toàn bộ phần *Báo cáo tài chính kiểm toán*. Dừng gọi `read_file` ngay khi chạm đến trang bắt đầu phần Báo cáo tài chính.',
+      '',
+      '3. XỬ LÝ SONG NGỮ: Nếu báo cáo trình bày song ngữ Việt - Anh, CHỈ trích xuất đầy đủ phần tiếng Việt (chỉ giữ tên tiếng Anh của cổ đông/đối tác nước ngoài và thuật ngữ kỹ thuật đi kèm), bỏ qua đoạn dịch tiếng Anh để tiết kiệm bộ nhớ.',
+      '',
+      'YÊU CẦU BẢO TOÀN DỮ LIỆU (Bảo toàn 100% dữ liệu chi tiết):',
+      '',
+      'Chuyển đổi đầy đủ 100% nội dung từ trang đầu đến hết phần Quản trị công ty. Bảo toàn 100% dữ liệu chi tiết, KHÔNG viết lướt các đoạn giải trình và phải trích xuất đầy đủ, trình bày toàn bộ số liệu dạng bảng bằng Markdown Table chuẩn, giữ nguyên đơn vị tính và số lẻ chính xác như bản gốc.',
+    ].join('\n'),
   }
 
-  async function handleLoadNextPdf() {
-    if (isBusy) return
-    setButtonsDisabled(true)
-    const manualSym = $pdfTickerInput.value.trim().toUpperCase()
-    setStatus(manualSym ? `⏳ Đang đọc file PDF của <b>${manualSym}</b>...` : '⏳ Đang lấy gói PDF kế tiếp...')
-
+  async function handlePastePdfPrompt(type) {
+    let promptText = BUILTIN_PDF_PROMPTS[type] || BUILTIN_PDF_PROMPTS.bctc
+    // Đồng bộ prompt mới nhất từ server nếu server đang mở
     try {
-      const res = await studioApi('POST', '/api/pdf/next', manualSym ? { ticker: manualSym } : {})
-      if (!res.ok) {
-        setStatus(`❌ ${res.data?.error || res.error || 'Không lấy được gói PDF'}`, 'err')
-        return
+      const res = await studioApi('GET', '/api/pdf/prompts')
+      if (res.ok && res.data?.prompts?.[type]) {
+        promptText = res.data.prompts[type]
       }
+    } catch {}
 
-      const job = res.data
-      activePdfJob = {
-        jobId: job.jobId,
-        ticker: job.ticker,
-        scope: job.scope,
-        targetSubdir: job.targetSubdir,
-        suggestedOutName: job.suggestedOutName,
-        pdfPaths: (job.attachments || []).map((a) => a.fullPath),
-      }
-      activeTicker = job.ticker
-      $activeTag.textContent = `📄 ${job.ticker}`
-      $pdfOutName.value = job.suggestedOutName || ''
-      $pdfTickerInput.value = ''
-      $pdfLoadBtn.textContent = '▶ Nạp PDF kế tiếp'
-
-      const pdfFiles = (job.attachments || []).map((a) => base64ToFile(a.base64, a.name, 'application/pdf'))
-      const attached = await attachMultipleFilesToGemini(pdfFiles)
-      const filled = fillGeminiPrompt(job.prompt)
-
-      if (attached && filled) {
-        setStatus(
-          `✅ Đã đính kèm <b>${pdfFiles.length} PDF</b> của <b>${job.ticker}</b> (${(job.totalKB / 1024).toFixed(2)} MB) & điền Prompt BCTC → đích <code>${job.suggestedOutName}</code>. Bấm <b>Enter</b>!`,
-          'ok'
-        )
-      } else {
-        try {
-          await navigator.clipboard.writeText(job.prompt)
-        } catch {}
-        setStatus(
-          `⚠️ Đã điền Prompt <b>${job.ticker}</b>. Nếu PDF chưa tự đính kèm, kéo file từ thư mục nguồn vào ô chat.`,
-          ''
-        )
-      }
-      refreshStatus()
-    } finally {
-      setButtonsDisabled(false)
+    const ok = fillGeminiPrompt(promptText)
+    if (ok) {
+      setStatus(
+        `✅ Đã dán lệnh <b>${type === 'bctn' ? 'Báo cáo Thường niên (BCTN)' : 'Báo cáo Tài chính (BCTC)'}</b>! Kéo file PDF vào rồi bấm <b>Enter</b>. Khi xong chỉ cần bấm <b>Xuất/Tải xuống</b> — Studio sẽ tự đổi tên & cất đúng thư mục!`,
+        'ok'
+      )
+    } else {
+      try {
+        await navigator.clipboard.writeText(promptText)
+      } catch {}
+      setStatus('📋 Đã copy câu lệnh vào Clipboard — bấm Ctrl+V vào ô chat Gemini.', '')
     }
   }
 
-  async function savePdfMarkdownPayload(markdown, sourceLabel) {
-    const manualSym = $pdfTickerInput.value.trim().toUpperCase()
-    const ticker = activePdfJob?.ticker || manualSym || resolveTargetTicker(markdown.slice(0, 1200))
-    const fileName = $pdfOutName.value.trim() || activePdfJob?.suggestedOutName || ''
-
-    const res = await studioApi('POST', '/api/pdf/save-md', {
-      jobId: activePdfJob?.jobId || '',
-      ticker,
-      scope: activePdfJob?.scope || 'all',
-      targetSubdir: activePdfJob?.targetSubdir || '',
-      fileName,
-      markdown,
-      pdfPaths: activePdfJob?.pdfPaths || [],
-      moveToDone: true,
-    })
-
-    if (!res.ok) {
-      setStatus(`❌ ${res.data?.error || res.error || 'Lỗi lưu file Markdown'}`, 'err')
-      return
-    }
-
-    const d = res.data
-    activePdfJob = null
-    $pdfOutName.value = ''
-    $activeTag.textContent = ''
-    const movedNote = d.movedCount > 0 ? ` · Đã chuyển ${d.movedCount} PDF vào <code>da_hoan_thanh</code>` : ''
+  $pdfTargetSelect.addEventListener('change', async () => {
+    const val = $pdfTargetSelect.value
+    await studioApi('POST', '/api/pdf/config', { targetSubdir: val })
     setStatus(
-      `✅ <b>Đã lưu ${d.fileName}</b> (${d.sizeKB} KB, nguồn ${sourceLabel}) → <code>${d.targetSubdir}</code>${movedNote}`,
+      val === 'AUTO'
+        ? '🎯 Đã bật chế độ <b>Tự nhận diện thư mục đích</b> (BCTC Q3 / BCTC 2025 / BCTN / Bán niên...).'
+        : `📂 Mọi file tải về sẽ được lưu cố định vào thư mục <code>${val}</code>.`,
       'ok'
     )
     refreshStatus()
-  }
+  })
 
-  async function handleSavePdfFromCanvas() {
+  async function handleGrabLatestDownload() {
     if (isBusy) return
     setButtonsDisabled(true)
-    setStatus('⏳ Đang đọc nội dung từ Canvas / Chat & lưu file .md...')
+    setStatus('⏳ Đang tìm file .md mới tải trong Downloads, đổi tên chuẩn & lưu...')
     try {
-      const extracted = extractCanvasOrChatMarkdown()
-      if (!extracted) {
-        setStatus(
-          '❌ Chưa đọc được nội dung Canvas/Chat. Mẹo nhanh: bấm nút <b>Copy</b> trên thanh Canvas rồi bấm <b>📋 Clip</b>!',
-          'err'
-        )
+      const ticker = $pdfTickerInput.value.trim().toUpperCase()
+      const targetSubdir = $pdfTargetSelect.value || 'AUTO'
+      const res = await studioApi('POST', '/api/pdf/grab-download', { ticker, targetSubdir })
+      if (!res.ok) {
+        setStatus(`❌ ${res.data?.error || res.error || 'Chưa thấy file tải về trong Downloads'}`, 'err')
         return
       }
-      await savePdfMarkdownPayload(extracted.md, extracted.source)
+      const d = res.data
+      lastSeenAutoDlId = d.id
+      $pdfTickerInput.value = ''
+      setStatus(
+        `✅ <b>Đã đổi tên & lưu:</b> <code>${d.fileName}</code> (${d.sizeKB} KB) → <code>ket_qua_trich_xuat\\${d.targetSubdir}</code>`,
+        'ok'
+      )
+      refreshStatus()
     } finally {
       setButtonsDisabled(false)
     }
@@ -1268,10 +1234,25 @@
     try {
       const md = await navigator.clipboard.readText()
       if (!md || md.length < 100) {
-        setStatus('❌ Clipboard đang trống/ngắn. Hãy bấm nút <b>Sao chép (Copy)</b> trên thanh Canvas trước rồi bấm <b>📋 Clip</b>!', 'err')
+        setStatus('❌ Clipboard đang trống/ngắn. Bấm nút <b>Sao chép (Copy)</b> trên Canvas trước rồi bấm <b>📋 Clip</b>!', 'err')
         return
       }
-      await savePdfMarkdownPayload(md, 'Clipboard')
+      const ticker = $pdfTickerInput.value.trim().toUpperCase() || resolveTargetTicker(md.slice(0, 1200))
+      const targetSubdir = $pdfTargetSelect.value === 'AUTO' ? '' : $pdfTargetSelect.value
+      const res = await studioApi('POST', '/api/pdf/save-md', {
+        ticker,
+        targetSubdir,
+        markdown: md,
+        moveToDone: false,
+      })
+      if (!res.ok) {
+        setStatus(`❌ ${res.data?.error || res.error || 'Lỗi lưu file Markdown'}`, 'err')
+        return
+      }
+      const d = res.data
+      $pdfTickerInput.value = ''
+      setStatus(`✅ <b>Đã lưu ${d.fileName}</b> (${d.sizeKB} KB) → <code>${d.targetSubdir}</code>`, 'ok')
+      refreshStatus()
     } catch (e) {
       setStatus('❌ Không đọc được Clipboard: ' + (e?.message || e), 'err')
     } finally {
@@ -1279,12 +1260,12 @@
     }
   }
 
-  $pdfLoadBtn.addEventListener('click', handleLoadNextPdf)
-  $pdfSaveBtn.addEventListener('click', handleSavePdfFromCanvas)
+  $pasteBctcBtn.addEventListener('click', () => handlePastePdfPrompt('bctc'))
+  $pasteBctnBtn.addEventListener('click', () => handlePastePdfPrompt('bctn'))
+  $pdfGrabDlBtn.addEventListener('click', handleGrabLatestDownload)
   $pdfClipBtn.addEventListener('click', handleSavePdfFromClip)
   $pdfNewChatBtn.addEventListener('click', () => {
-    activePdfJob = null
-    $pdfOutName.value = ''
+    $pdfTickerInput.value = ''
     handleNewChat()
   })
   $pdfOpenStudioBtn.addEventListener('click', () => window.open('http://localhost:3456', '_blank'))

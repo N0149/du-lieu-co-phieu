@@ -277,7 +277,7 @@ function hydrateReport(
     }
   }
 
-  const targetPrice = params?.sotpPerShare ?? r.targetPrice ?? null
+  const targetPrice = params?.fv5PerShare ?? params?.sotpPerShare ?? r.targetPrice ?? null
   const upside =
     currentBreakdown?.sotpUpsidePct ??
     (targetPrice != null && livePx != null && livePx > 0

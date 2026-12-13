@@ -15,19 +15,21 @@
  */
 
 export interface ScoringModelParams {
+  /** Phiên bản mô hình định giá: 'v1' (3 động cơ) | 'v2' (5-Year Exit Value V2.0) | 'v2.5' (5-Year Exit Value V2.5 chuẩn chính thức) */
+  modelVersion?: 'v1' | 'v2' | 'v2.5'
   /** Giá lúc nghiên cứu / lập báo cáo (k VNĐ/cp, VD: 50.0 = 50.000đ) */
   basePrice: number
   /** Cổ tức tiền mặt dự phóng hàng năm (k VNĐ/cp, VD: 5.0 = 5.000đ) */
   dividendPerShare: number
   /** Lợi nhuận thực thuộc cổ đông trên mỗi CP - Owner's EPS (k VNĐ/cp, đã trừ quỹ KTPL) */
   ownerEps: number
-  /** Hệ số hiệu quả tái đầu tư lợi nhuận giữ lại (0.50 – 1.20) */
+  /** Hệ số hiệu quả tái đầu tư lợi nhuận giữ lại (0.50 – 1.20, dùng ở V1) */
   kRoic: number
-  /** Giá trị SOTP Chuẩn hóa trên mỗi cổ phiếu (k VNĐ/cp) */
+  /** Giá trị SOTP Chuẩn hóa trên mỗi cổ phiếu (k VNĐ/cp, V1) hoặc Giá Mục Tiêu 5 năm FV5/cp (V2) */
   sotpPerShare: number
-  /** Trọng số ghi nhận hội tụ SOTP 5 năm trong công thức báo cáo (chuẩn quy trình = 0.15) */
+  /** Trọng số ghi nhận hội tụ SOTP 5 năm trong công thức báo cáo (chuẩn V1 = 0.15) */
   sotpWeight: number
-  /** Hệ số quản trị & bảo toàn vốn G-Score (0.50 – 1.20) */
+  /** Hệ số quản trị & bảo toàn vốn G-Score (0.50 – 1.20, V1; ở V2 mặc định 1.0) */
   gScore: number
   /** Điểm chuẩn hóa gốc (Cấp 2) ghi nhận trong báo cáo tại basePrice */
   baseScore: number
@@ -35,14 +37,24 @@ export interface ScoringModelParams {
   defensiveBaseScore?: number
   /** Kỳ BCTC cập nhật mới nhất trong báo cáo (VD: "Q3/2026", "6T/2026", "T11/2026") */
   reportPeriod?: string
-  /** Ghi chú ngắn về nguồn thông số (VD: "Cập nhật BCTC Q3/2026") */
+  /** Ghi chú ngắn về nguồn thông số (VD: "Chuẩn V2.5 — 5-Year Exit Value") */
   note?: string
   /** Có phải báo cáo định giá mới nhất / chính thức cho mã CK này không */
   isPrimaryForTicker?: boolean
-  /**
-   * Hệ số trần R_SOTP (mặc định 8.0%/năm theo quy trình chuẩn)
-   */
+  /** Hệ số trần R_SOTP (mặc định 8.0%/năm theo quy trình V1) */
   sotpCapPct?: number
+
+  // ── Các tham số chuyên biệt cho Mô hình V2 (5-Year Exit Value) ──
+  /** Tổng Giá trị Đích Năm 5 trên 1 cổ phiếu (Cấp 2 Chuẩn hóa, k VNĐ/cp) = Core_Y5 + NonCore_Y5 + Div_FV5 */
+  fv5PerShare?: number
+  /** Giá trị Đích Năm 5 ở Cấp độ 1 Phòng thủ Tuyệt đối (Core Only, k VNĐ/cp) */
+  defensiveFv5PerShare?: number
+  /** Giá sàn Kịch bản Xấu ngắn hạn (Bear Case Floor - Cấp độ 0, k VNĐ/cp) */
+  bearFloorPrice?: number
+  /** Hạng Chất lượng & Quản trị khách quan (Q&G Scorecard V2) */
+  qgGrade?: 'A' | 'B' | 'C' | 'F'
+  /** Điểm Q&G Scorecard (0.0 – 10.0) */
+  qgScore?: number
 }
 
 export interface DynamicScoreBreakdown {
@@ -84,8 +96,19 @@ export interface DynamicScoreBreakdown {
   buyPrice200: number | null
   /** Giá mục tiêu để đạt 150 điểm (Khả Quan / Tích Sản), k VNĐ/cp */
   buyPrice150: number | null
-  /** Phương pháp tính đã sử dụng: '3-engine' (chính xác) | 'linear-fallback' */
-  method: '3-engine' | 'linear-fallback'
+  /** Phương pháp tính đã sử dụng: '5yr-exit-v2' (V2 FV5) | '3-engine' (V1) | 'linear-fallback' */
+  method: '5yr-exit-v2' | '3-engine' | 'linear-fallback'
+  /** Thông tin bổ trợ V2 / V2.5 */
+  modelVersion?: 'v1' | 'v2' | 'v2.5'
+  qgGrade?: 'A' | 'B' | 'C' | 'F'
+  qgScore?: number
+  fv5PerShare?: number
+  bearFloorPrice?: number | null
+  maxDownsidePct?: number | null
+  upsideDownsideRatio?: number | null
+  gradeBuyThreshold?: number | null
+  gradeConvictionThreshold?: number | null
+  maxBuyPriceByGrade?: number | null
 }
 
 export interface ScoreParamDiff {
@@ -180,8 +203,25 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100
 }
 
+export function getGradeThresholds(grade?: 'A' | 'B' | 'C' | 'F'): {
+  buy: number
+  conviction: number
+  maxWeight: string
+} | null {
+  if (grade === 'A') return { buy: 130, conviction: 180, maxWeight: '15%–25%' }
+  if (grade === 'B') return { buy: 160, conviction: 210, maxWeight: '10%–15%' }
+  if (grade === 'C') return { buy: 200, conviction: 250, maxWeight: '5%–7%' }
+  if (grade === 'F') return { buy: 999, conviction: 999, maxWeight: '0% (Loại)' }
+  return null
+}
+
 /**
- * Tính chính xác Điểm 3 Động Cơ theo thị giá P (k VNĐ/cp) và optional override G-Score
+ * Tính chính xác Điểm theo thị giá P (k VNĐ/cp):
+ *  - Nếu modelVersion === 'v2' (5-Year Exit Value FV5):
+ *      CAGR_5(P) = ((fv5PerShare / P)^(1/5) - 1) * 100%  =>  Điểm(P) = CAGR_5(P) * 10
+ *      Hạng F => 0 điểm (Loại thẳng)
+ *  - Nếu modelVersion === 'v1' (hoặc không ghi):
+ *      Công thức 3 động cơ gốc: [Y_div(P) + Y_ret(P) * K_ROIC + R_SOTP(P)] * G_Score * 10
  */
 export function computeThreeEngineScore(
   params: ScoringModelParams,
@@ -192,6 +232,99 @@ export function computeThreeEngineScore(
   }
 ): DynamicScoreBreakdown {
   const safeP = price > 0 ? price : params.basePrice
+
+  // ── MÔ HÌNH V2.0 / V2.5: 5-YEAR EXIT VALUE (FV5) ──
+  if (
+    (params.modelVersion === 'v2.5' || params.modelVersion === 'v2') &&
+    params.fv5PerShare &&
+    params.fv5PerShare > 0
+  ) {
+    const isGradeF = params.qgGrade === 'F'
+    const fv5 = params.fv5PerShare
+    const defFv5 =
+      params.defensiveFv5PerShare && params.defensiveFv5PerShare > 0
+        ? params.defensiveFv5PerShare
+        : params.defensiveBaseScore != null
+          ? params.basePrice * Math.pow(1 + params.defensiveBaseScore / 1000, 5)
+          : fv5 * 0.75
+
+    // Nếu người dùng kéo thanh G-Score trong What-If simulator, cho phép nhân điều chỉnh nhẹ tương đối so với 1.0
+    const gAdj = options?.overrideGScore ?? params.gScore ?? 1.0
+    const rawCagrPct = isGradeF ? 0 : (Math.pow(fv5 / safeP, 0.2) - 1) * 100
+    const rawDefCagrPct = isGradeF ? 0 : (Math.pow(defFv5 / safeP, 0.2) - 1) * 100
+
+    const cagrPct = isGradeF ? 0 : rawCagrPct * gAdj
+    const defensiveCagrPct = isGradeF ? 0 : rawDefCagrPct * gAdj
+
+    const score = isGradeF ? 0 : round1(cagrPct * 10)
+    const defensiveScore = isGradeF ? 0 : round1(defensiveCagrPct * 10)
+
+    const yDivPct = params.dividendPerShare > 0 ? (params.dividendPerShare / safeP) * 100 : 0
+    const earningsYieldPct = params.ownerEps > 0 ? (params.ownerEps / safeP) * 100 : 0
+    const yRetPct = Math.max(0, earningsYieldPct - yDivPct)
+    // Phân rã trực quan tương thích 3 cột hiển thị trên web: Cổ tức + Nội sinh lõi + Mở khóa ngoài lõi/tăng trưởng
+    const reinvestPct = Math.max(0, rawDefCagrPct - yDivPct)
+    const rSotpPct = Math.max(0, rawCagrPct - rawDefCagrPct)
+
+    const r = cagrPct / 100
+    const compound100m1Y = round1(100 * Math.pow(1 + r, 1))
+    const compound100m3Y = round1(100 * Math.pow(1 + r, 3))
+    const compound100m5Y = round1(100 * Math.pow(1 + r, 5))
+
+    const sotpRatio = fv5 / safeP
+    const sotpUpsidePct = (sotpRatio - 1) * 100
+    const ownerPe = params.ownerEps > 0 ? round2(safeP / params.ownerEps) : null
+
+    const bearFloorPrice = params.bearFloorPrice ?? null
+    const maxDownsidePct =
+      bearFloorPrice && bearFloorPrice > 0 ? round1(((bearFloorPrice - safeP) / safeP) * 100) : null
+    const upsideDownsideRatio =
+      maxDownsidePct != null && maxDownsidePct < -0.5 && sotpUpsidePct > 0
+        ? round2(sotpUpsidePct / Math.abs(maxDownsidePct))
+        : null
+
+    const thresholds = getGradeThresholds(params.qgGrade)
+    const maxBuyPriceByGrade =
+      thresholds && thresholds.buy < 900
+        ? solveTargetPriceForScore(params, thresholds.buy, options)
+        : null
+
+    return {
+      price: round2(safeP),
+      score,
+      defensiveScore,
+      yDivPct: round2(yDivPct),
+      earningsYieldPct: round2(earningsYieldPct),
+      yRetPct: round2(yRetPct),
+      reinvestPct: round2(reinvestPct),
+      rSotpPct: round2(rSotpPct),
+      rawCagrPct: round2(rawCagrPct),
+      cagrPct: round2(cagrPct),
+      gScore: round2(gAdj),
+      compound100m1Y,
+      compound100m3Y,
+      compound100m5Y,
+      sotpRatio: round2(sotpRatio),
+      sotpUpsidePct: round1(sotpUpsidePct),
+      ownerPe,
+      classification: isGradeF ? 'Loại (Hạng F)' : getScoreClassification(score) || 'Kém Hấp Dẫn',
+      buyPrice200: solveTargetPriceForScore(params, 200, options),
+      buyPrice150: solveTargetPriceForScore(params, 150, options),
+      method: '5yr-exit-v2',
+      modelVersion: params.modelVersion === 'v2.5' ? 'v2.5' : 'v2',
+      qgGrade: params.qgGrade,
+      qgScore: params.qgScore,
+      fv5PerShare: fv5,
+      bearFloorPrice,
+      maxDownsidePct,
+      upsideDownsideRatio,
+      gradeBuyThreshold: thresholds?.buy ?? null,
+      gradeConvictionThreshold: thresholds?.conviction ?? null,
+      maxBuyPriceByGrade,
+    }
+  }
+
+  // ── MÔ HÌNH V1: 3 ĐỘNG CƠ LÃI KÉP ──
   const gScore = options?.overrideGScore ?? params.gScore
   const sotpWeight = options?.overrideSotpWeight ?? params.sotpWeight
   const sotpCap = params.sotpCapPct ?? 8.0
@@ -272,6 +405,20 @@ export function solveTargetPriceForScore(
     overrideSotpWeight?: number
   }
 ): number | null {
+  // Mô hình V2 / V2.5 (5-Year Exit Value): công thức đóng chính xác P* = FV5 / (1 + CAGR*)^5
+  if (
+    (params.modelVersion === 'v2.5' || params.modelVersion === 'v2') &&
+    params.fv5PerShare &&
+    params.fv5PerShare > 0
+  ) {
+    if (params.qgGrade === 'F' || targetScore <= 0) return null
+    const gAdj = options?.overrideGScore ?? params.gScore ?? 1.0
+    if (gAdj <= 0) return null
+    const targetCagr = targetScore / (1000 * gAdj)
+    const pStar = params.fv5PerShare / Math.pow(1 + targetCagr, 5)
+    return pStar > 0 && isFinite(pStar) ? round2(pStar) : null
+  }
+
   const gScore = options?.overrideGScore ?? params.gScore
   const sotpWeight = options?.overrideSotpWeight ?? params.sotpWeight
   const sotpCap = params.sotpCapPct ?? 8.0

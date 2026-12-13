@@ -13,6 +13,7 @@
 
 import http from 'node:http'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -50,20 +51,29 @@ const PATHS = {
   pdfBaseDir: 'D:\\hoc\\lap trinh\\tai-lieu-BCTC',
   pdfOutputRoot: 'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat',
   pdfDoneDir: 'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\da_hoan_thanh',
+  downloadsDir: path.join(os.homedir(), 'Downloads'),
 }
 
 const PDF_PROMPT_PRESETS = {
   bctc: [
     'Hãy giúp tôi chuyển đổi đợt Báo cáo tài chính (PDF) tiếp theo sang định dạng Markdown (.md).',
     '- Dùng `read_file` đọc trực tiếp các trang BCTC (Báo cáo tình hình tài chính, Báo cáo KQKD, Báo cáo LCTT, Thuyết minh chi tiết).',
-    '- Bảo toàn 100% tính chính xác của các con số, mã số, cột thuyết minh, số cuối kỳ/đầu năm, kỳ này/kỳ trước. Giữ nguyên 100% nội dung các chú thích chân trang, ghi chú đánh dấu sao (*), dấu (**) .... Định dạng bảng chuẩn.',
+    '- Bảo toàn 100% tính chính xác của các con số, mã số, cột thuyết minh, số cuối kỳ/đầu năm, kỳ này/kỳ trước. Giữ nguyên 100% nội dung các chú thích chân trang, ghi chú đánh dấu sao (*), dấu (**) ..... Định dạng bảng chuẩn.',
     '- Lược bỏ phần chữ lý thuyết về chính sách kế toán áp dụng (Mục "Chuẩn mực và chính sách kế toán áp dụng") để tiết kiệm dung lượng, chỉ giữ lại tiêu đề tóm lược.',
     '- NỐI THÊM PHẦN GIẢI TRÌNH: Nếu mã cổ phiếu có file PDF giải trình kèm theo, dùng `read_file` đọc và nối thêm một mục riêng ở cuối file Markdown nói về lí do thay đổi doanh thu, lợi nhuận.',
   ].join('\n'),
   bctn: [
-    'Hãy giúp tôi chuyển đổi file Báo cáo thường niên (PDF) đính kèm sang định dạng Markdown (.md) chi tiết, giữ nguyên 100% số liệu quan trọng.',
-    '- Bảo toàn đầy đủ các bảng số liệu sản lượng, doanh thu theo mảng, công suất nhà máy, quỹ đất/dự án đang triển khai, kế hoạch kinh doanh năm tới, cơ cấu cổ đông lớn và đầu tư CapEx.',
-    '- Lược bỏ các trang ảnh bìa, khẩu hiệu chung chung và văn bản hành chính rườm rà; định dạng bảng Markdown chuẩn để dễ phân tích tài chính.',
+    'Hãy giúp tôi chuyển đổi 01 Báo cáo thường niên (PDF) tiếp theo sang định dạng Markdown (.md) để làm cơ sở dữ liệu phân tích chuyên sâu cổ phiếu',
+    '',
+    '1. ĐỌC CUỐN CHIẾU THEO CỤM TRANG: Không đọc toàn bộ file trong 1 lần. Hãy gọi `read_file` theo từng cụm 10–12 trang cho đến hết Mục V (Quản trị công ty).',
+    '',
+    '2. NGẮT ĐỌC SỚM: BỎ QUA toàn bộ phần *Báo cáo tài chính kiểm toán*. Dừng gọi `read_file` ngay khi chạm đến trang bắt đầu phần Báo cáo tài chính.',
+    '',
+    '3. XỬ LÝ SONG NGỮ: Nếu báo cáo trình bày song ngữ Việt - Anh, CHỈ trích xuất đầy đủ phần tiếng Việt (chỉ giữ tên tiếng Anh của cổ đông/đối tác nước ngoài và thuật ngữ kỹ thuật đi kèm), bỏ qua đoạn dịch tiếng Anh để tiết kiệm bộ nhớ.',
+    '',
+    'YÊU CẦU BẢO TOÀN DỮ LIỆU (Bảo toàn 100% dữ liệu chi tiết):',
+    '',
+    'Chuyển đổi đầy đủ 100% nội dung từ trang đầu đến hết phần Quản trị công ty. Bảo toàn 100% dữ liệu chi tiết, KHÔNG viết lướt các đoạn giải trình và phải trích xuất đầy đủ, trình bày toàn bộ số liệu dạng bảng bằng Markdown Table chuẩn, giữ nguyên đơn vị tính và số lẻ chính xác như bản gốc.',
   ].join('\n'),
   agm: [
     'Hãy giúp tôi chuyển đổi toàn bộ tài liệu / Nghị quyết / Biên bản họp ĐHĐCĐ (PDF) đính kèm sang định dạng Markdown (.md) đầy đủ.',
@@ -82,7 +92,7 @@ const SOURCE_BUCKETS = [
 ]
 
 const JSON_INSTRUCTION_SUFFIX =
-  '\n\n(Lưu ý định dạng: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/EPS/cổ tức quy đổi sang đơn vị nghìn đồng/cp, ví dụ 12650đ ghi 12.65).'
+  '\n\n(Lưu ý định dạng V2.5: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v2.5","ticker":"...","basePrice":...,"fv5PerShare":...,"defensiveFv5PerShare":...,"bearFloorPrice":...,"dividendPerShare":...,"ownerEps":...,"qgGrade":"B","qgScore":7.0,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/FV5/giá sàn/cổ tức/EPS quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).'
 
 fs.mkdirSync(PATHS.bundlesDir, { recursive: true })
 fs.mkdirSync(PATHS.eventsDir, { recursive: true })
@@ -119,10 +129,11 @@ function loadQueueState() {
     appendJsonInstruction: false,
     pdfConfig: {
       sourceSubdir: '', // '' = gốc D:\hoc\lap trinh\tai-lieu-BCTC, hoặc 'sau', 'sau 2'...
-      targetSubdir: 'Quy_3_2026',
+      targetSubdir: 'AUTO', // 'AUTO' = tự nhận diện thư mục đích (Quy_3_2026 / BCTC_2025 / BCTN_2025 / Ban_Nien_2026...)
       promptPreset: 'bctc',
       customPrompt: '',
       moveToDone: true,
+      autoWatchDownloads: true,
     },
     pdfInProgress: {}, // { jobId: isoTimestamp }
     pdfSavedHistory: [], // [{ ticker, fileName, targetSubdir, movedCount, sizeKB, savedAt }]
@@ -165,10 +176,14 @@ function scanAvailableTickers() {
   const scoringParams = loadJsonSafe(PATHS.scoringParamsJson, {})
 
   const scoredMap = new Map()
+  const hasV25Set = new Set()
   for (const r of Array.isArray(snapshot) ? snapshot : []) {
     const t = String(r.ticker || '').toUpperCase().trim()
     if (!t || t === 'MACRO') continue
     const p = scoringParams[r.slug]
+    if (p?.modelVersion === 'v2.5' || /\bv2\.5\b/i.test(r.title || r.filename || '')) {
+      hasV25Set.add(t)
+    }
     const prev = scoredMap.get(t)
     const isPrimary = p ? p.isPrimaryForTicker !== false : true
     if (!prev || isPrimary) {
@@ -177,6 +192,8 @@ function scanAvailableTickers() {
         score: p?.baseScore ?? r.score ?? null,
         date: r.date || '',
         hasParams: Boolean(p),
+        modelVersion: p?.modelVersion || (/\bv2\.5\b/i.test(r.title || '') ? 'v2.5' : /\bv2\b/i.test(r.title || '') ? 'v2' : 'v1'),
+        qgGrade: p?.qgGrade || null,
       })
     }
   }
@@ -258,6 +275,10 @@ function scanAvailableTickers() {
         defaultInclude,
       })),
       alreadyScored: Boolean(scored),
+      hasV2: hasV25Set.has(ticker),
+      hasV25: hasV25Set.has(ticker),
+      modelVersion: scored?.modelVersion ?? null,
+      qgGrade: scored?.qgGrade ?? null,
       existingScore: scored?.score ?? null,
       existingDate: scored?.date ?? null,
       existingSlug: scored?.slug ?? null,
@@ -461,28 +482,31 @@ async function saveReportPipeline(payload) {
     : parsed.params
 
   const calc = finalParams?.basePrice > 0 ? computeThreeEngineScore(finalParams, finalParams.basePrice) : null
+  // Từ nay 100% báo cáo mới đều theo chuẩn V2.5 và đặt tên "{TICKER} V2.docx" để phân biệt với báo cáo cũ
+  const isV2 = true
+  const verTag = 'v2.5'
   const finalScore = finalParams?.baseScore || calc?.score || null
   const finalPrice = finalParams?.basePrice || normalizePriceK(priceHint) || null
-  const finalSotp = finalParams?.sotpPerShare || null
+  const finalSotp = finalParams?.fv5PerShare || finalParams?.sotpPerShare || null
   const upside =
     finalSotp && finalPrice && finalPrice > 0
       ? Math.round(((finalSotp - finalPrice) / finalPrice) * 1000) / 10
       : null
-  const classification = getScoreClassification(finalScore)
+  const classification = finalParams?.qgGrade === 'F' ? 'Loại (Hạng F)' : getScoreClassification(finalScore)
 
-  // Xác định slug & tên file chuẩn (tránh ghi đè báo cáo ngày cũ của cùng 1 mã)
+  // Xác định slug & tên file chuẩn mới: "{TICKER} V2.docx" -> "{ticker}-{ticker}-v2"
   const snapshot = loadJsonSafe(PATHS.snapshotJson, [])
   const scoringParams = loadJsonSafe(PATHS.scoringParamsJson, {})
 
-  const defaultSlug = `${ticker.toLowerCase()}-${ticker.toLowerCase()}-diem`
+  const defaultSlug = `${ticker.toLowerCase()}-${ticker.toLowerCase()}-v2`
   const existingDefault = snapshot.find((r) => r.slug === defaultSlug)
 
   let slug = defaultSlug
-  let baseTitle = `${ticker} điểm`
+  let baseTitle = `${ticker} V2`
   if (existingDefault && existingDefault.date && existingDefault.date !== today.ddmmyyyy) {
-    // Đã có bản nghiên cứu ngày cũ với slug mặc định -> tạo bản mới có ngày để giữ lịch sử
-    slug = `${ticker.toLowerCase()}-${ticker.toLowerCase()}-diem-${today.dashDate}`
-    baseTitle = `${ticker} điểm ${today.dotDate}`
+    // Đã có bản V2 ngày cũ -> thêm ngày để giữ lịch sử
+    slug = `${defaultSlug}-${today.dashDate}`
+    baseTitle = `${ticker} V2 ${today.dotDate}`
   }
 
   const docxFilename = `${baseTitle}.docx`
@@ -564,14 +588,17 @@ async function saveReportPipeline(payload) {
     saveJsonAtomic(PATHS.livePricesJson, lp)
   }
 
-  // 5. Cập nhật data/nghien_cuu_ai_scoring_params.json (nếu đủ tham số 3 động cơ)
+  // 5. Cập nhật data/nghien_cuu_ai_scoring_params.json (hỗ trợ cả V2 5-Year Exit Value và V1 3 động cơ)
   let paramsSaved = false
-  const paramsValid =
-    finalParams &&
-    finalParams.basePrice > 0 &&
-    finalParams.ownerEps > 0 &&
-    finalParams.sotpPerShare > 0 &&
-    finalParams.gScore > 0
+  const paramsValid = isV2
+    ? Boolean(finalParams && finalParams.basePrice > 0 && (finalParams.fv5PerShare > 0 || finalParams.qgGrade === 'F'))
+    : Boolean(
+        finalParams &&
+          finalParams.basePrice > 0 &&
+          finalParams.ownerEps > 0 &&
+          finalParams.sotpPerShare > 0 &&
+          finalParams.gScore > 0
+      )
 
   if (paramsValid) {
     // Hạ các bản cũ cùng mã cổ phiếu xuống isPrimaryForTicker: false
@@ -585,17 +612,29 @@ async function saveReportPipeline(payload) {
     }
 
     scoringParams[slug] = {
+      modelVersion: verTag,
       basePrice: Number(finalParams.basePrice),
       dividendPerShare: Number(finalParams.dividendPerShare || 0),
-      ownerEps: Number(finalParams.ownerEps),
-      kRoic: Number(finalParams.kRoic),
-      sotpPerShare: Number(finalParams.sotpPerShare),
+      ownerEps: Number(finalParams.ownerEps || 0),
+      kRoic: Number(finalParams.kRoic || 1.0),
+      sotpPerShare: Number(isV2 ? finalParams.fv5PerShare || finalParams.sotpPerShare || 0 : finalParams.sotpPerShare),
       sotpWeight: Number(finalParams.sotpWeight ?? 0.15),
-      gScore: Number(finalParams.gScore),
+      gScore: Number(finalParams.gScore || 1.0),
+      ...(isV2
+        ? {
+            fv5PerShare: Number(finalParams.fv5PerShare || 0),
+            defensiveFv5PerShare: Number(finalParams.defensiveFv5PerShare || 0),
+            ...(finalParams.bearFloorPrice ? { bearFloorPrice: Number(finalParams.bearFloorPrice) } : {}),
+            ...(finalParams.qgGrade ? { qgGrade: String(finalParams.qgGrade).toUpperCase() } : {}),
+            ...(finalParams.qgScore != null ? { qgScore: Number(finalParams.qgScore) } : {}),
+          }
+        : {}),
       baseScore: Number(finalScore ?? calc?.score ?? 0),
       defensiveBaseScore: Number(finalParams.defensiveBaseScore || calc?.defensiveScore || 0),
       reportPeriod: String(finalParams.reportPeriod || 'Q3/2026'),
-      note: `Cập nhật BCTC Q3/2026 (${today.ddmmyyyy})`,
+      note: isV2
+        ? `Chuẩn V2.5 — 5-Year Exit Value (${today.ddmmyyyy})`
+        : `Cập nhật BCTC Q3/2026 (${today.ddmmyyyy})`,
       isPrimaryForTicker: true,
     }
     saveJsonAtomic(PATHS.scoringParamsJson, scoringParams)
@@ -1739,6 +1778,236 @@ function saveExtractedPdfMarkdown(payload = {}) {
 }
 
 // ============================================================================
+// TỰ ĐỘNG CANH THƯ MỤC DOWNLOADS -> ĐỔI TÊN CHUẨN & ĐƯA VÀO ĐÚNG THƯ MỤC ĐÍCH
+// ============================================================================
+
+let lastAutoDownloadEvent = null // { id, origName, ticker, fileName, targetSubdir, outPath, sizeKB, savedAt }
+const downloadsStartTimeMs = Date.now()
+const processedDownloadKeys = new Set()
+
+const DL_NON_TICKER = new Set([
+  'VND', 'USD', 'PDF', 'DOC', 'BCT', 'AGM', 'QTR', 'NAM', 'QUY', 'HOA', 'CON',
+  'THE', 'ALL', 'PRO', 'VIP', 'ROE', 'ROA', 'EPS', 'NAV', 'YOY', 'QOQ', 'CTT',
+  'TNH', 'Cty', 'CTY', 'Báo', 'BAO', 'CAO', 'TAI', 'CHI', 'MOT', 'HAI', 'BON',
+])
+
+/**
+ * Tự nhận diện Mã CK, Thư mục đích (Quy_3_2026 / BCTC_2025 / BCTN_2025 / Ban_Nien_2026 / AGM_2026) & Phạm vi (HN/me/'')
+ * từ tên file tải về + nội dung Markdown bên trong.
+ */
+function detectDownloadedReportMeta(origFileName, content, hints = {}) {
+  const head = String(content || '').slice(0, 2600)
+  const headLow = head.toLowerCase()
+  const nameRaw = String(origFileName || '')
+  const nameLow = nameRaw.toLowerCase()
+  const combinedLow = `${nameLow}\n${headLow}`
+
+  // 1. Nhận diện mã cổ phiếu (3 ký tự IN HOA)
+  let ticker = String(hints.tickerHint || '').toUpperCase().trim()
+  if (!/^[A-Z0-9]{3}$/.test(ticker)) {
+    ticker = ''
+    const patterns = [
+      /Mã(?:\s+chứng\s+khoán|\s+CK|\s+cổ\s+phiếu)?\s*[:\-\*]+\s*\**([A-Z0-9]{3})\b/i,
+      /\((?:HOSE|HNX|UPCOM|UPCoM|Mã(?:\s+CK)?)[:\s]+([A-Z0-9]{3})\)/i,
+      /[-–_]\s*([A-Z0-9]{3})(?:\.[a-z]+)?$/i,
+      /^([A-Z0-9]{3})[_\-\s]/,
+      /\b([A-Z]{3})\b(?=\s*[-–]\s*(?:BCTC|BCTN|Báo cáo))/i,
+    ]
+    for (const src of [nameRaw, head]) {
+      for (const re of patterns) {
+        const m = src.match(re)
+        if (m && m[1]) {
+          const cand = m[1].toUpperCase()
+          if (/^[A-Z0-9]{3}$/.test(cand) && !DL_NON_TICKER.has(cand)) {
+            ticker = cand
+            break
+          }
+        }
+      }
+      if (ticker) break
+    }
+  }
+
+  // 2. Nhận diện thư mục đích (nếu người dùng không ép cứng hoặc chọn AUTO)
+  let targetSubdir = String(hints.targetSubdir || '').trim()
+  if (!targetSubdir || targetSubdir.toUpperCase() === 'AUTO') {
+    const isBctn = /báo cáo thường niên|bao cao thuong nien|\bbctn\b|annual report/.test(combinedLow)
+    const isAgm = /đại hội đồng cổ đông|đhđcđ|dhdcd|\bagm\b|nghị quyết đại hội/.test(combinedLow)
+
+    if (isBctn) {
+      const yrM = combinedLow.match(/(?:thường niên|thuong nien|bctn|annual report)[^\d]{0,16}(202\d)/) ||
+        combinedLow.match(/\b(202[4-9])\b/)
+      const yr = yrM ? yrM[1] : '2025'
+      targetSubdir = `BCTN_${yr}`
+    } else if (isAgm) {
+      const yrM = combinedLow.match(/\b(202[5-9])\b/)
+      targetSubdir = `AGM_${yrM ? yrM[1] : '2026'}`
+    } else if (/bán niên|ban nien|6 tháng đầu năm|giữa niên độ|30\/06\/202\d|30 tháng 0?6 năm 202\d/.test(combinedLow)) {
+      const yrM = combinedLow.match(/(?:202[5-9])/)
+      targetSubdir = `Ban_Nien_${yrM ? yrM[0] : '2026'}`
+    } else if (/quý\s*(?:0?3|iii)\b|quy\s*0?3\b|\bq3[\s_\/\-]?202\d|30\/09\/202\d|30 tháng 0?9 năm 202\d/.test(combinedLow)) {
+      const yrM = combinedLow.match(/(?:quý\s*(?:0?3|iii)|quy\s*0?3|q3|30\/09\/|tháng 0?9 năm)[^\d]{0,12}(202\d)/) ||
+        combinedLow.match(/\b(202[5-9])\b/)
+      targetSubdir = `Quy_3_${yrM ? yrM[1] : '2026'}`
+    } else if (/quý\s*(?:0?4|iv)\b|quy\s*0?4\b|\bq4[\s_\/\-]?202\d/.test(combinedLow)) {
+      const yrM = combinedLow.match(/\b(202[5-9])\b/)
+      targetSubdir = `Quy_4_${yrM ? yrM[1] : '2026'}`
+    } else if (/quý\s*(?:0?1|i)\b|quy\s*0?1\b|\bq1[\s_\/\-]?202\d|31\/03\/202\d/.test(combinedLow)) {
+      const yrM = combinedLow.match(/\b(202[5-9])\b/)
+      targetSubdir = `Quy_1_${yrM ? yrM[1] : '2026'}`
+    } else if (/quý\s*(?:0?2|ii)\b|quy\s*0?2\b|\bq2[\s_\/\-]?202\d/.test(combinedLow)) {
+      const yrM = combinedLow.match(/\b(202[5-9])\b/)
+      targetSubdir = `Quy_2_${yrM ? yrM[1] : '2026'}`
+    } else if (/năm tài chính kết thúc ngày 31\/12\/(202\d)|kiểm toán[^\n]{0,30}(202\d)|bctc[^\n]{0,25}(202\d)/.test(combinedLow)) {
+      const yrM =
+        combinedLow.match(/31\/12\/(202\d)/) ||
+        combinedLow.match(/năm\s+(202\d)/) ||
+        combinedLow.match(/\b(202[4-9])\b/)
+      targetSubdir = `BCTC_${yrM ? yrM[1] : '2025'}`
+    } else {
+      targetSubdir = 'Quy_3_2026'
+    }
+  }
+
+  // 3. Nhận diện phạm vi Hợp nhất (HN) / Công ty mẹ (me) / Độc lập ('')
+  let scope = ''
+  if (!/^bctn_|^agm_/i.test(targetSubdir)) {
+    const scopeText = `${nameLow}\n${headLow.slice(0, 1400)}`
+    if (/hợp nhất|hop nhat|_hn\b|consolidated/.test(scopeText)) {
+      scope = 'HN'
+    } else if (/báo cáo tài chính riêng|công ty mẹ|cong ty me|_me\b|separate financial/.test(scopeText)) {
+      scope = 'me'
+    }
+  }
+
+  const outFileName = ticker ? buildSuggestedMdFileName(ticker, targetSubdir, scope, content) : ''
+  return { ticker, targetSubdir, scope, outFileName }
+}
+
+/**
+ * Xử lý 1 file .md/.txt từ Downloads -> đổi tên chuẩn & chuyển thẳng vào ket_qua_trich_xuat/{targetSubdir}
+ */
+function processDownloadedFile(fullPath, hints = {}) {
+  if (!fs.existsSync(fullPath)) throw new Error('File không còn tồn tại trong Downloads.')
+  const origName = path.basename(fullPath)
+  const raw = fs.readFileSync(fullPath, 'utf8')
+  const cleanMd = stripScoringParamsBlock(raw).trim()
+  if (cleanMd.length < 120) {
+    throw new Error(`File "${origName}" quá ngắn (${cleanMd.length} ký tự), không giống báo cáo Markdown.`)
+  }
+
+  const meta = detectDownloadedReportMeta(origName, cleanMd, hints)
+  if (!meta.ticker) {
+    throw new Error(`Không nhận diện được mã cổ phiếu 3 ký tự trong "${origName}". Hãy gõ mã vào ô Auto trên hộp Studio rồi bấm "📥 Bắt Downloads"!`)
+  }
+
+  let outFileName = String(hints.fileName || meta.outFileName || '').trim()
+  if (!outFileName.toLowerCase().endsWith('.md')) outFileName += '.md'
+
+  const outDir = path.join(PATHS.pdfOutputRoot, meta.targetSubdir)
+  fs.mkdirSync(outDir, { recursive: true })
+  const outPath = path.join(outDir, outFileName)
+  fs.writeFileSync(outPath, cleanMd + '\n', 'utf8')
+
+  // Xóa file tạm trong Downloads sau khi đã chuyển an toàn vào thư mục đích
+  try {
+    fs.unlinkSync(fullPath)
+  } catch {}
+
+  const sizeKB = Math.round((Buffer.byteLength(cleanMd, 'utf8') / 1024) * 10) / 10
+  const ev = {
+    id: `dl_${Date.now()}`,
+    origName,
+    ticker: meta.ticker,
+    fileName: outFileName,
+    targetSubdir: meta.targetSubdir,
+    outPath,
+    sizeKB,
+    savedAt: new Date().toISOString(),
+  }
+  lastAutoDownloadEvent = ev
+
+  const qState = loadQueueState()
+  qState.pdfSavedHistory.unshift({
+    ticker: meta.ticker,
+    fileName: outFileName,
+    targetSubdir: meta.targetSubdir,
+    outPath,
+    sizeKB,
+    movedCount: 0,
+    source: 'downloads-auto',
+    savedAt: ev.savedAt,
+  })
+  qState.pdfSavedHistory = qState.pdfSavedHistory.slice(0, 100)
+  saveQueueState(qState)
+
+  console.log(`[Downloads Auto] ${origName} -> ${meta.targetSubdir}\\${outFileName} (${sizeKB} KB)`)
+  return ev
+}
+
+/**
+ * Tìm file .md / .txt mới nhất trong thư mục Downloads (do người dùng vừa bấm tải từ Gemini Canvas)
+ */
+function findLatestCandidateInDownloads(maxAgeMs = 10 * 60 * 1000, requireAfterBoot = false) {
+  if (!fs.existsSync(PATHS.downloadsDir)) return null
+  const now = Date.now()
+  let best = null
+  try {
+    for (const ent of fs.readdirSync(PATHS.downloadsDir, { withFileTypes: true })) {
+      if (!ent.isFile()) continue
+      const low = ent.name.toLowerCase()
+      if (!low.endsWith('.md') && !low.endsWith('.txt')) continue
+      if (low.includes('.crdownload') || low.startsWith('~$')) continue
+      const fullPath = path.join(PATHS.downloadsDir, ent.name)
+      let st
+      try {
+        st = fs.statSync(fullPath)
+      } catch {
+        continue
+      }
+      if (st.size < 300) continue
+      if (requireAfterBoot && st.mtimeMs < downloadsStartTimeMs - 2000) continue
+      if (now - st.mtimeMs > maxAgeMs) continue
+      // Đảm bảo file đã ghi xong ổn định tối thiểu 700ms
+      if (now - st.mtimeMs < 700) continue
+      const key = `${ent.name}:${st.size}:${Math.floor(st.mtimeMs / 1000)}`
+      if (requireAfterBoot && processedDownloadKeys.has(key)) continue
+      if (!best || st.mtimeMs > best.mtimeMs) {
+        best = { fullPath, name: ent.name, size: st.size, mtimeMs: st.mtimeMs, key }
+      }
+    }
+  } catch {}
+  return best
+}
+
+// Vòng lặp canh thư mục Downloads mỗi 1.5 giây (siêu nhẹ, chỉ bắt file .md/.txt báo cáo mới tải từ Gemini Canvas)
+setInterval(() => {
+  try {
+    const qState = loadQueueState()
+    if (qState.pdfConfig?.autoWatchDownloads === false) return
+    const cand = findLatestCandidateInDownloads(5 * 60 * 1000, true)
+    if (!cand) return
+
+    // Kiểm tra nhanh xem có đúng file báo cáo BCTC/BCTN/AGM không (tránh bắt nhầm file .txt linh tinh!)
+    const sample = fs.readFileSync(cand.fullPath, 'utf8').slice(0, 3000).toLowerCase()
+    const looksLikeReport =
+      cand.name.toLowerCase().endsWith('.md') ||
+      /báo cáo tài chính|báo cáo thường niên|bảng cân đối kế toán|báo cáo kết quả hoạt động|thuyết minh báo cáo|mã chứng khoán|bctc|bctn/.test(sample)
+    if (!looksLikeReport) {
+      processedDownloadKeys.add(cand.key)
+      return
+    }
+
+    processedDownloadKeys.add(cand.key)
+    processDownloadedFile(cand.fullPath, {
+      targetSubdir: qState.pdfConfig?.targetSubdir || 'AUTO',
+    })
+  } catch (err) {
+    console.warn('[Downloads Auto] Bỏ qua file chưa rõ mã:', err?.message || err)
+  }
+}, 1500)
+
+// ============================================================================
 // HTTP Server
 // ============================================================================
 
@@ -1833,12 +2102,14 @@ const server = http.createServer(async (req, res) => {
             }
           : null,
         pdfSummary: (() => {
-          const s = scanPdfJobs()
+          const qSt = loadQueueState()
           return {
-            sourceSubdir: s.sourceSubdir,
-            targetSubdir: s.targetSubdir,
-            pendingCount: s.pendingCount,
-            totalJobs: s.jobs.length,
+            sourceSubdir: qSt.pdfConfig.sourceSubdir,
+            targetSubdir: qSt.pdfConfig.targetSubdir || 'AUTO',
+            autoWatchDownloads: qSt.pdfConfig.autoWatchDownloads !== false,
+            downloadsDir: PATHS.downloadsDir,
+            lastAutoDownload: lastAutoDownloadEvent,
+            savedCount: (qSt.pdfSavedHistory || []).length,
           }
         })(),
       })
@@ -1925,9 +2196,43 @@ const server = http.createServer(async (req, res) => {
       if (body.promptPreset) qState.pdfConfig.promptPreset = String(body.promptPreset)
       if (body.customPrompt !== undefined) qState.pdfConfig.customPrompt = String(body.customPrompt)
       if (typeof body.moveToDone === 'boolean') qState.pdfConfig.moveToDone = body.moveToDone
+      if (typeof body.autoWatchDownloads === 'boolean') qState.pdfConfig.autoWatchDownloads = body.autoWatchDownloads
       if (body.clearInProgress) qState.pdfInProgress = {}
       saveQueueState(qState)
       sendJson(res, 200, { ok: true, config: qState.pdfConfig })
+      return
+    }
+
+    if (req.method === 'GET' && pathname === '/api/pdf/prompts') {
+      const qState = loadQueueState()
+      sendJson(res, 200, {
+        ok: true,
+        prompts: PDF_PROMPT_PRESETS,
+        config: qState.pdfConfig,
+        targetSubdirs: ['AUTO', ...listPdfTargetSubdirs()],
+        downloadsDir: PATHS.downloadsDir,
+        lastAutoDownload: lastAutoDownloadEvent,
+      })
+      return
+    }
+
+    if (req.method === 'POST' && pathname === '/api/pdf/grab-download') {
+      const body = await readBodyJson(req)
+      const cand = findLatestCandidateInDownloads(30 * 60 * 1000, false)
+      if (!cand) {
+        sendJson(res, 404, {
+          ok: false,
+          error: `Không thấy file .md/.txt nào mới tải trong "${PATHS.downloadsDir}" (30 phút gần nhất). Hãy bấm Xuất/Tải xuống trên Gemini Canvas trước!`,
+        })
+        return
+      }
+      const qState = loadQueueState()
+      const ev = processDownloadedFile(cand.fullPath, {
+        tickerHint: body.ticker || '',
+        targetSubdir: body.targetSubdir || qState.pdfConfig?.targetSubdir || 'AUTO',
+        fileName: body.fileName || '',
+      })
+      sendJson(res, 200, { ok: true, ...ev })
       return
     }
 

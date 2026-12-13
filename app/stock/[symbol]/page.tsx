@@ -32,6 +32,9 @@ import { getStockArticles, getStockArticlesAsync } from '@/lib/stock-articles-se
 import { getLocalPriceWeekly, getLocalStockCandles, getStockCandles } from '@/lib/stock-price-history-service'
 import { getCompanyWebsiteMeta } from '@/lib/company-website-service'
 import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
+import { scanStockRedFlags } from '@/lib/red-flag-scanner'
+import { getStockNowcast } from '@/lib/nowcast-service'
+import { getSmartMoneyRadar } from '@/lib/smart-money-radar'
 
 // Tối ưu hóa bộ nhớ đệm CDN Edge Vercel (ISR) 24 giờ (86400 giây):
 // BCTC và hồ sơ cổ phiếu được lưu cache CDN, giúp tải siêu tốc < 50ms và tiết kiệm hạn mức ISR Vercel
@@ -286,6 +289,36 @@ export default async function StockDetailPage({
   // Danh mục file PDF/ZIP BCTC kiểm toán gốc & các cổng công bố thông tin chính thức
   const bctcDocuments = getCompanyBctcDocuments(ticker, companyWebsiteMeta?.website)
 
+  // Quét 6 cờ rủi ro cổ đông tự động từ BCTC, Kiểm toán & Cổ tức (0ms extra DB query)
+  const latestRoe =
+    manifestItem.roe ??
+    (stockData.financials && stockData.financials.length > 0
+      ? stockData.financials[stockData.financials.length - 1]?.roe ?? null
+      : null)
+  const redFlagScan = scanStockRedFlags({
+    ticker,
+    companyName: stockData.company.name,
+    sector: stockData.company.sector,
+    icbL1: stockData.company.icb_l1,
+    fsQuarter: financialStatementsQuarter,
+    fsAnnual: financialStatementsAnnual,
+    evaluationData,
+    dividendHistory,
+    roe: latestRoe,
+  })
+
+  // Tín hiệu sớm trước BCTC (Nowcast 4 ngành thực địa: Cảng biển, Điện, Thủy sản, Hải quan)
+  const nowcastSignal = getStockNowcast(ticker)
+
+  // Radar Dòng tiền Thông minh 90 ngày (CTCK Target Revision + 73 Quỹ Mở + Giao dịch Nội bộ)
+  const currentPriceVnd =
+    evaluationData?.price != null
+      ? evaluationData.price
+      : stockData.market?.price != null
+      ? stockData.market.price * 1000
+      : null
+  const smartMoneyRadar = getSmartMoneyRadar(ticker, stockData.company.name, currentPriceVnd)
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
@@ -333,6 +366,9 @@ export default async function StockDetailPage({
           companyWebsiteMeta={companyWebsiteMeta}
           bctcDocuments={bctcDocuments}
           initialCandles={initialCandles}
+          redFlagScan={redFlagScan}
+          nowcastSignal={nowcastSignal}
+          smartMoneyRadar={smartMoneyRadar}
         />
         </div>
       </main>

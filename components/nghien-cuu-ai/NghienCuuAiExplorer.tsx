@@ -939,9 +939,9 @@ export function NghienCuuAiExplorer({
                               </b>
                             </div>
                             <div className="text-[#9EACB9]">
-                              SOTP{' '}
+                              {bd.modelVersion === 'v2.5' || bd.modelVersion === 'v2' ? 'Mục tiêu 5N ' : 'SOTP '}
                               <b className="font-mono text-white">
-                                {report.scoringParams?.sotpPerShare.toFixed(1)}k
+                                {(bd.fv5PerShare ?? report.scoringParams?.sotpPerShare)?.toFixed(1)}k
                               </b>
                               {bd.sotpUpsidePct != null && (
                                 <span
@@ -955,6 +955,19 @@ export function NghienCuuAiExplorer({
                                 </span>
                               )}
                             </div>
+                            {(bd.modelVersion === 'v2.5' || bd.modelVersion === 'v2') && bd.qgGrade && (
+                              <div className="flex items-center gap-1.5 text-[10px]">
+                                <span className="rounded bg-emerald-500/20 border border-emerald-500/35 px-1.5 py-0.2 font-mono font-bold text-emerald-300">
+                                  {bd.modelVersion.toUpperCase()} · Hạng {bd.qgGrade}
+                                  {bd.qgScore != null ? ` (${bd.qgScore.toFixed(1)})` : ''}
+                                </span>
+                                {bd.maxDownsidePct != null && (
+                                  <span className="font-mono text-rose-300/90" title="Bear Case Floor ngắn hạn">
+                                    Sàn {bd.bearFloorPrice?.toFixed(1)}k ({bd.maxDownsidePct.toFixed(0)}%)
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
 
                           <ScoreSparkline

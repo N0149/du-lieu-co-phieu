@@ -228,9 +228,9 @@
           <button class="btn btn-sm" onclick="copyCustomInstruction()">📋 Copy hướng dẫn</button>
         </div>
       </div>
-      <div class="code-snippet" id="customInstructionText">Cuối mỗi báo cáo chấm điểm, hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường:
-{"ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"}
-(Tất cả giá/EPS/cổ tức quy đổi sang đơn vị nghìn đồng/cp, ví dụ 12.650đ ghi 12.65).</div>
+      <div class="code-snippet" id="customInstructionText">Cuối mỗi báo cáo chấm điểm V2.5, hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường:
+{"modelVersion":"v2.5","ticker":"...","basePrice":...,"fv5PerShare":...,"defensiveFv5PerShare":...,"bearFloorPrice":...,"dividendPerShare":...,"ownerEps":...,"qgGrade":"B","qgScore":7.0,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"}
+(Tất cả giá/FV5/giá sàn/cổ tức/EPS quy đổi sang đơn vị nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).</div>
     </div>
 
     <div id="publishLog" class="log-box"></div>
@@ -266,6 +266,7 @@
 
         <div class="tabs">
           <button class="tab active" data-filter="rich" onclick="setFilter('rich', this)">🔥 Chưa chấm (Có Q3)</button>
+          <button class="tab" data-filter="needv2" onclick="setFilter('needv2', this)">🆕 Chưa lên V2.5</button>
           <button class="tab" data-filter="unscored" onclick="setFilter('unscored', this)">Tất cả chưa chấm</button>
           <button class="tab" data-filter="custom" onclick="setFilter('custom', this)">⭐ Hàng đợi riêng</button>
           <button class="tab" data-filter="scored" onclick="setFilter('scored', this)">✅ Đã chấm</button>
@@ -473,18 +474,18 @@
           </div>
           <div class="row" style="justify-content:space-between;">
             <label class="switch-label">
-              <input type="checkbox" id="chkPdfMoveDone" checked onchange="savePdfConfigAndScan()" />
-              Lưu xong tự chuyển PDF gốc vào <code>da_hoan_thanh</code>
+              <input type="checkbox" id="chkPdfAutoWatch" checked onchange="savePdfConfigAndScan()" />
+              👀 Tự canh thư mục <code>Downloads</code> (tải .md từ Gemini xong tự đổi tên &amp; lưu đúng thư mục)
             </label>
             <div class="row">
-              <button class="btn btn-sm" onclick="clearPdfInProgress()">🔄 Nhả gói đang chạy</button>
+              <button class="btn btn-emerald btn-sm" onclick="grabLatestDownloadFromStudio()">📥 Bắt file Downloads ngay</button>
               <button class="btn btn-sm" onclick="loadPdfScan()">↻ Quét lại</button>
             </div>
           </div>
         </div>
 
         <div class="info-banner" style="margin-bottom:10px;padding:8px 11px;">
-          👉 Mở tab Gemini → trên hộp <strong>Scoring Studio</strong> góc phải chuyển sang tab <strong>📄 PDF→MD</strong> → bấm <strong>▶ Nạp PDF kế tiếp</strong> → Enter → xong bấm <strong>💾 Lưu MD</strong> (tự đọc Canvas, tự đặt tên chuẩn &amp; chuyển PDF sang <code>da_hoan_thanh</code>)!
+          👉 <strong>Cách làm cực gọn:</strong> Tự kéo PDF vào khung chat Gemini → trên hộp <strong>Scoring Studio</strong> góc phải bấm <strong>📊 Dán lệnh BCTC</strong> hoặc <strong>📘 Dán lệnh BCTN</strong> → Enter → xong bấm <strong>Xuất/Tải xuống</strong> file <code>.md</code> → Studio tự đổi tên chuẩn &amp; chuyển thẳng vào <code>ket_qua_trich_xuat</code>!
         </div>
 
         <div class="ticker-list" id="pdfJobList" style="max-height:460px;">
@@ -590,6 +591,7 @@
       let items = allTickers.filter(x => {
         if (q && !x.ticker.includes(q)) return false;
         if (currentFilter === 'rich') return !x.alreadyScored && x.hasQ3 && x.fileCount >= 3;
+        if (currentFilter === 'needv2') return x.alreadyScored && !x.hasV2;
         if (currentFilter === 'unscored') return !x.alreadyScored;
         if (currentFilter === 'custom') return x.inCustomQueue;
         if (currentFilter === 'scored') return x.alreadyScored;
@@ -614,6 +616,7 @@
               ${item.hasAGM ? '<span class="badge agm">AGM</span>' : ''}
               <span class="badge">${item.fileCount} file · ${item.totalKB} KB</span>
               ${item.alreadyScored ? `<span class="badge done">${item.existingScore ?? '—'}đ</span>` : ''}
+              ${item.hasV25 ? `<span class="badge q3">V2.5${item.qgGrade ? ' · ' + item.qgGrade : ''}</span>` : (item.modelVersion === 'v2' ? `<span class="badge bn">V2.0</span>` : '')}
               ${item.inProgress ? '<span class="badge busy">Đang chạy</span>' : ''}
             </div>
           </div>
@@ -1234,11 +1237,13 @@
         ).join('');
 
         const tgtSel = document.getElementById('pdfTargetSelect');
-        tgtSel.innerHTML = (d.targetSubdirs || []).map(dir =>
-          `<option value="${dir}" ${dir === cfg.targetSubdir ? 'selected' : ''}>${dir}</option>`
+        const allTgts = ['AUTO', ...(d.targetSubdirs || [])];
+        tgtSel.innerHTML = allTgts.map(dir =>
+          `<option value="${dir}" ${dir === (cfg.targetSubdir || 'AUTO') ? 'selected' : ''}>${dir === 'AUTO' ? '🎯 AUTO (Tự nhận diện kỳ & loại)' : dir}</option>`
         ).join('');
 
-        document.getElementById('chkPdfMoveDone').checked = cfg.moveToDone !== false;
+        const chkWatch = document.getElementById('chkPdfAutoWatch');
+        if (chkWatch) chkWatch.checked = cfg.autoWatchDownloads !== false;
         currentPdfPreset = cfg.promptPreset || 'bctc';
         updatePdfPresetButtons();
         const promptBox = document.getElementById('pdfPromptBox');
@@ -1327,12 +1332,29 @@
     async function savePdfConfigAndScan() {
       const sourceSubdir = document.getElementById('pdfSourceSelect').value;
       const targetSubdir = document.getElementById('pdfTargetSelect').value;
-      const moveToDone = document.getElementById('chkPdfMoveDone').checked;
+      const autoWatchDownloads = document.getElementById('chkPdfAutoWatch')?.checked !== false;
       await fetch('/api/pdf/config', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sourceSubdir, targetSubdir, moveToDone }),
+        body: JSON.stringify({ sourceSubdir, targetSubdir, autoWatchDownloads }),
       });
       await loadPdfScan();
+    }
+
+    async function grabLatestDownloadFromStudio() {
+      const ticker = document.getElementById('pdfManualTicker').value.trim().toUpperCase();
+      const targetSubdir = document.getElementById('pdfTargetSelect').value || 'AUTO';
+      try {
+        const res = await fetch('/api/pdf/grab-download', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticker, targetSubdir }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Không bắt được file');
+        showToast(`✅ Đã tự đổi tên & lưu ${d.fileName} (${d.sizeKB} KB) → ${d.targetSubdir}!`);
+        await loadPdfScan();
+      } catch (e) {
+        showToast(e.message, true);
+      }
     }
 
     async function clearPdfInProgress() {

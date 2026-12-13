@@ -104,6 +104,48 @@ export async function buildStockAutoEnrichment(tickerSymbol: string): Promise<st
     sections.push(parts.join('\n'))
   }
 
+  // 1b. Tín hiệu Sớm Trước BCTC (Nowcast 4 ngành thực địa: Cảng biển / Điện / Thủy sản / Hải quan)
+  try {
+    const { getStockNowcast } = await import('@/lib/nowcast-service')
+    const nowcast = getStockNowcast(sym)
+    if (nowcast) {
+      const mLines = nowcast.metrics.map(
+        (m) => `- **${m.label}**: ${m.value}${m.sub ? ` (${m.sub})` : ''}`
+      )
+      sections.push(
+        [
+          `================================================================================`,
+          `📡 TÍN HIỆU SỚM TRƯỚC BCTC (NOWCAST · ${nowcast.domainLabel.toUpperCase()}): ${sym}`,
+          `================================================================================`,
+          `- **Xu hướng (${nowcast.periodLabel})**: **${nowcast.verdictLabel}** — ${nowcast.headline}`,
+          `- **Diễn giải**: ${nowcast.subline}`,
+          ...mLines,
+          ...(nowcast.caveat ? [`- **Lưu ý dữ liệu**: ${nowcast.caveat}`] : []),
+          `- **Nguồn thực địa**: ${nowcast.sourceLabel}${nowcast.updatedLabel ? ` (${nowcast.updatedLabel})` : ''}`,
+        ].join('\n')
+      )
+    }
+  } catch {}
+
+  // 1c. Radar Dòng tiền Thông minh 90 ngày (CTCK Target Revision + 73 Quỹ Mở + Giao dịch Nội bộ)
+  try {
+    const { getSmartMoneyRadar } = await import('@/lib/smart-money-radar')
+    const priceVnd = liveQuote?.priceK != null ? liveQuote.priceK * 1000 : sc?.price != null ? sc.price * 1000 : null
+    const radar = getSmartMoneyRadar(sym, sym, priceVnd)
+    if (radar) {
+      sections.push(
+        [
+          `================================================================================`,
+          `◎ RADAR DÒNG TIỀN THÔNG MINH 90 NGÀY: ${sym} — ${radar.overallLabel.toUpperCase()}`,
+          `================================================================================`,
+          `- **CTCK Target Revision (90N)**: ${radar.broker.headline}${radar.broker.detail ? ` (${radar.broker.detail})` : ''}`,
+          `- **Vị thế 73 Quỹ Mở**: ${radar.funds.headline}${radar.funds.detail ? ` — ${radar.funds.detail}` : ''}`,
+          `- **Giao dịch Nội bộ & CĐL (90N)**: ${radar.insiders.headline}${radar.insiders.detail ? ` — ${radar.insiders.detail}` : ''}`,
+        ].join('\n')
+      )
+    }
+  } catch {}
+
   // 2. Công bố thông tin, Cổ tức & Sự kiện doanh nghiệp mới nhất
   const disclosures = disclosuresRes.status === 'fulfilled' ? disclosuresRes.value : []
   if (disclosures && disclosures.length > 0) {

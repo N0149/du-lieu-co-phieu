@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { FeaturedHighlightsStrip } from '@/components/home/FeaturedHighlightsStrip'
+import { NowcastSectorStrip } from '@/components/home/NowcastSectorStrip'
 import { NewsDashboard, NewsSnapshotItem } from '@/components/news/news-dashboard'
+import { getHomeNowcastOverview } from '@/lib/nowcast-service'
 import { getCachedNews, fetchAllRssFeeds, getLastFetchedTime } from '@/lib/rss-news-service'
 import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
 import manifestRaw from '@/data/longlive_manifest.json'
@@ -107,11 +109,14 @@ export default async function HomePage() {
     .sort((a, b) => b.count - a.count)
     .slice(0, 15)
 
+  const homeNowcast = getHomeNowcastOverview()
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0b0d11]">
       <SiteHeader />
       <main className="flex-1">
         <FeaturedHighlightsStrip />
+        <NowcastSectorStrip overview={homeNowcast} />
         <NewsDashboard
           initialNews={initialNews}
           initialDisclosures={initialDisclosures}

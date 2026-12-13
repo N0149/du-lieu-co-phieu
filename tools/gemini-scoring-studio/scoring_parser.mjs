@@ -8,6 +8,34 @@
 export function computeThreeEngineScore(params, price) {
   if (!params || !price || price <= 0) return null
   const safePrice = Math.max(Number(price), 0.01)
+
+  // Mô hình V2.0 / V2.5: 5-Year Exit Value (FV5)
+  if ((params.modelVersion === 'v2.5' || params.modelVersion === 'v2') && Number(params.fv5PerShare) > 0) {
+    if (String(params.qgGrade || '').toUpperCase() === 'F') {
+      return { score: 0, defensiveScore: 0, yDiv: 0, yRet: 0, retContribution: 0, rSotp: 0 }
+    }
+    const fv5 = Number(params.fv5PerShare)
+    const defFv5 =
+      Number(params.defensiveFv5PerShare) > 0
+        ? Number(params.defensiveFv5PerShare)
+        : params.defensiveBaseScore != null && Number(params.basePrice) > 0
+          ? Number(params.basePrice) * Math.pow(1 + Number(params.defensiveBaseScore) / 1000, 5)
+          : fv5 * 0.75
+    const gAdj = Number(params.gScore || 1.0)
+    const cagr = (Math.pow(fv5 / safePrice, 0.2) - 1) * 100 * gAdj
+    const defCagr = (Math.pow(defFv5 / safePrice, 0.2) - 1) * 100 * gAdj
+    const yDiv = Number(params.dividendPerShare || 0) > 0 ? (Number(params.dividendPerShare) / safePrice) * 100 : 0
+    return {
+      score: Math.round(cagr * 10 * 10) / 10,
+      defensiveScore: Math.round(defCagr * 10 * 10) / 10,
+      yDiv: Math.round(yDiv * 100) / 100,
+      yRet: Math.round(Math.max(0, defCagr - yDiv) * 100) / 100,
+      retContribution: Math.round(Math.max(0, defCagr - yDiv) * 100) / 100,
+      rSotp: Math.round(Math.max(0, cagr - defCagr) * 100) / 100,
+    }
+  }
+
+  // Mô hình V1: 3 động cơ lãi kép
   const yDiv = (Number(params.dividendPerShare || 0) / safePrice) * 100
   const earningsYield = (Number(params.ownerEps || 0) / safePrice) * 100
   const yRet = Math.max(0, earningsYield - yDiv)
@@ -312,12 +340,148 @@ export function extractSummary(markdown) {
 }
 
 /**
- * Full report parse & verification
+ * Nhận diện xem báo cáo có thuộc chuẩn V2.0/V2.5 (5-Year Exit Value FV5 + Q&G Scorecard A/B/C/F) không
+ */
+export function isV2ReportText(markdown) {
+  const s = String(markdown || '')
+  return /5-year exit value|phiên bản 2\.|quy trình[^\n]{0,40}v2|q&g scorecard|hạng chất lượng|giá mục tiêu 5 năm|bear case downside|fv_?5\s*=/i.test(s)
+}
+
+/**
+ * Regex fallback chuyên biệt cho báo cáo chuẩn V2.0 / V2.5 (5-Year Exit Value)
+ */
+function extractV2RegexParams(markdown, priceHint) {
+  const text = stripScoringParamsBlock(markdown)
+  const plain = cleanLatexToPlain(text).replace(/\s+/g, ' ')
+
+  // 1. Thị giá (k VNĐ)
+  let basePrice = normalizePriceK(priceHint)
+  if (!basePrice) {
+    const pm =
+      plain.match(/(?:thị giá(?:\s+phiên gần nhất|\s+tham chiếu)?|tại(?:\s+mức)?\s+(?:thị\s+)?giá)\s*[:=]?\s*([\d\.,]+)\s*(?:đồng|VNĐ|VND|đ\/cp|k)/i) ||
+      plain.match(/giá\s+([\d\.,]+)\s*(?:đồng\/cp|VNĐ\/cp|đ\/cp)/i)
+    if (pm) basePrice = normalizePriceK(parseVnNumber(pm[1]))
+  }
+
+  // 2. Điểm Xếp hạng Chuẩn hóa Cấp 2
+  let baseScore = null
+  const sm =
+    plain.match(/ĐIỂM XẾP HẠNG CHUẨN HÓA[^0-9]{0,40}([\d,\.]+)\s*(?:ĐIỂM|điểm)/i) ||
+    plain.match(/Cấp độ 2[^\|]{0,90}\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*([\d,\.]+)\s*(?:ĐIỂM|điểm)/i) ||
+    plain.match(/đạt\s+([\d,\.]+)\s*(?:ĐIỂM|điểm)/i)
+  if (sm) baseScore = parseVnNumber(sm[1])
+
+  // 3. Điểm Phòng thủ Tuyệt đối Cấp 1
+  let defensiveBaseScore = null
+  const dm =
+    plain.match(/Cấp độ 1[^\|]{0,90}\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*([\d,\.]+)\s*(?:ĐIỂM|điểm)/i) ||
+    plain.match(/Điểm Phòng thủ(?:\s+Tuyệt đối)?(?:\s+Cấp\s*1)?[^0-9]{0,50}(?:đạt|=)\s*([\d,\.]+)\s*(?:điểm|ĐIỂM)/i)
+  if (dm) defensiveBaseScore = parseVnNumber(dm[1])
+
+  // 4. Giá Mục Tiêu 5 Năm (FV5/cp)
+  let fv5PerShare = null
+  const fvM =
+    plain.match(/Giá Mục Tiêu 5 Năm[^0-9]{0,60}([\d\.,]+)\s*(?:đ\/cp|đồng\/cp|VNĐ\/cp)/i) ||
+    plain.match(/Tổng Giá trị Đích Năm 5[^~≈]{0,100}[~≈]\s*([\d\.,]+)\s*(?:đ\/cp|đồng\/cp|VNĐ\/cp)/i)
+  if (fvM) fv5PerShare = normalizePriceK(parseVnNumber(fvM[1]))
+  // Fallback chuẩn xác tuyệt đối từ basePrice & baseScore: FV5 = P0 * (1 + Score/1000)^5
+  if (!fv5PerShare && basePrice && baseScore != null && baseScore > 0) {
+    fv5PerShare = Math.round(basePrice * Math.pow(1 + baseScore / 1000, 5) * 1000) / 1000
+  }
+
+  // 5. FV5 Phòng thủ Cấp 1 (Core Only)
+  let defensiveFv5PerShare = null
+  const defFvM = plain.match(/Cấp độ 1[^~≈]{0,220}FV\s*_?\s*5[^~≈]{0,60}[~≈]\s*([\d\.,]+)\s*(?:đ\/cp|đồng\/cp)/i)
+  if (defFvM) defensiveFv5PerShare = normalizePriceK(parseVnNumber(defFvM[1]))
+  if (!defensiveFv5PerShare && basePrice && defensiveBaseScore != null && defensiveBaseScore > 0) {
+    defensiveFv5PerShare = Math.round(basePrice * Math.pow(1 + defensiveBaseScore / 1000, 5) * 1000) / 1000
+  }
+
+  // 6. Giá sàn Bear Case ngắn hạn (Cấp độ 0)
+  let bearFloorPrice = null
+  const bfM =
+    plain.match(/(?:Giá sàn Kịch bản Xấu|Giá trị Sàn|Sàn ngắn hạn)[^0-9]{0,50}(?:[~≈]\s*)?([\d\.,]+)\s*(?:đ\/cp|đồng\/cp|VNĐ\/cp|đ\b)/i) ||
+    plain.match(/Bear Case[^0-9]{0,90}Giá sàn[^0-9]{0,30}([\d\.,]+)\s*(?:đ\/cp|đồng\/cp|đ\b)/i)
+  if (bfM) bearFloorPrice = normalizePriceK(parseVnNumber(bfM[1]))
+
+  // 7. Hạng Chất lượng & Quản trị (A/B/C/F) + Điểm Q&G (0..10)
+  let qgGrade = 'B'
+  let qgScore = null
+  const qgM =
+    plain.match(/Hạng\s*(?:Chất lượng\s*)?([ABCF])\s*\(?\s*[-–]?\s*([\d,\.]+)\s*\/\s*10/i) ||
+    plain.match(/XẾP HẠNG:\s*HẠNG\s*([ABCF])/i)
+  if (qgM) {
+    qgGrade = qgM[1].toUpperCase()
+    if (qgM[2]) qgScore = parseVnNumber(qgM[2])
+  }
+  if (qgScore == null) {
+    const qgsM = plain.match(/TỔNG ĐIỂM Q&G[^0-9]{0,30}([\d,\.]+)\s*\/\s*10/i)
+    if (qgsM) qgScore = parseVnNumber(qgsM[1])
+  }
+
+  // 8. Cổ tức tiền mặt BQ & Owner EPS (để hiển thị bổ trợ)
+  let dividendPerShare = 0
+  const divM =
+    plain.match(/cổ tức[^0-9]{0,50}([\d\.,]+)\s*(?:đ\/cp|đồng\/cp)\/năm/i) ||
+    plain.match(/Cổ tức tiền mặt dự kiến[^\|]*\|\s*([\d\.,]+)/i)
+  if (divM) {
+    const d = parseVnNumber(divM[1])
+    if (d != null) dividendPerShare = d > 50 ? Math.round((d / 1000) * 1000) / 1000 : d
+  }
+
+  let ownerEps = 0
+  const epsM =
+    plain.match(/EPS Thực thuộc Cổ đông[^\|]*\|\s*([\d\.,]+)/i) ||
+    plain.match(/Core Owner'?s Earnings[^~≈]{0,40}[~≈]\s*[\d\.,]+\s*tỷ[^0-9]{0,15}([\d\.,]+)\s*đ\/cp/i)
+  if (epsM) {
+    const e = parseVnNumber(epsM[1])
+    if (e != null) ownerEps = e > 200 ? Math.round((e / 1000) * 1000) / 1000 : e
+  }
+
+  const complete = Boolean(basePrice && fv5PerShare && baseScore != null)
+  const isV25 = /v2\.5|phiên bản 2\.5|cash drag/i.test(text)
+  const params = {
+    modelVersion: isV25 ? 'v2.5' : 'v2',
+    basePrice: basePrice ?? 0,
+    dividendPerShare,
+    ownerEps,
+    kRoic: 1.0,
+    sotpPerShare: fv5PerShare ?? (basePrice ?? 0),
+    sotpWeight: 0.15,
+    gScore: 1.0,
+    fv5PerShare: fv5PerShare ?? 0,
+    defensiveFv5PerShare: defensiveFv5PerShare ?? 0,
+    bearFloorPrice: bearFloorPrice ?? undefined,
+    qgGrade,
+    qgScore: qgScore ?? undefined,
+    baseScore: baseScore ?? 0,
+    defensiveBaseScore: defensiveBaseScore ?? 0,
+    reportPeriod: 'Q3/2026',
+  }
+
+  return {
+    source: complete ? 'v2-regex' : 'v2-partial-regex',
+    params,
+    complete,
+  }
+}
+
+/**
+ * Full report parse & verification (hỗ trợ cả V2 5-Year Exit Value và V1 3 động cơ)
  */
 export function parseGeminiReport(markdown, options = {}) {
   const { tickerHint = '', priceHint = null } = options
   const jsonBlock = extractJsonBlock(markdown)
   const ticker = (jsonBlock?.ticker ? String(jsonBlock.ticker).toUpperCase().trim() : '') || detectTicker(markdown, tickerHint)
+  const detectedV2 =
+    Boolean(
+      jsonBlock &&
+        (['v2', 'v2.5'].includes(String(jsonBlock.modelVersion || '').toLowerCase()) ||
+          Number(jsonBlock.fv5PerShare) > 0)
+    ) || isV2ReportText(markdown)
+  const detectedV25 =
+    String(jsonBlock?.modelVersion || '').toLowerCase() === 'v2.5' ||
+    /v2\.5|phiên bản 2\.5|cash drag/i.test(String(markdown || ''))
 
   let params = null
   let paramSource = 'none'
@@ -325,30 +489,71 @@ export function parseGeminiReport(markdown, options = {}) {
 
   if (jsonBlock) {
     const bp = normalizePriceK(Number(jsonBlock.basePrice ?? priceHint))
-    const dps = Number(jsonBlock.dividendPerShare ?? 0)
-    const eps = Number(jsonBlock.ownerEps ?? 0)
-    const kRoic = Number(jsonBlock.kRoic ?? 0.85)
-    const sotp = normalizePriceK(Number(jsonBlock.sotpPerShare ?? bp))
-    const sotpWeight = Number(jsonBlock.sotpWeight ?? 0.15)
-    const gScore = Number(jsonBlock.gScore ?? 1.0)
-    const baseScore = Number(jsonBlock.baseScore ?? 0)
-    const defensiveBaseScore = Number(jsonBlock.defensiveBaseScore ?? 0)
+    const dpsRaw = Number(jsonBlock.dividendPerShare ?? 0)
+    const epsRaw = Number(jsonBlock.ownerEps ?? 0)
+    const dps = dpsRaw > 50 ? Math.round((dpsRaw / 1000) * 1000) / 1000 : dpsRaw
+    const eps = epsRaw > 200 ? Math.round((epsRaw / 1000) * 1000) / 1000 : epsRaw
     const reportPeriod = String(jsonBlock.reportPeriod || 'Q3/2026')
 
-    params = {
-      basePrice: bp || 0,
-      dividendPerShare: dps > 50 ? Math.round((dps / 1000) * 1000) / 1000 : dps,
-      ownerEps: eps > 200 ? Math.round((eps / 1000) * 1000) / 1000 : eps,
-      kRoic,
-      sotpPerShare: sotp || 0,
-      sotpWeight,
-      gScore,
-      baseScore,
-      defensiveBaseScore,
-      reportPeriod,
+    if (detectedV2 && Number(jsonBlock.fv5PerShare) > 0) {
+      const fv5 = normalizePriceK(Number(jsonBlock.fv5PerShare))
+      const defFv5 = jsonBlock.defensiveFv5PerShare ? normalizePriceK(Number(jsonBlock.defensiveFv5PerShare)) : 0
+      const bearFloor = jsonBlock.bearFloorPrice ? normalizePriceK(Number(jsonBlock.bearFloorPrice)) : undefined
+      const qgGrade = String(jsonBlock.qgGrade || 'B').toUpperCase()
+      const qgScore = jsonBlock.qgScore != null ? Number(jsonBlock.qgScore) : undefined
+      const baseScore = Number(jsonBlock.baseScore ?? 0)
+      const defensiveBaseScore = Number(jsonBlock.defensiveBaseScore ?? 0)
+
+      params = {
+        modelVersion: detectedV25 ? 'v2.5' : 'v2',
+        basePrice: bp || 0,
+        dividendPerShare: dps,
+        ownerEps: eps,
+        kRoic: 1.0,
+        sotpPerShare: fv5 || 0,
+        sotpWeight: 0.15,
+        gScore: 1.0,
+        fv5PerShare: fv5 || 0,
+        defensiveFv5PerShare:
+          defFv5 || (bp && defensiveBaseScore > 0 ? Math.round(bp * Math.pow(1 + defensiveBaseScore / 1000, 5) * 1000) / 1000 : 0),
+        bearFloorPrice: bearFloor,
+        qgGrade,
+        qgScore,
+        baseScore,
+        defensiveBaseScore,
+        reportPeriod,
+      }
+      paramSource = 'v2-json-block'
+      complete = Boolean(bp > 0 && fv5 > 0)
+    } else {
+      const kRoic = Number(jsonBlock.kRoic ?? 0.85)
+      const sotp = normalizePriceK(Number(jsonBlock.sotpPerShare ?? bp))
+      const sotpWeight = Number(jsonBlock.sotpWeight ?? 0.15)
+      const gScore = Number(jsonBlock.gScore ?? 1.0)
+      const baseScore = Number(jsonBlock.baseScore ?? 0)
+      const defensiveBaseScore = Number(jsonBlock.defensiveBaseScore ?? 0)
+
+      params = {
+        modelVersion: 'v1',
+        basePrice: bp || 0,
+        dividendPerShare: dps,
+        ownerEps: eps,
+        kRoic,
+        sotpPerShare: sotp || 0,
+        sotpWeight,
+        gScore,
+        baseScore,
+        defensiveBaseScore,
+        reportPeriod,
+      }
+      paramSource = 'json-block'
+      complete = bp > 0 && eps > 0 && sotp > 0 && gScore > 0
     }
-    paramSource = 'json-block'
-    complete = bp > 0 && eps > 0 && sotp > 0 && gScore > 0
+  } else if (detectedV2) {
+    const rx = extractV2RegexParams(markdown, priceHint)
+    params = rx.params
+    paramSource = rx.source
+    complete = rx.complete
   } else {
     const rx = extractRegexParams(markdown, priceHint)
     params = rx.params
@@ -357,6 +562,8 @@ export function parseGeminiReport(markdown, options = {}) {
   }
 
   const calc = params && params.basePrice > 0 ? computeThreeEngineScore(params, params.basePrice) : null
+  if (params && calc && !params.baseScore) params.baseScore = calc.score
+  if (params && calc && !params.defensiveBaseScore) params.defensiveBaseScore = calc.defensiveScore
   const scoreDiff = calc && params?.baseScore ? Math.abs(calc.score - params.baseScore) : null
   const verified = Boolean(complete && calc && (scoreDiff == null || scoreDiff <= 0.6))
 
@@ -365,6 +572,7 @@ export function parseGeminiReport(markdown, options = {}) {
 
   return {
     ticker,
+    modelVersion: detectedV2 ? (detectedV25 ? 'v2.5' : 'v2') : 'v1',
     cleanMarkdown,
     summary: extractSummary(cleanMarkdown),
     tableCount,

@@ -46,6 +46,12 @@ import type { AgmReportData } from '@/lib/agm-service'
 import type { BctcReportData } from '@/lib/bctc-service'
 import type { BctnReportData } from '@/lib/bctn-service'
 import { StockEvaluationHeader } from '@/components/stock/StockEvaluationHeader'
+import { StockRedFlagScanner } from '@/components/stock/StockRedFlagScanner'
+import { StockNowcastCard } from '@/components/stock/StockNowcastCard'
+import { StockSmartMoneyRadar } from '@/components/stock/StockSmartMoneyRadar'
+import type { RedFlagScanResult } from '@/lib/red-flag-scanner'
+import type { StockNowcastSignal } from '@/lib/nowcast-service'
+import type { SmartMoneyRadarResult } from '@/lib/smart-money-radar'
 import { TradingViewCandleChart } from '@/components/stock/TradingViewCandleChart'
 import type { DetailedFinancialSnapshot } from '@/lib/local-financials'
 import type { CandleDataPoint, UnifiedStockQuote } from '@/lib/stock-price-history-service'
@@ -128,6 +134,9 @@ interface StockDetailViewProps {
   companyWebsiteMeta?: CompanyWebsiteMeta | null
   bctcDocuments?: BctcCompanyDocumentsPayload | null
   initialCandles?: CandleDataPoint[]
+  redFlagScan?: RedFlagScanResult | null
+  nowcastSignal?: StockNowcastSignal | null
+  smartMoneyRadar?: SmartMoneyRadarResult | null
   isLoggedIn?: boolean
 }
 
@@ -442,6 +451,9 @@ export function StockDetailView({
   companyWebsiteMeta = null,
   bctcDocuments = null,
   initialCandles = [],
+  redFlagScan = null,
+  nowcastSignal = null,
+  smartMoneyRadar = null,
   isLoggedIn = false,
 }: StockDetailViewProps) {
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
@@ -1272,6 +1284,26 @@ export function StockDetailView({
           sharedCandles={unifiedCandles}
           useSharedSource={true}
         />
+
+        {/* ── 2a. TÍN HIỆU SỚM TRƯỚC BCTC (NOWCAST 4 NGÀNH THỰC ĐỊA: CẢNG / ĐIỆN / THỦY SẢN / HẢI QUAN) ── */}
+        {nowcastSignal && (
+          <StockNowcastCard
+            signal={nowcastSignal}
+            companyName={company.name}
+          />
+        )}
+
+        {/* ── 2b. KIỂM TRA SỨC KHỎE & 6 CỜ RỦI RO CỔ ĐÔNG (100% TỰ ĐỘNG TỪ BCTC + TẢI THẺ ẢNH) ── */}
+        {redFlagScan && (
+          <StockRedFlagScanner
+            result={redFlagScan}
+            isVip={effectiveIsVip}
+            ktplRate={bonusWelfareRate}
+          />
+        )}
+
+        {/* ── 2c. RADAR DÒNG TIỀN THÔNG MINH 90 NGÀY (CTCK REVISION + 73 QUỸ MỞ + NỘI BỘ) ── */}
+        {smartMoneyRadar && <StockSmartMoneyRadar radar={smartMoneyRadar} />}
       </div>
 
       {/* ── 3. THANH ĐIỀU HƯỚNG TAB CHÍNH (TƯƠNG THÍCH MỌI KÍCH THƯỚC MÀN HÌNH TỪ LAPTOP ĐẾN DESKTOP) ── */}

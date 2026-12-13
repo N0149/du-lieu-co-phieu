@@ -104,6 +104,18 @@ export default async function NghienCuuAiDetailPage({
               </span>
             )}
 
+            {isVip &&
+              (report.currentBreakdown?.modelVersion === 'v2.5' ||
+                report.currentBreakdown?.modelVersion === 'v2') && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-1 text-xs font-bold font-mono text-cyan-200">
+                  {report.currentBreakdown.modelVersion.toUpperCase()} · Hạng{' '}
+                  {report.currentBreakdown.qgGrade || '—'}
+                  {report.currentBreakdown.qgScore != null
+                    ? ` (${report.currentBreakdown.qgScore.toFixed(1)}/10)`
+                    : ''}
+                </span>
+              )}
+
             {isVip && (report.currentScore ?? report.score) != null ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1 text-xs font-bold text-emerald-400">
                 <span>⭐ {(report.currentScore ?? report.score)!.toFixed(1)} ĐIỂM HÔM NAY</span>
