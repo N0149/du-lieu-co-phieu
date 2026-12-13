@@ -3,6 +3,7 @@ import path from 'path'
 import { marked } from 'marked'
 import nghienCuuAiSnapshot from '@/data/nghien_cuu_ai_snapshot.json'
 import scoringParamsRaw from '@/data/nghien_cuu_ai_scoring_params.json'
+import updatesRaw from '@/data/nghien_cuu_ai_updates.json'
 import { ensureFreshR2Manifest, fetchR2Text, listR2KeysByPrefix } from './r2-client'
 import {
   computeThreeEngineScore,
@@ -12,6 +13,8 @@ import {
   type ScoringModelParams,
   type DynamicScoreBreakdown,
   type DailyScorePoint,
+  type ScoreUpdateEvent,
+  type SlugUpdateHistory,
 } from './nghien-cuu-ai-scoring'
 import {
   fetchAllResearchQuotes,
@@ -29,9 +32,12 @@ export {
   type ScoringModelParams,
   type DynamicScoreBreakdown,
   type DailyScorePoint,
+  type ScoreUpdateEvent,
+  type SlugUpdateHistory,
 }
 
 const SCORING_PARAMS_MAP = scoringParamsRaw as Record<string, ScoringModelParams>
+const UPDATES_MAP = updatesRaw as Record<string, SlugUpdateHistory>
 
 export interface NghienCuuAiReport {
   slug: string
@@ -73,6 +79,12 @@ export interface NghienCuuAiReport {
   priceTradingDate: string | null // Ngày giao dịch của thị giá (DD/MM/YYYY)
   priceSource: '24hmoney' | 'entrade' | 'local-history' | 'snapshot' | null
   recentScoreHistory?: DailyScorePoint[] // Chuỗi biến động giá & điểm theo ngày (30–60 phiên gần nhất)
+
+  // Lịch sử cập nhật theo tin tức / sự kiện (Event-Driven Re-Scoring)
+  updateHistory?: SlugUpdateHistory | null
+  updateEvents?: ScoreUpdateEvent[] // Sắp xếp mới nhất lên trên cùng
+  latestUpdate?: ScoreUpdateEvent | null
+  totalFundamentalDelta?: number | null // Tổng Δ điểm nội tại cộng dồn qua các sự kiện
 }
 
 export interface NghienCuuAiDetail extends NghienCuuAiReport {
@@ -158,6 +170,18 @@ function hydrateReport(
   const slug = String(r.slug || '')
   const tickerUpper = (r.ticker || '').toUpperCase().trim()
   const params: ScoringModelParams | null = SCORING_PARAMS_MAP[slug] ?? null
+  const updateHistory: SlugUpdateHistory | null = UPDATES_MAP[slug] ?? null
+  const updateEvents: ScoreUpdateEvent[] =
+    updateHistory && Array.isArray(updateHistory.events)
+      ? [...updateHistory.events].sort((a, b) =>
+          b.dateIso.localeCompare(a.dateIso) || (b.createdAt || '').localeCompare(a.createdAt || '')
+        )
+      : []
+  const latestUpdate: ScoreUpdateEvent | null = updateEvents.length > 0 ? updateEvents[0] : null
+  const totalFundamentalDelta: number | null =
+    updateEvents.length > 0
+      ? round1(updateEvents.reduce((acc, ev) => acc + (ev.fundamentalDelta || 0), 0))
+      : null
 
   // Dùng thông số đã kiểm chứng từ báo cáo (khắc phục các mã trước đây bị null/lệch)
   const basePrice: number | null = params ? params.basePrice : (r.price ?? null)
@@ -223,7 +247,9 @@ function hydrateReport(
   let scoreDelta1M: number | null = null
 
   if (candles.length > 0 && (params || (baseScore != null && basePrice != null))) {
-    const series = computeDailyScoreSeries(params, baseScore, basePrice, candles)
+    const series = computeDailyScoreSeries(params, baseScore, basePrice, candles, {
+      updateHistory,
+    })
     if (series.length > 0) {
       recentScoreHistory = series.slice(-60)
       const latestPt = series[series.length - 1]
@@ -285,6 +311,10 @@ function hydrateReport(
     priceTradingDate: quote?.tradingDate ?? null,
     priceSource: quote?.source ?? (candles.length > 0 ? 'entrade' : null),
     recentScoreHistory,
+    updateHistory,
+    updateEvents,
+    latestUpdate,
+    totalFundamentalDelta,
   } as NghienCuuAiReport
 }
 

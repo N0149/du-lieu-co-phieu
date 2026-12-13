@@ -22,6 +22,7 @@ import { isVipUser } from '@/lib/admin-auth'
 import { buildLockedAiPreviewHtml } from '@/lib/content-guard'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { ProtectedReportContent } from '@/components/security/ProtectedReportContent'
+import { ScoreUpdateTimeline } from '@/components/nghien-cuu-ai/ScoreUpdateTimeline'
 
 export const dynamic = 'force-dynamic'
 
@@ -209,6 +210,11 @@ export default async function NghienCuuAiDetailPage({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* Nhật ký cập nhật sự kiện & Quá trình thay đổi điểm (VIP) */}
+          {isVip && report.updateEvents && report.updateEvents.length > 0 && (
+            <ScoreUpdateTimeline report={report} />
           )}
 
           {/* Tóm tắt cốt lõi công khai */}

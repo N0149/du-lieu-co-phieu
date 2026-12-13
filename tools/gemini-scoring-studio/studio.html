@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Scoring Studio — Chấm Điểm Cổ Phiếu Tốc Độ Cao</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131926;
+      --panel-2: #192233;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 22px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+    }
+    .btn:hover { filter: brightness(1.12); border-color: rgba(255,255,255,.18); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-emerald { background: var(--emerald); color: #052e1e; border-color: transparent; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: transparent; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 15px;
+    }
+    .stat-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-val { font-size: 24px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .c-emerald { color: #34d399; }
+    .c-blue { color: #60a5fa; }
+    .c-amber { color: #fbbf24; }
+
+    .grid-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1080px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"], input[type="number"], textarea {
+      background: #0d1320; border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; font-family: inherit;
+    }
+    input:focus, textarea:focus { border-color: var(--emerald); }
+    textarea { width: 100%; resize: vertical; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .tab {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--emerald-dim); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+
+    .ticker-list { max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; }
+    .ticker-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+    }
+    .ticker-sym { font-size: 15px; font-weight: 800; color: #fff; min-width: 48px; }
+    .badges { display: flex; gap: 4px; flex-wrap: wrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+      background: rgba(148,163,184,.14); color: #cbd5e1;
+    }
+    .badge.q3 { background: rgba(16,185,129,.16); color: #34d399; }
+    .badge.bn { background: rgba(59,130,246,.16); color: #60a5fa; }
+    .badge.bctn { background: rgba(168,85,247,.16); color: #c084fc; }
+    .badge.agm { background: rgba(245,158,11,.16); color: #fbbf24; }
+    .badge.done { background: rgba(16,185,129,.22); color: #6ee7b7; }
+    .badge.busy { background: rgba(245,158,11,.25); color: #fcd34d; }
+
+    .params-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;
+    }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .field input { width: 100%; font-variant-numeric: tabular-nums; padding: 6px 8px; }
+
+    .verify-box {
+      border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin: 10px 0;
+      border: 1px solid var(--border); background: #0d1320;
+    }
+    .verify-ok { border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.1); color: #6ee7b7; }
+    .verify-warn { border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.1); color: #fcd34d; }
+
+    .info-banner {
+      background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 10px; padding: 10px 13px; font-size: 12.5px; margin-bottom: 14px;
+    }
+    .code-snippet {
+      background: #090d16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-family: Consolas, monospace; font-size: 11.5px; color: #a7f3d0;
+      white-space: pre-wrap; margin-top: 6px;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; background: #0d1320; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+    }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 9999;
+      background: #0f172a; border: 1px solid var(--emerald); color: #fff;
+      padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,.45); max-width: 440px; display: none;
+    }
+    .log-box {
+      background: #070a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: Consolas, monospace; font-size: 11.5px;
+      color: #cbd5e1; white-space: pre-wrap; max-height: 240px; overflow-y: auto; display: none; margin-top: 10px;
+    }
+    .switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+    .mode-bar {
+      display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .mode-btn {
+      padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: .15s;
+    }
+    .mode-btn.active { background: var(--emerald-dim); color: #34d399; border-color: rgba(16,185,129,.45); }
+    .mode-btn.active-purple { background: rgba(168,85,247,.16); color: #d8b4fe; border-color: rgba(168,85,247,.45); }
+    .mode-btn.active-sky { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.45); }
+    select {
+      background: #0d1320; border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; font-family: inherit;
+    }
+    .dropzone {
+      border: 1.5px dashed rgba(168,85,247,.45); background: rgba(168,85,247,.06);
+      border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; transition: .15s;
+      font-size: 12.5px; color: #cbd5e1;
+    }
+    .dropzone:hover, .dropzone.dragover { background: rgba(168,85,247,.14); border-color: #c084fc; }
+    .att-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .att-chip {
+      display: inline-flex; align-items: center; gap: 6px; background: #0d1320;
+      border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 11.5px;
+    }
+    .att-chip img { width: 30px; height: 30px; object-fit: cover; border-radius: 5px; }
+    .att-del { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 800; font-size: 13px; }
+    .delta-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 11px; margin: 10px 0;
+      border: 1px solid rgba(168,85,247,.35); background: rgba(168,85,247,.08);
+    }
+    .delta-pos { color: #34d399; }
+    .delta-neg { color: #fb7185; }
+    .btn-purple { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; border-color: transparent; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>⚡ Gemini Scoring Studio <span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--emerald-dim);color:#34d399;">Localhost:3456</span></h1>
+        <p>Tăng tốc chấm điểm cổ phiếu trên Gemini Neon Cao — 1 file tổng hợp + 1-Click lưu .md / .docx Drive / JSON điểm động + Đẩy lên Web</p>
+      </div>
+      <div class="header-actions">
+        <div class="row" style="background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:2px 4px 2px 8px;gap:6px;">
+          <label for="tabCountInput" style="font-size:12px;color:var(--muted);">Số tab:</label>
+          <input type="number" id="tabCountInput" min="1" max="6" value="2" style="width:46px;padding:4px 6px;text-align:center;font-weight:700;" onchange="saveTabCount()" />
+          <button class="btn btn-sm" style="border:none;background:rgba(59,130,246,.2);color:#93c5fd;" onclick="openParallelGemini()">⚡ Mở tab Gemini</button>
+        </div>
+        <button class="btn btn-amber" onclick="clearInProgress()">🔄 Giải phóng mã đang chạy</button>
+        <button class="btn btn-emerald" id="btnPublish" onclick="publishToWeb()">🚀 Đẩy lên Web (R2 + Vercel)</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Mã có dữ liệu .md</div>
+        <div class="stat-val" id="stTotal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đã chấm điểm</div>
+        <div class="stat-val c-emerald" id="stScored">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Chưa chấm (có Q3 + ≥3 file)</div>
+        <div class="stat-val c-blue" id="stRichUnscored">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Chờ đẩy lên Web</div>
+        <div class="stat-val c-amber" id="stPending">0</div>
+      </div>
+    </div>
+
+    <div class="info-banner">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <strong>💡 Mẹo giúp bóc tách 7 tham số điểm động chính xác 100% tự động:</strong>
+          Dán thêm 3 dòng sau vào phần <em>Tùy chỉnh / Hướng dẫn cho Gemini</em> (hoặc bật công tắc tự nối vào prompt bên phải):
+        </div>
+        <div class="row">
+          <label class="switch-label">
+            <input type="checkbox" id="chkAppendJson" onchange="toggleAppendJson()" />
+            Tự nối vào mỗi prompt
+          </label>
+          <button class="btn btn-sm" onclick="copyCustomInstruction()">📋 Copy hướng dẫn</button>
+        </div>
+      </div>
+      <div class="code-snippet" id="customInstructionText">Cuối mỗi báo cáo chấm điểm, hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường:
+{"ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"}
+(Tất cả giá/EPS/cổ tức quy đổi sang đơn vị nghìn đồng/cp, ví dụ 12.650đ ghi 12.65).</div>
+    </div>
+
+    <div id="publishLog" class="log-box"></div>
+
+    <div class="mode-bar" style="margin-top:12px;">
+      <button class="mode-btn active" id="modeBtnNew" onclick="switchStudioMode('new')">📦 Chấm điểm mã mới</button>
+      <button class="mode-btn" id="modeBtnEvent" onclick="switchStudioMode('event')">⚡ Cập nhật tin mới & Tính lại điểm (Re-Score)</button>
+      <button class="mode-btn" id="modeBtnPdf" onclick="switchStudioMode('pdf')">📄 Bóc tách PDF → MD</button>
+    </div>
+
+    <div id="sectionNew" class="grid-main" style="margin-top:6px;">
+      <!-- LEFT: QUEUE & BUNDLER -->
+      <div class="panel">
+        <h2>
+          <span>📦 Hàng đợi & Gom File 1-Click</span>
+          <span style="font-size:12px;color:var(--muted);" id="queueCountLabel"></span>
+        </h2>
+
+        <div style="margin-bottom:12px; padding:10px; background:#0d1320; border:1px solid var(--border); border-radius:10px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+            <strong>Hàng đợi ưu tiên riêng</strong> (Extension nút "▶ Nạp mã kế tiếp" sẽ chạy theo danh sách này trước):
+          </div>
+          <div class="row">
+            <input type="text" id="customQueueInput" style="flex:1;" placeholder="Dán danh sách mã cách nhau bởi dấu phẩy hoặc khoảng trắng, VD: POW, REE, VSH, GMD..." />
+            <button class="btn btn-blue btn-sm" onclick="saveCustomQueue()">Lưu danh sách</button>
+            <button class="btn btn-sm" onclick="clearCustomQueue()">Xóa</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <input type="text" id="searchInput" style="flex:1;" placeholder="Tìm nhanh mã cổ phiếu (VD: POW, REE, VNM)..." oninput="renderTickers()" />
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-filter="rich" onclick="setFilter('rich', this)">🔥 Chưa chấm (Có Q3)</button>
+          <button class="tab" data-filter="unscored" onclick="setFilter('unscored', this)">Tất cả chưa chấm</button>
+          <button class="tab" data-filter="custom" onclick="setFilter('custom', this)">⭐ Hàng đợi riêng</button>
+          <button class="tab" data-filter="scored" onclick="setFilter('scored', this)">✅ Đã chấm</button>
+        </div>
+
+        <div class="ticker-list" id="tickerList">
+          <div style="color:var(--muted);font-size:13px;padding:16px;">Đang quét kho dữ liệu...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: QUICK SAVE & RECENT HISTORY -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="panel">
+          <h2>
+            <span>💾 Lưu Báo Cáo 1-Click (Dự phòng khi không bấm Extension)</span>
+            <button class="btn btn-blue btn-sm" onclick="pasteFromClipboard()">📋 Dán từ Clipboard</button>
+          </h2>
+
+          <textarea id="mdInput" rows="7" placeholder="Bấm nút Copy trên Gemini rồi bấm '📋 Dán từ Clipboard' (hoặc dán trực tiếp vào đây)..."></textarea>
+
+          <div class="row" style="margin-top:8px;justify-content:space-between;">
+            <div class="row">
+              <input type="text" id="editTicker" style="width:90px;text-transform:uppercase;font-weight:700;" placeholder="MÃ CK" />
+              <button class="btn btn-sm" onclick="previewParse()">🔍 Phân tích lại</button>
+            </div>
+            <button class="btn btn-emerald" id="btnSaveManual" onclick="saveManualReport()">💾 Lưu .md + .docx Drive + JSON điểm</button>
+          </div>
+
+          <div id="verifyBox" class="verify-box" style="display:none;"></div>
+
+          <div class="params-grid" id="paramsEditor" style="display:none;">
+            <div class="field"><label>Giá NC (k VNĐ)</label><input type="number" step="0.01" id="pBasePrice" oninput="recalcPreview()" /></div>
+            <div class="field"><label>Cổ tức tiền/cp (k)</label><input type="number" step="0.01" id="pDps" oninput="recalcPreview()" /></div>
+            <div class="field"><label>Owner EPS (k)</label><input type="number" step="0.001" id="pEps" oninput="recalcPreview()" /></div>
+            <div class="field"><label>K_ROIC</label><input type="number" step="0.01" id="pKRoic" oninput="recalcPreview()" /></div>
+            <div class="field"><label>SOTP chuẩn hóa (k)</label><input type="number" step="0.01" id="pSotp" oninput="recalcPreview()" /></div>
+            <div class="field"><label>Trọng số SOTP</label><input type="number" step="0.01" id="pSotpW" value="0.15" oninput="recalcPreview()" /></div>
+            <div class="field"><label>G-Score</label><input type="number" step="0.01" id="pGScore" oninput="recalcPreview()" /></div>
+            <div class="field"><label>Điểm Cấp 2 (báo cáo)</label><input type="number" step="0.1" id="pBaseScore" oninput="recalcPreview()" /></div>
+            <div class="field"><label>Điểm Phòng thủ Cấp 1</label><input type="number" step="0.1" id="pDefScore" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>🕒 Vừa lưu gần đây (tự cập nhật từ Extension)</span>
+            <button class="btn btn-sm" onclick="refreshAll()">↻ Làm mới</button>
+          </h2>
+          <div class="history-list" id="historyList">
+            <div style="color:var(--muted);font-size:12.5px;">Chưa có báo cáo nào được lưu trong phiên này.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENT RE-SCORING SECTION -->
+    <div id="sectionEvent" class="grid-main" style="display:none;margin-top:6px;">
+      <!-- LEFT: PICK SCORED TICKER & ATTACH NEWS / SCREENSHOT / PDF / URL -->
+      <div class="panel">
+        <h2>
+          <span>⚡ 1. Chọn mã đã chấm & Nạp tin mới</span>
+          <span style="font-size:12px;color:#c084fc;" id="evScoredCountLabel"></span>
+        </h2>
+
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="evTickerSearch" style="width:130px;text-transform:uppercase;font-weight:700;" placeholder="Tìm mã (VD: FMC)" oninput="filterScoredSelect()" />
+          <select id="evTickerSelect" style="flex:1;" onchange="onSelectEventTicker()"></select>
+        </div>
+
+        <div id="evCurrentSummary" class="verify-box" style="margin-top:0;margin-bottom:12px;">
+          Chọn một mã cổ phiếu đã có điểm để xem 6 tham số hiện hành.
+        </div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <div class="field" style="flex:1;">
+            <label>Phân loại sự kiện</label>
+            <select id="evType" style="width:100%;">
+              <option value="KQKD tháng">KQKD tháng / Quý mới</option>
+              <option value="Pháp lý / Dự án">Pháp lý / Dự án / Thoái vốn</option>
+              <option value="Cổ tức">Công bố Cổ tức tiền mặt</option>
+              <option value="Giá đầu ra / đầu vào">Giá bán đầu ra / nguyên liệu đầu vào</option>
+              <option value="ĐHĐCĐ bất thường">Họp ĐHĐCĐ bất thường / Phát hành</option>
+              <option value="Khác">Sự kiện / Tin tức khác</option>
+            </select>
+          </div>
+          <div class="field" style="width:145px;">
+            <label>Ngày sự kiện</label>
+            <input type="date" id="evDateIso" style="width:100%;" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label>Tiêu đề ngắn sự kiện (hiển thị trên bảng lịch sử & biểu đồ)</label>
+          <input type="text" id="evTitle" style="width:100%;" placeholder="VD: Doanh thu T11/2026 tăng 28% YoY vượt kế hoạch" />
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label>Đường link bài báo / Facebook / CBTT (tùy chọn)</label>
+          <input type="text" id="evSourceUrl" style="width:100%;" placeholder="https://cafef.vn/... hoặc link bài đăng doanh nghiệp" />
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label>Ảnh chụp màn hình (bấm Ctrl+V dán thẳng vào đây) hoặc kéo thả file PDF / Word / .md</label>
+          <div class="dropzone" id="evDropzone" onclick="document.getElementById('evFileInput').click()">
+            📎 <strong>Kéo thả Ảnh chụp / PDF vào đây</strong>, bấm chọn file, hoặc nhấn <strong>Ctrl+V</strong> để dán ảnh vừa chụp!
+            <input type="file" id="evFileInput" multiple accept="image/*,.pdf,.md,.txt,.docx" style="display:none;" onchange="handleEventFilePick(event)" />
+          </div>
+          <div class="att-list" id="evAttList"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Nội dung văn bản / ghi chú tin mới (tùy chọn)</label>
+          <textarea id="evNoteText" rows="4" placeholder="Dán đoạn tin tức, bảng số liệu tháng, nghị quyết ĐHĐCĐ... (nếu đã dán ảnh chụp/PDF thì có thể để trống)"></textarea>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-purple" id="btnPrepareEvent" style="flex:1;" onclick="prepareEventForGemini()">
+            🚀 Đóng gói gửi Gemini Neon Cao (Extension tự nạp ảnh/PDF)
+          </button>
+          <button class="btn" onclick="window.open('https://gemini.google.com/app', '_blank')">Mở tab Gemini</button>
+        </div>
+
+        <div id="evPreparedBanner" class="verify-box verify-ok" style="display:none;margin-top:10px;"></div>
+      </div>
+
+      <!-- RIGHT: APPLY GEMINI UPDATE OR QUICK MANUAL ADJUST + TIMELINE -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="panel">
+          <h2>
+            <span>🎯 2. Tính điểm tăng/giảm & Nối vào hồ sơ gốc</span>
+            <button class="btn btn-blue btn-sm" onclick="pasteEventFromClipboard()">📋 Dán kết quả Gemini</button>
+          </h2>
+
+          <textarea id="evGeminiMd" rows="5" placeholder="(Tùy chọn) Nếu vừa chạy trên Gemini mà không bấm nút Lưu ở Extension, bấm Copy trên Gemini rồi bấm '📋 Dán kết quả Gemini' — HOẶC sửa nhanh trực tiếp 6 biến bên dưới (Chỉnh tay 5 giây)!"></textarea>
+
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-sm" onclick="previewEventGeminiMd()">🔍 Phân tích kết quả Gemini</button>
+            <span style="font-size:11.5px;color:var(--muted);">Thị giá tham chiếu (k₫):</span>
+            <input type="number" step="0.01" id="evRefPrice" style="width:82px;padding:4px 7px;font-weight:700;" oninput="recalcEventDelta()" />
+          </div>
+
+          <div class="delta-banner" id="evDeltaBanner">
+            <div>
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Tác động tin mới tại cùng thị giá</div>
+              <div style="font-size:18px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;">
+                <span id="evOldScore">—</span> → <span id="evNewScore" class="c-emerald">—</span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Δ Điểm nội tại</div>
+              <div id="evDeltaVal" style="font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;">0.0đ</div>
+            </div>
+          </div>
+
+          <div class="params-grid">
+            <div class="field"><label>Cổ tức tiền/cp (k)</label><input type="number" step="0.01" id="evDps" oninput="recalcEventDelta()" /></div>
+            <div class="field"><label>Owner EPS (k)</label><input type="number" step="0.001" id="evEps" oninput="recalcEventDelta()" /></div>
+            <div class="field"><label>K_ROIC</label><input type="number" step="0.01" id="evKRoic" oninput="recalcEventDelta()" /></div>
+            <div class="field"><label>SOTP chuẩn hóa (k)</label><input type="number" step="0.01" id="evSotp" oninput="recalcEventDelta()" /></div>
+            <div class="field"><label>Trọng số SOTP</label><input type="number" step="0.01" id="evSotpW" oninput="recalcEventDelta()" /></div>
+            <div class="field"><label>G-Score</label><input type="number" step="0.01" id="evGScore" oninput="recalcEventDelta()" /></div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label>Tóm tắt ngắn tác động (1–2 câu hiển thị trên Web & Word)</label>
+            <input type="text" id="evSummary" style="width:100%;" placeholder="VD: Nâng Owner EPS 2027F từ 6,30k lên 7,10k nhờ sản lượng T11 tăng mạnh..." />
+          </div>
+
+          <button class="btn btn-emerald" id="btnApplyEvent" style="width:100%;justify-content:center;padding:10px;" onclick="applyEventUpdate()">
+            💾 Áp dụng cập nhật & Ghi nối vào file .md + Word Drive gốc
+          </button>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>📜 Quá trình thay đổi điểm của mã đang chọn</span>
+            <span style="font-size:12px;color:var(--muted);" id="evHistoryTitle"></span>
+          </h2>
+          <div class="history-list" id="evTickerHistoryList">
+            <div style="color:var(--muted);font-size:12.5px;">Mã này chưa có sự kiện cập nhật nào sau báo cáo gốc.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF TO MARKDOWN SECTION -->
+    <div id="sectionPdf" class="grid-main" style="display:none;margin-top:6px;">
+      <!-- LEFT: PDF QUEUE & FOLDER CONFIG -->
+      <div class="panel">
+        <h2>
+          <span>📄 Hàng đợi PDF BCTC / BCTN / AGM</span>
+          <span style="font-size:12px;color:#7dd3fc;" id="pdfQueueStats"></span>
+        </h2>
+
+        <div style="padding:10px;background:#0d1320;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;">
+          <div class="row" style="margin-bottom:8px;">
+            <div class="field" style="flex:1;">
+              <label>Thư mục PDF nguồn (trong tai-lieu-BCTC)</label>
+              <select id="pdfSourceSelect" style="width:100%;" onchange="savePdfConfigAndScan()"></select>
+            </div>
+            <div class="field" style="flex:1;">
+              <label>Thư mục đích lưu .md (trong ket_qua_trich_xuat)</label>
+              <select id="pdfTargetSelect" style="width:100%;" onchange="savePdfConfigAndScan()"></select>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <label class="switch-label">
+              <input type="checkbox" id="chkPdfMoveDone" checked onchange="savePdfConfigAndScan()" />
+              Lưu xong tự chuyển PDF gốc vào <code>da_hoan_thanh</code>
+            </label>
+            <div class="row">
+              <button class="btn btn-sm" onclick="clearPdfInProgress()">🔄 Nhả gói đang chạy</button>
+              <button class="btn btn-sm" onclick="loadPdfScan()">↻ Quét lại</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-banner" style="margin-bottom:10px;padding:8px 11px;">
+          👉 Mở tab Gemini → trên hộp <strong>Scoring Studio</strong> góc phải chuyển sang tab <strong>📄 PDF→MD</strong> → bấm <strong>▶ Nạp PDF kế tiếp</strong> → Enter → xong bấm <strong>💾 Lưu MD</strong> (tự đọc Canvas, tự đặt tên chuẩn &amp; chuyển PDF sang <code>da_hoan_thanh</code>)!
+        </div>
+
+        <div class="ticker-list" id="pdfJobList" style="max-height:460px;">
+          <div style="color:var(--muted);font-size:13px;padding:14px;">Đang quét thư mục PDF...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: PROMPT PRESETS + MANUAL CLIPBOARD SAVE + HISTORY -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="panel">
+          <h2>
+            <span>✍️ Mẫu Prompt bóc tách PDF (tự điền lên Gemini)</span>
+            <button class="btn btn-blue btn-sm" onclick="savePdfPrompt()">💾 Lưu Prompt</button>
+          </h2>
+          <div class="tabs" style="margin-top:0;">
+            <button class="tab active" id="presetBtn_bctc" onclick="selectPdfPreset('bctc')">📊 BCTC + Giải trình</button>
+            <button class="tab" id="presetBtn_bctn" onclick="selectPdfPreset('bctn')">📘 Báo cáo Thường niên</button>
+            <button class="tab" id="presetBtn_agm" onclick="selectPdfPreset('agm')">🏛️ Nghị quyết ĐHĐCĐ (AGM)</button>
+          </div>
+          <textarea id="pdfPromptBox" rows="7" style="font-size:12.5px;"></textarea>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>💾 Lưu nhanh .md từ Clipboard (nếu vừa Copy trên Canvas)</span>
+            <button class="btn btn-blue btn-sm" onclick="pastePdfMdFromClipboard()">📋 Dán từ Clipboard</button>
+          </h2>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="pdfManualTicker" style="width:90px;text-transform:uppercase;font-weight:700;" placeholder="MÃ CK" />
+            <input type="text" id="pdfManualFileName" style="flex:1;" placeholder="Tên file (để trống = tự đặt chuẩn, VD: NAS_2025_HN.md)" />
+            <button class="btn btn-emerald btn-sm" onclick="savePdfManualMd()">💾 Lưu .md</button>
+          </div>
+          <textarea id="pdfManualMd" rows="4" placeholder="Bấm Copy trên Canvas Gemini rồi bấm '📋 Dán từ Clipboard' (hoặc bấm trực tiếp trên Chrome Extension)..."></textarea>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>✅ Lịch sử PDF đã bóc tách thành .md</span>
+            <button class="btn btn-sm" onclick="loadPdfScan()">↻ Làm mới</button>
+          </h2>
+          <div class="history-list" id="pdfHistoryList">
+            <div style="color:var(--muted);font-size:12.5px;">Chưa có file .md nào được lưu trong phiên này.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allTickers = [];
+    let currentFilter = 'rich';
+    let lastPreview = null;
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isErr ? '#ef4444' : '#10b981';
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
+
+    async function refreshAll() {
+      try {
+        const [stRes, tkRes] = await Promise.all([fetch('/api/status'), fetch('/api/tickers')]);
+        const st = await stRes.json();
+        const tk = await tkRes.json();
+
+        document.getElementById('stTotal').textContent = st.totalWithData;
+        document.getElementById('stScored').textContent = st.scoredCount;
+        document.getElementById('stRichUnscored').textContent = st.richUnscoredCount;
+        document.getElementById('stPending').textContent = st.pendingDeploy.length;
+        document.getElementById('chkAppendJson').checked = Boolean(st.appendJsonInstruction);
+
+        const pubBtn = document.getElementById('btnPublish');
+        pubBtn.textContent = st.pendingDeploy.length > 0
+          ? `🚀 Đẩy ${st.pendingDeploy.length} mã lên Web (R2 + Vercel)`
+          : '🚀 Đẩy lên Web (R2 + Vercel)';
+
+        if (st.customQueue?.length && !document.activeElement?.isSameNode(document.getElementById('customQueueInput'))) {
+          document.getElementById('customQueueInput').value = st.customQueue.join(', ');
+        }
+
+        allTickers = tk.tickers || [];
+        renderTickers();
+        renderHistory(st.savedHistory || []);
+      } catch (e) {
+        showToast('Lỗi kết nối server local: ' + e.message, true);
+      }
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTickers();
+    }
+
+    function renderTickers() {
+      const q = (document.getElementById('searchInput').value || '').trim().toUpperCase();
+      let items = allTickers.filter(x => {
+        if (q && !x.ticker.includes(q)) return false;
+        if (currentFilter === 'rich') return !x.alreadyScored && x.hasQ3 && x.fileCount >= 3;
+        if (currentFilter === 'unscored') return !x.alreadyScored;
+        if (currentFilter === 'custom') return x.inCustomQueue;
+        if (currentFilter === 'scored') return x.alreadyScored;
+        return true;
+      });
+
+      document.getElementById('queueCountLabel').textContent = `${items.length} mã`;
+      const container = document.getElementById('tickerList');
+      if (items.length === 0) {
+        container.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:14px;">Không có mã nào khớp bộ lọc.</div>';
+        return;
+      }
+
+      container.innerHTML = items.slice(0, 120).map(item => `
+        <div class="ticker-row">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="ticker-sym">${item.ticker}</span>
+            <div class="badges">
+              ${item.hasQ3 ? '<span class="badge q3">Q3</span>' : ''}
+              ${item.hasBN ? '<span class="badge bn">BN</span>' : ''}
+              ${item.hasBCTN ? '<span class="badge bctn">BCTN</span>' : ''}
+              ${item.hasAGM ? '<span class="badge agm">AGM</span>' : ''}
+              <span class="badge">${item.fileCount} file · ${item.totalKB} KB</span>
+              ${item.alreadyScored ? `<span class="badge done">${item.existingScore ?? '—'}đ</span>` : ''}
+              ${item.inProgress ? '<span class="badge busy">Đang chạy</span>' : ''}
+            </div>
+          </div>
+          <button class="btn btn-sm" onclick="prepareBundle('${item.ticker}')">📦 Gom file & Copy Prompt</button>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory(list) {
+      const el = document.getElementById('historyList');
+      if (!list.length) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:12.5px;">Chưa có báo cáo nào được lưu gần đây.</div>';
+        return;
+      }
+      el.innerHTML = list.map(h => {
+        const time = h.savedAt ? new Date(h.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+        const badge = h.verified
+          ? '<span class="badge done">✅ Khớp 100%</span>'
+          : (h.paramsSaved ? '<span class="badge agm">⚠ Đã lưu tham số</span>' : '<span class="badge">Chưa đủ tham số</span>');
+        const docx = h.docxStatus === 'saved' ? '· Word Drive OK' : '';
+        return `
+          <div class="hist-item">
+            <div class="row">
+              <strong>${h.ticker}</strong>
+              <span style="color:#34d399;font-weight:700;">${h.score != null ? h.score + 'đ' : '—'}</span>
+              <span style="color:var(--muted);">giá ${h.price ?? '—'}k ${docx}</span>
+              ${badge}
+            </div>
+            <span style="color:var(--muted);font-size:11.5px;">${time}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function prepareBundle(ticker) {
+      try {
+        const res = await fetch(`/api/bundle/${ticker}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi gom file');
+        await navigator.clipboard.writeText(data.prompt);
+        showToast(`✅ Đã gom ${data.fileName} (${data.fileSizeKB} KB) & copy: "${data.basePrompt}"`);
+        refreshAll();
+      } catch (e) {
+        showToast('Lỗi: ' + e.message, true);
+      }
+    }
+
+    async function saveCustomQueue() {
+      const raw = document.getElementById('customQueueInput').value || '';
+      const arr = raw.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(s => /^[A-Z0-9]{3}$/.test(s));
+      await fetch('/api/queue/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customQueue: arr })
+      });
+      showToast(`⭐ Đã lưu hàng đợi ưu tiên gồm ${arr.length} mã!`);
+      refreshAll();
+    }
+
+    async function clearCustomQueue() {
+      document.getElementById('customQueueInput').value = '';
+      await fetch('/api/queue/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customQueue: [] })
+      });
+      showToast('Đã xóa hàng đợi riêng (sẽ tự lấy các mã có Q3 chưa chấm).');
+      refreshAll();
+    }
+
+    async function clearInProgress() {
+      await fetch('/api/queue/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearInProgress: true })
+      });
+      showToast('🔄 Đã giải phóng các mã đang đánh dấu chạy dở.');
+      refreshAll();
+    }
+
+    async function toggleAppendJson() {
+      const checked = document.getElementById('chkAppendJson').checked;
+      await fetch('/api/queue/update', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appendJsonInstruction: checked })
+      });
+      showToast(checked ? '✅ Sẽ tự nối yêu cầu xuất JSON cuối mỗi prompt.' : 'Đã tắt nối JSON tự động (dùng Custom Instructions trên Gemini).');
+    }
+
+    async function copyCustomInstruction() {
+      const txt = document.getElementById('customInstructionText').textContent;
+      await navigator.clipboard.writeText(txt);
+      showToast('📋 Đã copy hướng dẫn! Bạn dán vào Gemini > Cài đặt > Hướng dẫn tùy chỉnh.');
+    }
+
+    function saveTabCount() {
+      const inp = document.getElementById('tabCountInput');
+      const v = Math.max(1, Math.min(6, Number(inp.value) || 2));
+      inp.value = v;
+      localStorage.setItem('dldt_gemini_tab_count', String(v));
+    }
+
+    function openParallelGemini() {
+      const n = Math.max(1, Math.min(6, Number(document.getElementById('tabCountInput').value) || 2));
+      for (let i = 0; i < n; i++) {
+        window.open('https://gemini.google.com/app', '_blank');
+      }
+      showToast(`⚡ Đã mở ${n} tab Gemini! (Nếu trình duyệt chặn popup, bấm cho phép mở popup cho localhost).`);
+    }
+
+    // Khôi phục số tab đã chọn (mặc định 2)
+    (function initTabCount() {
+      const saved = Number(localStorage.getItem('dldt_gemini_tab_count'));
+      if (saved >= 1 && saved <= 6) {
+        document.getElementById('tabCountInput').value = saved;
+      }
+    })();
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text || text.length < 100) {
+          showToast('Clipboard đang trống hoặc quá ngắn. Hãy bấm Copy ở cuối câu trả lời Gemini trước!', true);
+          return;
+        }
+        document.getElementById('mdInput').value = text;
+        await previewParse();
+      } catch (e) {
+        showToast('Trình duyệt chặn đọc Clipboard. Bạn hãy bấm Ctrl+V vào ô bên dưới rồi bấm Phân tích.', true);
+      }
+    }
+
+    async function previewParse() {
+      const markdown = document.getElementById('mdInput').value;
+      if (!markdown.trim()) return;
+      const tickerHint = document.getElementById('editTicker').value.trim().toUpperCase();
+      const res = await fetch('/api/parse-preview', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown, tickerHint })
+      });
+      const d = await res.json();
+      lastPreview = d;
+      if (d.ticker) document.getElementById('editTicker').value = d.ticker;
+
+      const p = d.params || {};
+      document.getElementById('pBasePrice').value = p.basePrice ?? '';
+      document.getElementById('pDps').value = p.dividendPerShare ?? 0;
+      document.getElementById('pEps').value = p.ownerEps ?? '';
+      document.getElementById('pKRoic').value = p.kRoic ?? 0.85;
+      document.getElementById('pSotp').value = p.sotpPerShare ?? '';
+      document.getElementById('pSotpW').value = p.sotpWeight ?? 0.15;
+      document.getElementById('pGScore').value = p.gScore ?? 1.0;
+      document.getElementById('pBaseScore').value = p.baseScore ?? '';
+      document.getElementById('pDefScore').value = p.defensiveBaseScore ?? '';
+      document.getElementById('paramsEditor').style.display = 'grid';
+      recalcPreview(d.paramSource);
+    }
+
+    function recalcPreview(sourceLabel) {
+      const bp = Number(document.getElementById('pBasePrice').value);
+      const dps = Number(document.getElementById('pDps').value || 0);
+      const eps = Number(document.getElementById('pEps').value);
+      const k = Number(document.getElementById('pKRoic').value);
+      const sotp = Number(document.getElementById('pSotp').value);
+      const w = Number(document.getElementById('pSotpW').value || 0.15);
+      const g = Number(document.getElementById('pGScore').value || 1);
+      const rep = Number(document.getElementById('pBaseScore').value || 0);
+
+      const box = document.getElementById('verifyBox');
+      box.style.display = 'block';
+      if (!bp || !eps || !sotp) {
+        box.className = 'verify-box verify-warn';
+        box.innerHTML = '⚠️ Chưa bóc đủ 7 tham số tự động — bạn có thể điền nhanh các ô dưới đây (hoặc thêm khối <code>scoring-params</code> vào Gemini).';
+        return;
+      }
+      const yDiv = (dps / bp) * 100;
+      const yRet = Math.max(0, (eps / bp) * 100 - yDiv);
+      const rSotp = Math.min(8.0, (sotp / bp > 1 ? (Math.pow(sotp / bp, 0.2) - 1) * 100 : 0) * w);
+      const calcScore = Math.round((yDiv + yRet * k + rSotp) * g * 100) / 10;
+      const calcDef = Math.round((yDiv + yRet * k) * g * 100) / 10;
+      const diff = rep ? Math.abs(calcScore - rep) : 0;
+
+      if (diff <= 0.6) {
+        box.className = 'verify-box verify-ok';
+        box.innerHTML = `✅ <strong>Khớp công thức 3 động cơ!</strong> Điểm tính: <strong>${calcScore}đ</strong> (Phòng thủ: ${calcDef}đ) · Báo cáo: ${rep || calcScore}đ ${sourceLabel ? `· Nguồn: ${sourceLabel}` : ''}`;
+      } else {
+        box.className = 'verify-box verify-warn';
+        box.innerHTML = `⚠️ Điểm tính lại: <strong>${calcScore}đ</strong> vs Báo cáo: <strong>${rep}đ</strong> (lệch ${diff.toFixed(1)}đ). Kiểm tra lại EPS / K_ROIC / G-Score bên dưới trước khi lưu.`;
+      }
+    }
+
+    async function saveManualReport() {
+      const markdown = document.getElementById('mdInput').value;
+      const tickerHint = document.getElementById('editTicker').value.trim().toUpperCase();
+      if (!markdown.trim()) return showToast('Hãy dán nội dung báo cáo trước!', true);
+
+      const bp = Number(document.getElementById('pBasePrice').value);
+      const eps = Number(document.getElementById('pEps').value);
+      const sotp = Number(document.getElementById('pSotp').value);
+      const overrideParams = (bp > 0 && eps > 0 && sotp > 0) ? {
+        basePrice: bp,
+        dividendPerShare: Number(document.getElementById('pDps').value || 0),
+        ownerEps: eps,
+        kRoic: Number(document.getElementById('pKRoic').value || 0.85),
+        sotpPerShare: sotp,
+        sotpWeight: Number(document.getElementById('pSotpW').value || 0.15),
+        gScore: Number(document.getElementById('pGScore').value || 1.0),
+        baseScore: Number(document.getElementById('pBaseScore').value || 0),
+        defensiveBaseScore: Number(document.getElementById('pDefScore').value || 0),
+        reportPeriod: 'Q3/2026',
+      } : null;
+
+      const btn = document.getElementById('btnSaveManual');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      try {
+        const res = await fetch('/api/save-report', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ markdown, tickerHint, overrideParams })
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Lỗi lưu báo cáo');
+        showToast(`✅ Đã lưu ${d.ticker} (${d.score ?? '—'}đ) → .md + Drive .docx (${d.docxStatus}) + JSON điểm động!`);
+        document.getElementById('mdInput').value = '';
+        document.getElementById('editTicker').value = '';
+        document.getElementById('paramsEditor').style.display = 'none';
+        document.getElementById('verifyBox').style.display = 'none';
+        refreshAll();
+      } catch (e) {
+        showToast('Lỗi lưu: ' + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Lưu .md + .docx Drive + JSON điểm';
+      }
+    }
+
+    async function publishToWeb() {
+      const btn = document.getElementById('btnPublish');
+      const logBox = document.getElementById('publishLog');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang đồng bộ R2 & đẩy Git...';
+      logBox.style.display = 'block';
+      logBox.textContent = '🚀 Bắt đầu đồng bộ Cloudflare R2 + Git Commit & Push lên Vercel...\n';
+      try {
+        const res = await fetch('/api/publish', { method: 'POST' });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Lỗi đẩy lên web');
+        logBox.textContent = d.logs || 'Hoàn tất!';
+        showToast('🎉 Đã đẩy lên Web thành công! Vercel sẽ cập nhật sau 1-2 phút.');
+        refreshAll();
+      } catch (e) {
+        logBox.textContent += '\n❌ LỖI: ' + e.message;
+        showToast('Lỗi đẩy lên web: ' + e.message, true);
+      } finally {
+        btn.disabled = false;
+        refreshAll();
+      }
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 5000);
+
+    // =========================================================================
+    // EVENT RE-SCORING (CẬP NHẬT TIN MỚI ĐA PHƯƠNG THỨC)
+    // =========================================================================
+    let scoredItems = [];
+    let selectedScoredItem = null;
+    let eventAttachments = []; // [{ name, mimeType, base64, dataUrl, sizeKB }]
+
+    // Set default date to today (local VN)
+    (function initEvDate() {
+      const now = new Date();
+      const iso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      document.getElementById('evDateIso').value = iso;
+    })();
+
+    function switchStudioMode(mode) {
+      const isEv = mode === 'event';
+      const isPdf = mode === 'pdf';
+      const isNew = !isEv && !isPdf;
+      document.getElementById('sectionNew').style.display = isNew ? 'grid' : 'none';
+      document.getElementById('sectionEvent').style.display = isEv ? 'grid' : 'none';
+      document.getElementById('sectionPdf').style.display = isPdf ? 'grid' : 'none';
+      document.getElementById('modeBtnNew').className = 'mode-btn' + (isNew ? ' active' : '');
+      document.getElementById('modeBtnEvent').className = 'mode-btn' + (isEv ? ' active-purple' : '');
+      document.getElementById('modeBtnPdf').className = 'mode-btn' + (isPdf ? ' active-sky' : '');
+      if (isEv && scoredItems.length === 0) {
+        loadScoredTickers();
+      }
+      if (isPdf) {
+        loadPdfScan();
+      }
+    }
+
+    async function loadScoredTickers() {
+      try {
+        const res = await fetch('/api/scored-tickers');
+        const d = await res.json();
+        scoredItems = d.items || [];
+        document.getElementById('evScoredCountLabel').textContent = `${scoredItems.length} mã đã có điểm`;
+        filterScoredSelect();
+      } catch (e) {
+        showToast('Lỗi tải danh sách mã đã chấm: ' + e.message, true);
+      }
+    }
+
+    function filterScoredSelect() {
+      const q = (document.getElementById('evTickerSearch').value || '').trim().toUpperCase();
+      const sel = document.getElementById('evTickerSelect');
+      const prevSlug = sel.value;
+      const filtered = scoredItems.filter(x => !q || x.ticker.includes(q));
+      sel.innerHTML = filtered.map(x =>
+        `<option value="${x.slug}">${x.ticker} — ${x.liveScore}đ (giá ${x.livePrice}k${x.updateCount ? ` · ${x.updateCount} cập nhật` : ''})</option>`
+      ).join('');
+      if (prevSlug && filtered.some(x => x.slug === prevSlug)) {
+        sel.value = prevSlug;
+      }
+      onSelectEventTicker();
+    }
+
+    function onSelectEventTicker() {
+      const slug = document.getElementById('evTickerSelect').value;
+      selectedScoredItem = scoredItems.find(x => x.slug === slug) || null;
+      if (!selectedScoredItem) return;
+      const p = selectedScoredItem.params;
+      document.getElementById('evCurrentSummary').innerHTML =
+        `<strong>${selectedScoredItem.ticker}</strong> (${selectedScoredItem.date}) · Điểm hiện tại giá <strong>${selectedScoredItem.livePrice}k</strong>: <strong class="c-emerald">${selectedScoredItem.liveScore}đ</strong><br/>` +
+        `<span style="color:var(--muted);font-size:11.5px;">Cổ tức: ${p.dividendPerShare}k · Owner EPS: ${p.ownerEps}k · K_ROIC: ${p.kRoic} · SOTP: ${p.sotpPerShare}k · G-Score: ${p.gScore}</span>`;
+
+      document.getElementById('evRefPrice').value = selectedScoredItem.livePrice;
+      document.getElementById('evDps').value = p.dividendPerShare;
+      document.getElementById('evEps').value = p.ownerEps;
+      document.getElementById('evKRoic').value = p.kRoic;
+      document.getElementById('evSotp').value = p.sotpPerShare;
+      document.getElementById('evSotpW').value = p.sotpWeight ?? 0.15;
+      document.getElementById('evGScore').value = p.gScore;
+      recalcEventDelta();
+      renderSelectedTickerHistory();
+    }
+
+    function calc3Engine(p, price) {
+      if (!price || price <= 0) return { score: 0, def: 0 };
+      const yDiv = (Number(p.dividendPerShare || 0) / price) * 100;
+      const yRet = Math.max(0, (Number(p.ownerEps || 0) / price) * 100 - yDiv);
+      const rSotp = Math.min(8.0, (p.sotpPerShare / price > 1 ? (Math.pow(p.sotpPerShare / price, 0.2) - 1) * 100 : 0) * Number(p.sotpWeight ?? 0.15));
+      const g = Number(p.gScore || 1);
+      return {
+        score: Math.round((yDiv + yRet * Number(p.kRoic || 0) + rSotp) * g * 100) / 10,
+        def: Math.round((yDiv + yRet * Number(p.kRoic || 0)) * g * 100) / 10,
+      };
+    }
+
+    function recalcEventDelta() {
+      if (!selectedScoredItem) return;
+      const price = Number(document.getElementById('evRefPrice').value) || selectedScoredItem.livePrice;
+      const oldRes = calc3Engine(selectedScoredItem.params, price);
+      const newParams = {
+        dividendPerShare: Number(document.getElementById('evDps').value || 0),
+        ownerEps: Number(document.getElementById('evEps').value || 0),
+        kRoic: Number(document.getElementById('evKRoic').value || 0),
+        sotpPerShare: Number(document.getElementById('evSotp').value || 0),
+        sotpWeight: Number(document.getElementById('evSotpW').value || 0.15),
+        gScore: Number(document.getElementById('evGScore').value || 1),
+      };
+      const newRes = calc3Engine(newParams, price);
+      const delta = Math.round((newRes.score - oldRes.score) * 10) / 10;
+
+      document.getElementById('evOldScore').textContent = oldRes.score.toFixed(1) + 'đ';
+      document.getElementById('evNewScore').textContent = newRes.score.toFixed(1) + 'đ';
+      const dEl = document.getElementById('evDeltaVal');
+      dEl.textContent = `${delta > 0 ? '+' : ''}${delta.toFixed(1)}đ`;
+      dEl.className = delta > 0 ? 'delta-pos' : (delta < 0 ? 'delta-neg' : '');
+    }
+
+    function renderSelectedTickerHistory() {
+      const box = document.getElementById('evTickerHistoryList');
+      const titleEl = document.getElementById('evHistoryTitle');
+      if (!selectedScoredItem) return;
+      const hist = selectedScoredItem.updateHistory;
+      titleEl.textContent = selectedScoredItem.ticker;
+      if (!hist || !hist.events?.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:12.5px;">${selectedScoredItem.ticker} chưa có sự kiện cập nhật nào sau báo cáo gốc (${selectedScoredItem.params.baseScore}đ ngày ${selectedScoredItem.date}).</div>`;
+        return;
+      }
+      const desc = [...hist.events].reverse();
+      box.innerHTML = desc.map(ev => {
+        const dStr = `${ev.fundamentalDelta > 0 ? '+' : ''}${Number(ev.fundamentalDelta).toFixed(1)}đ`;
+        const cls = ev.fundamentalDelta >= 0 ? 'done' : 'busy';
+        return `
+          <div class="hist-item" style="flex-direction:column;align-items:stretch;gap:4px;">
+            <div class="row" style="justify-content:space-between;">
+              <strong>[${ev.date}] ${ev.title}</strong>
+              <span class="badge ${cls}">${ev.oldScoreAtSamePrice} → ${ev.newScoreAtSamePrice}đ (${dStr})</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);">
+              ${ev.eventType} · Giá ${ev.priceAtEvent}k · ${(ev.paramDiffs || []).map(d => `${d.label}: ${d.oldValue}→${d.newValue}`).join(' | ') || 'Giữ nguyên tham số'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addEventFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+        eventAttachments.push({
+          name: file.name || `screenshot_${Date.now()}.png`,
+          mimeType: file.type || 'application/octet-stream',
+          base64,
+          dataUrl: file.type?.startsWith('image/') ? dataUrl : null,
+          sizeKB: Math.round((file.size / 1024) * 10) / 10,
+        });
+        renderEventAttachments();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleEventFilePick(e) {
+      for (const f of e.target.files || []) addEventFile(f);
+      e.target.value = '';
+    }
+
+    function removeEventAttachment(idx) {
+      eventAttachments.splice(idx, 1);
+      renderEventAttachments();
+    }
+
+    function renderEventAttachments() {
+      const el = document.getElementById('evAttList');
+      if (!eventAttachments.length) { el.innerHTML = ''; return; }
+      el.innerHTML = eventAttachments.map((a, idx) => `
+        <div class="att-chip">
+          ${a.dataUrl ? `<img src="${a.dataUrl}" />` : '<span>📄</span>'}
+          <span>${a.name} (${a.sizeKB} KB)</span>
+          <button class="att-del" onclick="removeEventAttachment(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    // Dán ảnh chụp màn hình trực tiếp bằng Ctrl+V khi đang ở tab Cập nhật tin mới!
+    window.addEventListener('paste', (e) => {
+      if (document.getElementById('sectionEvent').style.display === 'none') return;
+      const items = e.clipboardData?.items || [];
+      let addedImg = 0;
+      for (const it of items) {
+        if (it.kind === 'file') {
+          const f = it.getAsFile();
+          if (f) { addEventFile(f); addedImg++; }
+        }
+      }
+      if (addedImg > 0) {
+        showToast(`📸 Đã dán ${addedImg} ảnh/file đính kèm cho sự kiện!`);
+      }
+    });
+
+    // Kéo thả file vào dropzone
+    (function setupDropzone() {
+      const dz = document.getElementById('evDropzone');
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        for (const f of e.dataTransfer?.files || []) addEventFile(f);
+      });
+    })();
+
+    async function prepareEventForGemini() {
+      if (!selectedScoredItem) return showToast('Hãy chọn mã cổ phiếu cần cập nhật!', true);
+      const btn = document.getElementById('btnPrepareEvent');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang đóng gói ngữ cảnh & tải link...';
+      try {
+        const res = await fetch('/api/event/prepare', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug: selectedScoredItem.slug,
+            ticker: selectedScoredItem.ticker,
+            eventType: document.getElementById('evType').value,
+            title: document.getElementById('evTitle').value.trim(),
+            dateIso: document.getElementById('evDateIso').value,
+            sourceUrl: document.getElementById('evSourceUrl').value.trim(),
+            noteText: document.getElementById('evNoteText').value.trim(),
+            attachments: eventAttachments.map(({ name, mimeType, base64 }) => ({ name, mimeType, base64 })),
+          }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Lỗi đóng gói');
+        try { await navigator.clipboard.writeText(d.job.prompt); } catch {}
+
+        const banner = document.getElementById('evPreparedBanner');
+        banner.style.display = 'block';
+        banner.innerHTML =
+          `✅ <strong>Đã sẵn sàng gửi Gemini cho ${d.job.ticker}!</strong> (${d.job.contextFileName} · ${d.job.contextSizeKB} KB` +
+          `${d.job.attachments.length ? ` + ${d.job.attachments.length} ảnh/PDF đính kèm` : ''}` +
+          `${d.job.fetchedArticleTitle ? ` · Đã tải bài báo: "${d.job.fetchedArticleTitle}"` : ''})<br/>` +
+          `👉 Mở tab <strong>Gemini Neon Cao</strong> → trên hộp <strong>Scoring Studio</strong> bấm nút tím <strong>⚡ Nạp cập nhật ${d.job.ticker}</strong> → bấm <strong>Enter</strong>!`;
+        showToast(`🚀 Đã sẵn sàng cập nhật ${d.job.ticker}! Chuyển sang tab Gemini bấm "⚡ Nạp cập nhật".`);
+      } catch (e) {
+        showToast('Lỗi đóng gói: ' + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Đóng gói gửi Gemini Neon Cao (Extension tự nạp ảnh/PDF)';
+      }
+    }
+
+    async function pasteEventFromClipboard() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (!txt || txt.length < 40) return showToast('Clipboard trống hoặc quá ngắn!', true);
+        document.getElementById('evGeminiMd').value = txt;
+        await previewEventGeminiMd();
+      } catch (e) {
+        showToast('Trình duyệt chặn đọc Clipboard, hãy Ctrl+V vào ô rồi bấm Phân tích.', true);
+      }
+    }
+
+    async function previewEventGeminiMd() {
+      if (!selectedScoredItem) return showToast('Hãy chọn mã cổ phiếu trước!', true);
+      const md = document.getElementById('evGeminiMd').value.trim();
+      if (!md) return;
+      const res = await fetch('/api/event/preview', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: selectedScoredItem.slug,
+          ticker: selectedScoredItem.ticker,
+          priceAtEvent: Number(document.getElementById('evRefPrice').value) || selectedScoredItem.livePrice,
+          markdown: md,
+        }),
+      });
+      const d = await res.json();
+      if (!d.ok) return showToast(d.error || 'Lỗi phân tích', true);
+      const np = d.newParams;
+      document.getElementById('evDps').value = np.dividendPerShare;
+      document.getElementById('evEps').value = np.ownerEps;
+      document.getElementById('evKRoic').value = np.kRoic;
+      document.getElementById('evSotp').value = np.sotpPerShare;
+      document.getElementById('evSotpW').value = np.sotpWeight ?? 0.15;
+      document.getElementById('evGScore').value = np.gScore;
+      if (d.title && !document.getElementById('evTitle').value.trim()) document.getElementById('evTitle').value = d.title;
+      if (d.summary) document.getElementById('evSummary').value = d.summary;
+      recalcEventDelta();
+      showToast(d.hasJsonBlock
+        ? `✅ Đã bóc tách JSON cập nhật: ${d.oldScoreAtSamePrice}đ → ${d.newScoreAtSamePrice}đ (${d.fundamentalDelta >= 0 ? '+' : ''}${d.fundamentalDelta}đ)`
+        : '⚠️ Chưa thấy khối scoring-update JSON — bạn chỉnh nhanh 6 ô số bên dưới rồi bấm Áp dụng.');
+    }
+
+    async function applyEventUpdate() {
+      if (!selectedScoredItem) return showToast('Hãy chọn mã cổ phiếu trước!', true);
+      const btn = document.getElementById('btnApplyEvent');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang lưu .md, tái tạo Word Drive & cập nhật điểm...';
+      try {
+        const res = await fetch('/api/event/apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug: selectedScoredItem.slug,
+            ticker: selectedScoredItem.ticker,
+            eventType: document.getElementById('evType').value,
+            title: document.getElementById('evTitle').value.trim() || `Cập nhật ${document.getElementById('evType').value}`,
+            dateIso: document.getElementById('evDateIso').value,
+            sourceRef: document.getElementById('evSourceUrl').value.trim(),
+            priceAtEvent: Number(document.getElementById('evRefPrice').value) || selectedScoredItem.livePrice,
+            summary: document.getElementById('evSummary').value.trim(),
+            markdown: document.getElementById('evGeminiMd').value.trim(),
+            overrideParams: {
+              dividendPerShare: Number(document.getElementById('evDps').value || 0),
+              ownerEps: Number(document.getElementById('evEps').value || 0),
+              kRoic: Number(document.getElementById('evKRoic').value || 0),
+              sotpPerShare: Number(document.getElementById('evSotp').value || 0),
+              sotpWeight: Number(document.getElementById('evSotpW').value || 0.15),
+              gScore: Number(document.getElementById('evGScore').value || 1),
+            },
+          }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Lỗi áp dụng cập nhật');
+        const ev = d.event;
+        const sign = ev.fundamentalDelta > 0 ? '+' : '';
+        showToast(`✅ Đã cập nhật ${d.ticker}: ${ev.oldScoreAtSamePrice}đ → ${ev.newScoreAtSamePrice}đ (${sign}${ev.fundamentalDelta}đ) · Đã nối vào .md & Word Drive gốc (${d.docxStatus})!`);
+
+        // Reset input fields & reload
+        eventAttachments = [];
+        renderEventAttachments();
+        document.getElementById('evTitle').value = '';
+        document.getElementById('evSourceUrl').value = '';
+        document.getElementById('evNoteText').value = '';
+        document.getElementById('evGeminiMd').value = '';
+        document.getElementById('evSummary').value = '';
+        document.getElementById('evPreparedBanner').style.display = 'none';
+        await loadScoredTickers();
+        await refreshAll();
+      } catch (e) {
+        showToast('Lỗi lưu cập nhật: ' + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Áp dụng cập nhật & Ghi nối vào file .md + Word Drive gốc';
+      }
+    }
+
+    // =========================================================================
+    // PDF -> MARKDOWN EXTRACTION TAB
+    // =========================================================================
+    let pdfPresetsCache = {};
+    let currentPdfPreset = 'bctc';
+
+    async function loadPdfScan() {
+      try {
+        const res = await fetch('/api/pdf/scan');
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Lỗi quét PDF');
+        pdfPresetsCache = d.promptPresets || {};
+        const cfg = d.config || {};
+
+        const srcSel = document.getElementById('pdfSourceSelect');
+        srcSel.innerHTML = (d.sourceFolders || []).map(f =>
+          `<option value="${f.key}" ${f.key === cfg.sourceSubdir ? 'selected' : ''}>${f.label} (${f.count} PDF)</option>`
+        ).join('');
+
+        const tgtSel = document.getElementById('pdfTargetSelect');
+        tgtSel.innerHTML = (d.targetSubdirs || []).map(dir =>
+          `<option value="${dir}" ${dir === cfg.targetSubdir ? 'selected' : ''}>${dir}</option>`
+        ).join('');
+
+        document.getElementById('chkPdfMoveDone').checked = cfg.moveToDone !== false;
+        currentPdfPreset = cfg.promptPreset || 'bctc';
+        updatePdfPresetButtons();
+        const promptBox = document.getElementById('pdfPromptBox');
+        if (!document.activeElement?.isSameNode(promptBox)) {
+          promptBox.value = (cfg.customPrompt && cfg.customPrompt.trim()) ? cfg.customPrompt : (pdfPresetsCache[currentPdfPreset] || '');
+        }
+
+        document.getElementById('pdfQueueStats').textContent = `${d.pendingCount} gói chưa bóc / ${d.jobs.length} tổng gói`;
+
+        const listEl = document.getElementById('pdfJobList');
+        if (!d.jobs.length) {
+          listEl.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:14px;">Thư mục "${cfg.sourceSubdir || 'gốc tai-lieu-BCTC'}" hiện không còn file PDF nào. Chọn thư mục nguồn khác ở trên!</div>`;
+        } else {
+          listEl.innerHTML = d.jobs.map(j => {
+            const scopeBadge = j.scope === 'HN' ? '<span class="badge q3">Hợp nhất</span>' : (j.scope === 'me' ? '<span class="badge bn">Công ty mẹ</span>' : '<span class="badge">Tổng hợp</span>');
+            return `
+              <div class="ticker-row">
+                <div style="min-width:0;">
+                  <div class="row" style="gap:7px;">
+                    <span class="ticker-sym">${j.ticker}</span>
+                    ${scopeBadge}
+                    <span class="badge">${j.fileCount} PDF · ${(j.totalKB/1024).toFixed(2)} MB</span>
+                    ${j.alreadyExists ? '<span class="badge done">Đã có .md</span>' : ''}
+                    ${j.inProgress ? '<span class="badge busy">Đang chạy</span>' : ''}
+                  </div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+                    → <code>${j.suggestedOutName}</code> · ${j.files.map(f => f.name).join(' + ')}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const histEl = document.getElementById('pdfHistoryList');
+        const hist = d.savedHistory || [];
+        if (!hist.length) {
+          histEl.innerHTML = '<div style="color:var(--muted);font-size:12.5px;">Chưa có file .md nào được lưu gần đây.</div>';
+        } else {
+          histEl.innerHTML = hist.map(h => {
+            const time = h.savedAt ? new Date(h.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+              <div class="hist-item">
+                <div class="row">
+                  <strong>${h.fileName}</strong>
+                  <span class="badge q3">${h.targetSubdir}</span>
+                  <span style="color:var(--muted);">${h.sizeKB} KB${h.movedCount ? ` · Đã chuyển ${h.movedCount} PDF` : ''}</span>
+                </div>
+                <span style="color:var(--muted);font-size:11.5px;">${time}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        showToast('Lỗi quét PDF: ' + e.message, true);
+      }
+    }
+
+    function updatePdfPresetButtons() {
+      ['bctc', 'bctn', 'agm'].forEach(k => {
+        const el = document.getElementById('presetBtn_' + k);
+        if (el) el.className = 'tab' + (k === currentPdfPreset ? ' active' : '');
+      });
+    }
+
+    async function selectPdfPreset(preset) {
+      currentPdfPreset = preset;
+      updatePdfPresetButtons();
+      document.getElementById('pdfPromptBox').value = pdfPresetsCache[preset] || '';
+      await fetch('/api/pdf/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promptPreset: preset, customPrompt: '' }),
+      });
+      showToast(`✅ Đã chuyển sang mẫu Prompt: ${preset.toUpperCase()}`);
+    }
+
+    async function savePdfPrompt() {
+      const txt = document.getElementById('pdfPromptBox').value.trim();
+      await fetch('/api/pdf/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promptPreset: currentPdfPreset, customPrompt: txt }),
+      });
+      showToast('💾 Đã lưu mẫu Prompt bóc tách PDF!');
+    }
+
+    async function savePdfConfigAndScan() {
+      const sourceSubdir = document.getElementById('pdfSourceSelect').value;
+      const targetSubdir = document.getElementById('pdfTargetSelect').value;
+      const moveToDone = document.getElementById('chkPdfMoveDone').checked;
+      await fetch('/api/pdf/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sourceSubdir, targetSubdir, moveToDone }),
+      });
+      await loadPdfScan();
+    }
+
+    async function clearPdfInProgress() {
+      await fetch('/api/pdf/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearInProgress: true }),
+      });
+      showToast('🔄 Đã nhả các gói PDF đang chạy dở.');
+      await loadPdfScan();
+    }
+
+    async function pastePdfMdFromClipboard() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (!txt || txt.length < 80) return showToast('Clipboard trống hoặc quá ngắn!', true);
+        document.getElementById('pdfManualMd').value = txt;
+        showToast('📋 Đã dán nội dung Markdown từ Clipboard!');
+      } catch {
+        showToast('Hãy Ctrl+V vào ô bên dưới rồi bấm Lưu .md.', true);
+      }
+    }
+
+    async function savePdfManualMd() {
+      const markdown = document.getElementById('pdfManualMd').value;
+      const ticker = document.getElementById('pdfManualTicker').value.trim().toUpperCase();
+      const fileName = document.getElementById('pdfManualFileName').value.trim();
+      const targetSubdir = document.getElementById('pdfTargetSelect').value;
+      try {
+        const res = await fetch('/api/pdf/save-md', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticker, fileName, targetSubdir, markdown }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'Lỗi lưu file');
+        showToast(`✅ Đã lưu ${d.fileName} (${d.sizeKB} KB) vào ${d.targetSubdir}!`);
+        document.getElementById('pdfManualMd').value = '';
+        document.getElementById('pdfManualTicker').value = '';
+        document.getElementById('pdfManualFileName').value = '';
+        await loadPdfScan();
+      } catch (e) {
+        showToast('Lỗi lưu MD: ' + e.message, true);
+      }
+    }
+  </script>
+</body>
+</html>

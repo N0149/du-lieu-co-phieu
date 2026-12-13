@@ -29,6 +29,7 @@ import type { NghienCuuAiReport, NghienCuuAiDetail, NghienCuuAiKpis } from '@/li
 import { computeThreeEngineScore } from '@/lib/nghien-cuu-ai-scoring'
 import { ScoreSparkline } from './ScoreSparkline'
 import { DailyScoreComparePanel } from './DailyScoreComparePanel'
+import { ScoreUpdateTimeline } from './ScoreUpdateTimeline'
 import { useAuth } from '@/lib/use-auth'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
@@ -42,7 +43,7 @@ interface Props {
   initialFetchedAt?: string | null
 }
 
-type FilterTier = 'all' | 'super' | 'favorable' | 'watchlist' | 'q3'
+type FilterTier = 'all' | 'super' | 'favorable' | 'watchlist' | 'q3' | 'updated'
 type SortMode =
   | 'score_desc'
   | 'defensive_desc'
@@ -231,6 +232,8 @@ export function NghienCuuAiExplorer({
       (r) => r.dailyScoreDelta != null && r.dailyScoreDelta <= -0.1
     ).length
 
+    const updatedCount = baseList.filter((r) => Boolean(r.latestUpdate)).length
+
     return {
       total,
       allDocsCount: reports.length,
@@ -238,6 +241,7 @@ export function NghienCuuAiExplorer({
       superAttractive,
       favorable,
       watchlist,
+      updatedCount,
       maxScore,
       topReport,
       scoreUpToday,
@@ -283,6 +287,8 @@ export function NghienCuuAiExplorer({
           r.title.toLowerCase().includes('q3') ||
           r.title.includes('31.10.26')
       )
+    } else if (tierFilter === 'updated') {
+      list = list.filter((r) => Boolean(r.latestUpdate))
     }
 
     if (sortMode === 'score_desc') {
@@ -772,6 +778,20 @@ export function NghienCuuAiExplorer({
                 📊 BCTC Quý 3 mới
               </button>
 
+              {currentKpis.updatedCount > 0 && (
+                <button
+                  onClick={() => setTierFilter('updated')}
+                  className={cn(
+                    'rounded-lg px-3 py-1.5 text-xs font-medium transition-all shrink-0 cursor-pointer',
+                    tierFilter === 'updated'
+                      ? 'bg-purple-500/25 text-purple-200 border border-purple-400/50'
+                      : 'bg-purple-500/10 text-purple-300 border border-purple-500/25 hover:bg-purple-500/20'
+                  )}
+                >
+                  ⚡ Có cập nhật tin ({currentKpis.updatedCount})
+                </button>
+              )}
+
               {/* Toggle 1 bản mới nhất mỗi mã vs Toàn bộ 45 tài liệu */}
               <button
                 type="button"
@@ -943,6 +963,26 @@ export function NghienCuuAiExplorer({
                             height={30}
                           />
                         </div>
+
+                        {/* Nhãn cập nhật sự kiện mới nhất (nếu có) */}
+                        {report.latestUpdate && (
+                          <div className="flex items-center justify-between gap-2 rounded-lg border border-purple-500/25 bg-purple-500/10 px-2 py-1 text-[10.5px]">
+                            <span className="truncate text-purple-200 font-medium">
+                              ⚡ {report.latestUpdate.date.slice(0, 5)}: {report.latestUpdate.title}
+                            </span>
+                            <span
+                              className={cn(
+                                'shrink-0 font-mono font-bold',
+                                report.latestUpdate.fundamentalDelta >= 0
+                                  ? 'text-emerald-400'
+                                  : 'text-rose-400'
+                              )}
+                            >
+                              {report.latestUpdate.fundamentalDelta > 0 ? '+' : ''}
+                              {report.latestUpdate.fundamentalDelta.toFixed(1)}đ
+                            </span>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <p className="text-xs leading-relaxed text-[#9EACB9] line-clamp-3 mb-3">
@@ -1666,6 +1706,11 @@ export function NghienCuuAiExplorer({
                         </div>
                       </div>
                     </div>
+                  )}
+
+                  {/* Nhật ký cập nhật tin mới & quá trình thay đổi điểm (VIP) */}
+                  {isVip && detailData.updateEvents && detailData.updateEvents.length > 0 && (
+                    <ScoreUpdateTimeline report={detailData} />
                   )}
 
                   {/* Summary Callout */}

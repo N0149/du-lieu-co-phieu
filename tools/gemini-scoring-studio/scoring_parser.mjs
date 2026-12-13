@@ -1,0 +1,545 @@
+/**
+ * Bộ phân tích thông minh báo cáo chấm điểm AI từ Gemini (Markdown -> Metadata + Tham số 3 động cơ)
+ * - Ưu tiên 1: Đọc trực tiếp khối ```scoring-params {...} ``` nếu Gemini xuất ra.
+ * - Ưu tiên 2 (Fallback tự động): Bóc tách bằng biểu thức chính quy chuẩn từ cấu trúc báo cáo 3 động cơ tiếng Việt.
+ * - Luôn kiểm chứng chéo bằng công thức computeThreeEngineScore giống hệt web (lib/nghien-cuu-ai-scoring.ts).
+ */
+
+export function computeThreeEngineScore(params, price) {
+  if (!params || !price || price <= 0) return null
+  const safePrice = Math.max(Number(price), 0.01)
+  const yDiv = (Number(params.dividendPerShare || 0) / safePrice) * 100
+  const earningsYield = (Number(params.ownerEps || 0) / safePrice) * 100
+  const yRet = Math.max(0, earningsYield - yDiv)
+  const retContribution = yRet * Number(params.kRoic || 0)
+  const sotpRatio = Number(params.sotpPerShare || 0) / safePrice
+  const rawSotpCagr = sotpRatio > 1 ? (Math.pow(sotpRatio, 1 / 5) - 1) * 100 : 0
+  const sotpWeight = Number(params.sotpWeight ?? 0.15)
+  const rSotp = Math.min(8.0, rawSotpCagr * sotpWeight)
+  const gScore = Number(params.gScore || 1.0)
+  const score = Math.round((yDiv + retContribution + rSotp) * gScore * 10 * 10) / 10
+  const defensiveScore = Math.round((yDiv + retContribution) * gScore * 10 * 10) / 10
+  return {
+    score,
+    defensiveScore,
+    yDiv: Math.round(yDiv * 100) / 100,
+    yRet: Math.round(yRet * 100) / 100,
+    retContribution: Math.round(retContribution * 100) / 100,
+    rSotp: Math.round(rSotp * 100) / 100,
+  }
+}
+
+export function getScoreClassification(score) {
+  if (score == null || isNaN(score)) return ''
+  if (score >= 160) return 'Siêu Hấp Dẫn'
+  if (score >= 130) return 'Khả Quan'
+  if (score >= 100) return 'Theo Dõi'
+  return 'Kém Hấp Dẫn'
+}
+
+export function slugifyVietnamese(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[àáạảãâầấậẩẫăằắặẳẵ]/g, 'a')
+    .replace(/[èéẹẻẽêềếệểễ]/g, 'e')
+    .replace(/[ìíịỉĩ]/g, 'i')
+    .replace(/[òóọỏõôồốộổỗơờớợởỡ]/g, 'o')
+    .replace(/[ùúụủũưừứựửữ]/g, 'u')
+    .replace(/[ỳýỵỷỹ]/g, 'y')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+function parseVnNumber(str) {
+  if (str == null) return null
+  const cleaned = String(str).trim().replace(/\s+/g, '')
+  if (!cleaned) return null
+  // VN format like 12.650 or 12,65 or 1.250,5
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+    return parseFloat(cleaned.replace(/\./g, '').replace(',', '.'))
+  }
+  if (/^\d+,\d+$/.test(cleaned)) {
+    return parseFloat(cleaned.replace(',', '.'))
+  }
+  const n = parseFloat(cleaned.replace(/,/g, ''))
+  return isNaN(n) ? null : n
+}
+
+function normalizePriceK(val) {
+  if (val == null || isNaN(val) || val <= 0) return null
+  return val > 500 ? Math.round((val / 1000) * 1000) / 1000 : Math.round(val * 1000) / 1000
+}
+
+/**
+ * Strip ```scoring-params ... ```, ```scoring-update ... ``` AND accidental Gemini Thinking ```python ... ``` blocks
+ */
+export function stripScoringParamsBlock(markdown) {
+  return String(markdown || '')
+    .replace(/\n*```(?:scoring-params|scoring_params|scoring-update|scoring_update)\s*\n[\s\S]*?```\s*/gi, '\n')
+    .replace(/\n*```(?:python|py)\s*\n[\s\S]*?```\s*/gi, '\n')
+    .replace(/^\s*\n+/, '')
+    .trim()
+}
+
+/**
+ * Extract JSON block if present
+ */
+function extractJsonBlock(markdown) {
+  const m = String(markdown || '').match(/```(?:scoring-params|scoring_params)\s*\n([\s\S]*?)```/i)
+  if (!m) return null
+  try {
+    const parsed = JSON.parse(m[1].trim())
+    if (parsed && typeof parsed === 'object') return parsed
+  } catch {
+    // Try looser JSON cleanup (trailing commas)
+    try {
+      const fixed = m[1].trim().replace(/,\s*}/g, '}')
+      const parsed = JSON.parse(fixed)
+      if (parsed && typeof parsed === 'object') return parsed
+    } catch {}
+  }
+  return null
+}
+
+/**
+ * Detect stock ticker from markdown text
+ */
+function detectTicker(markdown, tickerHint) {
+  if (tickerHint && /^[A-Z0-9]{3}$/i.test(tickerHint.trim())) {
+    return tickerHint.trim().toUpperCase()
+  }
+  const head = String(markdown || '').slice(0, 1500)
+  const patterns = [
+    /^ticker:\s*"?([A-Z0-9]{3})"?/m,
+    /CỔ PHIẾU[:\s\*]+([A-Z0-9]{3})\b/i,
+    /\((?:HOSE|HNX|UPCOM|UPCoM)[:\s]+([A-Z0-9]{3})\)/i,
+    /chấm điểm(?:\s+chuẩn hóa)?\s+([A-Z0-9]{3})\b/i,
+    /\*\*([A-Z0-9]{3})\**\s+đạt\s+[\d,\.]+\s*điểm/i,
+    /^#\s*\[?([A-Z0-9]{3})\]?/m,
+  ]
+  for (const re of patterns) {
+    const m = head.match(re)
+    if (m && m[1]) return m[1].toUpperCase()
+  }
+  return ''
+}
+
+/**
+ * Strip LaTeX wrappers like \text{...}, \mathbf{...}, \%, \times so regexes read clean text
+ */
+function cleanLatexToPlain(text) {
+  return String(text || '')
+    .replace(/\\(?:text|mathbf|mathrm|textbf)\{([^}]*)\}/g, '$1')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1 / $2)')
+    .replace(/\\%/g, '%')
+    .replace(/\\times/g, 'x')
+    .replace(/\\rightarrow|\\implies/g, '=>')
+    .replace(/[\*`$\\{}]/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+}
+
+/**
+ * Smart regex fallback extractor for 3-engine parameters from Vietnamese Gemini reports
+ */
+function extractRegexParams(markdown, priceHint) {
+  const text = stripScoringParamsBlock(markdown)
+  const plain = cleanLatexToPlain(text).replace(/\s+/g, ' ')
+
+  // 1. Base price (k VND)
+  let basePrice = normalizePriceK(priceHint)
+  if (!basePrice) {
+    const pm =
+      plain.match(/(?:thị giá(?:\s+tham chiếu)?|tại(?:\s+mức)?\s+(?:thị\s+)?giá)\s*[:=]?\s*([\d\.,]+)\s*(?:đồng|VNĐ|VND|đ\/cp|k)/i) ||
+      plain.match(/giá\s+([\d\.,]+)\s*(?:đồng\/cp|VNĐ\/cp|đ\/cp)/i)
+    if (pm) basePrice = normalizePriceK(parseVnNumber(pm[1]))
+  }
+
+  // 2. Official score (Level 2)
+  let baseScore = null
+  const sm =
+    plain.match(/(?:Cấp độ 2|Cấp độ Chuẩn hóa Thực tế)[^\|]{0,120}\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*([\d,\.]+)\s*(?:ĐIỂM|điểm)/i) ||
+    plain.match(/ĐIỂM XẾP HẠNG CHUẨN HÓA[^0-9]{0,50}([\d,\.]+)\s*(?:\/\s*100)?\s*(?:điểm|ĐIỂM)/i) ||
+    plain.match(/đạt\s+([\d,\.]+)\s*(?:điểm|ĐIỂM)/i)
+  if (sm) baseScore = parseVnNumber(sm[1])
+
+  // 3. Defensive score (Level 1)
+  let defensiveBaseScore = null
+  const dm =
+    plain.match(/(?:Cấp độ 1|Cấp độ Phòng thủ Tuyệt đối)[^\|]{0,120}\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*[^\|]+\|\s*([\d,\.]+)\s*(?:ĐIỂM|điểm)/i) ||
+    plain.match(/Điểm Phòng [Tt]hủ\s*\(Cấp\s*1\)[^0-9]{0,60}=\s*([\d,\.]+)\s*(?:điểm|ĐIỂM)/i)
+  if (dm) defensiveBaseScore = parseVnNumber(dm[1])
+
+  // 4. Dividend yield or DPS
+  let dividendPerShare = null
+  const yDivM = plain.match(/Y\s*_\s*div\s*=[^=\n]{0,60}=\s*([\d,\.]+)\s*%/i) ||
+    plain.match(/Y\s*_\s*div\s*=\s*([\d,\.]+)\s*%/i) ||
+    plain.match(/Động cơ 1[^\n]{0,160}=\s*([\d,\.]+)\s*%\s*\/\s*năm/i)
+  if (yDivM && basePrice) {
+    const yDivPct = parseVnNumber(yDivM[1])
+    if (yDivPct != null && yDivPct >= 0 && yDivPct < 50) {
+      dividendPerShare = Math.round(((yDivPct / 100) * basePrice) * 1000) / 1000
+    }
+  }
+  const dpsM = plain.match(/(?:cổ tức tiền mặt|bình quân 5 năm)[^0-9]{0,60}([\d\.,]+)\s*(?:đồng|VNĐ|đ)(?:\/cp|\/năm)/i)
+  if (dpsM && dividendPerShare == null) {
+    const rawDps = parseVnNumber(dpsM[1])
+    if (rawDps != null) {
+      dividendPerShare = rawDps > 50 ? Math.round((rawDps / 1000) * 1000) / 1000 : rawDps
+    }
+  }
+
+  // 5. Earnings Yield -> ownerEps
+  let ownerEps = null
+  const eyM =
+    plain.match(/Earnings Yield[^=%]{0,90}=\s*(?:\([^)]+\)\s*=\s*)?([\d,\.]+)\s*%/i) ||
+    plain.match(/Earnings Yield[^%]{0,120}=\s*([\d,\.]+)\s*%/i)
+  if (eyM && basePrice) {
+    const eyPct = parseVnNumber(eyM[1])
+    if (eyPct != null && eyPct > 0 && eyPct < 100) {
+      ownerEps = Math.round(((eyPct / 100) * basePrice) * 1000) / 1000
+    }
+  }
+
+  // 6. K_ROIC
+  let kRoic = null
+  const kM = plain.match(/K\s*_\s*ROIC\s*\)?\s*[:=]\s*([\d,\.]+)/i)
+  if (kM) {
+    const kv = parseVnNumber(kM[1])
+    if (kv != null && kv > 0 && kv <= 2) kRoic = kv
+  }
+
+  // 7. SOTP per share
+  let sotpPerShare = null
+  const ratioM =
+    plain.match(/SOTP Chuẩn hóa\s*\/\s*Vốn hóa[^=\n]{0,40}=\s*(?:[\d\.,]+\s*\/\s*[\d\.,]+\s*=\s*)?(?:\([^)]+\)\s*=\s*)?([\d,\.]+)\s*(?:x|lần|=>|\b)/i) ||
+    plain.match(/SOTP Chuẩn hóa gấp\s*([\d,\.]+)\s*(?:x|lần)/i)
+  if (ratioM && basePrice) {
+    const r = parseVnNumber(ratioM[1])
+    if (r && r > 0.3 && r < 10) {
+      sotpPerShare = Math.round(basePrice * r * 1000) / 1000
+    }
+  }
+  if (!sotpPerShare) {
+    const sotpM = plain.match(/SOTP Chuẩn hóa\s*[:=]?\s*([\d\.,]+)\s*(?:đồng|VNĐ|đ)\/cp/i)
+    if (sotpM) sotpPerShare = normalizePriceK(parseVnNumber(sotpM[1]))
+  }
+  if (!sotpPerShare) {
+    // Table row: | Giá trị trên mỗi cổ phiếu | Thận trọng | Cơ sở | Lạc quan | ... | Chuẩn hóa |
+    const tblM = plain.match(/Giá trị (?:hợp lý|trên mỗi cổ phiếu)[^\|]*\|\s*[\d\.,]+\s*\|\s*([\d\.,]+)/i)
+    if (tblM) sotpPerShare = normalizePriceK(parseVnNumber(tblM[1]))
+  }
+
+  // 8. G-Score
+  let gScore = null
+  const gM =
+    plain.match(/G\s*-?\s*Score\s*(?:tham khảo\s*)?(?:đề xuất|khách quan|chọn|đánh giá)?\s*[:=]\s*([\d,\.]+)/i) ||
+    plain.match(/G\s*-?\s*Score[^0-9]{0,45}mức\s*([\d,\.]+)/i) ||
+    plain.match(/Cấp độ 2[^\|]{0,90}G\s*=\s*([\d,\.]+)/i) ||
+    plain.match(/Đề xuất\s*\(\s*G\s*=\s*([\d,\.]+)\s*\)/i)
+  if (gM) {
+    const gv = parseVnNumber(gM[1])
+    if (gv != null && gv >= 0.4 && gv <= 1.3) gScore = gv
+  }
+
+  const sotpWeight = 0.15
+
+  const hasEnough =
+    basePrice != null &&
+    ownerEps != null &&
+    kRoic != null &&
+    sotpPerShare != null &&
+    gScore != null
+
+  if (!hasEnough) {
+    return {
+      source: 'partial-regex',
+      params: {
+        basePrice: basePrice ?? 0,
+        dividendPerShare: dividendPerShare ?? 0,
+        ownerEps: ownerEps ?? 0,
+        kRoic: kRoic ?? 0.85,
+        sotpPerShare: sotpPerShare ?? (basePrice ?? 0),
+        sotpWeight,
+        gScore: gScore ?? 1.0,
+        baseScore: baseScore ?? 0,
+        defensiveBaseScore: defensiveBaseScore ?? 0,
+        reportPeriod: 'Q3/2026',
+      },
+      complete: false,
+    }
+  }
+
+  const prelim = {
+    basePrice,
+    dividendPerShare: dividendPerShare ?? 0,
+    ownerEps,
+    kRoic,
+    sotpPerShare,
+    sotpWeight,
+    gScore,
+    baseScore: baseScore ?? 0,
+    defensiveBaseScore: defensiveBaseScore ?? 0,
+    reportPeriod: 'Q3/2026',
+  }
+  const calc = computeThreeEngineScore(prelim, prelim.basePrice)
+  if (!prelim.baseScore && calc) prelim.baseScore = calc.score
+  if (!prelim.defensiveBaseScore && calc) prelim.defensiveBaseScore = calc.defensiveScore
+
+  return {
+    source: 'regex',
+    params: prelim,
+    complete: true,
+  }
+}
+
+/**
+ * Extract summary snippet (first meaningful paragraph ~260 chars)
+ */
+export function extractSummary(markdown) {
+  const clean = stripScoringParamsBlock(markdown)
+    .replace(/^---[\s\S]*?---\s*/, '')
+    .replace(/^#+\s+.*$/gm, '')
+    .replace(/\|.*\|/g, '')
+    .replace(/[*_`>#]/g, '')
+    .replace(/\$\$?[\s\S]*?\$\$?/g, '')
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, ' ').trim())
+    .filter((p) => p.length > 50)
+
+  const first = clean[0] || ''
+  return first.length > 280 ? first.slice(0, 277).trim() + '...' : first
+}
+
+/**
+ * Full report parse & verification
+ */
+export function parseGeminiReport(markdown, options = {}) {
+  const { tickerHint = '', priceHint = null } = options
+  const jsonBlock = extractJsonBlock(markdown)
+  const ticker = (jsonBlock?.ticker ? String(jsonBlock.ticker).toUpperCase().trim() : '') || detectTicker(markdown, tickerHint)
+
+  let params = null
+  let paramSource = 'none'
+  let complete = false
+
+  if (jsonBlock) {
+    const bp = normalizePriceK(Number(jsonBlock.basePrice ?? priceHint))
+    const dps = Number(jsonBlock.dividendPerShare ?? 0)
+    const eps = Number(jsonBlock.ownerEps ?? 0)
+    const kRoic = Number(jsonBlock.kRoic ?? 0.85)
+    const sotp = normalizePriceK(Number(jsonBlock.sotpPerShare ?? bp))
+    const sotpWeight = Number(jsonBlock.sotpWeight ?? 0.15)
+    const gScore = Number(jsonBlock.gScore ?? 1.0)
+    const baseScore = Number(jsonBlock.baseScore ?? 0)
+    const defensiveBaseScore = Number(jsonBlock.defensiveBaseScore ?? 0)
+    const reportPeriod = String(jsonBlock.reportPeriod || 'Q3/2026')
+
+    params = {
+      basePrice: bp || 0,
+      dividendPerShare: dps > 50 ? Math.round((dps / 1000) * 1000) / 1000 : dps,
+      ownerEps: eps > 200 ? Math.round((eps / 1000) * 1000) / 1000 : eps,
+      kRoic,
+      sotpPerShare: sotp || 0,
+      sotpWeight,
+      gScore,
+      baseScore,
+      defensiveBaseScore,
+      reportPeriod,
+    }
+    paramSource = 'json-block'
+    complete = bp > 0 && eps > 0 && sotp > 0 && gScore > 0
+  } else {
+    const rx = extractRegexParams(markdown, priceHint)
+    params = rx.params
+    paramSource = rx.source
+    complete = rx.complete
+  }
+
+  const calc = params && params.basePrice > 0 ? computeThreeEngineScore(params, params.basePrice) : null
+  const scoreDiff = calc && params?.baseScore ? Math.abs(calc.score - params.baseScore) : null
+  const verified = Boolean(complete && calc && (scoreDiff == null || scoreDiff <= 0.6))
+
+  const cleanMarkdown = stripScoringParamsBlock(markdown)
+  const tableCount = (cleanMarkdown.match(/\n\|[-:\s|]+\|\n/g) || []).length
+
+  return {
+    ticker,
+    cleanMarkdown,
+    summary: extractSummary(cleanMarkdown),
+    tableCount,
+    charCount: cleanMarkdown.length,
+    params,
+    paramSource,
+    complete,
+    calc,
+    scoreDiff: scoreDiff != null ? Math.round(scoreDiff * 100) / 100 : null,
+    verified,
+  }
+}
+
+const PARAM_LABELS = {
+  dividendPerShare: 'Cổ tức tiền/cp (k)',
+  ownerEps: 'Owner EPS (k)',
+  kRoic: 'K_ROIC',
+  sotpPerShare: 'SOTP chuẩn hóa (k)',
+  sotpWeight: 'Trọng số SOTP',
+  gScore: 'G-Score',
+}
+
+/**
+ * So sánh 2 bộ tham số 3 động cơ -> danh sách biến số thay đổi
+ */
+export function diffScoringParams(oldParams, newParams) {
+  const fields = ['dividendPerShare', 'ownerEps', 'kRoic', 'sotpPerShare', 'sotpWeight', 'gScore']
+  const diffs = []
+  for (const field of fields) {
+    const oldVal = Number(oldParams?.[field] ?? 0)
+    const newVal = Number(newParams?.[field] ?? oldVal)
+    if (Math.abs(newVal - oldVal) >= 0.0005) {
+      diffs.push({
+        field,
+        label: PARAM_LABELS[field] || field,
+        oldValue: Math.round(oldVal * 1000) / 1000,
+        newValue: Math.round(newVal * 1000) / 1000,
+      })
+    }
+  }
+  return diffs
+}
+
+/**
+ * Phân tích câu trả lời cập nhật sự kiện (Anchor & Adjust) từ Gemini
+ */
+export function parseEventUpdateResponse(markdown, currentParams, priceAtEvent) {
+  const cleanedRaw = String(markdown || '').replace(/\n*```(?:python|py)\s*\n[\s\S]*?```\s*/gi, '\n')
+  const jsonMatch =
+    cleanedRaw.match(/```(?:scoring-update|scoring_update|scoring-params|scoring_params|json)\s*\n([\s\S]*?)```/i)
+  let jsonObj = null
+  if (jsonMatch) {
+    try {
+      jsonObj = JSON.parse(jsonMatch[1].trim().replace(/,\s*}/g, '}'))
+    } catch {}
+  }
+
+  const refPrice = Number(priceAtEvent || currentParams?.basePrice || 0)
+  const merged = {
+    ...currentParams,
+    basePrice: refPrice || Number(currentParams?.basePrice || 0),
+  }
+
+  if (jsonObj && typeof jsonObj === 'object') {
+    const numOrKeep = (val, fallback, divIfLarge = 0) => {
+      if (val == null || val === '' || isNaN(Number(val))) return fallback
+      const n = Number(val)
+      return divIfLarge > 0 && n > divIfLarge ? Math.round((n / 1000) * 1000) / 1000 : n
+    }
+    merged.dividendPerShare = numOrKeep(jsonObj.dividendPerShare, merged.dividendPerShare, 50)
+    merged.ownerEps = numOrKeep(jsonObj.ownerEps, merged.ownerEps, 200)
+    merged.kRoic = numOrKeep(jsonObj.kRoic, merged.kRoic, 0)
+    merged.sotpPerShare = numOrKeep(jsonObj.sotpPerShare, merged.sotpPerShare, 500)
+    merged.sotpWeight = numOrKeep(jsonObj.sotpWeight, merged.sotpWeight ?? 0.15, 0)
+    merged.gScore = numOrKeep(jsonObj.gScore, merged.gScore, 0)
+    if (jsonObj.reportPeriod) merged.reportPeriod = String(jsonObj.reportPeriod)
+  }
+
+  const oldCalc = computeThreeEngineScore(currentParams, refPrice)
+  const newCalc = computeThreeEngineScore(merged, refPrice)
+  const oldScore = oldCalc?.score ?? Number(currentParams?.baseScore || 0)
+  const newScore = newCalc?.score ?? oldScore
+  const fundamentalDelta = Math.round((newScore - oldScore) * 10) / 10
+
+  merged.baseScore = newScore
+  merged.defensiveBaseScore = newCalc?.defensiveScore ?? merged.defensiveBaseScore ?? 0
+
+  const paramDiffs = diffScoringParams(currentParams, merged)
+  const cleanAnalysis = stripScoringParamsBlock(cleanedRaw)
+    .replace(/\n*```json\s*\n[\s\S]*?```\s*/gi, '\n')
+    .trim()
+
+  return {
+    hasJsonBlock: Boolean(jsonObj),
+    title: jsonObj?.title ? String(jsonObj.title).trim() : '',
+    eventType: jsonObj?.eventType ? String(jsonObj.eventType).trim() : '',
+    summary: jsonObj?.summary ? String(jsonObj.summary).trim() : extractSummary(cleanAnalysis),
+    priceAtEvent: refPrice,
+    oldScoreAtSamePrice: oldScore,
+    newScoreAtSamePrice: newScore,
+    oldDefensiveScore: oldCalc?.defensiveScore ?? currentParams?.defensiveBaseScore ?? 0,
+    newDefensiveScore: newCalc?.defensiveScore ?? merged.defensiveBaseScore ?? 0,
+    fundamentalDelta,
+    paramDiffs,
+    newParams: merged,
+    analysisMarkdown: cleanAnalysis,
+  }
+}
+
+/**
+ * Tạo khối Markdown "Nhật ký cập nhật sự kiện & Quá trình thay đổi điểm" đặt ngay đầu file .md & .docx gốc
+ */
+export function buildLivingDocumentEventHeader(historyRecord) {
+  if (!historyRecord || !Array.isArray(historyRecord.events) || historyRecord.events.length === 0) {
+    return ''
+  }
+
+  // Sắp xếp tăng dần cho bảng tổng hợp hành trình, và giảm dần (mới nhất trên cùng) cho phần chi tiết
+  const ascEvents = [...historyRecord.events].sort(
+    (a, b) => a.dateIso.localeCompare(b.dateIso) || (a.createdAt || '').localeCompare(b.createdAt || '')
+  )
+  const descEvents = [...ascEvents].reverse()
+  const latest = descEvents[0]
+  const totalDelta = Math.round(ascEvents.reduce((s, e) => s + Number(e.fundamentalDelta || 0), 0) * 10) / 10
+  const fmtDelta = (d) => `${d > 0 ? '+' : ''}${Number(d).toFixed(1)}`
+
+  const lines = [
+    '<!-- EVENT_LOG_START -->',
+    `## ⚡ NHẬT KÝ CẬP NHẬT SỰ KIỆN & QUÁ TRÌNH THAY ĐỔI ĐIỂM (${historyRecord.ticker})`,
+    '',
+    `> **Cập nhật gần nhất (${latest.date}):** ${latest.title} · Điểm sau cập nhật tại giá ${latest.priceAtEvent}k: **${latest.newScoreAtSamePrice.toFixed(1)} điểm** *(tác động tin mới: **${fmtDelta(latest.fundamentalDelta)} điểm**; tổng biến động nội tại qua ${ascEvents.length} sự kiện: **${fmtDelta(totalDelta)} điểm** so với giả định gốc ${historyRecord.initialScore.toFixed(1)} điểm ngày ${historyRecord.initialDate})*.`,
+    '',
+    '### Bảng Quá Trình Thay Đổi Điểm Theo Thời Gian',
+    '',
+    '| Mốc thời gian | Sự kiện / Cập nhật | Phân loại | Giá (k₫) | Điểm cũ → Mới (cùng giá) | Δ Điểm nội tại | Biến số điều chỉnh |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    `| ${historyRecord.initialDate} | Báo cáo định giá gốc 5 trụ cột | Gốc | ${historyRecord.initialPrice} | **${historyRecord.initialScore.toFixed(1)}đ** | — | Khởi tạo 6 biến gốc |`,
+  ]
+
+  for (const ev of ascEvents) {
+    const diffsText =
+      ev.paramDiffs && ev.paramDiffs.length > 0
+        ? ev.paramDiffs.map((d) => `${d.label}: ${d.oldValue} → ${d.newValue}`).join('; ')
+        : 'Giữ nguyên tham số'
+    const safeTitle = String(ev.title || '').replace(/\|/g, '/')
+    lines.push(
+      `| ${ev.date} | ${safeTitle} | ${ev.eventType} | ${ev.priceAtEvent} | ${ev.oldScoreAtSamePrice.toFixed(1)} → **${ev.newScoreAtSamePrice.toFixed(1)}đ** | **${fmtDelta(ev.fundamentalDelta)}đ** | ${diffsText} |`
+    )
+  }
+
+  lines.push('', '### Chi Tiết Các Bản Cập Nhật (Mới nhất ở trên cùng)', '')
+
+  descEvents.forEach((ev, idx) => {
+    lines.push(`#### ${idx + 1}. [${ev.date}] ${ev.title} (${ev.eventType}) — Δ ${fmtDelta(ev.fundamentalDelta)} điểm`)
+    if (ev.sourceRef) {
+      lines.push(`- **Nguồn tin:** ${ev.sourceRef}`)
+    }
+    if (ev.paramDiffs && ev.paramDiffs.length > 0) {
+      lines.push(
+        `- **Thay đổi tham số:** ${ev.paramDiffs.map((d) => `**${d.label}** (${d.oldValue} → ${d.newValue})`).join(' · ')}`
+      )
+    }
+    lines.push(
+      `- **Tác động điểm tại cùng thị giá ${ev.priceAtEvent}k:** ${ev.oldScoreAtSamePrice.toFixed(1)}đ → **${ev.newScoreAtSamePrice.toFixed(1)}đ** (**${fmtDelta(ev.fundamentalDelta)} điểm**)`
+    )
+    lines.push('')
+    if (ev.analysisMarkdown) {
+      lines.push(ev.analysisMarkdown.trim())
+    } else if (ev.summary) {
+      lines.push(ev.summary.trim())
+    }
+    lines.push('')
+  })
+
+  lines.push('---', '', '## 📄 BÁO CÁO PHÂN TÍCH CHUYÊN SÂU GỐC (5 TRỤ CỘT)', '<!-- EVENT_LOG_END -->', '')
+  return lines.join('\n')
+}
+

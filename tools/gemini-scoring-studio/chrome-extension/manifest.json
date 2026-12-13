@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Scoring Studio — Dữ Liệu Đầu Tư",
+  "version": "1.0.0",
+  "description": "Gắn thanh công cụ 1-Click lên gemini.google.com để nạp hồ sơ cổ phiếu (.md), lưu báo cáo (.md + Word Drive + điểm động) và đẩy lên dulieudautu.com.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "http://localhost:3456/*",
+    "http://127.0.0.1:3456/*"
+  ],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Mở Gemini Scoring Studio (localhost:3456)"
+  }
+}

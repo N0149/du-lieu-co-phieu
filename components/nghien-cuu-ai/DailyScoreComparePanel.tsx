@@ -96,7 +96,7 @@ export function DailyScoreComparePanel({
           r.score,
           r.price,
           series.map((pt) => ({ date: pt.date, close: pt.price })),
-          { overrideGScore: gOverride }
+          { overrideGScore: gOverride, updateHistory: r.updateHistory }
         )
       }
 
@@ -156,6 +156,7 @@ export function DailyScoreComparePanel({
           dateLabel: `${d.slice(8, 10)}/${d.slice(5, 7)}`,
           price: lastKnown?.price ?? null,
           value: val,
+          event: hit?.event ?? null,
         }
       })
 
@@ -458,6 +459,15 @@ export function DailyScoreComparePanel({
                         ({pt.price.toFixed(1)}k)
                       </span>
                     )}
+                    {pt?.event && (
+                      <span
+                        className="rounded bg-purple-500/25 border border-purple-400/40 px-1.5 py-0.2 text-[10px] font-semibold text-purple-200"
+                        title={`${pt.event.date}: ${pt.event.title}`}
+                      >
+                        ⚡ {pt.event.fundamentalDelta > 0 ? '+' : ''}
+                        {pt.event.fundamentalDelta.toFixed(1)}đ · {pt.event.title}
+                      </span>
+                    )}
                   </div>
                 )
               })}
@@ -606,6 +616,28 @@ export function DailyScoreComparePanel({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
+                    {/* Chấm đánh dấu các ngày có sự kiện cập nhật điểm nội tại (Step-change markers) */}
+                    {line.points.map((pt, pIdx) => {
+                      if (!pt.event || pt.value == null) return null
+                      const ex = xOf(pIdx, chartModel.dates.length)
+                      const ey = yOf(pt.value, chartModel.minY, chartModel.maxY)
+                      return (
+                        <g key={`ev-${line.slug}-${pt.date}`}>
+                          <circle
+                            cx={ex}
+                            cy={ey}
+                            r="6.5"
+                            fill="rgba(168, 85, 247, 0.25)"
+                            stroke="#c084fc"
+                            strokeWidth="1.4"
+                          />
+                          <circle cx={ex} cy={ey} r="3" fill="#e9d5ff" />
+                          <title>
+                            {`${line.ticker} (${pt.event.date}): ${pt.event.title} (${pt.event.fundamentalDelta > 0 ? '+' : ''}${pt.event.fundamentalDelta.toFixed(1)}đ)`}
+                          </title>
+                        </g>
+                      )
+                    })}
                     {activePt?.value != null && (
                       <circle
                         cx={xOf(activePtIdx, chartModel.dates.length)}

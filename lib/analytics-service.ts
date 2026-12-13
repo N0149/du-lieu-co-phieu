@@ -23,11 +23,27 @@ export type UserAdminInfo = {
   createdAt: string
   lastSignInAt?: string
   watchlistCount?: number
+  watchlistTickers?: string[]
   isOnlineRecent?: boolean
   isVip?: boolean
   vipPlan?: string | null
   vipUntil?: string | null
   vipSince?: string | null
+}
+
+export type AdminWatchlistItemDetail = {
+  id: string
+  watchlistId: string
+  watchlistName: string
+  ticker: string
+  note: string | null
+  targetPrice: number | null
+  createdAt: string
+}
+
+export type AdminUserWatchlistResult = {
+  watchlists: { id: string; name: string; createdAt: string; itemCount: number }[]
+  items: AdminWatchlistItemDetail[]
 }
 
 // In-Memory Ring Buffer lưu 500 lượt xem gần nhất
@@ -193,15 +209,16 @@ export async function getAllUsers(): Promise<{
         adminApiError = error.message || 'Lỗi truy vấn Supabase Auth Admin API'
         console.warn('[Admin Overview] listUsers error:', adminApiError)
       } else if (data?.users && data.users.length > 0) {
-        // Lấy số lượng watchlist items của từng user
+        // Lấy số lượng và danh sách mã watchlist items của từng user
         const { data: watchlists } = await adminSb
           .from('watchlists')
           .select('id, user_id')
         const { data: items } = await adminSb
           .from('watchlist_items')
-          .select('watchlist_id')
+          .select('watchlist_id, ticker')
 
         const watchlistMap = new Map<string, number>()
+        const watchlistTickersMap = new Map<string, Set<string>>()
         if (watchlists && items) {
           const wlUserMap = new Map<string, string>()
           watchlists.forEach((w: any) => wlUserMap.set(w.id, w.user_id))
@@ -209,6 +226,15 @@ export async function getAllUsers(): Promise<{
             const uid = wlUserMap.get(it.watchlist_id)
             if (uid) {
               watchlistMap.set(uid, (watchlistMap.get(uid) || 0) + 1)
+              const cleanTicker = typeof it.ticker === 'string' ? it.ticker.trim().toUpperCase() : ''
+              if (cleanTicker) {
+                let tickerSet = watchlistTickersMap.get(uid)
+                if (!tickerSet) {
+                  tickerSet = new Set<string>()
+                  watchlistTickersMap.set(uid, tickerSet)
+                }
+                tickerSet.add(cleanTicker)
+              }
             }
           })
         }
@@ -237,6 +263,7 @@ export async function getAllUsers(): Promise<{
             createdAt: u.created_at,
             lastSignInAt: u.last_sign_in_at,
             watchlistCount: watchlistMap.get(u.id) || 0,
+            watchlistTickers: Array.from(watchlistTickersMap.get(u.id) || []).sort(),
             isOnlineRecent: isRecent,
             isVip: isVipUser(u),
             vipPlan,
@@ -498,5 +525,67 @@ export async function getTopWatchlistStocks(): Promise<{ ticker: string; count: 
       .slice(0, 10)
   } catch {
     return []
+  }
+}
+
+/**
+ * Lấy chi tiết danh mục Watchlist của một người dùng cụ thể (dành cho Admin)
+ */
+export async function getUserWatchlistDetails(userId: string): Promise<AdminUserWatchlistResult> {
+  const adminSb = createAdminClient()
+  if (!adminSb) {
+    throw new Error('Chưa cấu hình SUPABASE_SERVICE_ROLE_KEY để đọc danh mục người dùng.')
+  }
+
+  const { data: watchlists, error: wlErr } = await adminSb
+    .from('watchlists')
+    .select('id, name, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true })
+
+  if (wlErr) {
+    throw new Error(`Không thể tải danh mục: ${wlErr.message}`)
+  }
+
+  if (!watchlists || watchlists.length === 0) {
+    return { watchlists: [], items: [] }
+  }
+
+  const watchlistIds = watchlists.map((w: any) => w.id)
+  const wlNameMap = new Map<string, string>()
+  watchlists.forEach((w: any) => wlNameMap.set(w.id, w.name || 'Mặc định'))
+
+  const { data: items, error: itemsErr } = await adminSb
+    .from('watchlist_items')
+    .select('id, watchlist_id, ticker, note, target_price, created_at')
+    .in('watchlist_id', watchlistIds)
+    .order('created_at', { ascending: false })
+
+  if (itemsErr) {
+    throw new Error(`Không thể tải chi tiết mã cổ phiếu: ${itemsErr.message}`)
+  }
+
+  const countByWl = new Map<string, number>()
+  const mappedItems: AdminWatchlistItemDetail[] = (items || []).map((it: any) => {
+    countByWl.set(it.watchlist_id, (countByWl.get(it.watchlist_id) || 0) + 1)
+    return {
+      id: it.id,
+      watchlistId: it.watchlist_id,
+      watchlistName: wlNameMap.get(it.watchlist_id) || 'Mặc định',
+      ticker: String(it.ticker || '').trim().toUpperCase(),
+      note: it.note ?? null,
+      targetPrice: typeof it.target_price === 'number' ? it.target_price : it.target_price ? Number(it.target_price) : null,
+      createdAt: it.created_at,
+    }
+  })
+
+  return {
+    watchlists: watchlists.map((w: any) => ({
+      id: w.id,
+      name: w.name || 'Mặc định',
+      createdAt: w.created_at,
+      itemCount: countByWl.get(w.id) || 0,
+    })),
+    items: mappedItems,
   }
 }

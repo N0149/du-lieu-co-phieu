@@ -31,6 +31,7 @@ import {
   Ban,
   Home,
   Bell,
+  Copy,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { isAdminEmail } from '@/lib/admin-auth'
@@ -45,11 +46,29 @@ type UserInfo = {
   createdAt: string
   lastSignInAt?: string
   watchlistCount?: number
+  watchlistTickers?: string[]
   isOnlineRecent?: boolean
   isVip?: boolean
   vipPlan?: string | null
   vipUntil?: string | null
   vipSince?: string | null
+}
+
+type UserWatchlistGroup = {
+  id: string
+  name: string
+  createdAt: string
+  itemCount: number
+}
+
+type UserWatchlistItem = {
+  id: string
+  watchlistId: string
+  watchlistName: string
+  ticker: string
+  note: string | null
+  targetPrice: number | null
+  createdAt: string
 }
 
 type TrafficData = {
@@ -137,6 +156,16 @@ export default function AdminPage() {
   const [watchlistScanning, setWatchlistScanning] = useState(false)
   const [discordFeedback, setDiscordFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const vipInputRef = useRef<HTMLInputElement>(null)
+
+  // Modal xem chi tiết Watchlist của người dùng
+  const [selectedWatchlistUser, setSelectedWatchlistUser] = useState<UserInfo | null>(null)
+  const [watchlistDetailLoading, setWatchlistDetailLoading] = useState(false)
+  const [watchlistDetailError, setWatchlistDetailError] = useState<string | null>(null)
+  const [watchlistGroups, setWatchlistGroups] = useState<UserWatchlistGroup[]>([])
+  const [watchlistItems, setWatchlistItems] = useState<UserWatchlistItem[]>([])
+  const [watchlistModalSearch, setWatchlistModalSearch] = useState('')
+  const [watchlistActiveGroupId, setWatchlistActiveGroupId] = useState<string>('all')
+  const [copiedTickers, setCopiedTickers] = useState(false)
 
   // 1. Kiểm tra phiên đăng nhập người dùng hiện tại
   useEffect(() => {
@@ -274,7 +303,7 @@ export default function AdminPage() {
     }
   }
 
-  // Lọc người dùng theo từ khóa tìm kiếm
+  // Lọc người dùng theo từ khóa tìm kiếm (hỗ trợ tìm cả theo mã cổ phiếu trong watchlist)
   const filteredUsers = useMemo(() => {
     if (!searchQuery.trim()) return users
     const q = searchQuery.toLowerCase().trim()
@@ -282,9 +311,80 @@ export default function AdminPage() {
       (u) =>
         u.email?.toLowerCase().includes(q) ||
         u.name?.toLowerCase().includes(q) ||
-        u.id?.toLowerCase().includes(q)
+        u.id?.toLowerCase().includes(q) ||
+        u.watchlistTickers?.some((t) => t.toLowerCase().includes(q))
     )
   }, [users, searchQuery])
+
+  // Mở modal xem chi tiết danh mục Watchlist của 1 người dùng
+  const handleOpenUserWatchlist = async (user: UserInfo) => {
+    setSelectedWatchlistUser(user)
+    setWatchlistDetailLoading(true)
+    setWatchlistDetailError(null)
+    setWatchlistGroups([])
+    setWatchlistItems([])
+    setWatchlistModalSearch('')
+    setWatchlistActiveGroupId('all')
+    setCopiedTickers(false)
+
+    try {
+      const authHeaders = await getAuthHeaders()
+      const res = await fetch(`/api/admin/user-watchlist?userId=${encodeURIComponent(user.id)}`, {
+        credentials: 'include',
+        headers: {
+          'Cache-Control': 'no-cache',
+          ...authHeaders,
+        },
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `Không thể tải danh mục (HTTP ${res.status})`)
+      }
+      setWatchlistGroups(json.watchlists || [])
+      setWatchlistItems(json.items || [])
+    } catch (err: any) {
+      setWatchlistDetailError(err?.message || 'Không thể tải danh mục người dùng.')
+    } finally {
+      setWatchlistDetailLoading(false)
+    }
+  }
+
+  // Đóng modal bằng phím Escape
+  useEffect(() => {
+    if (!selectedWatchlistUser) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedWatchlistUser(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedWatchlistUser])
+
+  const filteredWatchlistItems = useMemo(() => {
+    const q = watchlistModalSearch.toLowerCase().trim()
+    return watchlistItems.filter((item) => {
+      if (watchlistActiveGroupId !== 'all' && item.watchlistId !== watchlistActiveGroupId) {
+        return false
+      }
+      if (!q) return true
+      return (
+        item.ticker.toLowerCase().includes(q) ||
+        (item.note && item.note.toLowerCase().includes(q)) ||
+        item.watchlistName.toLowerCase().includes(q)
+      )
+    })
+  }, [watchlistItems, watchlistModalSearch, watchlistActiveGroupId])
+
+  const handleCopyTickers = async () => {
+    const tickers = Array.from(new Set(filteredWatchlistItems.map((it) => it.ticker)))
+    if (tickers.length === 0) return
+    try {
+      await navigator.clipboard.writeText(tickers.join(', '))
+      setCopiedTickers(true)
+      setTimeout(() => setCopiedTickers(false), 2000)
+    } catch {}
+  }
 
   // Gợi ý nhanh email khi đang gõ vào ô kích hoạt VIP
   const emailSuggestions = useMemo(() => {
@@ -357,7 +457,7 @@ export default function AdminPage() {
   // Xuất file CSV danh sách người dùng
   const handleExportUsers = () => {
     if (users.length === 0) return
-    const headers = ['Email', 'Tên', 'Gói VIP', 'Hạn VIP', 'Phương thức', 'Ngày tạo', 'Lần đăng nhập gần nhất', 'Mã theo dõi']
+    const headers = ['Email', 'Tên', 'Gói VIP', 'Hạn VIP', 'Phương thức', 'Ngày tạo', 'Lần đăng nhập gần nhất', 'Số mã theo dõi', 'Danh sách mã']
     const rows = users.map((u) => [
       `"${u.email}"`,
       `"${u.name}"`,
@@ -367,6 +467,7 @@ export default function AdminPage() {
       `"${formatDate(u.createdAt)}"`,
       `"${formatDate(u.lastSignInAt)}"`,
       u.watchlistCount || 0,
+      `"${(u.watchlistTickers || []).join(' ')}"`,
     ])
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
@@ -920,7 +1021,7 @@ export default function AdminPage() {
                 <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9EACB9]" />
                 <input
                   type="text"
-                  placeholder="Tìm kiếm theo email, họ tên..."
+                  placeholder="Tìm kiếm theo email, họ tên hoặc mã cổ phiếu (vd: ABT)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full rounded-xl border border-white/10 bg-[#14171f] py-2 pl-9 pr-4 text-xs text-white placeholder-[#9EACB9] focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -1049,9 +1150,25 @@ export default function AdminPage() {
 
                             {/* Cột 6: Số mã trong Watchlist */}
                             <td className="px-4 py-3.5 text-center">
-                              <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-bold text-amber-400 border border-amber-500/20">
-                                {user.watchlistCount || 0} mã
-                              </span>
+                              {(user.watchlistCount || 0) > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenUserWatchlist(user)}
+                                  title={
+                                    user.watchlistTickers && user.watchlistTickers.length > 0
+                                      ? `Bấm để xem danh mục: ${user.watchlistTickers.slice(0, 8).join(', ')}${user.watchlistTickers.length > 8 ? '...' : ''}`
+                                      : 'Bấm để xem danh mục chi tiết'
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300 border border-amber-500/30 transition-all hover:bg-amber-500/25 hover:border-amber-400 hover:text-amber-200 cursor-pointer"
+                                >
+                                  <Eye className="size-3" />
+                                  <span>{user.watchlistCount} mã</span>
+                                </button>
+                              ) : (
+                                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs font-medium text-[#9EACB9]/60 border border-white/10">
+                                  0 mã
+                                </span>
+                              )}
                             </td>
 
                             {/* Cột 7: Trạng thái */}
@@ -1306,6 +1423,196 @@ export default function AdminPage() {
           </div>
         )}
       </main>
+
+      {/* MODAL XEM CHI TIẾT WATCHLIST CỦA NGƯỜI DÙNG */}
+      {selectedWatchlistUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedWatchlistUser(null)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#14171f] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-5 py-4">
+              <div className="flex items-center gap-3 min-w-0">
+                {selectedWatchlistUser.avatarUrl ? (
+                  <img
+                    src={selectedWatchlistUser.avatarUrl}
+                    alt={selectedWatchlistUser.name}
+                    className="size-10 rounded-full object-cover border border-white/10 shrink-0"
+                  />
+                ) : (
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-sm font-bold text-emerald-400 border border-emerald-500/30">
+                    {selectedWatchlistUser.name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="truncate text-sm font-bold text-white">
+                      Danh mục của {selectedWatchlistUser.name}
+                    </h3>
+                    {selectedWatchlistUser.isVip && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-500/30">
+                        <Crown className="size-2.5" />
+                        VIP
+                      </span>
+                    )}
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-300 border border-emerald-500/30">
+                      {watchlistDetailLoading
+                        ? `${selectedWatchlistUser.watchlistCount || 0} mã`
+                        : `${watchlistItems.length} mã`}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-[#9EACB9]">{selectedWatchlistUser.email}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedWatchlistUser(null)}
+                className="rounded-lg p-1.5 text-[#9EACB9] transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+                title="Đóng (Esc)"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {/* Thanh lọc & Copy nhanh */}
+            {!watchlistDetailLoading && !watchlistDetailError && watchlistItems.length > 0 && (
+              <div className="space-y-3 border-b border-white/10 px-5 py-3 bg-black/20">
+                {watchlistGroups.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setWatchlistActiveGroupId('all')}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        watchlistActiveGroupId === 'all'
+                          ? 'bg-emerald-500 text-black'
+                          : 'bg-white/5 text-[#9EACB9] hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      Tất cả ({watchlistItems.length})
+                    </button>
+                    {watchlistGroups.map((grp) => (
+                      <button
+                        key={grp.id}
+                        type="button"
+                        onClick={() => setWatchlistActiveGroupId(grp.id)}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          watchlistActiveGroupId === grp.id
+                            ? 'bg-emerald-500 text-black'
+                            : 'bg-white/5 text-[#9EACB9] hover:bg-white/10 hover:text-white'
+                        }`}
+                      >
+                        {grp.name} ({grp.itemCount})
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#9EACB9]" />
+                    <input
+                      type="text"
+                      value={watchlistModalSearch}
+                      onChange={(e) => setWatchlistModalSearch(e.target.value)}
+                      placeholder="Lọc nhanh theo mã cổ phiếu hoặc ghi chú..."
+                      className="w-full rounded-lg border border-white/10 bg-[#14171f] py-1.5 pl-8 pr-3 text-xs text-white placeholder-[#9EACB9] focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyTickers}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 cursor-pointer shrink-0"
+                  >
+                    {copiedTickers ? (
+                      <>
+                        <CheckCircle2 className="size-3.5 text-emerald-400" />
+                        <span className="text-emerald-400">Đã copy mã!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        <span>Copy danh sách mã</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Nội dung danh sách mã */}
+            <div className="flex-1 overflow-y-auto p-5">
+              {watchlistDetailLoading ? (
+                <div className="flex items-center justify-center gap-2.5 py-14 text-xs text-[#9EACB9]">
+                  <RefreshCw className="size-4 animate-spin text-emerald-400" />
+                  <span>Đang tải danh mục của {selectedWatchlistUser.name}...</span>
+                </div>
+              ) : watchlistDetailError ? (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300">
+                  {watchlistDetailError}
+                </div>
+              ) : filteredWatchlistItems.length === 0 ? (
+                <div className="py-12 text-center text-xs text-[#9EACB9]">
+                  {watchlistItems.length === 0
+                    ? 'Người dùng này chưa lưu mã cổ phiếu nào trong danh mục.'
+                    : 'Không tìm thấy mã nào khớp với bộ lọc.'}
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-xl border border-white/10">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-white/10 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-[#9EACB9]">
+                      <tr>
+                        <th className="px-3.5 py-2.5">Mã CK</th>
+                        {watchlistGroups.length > 1 && <th className="px-3.5 py-2.5">Danh mục</th>}
+                        <th className="px-3.5 py-2.5 text-right">Giá mục tiêu</th>
+                        <th className="px-3.5 py-2.5">Ghi chú</th>
+                        <th className="px-3.5 py-2.5 text-right">Ngày thêm</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {filteredWatchlistItems.map((item) => (
+                        <tr key={item.id} className="transition-colors hover:bg-white/[0.03]">
+                          <td className="px-3.5 py-2.5 whitespace-nowrap">
+                            <Link
+                              href={`/stock/${item.ticker}`}
+                              target="_blank"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-extrabold text-emerald-300 border border-emerald-500/30 transition-colors hover:bg-emerald-500/25 hover:text-emerald-200"
+                            >
+                              <span>{item.ticker}</span>
+                              <ExternalLink className="size-3 opacity-75" />
+                            </Link>
+                          </td>
+                          {watchlistGroups.length > 1 && (
+                            <td className="px-3.5 py-2.5 whitespace-nowrap">
+                              <span className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-[#9EACB9] border border-white/10">
+                                {item.watchlistName}
+                              </span>
+                            </td>
+                          )}
+                          <td className="px-3.5 py-2.5 text-right font-mono text-amber-300 whitespace-nowrap">
+                            {item.targetPrice !== null && !Number.isNaN(item.targetPrice)
+                              ? item.targetPrice.toLocaleString('vi-VN')
+                              : '—'}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-[#9EACB9] max-w-[240px] truncate" title={item.note || ''}>
+                            {item.note || '—'}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right text-[11px] text-[#9EACB9] whitespace-nowrap">
+                            {formatDate(item.createdAt)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

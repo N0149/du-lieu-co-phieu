@@ -88,12 +88,80 @@ export interface DynamicScoreBreakdown {
   method: '3-engine' | 'linear-fallback'
 }
 
+export interface ScoreParamDiff {
+  field: 'dividendPerShare' | 'ownerEps' | 'kRoic' | 'sotpPerShare' | 'sotpWeight' | 'gScore'
+  label: string
+  oldValue: number
+  newValue: number
+}
+
+export interface ScoreUpdateEvent {
+  id: string
+  /** Ngày sự kiện hiển thị (DD/MM/YYYY) */
+  date: string
+  /** Ngày ISO (YYYY-MM-DD) để gắn đúng mốc trên biểu đồ lịch sử */
+  dateIso: string
+  /** Phân loại sự kiện */
+  eventType:
+    | 'KQKD tháng'
+    | 'Pháp lý / Dự án'
+    | 'Cổ tức'
+    | 'Giá đầu ra / đầu vào'
+    | 'ĐHĐCĐ bất thường'
+    | 'Khác'
+  /** Tiêu đề ngắn của sự kiện */
+  title: string
+  /** Link bài báo hoặc tên nguồn tài liệu (tùy chọn) */
+  sourceRef?: string | null
+  /** Thị giá cổ phiếu tại thời điểm cập nhật (k VNĐ/cp) */
+  priceAtEvent: number
+  /** Điểm theo bộ tham số CŨ tính tại cùng mức giá priceAtEvent */
+  oldScoreAtSamePrice: number
+  /** Điểm theo bộ tham số MỚI tính tại cùng mức giá priceAtEvent */
+  newScoreAtSamePrice: number
+  /** Biến động điểm nội tại thuần túy do tin mới (newScoreAtSamePrice - oldScoreAtSamePrice) */
+  fundamentalDelta: number
+  /** Điểm phòng thủ Cấp 1 cũ -> mới tại cùng mức giá */
+  oldDefensiveScore?: number
+  newDefensiveScore?: number
+  /** Danh sách biến số đã thay đổi */
+  paramDiffs: ScoreParamDiff[]
+  /** Bộ tham số đầy đủ có hiệu lực từ ngày sự kiện này */
+  newParams: ScoringModelParams
+  /** Tóm tắt ngắn 1–2 câu về tác động */
+  summary: string
+  /** Phân tích chi tiết (Markdown) của sự kiện */
+  analysisMarkdown?: string
+  /** Thời điểm lưu bản ghi (ISO) */
+  createdAt: string
+}
+
+export interface SlugUpdateHistory {
+  ticker: string
+  slug: string
+  /** Mốc ban đầu trước khi có bất kỳ sự kiện điều chỉnh nào */
+  initialDate: string
+  initialPrice: number
+  initialScore: number
+  initialParams: ScoringModelParams
+  /** Danh sách sự kiện sắp xếp theo thời gian tăng dần (cũ -> mới) */
+  events: ScoreUpdateEvent[]
+}
+
 export interface DailyScorePoint {
   date: string // YYYY-MM-DD
   dateLabel: string // DD/MM
   price: number // k VNĐ
   score: number // Điểm Chuẩn Hóa Cấp 2 tại ngày đó
   defensiveScore: number // Điểm Phòng Thủ Cấp 1 tại ngày đó
+  /** Sự kiện cập nhật nội tại xảy ra tại phiên giao dịch này (nếu có) */
+  event?: {
+    id: string
+    date: string
+    eventType: string
+    title: string
+    fundamentalDelta: number
+  }
 }
 
 export function getScoreClassification(score: number | null): string | null {
@@ -267,16 +335,53 @@ export function computeFallbackScore(
 }
 
 /**
- * Hàm tính nhanh điểm Chuẩn Hóa Cấp 2 & Cấp 1 cho chuỗi lịch sử giá theo ngày
+ * Hàm tính nhanh điểm Chuẩn Hóa Cấp 2 & Cấp 1 cho chuỗi lịch sử giá theo ngày.
+ * Nếu có updateHistory, biểu đồ tự động dùng đúng bộ tham số của từng giai đoạn lịch sử
+ * (ngày trước sự kiện dùng tham số cũ, từ ngày sự kiện trở đi chuyển sang tham số mới -> thể hiện rõ bước nhảy điểm).
  */
 export function computeDailyScoreSeries(
   params: ScoringModelParams | null,
   baseScore: number | null,
   basePrice: number | null,
   candles: { date: string; close: number }[],
-  options?: { overrideGScore?: number; overrideSotpWeight?: number }
+  options?: {
+    overrideGScore?: number
+    overrideSotpWeight?: number
+    updateHistory?: SlugUpdateHistory | null
+  }
 ): DailyScorePoint[] {
   if (!candles || candles.length === 0) return []
+
+  const history = options?.updateHistory
+  const sortedEvents =
+    history && Array.isArray(history.events) && history.events.length > 0
+      ? [...history.events].sort((a, b) => a.dateIso.localeCompare(b.dateIso))
+      : []
+
+  // Gắn mỗi sự kiện vào phiên giao dịch đầu tiên >= event.dateIso (để cuối tuần/ngày lễ vẫn hiện chấm mốc!)
+  const eventByCandleDate = new Map<string, ScoreUpdateEvent>()
+  if (sortedEvents.length > 0) {
+    for (const ev of sortedEvents) {
+      const targetCandle = candles.find((c) => c.date >= ev.dateIso)
+      if (targetCandle) {
+        // Nếu cùng 1 ngày có nhiều sự kiện, ưu tiên sự kiện mới hơn
+        eventByCandleDate.set(targetCandle.date, ev)
+      }
+    }
+  }
+
+  const resolveParamsForDate = (isoDate: string): ScoringModelParams | null => {
+    if (!history || sortedEvents.length === 0) return params
+    let active: ScoringModelParams = history.initialParams
+    for (const ev of sortedEvents) {
+      if (isoDate >= ev.dateIso && ev.newParams) {
+        active = ev.newParams
+      } else {
+        break
+      }
+    }
+    return active
+  }
 
   const result: DailyScorePoint[] = []
   for (const c of candles) {
@@ -286,9 +391,10 @@ export function computeDailyScoreSeries(
 
     let score: number | null = null
     let defensiveScore: number | null = null
+    const effectiveParams = resolveParamsForDate(c.date)
 
-    if (params) {
-      const bd = computeThreeEngineScore(params, priceK, options)
+    if (effectiveParams) {
+      const bd = computeThreeEngineScore(effectiveParams, priceK, options)
       score = bd.score
       defensiveScore = bd.defensiveScore
     } else if (baseScore != null && basePrice && basePrice > 0) {
@@ -300,6 +406,7 @@ export function computeDailyScoreSeries(
 
     const parts = c.date.split('-')
     const dateLabel = parts.length === 3 ? `${parts[2]}/${parts[1]}` : c.date
+    const ev = eventByCandleDate.get(c.date)
 
     result.push({
       date: c.date,
@@ -307,6 +414,17 @@ export function computeDailyScoreSeries(
       price: round2(priceK),
       score,
       defensiveScore: defensiveScore ?? score,
+      ...(ev
+        ? {
+            event: {
+              id: ev.id,
+              date: ev.date,
+              eventType: ev.eventType,
+              title: ev.title,
+              fundamentalDelta: ev.fundamentalDelta,
+            },
+          }
+        : {}),
     })
   }
 
