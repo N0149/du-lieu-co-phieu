@@ -15,8 +15,8 @@
  */
 
 export interface ScoringModelParams {
-  /** Phiên bản mô hình định giá: 'v1' (3 động cơ) | 'v2' (5-Year Exit Value V2.0) | 'v2.5' (5-Year Exit Value V2.5 chuẩn chính thức) */
-  modelVersion?: 'v1' | 'v2' | 'v2.5'
+  /** Phiên bản mô hình định giá: 'v1' (3 động cơ) | 'v2' (5-Year Exit Value V2.0) | 'v2.5' (V2.5) | 'v3' (5-Year Exit Value V3.0 + G-Score 4 bậc) */
+  modelVersion?: 'v1' | 'v2' | 'v2.5' | 'v3'
   /** Giá lúc nghiên cứu / lập báo cáo (k VNĐ/cp, VD: 50.0 = 50.000đ) */
   basePrice: number
   /** Cổ tức tiền mặt dự phóng hàng năm (k VNĐ/cp, VD: 5.0 = 5.000đ) */
@@ -25,14 +25,16 @@ export interface ScoringModelParams {
   ownerEps: number
   /** Hệ số hiệu quả tái đầu tư lợi nhuận giữ lại (0.50 – 1.20, dùng ở V1) */
   kRoic: number
-  /** Giá trị SOTP Chuẩn hóa trên mỗi cổ phiếu (k VNĐ/cp, V1) hoặc Giá Mục Tiêu 5 năm FV5/cp (V2) */
+  /** Giá trị SOTP Chuẩn hóa trên mỗi cổ phiếu (k VNĐ/cp, V1) hoặc Giá Mục Tiêu 5 năm FV5/cp (V2/V3) */
   sotpPerShare: number
   /** Trọng số ghi nhận hội tụ SOTP 5 năm trong công thức báo cáo (chuẩn V1 = 0.15) */
   sotpWeight: number
-  /** Hệ số quản trị & bảo toàn vốn G-Score (0.50 – 1.20, V1; ở V2 mặc định 1.0) */
+  /** Hệ số quản trị & bảo toàn vốn G-Score (V1: 0.50–1.20; V2: 1.0; V3: 0.00 / 0.70 / 0.85 / 1.00) */
   gScore: number
-  /** Điểm chuẩn hóa gốc (Cấp 2) ghi nhận trong báo cáo tại basePrice */
+  /** Điểm chuẩn hóa gốc (Cấp 2, sau G-Score) ghi nhận trong báo cáo tại basePrice */
   baseScore: number
+  /** Điểm Gốc Cấp 2 trước G-Score (chuyên biệt V3.0) */
+  rawBaseScore?: number
   /** Điểm phòng thủ gốc (Cấp 1) tại basePrice */
   defensiveBaseScore?: number
   /** Kỳ BCTC cập nhật mới nhất trong báo cáo (VD: "Q3/2026", "6T/2026", "T11/2026") */
@@ -96,10 +98,17 @@ export interface DynamicScoreBreakdown {
   buyPrice200: number | null
   /** Giá mục tiêu để đạt 150 điểm (Khả Quan / Tích Sản), k VNĐ/cp */
   buyPrice150: number | null
-  /** Phương pháp tính đã sử dụng: '5yr-exit-v2' (V2 FV5) | '3-engine' (V1) | 'linear-fallback' */
-  method: '5yr-exit-v2' | '3-engine' | 'linear-fallback'
-  /** Thông tin bổ trợ V2 / V2.5 */
-  modelVersion?: 'v1' | 'v2' | 'v2.5'
+  /** Mốc giá chuẩn V3.0: Mua Trọng Điểm (180đ sau G-Score) & Mua Tích Lũy (140đ sau G-Score), k VNĐ/cp */
+  buyPrice180?: number | null
+  buyPrice140?: number | null
+  /** Điểm Gốc Cấp độ 2 (trước khi nhân G-Score, chuyên biệt V3.0) */
+  rawScore?: number
+  /** Điểm Gốc Cấp độ 1 (trước khi nhân G-Score, kiểm tra Core Floor > 100đ) */
+  rawDefensiveScore?: number
+  /** Phương pháp tính đã sử dụng: '5yr-exit-v3' | '5yr-exit-v2' | '3-engine' | 'linear-fallback' */
+  method: '5yr-exit-v3' | '5yr-exit-v2' | '3-engine' | 'linear-fallback'
+  /** Thông tin bổ trợ V2 / V2.5 / V3 */
+  modelVersion?: 'v1' | 'v2' | 'v2.5' | 'v3'
   qgGrade?: 'A' | 'B' | 'C' | 'F'
   qgScore?: number
   fv5PerShare?: number
@@ -232,6 +241,103 @@ export function computeThreeEngineScore(
   }
 ): DynamicScoreBreakdown {
   const safeP = price > 0 ? price : params.basePrice
+
+  // ── MÔ HÌNH V3.0: 5-YEAR EXIT VALUE (FV5) + 1 TRỤC ĐIỂM + G-SCORE 4 BẬC (0.00 / 0.70 / 0.85 / 1.00) ──
+  if (
+    params.modelVersion === 'v3' &&
+    params.fv5PerShare &&
+    params.fv5PerShare > 0
+  ) {
+    const fv5 = params.fv5PerShare
+    const gVal = options?.overrideGScore ?? params.gScore ?? 0.85
+    const isKnockout = gVal <= 0
+
+    const defFv5 =
+      params.defensiveFv5PerShare && params.defensiveFv5PerShare > 0
+        ? params.defensiveFv5PerShare
+        : params.defensiveBaseScore != null && params.defensiveBaseScore > 0
+          ? params.basePrice *
+            Math.pow(1 + params.defensiveBaseScore / (1000 * Math.max(0.7, params.gScore || 1)), 5)
+          : fv5 * 0.75
+
+    const rawCagrPct = (Math.pow(fv5 / safeP, 0.2) - 1) * 100
+    const rawDefCagrPct = (Math.pow(defFv5 / safeP, 0.2) - 1) * 100
+
+    const rawScore = round1(rawCagrPct * 10)
+    const rawDefensiveScore = round1(rawDefCagrPct * 10)
+
+    // Quy tắc bảo vệ toán học cho Điểm âm (V3.0): điểm âm không nhân G-Score để tránh trông "đẹp hơn"
+    const score = isKnockout ? 0 : rawScore <= 0 ? rawScore : round1(rawScore * gVal)
+    const defensiveScore = isKnockout
+      ? 0
+      : rawDefensiveScore <= 0
+        ? rawDefensiveScore
+        : round1(rawDefensiveScore * gVal)
+    const cagrPct = isKnockout ? 0 : rawCagrPct <= 0 ? rawCagrPct : rawCagrPct * gVal
+
+    const yDivPct = params.dividendPerShare > 0 ? (params.dividendPerShare / safeP) * 100 : 0
+    const earningsYieldPct = params.ownerEps > 0 ? (params.ownerEps / safeP) * 100 : 0
+    const yRetPct = Math.max(0, earningsYieldPct - yDivPct)
+    const reinvestPct = Math.max(0, rawDefCagrPct - yDivPct)
+    const rSotpPct = Math.max(0, rawCagrPct - rawDefCagrPct)
+
+    // Mô phỏng 100 triệu theo đúng CAGR thực tế của tài sản (khớp Bảng 3 V3.0)
+    const rRaw = rawCagrPct / 100
+    const compound100m1Y = round1(100 * Math.pow(1 + rRaw, 1))
+    const compound100m3Y = round1(100 * Math.pow(1 + rRaw, 3))
+    const compound100m5Y = round1(100 * Math.pow(1 + rRaw, 5))
+
+    const sotpRatio = fv5 / safeP
+    const sotpUpsidePct = (sotpRatio - 1) * 100
+    const ownerPe = params.ownerEps > 0 ? round2(safeP / params.ownerEps) : null
+
+    const bearFloorPrice = params.bearFloorPrice ?? null
+    const maxDownsidePct =
+      bearFloorPrice && bearFloorPrice > 0 ? round1(((bearFloorPrice - safeP) / safeP) * 100) : null
+    const upsideDownsideRatio =
+      maxDownsidePct != null && maxDownsidePct < -0.5 && sotpUpsidePct > 0
+        ? round2(sotpUpsidePct / Math.abs(maxDownsidePct))
+        : null
+
+    const buyPrice140 = solveTargetPriceForScore(params, 140, options)
+    const buyPrice180 = solveTargetPriceForScore(params, 180, options)
+
+    return {
+      price: round2(safeP),
+      score,
+      defensiveScore,
+      rawScore,
+      rawDefensiveScore,
+      yDivPct: round2(yDivPct),
+      earningsYieldPct: round2(earningsYieldPct),
+      yRetPct: round2(yRetPct),
+      reinvestPct: round2(reinvestPct),
+      rSotpPct: round2(rSotpPct),
+      rawCagrPct: round2(rawCagrPct),
+      cagrPct: round2(cagrPct),
+      gScore: round2(gVal),
+      compound100m1Y,
+      compound100m3Y,
+      compound100m5Y,
+      sotpRatio: round2(sotpRatio),
+      sotpUpsidePct: round1(sotpUpsidePct),
+      ownerPe,
+      classification: isKnockout ? 'Loại (G = 0)' : getScoreClassification(score) || 'Kém Hấp Dẫn',
+      buyPrice200: solveTargetPriceForScore(params, 200, options),
+      buyPrice150: solveTargetPriceForScore(params, 150, options),
+      buyPrice180,
+      buyPrice140,
+      method: '5yr-exit-v3',
+      modelVersion: 'v3',
+      fv5PerShare: fv5,
+      bearFloorPrice,
+      maxDownsidePct,
+      upsideDownsideRatio,
+      gradeBuyThreshold: 140,
+      gradeConvictionThreshold: 180,
+      maxBuyPriceByGrade: buyPrice140,
+    }
+  }
 
   // ── MÔ HÌNH V2.0 / V2.5: 5-YEAR EXIT VALUE (FV5) ──
   if (
@@ -405,14 +511,15 @@ export function solveTargetPriceForScore(
     overrideSotpWeight?: number
   }
 ): number | null {
-  // Mô hình V2 / V2.5 (5-Year Exit Value): công thức đóng chính xác P* = FV5 / (1 + CAGR*)^5
+  // Mô hình V2 / V2.5 / V3 (5-Year Exit Value): công thức đóng chính xác P* = FV5 / (1 + targetScore / (1000 * G))^5
   if (
-    (params.modelVersion === 'v2.5' || params.modelVersion === 'v2') &&
+    (params.modelVersion === 'v3' || params.modelVersion === 'v2.5' || params.modelVersion === 'v2') &&
     params.fv5PerShare &&
     params.fv5PerShare > 0
   ) {
-    if (params.qgGrade === 'F' || targetScore <= 0) return null
-    const gAdj = options?.overrideGScore ?? params.gScore ?? 1.0
+    if (params.modelVersion !== 'v3' && params.qgGrade === 'F') return null
+    if (targetScore <= 0) return null
+    const gAdj = options?.overrideGScore ?? params.gScore ?? (params.modelVersion === 'v3' ? 0.85 : 1.0)
     if (gAdj <= 0) return null
     const targetCagr = targetScore / (1000 * gAdj)
     const pStar = params.fv5PerShare / Math.pow(1 + targetCagr, 5)

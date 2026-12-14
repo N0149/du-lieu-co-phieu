@@ -92,7 +92,7 @@ const SOURCE_BUCKETS = [
 ]
 
 const JSON_INSTRUCTION_SUFFIX =
-  '\n\n(Lưu ý định dạng V2.5: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v2.5","ticker":"...","basePrice":...,"fv5PerShare":...,"defensiveFv5PerShare":...,"bearFloorPrice":...,"dividendPerShare":...,"ownerEps":...,"qgGrade":"B","qgScore":7.0,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/FV5/giá sàn/cổ tức/EPS quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).'
+  '\n\n(Lưu ý định dạng V3.0: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v3","ticker":"...","basePrice":...,"fv5PerShare":...,"defensiveFv5PerShare":...,"bearFloorPrice":...,"dividendPerShare":...,"ownerEps":...,"gScore":0.85,"rawBaseScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/FV5/giá sàn/cổ tức/EPS quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1; gScore chọn đúng 1 trong 4 bậc 0.00 / 0.70 / 0.85 / 1.00).'
 
 fs.mkdirSync(PATHS.bundlesDir, { recursive: true })
 fs.mkdirSync(PATHS.eventsDir, { recursive: true })
@@ -181,7 +181,7 @@ function scanAvailableTickers() {
     const t = String(r.ticker || '').toUpperCase().trim()
     if (!t || t === 'MACRO') continue
     const p = scoringParams[r.slug]
-    if (p?.modelVersion === 'v2.5' || /\bv2\.5\b/i.test(r.title || r.filename || '')) {
+    if (p?.modelVersion === 'v3' || p?.modelVersion === 'v2.5' || /\bv(2\.5|3(\.0)?)\b/i.test(r.title || r.filename || '')) {
       hasV25Set.add(t)
     }
     const prev = scoredMap.get(t)
@@ -192,7 +192,15 @@ function scanAvailableTickers() {
         score: p?.baseScore ?? r.score ?? null,
         date: r.date || '',
         hasParams: Boolean(p),
-        modelVersion: p?.modelVersion || (/\bv2\.5\b/i.test(r.title || '') ? 'v2.5' : /\bv2\b/i.test(r.title || '') ? 'v2' : 'v1'),
+        modelVersion:
+          p?.modelVersion ||
+          (/\bv3(\.0)?\b/i.test(r.title || '')
+            ? 'v3'
+            : /\bv2\.5\b/i.test(r.title || '')
+              ? 'v2.5'
+              : /\bv2\b/i.test(r.title || '')
+                ? 'v2'
+                : 'v1'),
         qgGrade: p?.qgGrade || null,
       })
     }
@@ -482,9 +490,11 @@ async function saveReportPipeline(payload) {
     : parsed.params
 
   const calc = finalParams?.basePrice > 0 ? computeThreeEngineScore(finalParams, finalParams.basePrice) : null
-  // Từ nay 100% báo cáo mới đều theo chuẩn V2.5 và đặt tên "{TICKER} V2.docx" để phân biệt với báo cáo cũ
-  const isV2 = true
-  const verTag = 'v2.5'
+  // Tự động phân biệt V3.0 (mặc định mới) và V2.5 để đặt tên chuẩn "{TICKER} V3.docx" / "{TICKER} V2.docx"
+  const detectedModelVer = finalParams?.modelVersion || parsed.modelVersion || 'v3'
+  const isV3 = detectedModelVer === 'v3'
+  const isExitValueModel = isV3 || detectedModelVer === 'v2.5' || detectedModelVer === 'v2'
+  const verTag = isV3 ? 'v3' : 'v2.5'
   const finalScore = finalParams?.baseScore || calc?.score || null
   const finalPrice = finalParams?.basePrice || normalizePriceK(priceHint) || null
   const finalSotp = finalParams?.fv5PerShare || finalParams?.sotpPerShare || null
@@ -492,21 +502,29 @@ async function saveReportPipeline(payload) {
     finalSotp && finalPrice && finalPrice > 0
       ? Math.round(((finalSotp - finalPrice) / finalPrice) * 1000) / 10
       : null
-  const classification = finalParams?.qgGrade === 'F' ? 'Loại (Hạng F)' : getScoreClassification(finalScore)
+  const classification = isV3
+    ? Number(finalParams?.gScore ?? 0.85) <= 0
+      ? 'Loại (G = 0)'
+      : getScoreClassification(finalScore)
+    : finalParams?.qgGrade === 'F'
+      ? 'Loại (Hạng F)'
+      : getScoreClassification(finalScore)
 
-  // Xác định slug & tên file chuẩn mới: "{TICKER} V2.docx" -> "{ticker}-{ticker}-v2"
+  // Xác định slug & tên file chuẩn: V3 -> "{TICKER} V3.docx", V2.5 -> "{TICKER} V2.docx"
   const snapshot = loadJsonSafe(PATHS.snapshotJson, [])
   const scoringParams = loadJsonSafe(PATHS.scoringParamsJson, {})
 
-  const defaultSlug = `${ticker.toLowerCase()}-${ticker.toLowerCase()}-v2`
+  const verSuffix = isV3 ? 'v3' : 'v2'
+  const verLabelTitle = isV3 ? 'V3' : 'V2'
+  const defaultSlug = `${ticker.toLowerCase()}-${ticker.toLowerCase()}-${verSuffix}`
   const existingDefault = snapshot.find((r) => r.slug === defaultSlug)
 
   let slug = defaultSlug
-  let baseTitle = `${ticker} V2`
+  let baseTitle = `${ticker} ${verLabelTitle}`
   if (existingDefault && existingDefault.date && existingDefault.date !== today.ddmmyyyy) {
-    // Đã có bản V2 ngày cũ -> thêm ngày để giữ lịch sử
+    // Đã có bản ngày cũ -> thêm ngày để giữ lịch sử
     slug = `${defaultSlug}-${today.dashDate}`
-    baseTitle = `${ticker} V2 ${today.dotDate}`
+    baseTitle = `${ticker} ${verLabelTitle} ${today.dotDate}`
   }
 
   const docxFilename = `${baseTitle}.docx`
@@ -588,10 +606,14 @@ async function saveReportPipeline(payload) {
     saveJsonAtomic(PATHS.livePricesJson, lp)
   }
 
-  // 5. Cập nhật data/nghien_cuu_ai_scoring_params.json (hỗ trợ cả V2 5-Year Exit Value và V1 3 động cơ)
+  // 5. Cập nhật data/nghien_cuu_ai_scoring_params.json (hỗ trợ V3.0, V2.5/V2 và V1)
   let paramsSaved = false
-  const paramsValid = isV2
-    ? Boolean(finalParams && finalParams.basePrice > 0 && (finalParams.fv5PerShare > 0 || finalParams.qgGrade === 'F'))
+  const paramsValid = isExitValueModel
+    ? Boolean(
+        finalParams &&
+          finalParams.basePrice > 0 &&
+          (finalParams.fv5PerShare > 0 || finalParams.qgGrade === 'F' || (isV3 && Number(finalParams.gScore) === 0))
+      )
     : Boolean(
         finalParams &&
           finalParams.basePrice > 0 &&
@@ -617,24 +639,27 @@ async function saveReportPipeline(payload) {
       dividendPerShare: Number(finalParams.dividendPerShare || 0),
       ownerEps: Number(finalParams.ownerEps || 0),
       kRoic: Number(finalParams.kRoic || 1.0),
-      sotpPerShare: Number(isV2 ? finalParams.fv5PerShare || finalParams.sotpPerShare || 0 : finalParams.sotpPerShare),
+      sotpPerShare: Number(isExitValueModel ? finalParams.fv5PerShare || finalParams.sotpPerShare || 0 : finalParams.sotpPerShare),
       sotpWeight: Number(finalParams.sotpWeight ?? 0.15),
-      gScore: Number(finalParams.gScore || 1.0),
-      ...(isV2
+      gScore: finalParams.gScore != null ? Number(finalParams.gScore) : isV3 ? 0.85 : 1.0,
+      ...(isExitValueModel
         ? {
             fv5PerShare: Number(finalParams.fv5PerShare || 0),
             defensiveFv5PerShare: Number(finalParams.defensiveFv5PerShare || 0),
             ...(finalParams.bearFloorPrice ? { bearFloorPrice: Number(finalParams.bearFloorPrice) } : {}),
-            ...(finalParams.qgGrade ? { qgGrade: String(finalParams.qgGrade).toUpperCase() } : {}),
-            ...(finalParams.qgScore != null ? { qgScore: Number(finalParams.qgScore) } : {}),
+            ...(isV3 && finalParams.rawBaseScore != null ? { rawBaseScore: Number(finalParams.rawBaseScore) } : {}),
+            ...(!isV3 && finalParams.qgGrade ? { qgGrade: String(finalParams.qgGrade).toUpperCase() } : {}),
+            ...(!isV3 && finalParams.qgScore != null ? { qgScore: Number(finalParams.qgScore) } : {}),
           }
         : {}),
       baseScore: Number(finalScore ?? calc?.score ?? 0),
       defensiveBaseScore: Number(finalParams.defensiveBaseScore || calc?.defensiveScore || 0),
       reportPeriod: String(finalParams.reportPeriod || 'Q3/2026'),
-      note: isV2
-        ? `Chuẩn V2.5 — 5-Year Exit Value (${today.ddmmyyyy})`
-        : `Cập nhật BCTC Q3/2026 (${today.ddmmyyyy})`,
+      note: isV3
+        ? `Chuẩn V3.0 — 5-Year Exit Value + G-Score (${today.ddmmyyyy})`
+        : isExitValueModel
+          ? `Chuẩn V2.5 — 5-Year Exit Value (${today.ddmmyyyy})`
+          : `Cập nhật BCTC Q3/2026 (${today.ddmmyyyy})`,
       isPrimaryForTicker: true,
     }
     saveJsonAtomic(PATHS.scoringParamsJson, scoringParams)

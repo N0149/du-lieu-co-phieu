@@ -939,7 +939,7 @@ export function NghienCuuAiExplorer({
                               </b>
                             </div>
                             <div className="text-[#9EACB9]">
-                              {bd.modelVersion === 'v2.5' || bd.modelVersion === 'v2' ? 'Mục tiêu 5N ' : 'SOTP '}
+                              {bd.modelVersion === 'v3' || bd.modelVersion === 'v2.5' || bd.modelVersion === 'v2' ? 'Mục tiêu 5N ' : 'SOTP '}
                               <b className="font-mono text-white">
                                 {(bd.fv5PerShare ?? report.scoringParams?.sotpPerShare)?.toFixed(1)}k
                               </b>
@@ -955,6 +955,23 @@ export function NghienCuuAiExplorer({
                                 </span>
                               )}
                             </div>
+                            {bd.modelVersion === 'v3' && (
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                <span className="rounded bg-cyan-500/20 border border-cyan-500/35 px-1.5 py-0.2 font-mono font-bold text-cyan-300">
+                                  V3.0 · G {bd.gScore.toFixed(2)}
+                                </span>
+                                {bd.buyPrice140 != null && (
+                                  <span className="font-mono text-emerald-300/90" title="Giá mua tối đa đạt chuẩn 140đ sau G-Score">
+                                    Mua ≤ {bd.buyPrice140.toFixed(1)}k
+                                  </span>
+                                )}
+                                {bd.maxDownsidePct != null && (
+                                  <span className="font-mono text-rose-300/90" title="Bear Case Floor ngắn hạn">
+                                    Sàn {bd.bearFloorPrice?.toFixed(1)}k ({bd.maxDownsidePct.toFixed(0)}%)
+                                  </span>
+                                )}
+                              </div>
+                            )}
                             {(bd.modelVersion === 'v2.5' || bd.modelVersion === 'v2') && bd.qgGrade && (
                               <div className="flex items-center gap-1.5 text-[10px]">
                                 <span className="rounded bg-emerald-500/20 border border-emerald-500/35 px-1.5 py-0.2 font-mono font-bold text-emerald-300">

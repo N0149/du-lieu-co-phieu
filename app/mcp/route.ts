@@ -129,7 +129,14 @@ export async function GET(req: NextRequest) {
 
   // Kết nối MCP qua Streamable HTTP / Server-Sent Events
   try {
-    const server = createDulieudautuMcpServer()
+    const isAdmin = isAdminEmail(authPayload.email)
+    const isVip = await verifyLiveMcpVip(authPayload.userId, authPayload.email, authPayload.scope)
+    const server = createDulieudautuMcpServer({
+      userId: authPayload.userId,
+      email: authPayload.email,
+      isVip,
+      isAdmin,
+    })
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
     await server.connect(transport)
 
@@ -307,7 +314,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const server = createDulieudautuMcpServer()
+    const server = createDulieudautuMcpServer({
+      userId: authPayload.userId,
+      email: authPayload.email,
+      isVip,
+      isAdmin,
+    })
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
     await server.connect(transport)
 
