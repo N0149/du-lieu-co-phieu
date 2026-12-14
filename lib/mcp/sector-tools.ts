@@ -69,12 +69,7 @@ export async function buildStockAutoEnrichment(tickerSymbol: string): Promise<st
       summary: m.getDashboardSummary(),
       formatDWT: m.formatDWT,
     })),
-    Promise.resolve().then(() => {
-      const profPath = path.join(process.cwd(), 'data', 'customs_driver_profiles.json')
-      if (!fs.existsSync(profPath)) return null
-      const profiles = JSON.parse(fs.readFileSync(profPath, 'utf-8'))
-      return profiles[sym] || null
-    }),
+    import('@/lib/customs-profiles').then((m) => m.getCustomsDriverProfile(sym)),
     import('@/lib/nganh-dien-data').then(
       (m) => m.POWER_STOCKS.find((p) => p.ticker.toUpperCase() === sym) || null
     ),
@@ -264,7 +259,7 @@ export async function buildStockAutoEnrichment(tickerSymbol: string): Promise<st
   if (customsProf) {
     const segs = (customsProf.segments || [])
       .slice(0, 6)
-      .map((s: any) => `- **${s.ten}**: ${s.chitiet}`)
+      .map((s: any) => `- **${s.ten}**: ${String(s.chitiet || '').replace(/<[^>]+>/g, '')}`)
       .join('\n')
     const mkts = (customsProf.markets || [])
       .slice(0, 6)
@@ -274,13 +269,20 @@ export async function buildStockAutoEnrichment(tickerSymbol: string): Promise<st
       .slice(0, 5)
       .map((d: any) => `- ${String(d).replace(/<[^>]+>/g, '')}`)
       .join('\n')
+    let pulseLine = ''
+    try {
+      const { getCompactStockCustomsPulse } = await import('./customs-tools')
+      pulseLine = getCompactStockCustomsPulse(sym) || ''
+    } catch {}
     sections.push(
       [
         `### 🚢 Hồ sơ Xuất nhập khẩu & Hải quan (${sym}):`,
         `- **Ngành hàng**: ${customsProf.nganh || '—'} | **Thị trường chủ lực**: ${customsProf.main_market || '—'}`,
+        pulseLine,
         segs ? `**Mảng sản phẩm:**\n${segs}` : '',
         mkts ? `**Thị trường trọng điểm:**\n${mkts}` : '',
         drivers ? `**Động lực & Thuế quan:**\n${drivers}` : '',
+        customsProf.no_data ? `- **Lưu ý dữ liệu TCHQ**: ${String(customsProf.no_data).replace(/<[^>]+>/g, '')}` : '',
       ]
         .filter(Boolean)
         .join('\n')
@@ -332,6 +334,10 @@ export async function handleMarketDomainQuery(params: {
   linhVuc: MarketDomain
   symbol?: string
   query?: string
+  timeFrame?: 'monthly' | 'quarterly' | 'yearly'
+  valueType?: 'value' | 'yoy' | 'qoq' | 'both'
+  subMetric?: string
+  periods?: number
 }): Promise<string> {
   const { linhVuc } = params
   const sym = params.symbol?.trim().toUpperCase() || ''
@@ -340,16 +346,33 @@ export async function handleMarketDomainQuery(params: {
   switch (linhVuc) {
     case 'CANG_BIEN':
       return handleCangBien(sym)
-    case 'XUAT_NHAP_KHAU':
-      return handleXuatNhapKhau(sym)
+    case 'XUAT_NHAP_KHAU': {
+      const { handleXuatNhapKhau } = await import('./customs-tools')
+      return handleXuatNhapKhau({
+        symbol: sym,
+        query: q,
+        timeFrame: params.timeFrame,
+        valueType: params.valueType,
+        subMetric: params.subMetric,
+        periods: params.periods,
+      })
+    }
     case 'QUY_MO':
       return handleQuyMo(sym || q.toUpperCase(), q)
     case 'NGANH_DIEN':
       return handleNganhDien(sym, q)
     case 'THUY_SAN':
       return handleThuySan(sym, q)
-    case 'VI_MO':
-      return handleViMo(q || sym)
+    case 'VI_MO': {
+      const { handleViMo } = await import('./macro-tools')
+      return handleViMo({
+        query: q || sym,
+        timeFrame: params.timeFrame,
+        valueType: params.valueType,
+        subMetric: params.subMetric,
+        periods: params.periods,
+      })
+    }
     case 'HANG_HOA':
       return handleHangHoa()
     case 'SU_KIEN_THI_TRUONG':
@@ -472,68 +495,7 @@ async function handleCangBien(sym: string): Promise<string> {
   return lines.filter(Boolean).join('\n')
 }
 
-// 2. XUẤT NHẬP KHẨU HẢI QUAN
-async function handleXuatNhapKhau(sym: string): Promise<string> {
-  const dataDir = path.join(process.cwd(), 'data')
-
-  if (sym) {
-    const profPath = path.join(dataDir, 'customs_driver_profiles.json')
-    if (fs.existsSync(profPath)) {
-      const profiles = JSON.parse(fs.readFileSync(profPath, 'utf-8'))
-      const prof = profiles[sym]
-      if (prof) {
-        const segs = (prof.segments || [])
-          .slice(0, 10)
-          .map((s: any) => `- **${s.ten}**: ${s.chitiet}${s.vaitro ? ` *(${s.vaitro})*` : ''}`)
-          .join('\n')
-        const mkts = (prof.markets || [])
-          .slice(0, 10)
-          .map((m: any) => `- ${String(m).replace(/<[^>]+>/g, '')}`)
-          .join('\n')
-        const drivers = (prof.drivers || [])
-          .slice(0, 10)
-          .map((d: any) => `- ${String(d).replace(/<[^>]+>/g, '')}`)
-          .join('\n')
-
-        return [
-          `# 🚢 HỒ SƠ XUẤT NHẬP KHẨU HẢI QUAN: ${sym} (${prof.name || sym})`,
-          `- **Ngành hàng**: ${prof.nganh || '—'} | **Thị trường chủ lực**: ${prof.main_market || '—'}`,
-          segs ? `\n### Các mảng sản phẩm xuất nhập khẩu:\n${segs}` : '',
-          mkts ? `\n### Thị trường trọng điểm:\n${mkts}` : '',
-          drivers ? `\n### Động lực thương mại & Thuế quan:\n${drivers}` : '',
-          `\n*Nguồn: Tổng cục Hải quan Việt Nam & dulieudautu.com.*`,
-        ]
-          .filter(Boolean)
-          .join('\n')
-      }
-      const sampleKeys = Object.keys(profiles).slice(0, 25).join(', ')
-      return `Chưa có hồ sơ hải quan chi tiết cho mã **${sym}**.\nMột số mã xuất nhập khẩu tiêu biểu có sẵn: ${sampleKeys}...`
-    }
-  }
-
-  const tbPath = path.join(dataDir, 'customs_trade_balance.json')
-  if (fs.existsSync(tbPath)) {
-    const tb = JSON.parse(fs.readFileSync(tbPath, 'utf-8'))
-    const latest = Array.isArray(tb) ? tb.slice(-12).reverse() : []
-    const rows = latest.map((it: any) => {
-      const exp = (Number(it.export || 0) / 1e9).toFixed(2)
-      const imp = (Number(it.import || 0) / 1e9).toFixed(2)
-      const balNum = Number(it.balance || 0) / 1e9
-      const balFmt = `${balNum >= 0 ? '+' : ''}${balNum.toFixed(2)}`
-      return `| **${it.label}** | ${exp} tỷ USD | ${imp} tỷ USD | ${balFmt} tỷ USD |`
-    })
-
-    return [
-      `# 🚢 CÁN CÂN XUẤT NHẬP KHẨU VIỆT NAM (12 KỲ GẦN NHẤT)`,
-      `| Kỳ thống kê | Xuất khẩu | Nhập khẩu | Cán cân XNK |`,
-      `|:---|:---:|:---:|:---:|`,
-      ...rows,
-      `\n> **Gợi ý**: Truyền thêm \`symbol\` (vd: \`"VHC"\`, \`"HPG"\`, \`"TNG"\`, \`"FMC"\`, \`"ANV"\`) để xem bóc tách thị trường xuất khẩu & thuế quan theo doanh nghiệp.`,
-    ].join('\n')
-  }
-
-  return 'Chưa tìm thấy dữ liệu thống kê Xuất nhập khẩu trên server.'
-}
+// 2. XUẤT NHẬP KHẨU HẢI QUAN -> Đã tách sang lib/mcp/customs-tools.ts (đầy đủ Cán cân FDI/Trong nước, 92 mặt hàng, 64 tỉnh/thành & 644 hồ sơ DN)
 
 // 3. QUỸ MỞ & DÒNG TIỀN SMART MONEY
 async function handleQuyMo(symUpper: string, rawQuery: string): Promise<string> {
@@ -747,81 +709,7 @@ async function handleThuySan(sym: string, query: string): Promise<string> {
   ].join('\n')
 }
 
-// 6. KINH TẾ VĨ MÔ VIỆT NAM
-async function handleViMo(query: string): Promise<string> {
-  const { getMacroSummary, getMacroIndicator, formatMacroValue, formatPeriodLabel } = await import(
-    '@/lib/macro-service'
-  )
-
-  const summary = getMacroSummary()
-  if (!summary || !summary.summary?.length) {
-    return 'Chưa có dữ liệu Kinh tế Vĩ mô trên server.'
-  }
-
-  if (query) {
-    const qNorm = query
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, '-')
-
-    const matched = summary.summary.find((it) => {
-      const nameNorm = it.name
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-      return (
-        it.slug.toLowerCase().includes(qNorm) ||
-        nameNorm.includes(query.toLowerCase()) ||
-        it.group.toLowerCase().includes(query.toLowerCase())
-      )
-    })
-
-    if (matched) {
-      const rec = getMacroIndicator(matched.slug)
-      if (rec) {
-        const tf = rec.meta.defaultTimeFrame
-        const vt = rec.meta.defaultValueType
-        const ds = rec.datasets?.[tf]?.[vt]
-        if (ds && ds.headers?.length) {
-          const topHeaders = ds.headers.slice(0, 8)
-          const formattedHeaders = topHeaders.map((h) => formatPeriodLabel(h, tf))
-          const metricRows: string[] = []
-          for (const grp of ds.parent || []) {
-            for (const ch of (grp.child || []).slice(0, 6)) {
-              const vals = topHeaders.map((_, idx) => {
-                const pair = ch.data?.[idx]
-                return formatMacroValue(pair ? pair[1] : null)
-              })
-              metricRows.push(`| ${ch.name} | ${vals.join(' | ')} |`)
-            }
-          }
-          return [
-            `# 🏛️ CHỈ TIÊU VĨ MÔ: ${rec.meta.name} (${rec.meta.unit})`,
-            `- **Nhóm**: ${rec.meta.group} | **Mô tả**: ${rec.meta.description}`,
-            `\n| Chỉ tiêu | ${formattedHeaders.join(' | ')} |`,
-            `|:---|${formattedHeaders.map(() => ':---:').join('|')}|`,
-            ...metricRows.slice(0, 18),
-            `\n*Nguồn: Tổng cục Thống kê (GSO), NHNN & dulieudautu.com.*`,
-          ].join('\n')
-        }
-      }
-    }
-  }
-
-  const rows = summary.summary.map(
-    (it) =>
-      `| **${it.name}** (\`${it.slug}\`) | ${it.group} | ${it.latestPeriod || '—'} | **${formatMacroValue(it.latestValue, it.unit)}** |`
-  )
-
-  return [
-    `# 🏛️ BẢNG TỔNG HỢP KINH TẾ VĨ MÔ VIỆT NAM (${summary.total} chỉ tiêu)`,
-    `| Chỉ tiêu (slug) | Nhóm | Kỳ mới nhất | Giá trị |`,
-    `|:---|:---|:---:|:---:|`,
-    ...rows,
-    `\n> **Gợi ý**: Truyền thêm \`query\` bằng tên hoặc slug (vd: \`"gdp-thuc"\`, \`"chi-so-gia-cpi"\`, \`"tin-dung"\`, \`"pmi-san-xuat"\`, \`"cung-tien"\`) để xem chuỗi số liệu chi tiết 8 kỳ gần nhất.`,
-  ].join('\n')
-}
+// 6. KINH TẾ VĨ MÔ VIỆT NAM -> Đã tách sang lib/mcp/macro-tools.ts (đầy đủ 17 chỉ tiêu & tối ưu token)
 
 // 7. GIÁ HÀNG HÓA THẾ GIỚI & CƯỚC VẬN TẢI BIỂN
 async function handleHangHoa(): Promise<string> {

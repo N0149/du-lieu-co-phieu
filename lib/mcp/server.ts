@@ -283,7 +283,7 @@ export function createDulieudautuMcpServer(
   // 3. Tool: Dữ liệu Toàn Ngành, Dòng Tiền, Hàng Hóa, Sự Kiện Thị Trường & Kinh Tế Vĩ Mô
   server.tool(
     'du_lieu_thi_truong_va_vi_mo',
-    'Tra cứu dữ liệu tổng quan toàn ngành, vĩ mô và thị trường (không phải phân tích 1 cổ phiếu): Cảng biển (sản lượng DWT, lượt tàu, cầu bến, giá cước), Xuất nhập khẩu Hải quan, 69 Quỹ mở (khẩu vị & hiệu suất), Ngành Điện, Ngành Thủy sản, Kinh tế Vĩ mô Việt Nam (GDP, CPI, PMI, Tín dụng, Cung tiền), Giá hàng hóa thế giới & Cước tàu BDI/WCI, và Công bố thông tin / Giao dịch nội bộ toàn thị trường.',
+    'Tra cứu dữ liệu tổng quan toàn ngành, vĩ mô và thị trường (không phải phân tích 1 cổ phiếu): Cảng biển (sản lượng DWT, lượt tàu, cầu bến, giá cước), Xuất nhập khẩu Hải quan TCHQ (Cán cân XNK tách Tổng/FDI/Trong nước, 92 mặt hàng chính & 66 mặt hàng FDI gồm Trị giá USD/%YoY/Sản lượng/Đơn giá bình quân, 64 Tỉnh/Thành phố, 644 hồ sơ chuỗi giá trị DN + tự động gắn số liệu TCHQ thực tế cho mã Tier A), 69 Quỹ mở (khẩu vị & hiệu suất), Ngành Điện, Ngành Thủy sản, Kinh tế Vĩ mô Việt Nam (đầy đủ 17 chỉ tiêu chi tiết theo ngành/nhóm con: Tín dụng, Cung tiền M2, Huy động, OMO SBV, GDP thực/danh nghĩa, CPI & lạm phát cơ bản, PMI, IIP, Bán lẻ, Đầu tư công NSNN, Vốn đầu tư toàn XH/FDI, Đăng ký DN, XNK, Nợ Chính phủ — hỗ trợ chọn đúng khung Tháng/Quý/Năm, Giá trị/% YoY/% QoQ, lọc dòng subMetric & số kỳ periods để tiết kiệm token), Giá hàng hóa thế giới & Cước tàu BDI/WCI, và Công bố thông tin / Giao dịch nội bộ toàn thị trường.',
     {
       linhVuc: z
         .enum([
@@ -303,17 +303,47 @@ export function createDulieudautuMcpServer(
         .string()
         .max(20)
         .optional()
-        .describe('Mã cổ phiếu hoặc mã quỹ tùy chọn (vd: GMD, HAH, VHC, REE, DCDS, VEOF). Bỏ trống để xem tổng quan cả ngành/thị trường.'),
+        .describe('Mã cổ phiếu hoặc mã quỹ tùy chọn (vd: GMD, HAH, VHC, HPG, DPM, REE, DCDS, VEOF). Với XUAT_NHAP_KHAU sẽ trả hồ sơ chuỗi giá trị DN kèm bảng số liệu Hải quan TCHQ thực tế của mặt hàng liên quan. Bỏ trống để xem tổng quan cả ngành/thị trường.'),
       query: z
         .string()
-        .max(60)
+        .max(120)
         .optional()
-        .describe('Từ khóa lọc hoặc slug chỉ tiêu vĩ mô tùy chọn (vd: "gdp-thuc", "chi-so-gia-cpi", "tin-dung", "pmi-san-xuat", "CO_TUC", "NOI_BO", "thủy điện").'),
+        .describe(
+          'Từ khóa lọc hoặc chỉ tiêu (hỗ trợ tối đa 3 mục cách nhau dấu phẩy). VD cho VI_MO: "tin-dung", "dư nợ tín dụng", "gdp-thuc", "cung-tien, huy-dong, tin-dung". VD cho XUAT_NHAP_KHAU: "thủy sản", "sắt thép, phôi thép", "phân bón", "fdi điện thoại", "Bắc Ninh", "top tỉnh", "top xuất khẩu". VD khác: "CO_TUC", "NOI_BO", "thủy điện".'
+        ),
+      timeFrame: z
+        .enum(['monthly', 'quarterly', 'yearly'])
+        .optional()
+        .describe('Dùng cho VI_MO & XUAT_NHAP_KHAU: chọn khung thời gian "monthly" (Theo Tháng), "quarterly" (Theo Quý), hoặc "yearly" (Theo Năm). Bỏ trống để dùng khung mặc định.'),
+      valueType: z
+        .enum(['value', 'yoy', 'qoq', 'both'])
+        .optional()
+        .describe('Dùng cho VI_MO: chọn "value" (Giá trị gốc), "yoy" (% Tăng trưởng YoY), "qoq" (% Tăng trưởng QoQ), hoặc "both" (gộp gọn Giá trị + % YoY trong cùng 1 bảng). Bỏ trống để hệ thống tự tối ưu gọn token.'),
+      subMetric: z
+        .string()
+        .max(80)
+        .optional()
+        .describe('Dùng cho VI_MO (lọc dòng con trong bảng lớn: "xây dựng, thương mại", "chế biến, chế tạo", "lạm phát cơ bản") hoặc XUAT_NHAP_KHAU (lọc hướng/khối/kỳ: "xuất khẩu", "nhập khẩu", "fdi", "kỳ 15 ngày") để tiết kiệm tối đa token.'),
+      periods: z
+        .number()
+        .int()
+        .min(1)
+        .max(30)
+        .optional()
+        .describe('Dùng cho VI_MO & XUAT_NHAP_KHAU: số kỳ lịch sử gần nhất cần lấy (mặc định 12 kỳ; truyền 24–30 để lấy chuỗi lịch sử dài hơn).'),
     },
-    async ({ linhVuc, symbol, query }) => {
+    async ({ linhVuc, symbol, query, timeFrame, valueType, subMetric, periods }) => {
       try {
         const { handleMarketDomainQuery } = await import('./sector-tools')
-        const text = await handleMarketDomainQuery({ linhVuc, symbol, query })
+        const text = await handleMarketDomainQuery({
+          linhVuc,
+          symbol,
+          query,
+          timeFrame,
+          valueType,
+          subMetric,
+          periods,
+        })
         return {
           content: [{ type: 'text', text }],
         }
