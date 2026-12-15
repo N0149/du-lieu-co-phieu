@@ -1,849 +1,849 @@
 {
   "AAA": {
-    "price": 6.17,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:58.699532"
+    "price": 6.14,
+    "change": -0.05,
+    "changePercent": -0.81,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:07.800448"
   },
   "AAM": {
-    "price": 7.81,
-    "change": 0.51,
-    "changePercent": 6.99,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:58.795406"
+    "price": 7.31,
+    "change": -0.5,
+    "changePercent": -6.4,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:07.902915"
   },
   "ABC": {
     "price": 9.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:55:58.904522"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:07.999833"
   },
   "ABI": {
-    "price": 17.6,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:58.990607"
+    "price": 17.7,
+    "change": 0.2,
+    "changePercent": 1.14,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:08.113596"
   },
   "ABR": {
-    "price": 11.7,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975105000,
-    "updatedAt": "2026-12-13T14:55:59.074162"
+    "price": 11.65,
+    "change": 0.75,
+    "changePercent": 6.88,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:08.204624"
   },
   "ABT": {
-    "price": 60,
-    "change": 0.3,
-    "changePercent": 0.5,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:55:59.178171"
+    "price": 60.2,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320705000,
+    "updatedAt": "2026-12-15T23:23:08.293741"
   },
   "ACB": {
     "price": 19.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:59.265781"
+    "change": 0.1,
+    "changePercent": 0.51,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:08.450195"
   },
   "ACG": {
-    "price": 29.65,
-    "change": -0.25,
-    "changePercent": -0.84,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:59.365690"
+    "price": 29.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320705000,
+    "updatedAt": "2026-12-15T23:23:08.540947"
   },
   "ACV": {
-    "price": 35.1,
-    "change": -0.3,
-    "changePercent": -0.85,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:59.453354"
+    "price": 35.0,
+    "change": -0.2,
+    "changePercent": -0.57,
+    "tradingDate": 1797322201000,
+    "updatedAt": "2026-12-15T23:23:08.631614"
   },
   "ADP": {
-    "price": 23.9,
-    "change": 0.05,
-    "changePercent": 0.21,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:55:59.532358"
+    "price": 24.5,
+    "change": 0.55,
+    "changePercent": 2.3,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:08.713736"
   },
   "ADS": {
-    "price": 7.18,
-    "change": 0.01,
-    "changePercent": 0.14,
-    "tradingDate": 1796976601000,
-    "updatedAt": "2026-12-13T14:55:59.606100"
+    "price": 7.25,
+    "change": 0.04,
+    "changePercent": 0.55,
+    "tradingDate": 1797322201000,
+    "updatedAt": "2026-12-15T23:23:08.802384"
+  },
+  "AGG": {
+    "price": 7.69,
+    "change": -0.06,
+    "changePercent": -0.77,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:08.884114"
   },
   "AIC": {
     "price": 6.6,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:55:59.682343"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:08.966839"
   },
   "AIG": {
-    "price": 39.5,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:55:59.771906"
+    "price": 40.1,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:09.048907"
   },
   "ALC": {
-    "price": 12.5,
-    "change": -0.2,
-    "changePercent": -1.57,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:55:59.856863"
+    "price": 12.4,
+    "change": -0.1,
+    "changePercent": -0.8,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:09.143390"
   },
   "ALT": {
-    "price": 13.6,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975103000,
-    "updatedAt": "2026-12-13T14:55:59.955928"
+    "price": 13.5,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320702000,
+    "updatedAt": "2026-12-15T23:23:09.242071"
   },
   "AMS": {
-    "price": 9.8,
-    "change": 0.4,
-    "changePercent": 4.26,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:00.038907"
+    "price": 9.4,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:09.334162"
   },
   "ANV": {
-    "price": 16.4,
-    "change": -0.2,
-    "changePercent": -1.2,
-    "tradingDate": 1796976601000,
-    "updatedAt": "2026-12-13T14:56:00.134291"
+    "price": 17.5,
+    "change": 1.1,
+    "changePercent": 6.71,
+    "tradingDate": 1797322201000,
+    "updatedAt": "2026-12-15T23:23:09.443418"
   },
   "ASG": {
-    "price": 15.15,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976601000,
-    "updatedAt": "2026-12-13T14:56:00.219257"
+    "price": 15.0,
+    "change": -0.25,
+    "changePercent": -1.64,
+    "tradingDate": 1797320705000,
+    "updatedAt": "2026-12-15T23:23:09.521650"
   },
   "BAX": {
-    "price": 29.4,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975103000,
-    "updatedAt": "2026-12-13T14:56:00.300949"
+    "price": 29.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320702000,
+    "updatedAt": "2026-12-15T23:23:09.628708"
   },
   "BDG": {
-    "price": 23.1,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:00.391993"
+    "price": 22.5,
+    "change": -0.2,
+    "changePercent": -0.88,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:09.712422"
   },
   "BMI": {
-    "price": 11.8,
-    "change": 0.1,
-    "changePercent": 0.85,
-    "tradingDate": 1796976603000,
-    "updatedAt": "2026-12-13T14:56:00.486858"
+    "price": 11.95,
+    "change": -0.1,
+    "changePercent": -0.83,
+    "tradingDate": 1797320705000,
+    "updatedAt": "2026-12-15T23:23:09.804112"
   },
   "BSR": {
-    "price": 21.7,
-    "change": -0.8,
-    "changePercent": -3.56,
-    "tradingDate": 1796976603000,
-    "updatedAt": "2026-12-13T14:56:00.578957"
+    "price": 21.1,
+    "change": 0.15,
+    "changePercent": 0.72,
+    "tradingDate": 1797322203000,
+    "updatedAt": "2026-12-15T23:23:09.912137"
   },
   "BTS": {
     "price": 4.3,
-    "change": -0.1,
-    "changePercent": -2.27,
-    "tradingDate": 1796976600000,
-    "updatedAt": "2026-12-13T14:56:00.661465"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320703000,
+    "updatedAt": "2026-12-15T23:23:10.004085"
   },
   "BVH": {
-    "price": 55,
-    "change": -1.1,
-    "changePercent": -1.96,
-    "tradingDate": 1796976603000,
-    "updatedAt": "2026-12-13T14:56:00.756199"
+    "price": 54.5,
+    "change": 0.8,
+    "changePercent": 1.49,
+    "tradingDate": 1797322203000,
+    "updatedAt": "2026-12-15T23:23:10.088197"
   },
   "BWE": {
-    "price": 42.15,
-    "change": -0.25,
-    "changePercent": -0.59,
-    "tradingDate": 1796976604000,
-    "updatedAt": "2026-12-13T14:56:00.834557"
+    "price": 41.75,
+    "change": -0.4,
+    "changePercent": -0.95,
+    "tradingDate": 1797322203000,
+    "updatedAt": "2026-12-15T23:23:10.171752"
   },
   "C47": {
-    "price": 7.41,
-    "change": -0.09,
-    "changePercent": -1.2,
-    "tradingDate": 1796976604000,
-    "updatedAt": "2026-12-13T14:56:00.918754"
+    "price": 7.7,
+    "change": -0.05,
+    "changePercent": -0.65,
+    "tradingDate": 1797322203000,
+    "updatedAt": "2026-12-15T23:23:10.254473"
   },
   "CAT": {
-    "price": 17.2,
-    "change": 0.1,
-    "changePercent": 0.58,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:01.001304"
+    "price": 18.0,
+    "change": 0.6,
+    "changePercent": 3.45,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:10.336326"
   },
   "CCI": {
-    "price": 18.8,
-    "change": 1.15,
-    "changePercent": 6.52,
-    "tradingDate": 1796975106000,
-    "updatedAt": "2026-12-13T14:56:01.082069"
+    "price": 18.25,
+    "change": -1.25,
+    "changePercent": -6.41,
+    "tradingDate": 1797320705000,
+    "updatedAt": "2026-12-15T23:23:10.420803"
   },
   "CCS": {
-    "price": 6.2,
-    "change": 0.2,
-    "changePercent": 3.33,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:01.172757"
+    "price": 5.1,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:10.507046"
   },
   "CDN": {
-    "price": 26.2,
-    "change": 0.7,
-    "changePercent": 2.75,
-    "tradingDate": 1796976601000,
-    "updatedAt": "2026-12-13T14:56:01.246760"
+    "price": 29.2,
+    "change": 2.4,
+    "changePercent": 8.96,
+    "tradingDate": 1797320703000,
+    "updatedAt": "2026-12-15T23:23:10.596610"
   },
   "CDP": {
-    "price": 10,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:01.330291"
+    "price": 10.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:10.684133"
   },
   "CKD": {
-    "price": 20.1,
-    "change": -0.5,
-    "changePercent": -2.43,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:01.423177"
+    "price": 20.2,
+    "change": 0.2,
+    "changePercent": 1.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:10.770431"
   },
   "CLC": {
-    "price": 53.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975106000,
-    "updatedAt": "2026-12-13T14:56:01.508145"
+    "price": 52.7,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320705000,
+    "updatedAt": "2026-12-15T23:23:10.885453"
   },
   "CLH": {
     "price": 22.5,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796974739000,
-    "updatedAt": "2026-12-13T14:56:01.597188"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320703000,
+    "updatedAt": "2026-12-15T23:23:10.988585"
   },
   "CLX": {
-    "price": 13,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:01.685096"
+    "price": 13.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:11.084133"
   },
   "CMD": {
     "price": 18.5,
-    "change": 0.3,
-    "changePercent": 1.65,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:01.794651"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:11.307071"
   },
   "CSV": {
-    "price": 21.1,
-    "change": -0.1,
-    "changePercent": -0.47,
-    "tradingDate": 1796976605000,
-    "updatedAt": "2026-12-13T14:56:01.872290"
+    "price": 20.55,
+    "change": 0.35,
+    "changePercent": 1.73,
+    "tradingDate": 1797322204000,
+    "updatedAt": "2026-12-15T23:23:11.405428"
   },
   "CTB": {
     "price": 15.5,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975103000,
-    "updatedAt": "2026-12-13T14:56:01.975612"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320702000,
+    "updatedAt": "2026-12-15T23:23:11.493157"
   },
   "CTI": {
-    "price": 17.25,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976605000,
-    "updatedAt": "2026-12-13T14:56:02.073805"
+    "price": 17.35,
+    "change": 0.1,
+    "changePercent": 0.58,
+    "tradingDate": 1797322205000,
+    "updatedAt": "2026-12-15T23:23:11.581330"
   },
   "D2D": {
-    "price": 18.2,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976606000,
-    "updatedAt": "2026-12-13T14:56:02.155021"
+    "price": 18.5,
+    "change": 0.05,
+    "changePercent": 0.27,
+    "tradingDate": 1797322206000,
+    "updatedAt": "2026-12-15T23:23:11.667959"
+  },
+  "DBC": {
+    "price": 15.4,
+    "change": 0.2,
+    "changePercent": 1.32,
+    "tradingDate": 1797322206000,
+    "updatedAt": "2026-12-15T23:23:11.750058"
   },
   "DC4": {
-    "price": 5.34,
-    "change": -0.05,
-    "changePercent": -0.93,
-    "tradingDate": 1796976606000,
-    "updatedAt": "2026-12-13T14:56:02.246321"
+    "price": 5.29,
+    "change": -0.01,
+    "changePercent": -0.19,
+    "tradingDate": 1797320706000,
+    "updatedAt": "2026-12-15T23:23:11.830538"
   },
   "DCM": {
-    "price": 28.7,
-    "change": -0.2,
-    "changePercent": -0.69,
-    "tradingDate": 1796976606000,
-    "updatedAt": "2026-12-13T14:56:02.356337"
+    "price": 28.25,
+    "change": -0.25,
+    "changePercent": -0.88,
+    "tradingDate": 1797322206000,
+    "updatedAt": "2026-12-15T23:23:11.917124"
   },
   "DHB": {
-    "price": 9.8,
-    "change": -0.2,
-    "changePercent": -2,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:02.441135"
+    "price": 9.5,
+    "change": 0.3,
+    "changePercent": 3.26,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:12.009582"
   },
   "DHC": {
-    "price": 34.3,
-    "change": -0.35,
-    "changePercent": -1.01,
-    "tradingDate": 1796976607000,
-    "updatedAt": "2026-12-13T14:56:02.522091"
+    "price": 34.2,
+    "change": 0.65,
+    "changePercent": 1.94,
+    "tradingDate": 1797322206000,
+    "updatedAt": "2026-12-15T23:23:12.097375"
   },
   "DP1": {
-    "price": 28.6,
-    "change": -0.4,
-    "changePercent": -1.38,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:02.607541"
+    "price": 28.2,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:12.188614"
   },
   "DPR": {
-    "price": 17.5,
-    "change": 0.3,
-    "changePercent": 1.74,
-    "tradingDate": 1796976607000,
-    "updatedAt": "2026-12-13T14:56:02.695307"
+    "price": 17.05,
+    "change": -0.25,
+    "changePercent": -1.45,
+    "tradingDate": 1797322207000,
+    "updatedAt": "2026-12-15T23:23:12.292303"
   },
   "DRC": {
-    "price": 8.52,
-    "change": 0.05,
-    "changePercent": 0.59,
-    "tradingDate": 1796975107000,
-    "updatedAt": "2026-12-13T14:56:02.783217"
+    "price": 8.51,
+    "change": 0.01,
+    "changePercent": 0.12,
+    "tradingDate": 1797320707000,
+    "updatedAt": "2026-12-15T23:23:12.399553"
   },
   "DRI": {
     "price": 13.1,
     "change": -0.1,
     "changePercent": -0.76,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:02.865567"
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:12.509744"
   },
   "DSH": {
-    "price": 10.5,
-    "change": 0.2,
-    "changePercent": 1.94,
-    "tradingDate": 1796975107000,
-    "updatedAt": "2026-12-13T14:56:02.956442"
+    "price": 10.3,
+    "change": 0.1,
+    "changePercent": 0.98,
+    "tradingDate": 1797320707000,
+    "updatedAt": "2026-12-15T23:23:12.600372"
   },
   "DTD": {
     "price": 8.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976602000,
-    "updatedAt": "2026-12-13T14:56:03.042548"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320703000,
+    "updatedAt": "2026-12-15T23:23:12.693927"
   },
   "DTG": {
-    "price": 12.1,
-    "change": -0.6,
-    "changePercent": -4.72,
-    "tradingDate": 1796976602000,
-    "updatedAt": "2026-12-13T14:56:03.131931"
+    "price": 12.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320703000,
+    "updatedAt": "2026-12-15T23:23:12.791413"
   },
   "DTK": {
-    "price": 9.5,
-    "change": -0.4,
-    "changePercent": -4.04,
-    "tradingDate": 1796976602000,
-    "updatedAt": "2026-12-13T14:56:03.209956"
+    "price": 9.7,
+    "change": 0.2,
+    "changePercent": 2.11,
+    "tradingDate": 1797320702000,
+    "updatedAt": "2026-12-15T23:23:12.885582"
   },
   "DVP": {
     "price": 74.4,
-    "change": -0.1,
-    "changePercent": -0.13,
-    "tradingDate": 1796975108000,
-    "updatedAt": "2026-12-13T14:56:03.290981"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320707000,
+    "updatedAt": "2026-12-15T23:23:12.972895"
   },
   "DXP": {
     "price": 11.8,
-    "change": -0.2,
-    "changePercent": -1.67,
-    "tradingDate": 1796976602000,
-    "updatedAt": "2026-12-13T14:56:03.379454"
+    "change": -0.1,
+    "changePercent": -0.84,
+    "tradingDate": 1797322200000,
+    "updatedAt": "2026-12-15T23:23:13.067074"
   },
   "EID": {
-    "price": 19.3,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796974200000,
-    "updatedAt": "2026-12-13T14:56:03.610235"
+    "price": 19.4,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320703000,
+    "updatedAt": "2026-12-15T23:23:13.146059"
   },
   "EVE": {
-    "price": 8.73,
-    "change": -0.03,
-    "changePercent": -0.34,
-    "tradingDate": 1796976609000,
-    "updatedAt": "2026-12-13T14:56:03.692799"
+    "price": 8.65,
+    "change": 0.05,
+    "changePercent": 0.58,
+    "tradingDate": 1797322209000,
+    "updatedAt": "2026-12-15T23:23:13.250266"
   },
   "FMC": {
-    "price": 33.4,
-    "change": -0.05,
-    "changePercent": -0.15,
-    "tradingDate": 1796976609000,
-    "updatedAt": "2026-12-13T14:56:03.774954"
+    "price": 33.95,
+    "change": 0.45,
+    "changePercent": 1.34,
+    "tradingDate": 1797322209000,
+    "updatedAt": "2026-12-15T23:23:13.329051"
   },
   "FOC": {
-    "price": 57,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976601000,
-    "updatedAt": "2026-12-13T14:56:03.854632"
+    "price": 56.9,
+    "change": 0.1,
+    "changePercent": 0.18,
+    "tradingDate": 1797322201000,
+    "updatedAt": "2026-12-15T23:23:13.417247"
   },
   "FPT": {
-    "price": 47.6,
-    "change": -0.7,
-    "changePercent": -1.45,
-    "tradingDate": 1796976609000,
-    "updatedAt": "2026-12-13T14:56:03.935066"
+    "price": 48.7,
+    "change": 1.0,
+    "changePercent": 2.1,
+    "tradingDate": 1797322209000,
+    "updatedAt": "2026-12-15T23:23:13.504631"
   },
   "GDA": {
-    "price": 10.25,
-    "change": -0.05,
-    "changePercent": -0.49,
-    "tradingDate": 1796975109000,
-    "updatedAt": "2026-12-13T14:56:04.014809"
+    "price": 10.15,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797322210000,
+    "updatedAt": "2026-12-15T23:23:13.589146"
   },
   "GEG": {
-    "price": 11.2,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976611000,
-    "updatedAt": "2026-12-13T14:56:04.095426"
+    "price": 11.15,
+    "change": -0.05,
+    "changePercent": -0.45,
+    "tradingDate": 1797322210000,
+    "updatedAt": "2026-12-15T23:23:13.686971"
   },
   "GHC": {
-    "price": 22.7,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976611000,
-    "updatedAt": "2026-12-13T14:56:04.177214"
+    "price": 22.9,
+    "change": 0.2,
+    "changePercent": 0.88,
+    "tradingDate": 1797322210000,
+    "updatedAt": "2026-12-15T23:23:13.777753"
   },
   "GMD": {
-    "price": 48,
-    "change": -1,
-    "changePercent": -2.04,
-    "tradingDate": 1796976611000,
-    "updatedAt": "2026-12-13T14:56:04.260361"
+    "price": 49.35,
+    "change": 0.65,
+    "changePercent": 1.33,
+    "tradingDate": 1797322211000,
+    "updatedAt": "2026-12-15T23:23:13.888503"
   },
   "GMH": {
-    "price": 5.89,
-    "change": -0.01,
-    "changePercent": -0.17,
-    "tradingDate": 1796976612000,
-    "updatedAt": "2026-12-13T14:56:04.348141"
+    "price": 5.85,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797319800000,
+    "updatedAt": "2026-12-15T23:23:13.972833"
   },
   "GSM": {
-    "price": 21.4,
-    "change": -0.1,
-    "changePercent": -0.47,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:04.422802"
+    "price": 21.5,
+    "change": 0.2,
+    "changePercent": 0.94,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:14.057949"
   },
   "GSP": {
-    "price": 9.68,
-    "change": -0.01,
-    "changePercent": -0.1,
-    "tradingDate": 1796975109000,
-    "updatedAt": "2026-12-13T14:56:04.509034"
+    "price": 9.75,
+    "change": -0.02,
+    "changePercent": -0.2,
+    "tradingDate": 1797319800000,
+    "updatedAt": "2026-12-15T23:23:14.151785"
   },
   "HAH": {
-    "price": 45.85,
-    "change": -0.05,
-    "changePercent": -0.11,
-    "tradingDate": 1796976612000,
-    "updatedAt": "2026-12-13T14:56:04.582143"
+    "price": 46.4,
+    "change": 0.4,
+    "changePercent": 0.87,
+    "tradingDate": 1797322211000,
+    "updatedAt": "2026-12-15T23:23:14.260705"
   },
   "HDG": {
-    "price": 16.4,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976613000,
-    "updatedAt": "2026-12-13T14:56:04.670128"
+    "price": 16.3,
+    "change": -0.3,
+    "changePercent": -1.81,
+    "tradingDate": 1797322212000,
+    "updatedAt": "2026-12-15T23:23:14.348653"
   },
   "HDM": {
-    "price": 31,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:04.751383"
+    "price": 31.1,
+    "change": 0.1,
+    "changePercent": 0.32,
+    "tradingDate": 1797321604000,
+    "updatedAt": "2026-12-15T23:23:14.485676"
   },
   "HPG": {
-    "price": 19.8,
-    "change": -0.4,
-    "changePercent": -1.98,
-    "tradingDate": 1796976614000,
-    "updatedAt": "2026-12-13T11:57:14.888Z"
+    "price": 20.05,
+    "change": 0.25,
+    "changePercent": 1.26,
+    "tradingDate": 1797322213000,
+    "updatedAt": "2026-12-15T23:23:14.565781"
   },
   "HSM": {
     "price": 6.6,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:04.917296"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:14.655338"
   },
   "HTG": {
-    "price": 33.95,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975111000,
-    "updatedAt": "2026-12-13T14:56:04.994567"
+    "price": 34.9,
+    "change": 0.95,
+    "changePercent": 2.8,
+    "tradingDate": 1797320709000,
+    "updatedAt": "2026-12-15T23:23:14.759699"
   },
   "HTI": {
-    "price": 17.85,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975111000,
-    "updatedAt": "2026-12-13T14:56:05.108830"
+    "price": 18.0,
+    "change": 0.25,
+    "changePercent": 1.41,
+    "tradingDate": 1797322214000,
+    "updatedAt": "2026-12-15T23:23:14.842335"
   },
   "HTL": {
-    "price": 20.1,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975111000,
-    "updatedAt": "2026-12-13T14:56:05.195422"
+    "price": 20.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320709000,
+    "updatedAt": "2026-12-15T23:23:14.937179"
   },
   "HUB": {
     "price": 9.79,
-    "change": 0.09,
-    "changePercent": 0.93,
-    "tradingDate": 1796975112000,
-    "updatedAt": "2026-12-13T14:56:05.271703"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320709000,
+    "updatedAt": "2026-12-15T23:23:15.048526"
   },
   "IDV": {
-    "price": 20.6,
-    "change": -0.3,
-    "changePercent": -1.44,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:05.367008"
+    "price": 20.8,
+    "change": 0.1,
+    "changePercent": 0.48,
+    "tradingDate": 1797322201000,
+    "updatedAt": "2026-12-15T23:23:15.153455"
   },
   "IJC": {
-    "price": 6.47,
+    "price": 6.44,
     "change": -0.05,
     "changePercent": -0.77,
-    "tradingDate": 1796976615000,
-    "updatedAt": "2026-12-13T14:56:05.452711"
+    "tradingDate": 1797322214000,
+    "updatedAt": "2026-12-15T23:23:15.242879"
   },
   "IST": {
-    "price": 28.5,
-    "change": -0.5,
-    "changePercent": -1.72,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:05.538818"
+    "price": 28.9,
+    "change": 0.7,
+    "changePercent": 2.48,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:15.337590"
   },
   "LCG": {
-    "price": 5.95,
-    "change": 0.02,
-    "changePercent": 0.34,
-    "tradingDate": 1796976557000,
-    "updatedAt": "2026-12-13T14:56:05.623509"
+    "price": 5.45,
+    "change": -0.25,
+    "changePercent": -4.39,
+    "tradingDate": 1797322215000,
+    "updatedAt": "2026-12-15T23:23:15.423717"
   },
   "LHG": {
-    "price": 25.3,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976557000,
-    "updatedAt": "2026-12-13T14:56:05.698604"
+    "price": 25.55,
+    "change": 0.05,
+    "changePercent": 0.2,
+    "tradingDate": 1797322216000,
+    "updatedAt": "2026-12-15T23:23:15.555636"
   },
   "LIX": {
-    "price": 19.1,
-    "change": -0.8,
-    "changePercent": -4.02,
-    "tradingDate": 1796976557000,
-    "updatedAt": "2026-12-13T14:56:05.793838"
+    "price": 19.5,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797322216000,
+    "updatedAt": "2026-12-15T23:23:15.647121"
   },
   "LPT": {
     "price": 5.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976005000,
-    "updatedAt": "2026-12-13T14:56:05.879023"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321606000,
+    "updatedAt": "2026-12-15T23:23:15.729661"
   },
   "M10": {
-    "price": 18,
-    "change": -1.9,
-    "changePercent": -9.55,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:05.980934"
+    "price": 19.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321606000,
+    "updatedAt": "2026-12-15T23:23:15.821085"
   },
   "MSH": {
-    "price": 28.9,
-    "change": -0.1,
-    "changePercent": -0.34,
-    "tradingDate": 1796976558000,
-    "updatedAt": "2026-12-13T14:56:06.059236"
+    "price": 30.5,
+    "change": 1.4,
+    "changePercent": 4.81,
+    "tradingDate": 1797322157000,
+    "updatedAt": "2026-12-15T23:23:15.925885"
   },
   "MWG": {
-    "price": 69.3,
-    "change": -1.4,
-    "changePercent": -1.98,
-    "tradingDate": 1796976559000,
-    "updatedAt": "2026-12-13T14:56:06.161542"
-  },
-  "NAS": {
-    "price": 29.5,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976004000,
-    "updatedAt": "2026-12-13T14:56:06.266922"
-  },
-  "NCT": {
-    "price": 76.6,
-    "change": -0.1,
-    "changePercent": -0.13,
-    "tradingDate": 1796976560000,
-    "updatedAt": "2026-12-13T14:56:06.376188"
-  },
-  "NDT": {
-    "price": 4.4,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:06.479573"
-  },
-  "NLG": {
-    "price": 19.9,
-    "change": -0.45,
-    "changePercent": -2.21,
-    "tradingDate": 1796976560000,
-    "updatedAt": "2026-12-13T14:56:06.576117"
-  },
-  "NSC": {
-    "price": 53.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976560000,
-    "updatedAt": "2026-12-13T14:56:06.680666"
-  },
-  "NTC": {
-    "price": 125.8,
-    "change": -0.2,
-    "changePercent": -0.16,
-    "tradingDate": 1796975113000,
-    "updatedAt": "2026-12-13T14:56:06.769600"
-  },
-  "PDB": {
-    "price": 18,
-    "change": -0.2,
-    "changePercent": -1.1,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:06.850538"
-  },
-  "PDN": {
-    "price": 76.6,
-    "change": -0.1,
-    "changePercent": -0.13,
-    "tradingDate": 1796975114000,
-    "updatedAt": "2026-12-13T14:56:06.935763"
-  },
-  "PDV": {
-    "price": 7.23,
-    "change": 0.01,
-    "changePercent": 0.14,
-    "tradingDate": 1796975114000,
-    "updatedAt": "2026-12-13T14:56:07.016283"
-  },
-  "PHP": {
-    "price": 42.1,
-    "change": -0.5,
-    "changePercent": -1.17,
-    "tradingDate": 1796976602000,
-    "updatedAt": "2026-12-13T14:56:07.128370"
-  },
-  "PNJ": {
-    "price": 11.95,
-    "change": 0.75,
-    "changePercent": 6.7,
-    "tradingDate": 1796976563000,
-    "updatedAt": "2026-12-13T14:56:07.213694"
-  },
-  "POW": {
-    "price": 12.65,
-    "change": -0.15,
-    "changePercent": -1.17,
-    "tradingDate": 1796976563000,
-    "updatedAt": "2026-12-13T14:56:07.301620"
-  },
-  "PPH": {
-    "price": 25.6,
-    "change": -0.1,
-    "changePercent": -0.39,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:07.394856"
-  },
-  "PRE": {
-    "price": 27.2,
-    "change": -0.1,
-    "changePercent": -0.37,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:07.477319"
-  },
-  "PVP": {
-    "price": 15.55,
-    "change": -0.65,
-    "changePercent": -4.01,
-    "tradingDate": 1796976563000,
-    "updatedAt": "2026-12-13T14:56:07.554648"
-  },
-  "PVT": {
-    "price": 17.5,
-    "change": -0.9,
-    "changePercent": -4.89,
-    "tradingDate": 1796976563000,
-    "updatedAt": "2026-12-13T14:56:07.629420"
-  },
-  "QNS": {
-    "price": 49.4,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:07.713188"
-  },
-  "RAL": {
-    "price": 70.8,
+    "price": 70.4,
     "change": 0.3,
     "changePercent": 0.43,
-    "tradingDate": 1796975116000,
-    "updatedAt": "2026-12-13T14:56:07.814837"
+    "tradingDate": 1797322157000,
+    "updatedAt": "2026-12-15T23:23:16.018117"
+  },
+  "NAS": {
+    "price": 29.3,
+    "change": -0.2,
+    "changePercent": -0.68,
+    "tradingDate": 1797321606000,
+    "updatedAt": "2026-12-15T23:23:16.104291"
+  },
+  "NCT": {
+    "price": 76.4,
+    "change": -0.1,
+    "changePercent": -0.13,
+    "tradingDate": 1797322158000,
+    "updatedAt": "2026-12-15T23:23:16.201626"
+  },
+  "NDT": {
+    "price": 4.9,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321605000,
+    "updatedAt": "2026-12-15T23:23:16.290054"
+  },
+  "NLG": {
+    "price": 19.05,
+    "change": -0.45,
+    "changePercent": -2.31,
+    "tradingDate": 1797322158000,
+    "updatedAt": "2026-12-15T23:23:16.392317"
+  },
+  "NSC": {
+    "price": 55.4,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320711000,
+    "updatedAt": "2026-12-15T23:23:16.491379"
+  },
+  "NTC": {
+    "price": 125.5,
+    "change": 0.5,
+    "changePercent": 0.4,
+    "tradingDate": 1797320711000,
+    "updatedAt": "2026-12-15T23:23:16.574172"
+  },
+  "PDB": {
+    "price": 18.2,
+    "change": 0.1,
+    "changePercent": 0.55,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:16.658236"
+  },
+  "PDN": {
+    "price": 77.0,
+    "change": -0.6,
+    "changePercent": -0.77,
+    "tradingDate": 1797320711000,
+    "updatedAt": "2026-12-15T23:23:16.756499"
+  },
+  "PDV": {
+    "price": 7.2,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320712000,
+    "updatedAt": "2026-12-15T23:23:16.844044"
+  },
+  "PHP": {
+    "price": 42.3,
+    "change": -0.1,
+    "changePercent": -0.24,
+    "tradingDate": 1797322202000,
+    "updatedAt": "2026-12-15T23:23:16.924777"
+  },
+  "PNJ": {
+    "price": 13.6,
+    "change": 0.85,
+    "changePercent": 6.67,
+    "tradingDate": 1797322160000,
+    "updatedAt": "2026-12-15T23:23:17.018135"
+  },
+  "POW": {
+    "price": 12.75,
+    "change": 0.05,
+    "changePercent": 0.39,
+    "tradingDate": 1797322160000,
+    "updatedAt": "2026-12-15T23:23:17.100018"
+  },
+  "PPH": {
+    "price": 26.0,
+    "change": 0.2,
+    "changePercent": 0.78,
+    "tradingDate": 1797321607000,
+    "updatedAt": "2026-12-15T23:23:17.185113"
+  },
+  "PRE": {
+    "price": 27.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:17.272048"
+  },
+  "PVP": {
+    "price": 15.9,
+    "change": 0.2,
+    "changePercent": 1.27,
+    "tradingDate": 1797322161000,
+    "updatedAt": "2026-12-15T23:23:17.366436"
+  },
+  "PVT": {
+    "price": 17.8,
+    "change": 0.35,
+    "changePercent": 2.01,
+    "tradingDate": 1797322161000,
+    "updatedAt": "2026-12-15T23:23:17.446593"
+  },
+  "QNS": {
+    "price": 49.5,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797322202000,
+    "updatedAt": "2026-12-15T23:23:17.533283"
+  },
+  "RAL": {
+    "price": 70.3,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320712000,
+    "updatedAt": "2026-12-15T23:23:17.636509"
   },
   "S55": {
     "price": 64.9,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:07.911089"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:17.725420"
   },
   "SDT": {
-    "price": 3.3,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:07.994415"
+    "price": 3.7,
+    "change": 0.1,
+    "changePercent": 2.78,
+    "tradingDate": 1797321606000,
+    "updatedAt": "2026-12-15T23:23:17.810213"
   },
   "SJE": {
-    "price": 7.7,
-    "change": -0.2,
-    "changePercent": -2.53,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:08.079431"
+    "price": 8.0,
+    "change": 0.3,
+    "changePercent": 3.9,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:17.897364"
   },
   "SZB": {
-    "price": 45,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:08.168690"
+    "price": 45.4,
+    "change": 0.1,
+    "changePercent": 0.22,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:17.992501"
   },
   "SZL": {
-    "price": 27.15,
-    "change": -0.1,
-    "changePercent": -0.37,
-    "tradingDate": 1796975117000,
-    "updatedAt": "2026-12-13T14:56:08.257145"
+    "price": 27.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320713000,
+    "updatedAt": "2026-12-15T23:23:18.081961"
   },
   "TIP": {
-    "price": 14.8,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976569000,
-    "updatedAt": "2026-12-13T14:56:08.336273"
+    "price": 14.7,
+    "change": -0.1,
+    "changePercent": -0.68,
+    "tradingDate": 1797320714000,
+    "updatedAt": "2026-12-15T23:23:18.159984"
   },
   "TNW": {
-    "price": 18,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:08.419478"
+    "price": 18.0,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797321607000,
+    "updatedAt": "2026-12-15T23:23:18.243804"
   },
   "TOT": {
     "price": 12.6,
-    "change": -0.1,
-    "changePercent": -0.79,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:08.520986"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:18.334218"
   },
   "TTT": {
-    "price": 28,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:08.604633"
+    "price": 28.6,
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:18.427618"
   },
   "TYA": {
-    "price": 17.6,
-    "change": 1.15,
-    "changePercent": 6.99,
-    "tradingDate": 1797233544000,
-    "updatedAt": "2026-12-14T15:47:32.926Z"
+    "price": 17.8,
+    "change": 0.2,
+    "changePercent": 1.14,
+    "tradingDate": 1797322166000,
+    "updatedAt": "2026-12-15T23:23:18.551752"
   },
   "UIC": {
     "price": 53.5,
-    "change": 0,
-    "changePercent": 0,
-    "tradingDate": 1796975118000,
-    "updatedAt": "2026-12-13T14:56:08.769514"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320714000,
+    "updatedAt": "2026-12-15T23:23:18.671129"
   },
   "VCP": {
-    "price": 33.1,
-    "change": 0.1,
-    "changePercent": 0.3,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:08.861380"
+    "price": 35.8,
+    "change": 1.0,
+    "changePercent": 2.87,
+    "tradingDate": 1797322203000,
+    "updatedAt": "2026-12-15T23:23:18.770775"
   },
   "VGG": {
-    "price": 37.5,
-    "change": -0.4,
-    "changePercent": -1.06,
-    "tradingDate": 1796976006000,
-    "updatedAt": "2026-12-13T14:56:08.945287"
+    "price": 38.0,
+    "change": 0.1,
+    "changePercent": 0.26,
+    "tradingDate": 1797321606000,
+    "updatedAt": "2026-12-15T23:23:18.905873"
   },
   "VNF": {
-    "price": 12.3,
-    "change": 0.4,
-    "changePercent": 3.36,
-    "tradingDate": 1796976609000,
-    "updatedAt": "2026-12-13T14:56:09.030456"
+    "price": 12.4,
+    "change": 0.1,
+    "changePercent": 0.81,
+    "tradingDate": 1797320704000,
+    "updatedAt": "2026-12-15T23:23:18.991756"
   },
   "VNL": {
     "price": 18.45,
-    "change": 0.55,
-    "changePercent": 3.07,
-    "tradingDate": 1796975120000,
-    "updatedAt": "2026-12-13T11:38:14.538Z"
+    "change": 0.0,
+    "changePercent": 0.0,
+    "tradingDate": 1797320716000,
+    "updatedAt": "2026-12-15T23:23:19.081478"
   },
   "VSM": {
-    "price": 15.5,
-    "change": 0.7,
-    "changePercent": 4.73,
-    "tradingDate": 1796975104000,
-    "updatedAt": "2026-12-13T14:56:09.186450"
-  },
-  "AGG": {
-    "price": 7.79,
-    "change": -0.13,
-    "changePercent": -1.64,
-    "tradingDate": 1796976601000,
-    "updatedAt": "2026-12-13T07:59:17.865Z"
-  },
-  "DBC": {
-    "price": 15.2,
-    "change": -0.1,
-    "changePercent": -0.65,
-    "tradingDate": 1797233544000,
-    "updatedAt": "2026-12-14T15:35:00.171Z"
+    "price": 14.6,
+    "change": -0.9,
+    "changePercent": -5.81,
+    "tradingDate": 1797322204000,
+    "updatedAt": "2026-12-15T23:23:19.169686"
   }
 }
