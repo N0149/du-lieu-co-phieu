@@ -43,7 +43,7 @@ function fmtPercent(p: number | null | undefined): { text: string; isSuccess: bo
 }
 
 export function BusinessPlanComparison({ ticker, plans = [] }: BusinessPlanComparisonProps) {
-  const [selectedRange, setSelectedRange] = useState<'1' | '3' | '5' | '10'>('10')
+  const [selectedRange, setSelectedRange] = useState<'1' | '3' | '5' | '10'>('5')
   const [planData, setPlanData] = useState<BusinessPlanYearData[] | null>(null)
   const [loading, setLoading] = useState(false)
 

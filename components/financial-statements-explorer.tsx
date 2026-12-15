@@ -47,6 +47,7 @@ import { findMatchingNote, getNoteShortBadge } from "@/lib/bctc-note-matcher";
 import { FinancialNoteModal } from "@/components/stock/financial-note-modal";
 import { FinancialStatementsSideCharts } from "@/components/stock/FinancialStatementsSideCharts";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { sortKqkdRows, sortCdktRows } from "@/lib/financial-statement-order";
 
 export type FinancialTab = "cdkt" | "kqkd" | "lctt" | "lctt_direct" | "ratios";
 export type FinancialUnit = "bil" | "mil" | "thou" | "one";
@@ -60,6 +61,11 @@ interface FinancialStatementsExplorerProps {
   bctcDataHopNhat?: BctcReportData | null;
   bctcDataCongTyMe?: BctcReportData | null;
   onSelectTab?: (tab: any) => void;
+  requestedView?: {
+    subtab: "kqkd" | "cdkt";
+    period: "quarter" | "annual";
+    seq: number;
+  } | null;
   isLoggedIn?: boolean;
   isVip?: boolean;
 }
@@ -156,6 +162,7 @@ const CDKT_L0 = new Set([
   "TỔNG CỘNG TÀI SẢN",
   "TỔNG TÀI SẢN",
   "NỢ PHẢI TRẢ",
+  "TỔNG NỢ PHẢI TRẢ",
   "VỐN CHỦ SỞ HỮU",
   "TỔNG CỘNG NGUỒN VỐN",
   "TỔNG NGUỒN VỐN",
@@ -167,8 +174,12 @@ const CDKT_L0 = new Set([
 
 const CDKT_L1 = new Set([
   "TIỀN VÀ TƯƠNG ĐƯƠNG TIỀN",
+  "TIỀN VÀ CÁC KHOẢN TƯƠNG ĐƯƠNG TIỀN",
   "ĐẦU TƯ NGẮN HẠN",
+  "ĐẦU TƯ TÀI CHÍNH NGẮN HẠN",
+  "CÁC KHOẢN ĐẦU TƯ TÀI CHÍNH NGẮN HẠN",
   "CÁC KHOẢN PHẢI THU",
+  "CÁC KHOẢN PHẢI THU NGẮN HẠN",
   "HÀNG TỒN KHO, RÒNG",
   "HÀNG TỒN KHO",
   "TÀI SẢN LƯU ĐỘNG KHÁC",
@@ -269,24 +280,69 @@ function buildStatementTree(rows: any[][], tab: FinancialTab): StatementTreeNode
   }
 
   if (tab === "kqkd") {
-    const PARENT_MAP: Record<string, string> = {
-      "Các khoản giảm trừ doanh thu": "Doanh thu bán hàng và cung cấp dịch vụ",
-      "Chi phí lãi vay": "Chi phí tài chính",
-      "Thuế thu nhập doanh nghiệp - hiện thời": "Chi phí thuế thu nhập doanh nghiệp",
-      "Thuế thu nhập doanh nghiệp - hoãn lại": "Chi phí thuế thu nhập doanh nghiệp",
-      "Lợi ích của cổ đông thiểu số": "Lãi/(lỗ) thuần sau thuế",
-      "Lợi nhuận của Cổ đông của Công ty mẹ": "Lãi/(lỗ) thuần sau thuế",
+    const PARENT_MAP: Record<string, string[]> = {
+      "các khoản giảm trừ doanh thu": [
+        "doanh thu bán hàng và cung cấp dịch vụ",
+        "tổng doanh thu hoạt động kinh doanh",
+      ],
+      "chi phí lãi vay": ["chi phí tài chính"],
+      "trong đó: chi phí lãi vay": ["chi phí tài chính"],
+      "thuế thu nhập doanh nghiệp - hiện thời": [
+        "chi phí thuế thu nhập doanh nghiệp",
+        "chi phí thuế tndn",
+      ],
+      "chi phí thuế tndn hiện hành": [
+        "chi phí thuế thu nhập doanh nghiệp",
+        "chi phí thuế tndn",
+      ],
+      "thuế thu nhập doanh nghiệp - hoãn lại": [
+        "chi phí thuế thu nhập doanh nghiệp",
+        "chi phí thuế tndn",
+      ],
+      "chi phí thuế tndn hoãn lại": [
+        "chi phí thuế thu nhập doanh nghiệp",
+        "chi phí thuế tndn",
+      ],
+      "lợi ích của cổ đông thiểu số": [
+        "lợi nhuận sau thuế thu nhập doanh nghiệp",
+        "lãi/(lỗ) thuần sau thuế",
+      ],
+      "lợi ích của cổ đông không kiểm soát": [
+        "lợi nhuận sau thuế thu nhập doanh nghiệp",
+        "lãi/(lỗ) thuần sau thuế",
+      ],
+      "lợi nhuận của cổ đông của công ty mẹ": [
+        "lợi nhuận sau thuế thu nhập doanh nghiệp",
+        "lãi/(lỗ) thuần sau thuế",
+      ],
+      "lợi nhuận sau thuế của cổ đông công ty mẹ": [
+        "lợi nhuận sau thuế thu nhập doanh nghiệp",
+        "lãi/(lỗ) thuần sau thuế",
+      ],
+      "lợi nhuận sau thuế của công ty mẹ": [
+        "lợi nhuận sau thuế thu nhập doanh nghiệp",
+        "lãi/(lỗ) thuần sau thuế",
+      ],
     };
 
     const nameToIdx = new Map<string, number>();
     rows.forEach((r, idx) => {
-      nameToIdx.set(String(r[0] || "").replace(/^_+/, "").trim(), idx);
+      nameToIdx.set(String(r[0] || "").replace(/^_+/, "").trim().toLowerCase(), idx);
     });
 
     const items: StatementTreeNode[] = rows.map((r, idx) => {
       const cleanName = String(r[0] || "").replace(/^_+/, "").trim();
-      const parentName = PARENT_MAP[cleanName];
-      const parentId = parentName ? (nameToIdx.get(parentName) ?? null) : null;
+      const parentCandidates = PARENT_MAP[cleanName.toLowerCase()];
+      let parentId: number | null = null;
+      if (parentCandidates) {
+        for (const pName of parentCandidates) {
+          const foundIdx = nameToIdx.get(pName);
+          if (foundIdx != null && foundIdx !== idx) {
+            parentId = foundIdx;
+            break;
+          }
+        }
+      }
       const level = parentId != null ? 1 : 0;
       return {
         idx,
@@ -1087,6 +1143,7 @@ export function FinancialStatementsExplorer({
   bctcDataHopNhat,
   bctcDataCongTyMe,
   onSelectTab,
+  requestedView,
   isLoggedIn: serverIsLoggedIn,
   isVip: serverIsVip,
 }: FinancialStatementsExplorerProps) {
@@ -1129,9 +1186,18 @@ export function FinancialStatementsExplorer({
   const [dateOffset, setDateOffset] = useState<number>(0);
   const [showYoY, setShowYoY] = useState<boolean>(false); // Mặc định tắt để bảng gọn gàng
   const [showQoQ, setShowQoQ] = useState<boolean>(false); // Mặc định tắt để bảng gọn gàng
-  const [unit, setUnit] = useState<FinancialUnit>("mil"); // Mặc định 1.000.000 (Triệu đồng) khớp ảnh
-  const [isCompactLayout, setIsCompactLayout] = useState<boolean>(true); // Mặc định bố cục gọn gàng, đỡ đảo mắt
+  const [unit, setUnit] = useState<FinancialUnit>("bil"); // Mặc định Tỷ đồng cho số liệu gọn gàng, dễ nhìn
+  const [isCompactLayout] = useState<boolean>(true); // Luôn dùng bố cục gọn tối ưu
   const [showSideCharts, setShowSideCharts] = useState<boolean>(true); // Bật biểu đồ bên cạnh tab BCTC
+
+  // Đồng bộ khi người dùng bấm "Xem báo cáo đầy đủ" từ Card Tóm Tắt trên Tab Tổng Quan
+  useEffect(() => {
+    if (!requestedView) return;
+    setActiveTab(requestedView.subtab);
+    userManuallyChangedPeriodRef.current = true;
+    setPeriodMode(requestedView.period);
+    setDateOffset(0);
+  }, [requestedView]);
   const [selectedRowForSideChart, setSelectedRowForSideChart] = useState<{
     title: string;
     allValues: (number | null)[];
@@ -1313,11 +1379,11 @@ export function FinancialStatementsExplorer({
     setDateOffset((prev) => Math.max(0, prev - 1));
   };
 
-  // Lấy các dòng dữ liệu của tab hiện tại (cdkt, kqkd, lctt)
+  // Lấy các dòng dữ liệu của tab hiện tại (cdkt, kqkd, lctt) và đảm bảo đúng thứ tự chuẩn VAS
   const currentRows = useMemo(() => {
     if (!statementData) return [];
-    if (activeTab === "cdkt") return statementData.cdkt || [];
-    if (activeTab === "kqkd") return statementData.kqkd || [];
+    if (activeTab === "cdkt") return sortCdktRows(statementData.cdkt || [], statementData.kqkd || []);
+    if (activeTab === "kqkd") return sortKqkdRows(statementData.kqkd || [], statementData.cdkt || []);
     if (activeTab === "lctt") return statementData.lctt || [];
     return [];
   }, [statementData, activeTab]);
@@ -1330,10 +1396,21 @@ export function FinancialStatementsExplorer({
   }, [currentRows, activeTab]);
 
   // Reset trạng thái thu gọn & hàng chọn khi chuyển tab (cdkt, kqkd, lctt)
+  // Với CĐKT (thường >100 dòng): mặc định thu gọn các mục cấp 1 để hiển thị gọn ~20 dòng chính, bấm + hoặc "+ Mở hết" để bung chi tiết
   useEffect(() => {
-    setCollapsedSet(new Set());
+    if (activeTab === "cdkt" && treeNodes.length > 35) {
+      const next = new Set<number>();
+      treeNodes.forEach((node) => {
+        if (node.level === 1 && node.hasChildren) {
+          next.add(node.idx);
+        }
+      });
+      setCollapsedSet(next);
+    } else {
+      setCollapsedSet(new Set());
+    }
     setSelectedRowForSideChart(null);
-  }, [activeTab]);
+  }, [activeTab, treeNodes]);
 
   const toggleCollapse = (idx: number) => {
     setCollapsedSet((prev) => {
@@ -1442,31 +1519,25 @@ export function FinancialStatementsExplorer({
             type="button"
             onClick={() => setActiveTab("lctt")}
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
               activeTab === "lctt"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
             )}
           >
-            <span>LCTT Gián Tiếp</span>
-            <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-              Chuẩn
-            </span>
+            LCTT Gián Tiếp
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("ratios")}
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
               activeTab === "ratios"
                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
                 : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
             )}
           >
-            <span>Chỉ Số Tài Chính</span>
-            <span className="text-[10px] uppercase font-mono px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-              Đầy Đủ
-            </span>
+            Chỉ Số Tài Chính
           </button>
 
           {/* Gợi ý tính năng xem Thuyết minh khi bấm số liệu */}
@@ -1567,21 +1638,6 @@ export function FinancialStatementsExplorer({
             >
               <Download className="size-3" />
               <span>Excel</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCompactLayout(!isCompactLayout)}
-              className={cn(
-                "hidden sm:inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-semibold border transition-all cursor-pointer",
-                isCompactLayout
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
-                  : "border-slate-700 bg-[#1b222d] text-slate-300 hover:text-white hover:bg-slate-700/60"
-              )}
-              title={isCompactLayout ? "Chuyển sang xem rộng toàn màn hình" : "Chuyển sang bố cục gọn (đỡ đảo mắt)"}
-            >
-              {isCompactLayout ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
-              <span>{isCompactLayout ? "Bố cục: Gọn" : "Toàn màn hình"}</span>
             </button>
 
             <button
@@ -1812,10 +1868,10 @@ export function FinancialStatementsExplorer({
                           onChange={(e) => setUnit(e.target.value as FinancialUnit)}
                           className="h-6.5 appearance-none rounded border border-slate-700 bg-[#252f3f] pl-2.5 pr-6 text-xs font-semibold text-slate-200 outline-none hover:border-slate-500 cursor-pointer"
                         >
-                          <option value="bil">1.000.000.000</option>
-                          <option value="mil">1.000.000</option>
-                          <option value="thou">1.000</option>
-                          <option value="one">1</option>
+                          <option value="bil">Tỷ đồng</option>
+                          <option value="mil">Triệu đồng</option>
+                          <option value="thou">Nghìn đồng</option>
+                          <option value="one">Đồng</option>
                         </select>
                         <ChevronsUpDown className="pointer-events-none absolute right-1.5 top-1/2 size-3 -translate-y-1/2 text-slate-400" />
                       </div>
@@ -2060,13 +2116,18 @@ export function FinancialStatementsExplorer({
 
                         {/* Các cột số liệu theo kỳ */}
                         {values.map((val, cIdx) => {
-                          const formatted = fmtValue(val, unitDivider);
+                          const lowerDisplayName = node.displayName.toLowerCase();
+                          const isPerShareRow =
+                            lowerDisplayName.includes("lãi cơ bản trên cổ phiếu") ||
+                            lowerDisplayName.includes("lãi suy giảm trên cổ phiếu");
+                          const effectiveDivider = isPerShareRow ? 1 : unitDivider;
+                          const formatted = fmtValue(val, effectiveDivider);
                           const isLatest = isLatestColumn(cIdx);
                           const colDate = selectedDates[cIdx];
 
                           const cellStyle: React.CSSProperties = {
                             backgroundColor: isLatest
-                              ? "rgba(14, 165, 233, 0.04)"
+                              ? "rgba(14, 165, 233, 0.05)"
                               : undefined,
                           };
 
@@ -2083,8 +2144,9 @@ export function FinancialStatementsExplorer({
                               ) : val < 0 ? (
                                 <span
                                   className={cn(
-                                    "text-rose-400 font-semibold",
-                                    isMajor && "font-bold text-[12px] sm:text-[14px]"
+                                    "text-rose-400",
+                                    isLatest || isMajor ? "font-bold" : "font-medium",
+                                    isMajor && "text-[12px] sm:text-[14px]"
                                   )}
                                 >
                                   {formatted}
@@ -2092,7 +2154,11 @@ export function FinancialStatementsExplorer({
                               ) : (
                                 <span
                                   className={cn(
-                                    isMajor || isSub ? "font-bold text-white" : "font-semibold text-slate-100"
+                                    isLatest
+                                      ? "font-bold text-white"
+                                      : isMajor || isSub
+                                        ? "font-semibold text-slate-200"
+                                        : "font-normal text-slate-300"
                                   )}
                                 >
                                   {formatted}

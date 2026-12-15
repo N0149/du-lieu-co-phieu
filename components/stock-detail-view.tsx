@@ -331,6 +331,19 @@ const WiDataInsiderCard = dynamic(
   }
 )
 
+const FinancialOverviewSummaryCards = dynamic(
+  () => import('@/components/stock/FinancialOverviewSummaryCards').then((m) => m.FinancialOverviewSummaryCards),
+  {
+    loading: () => (
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-5">
+        <div className="h-[460px] rounded-2xl border border-border bg-card animate-pulse" />
+        <div className="h-[460px] rounded-2xl border border-border bg-card animate-pulse" />
+      </div>
+    ),
+    ssr: false,
+  }
+)
+
 // ════════════════════════════════════════════════════════════════════════════
 // TÙY CHỌN: CỜ BẬT/TẮT CÁC TAB TẠM ẨN ĐỂ TIẾT KIỆM TÀI NGUYÊN (FEATURE FLAGS)
 // - Hiện tại Tab 0 "Tổng Quan & Hồ Sơ" đã tích hợp đầy đủ mọi biểu đồ cốt lõi.
@@ -468,6 +481,11 @@ export function StockDetailView({
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({})
   // Tab đang hiển thị trên thanh nút bấm (cập nhật NGAY LẬP TỨC để phản hồi giao diện không delay)
   const [activeTab, setActiveTab] = useState<StockDetailTab>(() => resolveValidTab(initialTab))
+  const [financialsViewRequest, setFinancialsViewRequest] = useState<{
+    subtab: 'kqkd' | 'cdkt'
+    period: 'quarter' | 'annual'
+    seq: number
+  } | null>(null)
   const [lazyProfileData, setLazyProfileData] = useState<CompanyFullProfileData | null>(companyProfileData)
   const profileFetchedRef = useRef<string | null>(companyProfileData ? stockData.ticker : null)
 
@@ -694,6 +712,27 @@ export function StockDetailView({
     if (!mountedTabs.has(tabId)) {
       startTransition(() => {
         setMountedTabs((prev) => new Set(prev).add(tabId))
+      })
+    }
+  }
+
+  const handleOpenFullFinancials = (subtab: 'kqkd' | 'cdkt', period: 'quarter' | 'annual') => {
+    setFinancialsViewRequest((prev) => ({
+      subtab,
+      period,
+      seq: (prev?.seq || 0) + 1,
+    }))
+    setActiveTab('financials')
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      url.searchParams.set('tab', 'financials')
+      url.searchParams.set('subtab', subtab)
+      url.searchParams.set('period', period)
+      window.history.replaceState({}, '', url.toString())
+    }
+    if (!mountedTabs.has('financials')) {
+      startTransition(() => {
+        setMountedTabs((prev) => new Set(prev).add('financials'))
       })
     }
   }
@@ -1362,7 +1401,18 @@ export function StockDetailView({
                 {isLoadingThisTab ? (
                   <Loader2 className="size-3 animate-spin text-primary-foreground" />
                 ) : tab.badge ? (
-                  <span className="rounded-full bg-rose-500 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase text-white shadow-2xs animate-pulse">
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase leading-none',
+                      isActive
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : tab.badge === 'LIVE'
+                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                          : tab.badge === 'MỚI' || tab.badge === 'NEW'
+                            ? 'bg-sky-500/15 text-sky-400 border border-sky-500/25'
+                            : 'bg-muted text-muted-foreground'
+                    )}
+                  >
                     {tab.badge}
                   </span>
                 ) : null}
@@ -1426,8 +1476,37 @@ export function StockDetailView({
             </div>
           </div>
 
-          {/* HÀNG 2: TÓM TẮT DOANH NGHIỆP & HỒ SƠ HOẠT ĐỘNG (Full-width thoáng đãng, dễ đọc) */}
-          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+          {/* HÀNG 2: CẶP CARD TÓM TẮT TÀI CHÍNH NHANH (KẾT QUẢ KINH DOANH & TÀI SẢN/NGUỒN VỐN - CHUẨN FIREANT) */}
+          <FinancialOverviewSummaryCards
+            ticker={ticker}
+            quarterData={initialFinancialStatements}
+            annualData={initialFinancialStatementsAnnual}
+            onViewFullReport={handleOpenFullFinancials}
+          />
+
+          {/* HÀNG 3: CẶP BIỂU ĐỒ ĐỊNH GIÁ LỊCH SỬ P/E & P/B SO SÁNH VỚI TRUNG VỊ */}
+          <StockPePbValuationCharts
+            symbol={ticker}
+            initialData={valuationHistory}
+          />
+
+          {/* HÀNG 4: CẶP BIỂU ĐỒ THỊ TRƯỜNG: GIÁ KHUYẾN NGHỊ CTCK & GIAO DỊCH NỘI BỘ */}
+          <div className="space-y-3 pt-1 fast-section">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="size-2 rounded-full bg-cyan-400" />
+                <span>Khuyến Nghị Định Giá &amp; Giao Dịch Nội Bộ</span>
+              </div>
+              <span className="text-[11px] font-mono text-muted-foreground">Phân tích thị trường</span>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+              <WiDataConsensusCard symbol={ticker} />
+              <WiDataInsiderCard symbol={ticker} trades={effectiveProfileData?.insiderTrades} />
+            </div>
+          </div>
+
+          {/* HÀNG 5: TÓM TẮT DOANH NGHIỆP & HỒ SƠ HOẠT ĐỘNG (Full-width thoáng đãng, dễ đọc) */}
+          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden fast-section">
             {/* Header Doanh Nghiệp */}
             <div className="flex flex-col gap-3 border-b border-border bg-muted/40 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -1596,27 +1675,6 @@ export function StockDetailView({
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-
-          {/* ── CẶP BIỂU ĐỒ ĐỊNH GIÁ LỊCH SỬ P/E & P/B SO SÁNH VỚI TRUNG VỊ ── */}
-          <StockPePbValuationCharts
-            symbol={ticker}
-            initialData={valuationHistory}
-          />
-
-          {/* ── CẶP BIỂU ĐỒ THỊ TRƯỜNG: GIÁ KHUYẾN NGHỊ CTCK & GIAO DỊCH NỘI BỘ ── */}
-          <div className="space-y-3 pt-1 fast-section">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                <span className="size-2 rounded-full bg-cyan-400" />
-                <span>Khuyến Nghị Định Giá &amp; Giao Dịch Nội Bộ</span>
-              </div>
-              <span className="text-[11px] font-mono text-muted-foreground">Phân tích thị trường</span>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-              <WiDataConsensusCard symbol={ticker} />
-              <WiDataInsiderCard symbol={ticker} trades={effectiveProfileData?.insiderTrades} />
             </div>
           </div>
 
@@ -2285,6 +2343,7 @@ export function StockDetailView({
             bctcDataHopNhat={bctcDataHopNhat}
             bctcDataCongTyMe={bctcDataCongTyMe}
             onSelectTab={handleTabChange}
+            requestedView={financialsViewRequest}
             isLoggedIn={effectiveIsLoggedIn}
             isVip={effectiveIsVip}
           />
