@@ -193,7 +193,7 @@
     "defensiveBaseScore": 183.6,
     "reportPeriod": "Q3/2026",
     "note": "Định giá TYA (24/10/2026)",
-    "isPrimaryForTicker": true
+    "isPrimaryForTicker": false
   },
   "bax-bax-diem": {
     "basePrice": 30,
@@ -1921,6 +1921,42 @@
     "defensiveBaseScore": 0,
     "reportPeriod": "Q3/2026",
     "note": "Chuẩn V2.5 — 5-Year Exit Value (13/12/2026)",
+    "isPrimaryForTicker": true
+  },
+  "dbc-dbc-v3": {
+    "modelVersion": "v3",
+    "basePrice": 15.2,
+    "dividendPerShare": 0,
+    "ownerEps": 2.113,
+    "kRoic": 1,
+    "sotpPerShare": 37,
+    "sotpWeight": 0.15,
+    "gScore": 0.85,
+    "fv5PerShare": 37,
+    "defensiveFv5PerShare": 29.57,
+    "baseScore": 165.6,
+    "defensiveBaseScore": 121,
+    "reportPeriod": "Q3/2026",
+    "note": "Chuẩn V3.0 — 5-Year Exit Value + G-Score (14/12/2026)",
+    "isPrimaryForTicker": true
+  },
+  "tya-tya-v3": {
+    "modelVersion": "v3",
+    "basePrice": 17.6,
+    "dividendPerShare": 0,
+    "ownerEps": 3.764,
+    "kRoic": 1,
+    "sotpPerShare": 37.3,
+    "sotpWeight": 0.15,
+    "gScore": 0.85,
+    "fv5PerShare": 37.3,
+    "defensiveFv5PerShare": 24.889,
+    "bearFloorPrice": 12,
+    "rawBaseScore": 162,
+    "baseScore": 137.7,
+    "defensiveBaseScore": 61,
+    "reportPeriod": "Q3/2026",
+    "note": "Chuẩn V3.0 — 5-Year Exit Value + G-Score (14/12/2026)",
     "isPrimaryForTicker": true
   }
 }

@@ -10,6 +10,21 @@
 
 import { getLocalSsiQuote } from '@/lib/ssi-market-sync'
 
+export interface OrderBookLevel {
+  price: number // VNĐ (ví dụ 25500)
+  priceK: number // Nghìn VNĐ (ví dụ 25.5)
+  volume: number // Khối lượng kê (cổ phiếu)
+}
+
+export interface StockOrderBookSnapshot {
+  bids: OrderBookLevel[] // Tối đa 3 bước giá kê mua (giá cao -> thấp)
+  asks: OrderBookLevel[] // Tối đa 3 bước giá kê bán (giá thấp -> cao)
+  totalBidVol: number // Tổng dư mua 3 bước giá
+  totalAskVol: number // Tổng dư bán 3 bước giá
+  activeBuyVol: number | null // Tổng KL chủ động mua trong phiên
+  activeSellVol: number | null // Tổng KL chủ động bán trong phiên
+}
+
 export interface LiveStockQuote {
   symbol: string
   price: number // Thị giá hiện tại (VNĐ, ví dụ 32100)
@@ -27,6 +42,7 @@ export interface LiveStockQuote {
   tradingDate: string | null // Ngày giao dịch DD/MM/YYYY
   tradingTime: string | null // Giờ giao dịch HH:mm:ss
   rawTimestamp: number | null // Unix timestamp (ms)
+  orderBook?: StockOrderBookSnapshot // 3 bước giá kê mua/bán & chủ động mua/bán
 }
 
 const MEMORY_CACHE = new Map<string, { data: LiveStockQuote; expiresAt: number }>()
@@ -129,6 +145,41 @@ export async function getLiveStockQuote(symbol: string): Promise<LiveStockQuote 
     const tradingDate = formatTradingDate(rawTradingDateMs)
     const tradingTime = d.time ? String(d.time) : null
 
+    const parse24hLevel = (rawP: unknown, rawQ: unknown): OrderBookLevel | null => {
+      const p = Number(rawP)
+      const q = Number(rawQ)
+      if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(q) || q <= 0) return null
+      const priceVnd = Math.round(p < 1000 ? p * 1000 : p)
+      const priceKVal = Math.round((priceVnd / 1000) * 100) / 100
+      // 24hMoney trả bid_qtty/offer_qtty theo đơn vị 10 cổ phiếu
+      const vol = Math.round(q * 10)
+      return { price: priceVnd, priceK: priceKVal, volume: vol }
+    }
+
+    const bids = [
+      parse24hLevel(d.bid_price01, d.bid_qtty01),
+      parse24hLevel(d.bid_price02, d.bid_qtty02),
+      parse24hLevel(d.bid_price03, d.bid_qtty03),
+    ].filter((x): x is OrderBookLevel => x !== null)
+
+    const asks = [
+      parse24hLevel(d.offer_price01, d.offer_qtty01),
+      parse24hLevel(d.offer_price02, d.offer_qtty02),
+      parse24hLevel(d.offer_price03, d.offer_qtty03),
+    ].filter((x): x is OrderBookLevel => x !== null)
+
+    const orderBook: StockOrderBookSnapshot | undefined =
+      bids.length > 0 || asks.length > 0
+        ? {
+            bids,
+            asks,
+            totalBidVol: bids.reduce((sum, l) => sum + l.volume, 0),
+            totalAskVol: asks.reduce((sum, l) => sum + l.volume, 0),
+            activeBuyVol: null,
+            activeSellVol: null,
+          }
+        : undefined
+
     const result: LiveStockQuote = {
       symbol: sym,
       price,
@@ -146,6 +197,7 @@ export async function getLiveStockQuote(symbol: string): Promise<LiveStockQuote 
       tradingDate,
       tradingTime,
       rawTimestamp: rawTradingDateMs,
+      orderBook,
     }
 
     // Lưu cache 60s

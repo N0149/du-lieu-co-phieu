@@ -13,7 +13,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import type { LiveStockQuote } from '@/lib/live-quote-service'
+import type { LiveStockQuote, OrderBookLevel, StockOrderBookSnapshot } from '@/lib/live-quote-service'
 import type { MarketIndicesData, MarketManifestData } from '@/lib/longlivestock'
 
 const SSI_HEADERS: Record<string, string> = {
@@ -191,6 +191,40 @@ export async function syncMarketDataFromSsi(): Promise<SsiSyncResult> {
     const totalQty = Number(row.nmTotalTradedQty ?? row.stockVol ?? 0)
     const totalValVnd = Number(row.nmTotalTradedValue ?? 0)
 
+    const parseSsiLevel = (rawP: unknown, rawV: unknown): OrderBookLevel | null => {
+      const p = Number(rawP)
+      const v = Number(rawV)
+      if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(v) || v <= 0) return null
+      return {
+        price: Math.round(p),
+        priceK: round2(p / 1000),
+        volume: Math.round(v),
+      }
+    }
+
+    const bids = [
+      parseSsiLevel(row.best1Bid, row.best1BidVol),
+      parseSsiLevel(row.best2Bid, row.best2BidVol),
+      parseSsiLevel(row.best3Bid, row.best3BidVol),
+    ].filter((x): x is OrderBookLevel => x !== null)
+
+    const asks = [
+      parseSsiLevel(row.best1Offer, row.best1OfferVol),
+      parseSsiLevel(row.best2Offer, row.best2OfferVol),
+      parseSsiLevel(row.best3Offer, row.best3OfferVol),
+    ].filter((x): x is OrderBookLevel => x !== null)
+
+    const activeBuyRaw = Number(row.stockBUVol)
+    const activeSellRaw = Number(row.stockSDVol)
+    const orderBook: StockOrderBookSnapshot = {
+      bids,
+      asks,
+      totalBidVol: bids.reduce((sum, l) => sum + l.volume, 0),
+      totalAskVol: asks.reduce((sum, l) => sum + l.volume, 0),
+      activeBuyVol: Number.isFinite(activeBuyRaw) && activeBuyRaw >= 0 ? Math.round(activeBuyRaw) : null,
+      activeSellVol: Number.isFinite(activeSellRaw) && activeSellRaw >= 0 ? Math.round(activeSellRaw) : null,
+    }
+
     quotes[sym] = {
       symbol: sym,
       price: Math.round(price),
@@ -208,6 +242,7 @@ export async function syncMarketDataFromSsi(): Promise<SsiSyncResult> {
       tradingDate: ddMmYyyy,
       tradingTime: formatTimeVn(rawTs),
       rawTimestamp: rawTs,
+      orderBook,
     }
   }
 

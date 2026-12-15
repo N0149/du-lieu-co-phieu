@@ -77,7 +77,7 @@ export default async function StockDetailPage({
   const hasBctcBanNien = hasBctcReportForPeriod(ticker, 'Ban_Nien_2026')
   const hasBctc2025 = hasBctcReportForPeriod(ticker, 'BCTC_2025')
 
-  let initialTab: 'overview' | 'profile' | 'dividends' | 'charts' | 'articles' | 'community' | 'financials' | 'peers' | 'reports' | 'agm' | 'bctc' | 'bctn' = 'financials'
+  let initialTab: 'overview' | 'profile' | 'dividends' | 'charts' | 'articles' | 'community' | 'financials' | 'peers' | 'reports' | 'agm' | 'bctc' | 'bctn' = 'overview'
 
   if (rawTab === 'overview' || rawTab === 'tong-quan' || rawTab === 'do-thi' || rawTab === 'chart') initialTab = 'overview'
   else if (rawTab === 'profile' || rawTab === 'ho-so') initialTab = 'profile'

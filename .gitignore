@@ -67,6 +67,7 @@ go-bo-vi-mo-khoi-web-chinh.bat
 khoi-phuc-vi-mo-ve-web-chinh.bat
 data/discord_config.json
 data/ssi_live_quotes.json
+data/intraday_eod/
 Day_Len_Web_VPS.bat
 
 Chay_Trich_Xuat_*.bat

@@ -53,6 +53,7 @@ import type { RedFlagScanResult } from '@/lib/red-flag-scanner'
 import type { StockNowcastSignal } from '@/lib/nowcast-service'
 import type { SmartMoneyRadarResult } from '@/lib/smart-money-radar'
 import { TradingViewCandleChart } from '@/components/stock/TradingViewCandleChart'
+import { StockOrderBookCard } from '@/components/stock/StockOrderBookCard'
 import type { DetailedFinancialSnapshot } from '@/lib/local-financials'
 import type { CandleDataPoint, UnifiedStockQuote } from '@/lib/stock-price-history-service'
 import type { BankAnalysisData } from '@/lib/banking-types'
@@ -341,8 +342,7 @@ const ENABLE_COMMUNITY_TAB = true; // Mở lại tab Cộng đồng
 const ENABLE_PEERS_TAB = false;     // Tạm cất tab So sánh trong ngành
 
 function resolveValidTab(tab: StockDetailTab | string | null | undefined): StockDetailTab {
-  if (!tab) return 'financials'
-  if (tab === 'profile') return 'overview'
+  if (!tab || tab === 'profile') return 'overview'
   if (tab === 'co-tuc' || tab === 'dividend' || tab === 'dividends') return 'dividends'
   if (tab === 'charts' && !ENABLE_FINANCIAL_CHARTS_TAB) return 'overview'
   if (tab === 'community' && !ENABLE_COMMUNITY_TAB) return 'overview'
@@ -446,7 +446,7 @@ export function StockDetailView({
   articlesData = null,
   initialFinancialStatements = null,
   initialFinancialStatementsAnnual = null,
-  initialTab = 'financials',
+  initialTab = 'overview',
   icbHierarchy = null,
   companyWebsiteMeta = null,
   bctcDocuments = null,
@@ -1071,19 +1071,19 @@ export function StockDetailView({
       badge?: string
     }> = [
       {
-        id: 'financials' as StockDetailTab,
-        label: 'Báo Cáo Tài Chính',
-        shortLabel: 'BCTC',
-        icon: FileSpreadsheet,
-        iconColor: 'text-amber-500',
-      },
-      {
         id: 'overview' as StockDetailTab,
         label: 'Tổng Quan & Hồ Sơ',
         shortLabel: 'Tổng quan & Hồ sơ',
         icon: TrendingUp,
         iconColor: 'text-emerald-500',
         badge: 'LIVE',
+      },
+      {
+        id: 'financials' as StockDetailTab,
+        label: 'Báo Cáo Tài Chính',
+        shortLabel: 'BCTC',
+        icon: FileSpreadsheet,
+        iconColor: 'text-amber-500',
       },
       {
         id: 'dividends' as StockDetailTab,
@@ -1401,10 +1401,10 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('overview') && (
         <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'overview' || loadingTab === 'overview') && "hidden")}>
-          {/* HÀNG HERO: Đồ Thị Nến Kỹ Thuật (Trái) & Thông Tin Doanh Nghiệp (Phải) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* Cột Trái (lg:col-span-7 xl:col-span-7): Đồ Thị Kỹ Thuật Nến Thu Nhỏ */}
-            <div className="lg:col-span-7 xl:col-span-7 flex flex-col min-w-0">
+          {/* HÀNG 1 (HERO): Đồ Thị Nến Kỹ Thuật (Trái 8/12) & Sổ Lệnh + Khớp Lệnh Đóng Cửa (Phải 4/12) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            {/* Cột Trái (lg:col-span-8): Đồ Thị Kỹ Thuật Nến */}
+            <div className="lg:col-span-8 flex flex-col min-w-0">
               <TradingViewCandleChart
                 symbol={ticker}
                 companyName={company?.name}
@@ -1413,171 +1413,188 @@ export function StockDetailView({
                 sharedQuote={unifiedQuote}
                 externalLoading={unifiedMarketLoading}
                 onRequestRefresh={() => setMarketRefreshTick((n) => n + 1)}
-                className="w-full h-[460px] sm:h-[500px] lg:h-[560px]"
+                className="w-full h-[460px] sm:h-[520px] lg:h-[580px]"
               />
             </div>
 
-            {/* Cột Phải (lg:col-span-5 xl:col-span-5): Tóm Tắt Doanh Nghiệp & Thông Tin Cốt Lõi */}
-            <div className="lg:col-span-5 xl:col-span-5 flex flex-col min-w-0">
-              <div className="flex flex-col h-full rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-                {/* Header Thẻ Doanh Nghiệp */}
-                <div className="flex items-center gap-3.5 border-b border-border bg-muted/40 p-4 sm:p-5 shrink-0">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-lg font-black text-primary">
-                    {coreCard?.monogram || ticker[0]}
-                  </div>
+            {/* Cột Phải (lg:col-span-4): Sổ Lệnh 3 Bước Giá Đóng Cửa & Lịch Sử Khớp Lệnh Trong Phiên */}
+            <div className="lg:col-span-4 flex flex-col min-w-0">
+              <StockOrderBookCard
+                symbol={ticker}
+                className="w-full h-[480px] sm:h-[520px] lg:h-[580px]"
+              />
+            </div>
+          </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="truncate text-base font-bold text-foreground">
-                        {coreCard?.companyName || company.name}
-                      </h3>
-                    </div>
-                    <p className="truncate text-xs text-muted-foreground mt-0.5">
-                      {coreCard?.subtitle || company.sector || profile}
-                    </p>
-                  </div>
-
-                  {coreCard?.mainMarketTag && (
-                    <div className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
-                      {coreCard.mainMarketTag}
-                    </div>
-                  )}
+          {/* HÀNG 2: TÓM TẮT DOANH NGHIỆP & HỒ SƠ HOẠT ĐỘNG (Full-width thoáng đãng, dễ đọc) */}
+          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+            {/* Header Doanh Nghiệp */}
+            <div className="flex flex-col gap-3 border-b border-border bg-muted/40 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-lg font-black text-primary">
+                  {coreCard?.monogram || ticker[0]}
                 </div>
-
-                {/* Nội Dung Tóm Tắt & Chỉ Số Cốt Lõi */}
-                <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto">
-                  {/* Lưới Thông Số Niêm Yết & Tài Chính Nhanh */}
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {company.exchange && (
-                      <div className="rounded-lg bg-muted/40 p-2.5 border border-border/40">
-                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-                          Sàn niêm yết
-                        </div>
-                        <div className="mt-0.5 text-xs font-bold text-foreground">{company.exchange}</div>
-                      </div>
-                    )}
-
-                    {company.sector && (
-                      <div className="rounded-lg bg-muted/40 p-2.5 border border-border/40">
-                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-                          Ngành
-                        </div>
-                        <div className="mt-0.5 text-xs font-bold text-foreground truncate" title={company.sector}>
-                          {company.sector}
-                        </div>
-                      </div>
-                    )}
-
-                    {financials.length > 0 && (
-                      <div className="rounded-lg bg-muted/40 p-2.5 border border-border/40 col-span-2 sm:col-span-1">
-                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-                          Dữ liệu BCTC
-                        </div>
-                        <div className="mt-0.5 text-xs font-bold text-foreground">
-                          {financials[0]?.year} – {financials[financials.length - 1]?.year} ({financials.length} năm)
-                        </div>
-                      </div>
-                    )}
-
-                    {bonusWelfareRate != null && (
-                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 col-span-2 sm:col-span-3">
-                        <div className="text-[10.5px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300 flex items-center justify-between">
-                          <span>Trích Quỹ KTPL (ĐHĐCĐ)</span>
-                          <span className="text-[9px] font-semibold opacity-80">LNST</span>
-                        </div>
-                        {effectiveIsVip ? (
-                          <div className="mt-0.5 text-xs font-black text-amber-800 dark:text-amber-200">
-                            {bonusWelfareRate}% {adjustedPE != null ? `(P/E sau trích: ${adjustedPE.toFixed(1)}x)` : ''}
-                          </div>
-                        ) : !effectiveIsLoggedIn ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setAuthModalConfig({
-                                open: true,
-                                title: 'Mở khóa P/E thực tế & Tỷ lệ trích ĐHĐCĐ',
-                                subtitle: 'Đăng nhập tài khoản để xem P/E thực sau khi trừ quỹ khen thưởng phúc lợi và tỷ lệ trích ĐHĐCĐ.',
-                              })
-                            }
-                            className="mt-1 flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-300 hover:underline cursor-pointer"
-                          >
-                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px]">🔒 Khóa</span>
-                            <span>Đăng nhập để xem</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setVipModalConfig({
-                                title: 'Mở khóa Chỉ số độc quyền ĐHĐCĐ (VIP)',
-                                subtitle: 'Chỉ số P/E thực tế và Tỷ lệ trích ngoài cổ đông theo ĐHĐCĐ dành riêng cho Hội viên VIP.',
-                              })
-                              setVipModalOpen(true)
-                            }}
-                            className="mt-1 flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:brightness-110 cursor-pointer"
-                          >
-                            <span className="rounded bg-amber-500/25 border border-amber-500/35 px-1.5 py-0.5 text-[10px] text-amber-300 font-black">
-                              👑 Khóa VIP
-                            </span>
-                            <span>Nâng cấp để xem</span>
-                          </button>
-                        )}
-                      </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="truncate text-base font-bold text-foreground">
+                      {coreCard?.companyName || company.name}
+                    </h3>
+                    {coreCard?.mainMarketTag && (
+                      <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        {coreCard.mainMarketTag}
+                      </span>
                     )}
                   </div>
+                  <p className="truncate text-xs text-muted-foreground mt-0.5">
+                    {coreCard?.subtitle || company.sector || profile}
+                  </p>
+                </div>
+              </div>
 
-                  {/* Giới Thiệu / Hồ Sơ Tóm Tắt */}
-                  <div className="space-y-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Hồ sơ hoạt động
+              {/* Thông số niêm yết & BCTC gọn gàng */}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 shrink-0">
+                {company.exchange && (
+                  <div className="rounded-lg bg-background/70 px-3 py-1.5 border border-border/60">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                      Sàn niêm yết
                     </div>
-                    <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm line-clamp-5 sm:line-clamp-6">
-                      {coreCard?.snippet || profile || 'Chưa có mô tả chi tiết hoạt động doanh nghiệp.'}
-                    </p>
-                    {coreCard?.pills && coreCard.pills.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {coreCard.pills.map((pill, i) => (
-                          <span
-                            key={i}
-                            className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
-                          >
-                            {pill}
-                          </span>
-                        ))}
+                    <div className="mt-0.5 text-xs font-bold text-foreground">{company.exchange}</div>
+                  </div>
+                )}
+
+                {company.sector && (
+                  <div className="rounded-lg bg-background/70 px-3 py-1.5 border border-border/60 max-w-[200px]">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                      Ngành
+                    </div>
+                    <div className="mt-0.5 text-xs font-bold text-foreground truncate" title={company.sector}>
+                      {company.sector}
+                    </div>
+                  </div>
+                )}
+
+                {financials.length > 0 && (
+                  <div className="rounded-lg bg-background/70 px-3 py-1.5 border border-border/60">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                      Dữ liệu BCTC
+                    </div>
+                    <div className="mt-0.5 text-xs font-bold text-foreground whitespace-nowrap">
+                      {financials[0]?.year} – {financials[financials.length - 1]?.year} ({financials.length} năm)
+                    </div>
+                  </div>
+                )}
+
+                {bonusWelfareRate != null && (
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 col-span-2 sm:col-span-1">
+                    <div className="text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
+                      <span>Quỹ KTPL (ĐHĐCĐ)</span>
+                      <span className="text-[9px] font-semibold opacity-80">LNST</span>
+                    </div>
+                    {effectiveIsVip ? (
+                      <div className="mt-0.5 text-xs font-black text-amber-800 dark:text-amber-200 whitespace-nowrap">
+                        {bonusWelfareRate}% {adjustedPE != null ? `(P/E thực: ${adjustedPE.toFixed(1)}x)` : ''}
                       </div>
+                    ) : !effectiveIsLoggedIn ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAuthModalConfig({
+                            open: true,
+                            title: 'Mở khóa P/E thực tế & Tỷ lệ trích ĐHĐCĐ',
+                            subtitle: 'Đăng nhập tài khoản để xem P/E thực sau khi trừ quỹ khen thưởng phúc lợi và tỷ lệ trích ĐHĐCĐ.',
+                          })
+                        }
+                        className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-300 hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px]">🔒 Khóa</span>
+                        <span>Đăng nhập để xem</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVipModalConfig({
+                            title: 'Mở khóa Chỉ số độc quyền ĐHĐCĐ (VIP)',
+                            subtitle: 'Chỉ số P/E thực tế và Tỷ lệ trích ngoài cổ đông theo ĐHĐCĐ dành riêng cho Hội viên VIP.',
+                          })
+                          setVipModalOpen(true)
+                        }}
+                        className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-amber-500 dark:text-amber-400 hover:brightness-110 cursor-pointer whitespace-nowrap"
+                      >
+                        <span className="rounded bg-amber-500/25 border border-amber-500/35 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300 font-black">
+                          👑 Khóa VIP
+                        </span>
+                        <span>Nâng cấp</span>
+                      </button>
                     )}
                   </div>
+                )}
+              </div>
+            </div>
 
-                  {/* Bento Highlights (Thị trường đầu ra & Động lực nếu có) */}
-                  {coreCard?.bentoCards && coreCard.bentoCards.length > 0 && (
-                    <div className="space-y-2 pt-2 border-t border-border/60">
-                      {coreCard.bentoCards.map((card, idx) => (
-                        <div
-                          key={idx}
-                          className="rounded-xl border border-border bg-muted/20 p-3 shadow-2xs space-y-1.5"
+            {/* Nội Dung Hồ Sơ Hoạt Động & Highlights */}
+            <div className="p-4 sm:p-5">
+              <div
+                className={cn(
+                  'grid grid-cols-1 gap-5',
+                  coreCard?.bentoCards && coreCard.bentoCards.length > 0 && 'lg:grid-cols-12'
+                )}
+              >
+                {/* Cột Hồ Sơ Hoạt Động */}
+                <div
+                  className={cn(
+                    'space-y-3',
+                    coreCard?.bentoCards && coreCard.bentoCards.length > 0 && 'lg:col-span-7'
+                  )}
+                >
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Hồ sơ hoạt động doanh nghiệp
+                  </div>
+                  <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
+                    {coreCard?.snippet || profile || 'Chưa có mô tả chi tiết hoạt động doanh nghiệp.'}
+                  </p>
+                  {coreCard?.pills && coreCard.pills.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {coreCard.pills.map((pill, i) => (
+                        <span
+                          key={i}
+                          className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
                         >
-                          <h4 className="text-xs font-bold text-foreground">
-                            {card.title}
-                          </h4>
-                          <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
-                            {card.items.slice(0, 3).map((item, itemIdx) => (
-                              <li key={itemIdx} className="flex items-start gap-1.5">
-                                <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
-                                <span dangerouslySetInnerHTML={{ __html: item }} />
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                          {pill}
+                        </span>
                       ))}
                     </div>
                   )}
-
                   {coreCard?.citation && (
-                    <div className="border-t border-dashed border-border pt-2 text-[10.5px] text-muted-foreground leading-relaxed">
+                    <div className="border-t border-dashed border-border pt-2.5 text-[11px] text-muted-foreground leading-relaxed">
                       <span dangerouslySetInnerHTML={{ __html: coreCard.citation }} />
                     </div>
                   )}
                 </div>
+
+                {/* Cột Bento Highlights (nếu có) */}
+                {coreCard?.bentoCards && coreCard.bentoCards.length > 0 && (
+                  <div className="lg:col-span-5 grid grid-cols-1 gap-3">
+                    {coreCard.bentoCards.map((card, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-border bg-muted/20 p-3.5 shadow-2xs space-y-1.5"
+                      >
+                        <h4 className="text-xs font-bold text-foreground">
+                          {card.title}
+                        </h4>
+                        <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+                          {card.items.slice(0, 3).map((item, itemIdx) => (
+                            <li key={itemIdx} className="flex items-start gap-1.5">
+                              <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
+                              <span dangerouslySetInnerHTML={{ __html: item }} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

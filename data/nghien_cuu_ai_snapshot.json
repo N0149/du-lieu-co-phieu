@@ -663,6 +663,23 @@
     "updatedAt": "2026-10-31T18:31:32.418000"
   },
   {
+    "slug": "dbc-dbc-v3",
+    "ticker": "DBC",
+    "title": "DBC V3",
+    "displayTitle": "[DBC] DBC V3",
+    "date": "14/12/2026",
+    "score": 165.6,
+    "classification": "Siêu Hấp Dẫn",
+    "price": 15.2,
+    "targetPrice": 37,
+    "upside": 143.4,
+    "summary": "- Thị giá tham chiếu (14/12/2026): 15.200 VNĐ/cp Vốn hóa: 6.552 tỷ VNĐ (P/B = 0,75x). - Điểm Gốc Cấp độ 2 (Trước G-Score): 194,8 ĐIỂM (CAGR 5 năm = 19,48%/năm) ĐIỂM XẾP HẠNG CUỐI CÙNG: 165,6 ĐIỂM. - Giá Mục Tiêu 5 Năm (tổng giá trị gồm cổ tức quy đổi): 37.000 VNĐ/cp (giá thuần...",
+    "filename": "DBC V3.docx",
+    "charCount": 19951,
+    "tableCount": 4,
+    "updatedAt": "2026-12-14T15:35:00.070Z"
+  },
+  {
     "slug": "sdt-sdt-v2",
     "ticker": "SDT",
     "title": "SDT V2",
@@ -848,6 +865,23 @@
     "charCount": 18613,
     "tableCount": 0,
     "updatedAt": "2026-12-11T21:39:21.062000"
+  },
+  {
+    "slug": "tya-tya-v3",
+    "ticker": "TYA",
+    "title": "TYA V3",
+    "displayTitle": "[TYA] TYA V3",
+    "date": "14/12/2026",
+    "score": 137.7,
+    "classification": "Khả Quan",
+    "price": 17.6,
+    "targetPrice": 37.3,
+    "upside": 111.9,
+    "summary": "- Thị giá tham chiếu: 17.600 đ/cp P/B hiện tại: 0,80x (BVPS: 21.869 đ/cp). - Điểm Gốc Cấp độ 2 (Trước G-Score): 162,0 ĐIỂM (CAGR 5 năm: 16,20%/năm) ĐIỂM XẾP HẠNG CUỐI CÙNG: 137,7 ĐIỂM. - Giá Mục Tiêu 5 Năm (gồm cổ tức tái đầu tư): 37.300 đ/cp (giá CP Ex-Div mục tiêu năm 2031F...",
+    "filename": "TYA V3.docx",
+    "charCount": 20506,
+    "tableCount": 4,
+    "updatedAt": "2026-12-14T15:47:32.827Z"
   },
   {
     "slug": "ckd-ckd-diem",
