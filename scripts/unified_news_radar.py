@@ -57,7 +57,9 @@ def load_company_websites() -> dict:
 
 BASE_DIR = os.path.abspath(os.path.join(SCRIPTS_DIR, ".."))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-UNIFIED_CACHE_FILE = os.path.join(DATA_DIR, "unified_news_cache.json")
+UNIFIED_CACHE_FILE = os.environ.get("UNIFIED_CACHE_FILE", "").strip() or os.path.join(
+    DATA_DIR, "unified_news_cache.json"
+)
 TICKERS_FALLBACK_FILE = os.path.join(DATA_DIR, "tickers_all_278.json")
 SITE_API_BASE = os.environ.get("SITE_API_BASE", "https://www.dulieudautu.com").rstrip("/")
 
@@ -208,7 +210,9 @@ def save_unified_cache(entries: list[dict]):
         "count": len(pruned),
         "entries": pruned,
     }
-    os.makedirs(DATA_DIR, exist_ok=True)
+    cache_dir = os.path.dirname(os.path.abspath(UNIFIED_CACHE_FILE))
+    if cache_dir:
+        os.makedirs(cache_dir, exist_ok=True)
     with open(UNIFIED_CACHE_FILE, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
