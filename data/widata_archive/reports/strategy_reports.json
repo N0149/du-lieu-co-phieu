@@ -1,5 +1,41 @@
 [
   {
+    "id": 27275,
+    "title": "Chiến lược đầu tư 2027: Vững danh mục, bền tăng trưởng",
+    "source": "TCBS",
+    "date": "2026-12-16T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-17T18:11:30.870Z"
+  },
+  {
+    "id": 27264,
+    "title": "Báo cáo phân tích các lớp tài sản: Dòng tiền thận trọng trước những chuyển biến của chính sách tiền tệ",
+    "source": "OCBS",
+    "date": "2026-12-16T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28237_OCBS_2026-12-16.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-17T18:11:30.870Z"
+  },
+  {
+    "id": 27265,
+    "title": "FTSE Vietnam 30 loại MBB và TCB: tác động kỹ thuật ngắn hạn từ ETF Fubon",
+    "source": "SHS",
+    "date": "2026-12-16T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28296_SHS_2026-12-16.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-17T18:11:30.870Z"
+  },
+  {
+    "id": 27262,
+    "title": "Báo cáo chiến lược đầu tư 2027: Kiên nhẫn chờ cơ hội",
+    "source": "MBS",
+    "date": "2026-12-17T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28303_MBS_2026-12-17.pdf",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-17T18:11:30.870Z"
+  },
+  {
     "id": 27250,
     "title": "Chiến lược đầu tư bán chủ động: Phương pháp đầu tư luân chuyển các nhân tố",
     "source": "FPTS",
