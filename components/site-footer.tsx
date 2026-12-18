@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 const FOOTER_LINKS = [
+  { label: 'Bảng giá & Gói VIP', href: '/nang-cap' },
   { label: 'Điều khoản sử dụng', href: '/dieu-khoan' },
   { label: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' },
   { label: 'Báo cáo phân tích', href: '/bao-cao' },

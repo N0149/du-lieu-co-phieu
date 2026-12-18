@@ -248,10 +248,10 @@ export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' |
   if (period === 'Quy_4_2026' || period === 'Q4_2026') files = q4Files
   else if (period === 'Quy_3_2026' || period === 'Q3_2026') files = q3Files
   else if (period === 'BCTC_2025' || period === '2025') files = bctc2025Files
-  const localDir = path.join(LOCAL_DIR, period)
-  if (fs.existsSync(localDir)) {
+  const localDir = path.join(/*turbopackIgnore: true*/ LOCAL_DIR, period)
+  if (fs.existsSync(/*turbopackIgnore: true*/ localDir)) {
     for (const f of files) {
-      if (fs.existsSync(path.join(localDir, f))) return true
+      if (fs.existsSync(/*turbopackIgnore: true*/ path.join(localDir, f))) return true
     }
   }
   if (EXTERNAL_DIR && fs.existsSync(/*turbopackIgnore: true*/ EXTERNAL_DIR)) {
@@ -356,10 +356,10 @@ export function getAvailableBctcPeriods(ticker: string): BctcPeriodOption[] {
 
   const checkPeriodExists = (sub: string, files: string[]) => {
     // 1. Local dir
-    const localDir = path.join(LOCAL_DIR, sub)
-    if (fs.existsSync(localDir)) {
+    const localDir = path.join(/*turbopackIgnore: true*/ LOCAL_DIR, sub)
+    if (fs.existsSync(/*turbopackIgnore: true*/ localDir)) {
       for (const f of files) {
-        if (fs.existsSync(path.join(localDir, f))) return true
+        if (fs.existsSync(/*turbopackIgnore: true*/ path.join(localDir, f))) return true
       }
     }
     // 2. External dir

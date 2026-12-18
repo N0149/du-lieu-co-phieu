@@ -37,7 +37,11 @@ export function verifySessionSignature(raw: string): string | null {
   if (parts.length !== 2) return null
   const [b64, sig] = parts
   const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(b64).digest('base64url')
-  if (sig !== expectedSig) return null
+  const sigBuf = Buffer.from(sig, 'utf8')
+  const expectedBuf = Buffer.from(expectedSig, 'utf8')
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null
+  }
   try {
     return Buffer.from(b64, 'base64url').toString('utf8')
   } catch {
@@ -47,8 +51,8 @@ export function verifySessionSignature(raw: string): string | null {
 
 /**
  * Parse chuỗi trong cookie → `UserProfile`.
- * - Hỗ trợ chuỗi đã ký số HMAC `s_<base64>.<sig>`.
- * - Tương thích ngược có chọn lọc với chuỗi JSON thô: KHÔNG chấp nhận quyền 'active' chưa ký số để chống giả mạo VIP.
+ * - Trong production: BẮT BUỘC phải là chuỗi đã ký số HMAC `s_<base64>.<sig>`.
+ * - Trong development: tương thích ngược có chọn lọc với cookie JSON thô (không chấp nhận quyền 'active').
  */
 export function parseUserProfile(raw: string | undefined): UserProfile | null {
   if (!raw) return null
@@ -62,7 +66,11 @@ export function parseUserProfile(raw: string | undefined): UserProfile | null {
       return null
     }
   } else {
-    // Cookie JSON thô cũ (chưa ký)
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('[Session] Từ chối cookie session chưa ký số trên môi trường production.')
+      return null
+    }
+    // Cookie JSON thô cũ (chỉ cho phép ở môi trường dev)
     jsonStr = raw
   }
 

@@ -21,70 +21,14 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/use-auth'
 import { createClient } from '@/lib/supabase/client'
 import { AuthModal } from '@/components/auth/AuthModal'
+import {
+  VIP_PLANS,
+  BANK_PAYMENT_INFO as BANK_INFO,
+  VIP_PRIVILEGES,
+  type VipPlanId,
+} from '@/lib/entitlements'
 
-/**
- * 3 Gói đăng ký Hội viên VIP chính thức của Dữ Liệu Đầu Tư
- */
-export const VIP_PLANS = [
-  {
-    id: '1_month',
-    name: '1 Tháng',
-    price: 95000,
-    priceFormatted: '95.000 đ',
-    period: 'tháng',
-    monthlyEquivalent: '95.000 đ / tháng',
-    description: 'Trải nghiệm toàn diện các tính năng độc quyền cho 1 kỳ công bố',
-    badge: null,
-    popular: false,
-    savings: null,
-  },
-  {
-    id: '6_months',
-    name: '6 Tháng',
-    price: 495000,
-    priceFormatted: '495.000 đ',
-    period: '6 tháng',
-    monthlyEquivalent: '82.500 đ / tháng',
-    description: 'Lựa chọn được ưa chuộng nhất, theo sát 2 kỳ báo cáo tài chính',
-    badge: '★ Phổ biến nhất',
-    popular: true,
-    savings: 'Tiết kiệm 13%',
-  },
-  {
-    id: '1_year',
-    name: '1 Năm',
-    price: 890000,
-    priceFormatted: '890.000 đ',
-    period: 'năm',
-    monthlyEquivalent: '74.100 đ / tháng',
-    description: 'Đồng hành cả chu kỳ kinh doanh 4 quý, mùa ĐHĐCĐ & chia cổ tức',
-    badge: '🔥 Tiết kiệm 22%',
-    popular: false,
-    savings: 'Chỉ ~74k / tháng',
-  },
-] as const
-
-export type VipPlanId = typeof VIP_PLANS[number]['id']
-
-/** Thông tin tài khoản ngân hàng thụ hưởng TPBank */
-export const BANK_INFO = {
-  bankName: 'TPBank',
-  bankFullName: 'Ngân hàng TMCP Tiên Phong',
-  accountNumber: '0000 4944 263',
-  accountOwner: 'NGUYEN TRUNG NHAT',
-  qrImage: '/qr-tpbank.jpg',
-  zaloContact: '0983.627.018',
-  zaloLink: 'https://zalo.me/0983627018',
-} as const
-
-/** 5 Đặc quyền lớn nhất của Hội viên VIP */
-export const VIP_PRIVILEGES = [
-  'Báo cáo Nghiên cứu chuyên sâu AI & Audio Podcast tóm tắt độc quyền',
-  'Báo cáo Phân tích độc quyền Admin & Hệ thống Định giá RNAV',
-  'Tình báo Hàng hải bóc tách DWT, công suất & sản lượng từng bến cảng',
-  'Chỉ số độc quyền: P/E thực tế & Tỷ lệ trích ngoài cổ đông (Quỹ KTPL & Thưởng BĐH)',
-  'Điểm đánh giá toàn diện 360 & Khuyến nghị Mua/Bán độc quyền',
-] as const
+export { VIP_PLANS, BANK_INFO, VIP_PRIVILEGES, type VipPlanId }
 
 interface VipUpgradeModalProps {
   open: boolean
@@ -116,14 +60,15 @@ export function VipUpgradeModal({
     setMounted(true)
   }, [])
 
-  // Ghi nhận trạng thái VIP lúc mới mở modal (để phân biệt khách mới nâng cấp vs đang xem gia hạn)
+  // Ghi nhận trạng thái VIP lúc mới mở modal & đồng bộ gói được chọn trước
   useEffect(() => {
     if (open) {
       wasVipOnOpenRef.current = isVip
+      setSelectedPlanId(initialPlanId)
       setActivatedSuccess(null)
       setPaymentCheckMessage(null)
     }
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, initialPlanId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleVipUnlocked = useCallback(
     async (vipUntilFormatted: string | null) => {

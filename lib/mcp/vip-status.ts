@@ -3,7 +3,6 @@
 
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { getCurrentUser } from '@/lib/session'
 import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
 
 const LIVE_VIP_CACHE_TTL_MS = 60 * 1000
@@ -16,7 +15,7 @@ export interface ResolvedMcpUser {
 }
 
 /**
- * Lấy thông tin user hiện tại từ Supabase Auth (ưu tiên) hoặc legacy cookie session.
+ * Lấy thông tin user hiện tại từ Supabase Auth (nguồn chân lý duy nhất).
  */
 export async function resolveCurrentMcpUser(): Promise<ResolvedMcpUser | null> {
   try {
@@ -34,16 +33,7 @@ export async function resolveCurrentMcpUser(): Promise<ResolvedMcpUser | null> {
       }
     }
   } catch {
-    // Fallback sang cookie session cũ nếu Supabase chưa cấu hình
-  }
-
-  const legacyUser = await getCurrentUser()
-  if (legacyUser) {
-    return {
-      userId: legacyUser.id,
-      email: legacyUser.email,
-      isVip: isAdminEmail(legacyUser.email) || legacyUser.status === 'active',
-    }
+    // Supabase unavailable
   }
 
   return null

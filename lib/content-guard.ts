@@ -5,6 +5,7 @@
 
 import { Redis } from '@upstash/redis'
 import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
+import { TIER_QUOTAS } from '@/lib/entitlements'
 import { sendDiscordNotification } from '@/lib/discord-notify'
 import type { UserAuthProfile } from '@/lib/article-interactions-service'
 import type { NghienCuuAiDetail } from '@/lib/nghien-cuu-ai-service'
@@ -22,8 +23,9 @@ const redis = hasRedis
     })
   : null
 
-const MEMBER_MAX_DOC_TICKERS_PER_DAY = 25
-const VIP_MAX_DOC_TICKERS_PER_DAY = 80
+const MEMBER_MAX_DOC_TICKERS_PER_DAY = TIER_QUOTAS.webDocsDailyTickers.member
+const VIP_MAX_DOC_TICKERS_PER_DAY = TIER_QUOTAS.webDocsDailyTickers.vip
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dulieudautu.com').replace(/\/$/, '')
 
 const memTickerMap = new Map<string, { tickers: Set<string>; windowStart: number }>()
 const alertCooldown = new Map<string, number>()
@@ -109,7 +111,7 @@ export async function checkWebDocumentQuota(
           { name: 'Gói', value: vip ? 'VIP' : 'Miễn phí', inline: true },
           { name: 'IP', value: clientIp || 'unknown', inline: true },
           { name: `Các mã gần đây (${tickersList.length})`, value: tickersList.slice(0, 30).join(', '), inline: false },
-          { name: 'Quản lý Admin', value: 'https://www.dulieudautu.com/admin', inline: false },
+          { name: 'Quản lý Admin', value: `${SITE_URL}/admin`, inline: false },
         ],
       })
     }

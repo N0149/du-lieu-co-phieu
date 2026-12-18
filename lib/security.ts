@@ -218,6 +218,36 @@ export type ApiOriginVerificationResult = {
 }
 
 /**
+ * So khớp hostname chuẩn xác theo ranh giới tên miền (chống bypass kiểu evildulieudautu.com)
+ */
+function isAllowedOriginHost(candidateHostname: string, currentCleanHost: string): boolean {
+  const cleanCandidate = candidateHostname.replace(/^www\./i, '').toLowerCase().trim()
+  if (!cleanCandidate) return false
+
+  // Cho phép chính domain dulieudautu.com hoặc subdomain hợp lệ (*.dulieudautu.com)
+  if (cleanCandidate === 'dulieudautu.com' || cleanCandidate.endsWith('.dulieudautu.com')) {
+    return true
+  }
+
+  // Cho phép khớp chính xác host hiện tại hoặc subdomain hợp lệ của host hiện tại
+  if (currentCleanHost && currentCleanHost.includes('.')) {
+    if (cleanCandidate === currentCleanHost || cleanCandidate.endsWith(`.${currentCleanHost}`)) {
+      return true
+    }
+  }
+
+  // Localhost chỉ hợp lệ khi host hiện tại cũng là localhost/127.0.0.1
+  if (
+    (currentCleanHost === 'localhost' || currentCleanHost === '127.0.0.1') &&
+    (cleanCandidate === 'localhost' || cleanCandidate === '127.0.0.1')
+  ) {
+    return true
+  }
+
+  return false
+}
+
+/**
  * Thẩm định truy cập API nội bộ:
  * - Cho phép request cùng origin (từ chính frontend React trên website)
  * - Chuyển hướng người dùng vào trang giao diện nếu gõ thẳng URL API vào thanh địa chỉ trình duyệt
@@ -255,7 +285,6 @@ export function verifyApiOriginAccess(
   const secFetchMode = headers.get('sec-fetch-mode')
   const referer = headers.get('referer')
   const origin = headers.get('origin')
-  const accept = headers.get('accept') || ''
 
   // 3. Nếu người dùng gõ/paste thẳng link API vào thanh địa chỉ trình duyệt
   // (sec-fetch-dest === 'document' và sec-fetch-mode === 'navigate')
@@ -269,7 +298,7 @@ export function verifyApiOriginAccess(
     return { allowed: false, redirectUrl: '/' }
   }
 
-  // 3. Chặn các request Cross-Site (từ trang web đối thủ gọi sang trộm API)
+  // 3b. Chặn các request Cross-Site (từ trang web đối thủ gọi sang trộm API)
   if (secFetchSite === 'cross-site') {
     return { allowed: false, reason: 'CROSS_SITE_API_REQUEST_BLOCKED' }
   }
@@ -286,17 +315,7 @@ export function verifyApiOriginAccess(
   if (referer) {
     try {
       const refUrl = new URL(referer)
-      const cleanRefHost = refUrl.hostname.replace(/^www\./i, '').toLowerCase()
-      if (
-        refUrl.host === host ||
-        refUrl.hostname === host ||
-        cleanRefHost === cleanHost ||
-        (cleanRefHost === 'dulieudautu.com' || cleanRefHost.endsWith('.dulieudautu.com')) ||
-        cleanHost.endsWith(cleanRefHost) ||
-        cleanRefHost.endsWith(cleanHost) ||
-        refUrl.hostname === 'localhost' ||
-        refUrl.hostname === '127.0.0.1'
-      ) {
+      if (isAllowedOriginHost(refUrl.hostname, cleanHost)) {
         isMatchingReferer = true
       }
     } catch {}
@@ -307,17 +326,7 @@ export function verifyApiOriginAccess(
   if (origin) {
     try {
       const originUrl = new URL(origin)
-      const cleanOriginHost = originUrl.hostname.replace(/^www\./i, '').toLowerCase()
-      if (
-        originUrl.host === host ||
-        originUrl.hostname === host ||
-        cleanOriginHost === cleanHost ||
-        (cleanOriginHost === 'dulieudautu.com' || cleanOriginHost.endsWith('.dulieudautu.com')) ||
-        cleanHost.endsWith(cleanOriginHost) ||
-        cleanOriginHost.endsWith(cleanHost) ||
-        originUrl.hostname === 'localhost' ||
-        originUrl.hostname === '127.0.0.1'
-      ) {
+      if (isAllowedOriginHost(originUrl.hostname, cleanHost)) {
         isMatchingOrigin = true
       }
     } catch {}
@@ -344,14 +353,18 @@ export function isSameOriginOrDirect(headers: Headers, host: string | null): boo
 
   const referer = headers.get('referer')
   if (referer) {
-    if (cleanHost && referer.toLowerCase().includes(cleanHost)) return true
-    if (referer.includes('://dulieudautu.com') || referer.includes('.dulieudautu.com') || referer.includes('localhost') || referer.includes('127.0.0.1')) return true
+    try {
+      const refUrl = new URL(referer)
+      if (isAllowedOriginHost(refUrl.hostname, cleanHost)) return true
+    } catch {}
   }
 
   const origin = headers.get('origin')
   if (origin) {
-    if (cleanHost && origin.toLowerCase().includes(cleanHost)) return true
-    if (origin.includes('://dulieudautu.com') || origin.includes('.dulieudautu.com') || origin.includes('localhost') || origin.includes('127.0.0.1')) return true
+    try {
+      const originUrl = new URL(origin)
+      if (isAllowedOriginHost(originUrl.hostname, cleanHost)) return true
+    } catch {}
   }
 
   return false

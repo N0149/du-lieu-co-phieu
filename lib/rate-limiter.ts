@@ -4,6 +4,7 @@
 
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
+import { TIER_QUOTAS } from '@/lib/entitlements'
 
 const hasRedis = Boolean(
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
@@ -16,21 +17,13 @@ const redis = hasRedis
     })
   : null
 
-/** Giới hạn 40 lượt hỏi / ngày (24 giờ) cho người dùng miễn phí */
-export const FREE_DAILY_LIMIT = 40
-
-/** Giới hạn 5 lượt hỏi MCP / 24h cho người dùng miễn phí (Dùng thử trước khi lên VIP) */
-export const MCP_FREE_DAILY_LIMIT = 5
-
-/** Giới hạn 45 lượt gọi MCP / 24h cho thành viên VIP (đủ cho phân tích chuyên sâu, chống cào hàng loạt) */
-export const MCP_VIP_DAILY_LIMIT = 45
-
-/** Giới hạn số mã cổ phiếu khác nhau được tra cứu qua MCP trong 24h */
-export const MCP_FREE_MAX_TICKERS = 3
-export const MCP_VIP_MAX_TICKERS = 15
-
-/** Giới hạn 150 lượt hỏi AI Chat trên web / ngày cho thành viên VIP */
-export const VIP_DAILY_LIMIT = 150
+/** Hạn mức đồng bộ 100% từ lib/entitlements.ts (Single Source of Truth) */
+export const FREE_DAILY_LIMIT = TIER_QUOTAS.aiChatDaily.member
+export const MCP_FREE_DAILY_LIMIT = TIER_QUOTAS.mcpDailyCalls.member
+export const MCP_VIP_DAILY_LIMIT = TIER_QUOTAS.mcpDailyCalls.vip
+export const MCP_FREE_MAX_TICKERS = TIER_QUOTAS.mcpDailyTickers.member
+export const MCP_VIP_MAX_TICKERS = TIER_QUOTAS.mcpDailyTickers.vip
+export const VIP_DAILY_LIMIT = TIER_QUOTAS.aiChatDaily.vip
 
 export const freeRateLimiter = redis
   ? new Ratelimit({

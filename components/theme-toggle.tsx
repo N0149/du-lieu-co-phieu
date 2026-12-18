@@ -42,13 +42,9 @@ export function ThemeToggle() {
 export function ThemeInitializer() {
   useEffect(() => {
     try {
-      const t = localStorage.getItem('rnav-theme')
-      if (t === 'light') {
-        document.documentElement.classList.remove('dark')
-        document.documentElement.classList.add('light')
-      } else {
-        document.documentElement.classList.add('dark')
-      }
+      // Giữ giao diện tối (Dark Terminal) đồng nhất toàn hệ thống
+      document.documentElement.classList.remove('light')
+      document.documentElement.classList.add('dark')
       const sb = localStorage.getItem('app_sidebar_collapsed')
       if (sb) {
         document.documentElement.setAttribute('data-sidebar', sb === 'true' ? 'collapsed' : 'expanded')

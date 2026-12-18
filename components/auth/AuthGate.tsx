@@ -1,10 +1,12 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { Lock, Sparkles, CheckCircle2, ArrowRight, Crown } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
+import { VIP_PLANS, MEMBER_PRIVILEGES, VIP_PRIVILEGES } from '@/lib/entitlements'
 import { cn } from '@/lib/utils'
 
 export type AuthGateProps = {
@@ -36,17 +38,8 @@ export type AuthGateProps = {
   onAuthSuccess?: () => void
 }
 
-const DEFAULT_MEMBER_FEATURES = [
-  'Mở khóa dữ liệu tài chính lịch sử toàn diện',
-  'Đồng bộ danh mục theo dõi trên mọi thiết bị',
-  'Đăng nhập miễn phí trong 3 giây bằng Google',
-]
-
-const DEFAULT_VIP_FEATURES = [
-  'Báo cáo Nghiên cứu chuyên sâu AI & Audio Podcast tóm tắt độc quyền',
-  'Báo cáo Phân tích độc quyền Admin & Hệ thống Định giá RNAV',
-  'Chỉ số độc quyền: P/E thực tế & Tỷ lệ trích ngoài cổ đông (KTPL / BĐH)',
-]
+const DEFAULT_MEMBER_FEATURES: readonly string[] = MEMBER_PRIVILEGES
+const DEFAULT_VIP_FEATURES: readonly string[] = VIP_PRIVILEGES.slice(0, 4)
 
 /**
  * Component Cổng Chặn Truy Cập (AuthGate)
@@ -130,26 +123,32 @@ export function AuthGate({
               {vipSubtitle}
             </p>
 
-            {/* Thẻ giá 3 gói nhanh */}
+            {/* Thẻ giá 3 gói nhanh (đồng bộ từ lib/entitlements.ts) */}
             <div className="relative mb-5 max-w-md mx-auto grid grid-cols-3 gap-2">
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-2 text-center">
-                <span className="block text-[10px] text-amber-300/80 font-medium">1 Tháng</span>
-                <span className="block text-xs sm:text-sm font-black text-amber-300">95.000 đ</span>
-              </div>
-              <div className="relative rounded-xl border border-amber-500/40 bg-amber-500/15 p-2 text-center shadow-xs">
-                <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-amber-500 px-1.5 py-0.2 text-[8.5px] font-black text-black">
-                  Phổ biến
-                </span>
-                <span className="block text-[10px] text-amber-300/80 font-medium">6 Tháng</span>
-                <span className="block text-xs sm:text-sm font-black text-amber-300">495.000 đ</span>
-              </div>
-              <div className="relative rounded-xl border border-amber-500/20 bg-amber-500/5 p-2 text-center">
-                <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-rose-500 px-1.5 py-0.2 text-[8.5px] font-black text-white">
-                  -22%
-                </span>
-                <span className="block text-[10px] text-amber-300/80 font-medium">1 Năm</span>
-                <span className="block text-xs sm:text-sm font-black text-amber-300">890.000 đ</span>
-              </div>
+              {VIP_PLANS.map((plan) => (
+                <div
+                  key={plan.id}
+                  className={cn(
+                    'relative rounded-xl border p-2 text-center',
+                    plan.popular
+                      ? 'border-amber-500/40 bg-amber-500/15 shadow-xs'
+                      : 'border-amber-500/20 bg-amber-500/5'
+                  )}
+                >
+                  {plan.popular && (
+                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-amber-500 px-1.5 py-0.2 text-[8.5px] font-black text-black whitespace-nowrap">
+                      Phổ biến
+                    </span>
+                  )}
+                  {!plan.popular && plan.id === '1_year' && (
+                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-rose-500 px-1.5 py-0.2 text-[8.5px] font-black text-white">
+                      -22%
+                    </span>
+                  )}
+                  <span className="block text-[10px] text-amber-300/80 font-medium">{plan.name}</span>
+                  <span className="block text-xs sm:text-sm font-black text-amber-300">{plan.priceFormatted}</span>
+                </div>
+              ))}
             </div>
 
             {/* Danh sách đặc quyền */}
@@ -286,20 +285,24 @@ export function AuthGate({
                   {vipSubtitle}
                 </p>
 
-                {/* 3 gói giá thu nhỏ */}
+                {/* 3 gói giá thu nhỏ (đồng bộ từ lib/entitlements.ts) */}
                 <div className="mb-3.5 grid grid-cols-3 gap-1.5 text-center max-w-sm mx-auto">
-                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-2 py-1">
-                    <span className="block text-[9px] text-[#c4b5a5]">1 Tháng</span>
-                    <span className="block text-xs font-black text-amber-300">95.000 đ</span>
-                  </div>
-                  <div className="relative rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-1">
-                    <span className="block text-[9px] text-amber-200">6 Tháng</span>
-                    <span className="block text-xs font-black text-amber-300">495.000 đ</span>
-                  </div>
-                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-2 py-1">
-                    <span className="block text-[9px] text-[#c4b5a5]">1 Năm</span>
-                    <span className="block text-xs font-black text-amber-300">890.000 đ</span>
-                  </div>
+                  {VIP_PLANS.map((plan) => (
+                    <div
+                      key={plan.id}
+                      className={cn(
+                        'relative rounded-lg border px-2 py-1',
+                        plan.popular
+                          ? 'border-amber-500/40 bg-amber-500/15'
+                          : 'border-amber-500/20 bg-amber-500/5'
+                      )}
+                    >
+                      <span className={cn('block text-[9px]', plan.popular ? 'text-amber-200' : 'text-[#c4b5a5]')}>
+                        {plan.name}
+                      </span>
+                      <span className="block text-xs font-black text-amber-300">{plan.priceFormatted}</span>
+                    </div>
+                  ))}
                 </div>
 
                 {/* Nút bấm hành động */}
@@ -325,7 +328,10 @@ export function AuthGate({
                 </div>
 
                 <p className="mt-2.5 text-[10.5px] text-[#8c8275]">
-                  Kích hoạt tức thì qua chuyển khoản QR · Hỗ trợ kỹ thuật 24/7
+                  Kích hoạt tức thì qua chuyển khoản QR ·{' '}
+                  <Link href="/nang-cap" prefetch={false} className="text-amber-300/90 underline-offset-2 hover:underline">
+                    Xem bảng so sánh quyền lợi
+                  </Link>
                 </p>
               </div>
             </div>

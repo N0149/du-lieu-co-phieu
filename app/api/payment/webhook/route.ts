@@ -1,9 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'node:crypto'
 import { Redis } from '@upstash/redis'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendDiscordNotification } from '@/lib/discord-notify'
+import { MIN_VIP_AMOUNT, resolveVipPlanByAmount as resolvePlanFromEntitlements } from '@/lib/entitlements'
 
 export const dynamic = 'force-dynamic'
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dulieudautu.com').replace(/\/$/, '')
+
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false
+  const a = Buffer.from(candidate, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
 
 /**
  * VIP Webhook Handler tự động kích hoạt VIP khi có tiền vào tài khoản ngân hàng.
@@ -16,7 +27,6 @@ export const dynamic = 'force-dynamic'
  * Ví dụ: "nap bigzero0149" hoặc "nap nguyenanh123"
  */
 
-const MIN_VIP_AMOUNT = 95000
 const processedTxMemory = new Set<string>()
 
 const hasRedis = Boolean(
@@ -34,16 +44,9 @@ function resolveVipPlanByAmount(amount: number): {
   planName: string
   days: number
 } | null {
-  if (!Number.isFinite(amount) || amount < MIN_VIP_AMOUNT) {
-    return null
-  }
-  if (amount >= 890000) {
-    return { planId: '1_year', planName: 'Gói 1 Năm (890.000 đ)', days: 365 }
-  }
-  if (amount >= 495000) {
-    return { planId: '6_months', planName: 'Gói 6 Tháng (495.000 đ)', days: 180 }
-  }
-  return { planId: '1_month', planName: 'Gói 1 Tháng (95.000 đ)', days: 30 }
+  const plan = resolvePlanFromEntitlements(amount)
+  if (!plan) return null
+  return { planId: plan.id, planName: plan.label, days: plan.days }
 }
 
 function formatVnd(amount: number): string {
@@ -147,43 +150,40 @@ export async function GET() {
   return NextResponse.json({
     status: 'ready',
     service: 'Dữ Liệu Đầu Tư - Automatic VIP Payment Webhook',
-    supportedGateways: ['SePay', 'Casso', 'Manual Webhook'],
-    syntaxRule: 'nap <tên_tài_khoản> (Ví dụ: nap bigzero0149)',
-    plans: [
-      { amount: 95000, duration: '30 ngày' },
-      { amount: 495000, duration: '180 ngày (6 tháng)' },
-      { amount: 890000, duration: '365 ngày (1 năm)' },
-    ],
   })
 }
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Kiểm tra mã bảo mật Webhook Secret nếu đã cấu hình
+    // 1. Fail-closed: BẮT BUỘC phải có PAYMENT_WEBHOOK_SECRET và xác thực constant-time qua HTTP header
     const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET?.trim()
-    if (webhookSecret) {
-      const authHeader = (req.headers.get('authorization') || '').trim()
-      const secretHeader = (
-        req.headers.get('x-api-key') ||
-        req.headers.get('x-sepay-key') ||
-        ''
-      ).trim()
-      const urlSecret = (req.nextUrl.searchParams.get('secret') || '').trim()
+    if (!webhookSecret) {
+      console.error('[VIP PAYMENT WEBHOOK] Thiếu biến môi trường PAYMENT_WEBHOOK_SECRET — từ chối mọi giao dịch để bảo mật.')
+      return NextResponse.json(
+        { error: 'Webhook chưa được cấu hình mã xác thực bảo mật trên máy chủ.' },
+        { status: 503 }
+      )
+    }
 
-      // SePay dùng chuẩn: Authorization: Apikey <API_KEY>
-      const isAuthorized =
-        authHeader === `Apikey ${webhookSecret}` ||
-        authHeader === `Bearer ${webhookSecret}` ||
-        authHeader === webhookSecret ||
-        secretHeader === webhookSecret ||
-        urlSecret === webhookSecret
+    const authHeader = (req.headers.get('authorization') || '').trim()
+    const secretHeader = (
+      req.headers.get('x-api-key') ||
+      req.headers.get('x-sepay-key') ||
+      ''
+    ).trim()
 
-      if (!isAuthorized) {
-        return NextResponse.json(
-          { error: 'Truy cập Webhook bị từ chối: Sai mã xác thực secret' },
-          { status: 401 }
-        )
-      }
+    // SePay dùng chuẩn: Authorization: Apikey <API_KEY>
+    const isAuthorized =
+      safeSecretEqual(authHeader, `Apikey ${webhookSecret}`) ||
+      safeSecretEqual(authHeader, `Bearer ${webhookSecret}`) ||
+      safeSecretEqual(authHeader, webhookSecret) ||
+      safeSecretEqual(secretHeader, webhookSecret)
+
+    if (!isAuthorized) {
+      return NextResponse.json(
+        { error: 'Truy cập Webhook bị từ chối: Sai mã xác thực secret' },
+        { status: 401 }
+      )
     }
 
     const body = await req.json().catch(() => ({}))
@@ -254,7 +254,7 @@ export async function POST(req: NextRequest) {
           { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
           { name: 'Ngân hàng', value: gateway, inline: true },
           { name: 'Nội dung CK', value: `\`${rawContent.slice(0, 200)}\``, inline: false },
-          { name: 'Xử lý nhanh', value: 'https://www.dulieudautu.com/admin', inline: false },
+          { name: 'Xử lý nhanh', value: `${SITE_URL}/admin`, inline: false },
         ],
       })
 
@@ -277,7 +277,7 @@ export async function POST(req: NextRequest) {
           { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
           { name: 'Gói tương ứng', value: planInfo.planName, inline: true },
           { name: 'Nội dung CK', value: `\`${rawContent.slice(0, 200)}\``, inline: false },
-          { name: 'Nâng cấp nhanh', value: 'https://www.dulieudautu.com/admin', inline: false },
+          { name: 'Nâng cấp nhanh', value: `${SITE_URL}/admin`, inline: false },
         ],
       })
 
@@ -309,7 +309,7 @@ export async function POST(req: NextRequest) {
           { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
           { name: 'Gói', value: planInfo.planName, inline: true },
           { name: 'Nội dung CK', value: `\`${rawContent.slice(0, 200)}\``, inline: false },
-          { name: 'Nâng cấp tay', value: 'https://www.dulieudautu.com/admin', inline: false },
+          { name: 'Nâng cấp tay', value: `${SITE_URL}/admin`, inline: false },
         ],
       })
 
@@ -332,12 +332,10 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // 8. Tính toán thời hạn VIP được cộng thêm
+    // 8. Tính toán thời hạn VIP được cộng thêm (CHỈ đọc từ app_metadata do server kiểm soát)
     const existingUntilStr =
       matchedUser.app_metadata?.vip_until ||
-      matchedUser.user_metadata?.vip_until ||
-      matchedUser.app_metadata?.expires_at ||
-      matchedUser.user_metadata?.expires_at
+      matchedUser.app_metadata?.expires_at
 
     let baseTimestamp = Date.now()
     if (existingUntilStr && typeof existingUntilStr === 'string') {

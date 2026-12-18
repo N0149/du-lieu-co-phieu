@@ -1,38 +1,37 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
-import { isVipUser } from '@/lib/admin-auth'
+import { resolveUserEntitlement, type UserTier } from '@/lib/entitlements'
 
 export type AuthState = {
   user: User | null
+  tier: UserTier
   isLoggedIn: boolean
   isVip: boolean
+  isAdmin: boolean
+  planId: string | null
+  vipUntil: string | null
+  vipUntilFormatted: string | null
+  daysLeft: number | null
   loading: boolean
   signOut: () => Promise<void>
 }
 
 /**
- * Hook theo dõi trạng thái xác thực và phân hạng tài khoản (Member vs VIP) trên Client
- * Đồng bộ realtime khi đăng nhập / đăng xuất, nâng cấp VIP hoặc đổi tab.
+ * Hook theo dõi trạng thái xác thực và phân hạng tài khoản (Guest / Member / VIP) trên Client.
+ * Nguồn chân lý duy nhất: Supabase Auth `app_metadata` thông qua `resolveUserEntitlement()`.
  */
 export function useAuth(): AuthState {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const [isVip, setIsVip] = useState(false)
-
-  // Kiểm tra quyền VIP từ user Supabase + localStorage override
-  const recomputeVip = useCallback((currentUser: User | null) => {
-    return isVipUser(currentUser)
-  }, [])
 
   useEffect(() => {
     let cancelled = false
     const supabase = createClient()
 
     if (!supabase) {
-      setIsVip(recomputeVip(null))
       setLoading(false)
       return
     }
@@ -42,7 +41,6 @@ export function useAuth(): AuthState {
       if (cancelled) return
       const u = session?.user ?? null
       setUser(u)
-      setIsVip(recomputeVip(u))
       setLoading(false)
 
       if (u) {
@@ -51,9 +49,9 @@ export function useAuth(): AuthState {
           .then(({ data: { user: freshUser } }) => {
             if (cancelled || !freshUser) return
             setUser(freshUser)
-            const freshVip = recomputeVip(freshUser)
-            setIsVip(freshVip)
-            if (freshVip !== recomputeVip(u)) {
+            const prevVip = resolveUserEntitlement(u).isVip
+            const freshVip = resolveUserEntitlement(freshUser).isVip
+            if (freshVip !== prevVip) {
               supabase.auth.refreshSession().catch(() => {})
             }
           })
@@ -66,54 +64,53 @@ export function useAuth(): AuthState {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (cancelled) return
-      const u = session?.user ?? null
-      setUser(u)
-      setIsVip(recomputeVip(u))
+      setUser(session?.user ?? null)
       setLoading(false)
     })
 
-    // 3. Lắng nghe custom event khi người dùng vừa kích hoạt VIP (từ modal chuyển khoản)
+    // 3. Lắng nghe custom event khi vừa kích hoạt VIP (luôn xác minh lại từ Supabase server)
     const handleVipChanged = () => {
       if (!cancelled) {
-        setIsVip(true)
         supabase.auth
-          .getUser()
+          .refreshSession()
+          .then(() => supabase.auth.getUser())
           .then(({ data: { user: freshUser } }) => {
             if (!cancelled && freshUser) {
               setUser(freshUser)
-              setIsVip(recomputeVip(freshUser))
             }
           })
           .catch(() => {})
       }
     }
     window.addEventListener('dulieudautu_vip_updated', handleVipChanged)
-    window.addEventListener('storage', handleVipChanged)
 
     return () => {
       cancelled = true
       subscription.unsubscribe()
       window.removeEventListener('dulieudautu_vip_updated', handleVipChanged)
-      window.removeEventListener('storage', handleVipChanged)
     }
-  }, [recomputeVip])
+  }, [])
 
   const signOut = useCallback(async () => {
     const supabase = createClient()
     if (supabase) {
       await supabase.auth.signOut()
       setUser(null)
-      setIsVip(false)
-      try {
-        localStorage.removeItem('dulieudautu_vip_active')
-      } catch {}
     }
   }, [])
 
+  const entitlement = useMemo(() => resolveUserEntitlement(user), [user])
+
   return {
     user,
-    isLoggedIn: Boolean(user),
-    isVip,
+    tier: entitlement.tier,
+    isLoggedIn: entitlement.isLoggedIn,
+    isVip: entitlement.isVip,
+    isAdmin: entitlement.isAdmin,
+    planId: entitlement.planId,
+    vipUntil: entitlement.vipUntil,
+    vipUntilFormatted: entitlement.vipUntilFormatted,
+    daysLeft: entitlement.daysLeft,
     loading,
     signOut,
   }

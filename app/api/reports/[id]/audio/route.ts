@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIp, checkInMemoryRateLimit, isSameOriginOrDirect } from "@/lib/security";
+import { getAuthenticatedUser } from "@/lib/auth-user-helper";
 
 // Chạy động — tạo audio mới mỗi request (có cache HTTP để tái sử dụng).
 export const dynamic = "force-dynamic";
@@ -259,6 +260,21 @@ export async function GET(
     );
   }
 
+  // 1b. Kiểm tra quyền Hội viên VIP ở tầng Server (Audio Podcast là đặc quyền VIP)
+  const authUser = await getAuthenticatedUser(request);
+  if (!authUser) {
+    return NextResponse.json(
+      { error: "UNAUTHENTICATED", message: "Vui lòng đăng nhập tài khoản Hội viên VIP để nghe Audio Podcast." },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+  if (!authUser.isVip) {
+    return NextResponse.json(
+      { error: "VIP_REQUIRED", message: "Audio Podcast tóm tắt báo cáo là đặc quyền dành riêng cho Hội viên VIP." },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+
   // 2. Giới hạn tần suất tạo Audio TTS (tối đa 20 lượt / phút / IP)
   const limiter = checkInMemoryRateLimit(`rl:audio:${ip}`, {
     windowMs: 60_000,
@@ -335,7 +351,7 @@ export async function GET(
   return new Response(merged.buffer as ArrayBuffer, {
     headers: {
       "Content-Type": "audio/mpeg",
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "private, max-age=86400",
       "X-Audio-Chunks": String(okBuffers.length),
       "X-Duration-Seconds": durationSec.toFixed(0),
     },

@@ -125,6 +125,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${siteUrl}/nang-cap`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.75,
+    },
+    {
       url: `${siteUrl}/chinh-sach-bao-mat`,
       lastModified: now,
       changeFrequency: 'yearly',
@@ -144,22 +150,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ]
 
-  // 2. Maritime port stock routes
+  // 2. Maritime port stock routes (chỉ đưa URL chuẩn /cang/[ticker], loại bỏ bản trùng /cang-bien/co-phieu/[ticker])
   const stocksIntel = getAllStocksIntel()
-  const portRoutes: MetadataRoute.Sitemap = Object.keys(stocksIntel).flatMap((ticker) => [
-    {
-      url: `${siteUrl}/cang/${ticker.toLowerCase()}`,
-      lastModified: now,
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/cang-bien/co-phieu/${ticker.toLowerCase()}`,
-      lastModified: now,
-      changeFrequency: 'daily' as const,
-      priority: 0.7,
-    },
-  ])
+  const portRoutes: MetadataRoute.Sitemap = Object.keys(stocksIntel).map((ticker) => ({
+    url: `${siteUrl}/cang/${ticker.toLowerCase()}`,
+    lastModified: now,
+    changeFrequency: 'daily' as const,
+    priority: 0.8,
+  }))
 
   // 3. Reports routes
   const reports = getSnapshotReports()
@@ -182,10 +180,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   })
 
-  // 5. Stock detail routes (1530 tickers)
+  // 5. Stock detail routes (1530 tickers — chuẩn hóa mã chữ hoa khớp toàn bộ link nội bộ & canonical)
   const allStocks = getAllStocks()
   const stockRoutes: MetadataRoute.Sitemap = allStocks.map((s) => ({
-    url: `${siteUrl}/stock/${s.t.toLowerCase()}`,
+    url: `${siteUrl}/stock/${s.t.toUpperCase()}`,
     lastModified: now,
     changeFrequency: 'daily' as const,
     priority: 0.7,

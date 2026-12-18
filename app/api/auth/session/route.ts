@@ -1,148 +1,62 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// app/api/auth/session/route.ts — API session an toàn
+// app/api/auth/session/route.ts — API kiểm tra phiên đăng nhập thống nhất (Supabase Auth)
 //
-//   GET  /api/auth/session  → { user, access }      (đọc session hiện tại)
-//   POST /api/auth/session  → body { action, email?, name?, secretKey? }
-//       action: 'start_trial'  → tạo tài khoản dùng thử 7 ngày (set signed cookie)
-//               'activate'     → nâng cấp tài khoản thành VIP (CHỈ Quản trị viên được phép)
-//               'logout'       → xóa session
+//   GET  /api/auth/session  → { user, entitlement } (nguồn chân lý duy nhất: Supabase Auth)
+//   POST /api/auth/session  → chỉ hỗ trợ action: 'logout' (xóa cookie legacy nếu còn sót)
+//                             Đã ngừng hỗ trợ legacy 'start_trial' và 'activate'.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { NextResponse } from 'next/server'
-import {
-  checkUserAccess,
-  TRIAL_DAYS,
-  type AccessResult,
-  type UserProfile,
-} from '@/lib/auth-check'
-import {
-  getCurrentUser,
-  setSessionCookie,
-  clearSessionCookie,
-} from '@/lib/session'
-import { isAdminEmail } from '@/lib/admin-auth'
-import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+import { resolveUserEntitlement } from '@/lib/entitlements'
+import { clearSessionCookie } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
-const DAY_MS = 24 * 60 * 60 * 1000
+export async function GET(request: NextRequest) {
+  const user = await getAuthenticatedUser(request)
+  const entitlement = resolveUserEntitlement(user)
 
-function nowIso(): string {
-  return new Date().toISOString()
+  return NextResponse.json(
+    {
+      user: user
+        ? {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            avatar: user.avatar,
+            isVip: entitlement.isVip,
+            tier: entitlement.tier,
+          }
+        : null,
+      entitlement,
+    },
+    {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+    }
+  )
 }
 
-function addDaysIso(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString()
-}
+export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => ({}))
+  const action = typeof body?.action === 'string' ? body.action : ''
 
-/** Đọc session hiện tại + trạng thái quyền truy cập. */
-export async function GET() {
-  const user = await getCurrentUser()
-  const access: AccessResult = checkUserAccess(user)
-  return NextResponse.json({ user, access })
-}
-
-type SessionBody = {
-  action?: string
-  email?: string
-  name?: string
-  secretKey?: string
-}
-
-/** Xử lý các hành động bắt đầu dùng thử / kích hoạt VIP / đăng xuất. */
-export async function POST(request: Request) {
-  let body: SessionBody
-  try {
-    body = (await request.json()) as SessionBody
-  } catch {
-    return NextResponse.json(
-      { error: 'BAD_REQUEST', message: 'Body không hợp lệ.' },
-      { status: 400 },
-    )
-  }
-
-  const action = body.action
-
-  // ── Bắt đầu 7 ngày dùng thử ─────────────────────────────────────────────
-  if (action === 'start_trial') {
-    const email = body.email?.trim() || 'guest@dulieudautu.com'
-    const now = nowIso()
-    const user: UserProfile = {
-      id: `usr_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-      email,
-      name: body.name?.trim() || undefined,
-      status: 'trial',
-      trial_started_at: now,
-      trial_ends_at: addDaysIso(TRIAL_DAYS),
-      plan: 'free',
-      activated_at: null,
-      createdAt: now,
-    }
-
-    await setSessionCookie(user)
-    const access: AccessResult = checkUserAccess(user)
-    return NextResponse.json({ user, access })
-  }
-
-  // ── Nâng cấp tài khoản hiện tại thành VIP (BẢO MẬT: Chỉ Admin được phép) ──
-  if (action === 'activate') {
-    // 1. Kiểm tra quyền Quản trị viên
-    let isCallerAdmin = false
-
-    // A. Kiểm tra qua Supabase Session đăng nhập
-    try {
-      const supabase = await createSupabaseServerClient()
-      if (supabase) {
-        const { data: { user: sbUser } } = await supabase.auth.getUser()
-        if (sbUser?.email && isAdminEmail(sbUser.email)) {
-          isCallerAdmin = true
-        }
-      }
-    } catch {}
-
-    // B. Kiểm tra qua Secret Key bí mật (Admin API Key hoặc Cron Secret)
-    const adminKey = typeof body.secretKey === 'string' ? body.secretKey.trim() : ''
-    const validSecret = process.env.ADMIN_ACTIVATION_KEY || process.env.CRON_SECRET
-    if (validSecret && validSecret.length >= 16 && adminKey === validSecret) {
-      isCallerAdmin = true
-    }
-
-    if (!isCallerAdmin) {
-      console.warn('[Security /api/auth/session] Từ chối yêu cầu kích hoạt VIP không có quyền Admin!')
-      return NextResponse.json(
-        { error: 'FORBIDDEN', message: 'Hành động kích hoạt VIP yêu cầu quyền Quản trị viên.' },
-        { status: 403 },
-      )
-    }
-
-    const current = await getCurrentUser()
-    if (!current) {
-      return NextResponse.json(
-        { error: 'UNAUTHENTICATED', message: 'Chưa có tài khoản để kích hoạt.' },
-        { status: 401 },
-      )
-    }
-
-    const upgraded: UserProfile = {
-      ...current,
-      status: 'active',
-      plan: 'vip',
-      activated_at: nowIso(),
-    }
-
-    await setSessionCookie(upgraded)
-    const access: AccessResult = checkUserAccess(upgraded)
-    return NextResponse.json({ user: upgraded, access })
-  }
-
-  // ── Đăng xuất ───────────────────────────────────────────────────────────
   if (action === 'logout') {
     await clearSessionCookie()
-    return NextResponse.json({ user: null, access: checkUserAccess(null) })
+    return NextResponse.json({
+      user: null,
+      entitlement: resolveUserEntitlement(null),
+    })
   }
 
   return NextResponse.json(
-    { error: 'INVALID_ACTION', message: 'Hành động không hợp lệ.' },
-    { status: 400 },
+    {
+      error: 'LEGACY_AUTH_REMOVED',
+      message:
+        'Cơ chế phiên dùng thử cũ đã được hợp nhất về đăng nhập Google (Supabase Auth) và kích hoạt VIP tự động.',
+    },
+    { status: 410 }
   )
 }

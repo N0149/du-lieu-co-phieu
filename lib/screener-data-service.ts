@@ -283,6 +283,47 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
 
   const baseDir = process.cwd()
 
+  // Fallback tự động cho môi trường Serverless (Vercel) nơi không có file SQLite (*.db):
+  // Đọc snapshot đã biên dịch sẵn và đè thêm giá/biến động mới nhất từ manifest + price_changes.
+  const fsDbCheckPath = path.join(baseDir, 'data', 'financial_statements.db')
+  const snapshotPath = path.join(baseDir, 'data', 'screener_stocks_snapshot.json')
+  if (!fs.existsSync(fsDbCheckPath) && fs.existsSync(snapshotPath)) {
+    try {
+      const snapItems = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8')) as ScreenerStockItem[]
+      if (Array.isArray(snapItems) && snapItems.length > 0) {
+        const manifestFallbackPath = path.join(baseDir, 'data', 'longlive_manifest.json')
+        const manifestByTicker = new Map<string, any>()
+        if (fs.existsSync(manifestFallbackPath)) {
+          try {
+            const m = JSON.parse(fs.readFileSync(manifestFallbackPath, 'utf-8'))
+            for (const it of m.items || []) {
+              if (it?.t) manifestByTicker.set(String(it.t).toUpperCase(), it)
+            }
+          } catch {}
+        }
+
+        const merged = snapItems.map((item) => {
+          const m = manifestByTicker.get(item.ticker.toUpperCase())
+          if (!m) return item
+          return {
+            ...item,
+            price: m.px ?? item.price,
+            marketCap: m.cap ?? item.marketCap,
+            pe: m.pe ?? item.pe,
+            pb: m.pb ?? item.pb,
+            roe: m.roe ?? item.roe,
+          }
+        })
+
+        cachedScreenerStocks = merged
+        lastLoadedTime = now
+        return merged
+      }
+    } catch (err) {
+      console.warn('Lỗi đọc screener_stocks_snapshot.json fallback:', err)
+    }
+  }
+
   // 1. Tải Manifest gốc (1.530 mã)
   const manifestPath = path.join(baseDir, 'data', 'longlive_manifest.json')
   if (!fs.existsSync(manifestPath)) {
@@ -307,7 +348,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const divDbPath = path.join(baseDir, 'data', 'dividend_history.db')
   if (fs.existsSync(divDbPath)) {
     try {
-      const divDb = new DatabaseSync(divDbPath)
+      const divDb = new DatabaseSync(divDbPath, { readOnly: true })
       const rows = divDb
         .prepare('SELECT symbol, events_json FROM dividend_history')
         .all() as any[]
@@ -499,7 +540,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const fsDbPath = path.join(baseDir, 'data', 'financial_statements.db')
   if (fs.existsSync(fsDbPath)) {
     try {
-      const fsDb = new DatabaseSync(fsDbPath)
+      const fsDb = new DatabaseSync(fsDbPath, { readOnly: true })
 
       const fsQuarterRows = fsDb
         .prepare(
@@ -991,7 +1032,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const evalDbPath = path.join(baseDir, 'data', 'stock_evaluations.db')
   if (fs.existsSync(evalDbPath)) {
     try {
-      const evalDb = new DatabaseSync(evalDbPath)
+      const evalDb = new DatabaseSync(evalDbPath, { readOnly: true })
       const rows = evalDb
         .prepare('SELECT symbol, score360_total, score360_rating FROM stock_evaluations')
         .all() as any[]
@@ -1067,7 +1108,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const profileDbPath = path.join(baseDir, 'data', 'company_profiles.db')
   if (fs.existsSync(profileDbPath)) {
     try {
-      const profileDb = new DatabaseSync(profileDbPath)
+      const profileDb = new DatabaseSync(profileDbPath, { readOnly: true })
       const rows = profileDb
         .prepare('SELECT symbol, foreign_rate, state_rate FROM company_profiles')
         .all() as any[]
@@ -1093,7 +1134,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const bpDbPath = path.join(baseDir, 'data', 'business_plans.db')
   if (fs.existsSync(bpDbPath)) {
     try {
-      const bpDb = new DatabaseSync(bpDbPath)
+      const bpDb = new DatabaseSync(bpDbPath, { readOnly: true })
       const rows = bpDb
         .prepare('SELECT symbol, plan_data FROM business_plans')
         .all() as any[]

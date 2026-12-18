@@ -28,6 +28,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/_next/',
+          '/admin',
+          '/oauth/',
+          '/ticker/',
+          '/cang-bien/co-phieu/',
           '/api/reports/',
           '/api/stock/',
           '/api/customs-trade/',
@@ -40,7 +44,7 @@ export default function robots(): MetadataRoute.Robots {
         // Tối ưu riêng cho Googlebot & Bingbot index trang web
         userAgent: ['Googlebot', 'Bingbot'],
         allow: '/',
-        disallow: ['/api/', '/_next/'],
+        disallow: ['/api/', '/_next/', '/admin', '/oauth/', '/ticker/', '/cang-bien/co-phieu/'],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

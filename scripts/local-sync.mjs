@@ -34,6 +34,7 @@ const TRACKED_DATA_TARGETS = [
   'data/longlive_indices.json',
   'data/longlive_manifest.json',
   'data/stock_price_changes.json',
+  'data/screener_stocks_snapshot.json',
   'data/reports-snapshot.json',
   'data/company_reports_snapshot.json',
   'data/industry_reports_snapshot.json',
@@ -207,6 +208,9 @@ async function main() {
 
   // Bước 9: Công bố thông tin 3 sàn (HOSE, HNX, UPCoM)
   runCommand('node', ['scripts/sync-disclosures.mjs'], 'Đồng bộ Công bố thông tin 3 sàn (HOSE, HNX, UPCoM)');
+
+  // Bước 9b: Biên dịch lại Snapshot Bộ lọc Cổ phiếu (/bo-loc & MCP) khớp dữ liệu mới nhất
+  runCommand('node', ['scripts/sync-screener-snapshot.mjs'], 'Biên dịch Snapshot Bộ lọc Cổ phiếu (screener_stocks_snapshot.json)');
 
   // Bước 10: Đồng bộ kho tài liệu (BCTC, BCTN, AGM, Charts) lên Cloudflare R2
   runCommand('node', ['scripts/sync-to-r2.mjs'], 'Đồng bộ kho tài liệu BCTC, BCTN, AGM & Charts lên Cloudflare R2');

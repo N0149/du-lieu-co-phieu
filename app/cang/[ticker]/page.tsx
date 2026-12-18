@@ -60,9 +60,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `Cảng ${ticker.toUpperCase()} — Dữ liệu sản lượng tàu | Phân Tích Chuyên Sâu`,
     }
   }
+  const canonicalPath = `/cang/${intel.ticker.toLowerCase()}`
   return {
     title: `${intel.name} (${intel.ticker}) — Sản lượng tàu, Trọng tải DWT, Thị phần | Dữ liệu Cảng biển`,
     description: `Số liệu vận hành ${intel.name} (${intel.ticker}): Lượt tàu qua cảng, trọng tải DWT, các bến quản lý, khung giá bốc dỡ và phân tích biên lợi nhuận gộp BCTC.`,
+    alternates: {
+      canonical: canonicalPath,
+    },
   }
 }
 

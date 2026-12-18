@@ -31,6 +31,7 @@
     "sync-candles:all": "node scripts/sync-daily-candles.mjs --all",
     "sync-intraday-eod": "node scripts/sync-intraday-eod.mjs",
     "sync-price-changes": "node scripts/sync-price-changes.mjs",
+    "sync-screener-snapshot": "node scripts/sync-screener-snapshot.mjs",
     "backup": "node scripts/backup.mjs",
     "scheduler": "node scripts/scheduler-daemon.mjs",
     "sync-macro": "node scripts/sync-macro-data.mjs",

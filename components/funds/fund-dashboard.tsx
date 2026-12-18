@@ -47,7 +47,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     setIsRefreshing(true)
     setRefreshSuccess(false)
     try {
-      // Gọi API đồng bộ để lấy dữ liệu mới nhất từ Fmarket
+      // Thử đồng bộ trực tiếp nếu là phiên Admin; người dùng thường sẽ tải snapshot mới nhất từ /api/funds
       const res = await fetch('/api/sync-funds', { method: 'POST' })
       if (res.ok) {
         const json = await res.json()
@@ -62,21 +62,21 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
           setTimeout(() => setRefreshSuccess(false), 4000)
           return
         }
+      }
 
-        // Tải lại snapshot qua /api/funds nếu chưa có inline snapshot
-        const getRes = await fetch('/api/funds')
-        if (getRes.ok) {
-          const getJson = await getRes.json()
-          if (getJson.data) {
-            const data = getJson.data as FundSnapshotData
-            setFunds(data.funds)
-            setTopStocks(data.topStocks)
-            setTopIndustries(data.topIndustries)
-            setIssuers(data.issuers)
-            setFormattedDate(data.formattedDate)
-            setRefreshSuccess(true)
-            setTimeout(() => setRefreshSuccess(false), 4000)
-          }
+      // Tải lại snapshot mới nhất từ server qua /api/funds
+      const getRes = await fetch('/api/funds', { cache: 'no-store' })
+      if (getRes.ok) {
+        const getJson = await getRes.json()
+        if (getJson.data) {
+          const data = getJson.data as FundSnapshotData
+          setFunds(data.funds)
+          setTopStocks(data.topStocks)
+          setTopIndustries(data.topIndustries)
+          setIssuers(data.issuers)
+          setFormattedDate(data.formattedDate)
+          setRefreshSuccess(true)
+          setTimeout(() => setRefreshSuccess(false), 4000)
         }
       }
     } catch (err) {

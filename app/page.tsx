@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
+import { HomeMarketTickerStrip } from '@/components/home/HomeMarketTickerStrip'
 import { FeaturedHighlightsStrip } from '@/components/home/FeaturedHighlightsStrip'
 import { NowcastSectorStrip } from '@/components/home/NowcastSectorStrip'
 import { NewsDashboard, NewsSnapshotItem } from '@/components/news/news-dashboard'
+import { getIndicesData } from '@/lib/longlivestock'
 import { getHomeNowcastOverview } from '@/lib/nowcast-service'
 import { getCachedNews, fetchAllRssFeeds } from '@/lib/rss-news-service'
 import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
 import manifestRaw from '@/data/longlive_manifest.json'
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dulieudautu.com').replace(/\/$/, '')
 
 // Kích hoạt bộ nhớ đệm CDN Edge Vercel (ISR) 10 phút (600 giây) khớp chu kỳ làm mới tin tức:
 export const revalidate = 600
@@ -103,11 +107,48 @@ export default async function HomePage() {
     .slice(0, 15)
 
   const homeNowcast = getHomeNowcastOverview()
+  const indicesData = getIndicesData()
+  const manifestMeta = manifestRaw as {
+    asof?: string
+    breadth?: { up: number; down: number; flat: number }
+  }
+
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: 'Dữ Liệu Đầu Tư',
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.svg`,
+      },
+      {
+        '@type': 'WebSite',
+        name: 'Dữ Liệu Đầu Tư',
+        url: SITE_URL,
+        inLanguage: 'vi-VN',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_URL}/stock/{search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0b0d11]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       <SiteHeader />
       <main className="flex-1">
+        <HomeMarketTickerStrip
+          indices={indicesData.items || []}
+          breadth={manifestMeta.breadth}
+          asof={manifestMeta.asof}
+        />
         <FeaturedHighlightsStrip />
         <NowcastSectorStrip overview={homeNowcast} />
         <NewsDashboard

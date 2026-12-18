@@ -1,49 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'node:crypto'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient as createServerClient } from '@/lib/supabase/server'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 import { isAdminEmail } from '@/lib/admin-auth'
+import { getVipPlanById } from '@/lib/entitlements'
 
 export const dynamic = 'force-dynamic'
 
 /**
- * API Kích Hoạt / Nâng Cấp VIP Thủ Công Nhanh Dành Cho Quản Trị Viên (Admin)
- * Hỗ trợ cả 2 cách dùng:
- * 1. Gọi POST từ trang /admin
- * 2. Gọi GET trực tiếp từ trình duyệt điện thoại qua link:
- *    https://dulieudautu.com/api/admin/vip-grant?account=bigzero0149&months=6
+ * API Kích Hoạt / Nâng Cấp VIP Thủ Công Dành Cho Quản Trị Viên (Admin)
+ * Chỉ chấp nhận phương thức POST (chống CSRF) với phiên đăng nhập Admin hoặc header xác thực.
  */
 
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false
+  const a = Buffer.from(candidate, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 function resolveDays(planId?: string, months?: number, customDays?: number): { days: number; plan: string } {
-  if (customDays && customDays > 0) {
-    return { days: customDays, plan: 'custom' }
+  if (customDays && Number.isFinite(customDays) && customDays > 0 && customDays <= 3650) {
+    return { days: Math.floor(customDays), plan: 'custom' }
   }
-  if (months === 12 || planId === '1_year') {
-    return { days: 365, plan: '1_year' }
+  const preset = getVipPlanById(planId)
+  if (preset) {
+    return { days: preset.days, plan: preset.id }
   }
-  if (months === 6 || planId === '6_months') {
-    return { days: 180, plan: '6_months' }
-  }
+  if (months === 12) return { days: 365, plan: '1_year' }
+  if (months === 6) return { days: 180, plan: '6_months' }
   return { days: 30, plan: '1_month' }
 }
 
 async function verifyAdminAccess(req: NextRequest): Promise<boolean> {
-  // 1. Kiểm tra session đăng nhập admin từ cookie
+  // 1. Kiểm tra session đăng nhập admin từ cookie/bearer token
   try {
-    const supabase = await createServerClient()
-    if (supabase) {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user?.email && isAdminEmail(user.email)) {
-        return true
-      }
+    const { user } = await getRequestSupabaseUser(req)
+    if (user?.email && isAdminEmail(user.email)) {
+      return true
     }
   } catch {}
 
-  // 2. Kiểm tra mã bí mật secret query param hoặc header (tiện cho link bookmark trên điện thoại)
-  const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET
+  // 2. Kiểm tra mã bí mật chỉ qua HTTP header (không chấp nhận qua URL query để tránh lộ log/referer)
+  const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET?.trim()
   if (webhookSecret) {
-    const secretQuery = req.nextUrl.searchParams.get('secret')
-    const secretHeader = req.headers.get('x-admin-secret') || req.headers.get('authorization')?.replace('Bearer ', '')
-    if (secretQuery === webhookSecret || secretHeader === webhookSecret) {
+    const xAdminSecret = (req.headers.get('x-admin-secret') || '').trim()
+    const authHeader = (req.headers.get('authorization') || '').trim()
+    const bearerSecret = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+    if (
+      safeSecretEqual(xAdminSecret, webhookSecret) ||
+      safeSecretEqual(bearerSecret, webhookSecret)
+    ) {
       return true
     }
   }
@@ -57,22 +64,28 @@ async function executeVipGrant(accountQuery: string, days: number, plan: string)
     throw new Error('Chưa cấu hình SUPABASE_SERVICE_ROLE_KEY trên server')
   }
 
-  const { data: usersData, error: listErr } = await adminSb.auth.admin.listUsers({
-    page: 1,
-    perPage: 1000,
-  })
-
-  if (listErr || !usersData?.users) {
-    throw new Error(`Không thể lấy danh sách người dùng: ${listErr?.message}`)
-  }
-
   const target = accountQuery.trim().toLowerCase()
-  const matchedUser = usersData.users.find((u) => {
-    const email = (u.email || '').toLowerCase()
-    const emailPrefix = email.split('@')[0]
-    const customName = ((u.user_metadata?.user_name || '') as string).toLowerCase()
-    return customName === target || emailPrefix === target || email === target
-  })
+  let matchedUser: any = null
+
+  for (let page = 1; page <= 10; page++) {
+    const { data: usersData, error: listErr } = await adminSb.auth.admin.listUsers({
+      page,
+      perPage: 1000,
+    })
+
+    if (listErr || !usersData?.users) {
+      throw new Error(`Không thể lấy danh sách người dùng: ${listErr?.message}`)
+    }
+
+    matchedUser = usersData.users.find((u) => {
+      const email = (u.email || '').toLowerCase()
+      const emailPrefix = email.split('@')[0]
+      const customName = ((u.user_metadata?.user_name || '') as string).toLowerCase()
+      return customName === target || emailPrefix === target || email === target
+    })
+
+    if (matchedUser || usersData.users.length < 1000) break
+  }
 
   if (!matchedUser) {
     return {
@@ -81,10 +94,10 @@ async function executeVipGrant(accountQuery: string, days: number, plan: string)
     }
   }
 
-  // Cộng dồn thời hạn nếu đang còn VIP
+  // Cộng dồn thời hạn nếu đang còn VIP (CHỈ đọc từ app_metadata do server kiểm soát)
   const existingUntilStr =
     matchedUser.app_metadata?.vip_until ||
-    matchedUser.user_metadata?.vip_until
+    matchedUser.app_metadata?.expires_at
 
   let baseTime = Date.now()
   if (existingUntilStr && typeof existingUntilStr === 'string') {
@@ -102,6 +115,7 @@ async function executeVipGrant(accountQuery: string, days: number, plan: string)
     status: 'active',
     vip_since: matchedUser.app_metadata?.vip_since || new Date().toISOString(),
     vip_until: newVipUntil.toISOString(),
+    expires_at: newVipUntil.toISOString(),
     updated_at: new Date().toISOString(),
     granted_by: 'admin_manual',
   }
@@ -136,52 +150,38 @@ async function executeVipGrant(accountQuery: string, days: number, plan: string)
   }
 }
 
-export async function GET(req: NextRequest) {
-  const isAuth = await verifyAdminAccess(req)
-  if (!isAuth) {
-    return NextResponse.json(
-      { error: 'Từ chối truy cập: Bạn cần đăng nhập tài khoản Quản trị viên (trungnhat232@gmail.com) hoặc có mã secret.' },
-      { status: 403 }
-    )
-  }
-
-  const account = req.nextUrl.searchParams.get('account') || req.nextUrl.searchParams.get('email') || ''
-  if (!account) {
-    return NextResponse.json({
-      service: 'Admin Quick VIP Grant Tool',
-      usage: 'GET /api/admin/vip-grant?account=<tentaikhoan_hoac_email>&months=1|6|12',
-    })
-  }
-
-  const months = Number(req.nextUrl.searchParams.get('months') || 1)
-  const { days, plan } = resolveDays(undefined, months)
-
-  try {
-    const result = await executeVipGrant(account, days, plan)
-    return NextResponse.json(result)
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
-  }
+export async function GET() {
+  return NextResponse.json(
+    {
+      error: 'Method Not Allowed',
+      message: 'Vì lý do bảo mật chống CSRF, vui lòng dùng phương thức POST hoặc giao diện /admin để nâng cấp VIP.',
+    },
+    { status: 405, headers: { Allow: 'POST' } }
+  )
 }
 
 export async function POST(req: NextRequest) {
   const isAuth = await verifyAdminAccess(req)
   if (!isAuth) {
     return NextResponse.json(
-      { error: 'Từ chối truy cập: Bạn cần đăng nhập tài khoản Quản trị viên.' },
+      { error: 'Từ chối truy cập: Yêu cầu quyền Quản trị viên.' },
       { status: 403 }
     )
   }
 
   try {
     const body = await req.json().catch(() => ({}))
-    const account = body.account || body.email || ''
+    const account = typeof body.account === 'string'
+      ? body.account.trim()
+      : typeof body.email === 'string'
+      ? body.email.trim()
+      : ''
     if (!account) {
       return NextResponse.json({ error: 'Thiếu tên tài khoản hoặc email cần nâng cấp' }, { status: 400 })
     }
 
     const months = Number(body.months || 0)
-    const { days, plan } = resolveDays(body.planId, months || undefined, body.customDays)
+    const { days, plan } = resolveDays(body.planId, months || undefined, Number(body.customDays || 0) || undefined)
 
     const result = await executeVipGrant(account, days, plan)
     return NextResponse.json(result)

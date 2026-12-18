@@ -14,7 +14,6 @@ import {
   Newspaper,
 } from 'lucide-react'
 import { StockSearch } from '@/components/stock-search'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { TrialBadge } from '@/components/TrialBadge'
 import { UserNav } from '@/components/auth/UserNav'
 import { VerticalSidebarNav, NAV_GROUPS } from '@/components/vertical-sidebar-nav'
@@ -123,7 +122,6 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-2">
               <TrialBadge />
-              <ThemeToggle />
             </div>
 
             <UserNav />

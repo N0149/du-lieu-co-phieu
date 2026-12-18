@@ -5,8 +5,7 @@
 import { NextRequest } from 'next/server'
 import { GoogleGenAI } from '@google/genai'
 import reportsData from '@/data/reports-snapshot.json'
-import { getCurrentUser } from '@/lib/session'
-import { checkUserAccess } from '@/lib/auth-check'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { checkRateLimit } from '@/lib/rate-limiter'
 import { getClientIp } from '@/lib/security'
 import { buildStockAiBundle } from '@/lib/ai-bundle-service'
@@ -31,6 +30,14 @@ type ReportItem = {
 }
 
 const reports = reportsData as ReportItem[]
+const UNIQUE_REPORT_TICKERS_COUNT = new Set(
+  reports.map((r) => r.ticker?.toUpperCase().trim()).filter(Boolean)
+).size
+
+const MAX_QUERY_CHARS = 2000
+const MAX_HISTORY_TURNS = 12
+const MAX_HISTORY_MSG_CHARS = 2000
+const MAX_TOTAL_HISTORY_CHARS = 12000
 
 // Danh sách các model theo thứ tự ưu tiên: 3.5-flash-lite siêu nhanh (<1s) và ổn định nhất, không bị nghẽn 503
 const CANDIDATE_MODELS = [
@@ -72,7 +79,7 @@ function findRelevantContext(query: string): string {
       .sort((a, b) => (b.upside ?? 0) - (a.upside ?? 0))
       .slice(0, 5)
 
-    return `[KHO BÁO CÁO NỘI BỘ DULIEUDAUTU.COM - Tổng hợp 94 báo cáo, 81 mã unique]:
+    return `[KHO BÁO CÁO NỘI BỘ DULIEUDAUTU.COM - Tổng hợp ${reports.length} báo cáo, ${UNIQUE_REPORT_TICKERS_COUNT} mã unique]:
 Không tìm thấy báo cáo trùng khớp trực tiếp với từ khóa "${query}".
 Top 5 cổ phiếu có upside cao nhất trong kho báo cáo:
 ${topUpside
@@ -143,16 +150,46 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const userQuery: string = (body.query || body.message || '').trim()
-    const history: Array<{ role: 'user' | 'model'; text: string }> = Array.isArray(body.history)
-      ? body.history
-      : []
+    const userQuery: string = (typeof body.query === 'string'
+      ? body.query
+      : typeof body.message === 'string'
+      ? body.message
+      : ''
+    ).trim()
 
     if (!userQuery) {
       return Response.json(
         { error: 'INVALID_REQUEST', message: 'Vui lòng nhập nội dung câu hỏi.' },
         { status: 400 }
       )
+    }
+
+    if (userQuery.length > MAX_QUERY_CHARS) {
+      return Response.json(
+        {
+          error: 'QUERY_TOO_LONG',
+          message: `Câu hỏi vượt quá giới hạn ${MAX_QUERY_CHARS} ký tự. Vui lòng rút gọn nội dung.`,
+        },
+        { status: 400 }
+      )
+    }
+
+    // Giới hạn lịch sử hội thoại để chống đốt token quota server
+    const rawHistory: Array<{ role: 'user' | 'model'; text: string }> = Array.isArray(body.history)
+      ? body.history
+      : []
+    const history: Array<{ role: 'user' | 'model'; text: string }> = []
+    let historyChars = 0
+    for (const item of rawHistory.slice(-MAX_HISTORY_TURNS)) {
+      if (!item || typeof item.text !== 'string') continue
+      const cleanText = item.text.trim().slice(0, MAX_HISTORY_MSG_CHARS)
+      if (!cleanText) continue
+      if (historyChars + cleanText.length > MAX_TOTAL_HISTORY_CHARS) break
+      history.push({
+        role: item.role === 'model' ? 'model' : 'user',
+        text: cleanText,
+      })
+      historyChars += cleanText.length
     }
 
     // 1. Kiểm tra API Key cá nhân (Bring Your Own Key - BYOK)
@@ -170,9 +207,8 @@ export async function POST(req: NextRequest) {
     let rateLimitRemaining = 'unlimited'
 
     if (!isByok) {
-      const user = await getCurrentUser()
-      const access = checkUserAccess(user)
-      const isVip = access.status === 'SUBSCRIPTION_ACTIVE' && user?.plan === 'vip'
+      const user = await getAuthenticatedUser(req)
+      const isVip = Boolean(user?.isVip)
 
       let identifier = `guest:${getClientIp(req.headers)}`
       if (user?.id) {
@@ -206,10 +242,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. Quyết định API Key sử dụng
-    const effectiveApiKey = isByok
-      ? userApiKey
-      : process.env.GEMINI_API_KEY || process.env.GOOGLE_DRIVE_API_KEY
+    // 3. Quyết định API Key sử dụng (chỉ dùng GEMINI_API_KEY của server hoặc BYOK của người dùng)
+    const effectiveApiKey = isByok ? userApiKey : process.env.GEMINI_API_KEY
 
     if (!effectiveApiKey) {
       return Response.json(

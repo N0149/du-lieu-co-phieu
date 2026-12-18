@@ -6,16 +6,11 @@ import { getRequestSupabaseUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminEmail } from '@/lib/admin-auth'
 import { sendDiscordNotification } from '@/lib/discord-notify'
+import { getVipPlanById } from '@/lib/entitlements'
 
 export const dynamic = 'force-dynamic'
 
 const DAY_MS = 24 * 60 * 60 * 1000
-
-const VIP_PLANS: Record<string, { label: string; days: number }> = {
-  '1_month': { label: 'Gói 1 Tháng (95.000đ)', days: 30 },
-  '6_months': { label: 'Gói 6 Tháng (495.000đ)', days: 180 },
-  '1_year': { label: 'Gói 1 Năm (890.000đ)', days: 365 },
-}
 
 async function findUserByQuery(adminSb: NonNullable<ReturnType<typeof createAdminClient>>, query: string) {
   const q = query.trim().toLowerCase()
@@ -156,7 +151,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 5B. Kích hoạt / Gia hạn VIP
-    const preset = VIP_PLANS[planId]
+    const preset = getVipPlanById(planId)
     const days = preset ? preset.days : Math.floor(Number(body.days) || 0)
 
     if (!Number.isFinite(days) || days < 1 || days > 3650) {
@@ -169,12 +164,10 @@ export async function POST(req: NextRequest) {
     const planLabel = preset ? preset.label : `Tùy chỉnh (${days} ngày)`
     const resolvedPlanId = preset ? planId : `custom_${days}d`
 
-    // Cộng dồn nếu tài khoản vẫn đang còn hạn VIP
+    // Cộng dồn nếu tài khoản vẫn đang còn hạn VIP (chỉ đọc từ app_metadata do server quản lý)
     const existingUntilStr =
       targetUser.app_metadata?.vip_until ||
-      targetUser.user_metadata?.vip_until ||
-      targetUser.app_metadata?.expires_at ||
-      targetUser.user_metadata?.expires_at
+      targetUser.app_metadata?.expires_at
 
     let baseTimestamp = Date.now()
     if (extendFromExisting && existingUntilStr && typeof existingUntilStr === 'string') {

@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { syncFundsFromFmarket } from '@/lib/fund-service'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
+import { isAdminEmail } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
 
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false
+  const a = Buffer.from(candidate, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 /**
- * Route tự động đồng bộ & cập nhật dữ liệu Quỹ Mở hàng tuần từ Fmarket
- * Kích hoạt bởi:
- * 1. Vercel Cron Job hàng tuần (ví dụ: 20:00 tối Chủ Nhật)
- * 2. Gọi thủ công: GET /api/sync-funds?secret=YOUR_CRON_SECRET
- * 3. Nút "Làm mới dữ liệu" trực tiếp từ giao diện /quy-mo
+ * Route tự động đồng bộ & cập nhật dữ liệu Quỹ Mở hàng tuần từ Fmarket.
+ * Chỉ cho phép:
+ * 1. Vercel Cron Job / VPS Cron kèm `Authorization: Bearer <CRON_SECRET>`
+ * 2. Quản trị viên (Admin) đã đăng nhập gọi từ giao diện /quy-mo hoặc /admin
  */
 export async function GET(request: NextRequest) {
   return handleSyncFunds(request)
@@ -20,30 +29,35 @@ export async function POST(request: NextRequest) {
 }
 
 async function handleSyncFunds(request: NextRequest) {
-  // 1. Kiểm tra xác thực Cron Secret để ngăn chặn truy cập trái phép từ bên ngoài
-  const authHeader = request.headers.get('authorization')
-  const cronSecret = process.env.CRON_SECRET
+  // 1. Fail-closed trong production: bắt buộc có CRON_SECRET hợp lệ hoặc phiên Admin
+  const authHeader = (request.headers.get('authorization') || '').trim()
+  const cronSecret = process.env.CRON_SECRET?.trim()
 
-  // Nếu hệ thống đã cấu hình CRON_SECRET:
-  if (cronSecret) {
-    const url = new URL(request.url)
-    const querySecret = url.searchParams.get('secret')
-    const isCronAuthorized =
-      authHeader === `Bearer ${cronSecret}` || querySecret === cronSecret
+  let isAuthorized = false
 
-    // Cho phép gọi POST từ giao diện web nội bộ (same-origin / in-app)
-    const isInternalPost =
-      request.method === 'POST' &&
-      (request.headers.get('sec-fetch-site') === 'same-origin' ||
-        Boolean(request.headers.get('origin')) ||
-        Boolean(request.headers.get('referer')))
+  if (cronSecret && safeSecretEqual(authHeader, `Bearer ${cronSecret}`)) {
+    isAuthorized = true
+  }
 
-    if (!isCronAuthorized && !isInternalPost) {
-      return NextResponse.json(
-        { error: 'Unauthorized', message: 'Yêu cầu mã xác thực CRON_SECRET hợp lệ.' },
-        { status: 401 }
-      )
-    }
+  if (!isAuthorized) {
+    try {
+      const { user } = await getRequestSupabaseUser(request)
+      if (user?.email && isAdminEmail(user.email)) {
+        isAuthorized = true
+      }
+    } catch {}
+  }
+
+  // Cho phép môi trường local development chạy thử nếu không cấu hình secret
+  if (!isAuthorized && process.env.NODE_ENV !== 'production' && !cronSecret) {
+    isAuthorized = true
+  }
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized', message: 'Chỉ Cron hệ thống hoặc Quản trị viên mới có quyền kích hoạt đồng bộ dữ liệu quỹ.' },
+      { status: 401 }
+    )
   }
 
   const startTime = Date.now()

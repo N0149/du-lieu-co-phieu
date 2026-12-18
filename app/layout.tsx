@@ -38,6 +38,17 @@ export const metadata: Metadata = {
     locale: 'vi_VN',
     type: 'website',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Dữ Liệu Đầu Tư — Phân Tích Cổ Phiếu & Tài Chính Việt Nam',
+    description:
+      'Cổng dữ liệu đầu tư giá trị cấp tổ chức: 1.560+ mã cổ phiếu, BCTC 16 năm, Nowcast thực địa và kết nối AI MCP.',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Dữ Liệu Đầu Tư',
+  },
   robots: {
     index: true,
     follow: true,
@@ -56,18 +67,14 @@ export const metadata: Metadata = {
     shortcut: '/icon.svg',
     apple: '/icon.svg',
   },
-  generator: 'v0.app',
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#14171f' },
-  ],
+  colorScheme: 'dark',
+  themeColor: '#14171f',
 }
 
 export default function RootLayout({

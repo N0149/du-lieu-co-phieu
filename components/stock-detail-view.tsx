@@ -355,39 +355,50 @@ const ENABLE_COMMUNITY_TAB = true; // Mở lại tab Cộng đồng
 const ENABLE_PEERS_TAB = false;     // Tạm cất tab So sánh trong ngành
 
 function resolveValidTab(tab: StockDetailTab | string | null | undefined): StockDetailTab {
-  if (!tab || tab === 'profile') return 'overview'
-  if (tab === 'co-tuc' || tab === 'dividend' || tab === 'dividends') return 'dividends'
-  if (tab === 'charts' && !ENABLE_FINANCIAL_CHARTS_TAB) return 'overview'
-  if (tab === 'community' && !ENABLE_COMMUNITY_TAB) return 'overview'
-  if (tab === 'peers' && !ENABLE_PEERS_TAB) return 'overview'
+  const raw = typeof tab === 'string' ? tab.toLowerCase().trim() : ''
+  if (!raw || raw === 'overview' || raw === 'tong-quan' || raw === 'do-thi' || raw === 'chart' || raw === 'profile' || raw === 'ho-so') {
+    return 'overview'
+  }
+  if (raw === 'co-tuc' || raw === 'cotuc' || raw === 'dividend' || raw === 'dividends') return 'dividends'
+  if (raw === 'charts' || raw === 'financial-charts' || raw === 'tai-chinh' || raw === 'bctc-chart') {
+    return ENABLE_FINANCIAL_CHARTS_TAB ? 'charts' : 'overview'
+  }
+  if (raw === 'articles' || raw === 'news' || raw === 'bai-viet' || raw === 'tin-tuc') return 'articles'
+  if (raw === 'community' || raw === 'cong-dong' || raw === 'thao-luan' || raw === 'dien-dan') {
+    return ENABLE_COMMUNITY_TAB ? 'community' : 'overview'
+  }
+  if (raw === 'peers') return ENABLE_PEERS_TAB ? 'peers' : 'overview'
+  if (raw === 'financials') return 'financials'
+  if (raw === 'reports') return 'reports'
+  if (raw === 'agm' || raw === 'dhcd' || raw === 'dhcd-2026' || raw === 'dai-hoi-co-dong') return 'agm'
   if (
-    tab === 'bctc' ||
-    tab === 'thuyet-minh' ||
-    tab === 'thuyetminh' ||
-    tab === 'notes' ||
-    tab === 'bctc-q3' ||
-    tab === 'bctc-quy-3' ||
-    tab === 'q3' ||
-    tab === 'quy-3' ||
-    tab === 'bctc-ban-nien' ||
-    tab === 'ban-nien' ||
-    tab === 'bannien' ||
-    tab === 'bctc-6t' ||
-    tab === 'bctc-2025' ||
-    tab === 'nam-2025' ||
-    tab === 'bctc-nam-2025'
+    raw === 'bctc' ||
+    raw === 'thuyet-minh' ||
+    raw === 'thuyetminh' ||
+    raw === 'notes' ||
+    raw === 'bctc-q3' ||
+    raw === 'bctc-quy-3' ||
+    raw === 'q3' ||
+    raw === 'quy-3' ||
+    raw === 'bctc-ban-nien' ||
+    raw === 'ban-nien' ||
+    raw === 'bannien' ||
+    raw === 'bctc-6t' ||
+    raw === 'bctc-2025' ||
+    raw === 'nam-2025' ||
+    raw === 'bctc-nam-2025'
   ) {
     return 'bctc'
   }
   if (
-    tab === 'bctn' ||
-    tab === 'bao-cao-thuong-nien' ||
-    tab === 'bctn-2025' ||
-    tab === 'annual-report'
+    raw === 'bctn' ||
+    raw === 'bao-cao-thuong-nien' ||
+    raw === 'bctn-2025' ||
+    raw === 'annual-report'
   ) {
     return 'bctn'
   }
-  return tab as StockDetailTab
+  return 'overview'
 }
 
 const StockDividendsTab = dynamic(
@@ -657,6 +668,18 @@ export function StockDetailView({
       setMountedTabs((prev) => new Set(prev).add(resolved))
     }
   }, [initialTab])
+
+  // Đồng bộ ?tab= từ URL phía Client ngay khi mount (giúp /stock/[symbol] giữ nguyên cache ISR CDN <50ms)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const tabParam = params.get('tab')
+    if (tabParam) {
+      const resolved = resolveValidTab(tabParam)
+      setActiveTab(resolved)
+      setMountedTabs((prev) => (prev.has(resolved) ? prev : new Set(prev).add(resolved)))
+    }
+  }, [stockData.ticker])
 
   // Lắng nghe nút Back/Forward của trình duyệt để đồng bộ tab
   useEffect(() => {

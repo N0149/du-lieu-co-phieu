@@ -55,8 +55,8 @@ const jsonFileCache = new Map<string, { data: any; mtimeMs: number }>()
 
 function readCachedJson<T>(relPath: string): T | null {
   try {
-    const fullPath = path.join(process.cwd(), relPath)
-    if (!fs.existsSync(fullPath)) return null
+    const fullPath = path.join(/*turbopackIgnore: true*/ process.cwd(), relPath)
+    if (!fs.existsSync(/*turbopackIgnore: true*/ fullPath)) return null
     const st = fs.statSync(fullPath)
     const hit = jsonFileCache.get(fullPath)
     if (hit && hit.mtimeMs === st.mtimeMs) {

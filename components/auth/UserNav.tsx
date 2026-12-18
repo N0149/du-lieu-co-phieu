@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { User, LogIn, LogOut, Star, ChevronDown, Sparkles, ShieldCheck, Crown } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
+import { resolveUserEntitlement } from '@/lib/entitlements'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 import { getGuestWatchlist, clearGuestWatchlist } from '@/lib/guest-watchlist'
@@ -113,8 +114,9 @@ export function UserNav() {
   if (user) {
     const email = user.email || 'Thành viên'
     const initial = email.charAt(0).toUpperCase()
-    const isAdmin = isAdminEmail(email)
-    const isVip = isVipUser(user)
+    const entitlement = resolveUserEntitlement(user)
+    const isAdmin = entitlement.isAdmin
+    const isVip = entitlement.isVip
 
     return (
       <div className="relative" ref={menuRef}>
@@ -162,6 +164,12 @@ export function UserNav() {
                 )}
               </div>
               <p className="text-xs font-bold text-white truncate">{email}</p>
+              {isVip && !isAdmin && entitlement.vipUntilFormatted && (
+                <p className="mt-1 text-[10.5px] text-amber-300/90 font-medium">
+                  HSD VIP: {entitlement.vipUntilFormatted}
+                  {entitlement.daysLeft != null ? ` (còn ${entitlement.daysLeft} ngày)` : ''}
+                </p>
+              )}
             </div>
 
             <div className="py-1 space-y-0.5">
@@ -178,6 +186,15 @@ export function UserNav() {
                   <span>Nâng cấp Hội viên VIP</span>
                 </button>
               )}
+
+              <Link
+                href="/nang-cap"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#F0F3F6] hover:bg-white/5 hover:text-amber-300 transition-colors"
+              >
+                <Sparkles className="size-4 text-amber-400" />
+                <span>{isVip ? 'Quản lý gói VIP & Bảng giá' : 'Bảng giá & Quyền lợi VIP'}</span>
+              </Link>
 
               {isAdmin && (
                 <Link
