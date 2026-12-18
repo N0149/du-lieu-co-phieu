@@ -45,6 +45,7 @@ type UserInfo = {
   provider: string
   createdAt: string
   lastSignInAt?: string
+  lastActiveAt?: string
   watchlistCount?: number
   watchlistTickers?: string[]
   isOnlineRecent?: boolean
@@ -72,6 +73,7 @@ type UserWatchlistItem = {
 }
 
 type TrafficData = {
+  source?: 'upstash_redis' | 'supabase_table' | 'in_memory'
   totalPageViews: number
   totalUniqueVisitors: number
   todayPageViews: number
@@ -90,6 +92,13 @@ type TrafficData = {
 type TopStock = {
   ticker: string
   count: number
+}
+
+type WatchlistSummary = {
+  totalUniqueTickers: number
+  totalSavedItems: number
+  usersWithWatchlist: number
+  topStocks: TopStock[]
 }
 
 function formatDate(iso?: string | null): string {
@@ -141,6 +150,8 @@ export default function AdminPage() {
   const [users, setUsers] = useState<UserInfo[]>([])
   const [traffic, setTraffic] = useState<TrafficData | null>(null)
   const [topStocks, setTopStocks] = useState<TopStock[]>([])
+  const [watchlistSummary, setWatchlistSummary] = useState<WatchlistSummary | null>(null)
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null)
   const [hasServiceRoleKey, setHasServiceRoleKey] = useState<boolean>(true)
   const [activeTab, setActiveTab] = useState<'users' | 'traffic' | 'watchlist'>('users')
   const [searchQuery, setSearchQuery] = useState('')
@@ -228,6 +239,8 @@ export default function AdminPage() {
       setUsers(json.users || [])
       setTraffic(json.traffic || null)
       setTopStocks(json.topStocks || [])
+      setWatchlistSummary(json.watchlistSummary || null)
+      setLastUpdatedAt(json.timestamp || new Date().toISOString())
       setHasServiceRoleKey(Boolean(json.hasServiceRoleKey))
       setAdminApiError(json.adminApiError || null)
     } catch (err: any) {
@@ -238,9 +251,17 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    if (currentUser && isAdminEmail(currentUser.email)) {
-      fetchAdminData()
-    }
+    if (!currentUser || !isAdminEmail(currentUser.email)) return
+    fetchAdminData()
+
+    // Tự động làm mới mỗi 60 giây khi tab đang mở
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        fetchAdminData()
+      }
+    }, 60_000)
+
+    return () => clearInterval(interval)
   }, [currentUser])
 
   const handleTestDiscord = async () => {
@@ -457,7 +478,7 @@ export default function AdminPage() {
   // Xuất file CSV danh sách người dùng
   const handleExportUsers = () => {
     if (users.length === 0) return
-    const headers = ['Email', 'Tên', 'Gói VIP', 'Hạn VIP', 'Phương thức', 'Ngày tạo', 'Lần đăng nhập gần nhất', 'Số mã theo dõi', 'Danh sách mã']
+    const headers = ['Email', 'Tên', 'Gói VIP', 'Hạn VIP', 'Phương thức', 'Ngày tạo', 'Hoạt động gần nhất', 'Số mã theo dõi', 'Danh sách mã']
     const rows = users.map((u) => [
       `"${u.email}"`,
       `"${u.name}"`,
@@ -465,7 +486,7 @@ export default function AdminPage() {
       `"${u.vipUntil ? formatDate(u.vipUntil) : ''}"`,
       `"${u.provider}"`,
       `"${formatDate(u.createdAt)}"`,
-      `"${formatDate(u.lastSignInAt)}"`,
+      `"${formatDate(u.lastActiveAt || u.lastSignInAt)}"`,
       u.watchlistCount || 0,
       `"${(u.watchlistTickers || []).join(' ')}"`,
     ])
@@ -561,8 +582,24 @@ export default function AdminPage() {
   const vipUsersCount = users.filter((u) => u.isVip && !isAdminEmail(u.email)).length
   const activeTodayUsers = users.filter((u) => u.isOnlineRecent).length
   const totalPageViews = traffic?.totalPageViews || 0
+  const totalUniqueVisitors = traffic?.totalUniqueVisitors || 0
   const todayPageViews = traffic?.todayPageViews || 0
   const todayVisitors = traffic?.todayVisitors || 0
+  const totalUniqueTickers = watchlistSummary?.totalUniqueTickers ?? topStocks.length
+  const usersWithWatchlist = watchlistSummary?.usersWithWatchlist ?? users.filter((u) => (u.watchlistCount || 0) > 0).length
+  const trafficSourceLabel =
+    traffic?.source === 'upstash_redis'
+      ? 'Redis bền vững'
+      : traffic?.source === 'supabase_table'
+      ? 'Supabase DB'
+      : 'RAM tạm thời'
+  const lastUpdatedLabel = lastUpdatedAt
+    ? new Date(lastUpdatedAt).toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    : null
 
   return (
     <div className="min-h-screen bg-[#0e1117] pb-20 text-[#F0F3F6]">
@@ -582,7 +619,9 @@ export default function AdminPage() {
                   </span>
                 </div>
                 <p className="text-xs text-[#9EACB9]">
-                  Xin chào <strong className="text-white">{currentUser.email}</strong> • Cập nhật thời gian thực
+                  Xin chào <strong className="text-white">{currentUser.email}</strong>
+                  {' • '}
+                  {lastUpdatedLabel ? `Cập nhật lúc ${lastUpdatedLabel} (tự làm mới 60s)` : 'Đang đồng bộ...'}
                 </p>
               </div>
             </div>
@@ -925,11 +964,22 @@ export default function AdminPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-white">{todayPageViews}</span>
-              <span className="text-xs text-[#9EACB9]">views</span>
+              <span className="text-3xl font-extrabold text-white">{todayPageViews.toLocaleString('vi-VN')}</span>
+              <span className="text-xs text-[#9EACB9]">views (giờ VN)</span>
             </div>
-            <p className="mt-1 text-[11px] text-[#9EACB9]">
-              Tổng lượt xem ghi nhận: <strong className="text-white">{totalPageViews}</strong>
+            <p className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#9EACB9]">
+              <span>
+                Tổng tích lũy: <strong className="text-white">{totalPageViews.toLocaleString('vi-VN')}</strong>
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  traffic?.source === 'upstash_redis' || traffic?.source === 'supabase_table'
+                    ? 'bg-emerald-500/15 text-emerald-300'
+                    : 'bg-amber-500/15 text-amber-300'
+                }`}
+              >
+                {trafficSourceLabel}
+              </span>
             </p>
           </div>
 
@@ -942,11 +992,11 @@ export default function AdminPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-white">{todayVisitors}</span>
+              <span className="text-3xl font-extrabold text-white">{todayVisitors.toLocaleString('vi-VN')}</span>
               <span className="text-xs text-[#9EACB9]">người</span>
             </div>
             <p className="mt-1 text-[11px] text-[#9EACB9]">
-              Unique Visitors (tính theo thiết bị)
+              Tổng thiết bị duy nhất: <strong className="text-white">{totalUniqueVisitors.toLocaleString('vi-VN')}</strong>
             </p>
           </div>
 
@@ -959,11 +1009,16 @@ export default function AdminPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-white">{topStocks.length}</span>
-              <span className="text-xs text-[#9EACB9]">mã hot</span>
+              <span className="text-3xl font-extrabold text-white">{totalUniqueTickers}</span>
+              <span className="text-xs text-[#9EACB9]">mã khác nhau</span>
             </div>
             <p className="mt-1 text-[11px] text-[#9EACB9]">
-              Top mã: <strong className="text-amber-400">{topStocks[0]?.ticker || 'Chưa có'}</strong>
+              Top:{' '}
+              <strong className="text-amber-400">
+                {topStocks[0] ? `${topStocks[0].ticker} (${topStocks[0].count})` : 'Chưa có'}
+              </strong>
+              {' • '}
+              <span>{usersWithWatchlist} thành viên có DM</span>
             </p>
           </div>
         </div>
@@ -1007,7 +1062,7 @@ export default function AdminPage() {
               }`}
             >
               <Star className="size-4" />
-              <span>Cổ Phiếu Người Dùng Quan Tâm ({topStocks.length})</span>
+              <span>Cổ Phiếu Người Dùng Quan Tâm ({totalUniqueTickers})</span>
             </button>
           </div>
         </div>
@@ -1048,7 +1103,7 @@ export default function AdminPage() {
                       <th className="px-4 py-3.5">Thành viên</th>
                       <th className="px-4 py-3.5">Gói tài khoản</th>
                       <th className="px-4 py-3.5">Phương thức</th>
-                      <th className="px-4 py-3.5">Đăng nhập gần nhất</th>
+                      <th className="px-4 py-3.5">Hoạt động gần nhất</th>
                       <th className="px-4 py-3.5">Ngày tham gia</th>
                       <th className="px-4 py-3.5 text-center">Watchlist</th>
                       <th className="px-4 py-3.5 text-right">Trạng thái</th>
@@ -1135,12 +1190,24 @@ export default function AdminPage() {
                               </span>
                             </td>
 
-                            {/* Cột 4: Đăng nhập gần nhất */}
+                            {/* Cột 4: Hoạt động gần nhất */}
                             <td className="px-4 py-3.5">
-                              <div className="flex flex-col">
-                                <span className="font-medium text-white">{timeAgo(user.lastSignInAt)}</span>
-                                <span className="text-[10px] text-[#9EACB9]">{formatDate(user.lastSignInAt)}</span>
-                              </div>
+                              {(() => {
+                                const effectiveAt = user.lastActiveAt || user.lastSignInAt
+                                return (
+                                  <div
+                                    className="flex flex-col"
+                                    title={
+                                      user.lastSignInAt && user.lastActiveAt && user.lastSignInAt !== user.lastActiveAt
+                                        ? `Đăng nhập gần nhất: ${formatDate(user.lastSignInAt)}`
+                                        : undefined
+                                    }
+                                  >
+                                    <span className="font-medium text-white">{timeAgo(effectiveAt)}</span>
+                                    <span className="text-[10px] text-[#9EACB9]">{formatDate(effectiveAt)}</span>
+                                  </div>
+                                )
+                              })()}
                             </td>
 
                             {/* Cột 5: Ngày tạo */}
@@ -1310,6 +1377,58 @@ export default function AdminPage() {
               </div>
             </div>
 
+            {/* XU HƯỚNG 7 NGÀY GẦN NHẤT (GIỜ VIỆT NAM UTC+7) */}
+            {traffic?.dailyTrends && traffic.dailyTrends.length > 0 && (
+              <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                      <Calendar className="size-4 text-blue-400" />
+                      <span>Xu Hướng Lượt Xem 7 Ngày Gần Nhất (Giờ Việt Nam)</span>
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-[#9EACB9]">
+                      Dữ liệu lưu bền vững ({trafficSourceLabel}) — không tính lượt mở trang /admin và bot tự động
+                    </p>
+                  </div>
+                </div>
+                {(() => {
+                  const maxViews = Math.max(...traffic.dailyTrends.map((d) => d.views), 1)
+                  return (
+                    <div className="grid grid-cols-7 gap-2 sm:gap-3 items-end pt-2">
+                      {traffic.dailyTrends.map((day, idx) => {
+                        const heightPct = day.views > 0 ? Math.max(Math.round((day.views / maxViews) * 100), 10) : 4
+                        const isToday = idx === traffic.dailyTrends.length - 1
+                        return (
+                          <div key={day.date} className="flex flex-col items-center gap-1.5">
+                            <div className="text-[11px] font-bold text-white">
+                              {day.views.toLocaleString('vi-VN')}
+                            </div>
+                            <div className="flex h-28 w-full items-end justify-center rounded-lg bg-white/[0.03] p-1.5">
+                              <div
+                                style={{ height: `${heightPct}%` }}
+                                className={`w-full max-w-[34px] rounded-md transition-all ${
+                                  isToday
+                                    ? 'bg-gradient-to-t from-emerald-500 to-emerald-300'
+                                    : 'bg-gradient-to-t from-blue-600/80 to-blue-400/80'
+                                }`}
+                                title={`Ngày ${day.date}: ${day.views} views, ${day.visitors} khách`}
+                              />
+                            </div>
+                            <div className="text-center leading-tight">
+                              <div className={`text-[11px] font-semibold ${isToday ? 'text-emerald-400' : 'text-white'}`}>
+                                {day.date}
+                              </div>
+                              <div className="text-[10px] text-[#9EACB9]">{day.visitors} khách</div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )
+                })()}
+              </div>
+            )}
+
             {/* TOP 10 TRANG ĐƯỢC XEM NHIỀU NHẤT */}
             <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -1384,9 +1503,11 @@ export default function AdminPage() {
             <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-sm font-bold text-white">Xếp Hạng Cổ Phiếu Trong Watchlist</h3>
+                  <h3 className="text-sm font-bold text-white">
+                    Xếp Hạng Cổ Phiếu Trong Watchlist (Top {topStocks.length} / {totalUniqueTickers} mã)
+                  </h3>
                   <p className="text-xs text-[#9EACB9]">
-                    Những mã cổ phiếu được các tài khoản bấm theo dõi nhiều nhất trên hệ thống
+                    Những mã cổ phiếu được nhiều tài khoản bấm theo dõi nhất ({usersWithWatchlist} thành viên có danh mục, tổng {watchlistSummary?.totalSavedItems ?? 0} lượt lưu)
                   </p>
                 </div>
               </div>

@@ -439,8 +439,8 @@ export function StockShareholdersAndInsidersCard({
                   <col className="w-[85px]" />
                   <col className="w-[90px]" />
                 </colgroup>
-                <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-md shadow-2xs">
-                  <tr className="border-b border-border/80 text-[11px] font-bold uppercase tracking-wider text-muted-foreground h-9">
+                <thead className="sticky top-0 z-20 bg-card border-b border-border/80">
+                  <tr className="bg-muted/50 text-[11px] font-bold uppercase tracking-wider text-muted-foreground h-9">
                     <th className="py-2.5 px-3 sm:px-3.5 whitespace-nowrap">
                       TÊN
                     </th>
@@ -550,29 +550,29 @@ export function StockShareholdersAndInsidersCard({
                 <p className="text-xs">Chưa có giao dịch nội bộ phù hợp với bộ lọc này.</p>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full table-fixed text-left border-collapse text-xs">
                 <colgroup>
-                  <col className="w-[90px]" />
-                  <col className="w-auto" />
-                  <col className="w-[75px]" />
-                  <col className="w-[105px]" />
-                  <col className="w-[85px]" />
+                  <col style={{ width: '78px' }} />
+                  <col style={{ width: 'auto' }} />
+                  <col style={{ width: '56px' }} />
+                  <col style={{ width: '84px' }} />
+                  <col style={{ width: '76px' }} />
                 </colgroup>
-                <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-md shadow-2xs">
-                  <tr className="border-b border-border/80 text-[11px] font-bold uppercase tracking-wider text-muted-foreground h-9">
-                    <th className="py-2.5 px-3 whitespace-nowrap">
+                <thead className="sticky top-0 z-20 bg-card border-b border-border/80">
+                  <tr className="bg-muted/50 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground h-9">
+                    <th className="py-2.5 px-2.5 whitespace-nowrap">
                       NGÀY
                     </th>
                     <th className="py-2.5 px-2 whitespace-nowrap">
                       NGƯỜI GIAO DỊCH
                     </th>
-                    <th className="py-2.5 px-2 whitespace-nowrap text-center">
+                    <th className="py-2.5 px-1.5 whitespace-nowrap text-center">
                       LOẠI
                     </th>
                     <th className="py-2.5 px-2 whitespace-nowrap text-right">
                       KHỐI LƯỢNG
                     </th>
-                    <th className="py-2.5 px-3 whitespace-nowrap text-right">
+                    <th className="py-2.5 px-2.5 whitespace-nowrap text-right">
                       SAU GD
                     </th>
                   </tr>
@@ -585,21 +585,21 @@ export function StockShareholdersAndInsidersCard({
                     return (
                       <tr
                         key={idx}
-                        className="hover:bg-muted/40 transition-colors group cursor-default h-11"
+                        className="hover:bg-muted/40 transition-colors group cursor-default"
                       >
                         {/* Ngày */}
-                        <td className="py-2 px-3 font-mono text-[11px] text-muted-foreground whitespace-nowrap align-middle">
+                        <td className="py-2 px-2.5 font-mono text-[11px] text-muted-foreground whitespace-nowrap align-middle">
                           {formatTradeDate(t.tradeDate)}
                         </td>
 
                         {/* Người giao dịch & chức vụ */}
-                        <td className="py-2 px-2 align-middle">
-                          <div className="leading-tight">
-                            <p className="font-semibold text-foreground text-xs truncate max-w-[190px] sm:max-w-[240px] xl:max-w-[320px]" title={t.traderName}>
+                        <td className="py-2 px-2 align-middle min-w-0">
+                          <div className="leading-snug min-w-0">
+                            <p className="font-semibold text-foreground text-xs truncate" title={t.traderName}>
                               {t.traderName}
                             </p>
                             {(t.traderPosition || t.leaderPosition || t.leaderName) && (
-                              <p className="text-[10px] text-muted-foreground truncate max-w-[190px] sm:max-w-[240px] xl:max-w-[320px] mt-0.5">
+                              <p className="text-[10px] text-muted-foreground truncate mt-0.5" title={t.traderPosition || t.leaderPosition || t.leaderName}>
                                 {t.traderPosition || (t.leaderPosition ? `${t.leaderPosition} (${t.leaderName})` : t.leaderName)}
                               </p>
                             )}
@@ -607,7 +607,7 @@ export function StockShareholdersAndInsidersCard({
                         </td>
 
                         {/* Loại giao dịch */}
-                        <td className="py-2 px-2 text-center align-middle whitespace-nowrap">
+                        <td className="py-2 px-1.5 text-center align-middle whitespace-nowrap">
                           {isPlan ? (
                             <span className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-amber-400">
                               Đăng ký
@@ -631,7 +631,7 @@ export function StockShareholdersAndInsidersCard({
                         </td>
 
                         {/* Tỷ lệ sau GD */}
-                        <td className="py-2 px-3 font-mono text-xs text-muted-foreground whitespace-nowrap text-right align-middle">
+                        <td className="py-2 px-2.5 font-mono text-[11.5px] text-muted-foreground whitespace-nowrap text-right align-middle">
                           {t.ownershipRate != null && t.ownershipRate > 0 ? (
                             <span>{t.ownershipRate < 1 ? (t.ownershipRate * 100).toFixed(2) : t.ownershipRate.toFixed(2)}%</span>
                           ) : t.volumeAfter != null && t.volumeAfter > 0 ? (

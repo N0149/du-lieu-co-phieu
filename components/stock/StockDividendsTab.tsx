@@ -223,6 +223,7 @@ export function StockDividendsTab({
   const stats = useMemo(() => {
     const totalEvents = processedEvents.length
     const cashEvents = processedEvents.filter((e) => e.cashVnd > 0)
+    const stockOrRightsEvents = processedEvents.filter((e) => e.stockPct > 0 || e.eventType === 'rights')
     const rightsEvents = processedEvents.filter((e) => e.eventType === 'rights')
     const cumulativeCash = processedEvents.reduce((acc, e) => acc + (e.cashVnd || 0), 0)
 
@@ -237,6 +238,7 @@ export function StockDividendsTab({
     return {
       totalEvents,
       cashCount: cashEvents.length,
+      stockOrRightsCount: stockOrRightsEvents.length,
       rightsCount: rightsEvents.length,
       latestYear: latestYear?.year || '',
       latestCashYear,
@@ -409,16 +411,15 @@ export function StockDividendsTab({
             <span className="text-xs font-bold text-muted-foreground">lần</span>
           </div>
           <p className="mt-0.5 text-[10.5px] text-muted-foreground truncate">
-            {stats.cashCount} lần tiền · {stats.rightsCount} đợt vốn
+            {stats.cashCount} lần tiền · {stats.stockOrRightsCount} lần CP/vốn
           </p>
         </div>
       </div>
 
-      {/* ── 2. BỐ CỤC 2 CỘT CÂN ĐỐI (ƯU TIÊN NỘI BỘ LÊN ĐẦU/TRÁI, CỔ TỨC BÊN PHẢI) ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-        
-        {/* ── CỘT 1 (BÊN TRÁI, XL: 6 CỘT / 2XL: 7 CỘT): GIAO DỊCH NỘI BỘ & CƠ CẤU CỔ ĐÔNG (ƯU TIÊN HÀNG ĐẦU) ── */}
-        <div className="xl:col-span-6 2xl:col-span-7 w-full flex flex-col min-h-[580px] xl:h-[640px]">
+      {/* ── 2. BỐ CỤC 2 CỘT CẠNH NHAU GỌN GÀNG: TRÁI (5/12) GIAO DỊCH NỘI BỘ · PHẢI (7/12) LỊCH SỬ CỔ TỨC ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* ── CỘT 1 (BÊN TRÁI, 5/12): GIAO DỊCH NỘI BỘ & CỔ ĐÔNG LỚN (THU GỌN KHOẢNG TRỐNG THỪA) ── */}
+        <div className="lg:col-span-5 min-w-0 w-full flex flex-col min-h-[580px] xl:h-[640px]">
           <StockShareholdersAndInsidersCard
             symbol={symbol}
             companyProfileData={companyProfileData}
@@ -426,9 +427,8 @@ export function StockDividendsTab({
           />
         </div>
 
-        {/* ── CỘT 2 (BÊN PHẢI, XL: 6 CỘT / 2XL: 5 CỘT): LỊCH SỬ CỔ TỨC & CHÍNH SÁCH PHÂN PHỐI ── */}
-        <div className="xl:col-span-6 2xl:col-span-5 w-full flex flex-col min-h-[580px] xl:h-[640px] rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
-          
+        {/* ── CỘT 2 (BÊN PHẢI, 7/12): LỊCH SỬ CỔ TỨC & BIỂU ĐỒ NHẬN ĐỊNH (ĐỦ CHỖ HIỂN THỊ TRỌN VẸN) ── */}
+        <div className="lg:col-span-7 min-w-0 w-full flex flex-col min-h-[580px] xl:h-[640px] rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
           {/* Header Bảng Cổ Tức với Tabs chuyển đổi & Bộ Lọc */}
           <div className="flex flex-wrap items-center justify-between gap-2 p-3 sm:p-3.5 border-b border-border/60 bg-muted/20 shrink-0">
             {/* Tabs chuyển đổi giữa Bảng Sự Kiện và Biểu Đồ & Nhận Định */}
@@ -463,7 +463,7 @@ export function StockDividendsTab({
                 )}
               >
                 <TrendingUp className="size-3.5 text-emerald-400" />
-                <span>Biểu Đồ & Nhận Định</span>
+                <span>Biểu Đồ &amp; Nhận Định</span>
               </button>
             </div>
 
@@ -475,7 +475,7 @@ export function StockDividendsTab({
                     type="button"
                     onClick={() => setFilterType('all')}
                     className={cn(
-                      'px-2 py-0.5 rounded-md transition-all cursor-pointer',
+                      'px-2 py-0.5 rounded-md transition-all cursor-pointer whitespace-nowrap',
                       filterType === 'all'
                         ? 'bg-background text-foreground shadow-xs font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -487,7 +487,7 @@ export function StockDividendsTab({
                     type="button"
                     onClick={() => setFilterType('cash')}
                     className={cn(
-                      'px-2 py-0.5 rounded-md transition-all cursor-pointer',
+                      'px-2 py-0.5 rounded-md transition-all cursor-pointer whitespace-nowrap',
                       filterType === 'cash'
                         ? 'bg-background text-foreground shadow-xs font-bold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -499,13 +499,13 @@ export function StockDividendsTab({
                     type="button"
                     onClick={() => setFilterType('stock')}
                     className={cn(
-                      'px-2 py-0.5 rounded-md transition-all cursor-pointer',
+                      'px-2 py-0.5 rounded-md transition-all cursor-pointer whitespace-nowrap',
                       filterType === 'stock'
                         ? 'bg-background text-foreground shadow-xs font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    Cổ phiếu & Vốn ({stats.rightsCount})
+                    Cổ phiếu &amp; Vốn ({stats.stockOrRightsCount})
                   </button>
                 </div>
               )
@@ -528,38 +528,38 @@ export function StockDividendsTab({
               </p>
             </div>
           ) : dividendSubTab === 'table' ? (
-            /* TAB 1: BẢNG SỰ KIỆN CỔ TỨC (RỘNG RÃI, KHÔNG RỚT DÒNG) */
+            /* TAB 1: BẢNG SỰ KIỆN CỔ TỨC (TABLE-FIXED GỌN GÀNG, HIỂN THỊ TRỌN CỘT THỰC HIỆN) */
             <div className="flex-1 flex flex-col overflow-hidden min-h-0">
-              <div className="flex-1 overflow-y-auto overflow-x-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/40 min-h-0">
-                <table className="w-full text-left border-collapse text-xs">
+              <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/40 min-h-0">
+                <table className="w-full table-fixed text-left border-collapse text-xs">
                   <colgroup>
-                    <col className="w-[95px]" />
-                    <col className="w-auto" />
-                    <col className="w-[105px]" />
+                    <col style={{ width: '90px' }} />
+                    <col style={{ width: 'auto' }} />
+                    <col style={{ width: '94px' }} />
                   </colgroup>
-                  <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-md shadow-2xs">
-                    <tr className="border-b border-border/80 text-[11px] font-bold uppercase tracking-wider text-muted-foreground h-9">
-                      <th className="py-2.5 px-3 sm:px-3.5 whitespace-nowrap">GD KHQ</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">SỰ KIỆN</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap text-left">THỰC HIỆN</th>
+                  <thead className="sticky top-0 z-20 bg-card border-b border-border/80">
+                    <tr className="bg-muted/50 text-[11px] font-bold uppercase tracking-wider text-muted-foreground h-9">
+                      <th className="py-2.5 px-3 whitespace-nowrap">GD KHQ</th>
+                      <th className="py-2.5 px-2.5 whitespace-nowrap">SỰ KIỆN</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap text-right">THỰC HIỆN</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {filteredEvents.map((evt) => (
                       <tr
                         key={evt.id}
-                        className="hover:bg-muted/40 transition-colors group cursor-default h-10"
+                        className="hover:bg-muted/40 transition-colors group cursor-default"
                       >
                         {/* Ngày GD KHQ */}
-                        <td className="py-2 px-3 sm:px-3.5 font-mono font-medium text-foreground/85 whitespace-nowrap align-middle">
+                        <td className="py-2.5 px-3 font-mono text-[11.5px] font-medium text-foreground/85 whitespace-nowrap align-middle">
                           {evt.date}
                         </td>
 
-                        {/* Sự kiện (Tiêu đề + Tag cùng dòng) */}
-                        <td className="py-2 px-3 align-middle">
-                          <div className="flex items-center gap-2 whitespace-nowrap overflow-hidden">
+                        {/* Sự kiện (Tự xuống dòng nếu quá dài, không đẩy mất cột Thực hiện) */}
+                        <td className="py-2.5 px-2.5 align-middle">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span
-                              className="font-semibold text-foreground text-xs group-hover:text-primary transition-colors truncate"
+                              className="font-semibold text-foreground text-xs leading-snug group-hover:text-primary transition-colors break-words"
                               title={evt.title}
                             >
                               {evt.title}
@@ -575,8 +575,8 @@ export function StockDividendsTab({
                           </div>
                         </td>
 
-                        {/* Ngày thực hiện */}
-                        <td className="py-2 px-3 font-mono font-medium text-muted-foreground whitespace-nowrap text-left align-middle">
+                        {/* Ngày thực hiện (luôn hiển thị trọn vẹn bên phải) */}
+                        <td className="py-2.5 px-3 font-mono text-[11.5px] font-medium text-muted-foreground whitespace-nowrap text-right align-middle">
                           {evt.execDate !== '—' ? (
                             <span className="text-foreground/85">{evt.execDate}</span>
                           ) : (
@@ -596,7 +596,7 @@ export function StockDividendsTab({
               </div>
             </div>
           ) : (
-            /* TAB 2: BIỂU ĐỒ & NHẬN ĐỊNH CHÍNH SÁCH (TRỰC QUAN, RỘNG RÃI) */
+            /* TAB 2: BIỂU ĐỒ & NHẬN ĐỊNH CHÍNH SÁCH */
             <div className="flex-1 flex flex-col justify-between p-3.5 sm:p-4 overflow-y-auto space-y-3 min-h-0 scrollbar-thin">
               {/* Biểu đồ 1: Cổ tức bằng tiền (đ) */}
               <div className="rounded-xl border border-border/70 bg-card p-3 shadow-2xs flex flex-col h-[200px] shrink-0">
@@ -667,7 +667,7 @@ export function StockDividendsTab({
                 <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-border/40 shrink-0">
                   <h4 className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
                     <Award className="size-3.5" />
-                    <span>Cổ tức bằng cổ phiếu & Thưởng (%)</span>
+                    <span>Cổ tức bằng cổ phiếu &amp; Thưởng (%)</span>
                   </h4>
                   <span className="text-[10px] font-mono text-muted-foreground font-semibold">
                     Theo năm
@@ -762,7 +762,7 @@ export function StockDividendsTab({
                   <div className="rounded-lg bg-muted/40 p-2 border border-border/50">
                     <span className="text-[10px] font-medium text-muted-foreground block">Cơ cấu chính sách vốn</span>
                     <span className="font-mono text-xs font-bold text-purple-400">
-                      {stats.cashCount} tiền · {stats.rightsCount} vốn
+                      {stats.cashCount} tiền · {stats.stockOrRightsCount} CP/vốn
                     </span>
                   </div>
                 </div>
@@ -775,7 +775,6 @@ export function StockDividendsTab({
             </div>
           )}
         </div>
-
       </div>
     </div>
   )

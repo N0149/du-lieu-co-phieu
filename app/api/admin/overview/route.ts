@@ -7,8 +7,9 @@ import { isAdminEmail } from '@/lib/admin-auth'
 import {
   getAllUsers,
   getTrafficOverview,
-  getTopWatchlistStocks,
+  getWatchlistSummary,
   recordUserSession,
+  recordUserActivity,
 } from '@/lib/analytics-service'
 
 export const dynamic = 'force-dynamic'
@@ -40,14 +41,15 @@ export async function GET(request: Request) {
       )
     }
 
-    // Ghi nhận phiên làm việc của admin
+    // Ghi nhận phiên & hoạt động tức thời của admin (await để dữ liệu cập nhật ngay)
     recordUserSession(user)
+    await recordUserActivity(user.id)
 
     // Lấy dữ liệu song song
-    const [userRes, traffic, topStocks] = await Promise.all([
+    const [userRes, traffic, watchlistSummary] = await Promise.all([
       getAllUsers(),
       getTrafficOverview(),
-      getTopWatchlistStocks(),
+      getWatchlistSummary(),
     ])
 
     return NextResponse.json({
@@ -62,7 +64,8 @@ export async function GET(request: Request) {
       usersSource: userRes.source,
       users: userRes.users,
       traffic,
-      topStocks,
+      topStocks: watchlistSummary.topStocks,
+      watchlistSummary,
       timestamp: new Date().toISOString(),
     })
   } catch (err: any) {
