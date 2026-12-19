@@ -1,6 +1,6 @@
 import React from 'react'
 import { formatBillionVnd, type MarketSummary } from '@/lib/industry-types'
-import { TrendingUp, Layers, DollarSign, PieChart, Activity, Building2, Percent } from 'lucide-react'
+import { TrendingUp, Layers, DollarSign, PieChart, Activity, Building2 } from 'lucide-react'
 
 interface IndustryOverviewCardsProps {
   summary: MarketSummary
@@ -30,7 +30,7 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: 'P/E THỊ TRƯỜNG',
       value: summary.pe.toFixed(2),
-      subLabel: isExcluded ? 'P/E sau khi loại trừ' : 'Định giá P/E vốn hóa bình quân',
+      subLabel: isExcluded ? 'P/E Harmonic sau loại trừ' : 'Định giá P/E vốn hóa bình quân',
       icon: Activity,
       color: isExcluded ? 'text-emerald-400' : 'text-amber-400',
       bgColor: isExcluded ? 'bg-emerald-500/10' : 'bg-amber-500/10',
@@ -39,7 +39,7 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: 'P/B THỊ TRƯỜNG',
       value: summary.pb.toFixed(2),
-      subLabel: isExcluded ? 'P/B sau khi loại trừ' : 'Định giá P/B vốn hóa bình quân',
+      subLabel: isExcluded ? 'P/B Harmonic sau loại trừ' : 'Định giá P/B vốn hóa bình quân',
       icon: PieChart,
       color: isExcluded ? 'text-emerald-400' : 'text-purple-400',
       bgColor: isExcluded ? 'bg-emerald-500/10' : 'bg-purple-500/10',
@@ -48,30 +48,36 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: `DOANH THU KỲ ${summary.latestQuarter || 'GẦN NHẤT'}`,
       value: formatBillionVnd(summary.revenue),
-      subLabel:
-        summary.revenueYoy != null
-          ? `Tăng trưởng YoY: ${summary.revenueYoy > 0 ? '+' : ''}${summary.revenueYoy}%`
-          : 'Tổng doanh thu quý',
+      subLabel: isExcluded
+        ? 'Đã loại trừ cổ phiếu chọn'
+        : summary.revenueYoy != null
+        ? `Tăng trưởng YoY: ${summary.revenueYoy > 0 ? '+' : ''}${summary.revenueYoy}%`
+        : 'Tổng doanh thu quý',
       icon: DollarSign,
       color: 'text-cyan-400',
       bgColor: 'bg-cyan-500/10',
-      borderColor: 'border-cyan-500/20',
+      borderColor: isExcluded ? 'border-amber-500/40' : 'border-cyan-500/20',
     },
     {
       label: `LNST KỲ ${summary.latestQuarter || 'GẦN NHẤT'}`,
       value: formatBillionVnd(summary.lnst),
-      subLabel:
-        summary.lnstYoy != null
-          ? `Tăng trưởng YoY: ${summary.lnstYoy > 0 ? '+' : ''}${summary.lnstYoy}%`
-          : 'Lợi nhuận sau thuế quý',
+      subLabel: isExcluded
+        ? 'Đã loại trừ cổ phiếu chọn'
+        : summary.lnstYoy != null
+        ? `Tăng trưởng YoY: ${summary.lnstYoy > 0 ? '+' : ''}${summary.lnstYoy}%`
+        : 'Lợi nhuận sau thuế quý',
       icon: TrendingUp,
       color: 'text-rose-400',
       bgColor: 'bg-rose-500/10',
-      borderColor: 'border-rose-500/20',
+      borderColor: isExcluded ? 'border-amber-500/40' : 'border-rose-500/20',
     },
   ]
 
-  const hasRatios = summary.roe != null || summary.roa != null || summary.grossMargin != null || summary.netMargin != null
+  const hasRatios =
+    summary.roe != null ||
+    summary.roa != null ||
+    summary.grossMargin != null ||
+    summary.netMargin != null
 
   return (
     <div className="space-y-3">
@@ -110,20 +116,34 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
       {hasRatios && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-xl border border-white/8 bg-[#161a23]/60 p-2.5 shadow-sm backdrop-blur-sm">
           <div className="flex items-center justify-between px-3 py-1 border-r border-white/5 last:border-none">
-            <span className="text-[11px] font-semibold text-[#8B98A5]">ROE:</span>
-            <span className="text-xs font-bold text-emerald-400">{summary.roe?.toFixed(2)}%</span>
+            <span className="text-[11px] font-semibold text-[#8B98A5]">
+              ROE{isExcluded ? ' (TT)' : ''}:
+            </span>
+            <span className="text-xs font-bold text-emerald-400">
+              {summary.roe != null ? `${summary.roe.toFixed(2)}%` : '—'}
+            </span>
           </div>
           <div className="flex items-center justify-between px-3 py-1 border-r border-white/5 last:border-none">
-            <span className="text-[11px] font-semibold text-[#8B98A5]">ROA:</span>
-            <span className="text-xs font-bold text-emerald-400">{summary.roa?.toFixed(2)}%</span>
+            <span className="text-[11px] font-semibold text-[#8B98A5]">
+              ROA{isExcluded ? ' (TT)' : ''}:
+            </span>
+            <span className="text-xs font-bold text-emerald-400">
+              {summary.roa != null ? `${summary.roa.toFixed(2)}%` : '—'}
+            </span>
           </div>
           <div className="flex items-center justify-between px-3 py-1 border-r border-white/5 last:border-none">
-            <span className="text-[11px] font-semibold text-[#8B98A5]">BIÊN LNG:</span>
-            <span className="text-xs font-bold text-emerald-400">{summary.grossMargin?.toFixed(2)}%</span>
+            <span className="text-[11px] font-semibold text-[#8B98A5]">
+              BIÊN LNG{isExcluded ? ' (TT)' : ''}:
+            </span>
+            <span className="text-xs font-bold text-emerald-400">
+              {summary.grossMargin != null ? `${summary.grossMargin.toFixed(2)}%` : '—'}
+            </span>
           </div>
           <div className="flex items-center justify-between px-3 py-1">
             <span className="text-[11px] font-semibold text-[#8B98A5]">BIÊN LN RÒNG:</span>
-            <span className="text-xs font-bold text-emerald-400">{summary.netMargin?.toFixed(2)}%</span>
+            <span className="text-xs font-bold text-emerald-400">
+              {summary.netMargin != null ? `${summary.netMargin.toFixed(2)}%` : '—'}
+            </span>
           </div>
         </div>
       )}

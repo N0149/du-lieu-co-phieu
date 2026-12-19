@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { ArrowUpDown, ArrowUp, ArrowDown, Info } from 'lucide-react'
-import { Fund } from '@/lib/funds-data'
+import { useState, useMemo } from 'react'
+import { ArrowUpDown, ArrowUp, ArrowDown, Info, RotateCcw } from 'lucide-react'
+import type { Fund } from '@/lib/funds-types'
 import { fmtNum, fmtPct } from '@/lib/format'
 
 type SortField = 'nav' | 'ytdReturn' | 'return1Y' | 'return3Y' | 'returnInception' | 'name'
@@ -11,9 +11,10 @@ type SortOrder = 'asc' | 'desc'
 interface FundTableProps {
   funds: Fund[]
   onSelectFund: (fund: Fund) => void
+  onResetFilters?: () => void
 }
 
-export function FundTable({ funds, onSelectFund }: FundTableProps) {
+export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProps) {
   const [sortField, setSortField] = useState<SortField>('ytdReturn')
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc')
 
@@ -22,22 +23,32 @@ export function FundTable({ funds, onSelectFund }: FundTableProps) {
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
     } else {
       setSortField(field)
-      setSortOrder('desc')
+      setSortOrder(field === 'name' ? 'asc' : 'desc')
     }
   }
 
-  const sortedFunds = [...funds].sort((a, b) => {
-    let aVal = a[sortField] ?? -999999
-    let bVal = b[sortField] ?? -999999
+  const sortedFunds = useMemo(() => {
+    return [...funds].sort((a, b) => {
+      if (sortField === 'name') {
+        const cmp = a.code.localeCompare(b.code)
+        return sortOrder === 'asc' ? cmp : -cmp
+      }
 
-    if (typeof aVal === 'string') {
+      const aVal = a[sortField]
+      const bVal = b[sortField]
+      const aValid = typeof aVal === 'number' && Number.isFinite(aVal)
+      const bValid = typeof bVal === 'number' && Number.isFinite(bVal)
+
+      // Luôn đẩy các quỹ chưa có dữ liệu (null) xuống cuối bảng bất kể asc hay desc
+      if (aValid && !bValid) return -1
+      if (!aValid && bValid) return 1
+      if (!aValid && !bValid) return 0
+
       return sortOrder === 'asc'
-        ? (aVal as string).localeCompare(bVal as string)
-        : (bVal as string).localeCompare(aVal as string)
-    }
-
-    return sortOrder === 'asc' ? (aVal as number) - (bVal as number) : (bVal as number) - (aVal as number)
-  })
+        ? (aVal as number) - (bVal as number)
+        : (bVal as number) - (aVal as number)
+    })
+  }, [funds, sortField, sortOrder])
 
   const getSortIcon = (field: SortField) => {
     if (sortField !== field) {
@@ -136,8 +147,18 @@ export function FundTable({ funds, onSelectFund }: FundTableProps) {
           <tbody className="divide-y divide-white/6 text-[#D0D7DE]">
             {sortedFunds.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-[#8B949E]">
-                  Không tìm thấy quỹ mở phù hợp với bộ lọc hiện tại.
+                <td colSpan={7} className="py-10 text-center text-[#8B949E]">
+                  <p>Không tìm thấy quỹ mở phù hợp với bộ lọc hiện tại.</p>
+                  {onResetFilters && (
+                    <button
+                      type="button"
+                      onClick={onResetFilters}
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="size-3.5" />
+                      <span>Đặt lại bộ lọc</span>
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (
@@ -147,7 +168,6 @@ export function FundTable({ funds, onSelectFund }: FundTableProps) {
                   onClick={() => onSelectFund(fund)}
                   className="group cursor-pointer transition-colors hover:bg-white/[0.04]"
                 >
-                  {/* Tên Quỹ */}
                   <td className="py-3 pl-5 pr-3">
                     <div className="flex items-center gap-2.5">
                       <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 font-mono text-xs font-bold text-blue-400 border border-blue-500/20 group-hover:border-blue-400/50">
@@ -161,84 +181,72 @@ export function FundTable({ funds, onSelectFund }: FundTableProps) {
                           <span className="text-[11px] text-[#8B949E]">-</span>
                           {getCategoryBadge(fund.category)}
                         </div>
-                        <div className="text-[11px] text-[#8B949E] line-clamp-1">
-                          {fund.name}
-                        </div>
+                        <div className="text-[11px] text-[#8B949E] line-clamp-1">{fund.name}</div>
                       </div>
                     </div>
                   </td>
 
-                  {/* Tổ chức phát hành */}
                   <td className="py-3 px-3 font-medium text-[#9EACB9]">
                     <span className="inline-block rounded bg-white/5 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#D0D7DE]">
                       {fund.issuer}
                     </span>
                   </td>
 
-                  {/* NAV */}
                   <td className="py-3 px-3 text-right">
-                    <div className="font-mono font-bold text-[#F0F3F6]">
-                      {fmtNum(fund.nav, 0)} đ
-                    </div>
-                    <div className="text-[10px] text-[#8B949E]">
-                      Theo NAV {fund.navDate}
-                    </div>
+                    <div className="font-mono font-bold text-[#F0F3F6]">{fmtNum(fund.nav, 0)} đ</div>
+                    <div className="text-[10px] text-[#8B949E]">Theo NAV {fund.navDate}</div>
                   </td>
 
-                  {/* Lợi nhuận YTD */}
                   <td className="py-3 px-3 text-right font-mono font-semibold">
                     <span
                       className={`inline-block px-1.5 py-0.5 rounded ${
                         fund.ytdReturn == null
                           ? 'text-[#8B949E]'
                           : fund.ytdReturn >= 0
-                          ? 'text-emerald-400 bg-emerald-500/10'
-                          : 'text-rose-400 bg-rose-500/10'
+                            ? 'text-emerald-400 bg-emerald-500/10'
+                            : 'text-rose-400 bg-rose-500/10'
                       }`}
                     >
                       {fmtPct(fund.ytdReturn, 2)}
                     </span>
                   </td>
 
-                  {/* Lợi nhuận 1 năm */}
                   <td className="py-3 px-3 text-right font-mono font-semibold">
                     <span
                       className={
                         fund.return1Y == null
                           ? 'text-[#8B949E]'
                           : fund.return1Y >= 0
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
+                            ? 'text-emerald-400'
+                            : 'text-rose-400'
                       }
                     >
                       {fmtPct(fund.return1Y, 2)}
                     </span>
                   </td>
 
-                  {/* Lợi nhuận 3 năm */}
                   <td className="py-3 px-3 text-right font-mono font-semibold">
                     <span
                       className={
                         fund.return3Y == null
                           ? 'text-[#8B949E]'
                           : fund.return3Y >= 0
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
+                            ? 'text-emerald-400'
+                            : 'text-rose-400'
                       }
                     >
                       {fmtPct(fund.return3Y, 2)}
                     </span>
                   </td>
 
-                  {/* Lợi nhuận từ khi thành lập */}
                   <td className="py-3 pl-3 pr-5 text-right font-mono font-semibold">
                     <span
                       className={
                         fund.returnInception == null
                           ? 'text-[#8B949E]'
                           : fund.returnInception >= 0
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
+                            ? 'text-emerald-400'
+                            : 'text-rose-400'
                       }
                       title={`Từ ngày ${fund.inceptionDate || 'IPO'}`}
                     >

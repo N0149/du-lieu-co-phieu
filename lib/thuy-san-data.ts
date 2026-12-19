@@ -23,11 +23,13 @@ export interface SeafoodStockIntel {
     feedSelfSufficient: boolean;
   };
   q2Actual: {
+    periodLabel?: string;
     revenue: number; // Tỷ VNĐ
     netProfit: number; // Tỷ VNĐ
     growthYoY: number; // %
   };
   q3Forecast: {
+    periodLabel?: string;
     rating: 'TĂNG TRƯỞNG MẠNH' | 'TĂNG TRƯỞNG TÍCH CỰC' | 'KHẢ QUAN' | 'ĐI NGANG' | 'THẬN TRỌNG';
     ratingBadgeColor: 'emerald' | 'teal' | 'cyan' | 'amber' | 'rose';
     revenueEst: number; // Tỷ VNĐ

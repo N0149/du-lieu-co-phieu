@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
+import { readLiveJsonFile } from './live-json-cache'
 
 export type CorporateDisclosure = {
   id: string
@@ -26,13 +27,12 @@ export type CorporateDisclosure = {
   is_important: number
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data')
+const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'data')
 const DB_PATH = path.join(DATA_DIR, 'corporate_disclosures.db')
 const SNAPSHOT_PATH = path.join(DATA_DIR, 'disclosures_snapshot.json')
 const SNAPSHOT_30D_PATH = path.join(DATA_DIR, 'disclosures_30d.json')
+const EXCHANGES_PATH = path.join(DATA_DIR, 'stock_exchanges.json')
 
-let cachedSnapshot: CorporateDisclosure[] | null = null
-let cachedSnapshot30d: CorporateDisclosure[] | null = null
 let dbInstance: DatabaseSync | null = null
 
 // In-memory cache cho Live Disclosures (lưu trên globalThis để giữ cache qua các lần HMR)
@@ -50,18 +50,8 @@ const liveSymbolDisclosuresMap = globalForDisclosures.__liveSymbolDisclosuresMap
 const LIVE_TTL_MS = 3 * 60 * 1000 // 3 phút cache
 const DEFAULT_LIVE_PAGES = 12 // ~360 tin mới nhất (~3-5 ngày giao dịch gần nhất)
 
-let stockExchangesCache: Record<string, string> | null = null
 function loadStockExchanges(): Record<string, string> {
-  if (!stockExchangesCache) {
-    try {
-      const exPath = path.join(DATA_DIR, 'stock_exchanges.json')
-      if (fs.existsSync(exPath)) {
-        stockExchangesCache = JSON.parse(fs.readFileSync(exPath, 'utf-8'))
-      }
-    } catch {}
-    stockExchangesCache = stockExchangesCache || {}
-  }
-  return stockExchangesCache
+  return readLiveJsonFile<Record<string, string>>(EXCHANGES_PATH, {})
 }
 
 function getStockExchange(symbol: string): string {
@@ -463,11 +453,12 @@ export async function fetchLiveDisclosuresForSymbol(symbol: string, forceRefresh
       liveSymbolDisclosuresMap.set(sym, { data: records, timestamp: Date.now() })
     }
 
-    // Tự động lưu vào SQLite để các lần sau nạp tức thì (nếu môi trường cho phép ghi)
+    // Tự động lưu vào SQLite để các lần sau nạp tức thì (dùng WAL + busy_timeout tránh database is locked)
     let writeDb: DatabaseSync | null = null
     try {
       if (fs.existsSync(DB_PATH) && records.length > 0) {
         writeDb = new DatabaseSync(DB_PATH)
+        writeDb.exec('PRAGMA busy_timeout = 3000; PRAGMA journal_mode = WAL;')
         const stmt = writeDb.prepare(`
           INSERT INTO disclosures (
             id, symbol, exchange, company_name, title, doc_type, doc_type_label,
@@ -512,6 +503,9 @@ function getDisclosuresDb(): DatabaseSync | null {
   try {
     if (fs.existsSync(DB_PATH)) {
       dbInstance = new DatabaseSync(DB_PATH, { readOnly: true })
+      try {
+        dbInstance.exec('PRAGMA busy_timeout = 3000;')
+      } catch {}
       return dbInstance
     }
   } catch (err) {
@@ -521,31 +515,12 @@ function getDisclosuresDb(): DatabaseSync | null {
 }
 
 function loadSnapshot(): CorporateDisclosure[] {
-  if (cachedSnapshot) return cachedSnapshot
-  try {
-    if (fs.existsSync(SNAPSHOT_PATH)) {
-      const raw = fs.readFileSync(SNAPSHOT_PATH, 'utf-8')
-      cachedSnapshot = JSON.parse(raw) as CorporateDisclosure[]
-      return cachedSnapshot || []
-    }
-  } catch (err) {
-    console.warn('[Disclosures] Error reading snapshot:', err)
-  }
-  return []
+  return readLiveJsonFile<CorporateDisclosure[]>(SNAPSHOT_PATH, [])
 }
 
 function loadSnapshot30d(): CorporateDisclosure[] {
-  if (cachedSnapshot30d) return cachedSnapshot30d
-  try {
-    if (fs.existsSync(SNAPSHOT_30D_PATH)) {
-      const raw = fs.readFileSync(SNAPSHOT_30D_PATH, 'utf-8')
-      cachedSnapshot30d = JSON.parse(raw) as CorporateDisclosure[]
-      return cachedSnapshot30d || []
-    }
-  } catch (err) {
-    console.warn('[Disclosures] Error reading 30d snapshot:', err)
-  }
-  return loadSnapshot()
+  const data = readLiveJsonFile<CorporateDisclosure[]>(SNAPSHOT_30D_PATH, [])
+  return data.length > 0 ? data : loadSnapshot()
 }
 
 /**

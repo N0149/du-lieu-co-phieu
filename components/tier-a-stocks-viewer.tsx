@@ -545,7 +545,7 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
                         </button>
 
                         <Link
-                          href={`/ticker/${stock.ticker}`}
+                          href={`/stock/${stock.ticker}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-secondary px-2 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-teal-500 hover:text-slate-950"
                         >
                           <span>Mã CP</span>

@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useState, useMemo } from "react";
+import { Suspense, useCallback, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { fmtPrice, fmtPct } from "@/lib/format";
 import type { LiteStockItem } from "@/lib/stock-utils";
+import type { AnalystReportStats } from "@/lib/analyst-reports-stats";
 import {
   Search,
   ArrowLeft,
@@ -304,7 +305,95 @@ function getReportCategory(
   };
 }
 
-export function BaoCaoClient({ liteStocks = [] }: { liteStocks?: Pick<LiteStockItem, "t" | "s">[] }) {
+const EMPTY_STATS: AnalystReportStats = {
+  company: 0,
+  companyStocks: 0,
+  industry: 0,
+  macro: 0,
+  strategy: 0,
+  bond: 0,
+  ir: 0,
+  macroStrategyTotal: 0,
+  bondIrTotal: 0,
+  rnav: 0,
+};
+
+function ReportsGuestPreview({ stats }: { stats: AnalystReportStats }) {
+  const sampleRows = [
+    { symbol: "HPG", title: "Cập nhật KQKD & Tiến độ Dung Quất 2 — Biên LNG hồi phục", source: "SSI Research", rec: "MUA", date: "18/12/2026" },
+    { symbol: "FPT", title: "Động lực tăng trưởng mảng AI Factory & Doanh thu CNTT toàn cầu", source: "Vietcap", rec: "KHẢ QUAN", date: "17/12/2026" },
+    { symbol: "VCB", title: "Chất lượng tài sản dẫn đầu ngành, NIM ổn định trong chu kỳ mới", source: "HSC", rec: "MUA", date: "16/12/2026" },
+    { symbol: "MWG", title: "Bách Hóa Xanh mở rộng điểm hòa vốn và tối ưu chi phí vận hành", source: "VNDIRECT", rec: "KHẢ QUAN", date: "15/12/2026" },
+    { symbol: "GMD", title: "Sản lượng container qua cụm cảng Hải Phòng & Gemalink tăng mạnh", source: "MBS", rec: "MUA", date: "14/12/2026" },
+  ];
+
+  return (
+    <div className="space-y-4 select-none pointer-events-none">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-border bg-card p-3.5">
+          <div className="text-[11px] text-muted-foreground">Báo cáo Doanh nghiệp</div>
+          <div className="mt-1 text-xl font-bold font-mono text-emerald-400">
+            {stats.company.toLocaleString("vi-VN")}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            {stats.companyStocks > 0 ? `${stats.companyStocks} mã cổ phiếu` : "Đa dạng CTCK"}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5">
+          <div className="text-[11px] text-muted-foreground">Báo cáo Ngành</div>
+          <div className="mt-1 text-xl font-bold font-mono text-foreground">
+            {stats.industry.toLocaleString("vi-VN")}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">50+ phân ngành</div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5">
+          <div className="text-[11px] text-muted-foreground">Vĩ mô & Trái phiếu</div>
+          <div className="mt-1 text-xl font-bold font-mono text-foreground">
+            {(stats.macroStrategyTotal + stats.bondIrTotal).toLocaleString("vi-VN")}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">Chiến lược & Tin IR</div>
+        </div>
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5">
+          <div className="text-[11px] text-amber-300">Định giá RNAV (VIP)</div>
+          <div className="mt-1 text-xl font-bold font-mono text-amber-400">
+            {stats.rnav.toLocaleString("vi-VN")}
+          </div>
+          <div className="text-[11px] text-amber-300/80 mt-0.5">Bóc tách tài sản ngầm</div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="divide-y divide-border/50">
+          {sampleRows.map((row) => (
+            <div key={row.symbol} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono font-bold text-emerald-400">
+                  {row.symbol}
+                </span>
+                <span className="truncate font-medium text-foreground">{row.title}</span>
+              </div>
+              <div className="hidden sm:flex items-center gap-3 shrink-0 text-muted-foreground">
+                <span>{row.source}</span>
+                <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                  {row.rec}
+                </span>
+                <span className="font-mono">{row.date}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BaoCaoClient({
+  liteStocks = [],
+  initialStats,
+}: {
+  liteStocks?: Pick<LiteStockItem, "t" | "s">[];
+  initialStats?: AnalystReportStats;
+}) {
   return (
     <Suspense
       fallback={
@@ -313,14 +402,20 @@ export function BaoCaoClient({ liteStocks = [] }: { liteStocks?: Pick<LiteStockI
         </div>
       }
     >
-      <ReportsPageInner liteStocks={liteStocks} />
+      <ReportsPageInner liteStocks={liteStocks} initialStats={initialStats} />
     </Suspense>
   );
 }
 
 export type MainTab = "company" | "industry" | "macro" | "bond_ir" | "rnav";
 
-function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" | "s">[] }) {
+function ReportsPageInner({
+  liteStocks,
+  initialStats,
+}: {
+  liteStocks: Pick<LiteStockItem, "t" | "s">[];
+  initialStats?: AnalystReportStats;
+}) {
   const searchParams = useSearchParams();
   const tickerParam = searchParams.get("ticker") ?? "";
   const searchParam = searchParams.get("search") ?? "";
@@ -335,23 +430,31 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
     return "company";
   });
 
-  const [stats, setStats] = useState({
-    company: 3994,
-    industry: 485,
-    macroStrategyTotal: 50,
-    bondIrTotal: 50,
-  });
+  const [stats, setStats] = useState<AnalystReportStats>(initialStats ?? EMPTY_STATS);
 
-  const { isVip } = useAuth();
+  const { isLoggedIn, isVip } = useAuth();
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({});
 
-  // Ẩn số điểm định giá trong tiêu đề báo cáo độc quyền đối với thành viên chưa nâng VIP
+  const handleSelectMainTab = useCallback((nextTab: MainTab) => {
+    setMainTab(nextTab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (nextTab === "company") {
+        url.searchParams.delete("view");
+      } else {
+        url.searchParams.set("view", nextTab);
+        url.searchParams.delete("ticker");
+      }
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  }, []);
+
+  // Làm sạch đuôi .docx cho mọi người dùng và ẩn số điểm định giá đối với thành viên chưa nâng VIP
   const sanitizeReportTitle = (title: string) => {
-    if (isVip) return title;
-    return title
-      .replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, '· 🔒 ??? Điểm')
-      .replace(/\.docx$/i, '');
+    const clean = title.replace(/\.docx$/i, "").trim();
+    if (isVip) return clean;
+    return clean.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, "· 🔒 ??? Điểm");
   };
 
   const [reports, setReports] = useState<Report[]>([]);
@@ -365,6 +468,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
   }, [liteStocks]);
 
   useEffect(() => {
+    if (initialStats && initialStats.company > 0) return;
     fetch("/api/analyst-reports?type=stats")
       .then((res) => res.json())
       .then((data) => {
@@ -373,7 +477,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
         }
       })
       .catch(() => {});
-  }, []);
+  }, [initialStats]);
 
   useEffect(() => {
     if (tickerParam) {
@@ -385,14 +489,20 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
   }, [tickerParam, searchParam]);
 
   useEffect(() => {
-    fetch("/api/reports")
+    if (!isLoggedIn || mainTab !== "rnav") return;
+    const controller = new AbortController();
+    setLoading(true);
+    fetch("/api/reports", { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setReports(data);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch((err) => {
+        if (err?.name !== "AbortError") setLoading(false);
+      });
+    return () => controller.abort();
+  }, [isLoggedIn, isVip, mainTab]);
 
   const categorizedReports = useMemo(() => {
     return reports.map((r) => {
@@ -473,6 +583,12 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
     return filteredAndSortedReports.slice(0, 6);
   }, [isVip, filteredAndSortedReports]);
 
+  const rnavCount = reports.length || stats.rnav;
+  const totalCompanyLabel = stats.company > 0 ? stats.company.toLocaleString("vi-VN") : "5.600+";
+  const totalAllReports =
+    stats.company + stats.industry + stats.macroStrategyTotal + stats.bondIrTotal + rnavCount;
+  const totalAllLabel = totalAllReports > 0 ? `${totalAllReports.toLocaleString("vi-VN")}+` : "6.500+";
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <SiteHeader />
@@ -495,7 +611,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
               <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl flex items-center gap-2.5">
                 Kho Báo Cáo Phân Tích
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
-                  <Sparkles className="size-3" /> Cập nhật 2026
+                  <Sparkles className="size-3" /> Cập nhật liên tục
                 </span>
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -508,7 +624,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
           <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-t border-border/50 pt-4">
             <button
               type="button"
-              onClick={() => setMainTab("company")}
+              onClick={() => handleSelectMainTab("company")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap",
                 mainTab === "company"
@@ -530,7 +646,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
 
             <button
               type="button"
-              onClick={() => setMainTab("industry")}
+              onClick={() => handleSelectMainTab("industry")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap",
                 mainTab === "industry"
@@ -552,7 +668,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
 
             <button
               type="button"
-              onClick={() => setMainTab("macro")}
+              onClick={() => handleSelectMainTab("macro")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap",
                 mainTab === "macro"
@@ -574,7 +690,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
 
             <button
               type="button"
-              onClick={() => setMainTab("bond_ir")}
+              onClick={() => handleSelectMainTab("bond_ir")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap",
                 mainTab === "bond_ir"
@@ -596,7 +712,7 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
 
             <button
               type="button"
-              onClick={() => setMainTab("rnav")}
+              onClick={() => handleSelectMainTab("rnav")}
               className={cn(
                 "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap",
                 mainTab === "rnav"
@@ -615,22 +731,23 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                   mainTab === "rnav" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
                 )}
               >
-                {reports.length}
+                {rnavCount.toLocaleString("vi-VN")}
               </span>
             </button>
           </div>
         </div>
 
-        {/* NỘI DUNG THEO TAB ĐƯỢC CHỌN (TƯƠNG TỰ WIDATA) - BẢO VỆ BỞI AUTHGATE */}
+        {/* NỘI DUNG THEO TAB ĐƯỢC CHỌN - BẢO VỆ BỞI AUTHGATE VỚI PREVIEW NHẸ */}
         <AuthGate
           variant="blur"
-          blurHeight={280}
+          blurHeight={320}
+          preview={<ReportsGuestPreview stats={stats} />}
           title="Đăng nhập để xem Kho Báo Cáo Phân Tích Toàn Diện"
-          subtitle="Tạo tài khoản miễn phí trong 3 giây bằng Google để tra cứu hơn 4.000 báo cáo phân tích doanh nghiệp, báo cáo ngành và vĩ mô từ các CTCK hàng đầu."
+          subtitle={`Tạo tài khoản miễn phí trong 3 giây bằng Google để tra cứu ${totalAllLabel} báo cáo phân tích doanh nghiệp, báo cáo ngành và vĩ mô từ các CTCK hàng đầu.`}
           features={[
-            "Tra cứu hơn 4.000+ báo cáo phân tích doanh nghiệp từ các CTCK",
-            "Báo cáo ngành chuyên sâu (Bất động sản, Thép, Ngân hàng, Bán lẻ...)",
-            "Định giá độc quyền RNAV và các phân tích cơ bản chuyên biệt",
+            `Tra cứu ${totalCompanyLabel} báo cáo phân tích doanh nghiệp từ các CTCK hàng đầu`,
+            `Hơn ${stats.industry > 0 ? stats.industry.toLocaleString("vi-VN") : "600"} báo cáo ngành chuyên sâu (Bất động sản, Thép, Ngân hàng, Bán lẻ...)`,
+            `${rnavCount > 0 ? rnavCount.toLocaleString("vi-VN") : "190+"} báo cáo định giá độc quyền RNAV và phân tích cơ bản chuyên biệt`,
           ]}
           ctaText="Đăng nhập tài khoản miễn phí"
         >
@@ -673,7 +790,9 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                   >
                     <option value="newest">📅 Mới cập nhật nhất</option>
                     <option value="oldest">📅 Cũ nhất</option>
-                    <option value="upside">📈 Upside cao nhất</option>
+                    <option value="upside" disabled={!isVip}>
+                      {isVip ? "📈 Upside cao nhất" : "🔒 Upside cao nhất (VIP)"}
+                    </option>
                   </select>
                 </div>
               </div>
@@ -725,13 +844,16 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                     </>
                   )}
                 </span>
-                {tab !== "all" && (
+                {(tab !== "all" || search.trim() !== "") && (
                   <button
                     type="button"
-                    onClick={() => setTab("all")}
+                    onClick={() => {
+                      setTab("all");
+                      setSearch("");
+                    }}
                     className="text-emerald-400 hover:underline cursor-pointer"
                   >
-                    Xóa bộ lọc danh mục
+                    Đặt lại bộ lọc
                   </button>
                 )}
               </div>
@@ -843,9 +965,9 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                               </h2>
                             </div>
 
-                            {report.targetPrice != null && (
+                            {(isVip ? report.targetPrice != null : Boolean(report.ticker)) && (
                               <div className="mt-3.5 flex items-center justify-between border-t border-border/50 pt-2.5 text-xs font-medium">
-                                {isVip ? (
+                                {isVip && report.targetPrice != null ? (
                                   <>
                                     <span className="text-muted-foreground">
                                       Giá MT:{" "}
@@ -885,7 +1007,19 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                     ) : (
                       <div className="col-span-full rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
                         <FileText className="mx-auto mb-2 size-8 text-muted-foreground/50" />
-                        Không tìm thấy bài viết phù hợp trong danh mục được chọn.
+                        <p>Không tìm thấy bài viết phù hợp trong danh mục được chọn.</p>
+                        {(tab !== "all" || search.trim() !== "") && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTab("all");
+                              setSearch("");
+                            }}
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 cursor-pointer transition-colors"
+                          >
+                            Đặt lại bộ lọc
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -908,10 +1042,10 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                       </span>
 
                       <h3 className="relative text-lg sm:text-xl font-black text-white mb-2">
-                        Mở Khóa Toàn Bộ 225+ Báo Cáo Định Giá RNAV Độc Quyền
+                        Mở Khóa Toàn Bộ {rnavCount > 0 ? rnavCount.toLocaleString("vi-VN") : "190+"} Báo Cáo Định Giá RNAV Độc Quyền
                       </h3>
                       <p className="relative max-w-lg mx-auto text-xs sm:text-sm text-[#c4b5a5] leading-relaxed mb-5">
-                        Bạn đang xem 6 bài mẫu. Nâng cấp Hội viên VIP (chỉ từ 95.000 đ/tháng) để mở khóa trọn vẹn điểm số định giá lãi kép, giá mục tiêu, upside và chi tiết bóc tách tài sản ngầm của hơn 225 cổ phiếu.
+                        Bạn đang xem 6 bài mẫu. Nâng cấp Hội viên VIP (chỉ từ 95.000 đ/tháng) để mở khóa trọn vẹn điểm số định giá lãi kép, giá mục tiêu, upside và chi tiết bóc tách tài sản ngầm của toàn bộ {rnavCount > 0 ? rnavCount.toLocaleString("vi-VN") : "190+"} báo cáo chuyên sâu.
                       </p>
 
                       {/* Bảng giá 3 gói nhanh */}
@@ -940,8 +1074,8 @@ function ReportsPageInner({ liteStocks }: { liteStocks: Pick<LiteStockItem, "t" 
                         type="button"
                         onClick={() => {
                           setVipModalConfig({
-                            title: "Mở Khóa 225+ Báo Cáo Định Giá RNAV Độc Quyền (VIP)",
-                            subtitle: "Nâng cấp gói Hội viên VIP để xem trọn vẹn điểm số định giá, giá mục tiêu và chi tiết bóc tách tài sản của 225+ cổ phiếu.",
+                            title: `Mở Khóa ${rnavCount > 0 ? rnavCount.toLocaleString("vi-VN") : "190+"} Báo Cáo Định Giá RNAV Độc Quyền (VIP)`,
+                            subtitle: `Nâng cấp gói Hội viên VIP để xem trọn vẹn điểm số định giá, giá mục tiêu và chi tiết bóc tách tài sản của ${rnavCount > 0 ? rnavCount.toLocaleString("vi-VN") : "190+"} báo cáo độc quyền.`,
                           });
                           setVipModalOpen(true);
                         }}

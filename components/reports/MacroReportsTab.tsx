@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Search,
   Download,
@@ -10,8 +10,6 @@ import {
   LayoutList,
   LayoutGrid,
   RotateCcw,
-  Globe2,
-  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +22,15 @@ export interface MacroReportItem {
   category: string;
 }
 
-export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "macro_strategy" | "bond_ir" }) {
+export function MacroReportsTab({
+  subType = "macro_strategy",
+}: {
+  subType?: "macro_strategy" | "bond_ir";
+}) {
   const [reports, setReports] = useState<MacroReportItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -38,51 +41,67 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
 
   const pageSize = 15;
 
-  const fetchReports = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({
-        type: subType,
-        page: String(page),
-        limit: String(pageSize),
-      });
-
-      if (search.trim()) params.set("search", search.trim());
-      if (selectedSource !== "all") params.set("source", selectedSource);
-
-      const res = await fetch(`/api/analyst-reports?${params.toString()}`);
-      const data = await res.json();
-
-      if (data.success) {
-        let list: MacroReportItem[] = data.reports || [];
-        if (categoryFilter !== "all") {
-          list = list.filter((r) => r.category === categoryFilter);
-        }
-        setReports(list);
-        setTotalPages(data.totalPages || 1);
-        setTotalItems(data.total || 0);
-        if (data.availableSources?.length) {
-          setAvailableSources(data.availableSources);
-        }
-      }
-    } catch (e) {
-      console.error("Lỗi tải báo cáo vĩ mô/chiến lược:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Reset toàn bộ bộ lọc khi chuyển giữa tab Vĩ mô/Chiến lược <-> Trái phiếu/Tin IR
   useEffect(() => {
-    fetchReports();
-  }, [page, selectedSource, categoryFilter, subType]);
+    setSearch("");
+    setDebouncedSearch("");
+    setSelectedSource("all");
+    setCategoryFilter("all");
+    setPage(1);
+    setAvailableSources([]);
+  }, [subType]);
 
+  // Debounce từ khóa tìm kiếm (tránh double-fetch lúc mount)
   useEffect(() => {
     const timer = setTimeout(() => {
-      setPage(1);
-      fetchReports();
-    }, 350);
+      setDebouncedSearch(search.trim());
+    }, 320);
     return () => clearTimeout(timer);
   }, [search]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+
+    const params = new URLSearchParams({
+      type: subType,
+      page: String(page),
+      limit: String(pageSize),
+    });
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    if (selectedSource !== "all") params.set("source", selectedSource);
+    if (categoryFilter !== "all") params.set("category", categoryFilter);
+
+    fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.success) return;
+        setReports(data.reports || []);
+        setTotalPages(data.totalPages || 1);
+        setTotalItems(data.total || 0);
+        if (Array.isArray(data.availableSources)) {
+          setAvailableSources(data.availableSources);
+        }
+      })
+      .catch((e) => {
+        if (e?.name !== "AbortError") {
+          console.error("Lỗi tải báo cáo vĩ mô/chiến lược:", e);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [page, selectedSource, categoryFilter, subType, debouncedSearch]);
+
+  const resetFilters = useCallback(() => {
+    setSearch("");
+    setDebouncedSearch("");
+    setSelectedSource("all");
+    setCategoryFilter("all");
+    setPage(1);
+  }, []);
 
   const formatDate = (isoStr: string) => {
     if (!isoStr) return "";
@@ -98,26 +117,33 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
     }
   };
 
+  const hasFilters = Boolean(search.trim() || selectedSource !== "all" || categoryFilter !== "all");
+  const searchPlaceholder =
+    subType === "bond_ir"
+      ? "Tìm báo cáo trái phiếu, lãi suất TPCP, bản tin IR doanh nghiệp (NT2, HPG, FPT...)"
+      : "Tìm theo chủ đề vĩ mô, lãi suất, tỷ giá, GDP, chiến lược thị trường...";
+
   return (
     <div className="flex flex-col gap-5">
       {/* Bộ điều khiển & Tìm kiếm */}
       <div className="rounded-2xl border border-border bg-card/60 p-4 shadow-sm backdrop-blur">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Ô tìm kiếm */}
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Tìm theo chủ đề vĩ mô, lãi suất, tỷ giá, GDP, chiến lược thị trường..."
+              placeholder={searchPlaceholder}
               className="h-10 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
 
-          {/* Bộ lọc Dropdown */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Lọc Thể Loại */}
+            {/* Lọc Thể Loại (server-side trước khi phân trang) */}
             <div className="relative min-w-[170px] flex-1 sm:flex-initial">
               <select
                 value={categoryFilter}
@@ -190,6 +216,18 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
                 <LayoutGrid className="size-4" />
               </button>
             </div>
+
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex h-10 items-center gap-1 rounded-xl border border-border bg-card/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer"
+                title="Đặt lại bộ lọc"
+              >
+                <RotateCcw className="size-3" />
+                <span className="hidden sm:inline">Đặt lại</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -197,10 +235,10 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
       {/* Thông tin số lượng kết quả */}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          Tìm thấy <strong className="font-semibold text-foreground">{totalItems}</strong> báo cáo chuyên sâu
+          Tìm thấy <strong className="font-semibold text-foreground">{totalItems.toLocaleString("vi-VN")}</strong> báo cáo chuyên sâu
         </span>
         <span>
-          Trang {page} / {totalPages}
+          Trang <strong className="text-foreground">{page}</strong> / {totalPages}
         </span>
       </div>
 
@@ -217,8 +255,19 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground">Không tìm thấy báo cáo nào phù hợp</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Vui lòng thử thay đổi từ khóa tìm kiếm.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Vui lòng thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.
+            </p>
           </div>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 cursor-pointer"
+            >
+              <RotateCcw className="size-3.5" /> Xem tất cả báo cáo
+            </button>
+          )}
         </div>
       ) : viewMode === "table" ? (
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -237,14 +286,20 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
                 {reports.map((item) => (
                   <tr key={item.id} className="group transition-colors hover:bg-muted/30">
                     <td className="py-3.5 pl-4 pr-3">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-foreground hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed"
-                      >
-                        {item.title}
-                      </a>
+                      {item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-foreground hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed"
+                        >
+                          {item.title}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-foreground line-clamp-2 leading-relaxed">
+                          {item.title}
+                        </span>
+                      )}
                     </td>
 
                     <td className="py-3.5 px-3 whitespace-nowrap">
@@ -264,7 +319,7 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
                     </td>
 
                     <td className="py-3.5 pr-4 pl-3 text-right whitespace-nowrap">
-                      {item.url && (
+                      {item.url ? (
                         <a
                           href={item.url}
                           target="_blank"
@@ -274,6 +329,8 @@ export function MacroReportsTab({ subType = "macro_strategy" }: { subType?: "mac
                           <Download className="size-3" />
                           <span>PDF</span>
                         </a>
+                      ) : (
+                        <span className="text-muted-foreground/40 text-[11px]">—</span>
                       )}
                     </td>
                   </tr>

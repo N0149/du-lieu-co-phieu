@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { X, ExternalLink, Calendar, PieChart, ShieldCheck } from 'lucide-react'
+import { X, ExternalLink, PieChart, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
-import { Fund } from '@/lib/funds-data'
+import type { Fund } from '@/lib/funds-types'
 import { fmtNum, fmtPct } from '@/lib/format'
 
 interface FundDetailModalProps {
@@ -23,10 +23,15 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
     if (!fund) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
     return () => {
       document.body.style.overflow = prev
+      window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [fund])
+  }, [fund, onClose])
 
   if (!fund || !mounted) return null
 
@@ -45,6 +50,10 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Chi tiết quỹ ${fund.code}`}
+      onClick={onClose}
       className="portal-modal-overlay fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
       style={{ zIndex: 999999 }}
     >
@@ -64,16 +73,16 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                 {getCategoryLabel(fund.category)}
               </span>
             </div>
-            <h2 className="mt-1.5 text-lg font-bold text-[#F0F3F6] sm:text-xl">
-              {fund.name}
-            </h2>
+            <h2 className="mt-1.5 text-lg font-bold text-[#F0F3F6] sm:text-xl">{fund.name}</h2>
             <p className="text-xs text-[#9EACB9]">
               Quản lý bởi: <span className="font-semibold text-emerald-400">{fund.issuer}</span>
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#9EACB9] transition-colors hover:bg-white/10 hover:text-white"
+            aria-label="Đóng cửa sổ"
+            className="rounded-lg p-1.5 text-[#9EACB9] transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <X className="size-5" />
           </button>
@@ -98,8 +107,8 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                   fund.ytdReturn == null
                     ? 'text-[#8B949E]'
                     : fund.ytdReturn >= 0
-                    ? 'text-emerald-400'
-                    : 'text-rose-400'
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
                 }`}
               >
                 {fmtPct(fund.ytdReturn, 2)}
@@ -114,8 +123,8 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                   fund.return1Y == null
                     ? 'text-[#8B949E]'
                     : fund.return1Y >= 0
-                    ? 'text-emerald-400'
-                    : 'text-rose-400'
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
                 }`}
               >
                 {fmtPct(fund.return1Y, 2)}
@@ -130,8 +139,8 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                   fund.return3Y == null
                     ? 'text-[#8B949E]'
                     : fund.return3Y >= 0
-                    ? 'text-emerald-400'
-                    : 'text-rose-400'
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
                 }`}
               >
                 {fmtPct(fund.return3Y, 2)}
@@ -146,8 +155,8 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                   fund.returnInception == null
                     ? 'text-[#8B949E]'
                     : fund.returnInception >= 0
-                    ? 'text-emerald-400'
-                    : 'text-rose-400'
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
                 }`}
               >
                 {fmtPct(fund.returnInception, 2)}
@@ -160,9 +169,11 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
 
           {/* Mô tả & Thông tin quy mô */}
           <div className="rounded-xl border border-white/6 bg-white/[0.02] p-4 text-xs">
-            <p className="leading-relaxed text-[#D0D7DE]">{fund.description}</p>
+            <p className="leading-relaxed text-[#D0D7DE]">
+              {fund.description || 'Quỹ đầu tư mở được quản lý chuyên nghiệp theo quy định UBCKNN.'}
+            </p>
             <div className="mt-3 flex flex-wrap gap-4 pt-3 border-t border-white/6 text-[#9EACB9]">
-              {fund.aumBillionVnd && (
+              {fund.aumBillionVnd != null && fund.aumBillionVnd > 0 && (
                 <div>
                   Quy mô tài sản (AUM):{' '}
                   <span className="font-semibold text-[#F0F3F6]">
@@ -170,7 +181,7 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                   </span>
                 </div>
               )}
-              {fund.managementFee && (
+              {fund.managementFee != null && fund.managementFee > 0 && (
                 <div>
                   Phí quản lý:{' '}
                   <span className="font-semibold text-[#F0F3F6]">
@@ -181,9 +192,7 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
               {fund.inceptionDate && (
                 <div>
                   Ngày thành lập:{' '}
-                  <span className="font-semibold text-[#F0F3F6]">
-                    {fund.inceptionDate}
-                  </span>
+                  <span className="font-semibold text-[#F0F3F6]">{fund.inceptionDate}</span>
                 </div>
               )}
             </div>
@@ -194,11 +203,9 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
             <div className="mb-3 flex items-center justify-between">
               <h4 className="flex items-center gap-2 text-sm font-bold text-[#F0F3F6]">
                 <PieChart className="size-4 text-emerald-400" />
-                Danh mục tài sản & Top cổ phiếu nắm giữ
+                Danh mục tài sản &amp; Top cổ phiếu nắm giữ
               </h4>
-              <span className="text-xs text-[#9EACB9]">
-                {fund.holdings.length} tài sản chính
-              </span>
+              <span className="text-xs text-[#9EACB9]">{fund.holdings.length} tài sản chính</span>
             </div>
 
             {fund.holdings.length === 0 ? (
@@ -218,16 +225,18 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
                   </thead>
                   <tbody className="divide-y divide-white/6">
                     {fund.holdings.map((h, idx) => {
-                      const isStock = !h.symbol.startsWith('TP-') && !h.symbol.match(/\d{4,}/)
+                      const cleanSym = (h.symbol || '').trim().toUpperCase()
+                      // Mã CP Việt Nam hợp lệ là đúng 3 ký tự chữ cái và không phải Trái phiếu
+                      const isStock = /^[A-Z]{3}$/.test(cleanSym) && h.industry !== 'Trái phiếu'
                       return (
                         <tr key={`${h.symbol}-${idx}`} className="hover:bg-white/[0.02]">
                           <td className="py-2.5 pl-4 pr-2 font-mono font-bold">
                             {isStock ? (
                               <Link
-                                href={`/stock/${h.symbol}`}
+                                href={`/stock/${cleanSym}`}
                                 className="text-emerald-400 hover:underline inline-flex items-center gap-1"
                               >
-                                {h.symbol}
+                                {cleanSym}
                                 <ExternalLink className="size-2.5 opacity-70" />
                               </Link>
                             ) : (
@@ -266,14 +275,15 @@ export function FundDetailModal({ fund, onClose }: FundDetailModalProps) {
             <span>Quỹ mở được UBCKNN cấp phép hoạt động</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg bg-white/10 px-4 py-1.5 font-medium text-white transition-colors hover:bg-white/20"
+            className="rounded-lg bg-white/10 px-4 py-1.5 font-medium text-white transition-colors hover:bg-white/20 cursor-pointer"
           >
             Đóng
           </button>
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   )
 }

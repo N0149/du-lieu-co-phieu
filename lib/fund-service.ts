@@ -1,26 +1,22 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
+import { readLiveJsonFile, invalidateLiveJsonFile } from './live-json-cache'
 import {
-  Fund,
-  FundCategory,
-  FundHolding,
-  StockHoldingStats,
-  IndustryHoldingStats,
   FUNDS_DATA,
   TOP_STOCK_HOLDINGS,
   TOP_INDUSTRY_HOLDINGS,
   FUND_ISSUERS,
 } from './funds-data'
+import type {
+  Fund,
+  FundCategory,
+  FundHolding,
+  StockHoldingStats,
+  IndustryHoldingStats,
+  FundSnapshotData,
+} from './funds-types'
 
-export interface FundSnapshotData {
-  lastUpdated: string
-  formattedDate: string
-  fundsCount: number
-  funds: Fund[]
-  topStocks: StockHoldingStats[]
-  topIndustries: IndustryHoldingStats[]
-  issuers: string[]
-}
+export type { FundSnapshotData }
 
 const STOCK_NAMES: Record<string, string> = {
   VIC: 'Tập đoàn Vingroup',
@@ -105,64 +101,44 @@ const STOCK_NAMES: Record<string, string> = {
   NTP: 'Nhựa Tiền Phong',
 }
 
-let memoryCache: { data: FundSnapshotData; expiresAt: number } | null = null
-const CACHE_TTL_MS = 60 * 60 * 1000 // 1 giờ trong RAM
+const SNAPSHOT_PATH = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'funds_snapshot.json',
+)
 
-/**
- * Lấy snapshot dữ liệu quỹ mở (từ RAM cache -> File cache -> Fmarket API -> Baseline data)
- */
-export async function getFundsSnapshot(): Promise<FundSnapshotData> {
-  const now = Date.now()
+function formatVnDate(d: Date): string {
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  return `${day}/${month}/${d.getFullYear()}`
+}
 
-  // 1. Kiểm tra RAM cache
-  if (memoryCache && memoryCache.expiresAt > now) {
-    return memoryCache.data
-  }
-
-  // 2. Kiểm tra File cache (data/funds_snapshot.json)
-  const dataDir = path.join(process.cwd(), 'data')
-  const snapshotPath = path.join(dataDir, 'funds_snapshot.json')
-
-  if (fs.existsSync(snapshotPath)) {
-    try {
-      const raw = fs.readFileSync(snapshotPath, 'utf-8')
-      const parsed = JSON.parse(raw) as FundSnapshotData
-      if (parsed && Array.isArray(parsed.funds) && parsed.funds.length > 0) {
-        memoryCache = {
-          data: parsed,
-          expiresAt: now + CACHE_TTL_MS,
-        }
-        return parsed
-      }
-    } catch (err) {
-      console.error('[getFundsSnapshot] Error reading snapshot file:', err)
-    }
-  }
-
-  // 3. Fallback: sử dụng dữ liệu baseline đầy đủ 69 quỹ từ FUNDS_DATA
-  const baselineDate = new Date()
-  const formattedDate = `${String(baselineDate.getDate()).padStart(2, '0')}/${String(baselineDate.getMonth() + 1).padStart(2, '0')}/${baselineDate.getFullYear()}`
-
-  const fallbackData: FundSnapshotData = {
-    lastUpdated: baselineDate.toISOString(),
-    formattedDate,
+function buildFallbackSnapshot(): FundSnapshotData {
+  const now = new Date()
+  return {
+    lastUpdated: now.toISOString(),
+    formattedDate: formatVnDate(now),
     fundsCount: FUNDS_DATA.length,
     funds: FUNDS_DATA,
     topStocks: TOP_STOCK_HOLDINGS,
     topIndustries: TOP_INDUSTRY_HOLDINGS,
     issuers: FUND_ISSUERS,
   }
-
-  memoryCache = {
-    data: fallbackData,
-    expiresAt: now + CACHE_TTL_MS,
-  }
-
-  return fallbackData
 }
 
 /**
- * Đồng bộ dữ liệu trực tiếp từ Fmarket API, tính toán lại toàn bộ Top Stocks & Top Industries
+ * Lấy snapshot dữ liệu quỹ mở từ RAM cache theo mtimeMs (0ms hit, tự nạp nóng sau 15s khi cron VPS cập nhật).
+ */
+export async function getFundsSnapshot(): Promise<FundSnapshotData> {
+  const live = readLiveJsonFile<FundSnapshotData | null>(SNAPSHOT_PATH, null, 15_000)
+  if (live && Array.isArray(live.funds) && live.funds.length > 0) {
+    return live
+  }
+  return buildFallbackSnapshot()
+}
+
+/**
+ * Đồng bộ dữ liệu trực tiếp từ Fmarket API, tính toán lại toàn bộ Top Stocks & Top Industries.
  */
 export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
   const controller = new AbortController()
@@ -193,7 +169,6 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       throw new Error('Fmarket returned empty fund rows')
     }
 
-    // Tải chi tiết từng quỹ theo batch 10 quỹ song song để lấy Top Holdings & Industries
     const details: Record<number, any> = {}
     for (let i = 0; i < rows.length; i += 10) {
       const chunk = rows.slice(i, i + 10)
@@ -212,7 +187,7 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
             }
           } catch {}
           return null
-        })
+        }),
       )
       for (let j = 0; j < chunk.length; j++) {
         details[chunk[j].id] = results[j]
@@ -224,6 +199,8 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       { symbol: string; name: string; industry: string; fundCount: number; totalWeight: number }
     > = {}
     const industryStats: Record<string, { industry: string; fundCount: number; totalWeight: number }> = {}
+
+    const todayFormatted = formatVnDate(new Date())
 
     const funds: Fund[] = rows.map((r: any) => {
       const det = details[r.id]
@@ -253,7 +230,6 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
 
       const holdings = [...stockHoldings, ...bondHoldings]
 
-      // Thống kê cổ phiếu
       for (const h of stockHoldings) {
         if (!stockCounts[h.symbol]) {
           stockCounts[h.symbol] = {
@@ -268,7 +244,6 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
         stockCounts[h.symbol].totalWeight += h.weight
       }
 
-      // Thống kê phân bổ ngành
       if (det?.productIndustriesHoldingList?.length > 0) {
         for (const ind of det.productIndustriesHoldingList) {
           if (ind.industry) {
@@ -285,34 +260,27 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
         }
       }
 
-      // Ngày cập nhật NAV
       let navDate = ''
       const updateTs = r.productNavChange?.updateAt || r.updateAt
       if (updateTs) {
-        const d = new Date(updateTs)
-        const day = String(d.getDate()).padStart(2, '0')
-        const month = String(d.getMonth() + 1).padStart(2, '0')
-        const year = d.getFullYear()
-        navDate = `${day}/${month}/${year}`
+        navDate = formatVnDate(new Date(updateTs))
       }
 
       let inception = ''
       if (r.firstIssueAt) {
-        const d = new Date(r.firstIssueAt)
-        const day = String(d.getDate()).padStart(2, '0')
-        const month = String(d.getMonth() + 1).padStart(2, '0')
-        const year = d.getFullYear()
-        inception = `${day}/${month}/${year}`
+        inception = formatVnDate(new Date(r.firstIssueAt))
       }
 
-      // Tính YTD chuẩn xác
       let ytd: number | null = r.productNavChange?.navToLastYear ?? null
       if (ytd == null && r.lastYearNav > 0 && r.nav > 0) {
         ytd = Number((((r.nav - r.lastYearNav) / r.lastYearNav) * 100).toFixed(2))
       } else if (ytd == null && r.firstIssueAt) {
         const year = new Date(r.firstIssueAt).getFullYear()
         if (year === new Date().getFullYear()) {
-          ytd = r.productNavChange?.navToEstablish != null ? Number(r.productNavChange.navToEstablish.toFixed(2)) : null
+          ytd =
+            r.productNavChange?.navToEstablish != null
+              ? Number(r.productNavChange.navToEstablish.toFixed(2))
+              : null
         }
       }
 
@@ -325,11 +293,20 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
         issuer: r.owner?.shortName || r.owner?.name || 'Khác',
         issuerFullName: r.owner?.name || '',
         nav: r.nav || 0,
-        navDate: navDate || '09/10/2026',
+        navDate: navDate || todayFormatted,
         ytdReturn: ytd != null ? Number(ytd.toFixed(2)) : null,
-        return1Y: r.productNavChange?.navTo12Months != null ? Number(r.productNavChange.navTo12Months.toFixed(2)) : null,
-        return3Y: r.productNavChange?.navTo36Months != null ? Number(r.productNavChange.navTo36Months.toFixed(2)) : null,
-        returnInception: r.productNavChange?.navToEstablish != null ? Number(r.productNavChange.navToEstablish.toFixed(2)) : null,
+        return1Y:
+          r.productNavChange?.navTo12Months != null
+            ? Number(r.productNavChange.navTo12Months.toFixed(2))
+            : null,
+        return3Y:
+          r.productNavChange?.navTo36Months != null
+            ? Number(r.productNavChange.navTo36Months.toFixed(2))
+            : null,
+        returnInception:
+          r.productNavChange?.navToEstablish != null
+            ? Number(r.productNavChange.navToEstablish.toFixed(2))
+            : null,
         aumBillionVnd: r.issueValue ? Math.round(r.issueValue / 1e9) : undefined,
         managementFee: r.managementFee || 0,
         inceptionDate: inception,
@@ -338,7 +315,6 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       }
     })
 
-    // Top 10 cổ phiếu
     const topStocks: StockHoldingStats[] = Object.values(stockCounts)
       .map((item, idx) => ({
         rank: idx + 1,
@@ -352,7 +328,6 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       .slice(0, 10)
       .map((item, idx) => ({ ...item, rank: idx + 1 }))
 
-    // Top 10 ngành
     const topIndustries: IndustryHoldingStats[] = Object.values(industryStats)
       .map((item, idx) => ({
         rank: idx + 1,
@@ -367,11 +342,9 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
     const issuers = ['Tất cả tổ chức', ...new Set(funds.map((f) => f.issuer).filter(Boolean))]
 
     const now = new Date()
-    const formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`
-
     const snapshot: FundSnapshotData = {
       lastUpdated: now.toISOString(),
-      formattedDate,
+      formattedDate: formatVnDate(now),
       fundsCount: funds.length,
       funds,
       topStocks,
@@ -379,21 +352,18 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       issuers,
     }
 
-    // Lưu vào file cache nếu có quyền
+    // Ghi atomic vào data/funds_snapshot.json và làm mới RAM cache ngay lập tức
     try {
-      const dataDir = path.join(process.cwd(), 'data')
-      if (!fs.existsSync(dataDir)) {
-        fs.mkdirSync(dataDir, { recursive: true })
+      const dataDir = path.dirname(SNAPSHOT_PATH)
+      if (!fs.existsSync(/*turbopackIgnore: true*/ dataDir)) {
+        fs.mkdirSync(/*turbopackIgnore: true*/ dataDir, { recursive: true })
       }
-      fs.writeFileSync(path.join(dataDir, 'funds_snapshot.json'), JSON.stringify(snapshot, null, 2), 'utf-8')
+      const tmpPath = `${SNAPSHOT_PATH}.tmp.${process.pid}`
+      fs.writeFileSync(/*turbopackIgnore: true*/ tmpPath, JSON.stringify(snapshot, null, 2), 'utf-8')
+      fs.renameSync(/*turbopackIgnore: true*/ tmpPath, /*turbopackIgnore: true*/ SNAPSHOT_PATH)
+      invalidateLiveJsonFile(SNAPSHOT_PATH)
     } catch (saveErr) {
       console.warn('[syncFundsFromFmarket] Failed to save snapshot file:', saveErr)
-    }
-
-    // Lưu vào RAM cache
-    memoryCache = {
-      data: snapshot,
-      expiresAt: Date.now() + CACHE_TTL_MS,
     }
 
     return snapshot

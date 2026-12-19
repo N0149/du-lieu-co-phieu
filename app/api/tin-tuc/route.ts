@@ -15,12 +15,11 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('q') || ''
     const source = searchParams.get('source') || 'all'
     const ticker = searchParams.get('ticker') || ''
-    const forceRefresh = searchParams.get('refresh') === 'true'
     const savedParam = searchParams.get('saved') || ''
     const savedIds = savedParam ? savedParam.split(',') : []
 
-    // Fetch news (with in-memory cache)
-    const allNews = await fetchAllFinancialNews(forceRefresh)
+    // Luôn tuân thủ RAM cache, không cho public GET ép cào lại gây chặn IP VPS
+    const allNews = await fetchAllFinancialNews(false)
 
     // Filter items
     const filteredNews = filterNewsItems(allNews, {

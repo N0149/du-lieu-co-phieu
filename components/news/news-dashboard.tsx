@@ -2,17 +2,17 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { StockLink } from '@/components/stock-link'
 import {
   Search,
   Bookmark,
-  BookmarkCheck,
   RefreshCw,
   X,
-  SlidersHorizontal,
   ExternalLink,
   Star,
   Users,
+  AlertCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CorporateDisclosure } from '@/lib/disclosures'
@@ -68,6 +68,25 @@ function parseSortableTime(dateStr: string): number {
 
 type TabType = 'cong-bo' | 'giao-dich-noi-bo' | 'all' | 'thi-truong' | 'co-phieu' | 'saved'
 
+const DOC_TYPE_OPTIONS = [
+  { value: 'ALL', label: 'Tất cả loại văn bản' },
+  { value: 'BCTC_SOAT_XET', label: 'BCTC & Soát xét' },
+  { value: 'CO_TUC', label: 'Cổ tức & Quyền' },
+  { value: 'GIAI_TRINH_KQKD', label: 'Giải trình KQKD' },
+  { value: 'CANH_BAO_KIEM_SOAT', label: 'Cảnh báo & Kiểm soát' },
+  { value: 'DHDCD', label: 'ĐHĐCĐ' },
+  { value: 'NGHI_QUYET_HDQT', label: 'Nghị quyết HĐQT' },
+  { value: 'GIAO_DICH_NOI_BO', label: 'Giao dịch nội bộ' },
+] as const
+
+function resolveTabFromQuery(rawTab: string | null | undefined, fallback: TabType): TabType {
+  if (!rawTab) return fallback
+  if (rawTab === 'cong-bo' || rawTab === 'tai-lieu') return 'cong-bo'
+  if (rawTab === 'giao-dich-noi-bo' || rawTab === 'insider' || rawTab === 'noi-bo') return 'giao-dich-noi-bo'
+  if (rawTab === 'all' || rawTab === 'thi-truong' || rawTab === 'co-phieu' || rawTab === 'saved') return rawTab
+  return fallback
+}
+
 interface NewsDashboardProps {
   initialNews?: NewsSnapshotItem[]
   initialTrending?: { ticker: string; count: number }[]
@@ -76,6 +95,7 @@ interface NewsDashboardProps {
   stockPriceMap?: Record<string, { px: number | null; w1: number | null }>
   defaultTab?: TabType
   initialWatchlist?: string[]
+  initialServerUpdatedAt?: string
 }
 
 function decodeHtmlEntities(str: string): string {
@@ -105,14 +125,42 @@ function decodeHtmlEntities(str: string): string {
     .replace(/&nbsp;/g, ' ')
 }
 
+function formatTimeVN(dateInput: Date | string | number): string {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput)
+  if (isNaN(d.getTime())) return '—'
+  try {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(d)
+  } catch {
+    return ''
+  }
+}
+
+function formatVnDateTimeDisplay(dateStr: string): string {
+  if (!dateStr) return '—'
+  const m = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/)
+  if (m) {
+    const [, y, mo, d, hh, mm] = m
+    if (!hh || (hh === '00' && mm === '00')) {
+      return `${d}/${mo}/${y}`
+    }
+    return `${d}/${mo}/${y} ${hh}:${mm}`
+  }
+  return dateStr
+}
+
 function formatRelativeTime(dateStr: string): string {
   try {
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return 'Vừa xong'
-    const now = new Date()
-    const diffMs = now.getTime() - d.getTime()
-    const diffSec = Math.floor(diffMs / 1000)
-    const diffMin = Math.floor(diffSec / 60)
+    const ms = parseSortableTime(dateStr)
+    if (!ms) return 'Gần đây'
+    const diffMs = Date.now() - ms
+    if (diffMs < 0) return 'Vừa xong'
+    const diffMin = Math.floor(diffMs / 60000)
     const diffHour = Math.floor(diffMin / 60)
     const diffDay = Math.floor(diffHour / 24)
 
@@ -122,8 +170,12 @@ function formatRelativeTime(dateStr: string): string {
     if (diffDay === 1) return '1 ngày trước'
     if (diffDay < 7) return `${diffDay} ngày trước`
 
-    const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`)
-    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`
+    const d = new Date(ms)
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+    }).format(d)
   } catch {
     return 'Gần đây'
   }
@@ -136,8 +188,12 @@ export function NewsDashboard({
   stockPriceMap = {},
   defaultTab = 'cong-bo',
   initialWatchlist = [],
+  initialServerUpdatedAt,
 }: NewsDashboardProps) {
-  const [activeTab, setActiveTab] = useState<TabType>(defaultTab || 'cong-bo')
+  const searchParams = useSearchParams()
+  const resolvedInitialTab = resolveTabFromQuery(searchParams.get('tab'), defaultTab || 'cong-bo')
+
+  const [activeTab, setActiveTab] = useState<TabType>(resolvedInitialTab)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSource, setSelectedSource] = useState<string>('all')
   const [savedIds, setSavedIds] = useState<string[]>([])
@@ -151,15 +207,46 @@ export function NewsDashboard({
   const [watchlistDays, setWatchlistDays] = useState<7 | 14 | 30>(30)
   const [isLoadingWatchlistFeed, setIsLoadingWatchlistFeed] = useState(false)
   const [resolvingLinkId, setResolvingLinkId] = useState<string | null>(null)
+  const [resolveError, setResolveError] = useState<string | null>(null)
   const [discExchange, setDiscExchange] = useState<string>('ALL')
+  const [discDocType, setDiscDocType] = useState<string>('ALL')
   const [discImportantOnly, setDiscImportantOnly] = useState<boolean>(false)
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [visibleCount, setVisibleCount] = useState(40)
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
+  const [lastUpdatedText, setLastUpdatedText] = useState<string>(() =>
+    initialServerUpdatedAt ? formatTimeVN(initialServerUpdatedAt) : ''
+  )
   const [, setTick] = useState(0)
   const [mounted, setMounted] = useState(false)
   const [insiderRefreshTrigger, setInsiderRefreshTrigger] = useState(0)
+
+  // Đồng bộ URL khi chuyển tab (giúp F5 & chia sẻ link giữ đúng tab)
+  const handleTabChange = useCallback((nextTab: TabType) => {
+    setActiveTab(nextTab)
+    setVisibleCount(40)
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (nextTab === 'cong-bo') {
+        url.searchParams.delete('tab')
+      } else {
+        url.searchParams.set('tab', nextTab)
+      }
+      window.history.replaceState({}, '', url.toString())
+    }
+  }, [])
+
+  // Đồng bộ nếu URL ?tab=... thay đổi từ bên ngoài (vd: click từ sidebar)
+  useEffect(() => {
+    const next = resolveTabFromQuery(searchParams.get('tab'), defaultTab || 'cong-bo')
+    setActiveTab(next)
+    setVisibleCount(40)
+  }, [searchParams, defaultTab])
+
+  // Reset phân trang khi đổi bộ lọc hoặc tìm kiếm
+  useEffect(() => {
+    setVisibleCount(40)
+  }, [searchQuery, selectedSource, watchlistOnly, discExchange, discDocType, discImportantOnly])
 
   const mergedStockPriceMap = useMemo(
     () => ({ ...stockPriceMap, ...watchlistStockPrices }),
@@ -250,7 +337,7 @@ export function NewsDashboard({
         const data = await res.json()
         if (data.items && Array.isArray(data.items)) {
           setNews(data.items)
-          setLastUpdated(new Date(data.lastUpdated || Date.now()))
+          setLastUpdatedText(formatTimeVN(data.lastUpdated || Date.now()))
           lastFetchedNewsAtRef.current = Date.now()
           hasFetchedNewsRef.current = true
         }
@@ -278,7 +365,7 @@ export function NewsDashboard({
         const data = await res.json()
         if (data.data && Array.isArray(data.data)) {
           setDisclosures(data.data)
-          setLastUpdated(new Date(data.asOf || Date.now()))
+          setLastUpdatedText(formatTimeVN(data.asOf || Date.now()))
           lastFetchedDiscAtRef.current = Date.now()
           hasFetchedDiscRef.current = true
         }
@@ -294,8 +381,10 @@ export function NewsDashboard({
   const NEWS_POLL_MS = 10 * 60 * 1000 // 10 phút cho tin tức báo chí RSS
   const DISC_POLL_MS = 3 * 60 * 1000 // 3 phút cho công bố thông tin 3 sàn
 
-  const lastFetchedNewsAtRef = useRef<number>(0)
-  const lastFetchedDiscAtRef = useRef<number>(0)
+  // Nếu SSR đã truyền sẵn dữ liệu thì ghi nhận mốc nạp ngay để tránh refetch thừa khi vừa mount
+  const initialServerTs = initialServerUpdatedAt ? Date.parse(initialServerUpdatedAt) || Date.now() : Date.now()
+  const lastFetchedNewsAtRef = useRef<number>(initialNews.length > 0 ? initialServerTs : 0)
+  const lastFetchedDiscAtRef = useRef<number>(initialDisclosures.length > 0 ? initialServerTs : 0)
   const isFetchingWatchlistRef = useRef(false)
   const watchlistLoadedKeyRef = useRef<string>('')
 
@@ -317,7 +406,7 @@ export function NewsDashboard({
 
     try {
       const res = await fetch(
-        `/api/watchlist/feed?symbols=${encodeURIComponent(clean.join(','))}&days=${days}${force ? '&refresh=true' : ''}`
+        `/api/watchlist/feed?symbols=${encodeURIComponent(clean.join(','))}&days=${days}`
       )
       if (res.ok) {
         const data = await res.json()
@@ -331,7 +420,7 @@ export function NewsDashboard({
           setWatchlistStockPrices((prev) => ({ ...prev, ...data.stockPrices }))
         }
         if (data.meta?.asOf) {
-          setLastUpdated(new Date(data.meta.asOf))
+          setLastUpdatedText(formatTimeVN(data.meta.asOf))
         }
         watchlistLoadedKeyRef.current = key
       }
@@ -358,6 +447,7 @@ export function NewsDashboard({
     async (resolveId: string, exchange = 'HOSE', itemId?: string, kind: 'disclosure' | 'news' = 'disclosure') => {
       if (!resolveId || resolvingLinkId) return
       setResolvingLinkId(itemId || resolveId)
+      setResolveError(null)
       try {
         const res = await fetch(
           `/api/articles/resolve-link?id=${encodeURIComponent(resolveId)}&exchange=${encodeURIComponent(exchange || 'HOSE')}`
@@ -380,10 +470,13 @@ export function NewsDashboard({
               )
             }
             window.open(resolvedUrl, '_blank', 'noopener,noreferrer')
+            return
           }
         }
+        setResolveError('Không thể tìm thấy liên kết văn bản gốc từ nguồn cấp. Vui lòng thử lại sau.')
       } catch (err) {
         console.warn('Error resolving article link:', err)
+        setResolveError('Lỗi kết nối khi mở tài liệu gốc. Vui lòng thử lại.')
       } finally {
         setResolvingLinkId(null)
       }
@@ -522,7 +615,14 @@ export function NewsDashboard({
         (item) => item.ticker || (item.tickers && item.tickers.length > 0) || item.category === 'doanh-nghiep'
       )
     } else if (activeTab === 'thi-truong') {
-      result = result.filter((item) => item.category === 'thi-truong' || item.category === 'quoc-te')
+      // Bao gồm cả Tài chính - Ngân hàng & Bất động sản để không bị rơi bài khỏi cả 2 tab con
+      result = result.filter(
+        (item) =>
+          item.category === 'thi-truong' ||
+          item.category === 'quoc-te' ||
+          item.category === 'tai-chinh' ||
+          item.category === 'bat-dong-san'
+      )
     }
 
     // 2. Source filter
@@ -568,6 +668,7 @@ export function NewsDashboard({
   const filteredDisclosures = useMemo(() => {
     return effectiveDisclosures.filter((item) => {
       if (discImportantOnly && !item.is_important) return false
+      if (discDocType !== 'ALL' && item.doc_type !== discDocType) return false
       if (watchlistOnly) {
         if (userWatchlist.length === 0) return false
         if (!userWatchlist.includes(item.symbol.toUpperCase())) return false
@@ -583,7 +684,7 @@ export function NewsDashboard({
       }
       return true
     })
-  }, [effectiveDisclosures, discExchange, discImportantOnly, watchlistOnly, userWatchlist, searchQuery])
+  }, [effectiveDisclosures, discExchange, discDocType, discImportantOnly, watchlistOnly, userWatchlist, searchQuery])
 
   // Available unique sources
   const availableSources = useMemo(() => {
@@ -596,6 +697,7 @@ export function NewsDashboard({
 
   return (
     <div className="min-h-screen w-full bg-[#0b0d11] text-[#9aa0a6] font-sans antialiased">
+      <h1 className="sr-only">Tổng Hợp Tin Tức Thị Trường &amp; Công Bố Doanh Nghiệp Mới Nhất</h1>
       {/* Top Header Navigation */}
       <div className="sticky top-14 z-30 border-b border-[#1f242d] bg-[#0b0d11]/95 backdrop-blur">
         <div className="flex h-12 w-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
@@ -603,9 +705,9 @@ export function NewsDashboard({
           <div className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
             <button
               type="button"
-              onClick={() => setActiveTab('cong-bo')}
+              onClick={() => handleTabChange('cong-bo')}
               className={cn(
-                'flex items-center gap-1.5 rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0',
+                'flex items-center gap-1.5 rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0 cursor-pointer',
                 activeTab === 'cong-bo'
                   ? 'bg-[#1e2430] text-[#38bdf8] font-bold border border-[#0284c7]/40 shadow-xs'
                   : 'text-[#8b949e] hover:bg-[#161a22] hover:text-[#38bdf8]'
@@ -616,9 +718,9 @@ export function NewsDashboard({
 
             <button
               type="button"
-              onClick={() => setActiveTab('giao-dich-noi-bo')}
+              onClick={() => handleTabChange('giao-dich-noi-bo')}
               className={cn(
-                'flex items-center gap-1.5 rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0',
+                'flex items-center gap-1.5 rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0 cursor-pointer',
                 activeTab === 'giao-dich-noi-bo'
                   ? 'bg-[#1e2430] text-[#38bdf8] font-bold border border-[#0284c7]/40 shadow-xs'
                   : 'text-[#8b949e] hover:bg-[#161a22] hover:text-[#38bdf8]'
@@ -630,9 +732,9 @@ export function NewsDashboard({
 
             <button
               type="button"
-              onClick={() => setActiveTab('all')}
+              onClick={() => handleTabChange('all')}
               className={cn(
-                'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0',
+                'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0 cursor-pointer',
                 activeTab === 'all'
                   ? 'bg-[#1e2430] text-[#ffffff] font-semibold'
                   : 'text-[#8b949e] hover:bg-[#161a22] hover:text-[#c9d1d9]'
@@ -643,9 +745,9 @@ export function NewsDashboard({
 
             <button
               type="button"
-              onClick={() => setActiveTab('thi-truong')}
+              onClick={() => handleTabChange('thi-truong')}
               className={cn(
-                'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0',
+                'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0 cursor-pointer',
                 activeTab === 'thi-truong'
                   ? 'bg-[#1e2430] text-[#ffffff] font-semibold'
                   : 'text-[#8b949e] hover:bg-[#161a22] hover:text-[#c9d1d9]'
@@ -656,9 +758,9 @@ export function NewsDashboard({
 
             <button
               type="button"
-              onClick={() => setActiveTab('co-phieu')}
+              onClick={() => handleTabChange('co-phieu')}
               className={cn(
-                'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0',
+                'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0 cursor-pointer',
                 activeTab === 'co-phieu'
                   ? 'bg-[#1e2430] text-[#ffffff] font-semibold'
                   : 'text-[#8b949e] hover:bg-[#161a22] hover:text-[#c9d1d9]'
@@ -671,9 +773,9 @@ export function NewsDashboard({
             {savedIds.length > 0 && (
               <button
                 type="button"
-                onClick={() => setActiveTab('saved')}
+                onClick={() => handleTabChange('saved')}
                 className={cn(
-                  'rounded px-3.5 py-1 text-[13px] font-medium transition-all',
+                  'rounded px-3.5 py-1 text-[13px] font-medium transition-all shrink-0 cursor-pointer',
                   activeTab === 'saved'
                     ? 'bg-[#1e2430] text-[#eab308]'
                     : 'text-[#8b949e] hover:bg-[#161a22] hover:text-[#eab308]'
@@ -720,7 +822,7 @@ export function NewsDashboard({
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#64748b] hover:text-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#64748b] hover:text-white cursor-pointer"
                 >
                   <X className="size-3" />
                 </button>
@@ -734,9 +836,11 @@ export function NewsDashboard({
                 <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
               </span>
               <span className="text-[#8b949e]">Tự động cập nhật</span>
-              <span className="font-mono text-[#64748b]" suppressHydrationWarning>
-                {mounted ? `(${lastUpdated.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})` : ''}
-              </span>
+              {lastUpdatedText && (
+                <span className="font-mono text-[#64748b]" suppressHydrationWarning>
+                  {mounted ? `(${lastUpdatedText})` : `(${lastUpdatedText})`}
+                </span>
+              )}
             </div>
 
             {/* Refresh Button (kéo bản mới nhất từ cache server, không ép cào nguồn gốc để bảo vệ IP VPS) */}
@@ -864,6 +968,20 @@ export function NewsDashboard({
                       </button>
                     ))}
                   </div>
+
+                  {/* Bộ lọc 7 loại văn bản công bố */}
+                  <select
+                    value={discDocType}
+                    onChange={(e) => setDiscDocType(e.target.value)}
+                    className="h-7.5 rounded-lg border border-[#232a36] bg-[#12161f] px-2 text-xs text-[#cbd5e1] outline-none transition-colors hover:border-[#384356] focus:border-[#38bdf8] cursor-pointer shrink-0"
+                    title="Lọc theo phân loại văn bản công bố"
+                  >
+                    {DOC_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </>
               )}
 
@@ -900,6 +1018,22 @@ export function NewsDashboard({
             )}
           </div>
         </div>
+
+      {resolveError && (
+        <div className="flex items-center justify-between gap-2 border-b border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-300 lg:px-6">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-3.5 shrink-0 text-rose-400" />
+            <span>{resolveError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setResolveError(null)}
+            className="text-[11px] font-semibold text-rose-200 hover:underline cursor-pointer"
+          >
+            Đóng
+          </button>
+        </div>
+      )}
 
       {activeTab === 'giao-dich-noi-bo' ? (
         <AuthGate
@@ -1203,8 +1337,8 @@ export function NewsDashboard({
                       </div>
 
                       {/* Published Date */}
-                      <div className="w-28 sm:w-36 shrink-0 text-center text-xs font-mono text-[#64748b]">
-                        {item.published_at}
+                      <div className="w-28 sm:w-36 shrink-0 text-center text-xs font-mono text-[#64748b]" title={item.published_at}>
+                        {formatVnDateTimeDisplay(item.published_at)}
                       </div>
 
                       {/* Original Document Link */}
@@ -1326,6 +1460,7 @@ export function NewsDashboard({
                       setSearchQuery('')
                       setSelectedSource('all')
                       setWatchlistOnly(false)
+                      if (activeTab !== 'all') handleTabChange('all')
                     }}
                     className="mt-3 rounded bg-[#1e2430] px-3.5 py-1.5 text-xs text-[#c9d1d9] hover:bg-[#283142] hover:text-white cursor-pointer border border-[#2d3748]"
                   >

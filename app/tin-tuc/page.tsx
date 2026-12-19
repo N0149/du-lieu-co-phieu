@@ -1,14 +1,18 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { NewsDashboard, NewsSnapshotItem } from '@/components/news/news-dashboard'
-import { getCachedNews, fetchAllRssFeeds } from '@/lib/rss-news-service'
-import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
-import { getUserWatchlist } from '@/lib/watchlist-service'
+import { getCachedNews, fetchAllRssFeeds, getLastFetchedTime } from '@/lib/rss-news-service'
+import {
+  getLiveMarketDisclosures,
+  getRecentMarketDisclosures,
+  getLiveDisclosuresLastUpdated,
+} from '@/lib/disclosures'
 import { getInsiderActions } from '@/lib/insider-actions-service'
 import { getManifestData } from '@/lib/longlivestock'
 
-// Bộ nhớ đệm ISR 10 phút khớp chu kỳ làm mới tin tức:
-export const revalidate = 600
+// ISR 5 phút trên VPS: không dùng cookies()/searchParams trên Server Component để trang tải tức thì < 30ms
+export const revalidate = 300
 
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([
@@ -36,7 +40,7 @@ export const metadata: Metadata = {
 async function getInitialNews(): Promise<NewsSnapshotItem[]> {
   const fallback = getCachedNews()
   try {
-    const fresh = await withTimeout(fetchAllRssFeeds(false), 4500, fallback)
+    const fresh = await withTimeout(fetchAllRssFeeds(false), 3500, fallback)
     return fresh.length > 0 ? fresh : fallback
   } catch (err) {
     console.warn('[NewsPage] Fallback to cached:', err)
@@ -65,35 +69,17 @@ function getStockPriceMap(
   return map
 }
 
-interface NewsPageProps {
-  searchParams?: Promise<{ tab?: string }>
-}
-
-export default async function NewsPage(props: NewsPageProps) {
-  const searchParams = props.searchParams ? await props.searchParams : {}
-  const rawTab = searchParams?.tab
-  let defaultTab: any = 'cong-bo'
-  if (rawTab === 'cong-bo' || rawTab === 'tai-lieu') {
-    defaultTab = 'cong-bo'
-  } else if (rawTab === 'giao-dich-noi-bo' || rawTab === 'insider' || rawTab === 'noi-bo') {
-    defaultTab = 'giao-dich-noi-bo'
-  } else if (rawTab === 'all' || rawTab === 'thi-truong' || rawTab === 'co-phieu') {
-    defaultTab = rawTab
-  }
-
+export default async function NewsPage() {
   const localDisclosures = getRecentMarketDisclosures({ limit: 300 })
-  const [initialNews, userWatchlistResult, initialInsiderActions, initialDisclosures] = await Promise.all([
+
+  // Chạy song song; giao dịch nội bộ chỉ lấy tối đa 6 dòng preview cho Guest (full 100 dòng nạp qua API xác thực)
+  const [initialNews, previewInsiderActions, initialDisclosures] = await Promise.all([
     getInitialNews(),
-    getUserWatchlist(),
-    getInsiderActions({ limit: 80 }).catch(() => []),
-    withTimeout(getLiveMarketDisclosures({ limit: 300 }), 4500, localDisclosures),
+    withTimeout(getInsiderActions({ limit: 6 }), 2500, []),
+    withTimeout(getLiveMarketDisclosures({ limit: 300 }), 3500, localDisclosures),
   ])
-  const initialWatchlist = userWatchlistResult.items.map((it) => it.ticker)
 
   const relevantTickers = new Set<string>()
-  initialWatchlist.forEach((t) => {
-    if (t) relevantTickers.add(t.toUpperCase())
-  })
   initialDisclosures.forEach((d) => {
     if (d.symbol) relevantTickers.add(d.symbol.toUpperCase())
   })
@@ -117,19 +103,32 @@ export default async function NewsPage(props: NewsPageProps) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 15)
 
+  const latestServerTs = Math.max(
+    getLiveDisclosuresLastUpdated(),
+    getLastFetchedTime(),
+    Date.now()
+  )
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0b0d11]">
       <SiteHeader />
       <main className="flex-1">
-        <NewsDashboard
-          initialNews={initialNews}
-          initialDisclosures={initialDisclosures}
-          initialInsiderActions={initialInsiderActions}
-          initialTrending={initialTrending}
-          stockPriceMap={stockPriceMap}
-          defaultTab={defaultTab}
-          initialWatchlist={initialWatchlist}
-        />
+        <Suspense
+          fallback={
+            <div className="flex h-96 items-center justify-center text-xs text-[#8B98A5]">
+              Đang tải dòng tin tức & công bố thông tin 3 sàn...
+            </div>
+          }
+        >
+          <NewsDashboard
+            initialNews={initialNews}
+            initialDisclosures={initialDisclosures}
+            initialInsiderActions={previewInsiderActions}
+            initialTrending={initialTrending}
+            stockPriceMap={stockPriceMap}
+            initialServerUpdatedAt={new Date(latestServerTs).toISOString()}
+          />
+        </Suspense>
       </main>
     </div>
   )

@@ -1,11 +1,41 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { createLiveJsonReader } from "@/lib/live-json-cache";
+import { getAuthenticatedUser } from "@/lib/auth-user-helper";
+import { isAdminEmail } from "@/lib/admin-auth";
 import reportsSnapshotFallback from "../../../data/reports-snapshot.json";
 
-const getLiveReportsSnapshot = createLiveJsonReader<unknown>(
+const getLiveReportsSnapshot = createLiveJsonReader<any[]>(
   "data/reports-snapshot.json",
-  reportsSnapshotFallback,
+  reportsSnapshotFallback as any[],
 );
+
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false;
+  const a = Buffer.from(candidate, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function sanitizeReportsForViewer(items: any[], isVip: boolean): any[] {
+  if (!Array.isArray(items)) return [];
+  return items.map((r) => {
+    const cleanTitle = String(r?.title || "").replace(/\.docx$/i, "").trim();
+    if (isVip) {
+      return { ...r, title: cleanTitle };
+    }
+    return {
+      ...r,
+      title: cleanTitle.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, "· 🔒 ??? Điểm"),
+      targetPrice: null,
+      currentPrice: null,
+      recommendation: null,
+      upside: null,
+      score: null,
+      classification: null,
+    };
+  });
+}
 
 // CƠ CHẾ DỮ LIỆU: STATIC SNAPSHOT (mặc định).
 // - Route phục vụ file data/reports-snapshot.json (đã lưu sẵn toàn bộ báo cáo đã parse) →
@@ -592,12 +622,33 @@ const STATIC_REPORTS = [
 ];
 
 export async function GET(request: Request) {
+  const authUser = await getAuthenticatedUser(request);
+  const isVip = Boolean(authUser?.isVip);
+
   // Chế độ mặc định: trả về static snapshot (không gọi Drive, không cần env).
-  // Bỏ qua chỉ khi env REPORTS_SOURCE=live hoặc query ?live=1 (dùng bởi script refresh).
+  // Chế độ ?live=1 bắt buộc CRON_SECRET hợp lệ hoặc phiên Admin (chống DoS Google Drive API).
   const forceLive = new URL(request.url).searchParams.get("live") === "1";
+  if (forceLive) {
+    const authHeader = (request.headers.get("authorization") || "").trim();
+    const cronSecret = process.env.CRON_SECRET?.trim();
+    const isCron = Boolean(cronSecret && safeSecretEqual(authHeader, `Bearer ${cronSecret}`));
+    const isAdmin = Boolean(authUser?.email && isAdminEmail(authUser.email));
+    if (!isCron && !isAdmin && !(process.env.NODE_ENV !== "production" && !cronSecret)) {
+      return NextResponse.json(
+        { error: "Unauthorized", message: "Chỉ Cron hệ thống hoặc Quản trị viên mới được phép đồng bộ trực tiếp từ Drive." },
+        { status: 401, headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } },
+      );
+    }
+  }
+
   if (process.env.REPORTS_SOURCE !== "live" && !forceLive) {
-    return NextResponse.json(getLiveReportsSnapshot(), {
-      headers: { "x-reports-source": "snapshot" },
+    return NextResponse.json(sanitizeReportsForViewer(getLiveReportsSnapshot(), isVip), {
+      headers: {
+        "x-reports-source": "snapshot",
+        "Cache-Control": "private, max-age=300, stale-while-revalidate=900",
+        Vary: "Cookie, Authorization",
+        "X-Robots-Tag": "noindex",
+      },
     });
   }
 

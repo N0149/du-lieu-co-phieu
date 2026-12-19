@@ -23,7 +23,13 @@ export async function GET(request: NextRequest) {
       if (category === 'doanh-nghiep' || category === 'stock' || category === 'co-phieu') {
         items = items.filter((item) => item.category === 'doanh-nghiep' || item.ticker || (item.tickers && item.tickers.length > 0))
       } else if (category === 'thi-truong' || category === 'market') {
-        items = items.filter((item) => item.category === 'thi-truong' || item.category === 'quoc-te')
+        items = items.filter(
+          (item) =>
+            item.category === 'thi-truong' ||
+            item.category === 'quoc-te' ||
+            item.category === 'tai-chinh' ||
+            item.category === 'bat-dong-san'
+        )
       } else if (category === 'quoc-te' || category === 'global') {
         items = items.filter((item) => item.category === 'quoc-te')
       }

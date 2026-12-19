@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Search,
   Download,
@@ -12,7 +12,6 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import industryData from "@/data/industry-reports.json";
 
 export interface IndustryReportItem {
   id: string;
@@ -21,22 +20,20 @@ export interface IndustryReportItem {
   source: string;
   date: string;
   displayDate: string;
-  scope: string;
+  scope?: string;
   sectorName: string;
-  symbol: string | null;
+  symbol?: string | null;
   description: string;
   pageCount: number;
   downloadUrl: string;
   thumbnailUrl: string;
-  recommendation: string | null;
-  targetPrice: number | null;
 }
 
 const SECTOR_COLORS: Record<string, string> = {
   "Ngân hàng": "bg-blue-500/15 text-blue-400 border-blue-500/30",
   "Bất động sản": "bg-amber-500/15 text-amber-400 border-amber-500/30",
   "Bất động sản khu công nghiệp": "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  "Điện": "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
+  Điện: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
   "Dầu khí": "bg-orange-500/15 text-orange-400 border-orange-500/30",
   "Vận tải & Logistics": "bg-sky-500/15 text-sky-400 border-sky-500/30",
   "Nông nghiệp & Thủy sản": "bg-teal-500/15 text-teal-400 border-teal-500/30",
@@ -50,118 +47,127 @@ const SECTOR_COLORS: Record<string, string> = {
   "Dược phẩm": "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
 };
 
+const HOT_SECTORS = [
+  "Ngân hàng",
+  "Bất động sản",
+  "Điện",
+  "Dầu khí",
+  "Vận tải & Logistics",
+  "Hóa chất",
+  "Nông nghiệp & Thủy sản",
+  "Dệt May",
+];
+
 export function IndustryReportsTab() {
+  const [reports, setReports] = useState<IndustryReportItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedSector, setSelectedSector] = useState<string>("all");
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [page, setPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [allTotal, setAllTotal] = useState<number>(0);
+  const [availableSectors, setAvailableSectors] = useState<string[]>([]);
+  const [sectorCounts, setSectorCounts] = useState<Record<string, number>>({});
+  const [availableSources, setAvailableSources] = useState<string[]>([]);
+
   const pageSize = 15;
 
-  const rawReports: IndustryReportItem[] = useMemo(() => {
-    const list: any[] = Array.isArray(industryData)
-      ? industryData
-      : (industryData as any)?.reports || [];
-    return list.map((r: any) => ({
-      id: String(r.id || ""),
-      slug: r.slug || "",
-      title: r.title || "",
-      source: r.source || "Khác",
-      date: r.date || "",
-      displayDate: r.displayDate || r.display_date || r.date || "",
-      scope: r.scope || "sector",
-      sectorName: r.sectorName || r.sector_name || "Ngành chung",
-      symbol: r.symbol || null,
-      description: r.description || "",
-      pageCount: Number(r.pageCount || r.page_count) || 0,
-      downloadUrl: r.downloadUrl || r.download_url || "",
-      thumbnailUrl: r.thumbnailUrl || r.thumbnail_url || "",
-      recommendation: r.recommendation || null,
-      targetPrice: r.targetPrice != null ? Number(r.targetPrice) : r.target_price != null ? Number(r.target_price) : null,
-    }));
-  }, []);
+  // Debounce từ khóa tìm kiếm (tránh double-fetch khi mount)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const availableSectors = useMemo(() => {
-    if (!Array.isArray(industryData) && (industryData as any)?.availableSectors?.length) {
-      return (industryData as any).availableSectors as string[];
-    }
-    const set = new Set<string>();
-    for (const r of rawReports) {
-      if (r.sectorName && r.sectorName !== "Ngành chung") {
-        set.add(r.sectorName);
-      }
-    }
-    return Array.from(set).sort();
-  }, [rawReports]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
 
-  const availableSources = useMemo(() => {
-    const sources = new Set<string>();
-    for (const r of rawReports) {
-      if (r.source) sources.add(r.source);
-    }
-    return Array.from(sources).sort();
-  }, [rawReports]);
-
-  const sectorCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const r of rawReports) {
-      counts[r.sectorName] = (counts[r.sectorName] || 0) + 1;
-    }
-    return counts;
-  }, [rawReports]);
-
-  const filteredReports = useMemo(() => {
-    return rawReports.filter((item) => {
-      if (selectedSector !== "all" && item.sectorName !== selectedSector) {
-        return false;
-      }
-      if (selectedSource !== "all" && item.source !== selectedSource) {
-        return false;
-      }
-      if (search.trim()) {
-        const query = search.toLowerCase().trim();
-        const haystack = `${item.title} ${item.sectorName} ${item.description} ${item.source}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      return true;
+    const params = new URLSearchParams({
+      type: "industry",
+      page: String(page),
+      limit: String(pageSize),
     });
-  }, [rawReports, selectedSector, selectedSource, search]);
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    if (selectedSector !== "all") params.set("sector", selectedSector);
+    if (selectedSource !== "all") params.set("source", selectedSource);
 
-  const totalItems = filteredReports.length;
-  const totalPages = Math.ceil(totalItems / pageSize) || 1;
-  const paginatedReports = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredReports.slice(start, start + pageSize);
-  }, [filteredReports, page, pageSize]);
+    fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.success) return;
+        const list: IndustryReportItem[] = (data.reports || []).map((r: any) => ({
+          id: String(r.id || ""),
+          slug: r.slug || "",
+          title: r.title || "",
+          source: r.source || "Khác",
+          date: r.date || "",
+          displayDate: r.displayDate || r.display_date || r.date || "",
+          sectorName: r.sectorName || r.sector_name || "Ngành chung",
+          description: r.description || "",
+          pageCount: Number(r.pageCount || r.page_count) || 0,
+          downloadUrl: r.downloadUrl || r.download_url || "",
+          thumbnailUrl: r.thumbnailUrl || r.thumbnail_url || "",
+        }));
+        setReports(list);
+        setTotalPages(data.totalPages || 1);
+        setTotalItems(data.total || 0);
+        if (typeof data.allTotal === "number") setAllTotal(data.allTotal);
+        if (Array.isArray(data.availableSectors) && data.availableSectors.length > 0) {
+          setAvailableSectors(data.availableSectors);
+        }
+        if (data.sectorCounts && typeof data.sectorCounts === "object") {
+          setSectorCounts(data.sectorCounts);
+        }
+        if (Array.isArray(data.availableSources) && data.availableSources.length > 0) {
+          setAvailableSources(data.availableSources);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          console.error("Lỗi tải báo cáo ngành:", err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-  const handleSectorChange = (sec: string) => {
+    return () => controller.abort();
+  }, [page, selectedSector, selectedSource, debouncedSearch]);
+
+  const handleSectorChange = useCallback((sec: string) => {
     setSelectedSector(sec);
     setPage(1);
-  };
+  }, []);
 
-  const handleSourceChange = (src: string) => {
+  const handleSourceChange = useCallback((src: string) => {
     setSelectedSource(src);
     setPage(1);
-  };
+  }, []);
 
-  const handleSearchChange = (val: string) => {
+  const handleSearchChange = useCallback((val: string) => {
     setSearch(val);
     setPage(1);
-  };
+  }, []);
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setSearch("");
+    setDebouncedSearch("");
     setSelectedSector("all");
     setSelectedSource("all");
     setPage(1);
-  };
+  }, []);
 
   return (
     <div className="flex flex-col gap-5">
       {/* Bộ điều khiển & Tìm kiếm */}
       <div className="rounded-2xl border border-border bg-card/60 p-4 shadow-sm backdrop-blur">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Ô tìm kiếm */}
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -173,7 +179,6 @@ export function IndustryReportsTab() {
             />
           </div>
 
-          {/* Bộ lọc Dropdown Ngành & Nguồn CTCK & Chế độ xem */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Lọc Ngành */}
             <div className="relative min-w-[180px] flex-1 sm:flex-initial">
@@ -182,7 +187,7 @@ export function IndustryReportsTab() {
                 onChange={(e) => handleSectorChange(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-card px-3 pr-8 text-xs font-medium text-foreground outline-none transition-colors cursor-pointer hover:border-border/80 focus:border-emerald-500"
               >
-                <option value="all">Tất cả ngành ({rawReports.length})</option>
+                <option value="all">Tất cả ngành ({allTotal || totalItems})</option>
                 {availableSectors.map((sec) => (
                   <option key={sec} value={sec}>
                     {sec} ({sectorCounts[sec] || 0})
@@ -198,7 +203,7 @@ export function IndustryReportsTab() {
                 onChange={(e) => handleSourceChange(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-card px-3 pr-8 text-xs font-medium text-foreground outline-none transition-colors cursor-pointer hover:border-border/80 focus:border-emerald-500"
               >
-                <option value="all">Nguồn CTCK</option>
+                <option value="all">Nguồn CTCK: Tất cả</option>
                 {availableSources.map((src) => (
                   <option key={src} value={src}>
                     {src}
@@ -258,44 +263,59 @@ export function IndustryReportsTab() {
           <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap mr-1">
             Ngành phổ biến:
           </span>
-          {["Ngân hàng", "Bất động sản", "Điện", "Dầu khí", "Vận tải & Logistics", "Hóa chất", "Nông nghiệp & Thủy sản", "Dệt May"].map(
-            (sec) => {
-              const active = selectedSector === sec;
-              return (
-                <button
-                  key={sec}
-                  type="button"
-                  onClick={() => handleSectorChange(active ? "all" : sec)}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all whitespace-nowrap cursor-pointer",
-                    active
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm"
-                      : "bg-card text-muted-foreground border border-border hover:text-foreground hover:border-border/80"
-                  )}
-                >
-                  {sec}
-                  <span className="text-[9px] opacity-70 font-mono">({sectorCounts[sec] || 0})</span>
-                </button>
-              );
-            }
-          )}
+          {HOT_SECTORS.map((sec) => {
+            const active = selectedSector === sec;
+            return (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => handleSectorChange(active ? "all" : sec)}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all whitespace-nowrap cursor-pointer",
+                  active
+                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm"
+                    : "bg-card text-muted-foreground border border-border hover:text-foreground hover:border-border/80"
+                )}
+              >
+                {sec}
+                {sectorCounts[sec] != null && (
+                  <span className="text-[9px] opacity-70 font-mono">({sectorCounts[sec]})</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Thông tin số lượng kết quả */}
       <div className="flex items-center justify-between text-xs text-muted-foreground font-medium px-1">
         <span>
-          Tìm thấy <strong>{totalItems}</strong> báo cáo ngành
-          {selectedSector !== "all" && <span> trong ngành <strong className="text-foreground">{selectedSector}</strong></span>}
-          {selectedSource !== "all" && <span> từ <strong className="text-foreground">{selectedSource}</strong></span>}
+          Tìm thấy <strong className="text-foreground">{totalItems.toLocaleString("vi-VN")}</strong> báo cáo ngành
+          {selectedSector !== "all" && (
+            <span>
+              {" "}
+              trong ngành <strong className="text-foreground">{selectedSector}</strong>
+            </span>
+          )}
+          {selectedSource !== "all" && (
+            <span>
+              {" "}
+              từ <strong className="text-foreground">{selectedSource}</strong>
+            </span>
+          )}
         </span>
         <span>
-          Trang <strong>{page}</strong> / {totalPages}
+          Trang <strong className="text-foreground">{page}</strong> / {totalPages}
         </span>
       </div>
 
       {/* Hiển thị danh sách báo cáo */}
-      {paginatedReports.length === 0 ? (
+      {loading ? (
+        <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/40 p-8 text-center">
+          <div className="size-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <p className="text-sm text-muted-foreground">Đang tải kho báo cáo ngành mới nhất...</p>
+        </div>
+      ) : reports.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-12 text-center text-sm text-muted-foreground">
           <FileText className="mx-auto mb-3 size-10 text-muted-foreground/40" />
           <p className="font-semibold text-foreground">Không tìm thấy báo cáo ngành nào phù hợp</p>
@@ -310,7 +330,6 @@ export function IndustryReportsTab() {
           </button>
         </div>
       ) : viewMode === "table" ? (
-        /* DẠNG BẢNG (TABLE VIEW - GIỐNG RUATICHSAN) */
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -326,22 +345,17 @@ export function IndustryReportsTab() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {paginatedReports.map((report) => {
+                {reports.map((report) => {
                   const badgeStyle =
                     SECTOR_COLORS[report.sectorName] ||
                     "bg-slate-500/15 text-slate-300 border-slate-500/30";
 
                   return (
-                    <tr
-                      key={report.id}
-                      className="group transition-colors hover:bg-muted/30"
-                    >
-                      {/* Ngày */}
+                    <tr key={report.id} className="group transition-colors hover:bg-muted/30">
                       <td className="py-3.5 pl-4 pr-3 font-mono text-muted-foreground whitespace-nowrap align-top">
                         {report.displayDate}
                       </td>
 
-                      {/* Ngành */}
                       <td className="px-3 py-3.5 align-top">
                         <span
                           className={cn(
@@ -353,7 +367,6 @@ export function IndustryReportsTab() {
                         </span>
                       </td>
 
-                      {/* Tiêu đề & Thumbnail */}
                       <td className="px-3 py-3.5 align-top">
                         <div className="flex gap-2.5 items-start">
                           {report.thumbnailUrl ? (
@@ -372,48 +385,52 @@ export function IndustryReportsTab() {
                             </div>
                           )}
                           <div className="flex-1">
-                            <a
-                              href={report.downloadUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-bold text-foreground leading-snug group-hover:text-emerald-400 transition-colors inline-block"
-                            >
-                              {report.title}
-                            </a>
+                            {report.downloadUrl ? (
+                              <a
+                                href={report.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-foreground leading-snug group-hover:text-emerald-400 transition-colors inline-block"
+                              >
+                                {report.title}
+                              </a>
+                            ) : (
+                              <span className="font-bold text-foreground leading-snug inline-block">
+                                {report.title}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </td>
 
-                      {/* Tóm tắt */}
                       <td className="px-3 py-3.5 align-top text-muted-foreground leading-relaxed">
-                        <p className="line-clamp-3 text-[11px] sm:text-xs">
-                          {report.description}
-                        </p>
+                        <p className="line-clamp-3 text-[11px] sm:text-xs">{report.description}</p>
                       </td>
 
-                      {/* Nguồn */}
                       <td className="px-3 py-3.5 text-center font-bold text-foreground/90 whitespace-nowrap align-top font-mono">
                         <span className="rounded bg-muted/80 px-1.5 py-0.5 text-[11px]">
-                          {report.source || "MAS"}
+                          {report.source || "Khác"}
                         </span>
                       </td>
 
-                      {/* Số trang */}
                       <td className="px-3 py-3.5 text-center text-muted-foreground whitespace-nowrap align-top font-mono">
                         {report.pageCount ? `${report.pageCount} trang` : "—"}
                       </td>
 
-                      {/* Tải về */}
                       <td className="py-3.5 pl-3 pr-4 text-center whitespace-nowrap align-top">
-                        <a
-                          href={report.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm"
-                          title="Tải / Xem PDF báo cáo"
-                        >
-                          <Download className="size-4" />
-                        </a>
+                        {report.downloadUrl ? (
+                          <a
+                            href={report.downloadUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm"
+                            title="Tải / Xem PDF báo cáo"
+                          >
+                            <Download className="size-4" />
+                          </a>
+                        ) : (
+                          <span className="text-muted-foreground/40 text-[11px]">—</span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -423,9 +440,8 @@ export function IndustryReportsTab() {
           </div>
         </div>
       ) : (
-        /* DẠNG LƯỚI CARD (GRID VIEW) */
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {paginatedReports.map((report) => {
+          {reports.map((report) => {
             const badgeStyle =
               SECTOR_COLORS[report.sectorName] ||
               "bg-slate-500/15 text-slate-300 border-slate-500/30";
@@ -475,22 +491,26 @@ export function IndustryReportsTab() {
                 <div className="mt-4 flex items-center justify-between border-t border-border/50 pt-3 text-xs">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold text-foreground">
-                      {report.source || "MAS"}
+                      {report.source || "Khác"}
                     </span>
                     {report.pageCount > 0 && (
                       <span className="text-[11px] font-mono">{report.pageCount} trang</span>
                     )}
                   </div>
 
-                  <a
-                    href={report.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
-                  >
-                    <Download className="size-3.5" />
-                    Tải PDF
-                  </a>
+                  {report.downloadUrl ? (
+                    <a
+                      href={report.downloadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                    >
+                      <Download className="size-3.5" />
+                      Tải PDF
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground/40 text-[11px]">—</span>
+                  )}
                 </div>
               </div>
             );
@@ -498,7 +518,7 @@ export function IndustryReportsTab() {
         </div>
       )}
 
-      {/* Phân trang (Pagination) */}
+      {/* Phân trang */}
       {totalPages > 1 && (
         <div className="mt-2 flex items-center justify-center gap-2">
           <button
@@ -512,18 +532,13 @@ export function IndustryReportsTab() {
           </button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .filter((p) => {
-              return p === 1 || p === totalPages || Math.abs(p - page) <= 2;
-            })
+            .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
             .map((p, idx, arr) => {
               const prev = arr[idx - 1];
               const showEllipsis = prev && p - prev > 1;
-
               return (
                 <div key={p} className="flex items-center gap-1">
-                  {showEllipsis && (
-                    <span className="px-1 text-xs text-muted-foreground">...</span>
-                  )}
+                  {showEllipsis && <span className="px-1 text-xs text-muted-foreground">...</span>}
                   <button
                     type="button"
                     onClick={() => setPage(p)}

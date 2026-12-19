@@ -36,6 +36,7 @@ import { fmtInt, fmtNum } from '@/lib/format'
 import { getStocksForCustomsCommodity } from '@/lib/tier-a-stocks'
 import { TradeBalanceChart, type TradeBalancePoint } from './TradeBalanceChart'
 import { ChartWatermark } from './ChartWatermark'
+import { ChartDownloadButton } from './ChartDownloadButton'
 
 export type CustomsTradeRow = {
   period_type: 'KY_1' | 'KY_2' | 'THANG' | 'QUY'
@@ -159,6 +160,55 @@ export function CustomsCommodityMatrix({
   // Phân trang bảng ma trận
   const [page, setPage] = useState<number>(1)
   const pageSize = 30
+  const commodityChartRef = useRef<HTMLDivElement>(null)
+
+  // Tính nhãn kỳ báo cáo mới nhất tự động từ dữ liệu thực (tránh hardcode ngày cũ)
+  const latestPeriodInfo = useMemo(() => {
+    let latestMonthDate = ''
+    let latestKyDate = ''
+    let latestKyType: 'KY_1' | 'KY_2' = 'KY_1'
+
+    for (const r of rows) {
+      if (r.dim_kind && r.dim_kind !== 'commodity') continue
+      if (r.period_type === 'THANG') {
+        if (r.period_date > latestMonthDate) {
+          latestMonthDate = r.period_date
+        }
+      } else if (r.period_type === 'KY_1' || r.period_type === 'KY_2') {
+        if (
+          r.period_date > latestKyDate ||
+          (r.period_date === latestKyDate && r.period_type === 'KY_2' && latestKyType === 'KY_1')
+        ) {
+          latestKyDate = r.period_date
+          latestKyType = r.period_type
+        }
+      }
+    }
+
+    const formatMonth = (iso: string) => {
+      if (!iso) return { short: 'Mới nhất', full: 'tháng mới nhất' }
+      const [y, m] = iso.split('-')
+      const mNum = Number(m)
+      return { short: `T${mNum}/${y}`, full: `Tháng ${mNum}/${y}` }
+    }
+
+    const formatKy = (iso: string, pt: 'KY_1' | 'KY_2') => {
+      if (!iso) return { short: 'Mới nhất', btn: 'Kỳ mới nhất', full: 'kỳ 15 ngày mới nhất' }
+      const [y, m] = iso.split('-')
+      const mNum = Number(m)
+      const kNum = pt === 'KY_2' ? 2 : 1
+      return {
+        short: `K${kNum} ${mNum}/${y}`,
+        btn: `Kỳ ${kNum} T${mNum}/${y}`,
+        full: `Kỳ ${kNum} ${mNum}/${y}`,
+      }
+    }
+
+    return {
+      month: formatMonth(latestMonthDate),
+      ky: formatKy(latestKyDate, latestKyType),
+    }
+  }, [rows])
 
   // Danh mục nhóm ngành có trong dữ liệu
   const categoryOptions = useMemo(() => {
@@ -170,24 +220,86 @@ export function CustomsCommodityMatrix({
   }, [rows])
 
   // Lọc raw rows theo Khung thời gian & Phân loại dữ liệu
+  // Lưu ý: Snapshot hải quan chỉ có THANG / KY_1 / KY_2 -> khi chọn QUY sẽ tự cộng dồn các tháng theo từng Quý
   const relevantRows = useMemo(() => {
-    return rows.filter((r) => {
+    const base = rows.filter((r) => {
       // Chỉ lấy cấp mặt hàng (dim_kind == 'commodity' hoặc null/undefined), loại bỏ triệt để tỉnh/thành (province) & vận tải (transport)
       if (r.dim_kind && r.dim_kind !== 'commodity') return false
 
       // Phân loại FDI/Main (mặc định 'main' là bảng mặt hàng chính thức)
       if (datasetCategory !== 'ALL' && (r.dataset_category ?? 'main') !== datasetCategory) return false
 
-      // Khung thời gian:
-      // - THANG: Các tháng đã có số liệu cả tháng (chuẩn hóa đầy đủ)
-      // - KY: Từng kỳ 15 ngày (KY_1, KY_2), bao gồm số liệu mới nhất nửa đầu tháng 9 (KY_1 09/2026)
-      // - QUY: Khung theo Quý
-      if (periodType === 'THANG' && r.period_type !== 'THANG') return false
-      if (periodType === 'KY' && r.period_type !== 'KY_1' && r.period_type !== 'KY_2') return false
-      if (periodType === 'QUY' && r.period_type !== 'QUY') return false
-
       return true
     })
+
+    if (periodType === 'THANG') {
+      return base.filter((r) => r.period_type === 'THANG')
+    }
+    if (periodType === 'KY') {
+      return base.filter((r) => r.period_type === 'KY_1' || r.period_type === 'KY_2')
+    }
+
+    // periodType === 'QUY': Nếu có sẵn dòng QUY thì dùng trực tiếp, nếu không thì cộng gộp từ THANG
+    const explicitQuarters = base.filter((r) => r.period_type === 'QUY')
+    if (explicitQuarters.length > 0) {
+      return explicitQuarters
+    }
+
+    const qMap = new Map<
+      string,
+      {
+        row: CustomsTradeRow
+        hasValue: boolean
+        hasQty: boolean
+      }
+    >()
+
+    for (const r of base) {
+      if (r.period_type !== 'THANG') continue
+      const [yStr, mStr] = r.period_date.split('-')
+      const mNum = Number(mStr)
+      if (!yStr || !Number.isFinite(mNum)) continue
+      const q = Math.floor((mNum - 1) / 3) + 1
+      const qMonth = String((q - 1) * 3 + 1).padStart(2, '0')
+      const qDate = `${yStr}-${qMonth}-01`
+      const dsCat = r.dataset_category ?? 'main'
+      const aggKey = `${r.name?.trim() ?? ''}|${r.trade_type}|${dsCat}|${qDate}`
+
+      let entry = qMap.get(aggKey)
+      if (!entry) {
+        entry = {
+          row: {
+            ...r,
+            period_type: 'QUY',
+            period_date: qDate,
+            value_usd: 0,
+            quantity: 0,
+            value_acc: null,
+            quantity_acc: null,
+          },
+          hasValue: false,
+          hasQty: false,
+        }
+        qMap.set(aggKey, entry)
+      }
+
+      if (r.value_usd != null) {
+        entry.row.value_usd = (entry.row.value_usd ?? 0) + r.value_usd
+        entry.hasValue = true
+      }
+      if (r.quantity != null) {
+        entry.row.quantity = (entry.row.quantity ?? 0) + r.quantity
+        entry.hasQty = true
+      }
+      if (!entry.row.unit && r.unit) entry.row.unit = r.unit
+      if (!entry.row.category && r.category) entry.row.category = r.category
+    }
+
+    return Array.from(qMap.values()).map((e) => ({
+      ...e.row,
+      value_usd: e.hasValue ? e.row.value_usd : null,
+      quantity: e.hasQty ? e.row.quantity : null,
+    }))
   }, [rows, periodType, datasetCategory])
 
   // Danh sách các mốc thời gian (cột), sắp xếp theo thời gian tăng dần (từ trái qua phải)
@@ -363,23 +475,32 @@ export function CustomsCommodityMatrix({
       }
     }
 
-    // Tính MoM % theo chuỗi thời gian tăng dần
+    // Tính MoM % & YoY % theo chuỗi thời gian tăng dần
+    const colKeySet = new Set(periodColumns.map((c) => c.key))
+
     for (const item of map.values()) {
       let latestVal = 0
       let totalVal = 0
 
       for (let i = 0; i < periodColumns.length; i++) {
-        const curKey = periodColumns[i].key
+        const curCol = periodColumns[i]
+        const curKey = curCol.key
         const curCell = item.values[curKey]
         if (!curCell) continue
 
-        const curCol = periodColumns[i]
         const prevCol = i > 0 ? periodColumns[i - 1] : null
         const prevKey = prevCol ? prevCol.key : null
         const prevCell = prevKey ? item.values[prevKey] : null
 
-        const isSameType = !prevCol || curCol.periodType === prevCol.periodType
-        if (isSameType) {
+        // Cho phép so sánh kỳ liền trước giữa KY_1 <-> KY_2 trong khung Kỳ 15 ngày,
+        // và cùng loại kỳ cho THANG / QUY
+        const isComparablePrev =
+          !prevCol ||
+          curCol.periodType === prevCol.periodType ||
+          ((curCol.periodType === 'KY_1' || curCol.periodType === 'KY_2') &&
+            (prevCol.periodType === 'KY_1' || prevCol.periodType === 'KY_2'))
+
+        if (isComparablePrev) {
           curCell.exportMoM = calcPctChange(curCell.exportValue, prevCell?.exportValue)
           curCell.importMoM = calcPctChange(curCell.importValue, prevCell?.importValue)
           curCell.balanceMoM = calcPctChange(curCell.balanceValue, prevCell?.balanceValue)
@@ -389,16 +510,19 @@ export function CustomsCommodityMatrix({
           curCell.balanceMoM = null
         }
 
-        // Tính YoY (cùng kỳ năm trước)
-        const yoyOffset = periodType === 'THANG' ? 12 : periodType === 'QUY' ? 4 : 24
-        const yoyCol = i >= yoyOffset ? periodColumns[i - yoyOffset] : null
-        const yoyKey = yoyCol ? yoyCol.key : null
-        const yoyCell = yoyKey ? item.values[yoyKey] : null
+        // Tính YoY theo đúng mốc thời gian cùng kỳ năm trước (không bị lệch nếu khuyết tháng)
+        const [yStr, mStr, dStr] = curCol.date.split('-')
+        const prevYearNum = Number(yStr) - 1
+        const yoyKey =
+          Number.isFinite(prevYearNum) && mStr && dStr
+            ? `${prevYearNum}-${mStr}-${dStr}|${curCol.periodType}`
+            : null
+        const yoyCell = yoyKey && colKeySet.has(yoyKey) ? item.values[yoyKey] : null
 
-        if (yoyCol && curCol.periodType === yoyCol.periodType) {
-          curCell.exportYoY = calcPctChange(curCell.exportValue, yoyCell?.exportValue)
-          curCell.importYoY = calcPctChange(curCell.importValue, yoyCell?.importValue)
-          curCell.balanceYoY = calcPctChange(curCell.balanceValue, yoyCell?.balanceValue)
+        if (yoyCell) {
+          curCell.exportYoY = calcPctChange(curCell.exportValue, yoyCell.exportValue)
+          curCell.importYoY = calcPctChange(curCell.importValue, yoyCell.importValue)
+          curCell.balanceYoY = calcPctChange(curCell.balanceValue, yoyCell.balanceValue)
         } else {
           curCell.exportYoY = null
           curCell.importYoY = null
@@ -463,11 +587,57 @@ export function CustomsCommodityMatrix({
   }, [filteredRows, periodColumns, tradeType])
 
   // Map cán cân thương mại toàn quốc từ TCHQ theo key (period_date|period_type)
+  // Tự động cộng gộp theo Quý từ các tháng (THANG) để dòng ★ TỔNG TOÀN QUỐC / KHỐI FDI hoạt động cả ở khung Quý
   const tradeBalanceMap = useMemo(() => {
     const map = new Map<string, TradeBalancePoint>()
     for (const p of tradeBalanceData) {
       map.set(`${p.period_date}|${p.period_type}`, p)
     }
+
+    const qAgg = new Map<string, TradeBalancePoint>()
+    for (const p of tradeBalanceData) {
+      if (p.period_type !== 'THANG') continue
+      const [yStr, mStr] = p.period_date.split('-')
+      const mNum = Number(mStr)
+      if (!yStr || !Number.isFinite(mNum)) continue
+      const q = Math.floor((mNum - 1) / 3) + 1
+      const qMonth = String((q - 1) * 3 + 1).padStart(2, '0')
+      const qDate = `${yStr}-${qMonth}-01`
+      const qKey = `${qDate}|QUY`
+      if (map.has(qKey)) continue
+
+      let acc = qAgg.get(qKey)
+      if (!acc) {
+        acc = {
+          period_type: 'QUY',
+          period_date: qDate,
+          label: `Q${q}/${yStr}`,
+          export: 0,
+          import: 0,
+          balance: 0,
+          export_fdi: 0,
+          import_fdi: 0,
+          balance_fdi: 0,
+          export_domestic: 0,
+          import_domestic: 0,
+          balance_domestic: 0,
+        }
+        qAgg.set(qKey, acc)
+      }
+      acc.export += p.export ?? 0
+      acc.import += p.import ?? 0
+      acc.balance += p.balance ?? 0
+      acc.export_fdi += p.export_fdi ?? 0
+      acc.import_fdi += p.import_fdi ?? 0
+      acc.balance_fdi += p.balance_fdi ?? 0
+      acc.export_domestic += p.export_domestic ?? 0
+      acc.import_domestic += p.import_domestic ?? 0
+      acc.balance_domestic += p.balance_domestic ?? 0
+    }
+    for (const [k, v] of qAgg.entries()) {
+      map.set(k, v)
+    }
+
     return map
   }, [tradeBalanceData])
 
@@ -494,24 +664,25 @@ export function CustomsCommodityMatrix({
   const chartData = useMemo(() => {
     if (periodColumns.length === 0) return []
 
-    // Lọc các cột thời gian theo khung chọn
+    // Lọc các cột thời gian theo khung chọn (quy đổi chính xác số kỳ theo THANG / KY / QUY)
+    const periodsPerYear = periodType === 'KY' ? 24 : periodType === 'QUY' ? 4 : 12
     let targetCols = periodColumns
     if (chartRange === 'ytd') {
       const maxYear = periodColumns.length > 0 ? periodColumns[periodColumns.length - 1].date.slice(0, 4) : '2026'
       targetCols = periodColumns.filter((c) => c.date.startsWith(maxYear))
-      if (targetCols.length === 0) targetCols = periodColumns.slice(-12)
+      if (targetCols.length === 0) targetCols = periodColumns.slice(-periodsPerYear)
     } else if (chartRange === '3m') {
-      targetCols = periodColumns.slice(-3)
+      targetCols = periodColumns.slice(-Math.max(1, Math.round(periodsPerYear * 0.25)))
     } else if (chartRange === '6m') {
-      targetCols = periodColumns.slice(-6)
+      targetCols = periodColumns.slice(-Math.max(2, Math.round(periodsPerYear * 0.5)))
     } else if (chartRange === '1y' || chartRange === 'recent12') {
-      targetCols = periodColumns.slice(-12)
+      targetCols = periodColumns.slice(-periodsPerYear)
     } else if (chartRange === '2y') {
-      targetCols = periodColumns.slice(-24)
+      targetCols = periodColumns.slice(-(periodsPerYear * 2))
     } else if (chartRange === '3y') {
-      targetCols = periodColumns.slice(-36)
+      targetCols = periodColumns.slice(-(periodsPerYear * 3))
     } else if (chartRange === '5y') {
-      targetCols = periodColumns.slice(-60)
+      targetCols = periodColumns.slice(-(periodsPerYear * 5))
     } else if (chartRange !== 'all') {
       targetCols = periodColumns.filter((c) => c.date.startsWith(chartRange))
     }
@@ -578,7 +749,7 @@ export function CustomsCommodityMatrix({
 
       return pt
     })
-  }, [periodColumns, selectedCommodities, pivotData, tradeType, chartMode, chartRange])
+  }, [periodColumns, selectedCommodities, pivotData, tradeType, chartMode, chartRange, periodType])
 
   // Khoảng cách nhãn trục X thông minh để nhãn đồ thị không bao giờ bị đè dính lên nhau
   const xAxisInterval = useMemo(() => {
@@ -654,7 +825,14 @@ export function CustomsCommodityMatrix({
                 : cell.balanceValue
           rowCells.push(val != null ? (val / 1e6).toFixed(2) : '')
         } else if (valueType === 'quantity') {
-          const qty = tradeType === 'EXPORT' ? cell.exportQty : cell.importQty
+          const qty =
+            tradeType === 'EXPORT'
+              ? cell.exportQty
+              : tradeType === 'IMPORT'
+                ? cell.importQty
+                : cell.exportQty != null || cell.importQty != null
+                  ? (cell.exportQty ?? 0) - (cell.importQty ?? 0)
+                  : null
           rowCells.push(qty != null ? String(qty) : '')
         } else if (valueType === 'mom') {
           const mom =
@@ -664,6 +842,14 @@ export function CustomsCommodityMatrix({
                 ? cell.importMoM
                 : cell.balanceMoM
           rowCells.push(mom != null ? `${mom.toFixed(1)}%` : '')
+        } else if (valueType === 'yoy') {
+          const yoy =
+            tradeType === 'EXPORT'
+              ? cell.exportYoY
+              : tradeType === 'IMPORT'
+                ? cell.importYoY
+                : cell.balanceYoY
+          rowCells.push(yoy != null ? `${yoy.toFixed(1)}%` : '')
         }
       }
 
@@ -702,7 +888,9 @@ export function CustomsCommodityMatrix({
         ? '(TRIỆU USD)'
         : valueType === 'quantity'
           ? '(LƯỢNG)'
-          : '(TĂNG TRƯỞNG MoM %)'
+          : valueType === 'yoy'
+            ? '(TĂNG TRƯỞNG YoY %)'
+            : '(TĂNG TRƯỞNG MoM %)'
     return `${typeStr} THEO MẶT HÀNG ${unitStr}`
   }, [tradeType, valueType])
 
@@ -884,6 +1072,20 @@ export function CustomsCommodityMatrix({
                       Bỏ chọn
                     </button>
                   )}
+
+                  {chartData.length > 0 && selectedCommodities.length > 0 && (
+                    <ChartDownloadButton
+                      targetRef={commodityChartRef}
+                      title={
+                        selectedCommodities.length === 1
+                          ? `${tradeType === 'EXPORT' ? 'Xuất khẩu' : tradeType === 'IMPORT' ? 'Nhập khẩu' : 'Cán cân'} ${selectedCommodities[0]}`
+                          : `So sánh ${selectedCommodities.length} mặt hàng ${tradeType === 'EXPORT' ? 'Xuất khẩu' : tradeType === 'IMPORT' ? 'Nhập khẩu' : 'Cán cân'}`
+                      }
+                      subtitle={`Nguồn: Tổng cục Hải quan · ${chartMode === 'value' ? 'Triệu USD' : '% Biến động'} · Khung ${periodType === 'THANG' ? 'Tháng' : periodType === 'QUY' ? 'Quý' : 'Kỳ 15 ngày'}`}
+                      fileName={`xnk-mat-hang-${periodType.toLowerCase()}-${new Date().toISOString().slice(0, 10)}`}
+                      size="xs"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -915,7 +1117,7 @@ export function CustomsCommodityMatrix({
 
               {/* Vùng vẽ đồ thị Recharts (luôn hiện khung lưới, hiển thị overlay khi chưa tích chọn) */}
               {chartData.length > 0 && (
-                <div className="relative h-68 w-full sm:h-80">
+                <div ref={commodityChartRef} className="relative h-68 w-full sm:h-80">
                   <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
                   <ResponsiveContainer width="100%" height="100%">
                     {chartType === 'bar' ? (
@@ -1148,8 +1350,8 @@ export function CustomsCommodityMatrix({
                 }}
                 className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground outline-none focus:border-ring"
               >
-                <option value="THANG">Monthly (Tháng - Đến T9/2026)</option>
-                <option value="KY">Kỳ 15 ngày (Mới nhất: K1 10/2026)</option>
+                <option value="THANG">Monthly (Tháng - Đến {latestPeriodInfo.month.short})</option>
+                <option value="KY">Kỳ 15 ngày (Mới nhất: {latestPeriodInfo.ky.short})</option>
                 <option value="QUY">Quý (Quarterly)</option>
               </select>
             </div>
@@ -1163,10 +1365,10 @@ export function CustomsCommodityMatrix({
                   setPage(1)
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition-colors"
-                title="Bấm để xem số liệu chi tiết từng kỳ 15 ngày (Mới nhất: Kỳ 1 10/2026)"
+                title={`Bấm để xem số liệu chi tiết từng kỳ 15 ngày (Mới nhất: ${latestPeriodInfo.ky.full})`}
               >
                 <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Xem kỳ 15 ngày (Kỳ 1 T10)</span>
+                <span>Xem kỳ 15 ngày ({latestPeriodInfo.ky.btn})</span>
               </button>
             ) : (
               <button
@@ -1176,10 +1378,10 @@ export function CustomsCommodityMatrix({
                   setPage(1)
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-400 hover:bg-sky-500/20 transition-colors"
-                title="Bấm để xem số liệu tổng hợp cả tháng (Đến Tháng 9/2026)"
+                title={`Bấm để xem số liệu tổng hợp cả tháng (Đến ${latestPeriodInfo.month.full})`}
               >
                 <span className="size-1.5 rounded-full bg-sky-400" />
-                <span>Xem cả Tháng (T9/2026)</span>
+                <span>Xem cả Tháng ({latestPeriodInfo.month.short})</span>
               </button>
             )}
 
@@ -1280,10 +1482,10 @@ export function CustomsCommodityMatrix({
             <button
               type="button"
               onClick={exportToCsv}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary cursor-pointer"
             >
               <Download className="size-3.5 text-muted-foreground" />
-              <span>Xuất Excel</span>
+              <span>Xuất CSV</span>
             </button>
 
             <button
@@ -1349,7 +1551,7 @@ export function CustomsCommodityMatrix({
             </thead>
 
             <tbody>
-              {/* 1. TỔNG TOÀN QUỐC THEO HẢI QUAN (ĐƯA LÊN TRÊN ĐẦU) */}
+              {/* 1. TỔNG TOÀN QUỐC / KHỐI FDI THEO HẢI QUAN (ĐƯA LÊN TRÊN ĐẦU) */}
               {filteredRows.length > 0 && valueType === 'value' && tradeBalanceData.length > 0 && !search && (
                 <tr className="bg-sky-500/10 font-semibold text-xs">
                   <td className="sticky left-0 z-10 w-11 min-w-[44px] max-w-[44px] bg-[#16222f] px-2 py-2.5 text-center text-sky-400 font-bold border-b border-white/8">
@@ -1357,9 +1559,13 @@ export function CustomsCommodityMatrix({
                   </td>
                   <td className="sticky left-[44px] z-10 w-[280px] min-w-[280px] max-w-[280px] bg-[#16222f] px-3 py-2.5 text-sky-300 border-b border-white/8">
                     <div className="flex items-center gap-1.5 whitespace-nowrap">
-                      <span className="font-bold">TỔNG TOÀN QUỐC (Theo TCHQ)</span>
+                      <span className="font-bold">
+                        {datasetCategory === 'fdi'
+                          ? 'TỔNG KHỐI FDI (Theo TCHQ)'
+                          : 'TỔNG TOÀN QUỐC (Theo TCHQ)'}
+                      </span>
                       <span className="rounded bg-sky-500/20 px-1 py-0.5 text-[9px] text-sky-300 font-normal">
-                        Toàn bộ hàng hóa
+                        {datasetCategory === 'fdi' ? 'Doanh nghiệp FDI' : 'Toàn bộ hàng hóa'}
                       </span>
                     </div>
                   </td>
@@ -1379,12 +1585,19 @@ export function CustomsCommodityMatrix({
                         </td>
                       )
                     }
+                    const isFdi = datasetCategory === 'fdi'
                     const val =
                       tradeType === 'EXPORT'
-                        ? tbPoint.export
+                        ? isFdi
+                          ? tbPoint.export_fdi
+                          : tbPoint.export
                         : tradeType === 'IMPORT'
-                          ? tbPoint.import
-                          : tbPoint.balance
+                          ? isFdi
+                            ? tbPoint.import_fdi
+                            : tbPoint.import
+                          : isFdi
+                            ? tbPoint.balance_fdi
+                            : tbPoint.balance
                     const inMillions = val / 1e6
                     const isNegative = inMillions < 0
 
@@ -1396,7 +1609,7 @@ export function CustomsCommodityMatrix({
                           'px-3 py-2.5 text-right tabular-nums font-bold text-sky-200 border-b border-white/8 whitespace-nowrap',
                           tradeType === 'BALANCE' && (isNegative ? 'text-rose-400' : 'text-emerald-400'),
                         )}
-                        title={`Số liệu chính thức Tổng cục Hải quan: ${fmtNum(inMillions, 1)} triệu USD (${fmtNum(inMillions / 1000, 2)} tỷ USD)`}
+                        title={`Số liệu chính thức Tổng cục Hải quan (${isFdi ? 'Khối FDI' : 'Toàn quốc'}): ${fmtNum(inMillions, 1)} triệu USD (${fmtNum(inMillions / 1000, 2)} tỷ USD)`}
                       >
                         {fmtNum(inMillions, 1)}
                       </td>
@@ -1636,9 +1849,25 @@ function CellDisplay({
   }
 
   if (valueType === 'quantity') {
-    const qty = tradeType === 'EXPORT' ? cell.exportQty : cell.importQty
+    const qty =
+      tradeType === 'EXPORT'
+        ? cell.exportQty
+        : tradeType === 'IMPORT'
+          ? cell.importQty
+          : cell.exportQty != null || cell.importQty != null
+            ? (cell.exportQty ?? 0) - (cell.importQty ?? 0)
+            : null
     if (qty == null) return <span className="text-muted-foreground/50">—</span>
-    return <span>{fmtInt(qty)}</span>
+    return (
+      <span
+        className={cn(
+          tradeType === 'BALANCE' && qty < 0 && 'text-rose-600 dark:text-rose-400 font-medium',
+          tradeType === 'BALANCE' && qty > 0 && 'text-emerald-600 dark:text-emerald-400 font-medium',
+        )}
+      >
+        {fmtInt(qty)}
+      </span>
+    )
   }
 
   if (valueType === 'mom') {

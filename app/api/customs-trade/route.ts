@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import zlib from 'zlib'
 import { getClientIp, checkInMemoryRateLimit } from '@/lib/security'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,16 +55,32 @@ interface PrecomputedCache {
   gzip: Buffer
   etag: string
   mtime: number
+  lastCheckedAt: number
 }
 
-const COMMODITY_PATH = path.join(process.cwd(), 'data', 'customs_commodity_snapshot.json')
-const FULL_PATH = path.join(process.cwd(), 'data', 'customs_trade_snapshot.json')
-const MATRIX_PATH = path.join(process.cwd(), 'data', 'customs_matrix_detail.json')
+const STAT_CHECK_INTERVAL_MS = 15_000
+const COMMODITY_PATH = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'customs_commodity_snapshot.json',
+)
+const FULL_PATH = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'customs_trade_snapshot.json',
+)
 
 let cachedCommodity: PrecomputedCache | null = null
 let cachedFull: PrecomputedCache | null = null
 
 function getPrecomputedPayload(type: 'commodity' | 'full' = 'commodity'): PrecomputedCache {
+  const now = Date.now()
+  const cacheRef = type === 'full' ? cachedFull : cachedCommodity
+
+  if (cacheRef && now - cacheRef.lastCheckedAt < STAT_CHECK_INTERVAL_MS) {
+    return cacheRef
+  }
+
   let filePath = type === 'full' ? FULL_PATH : COMMODITY_PATH
 
   // Fallback nếu file commodity chưa được build thì dùng file trade snapshot
@@ -72,7 +89,6 @@ function getPrecomputedPayload(type: 'commodity' | 'full' = 'commodity'): Precom
   }
 
   const stats = fs.statSync(/*turbopackIgnore: true*/ filePath)
-  const cacheRef = type === 'full' ? cachedFull : cachedCommodity
 
   if (!cacheRef || stats.mtimeMs > cacheRef.mtime) {
     const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf-8')
@@ -83,6 +99,7 @@ function getPrecomputedPayload(type: 'commodity' | 'full' = 'commodity'): Precom
       gzip,
       etag,
       mtime: stats.mtimeMs,
+      lastCheckedAt: now,
     }
     if (type === 'full') {
       cachedFull = item
@@ -92,14 +109,16 @@ function getPrecomputedPayload(type: 'commodity' | 'full' = 'commodity'): Precom
     return item
   }
 
+  cacheRef.lastCheckedAt = now
   return cacheRef
 }
 
 /**
  * API phục vụ snapshot thống kê XNK (xuất từ scripts/customs_etl).
- * - Mặc định: Phục vụ customs_commodity_snapshot.json (chỉ 495KB gzip, tải siêu nhanh <50ms)
- * - Tham số full=1: Phục vụ toàn bộ customs_trade_snapshot.json (bao gồm số liệu tỉnh/thành, phương thức vận tải)
- * - Tích hợp HTTP ETag (304 Not Modified) và Cache-Control (30 phút trong trình duyệt)
+ * - Yêu cầu đăng nhập thành viên miễn phí (đồng bộ AuthGate trên /xuat-nhap-khau).
+ * - Mặc định: Phục vụ customs_commodity_snapshot.json (đã nén gzip sẵn trong RAM, 0ms hit).
+ * - Tham số full=1: Phục vụ customs_trade_snapshot.json (bổ sung Tỉnh/Thành, Vận tải).
+ * - Tích hợp HTTP ETag (304 Not Modified) và private browser cache 30 phút.
  */
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req.headers)
@@ -111,20 +130,44 @@ export async function GET(req: NextRequest) {
   if (!limiter.success) {
     return NextResponse.json(
       { error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.' },
-      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } }
+      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } },
     )
   }
 
-  const includeMatrix = req.nextUrl.searchParams.get('include_matrix') === '1'
+  const { user } = await getRequestSupabaseUser(req)
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Vui lòng đăng nhập tài khoản để xem dữ liệu thống kê xuất nhập khẩu.' },
+      {
+        status: 401,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex',
+        },
+      },
+    )
+  }
+
+  if (req.nextUrl.searchParams.get('include_matrix') === '1') {
+    return NextResponse.json(
+      { error: 'Tham số include_matrix không còn được hỗ trợ qua API snapshot.' },
+      {
+        status: 400,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex',
+        },
+      },
+    )
+  }
+
   const isFull = req.nextUrl.searchParams.get('full') === '1'
+  const cacheControlHeader = 'private, max-age=1800, stale-while-revalidate=86400'
+  const varyHeader = 'Cookie, Authorization, Accept-Encoding'
 
-  // Trình duyệt cache 30 phút, stale-while-revalidate 1 ngày
-  const cacheControlHeader = 'public, max-age=1800, stale-while-revalidate=86400'
-
-  if (!includeMatrix) {
+  try {
     const { raw, gzip, etag } = getPrecomputedPayload(isFull ? 'full' : 'commodity')
 
-    // Conditional request: Nếu trình duyệt đã có version này, trả 304 ngay lập tức (0 bytes transferred)
     const ifNoneMatch = req.headers.get('if-none-match')
     if (ifNoneMatch && ifNoneMatch === etag) {
       return new NextResponse(null, {
@@ -132,6 +175,7 @@ export async function GET(req: NextRequest) {
         headers: {
           ETag: etag,
           'Cache-Control': cacheControlHeader,
+          Vary: varyHeader,
           'X-Robots-Tag': 'noindex',
         },
       })
@@ -146,6 +190,7 @@ export async function GET(req: NextRequest) {
           'Content-Encoding': 'gzip',
           ETag: etag,
           'Cache-Control': cacheControlHeader,
+          Vary: varyHeader,
           'X-Robots-Tag': 'noindex',
         },
       })
@@ -157,30 +202,21 @@ export async function GET(req: NextRequest) {
         'Content-Type': 'application/json; charset=utf-8',
         ETag: etag,
         'Cache-Control': cacheControlHeader,
+        Vary: varyHeader,
         'X-Robots-Tag': 'noindex',
       },
     })
-  }
-
-  // Chế độ include_matrix: load payload và ghép matrix_rows
-  try {
-    const { raw } = getPrecomputedPayload('full')
-    let payload = JSON.parse(raw) as CustomsTradeSnapshot
-    if (fs.existsSync(MATRIX_PATH)) {
-      const matrixRaw = fs.readFileSync(MATRIX_PATH, 'utf-8')
-      const matrixData = JSON.parse(matrixRaw)
-      payload = { ...payload, matrix_rows: matrixData.matrix_rows }
-    }
-    return NextResponse.json(payload, {
-      headers: {
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-        'X-Robots-Tag': 'noindex',
-      },
-    })
-  } catch {
+  } catch (err) {
+    console.error('[api/customs-trade] Failed to load snapshot:', err)
     return NextResponse.json(
-      { error: 'Không thể tải dữ liệu ma trận chi tiết.' },
-      { status: 500 }
+      { error: 'Không thể tải dữ liệu thống kê xuất nhập khẩu.' },
+      {
+        status: 500,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex',
+        },
+      },
     )
   }
 }

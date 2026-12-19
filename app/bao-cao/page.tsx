@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getAllStocks } from '@/lib/longlivestock'
+import { getAnalystReportStats } from '@/lib/analyst-reports-stats'
 import { BaoCaoClient } from '@/components/reports/BaoCaoClient'
 
 export const revalidate = 3600
@@ -14,11 +15,12 @@ export const metadata: Metadata = {
 }
 
 export default function ReportsPage() {
-  // Chỉ truyền đúng { t, s } siêu gọn (~40KB) thay vì nhồi cả manifest + coreCards 8.7MB xuống Client
+  // Chỉ truyền đúng { t, s } siêu gọn (~40KB) + stats đếm nhanh từ SQLite (0.1ms)
   const liteStocks = getAllStocks().map((item) => ({
     t: item.t,
     s: item.s,
   }))
+  const initialStats = getAnalystReportStats()
 
-  return <BaoCaoClient liteStocks={liteStocks} />
+  return <BaoCaoClient liteStocks={liteStocks} initialStats={initialStats} />
 }

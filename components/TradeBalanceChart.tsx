@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   Bar,
   CartesianGrid,
@@ -25,6 +25,7 @@ import {
 import { cn } from '@/lib/utils'
 import { fmtInt } from '@/lib/format'
 import { ChartWatermark } from './ChartWatermark'
+import { ChartDownloadButton } from './ChartDownloadButton'
 
 /** Một điểm trong chuỗi Cán cân thương mại theo kỳ (khớp scripts/customs_etl/analysis.py). */
 export type TradeBalancePoint = {
@@ -531,6 +532,7 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
   const [segment, setSegment] = useState<Segment>('ALL')
   const [range, setRange] = useState<RangeKey>('month')
   const [timeHorizon, setTimeHorizon] = useState<TimeHorizon>('2y')
+  const chartExportRef = useRef<HTMLDivElement>(null)
 
   // Bật/tắt linh hoạt từng loại cột theo yêu cầu người dùng (Mặc định lọc sẵn: Chỉ Cán cân)
   const [visibleSeries, setVisibleSeries] = useState<{
@@ -742,6 +744,18 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
               </option>
             ))}
           </select>
+
+          <ChartDownloadButton
+            targetRef={chartExportRef}
+            title={
+              is15d
+                ? 'Cán cân Xuất – Nhập siêu Việt Nam (Kỳ 15 ngày)'
+                : 'Cán cân Thương mại Xuất – Nhập khẩu Việt Nam'
+            }
+            subtitle={`Nguồn: Tổng cục Hải quan · ${RANGE_OPTIONS.find((r) => r.key === range)?.label ?? range} · Đơn vị: tỷ USD`}
+            fileName={`can-can-thuong-mai-${range}-${new Date().toISOString().slice(0, 10)}`}
+            size="sm"
+          />
         </div>
       </div>
 
@@ -946,7 +960,7 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
           Chưa có dữ liệu cán cân thương mại trong giai đoạn này.
         </div>
       ) : (
-        <div className="relative h-80 w-full sm:h-96">
+        <div ref={chartExportRef} className="relative h-80 w-full sm:h-96">
           <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={points} margin={{ top: 12, right: 10, left: -8, bottom: 4 }}>

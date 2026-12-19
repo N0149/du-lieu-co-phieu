@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import { Layers, BarChart3, LineChart, FileText } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { Layers, BarChart3, LineChart, FileText, Clock } from 'lucide-react'
 import { IndustryOverviewCards } from './IndustryOverviewCards'
 import dynamic from 'next/dynamic'
 
@@ -26,9 +27,77 @@ interface IndustryContainerProps {
   data: IndustryFullData
 }
 
+function formatGeneratedDateVN(iso?: string): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return ''
+  try {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(d)
+  } catch {
+    return iso.slice(0, 10)
+  }
+}
+
 export function IndustryContainer({ data }: IndustryContainerProps) {
-  const [activeTab, setActiveTab] = useState<'co-cau' | 'dinh-gia'>('co-cau')
-  const [excludedSymbols, setExcludedSymbols] = useState<string[]>([])
+  const searchParams = useSearchParams()
+
+  const initialTab: 'co-cau' | 'dinh-gia' =
+    searchParams.get('tab') === 'dinh-gia' ? 'dinh-gia' : 'co-cau'
+
+  const initialExcluded = useMemo(() => {
+    const raw = searchParams.get('exclude')
+    if (!raw) return []
+    return Array.from(
+      new Set(
+        raw
+          .split(',')
+          .map((s) => s.toUpperCase().trim())
+          .filter((s) => /^[A-Z0-9]{2,8}$/.test(s))
+      )
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const [activeTab, setActiveTab] = useState<'co-cau' | 'dinh-gia'>(initialTab)
+  const [excludedSymbols, setExcludedSymbols] = useState<string[]>(initialExcluded)
+
+  // Đồng bộ tab nếu query URL thay đổi từ bên ngoài
+  useEffect(() => {
+    const tabParam = searchParams.get('tab')
+    setActiveTab(tabParam === 'dinh-gia' ? 'dinh-gia' : 'co-cau')
+  }, [searchParams])
+
+  const syncUrlParams = (nextTab: 'co-cau' | 'dinh-gia', nextExcluded: string[]) => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (nextTab === 'dinh-gia') {
+      url.searchParams.set('tab', 'dinh-gia')
+    } else {
+      url.searchParams.delete('tab')
+    }
+    if (nextExcluded.length > 0) {
+      url.searchParams.set('exclude', nextExcluded.join(','))
+    } else {
+      url.searchParams.delete('exclude')
+    }
+    window.history.replaceState({}, '', url.toString())
+  }
+
+  const handleTabChange = (tab: 'co-cau' | 'dinh-gia') => {
+    if (tab === activeTab) return
+    setActiveTab(tab)
+    syncUrlParams(tab, excludedSymbols)
+  }
+
+  const handleExcludedChange = (symbols: string[]) => {
+    setExcludedSymbols(symbols)
+    syncUrlParams(activeTab, symbols)
+  }
 
   // Tính toán lại dữ liệu thời gian thực khi có mã bị loại trừ
   const activeData = useMemo(() => {
@@ -36,6 +105,11 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
   }, [data, excludedSymbols])
 
   const isExcluded = excludedSymbols.length > 0
+  const updatedDateStr = formatGeneratedDateVN(data.generatedAt)
+
+  // Tab Định giá không áp dụng loại trừ → thẻ tổng quan hiển thị số liệu gốc toàn thị trường để tránh lệch ngữ cảnh
+  const overviewSummary = activeTab === 'co-cau' ? activeData.summary : data.summary
+  const overviewIsExcluded = activeTab === 'co-cau' && isExcluded
 
   return (
     <div className="space-y-6">
@@ -43,9 +117,15 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
       <div className="-mx-4 -mt-6 border-b border-white/8 bg-[#14171f]/90 px-4 py-4 sm:-mx-6 sm:px-6 backdrop-blur-md sticky top-14 z-20">
         <div className="mx-auto max-w-[1720px] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-400">
               <Layers className="size-3.5" />
               <span>PHÂN TÍCH & BỨC TRANH TOÀN CẢNH NGÀNH (ICB)</span>
+              {updatedDateStr && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-[#9EACB9]">
+                  <Clock className="size-2.5 text-emerald-400" />
+                  <span>Cập nhật: {updatedDateStr}</span>
+                </span>
+              )}
             </div>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl text-[#F0F3F6]">
               {activeTab === 'co-cau'
@@ -53,7 +133,7 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
                 : 'Định Giá P/E, P/B & Biên An Toàn Toàn Ngành'}
             </h1>
             <p className="mt-0.5 text-xs text-[#8B98A5]">
-              Dữ liệu chuẩn hóa 19 nhóm ngành ICB cấp 2, chuỗi kết quả kinh doanh và định giá lịch sử
+              Dữ liệu chuẩn hóa {data.sectors.length} nhóm ngành ICB cấp 2, chuỗi kết quả kinh doanh 35 quý và định giá lịch sử 10 năm
             </p>
           </div>
 
@@ -62,7 +142,7 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
             <div className="flex items-center rounded-xl border border-white/10 bg-[#161a23] p-1 shadow-sm">
               <button
                 type="button"
-                onClick={() => setActiveTab('co-cau')}
+                onClick={() => handleTabChange('co-cau')}
                 className={cn(
                   'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
                   activeTab === 'co-cau'
@@ -76,7 +156,7 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
 
               <button
                 type="button"
-                onClick={() => setActiveTab('dinh-gia')}
+                onClick={() => handleTabChange('dinh-gia')}
                 className={cn(
                   'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
                   activeTab === 'dinh-gia'
@@ -105,19 +185,19 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
       <div className={activeTab !== 'co-cau' ? 'hidden' : undefined}>
         <IndustryExclusionBar
           excludedSymbols={excludedSymbols}
-          onChange={setExcludedSymbols}
+          onChange={handleExcludedChange}
           allStocks={data.allStocks}
         />
       </div>
 
-      {/* 1. Thanh chỉ số tổng quan thị trường (tự động cập nhật theo loại trừ) */}
+      {/* 1. Thanh chỉ số tổng quan thị trường */}
       <IndustryOverviewCards
-        summary={activeData.summary}
-        isExcluded={isExcluded}
+        summary={overviewSummary}
+        isExcluded={overviewIsExcluded}
       />
 
       {/* 2. Nội dung Tab (giữ mounted để chuyển tab 0ms tức thì) */}
-      <div className={cn("space-y-6 animate-in fade-in duration-200", activeTab !== 'co-cau' && "hidden")}>
+      <div className={cn('space-y-6 animate-in fade-in duration-200', activeTab !== 'co-cau' && 'hidden')}>
         {/* Hai biểu đồ tròn (tự động cập nhật theo loại trừ) */}
         <IndustryPieCharts
           marketCapPie={activeData.marketCapPie}
@@ -125,14 +205,15 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
           quarterLabel={activeData.summary.latestQuarter}
         />
 
-        {/* Bảng dữ liệu 19 ngành L2 (tự động cập nhật theo loại trừ) */}
+        {/* Bảng dữ liệu 19 ngành L2 (tự động cập nhật theo loại trừ + biểu đồ 35 quý) */}
         <IndustryTable
           sectors={activeData.sectors}
           quarterLabel={activeData.summary.latestQuarter}
+          excludedSymbols={excludedSymbols}
         />
       </div>
 
-      <div className={cn("space-y-6 animate-in fade-in duration-200", activeTab !== 'dinh-gia' && "hidden")}>
+      <div className={cn('space-y-6 animate-in fade-in duration-200', activeTab !== 'dinh-gia' && 'hidden')}>
         <IndustryValuationTable valuationList={data.valuationOverview} />
       </div>
     </div>

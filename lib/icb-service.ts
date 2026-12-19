@@ -56,7 +56,7 @@ let cachedHierarchy: RawIcbHierarchy | null = null
 function loadHierarchy(): RawIcbHierarchy | null {
   if (cachedHierarchy) return cachedHierarchy
   try {
-    const filePath = path.join(process.cwd(), 'data', 'industry', 'icb_hierarchy.json')
+    const filePath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'industry', 'icb_hierarchy.json')
     if (fs.existsSync(filePath)) {
       cachedHierarchy = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
       return cachedHierarchy

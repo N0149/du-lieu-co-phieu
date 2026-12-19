@@ -171,15 +171,15 @@ export async function GET(request: NextRequest) {
     // 1. TẦNG NỘI BỘ SIÊU TỐC (< 5ms): Lấy toàn bộ CBTT trong N ngày gần nhất cho cả Watchlist (6 đến 300 mã)
     const internalDisclosures = getInternalDisclosuresForSymbols(symbols, days)
 
-    // 2. CHỈ CÀO THÊM TIN MỚI NHẤT TOÀN THỊ TRƯỜNG (1-2 trang mới nhất, có stopAtMs & cache 3 phút) + RSS cache
+    // 2. CHỈ CÀO THÊM TIN MỚI NHẤT TOÀN THỊ TRƯỜNG (luôn tuân thủ RAM cache 3p/10p để bảo vệ IP VPS)
     const newsLastFetched = getLastFetchedTime()
     const cachedRss = getCachedNews()
-    const rssNeedsFetch = forceRefresh || cachedRss.length === 0 || !newsLastFetched
+    const rssNeedsFetch = cachedRss.length === 0 || !newsLastFetched
 
     const [liveMarketRes, rssRes] = await Promise.allSettled([
-      getLiveMarketDisclosures({ limit: 300, forceRefresh }),
+      getLiveMarketDisclosures({ limit: 300, forceRefresh: false }),
       rssNeedsFetch
-        ? fetchAllRssFeeds(forceRefresh)
+        ? fetchAllRssFeeds(false)
         : (() => {
             if (Date.now() - newsLastFetched > 3 * 60 * 1000) {
               fetchAllRssFeeds(false).catch(() => {})

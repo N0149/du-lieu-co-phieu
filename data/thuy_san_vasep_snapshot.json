@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19T10:26:43.145Z",
+  "lastUpdated": "2026-12-19T11:13:51.979Z",
   "period": "11M_2026",
   "month": "11/2026",
   "macroOverview": {
@@ -244,6 +244,34 @@
     }
   ],
   "latestWeeklyPrices": [
+    {
+      "period": "21/11 – 27/11/2026",
+      "dateFormatted": "27/11/2026",
+      "region": "Đồng Tháp / An Giang / Cà Mau",
+      "pangasius_white_meat": 36800,
+      "pangasius_change_wow": 300,
+      "pangasius_fingerling": 54000,
+      "white_shrimp_100": 90000,
+      "white_shrimp_50": 112000,
+      "white_shrimp_30": 130000,
+      "black_tiger_shrimp_30": 162000,
+      "clam_mussel": 29500,
+      "tilapia": 47500
+    },
+    {
+      "period": "14/11 – 20/11/2026",
+      "dateFormatted": "20/11/2026",
+      "region": "Đồng Tháp / An Giang / Cà Mau",
+      "pangasius_white_meat": 36500,
+      "pangasius_change_wow": 0,
+      "pangasius_fingerling": 53000,
+      "white_shrimp_100": 90500,
+      "white_shrimp_50": 112000,
+      "white_shrimp_30": 131000,
+      "black_tiger_shrimp_30": 162000,
+      "clam_mussel": 29500,
+      "tilapia": 47500
+    },
     {
       "period": "31/10 – 06/11/2026",
       "dateFormatted": "06/11/2026",

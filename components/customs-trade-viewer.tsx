@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { Search, Loader2, Inbox, LayoutGrid, ListFilter, Sparkles, Building2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Search, Loader2, Inbox, LayoutGrid, ListFilter, Building2, RefreshCw } from 'lucide-react'
 import { fmtInt } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/lib/use-auth'
 import { CustomsCommodityMatrix, type CustomsTradeRow } from './customs-commodity-matrix'
 import { TierAStocksViewer } from './tier-a-stocks-viewer'
 import type { TradeBalancePoint } from './TradeBalanceChart'
@@ -20,10 +22,19 @@ const CATEGORY_LABEL: Record<string, string> = {
   fdi: 'Khối FDI',
   province: 'Theo Tỉnh/Thành',
   transport: 'Phương thức vận tải',
-  matrix: 'Chi tiết (MH×TT)',
 }
 
 const PAGE_SIZE = 50
+
+type ViewMode = 'matrix' | 'tier_a' | 'list'
+
+function parseViewMode(tabParam: string | null, tickerParam: string | null, fallback: ViewMode): ViewMode {
+  if (tickerParam) return 'tier_a'
+  if (tabParam === 'tier-a' || tabParam === 'tier_a') return 'tier_a'
+  if (tabParam === 'list') return 'list'
+  if (tabParam === 'matrix') return 'matrix'
+  return fallback
+}
 
 function fmtPeriod(r: CustomsTradeRow): string {
   const [y, m] = r.period_date.split('-')
@@ -41,7 +52,7 @@ function fmtNum(v: number | null): string {
 // Module-level in-memory cache để chuyển tab trong SPA không bao giờ phải tải lại
 let cachedCustomsRows: CustomsTradeRow[] | null = null
 
-/** View giữ liệu thống kê XNK — fetch /api/customs-trade, hỗ trợ Ma trận so sánh, 57 mã Tier A & Danh sách chi tiết. */
+/** View dữ liệu thống kê XNK — fetch /api/customs-trade, hỗ trợ Ma trận so sánh, 57 mã Tier A & Danh sách chi tiết. */
 export function CustomsTradeViewer({
   tradeBalanceData = [],
   defaultViewMode = 'matrix',
@@ -49,10 +60,16 @@ export function CustomsTradeViewer({
   initialRows = null,
 }: {
   tradeBalanceData?: TradeBalancePoint[]
-  defaultViewMode?: 'matrix' | 'tier_a' | 'list'
+  defaultViewMode?: ViewMode
   initialTicker?: string | null
   initialRows?: CustomsTradeRow[] | null
 }) {
+  const searchParams = useSearchParams()
+  const { isLoggedIn } = useAuth()
+
+  const urlTab = searchParams.get('tab')
+  const urlTicker = searchParams.get('ticker') ?? initialTicker
+
   const [rows, setRows] = useState<CustomsTradeRow[] | null>(() => {
     if (initialRows && initialRows.length > 0) {
       cachedCustomsRows = initialRows
@@ -60,7 +77,13 @@ export function CustomsTradeViewer({
     }
     return cachedCustomsRows
   })
-  const [viewMode, setViewMode] = useState<'matrix' | 'tier_a' | 'list'>(defaultViewMode)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
+  const [loadingFull, setLoadingFull] = useState(false)
+
+  const [viewMode, setViewMode] = useState<ViewMode>(() =>
+    parseViewMode(urlTab, urlTicker, defaultViewMode),
+  )
   const [selectedCommodityFilter, setSelectedCommodityFilter] = useState<string | null>(null)
 
   // State cho chế độ Flat List
@@ -70,7 +93,30 @@ export function CustomsTradeViewer({
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
 
+  // Đồng bộ nếu URL thay đổi từ điều hướng ngoài (ví dụ bấm link ?ticker=VHC)
   useEffect(() => {
+    const next = parseViewMode(urlTab, urlTicker, defaultViewMode)
+    setViewMode(next)
+  }, [urlTab, urlTicker, defaultViewMode])
+
+  const handleSwitchViewMode = useCallback((nextMode: ViewMode) => {
+    setViewMode(nextMode)
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (nextMode === 'matrix') {
+      url.searchParams.delete('tab')
+      url.searchParams.delete('ticker')
+    } else if (nextMode === 'tier_a') {
+      url.searchParams.set('tab', 'tier-a')
+    } else {
+      url.searchParams.set('tab', 'list')
+      url.searchParams.delete('ticker')
+    }
+    window.history.replaceState(null, '', url.pathname + url.search)
+  }, [])
+
+  useEffect(() => {
+    if (!isLoggedIn) return
     if (rows && rows.length > 0) {
       cachedCustomsRows = rows
       return
@@ -81,30 +127,46 @@ export function CustomsTradeViewer({
     }
 
     let cancelled = false
+    setLoadError(null)
     fetch('/api/customs-trade')
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(res.status === 401 ? 'AUTH_REQUIRED' : `HTTP_${res.status}`)
+        }
+        return res.json()
+      })
       .then((data: { rows?: CustomsTradeRow[] } | CustomsTradeRow[] | null) => {
         if (cancelled) return
         const list = Array.isArray(data) ? data : data?.rows ?? []
         cachedCustomsRows = list
         setRows(list)
       })
-      .catch(() => {
-        if (!cancelled) setRows([])
+      .catch((err) => {
+        if (cancelled) return
+        setLoadError(
+          err?.message === 'AUTH_REQUIRED'
+            ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để xem dữ liệu hải quan.'
+            : 'Không thể tải dữ liệu thống kê xuất nhập khẩu. Vui lòng thử lại.',
+        )
+        setRows([])
       })
     return () => {
       cancelled = true
     }
-  }, [rows])
+  }, [isLoggedIn, rows, reloadToken])
 
-  // Lazy-load snapshot đầy đủ (1.26MB) khi người dùng chủ động chọn danh mục Tỉnh/Thành hoặc Vận tải ở tab Danh sách
+  // Lazy-load snapshot đầy đủ khi người dùng chủ động chọn danh mục Tỉnh/Thành hoặc Vận tải ở tab Danh sách
   useEffect(() => {
+    if (!isLoggedIn) return
     if ((category === 'province' || category === 'transport') && rows) {
       const hasCategory = rows.some((r) => r.dataset_category === category)
       if (!hasCategory) {
+        let cancelled = false
+        setLoadingFull(true)
         fetch('/api/customs-trade?full=1')
           .then((res) => (res.ok ? res.json() : null))
           .then((data: { rows?: CustomsTradeRow[] } | CustomsTradeRow[] | null) => {
+            if (cancelled) return
             const list = Array.isArray(data) ? data : data?.rows ?? []
             if (list.length > 0) {
               cachedCustomsRows = list
@@ -112,15 +174,20 @@ export function CustomsTradeViewer({
             }
           })
           .catch(() => {})
+          .finally(() => {
+            if (!cancelled) setLoadingFull(false)
+          })
+        return () => {
+          cancelled = true
+        }
       }
     }
-  }, [category, rows])
-
+  }, [isLoggedIn, category, rows])
 
   const periodOptions = useMemo(() => {
     if (!rows) return [] as string[]
     const keys = Array.from(new Set(rows.map((r) => `${r.period_date.slice(0, 7)}|${r.period_type}`)))
-    return keys.sort()
+    return keys.sort().reverse()
   }, [rows])
 
   const filtered = useMemo(() => {
@@ -162,7 +229,7 @@ export function CustomsTradeViewer({
 
   const handleSelectCommodityFromTierA = (commodityName: string) => {
     setSelectedCommodityFilter(commodityName)
-    setViewMode('matrix')
+    handleSwitchViewMode('matrix')
   }
 
   if (!rows) {
@@ -174,6 +241,26 @@ export function CustomsTradeViewer({
     )
   }
 
+  if (loadError && rows.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-10 text-center">
+        <p className="text-sm text-muted-foreground">{loadError}</p>
+        <button
+          type="button"
+          onClick={() => {
+            cachedCustomsRows = null
+            setRows(null)
+            setReloadToken((t) => t + 1)
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition cursor-pointer"
+        >
+          <RefreshCw className="size-3.5" />
+          <span>Tải lại dữ liệu</span>
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       {/* ── CHUYỂN ĐỔI CHẾ ĐỘ XEM (VIEW MODE SWITCHER) ──────────────────────── */}
@@ -181,9 +268,9 @@ export function CustomsTradeViewer({
         <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-2xs">
           <button
             type="button"
-            onClick={() => setViewMode('matrix')}
+            onClick={() => handleSwitchViewMode('matrix')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
               viewMode === 'matrix'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
@@ -195,9 +282,9 @@ export function CustomsTradeViewer({
 
           <button
             type="button"
-            onClick={() => setViewMode('tier_a')}
+            onClick={() => handleSwitchViewMode('tier_a')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
               viewMode === 'tier_a'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
@@ -212,9 +299,9 @@ export function CustomsTradeViewer({
 
           <button
             type="button"
-            onClick={() => setViewMode('list')}
+            onClick={() => handleSwitchViewMode('list')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
               viewMode === 'list'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
@@ -236,7 +323,7 @@ export function CustomsTradeViewer({
           rows={rows}
           tradeBalanceData={tradeBalanceData}
           initialSearch={selectedCommodityFilter ?? undefined}
-          onSwitchToTierA={() => setViewMode('tier_a')}
+          onSwitchToTierA={() => handleSwitchViewMode('tier_a')}
         />
       )}
 
@@ -244,7 +331,7 @@ export function CustomsTradeViewer({
       {viewMode === 'tier_a' && (
         <TierAStocksViewer
           onSelectCommodity={handleSelectCommodityFromTierA}
-          initialTicker={initialTicker}
+          initialTicker={urlTicker}
         />
       )}
 
@@ -341,7 +428,14 @@ export function CustomsTradeViewer({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {visible.length === 0 ? (
+                  {loadingFull && visible.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-muted-foreground">
+                        <Loader2 className="mx-auto mb-2 size-5 animate-spin text-primary" />
+                        Đang nạp dữ liệu chi tiết theo Tỉnh/Thành và Vận tải…
+                      </td>
+                    </tr>
+                  ) : visible.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="p-8 text-center text-muted-foreground">
                         <Inbox className="mx-auto mb-2 size-6 text-muted-foreground/60" />
@@ -418,7 +512,7 @@ export function CustomsTradeViewer({
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="rounded border border-border px-2 py-1 disabled:opacity-40"
+                    className="rounded border border-border px-2 py-1 disabled:opacity-40 cursor-pointer"
                   >
                     Trước
                   </button>
@@ -426,7 +520,7 @@ export function CustomsTradeViewer({
                     type="button"
                     disabled={safePage >= pageCount}
                     onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                    className="rounded border border-border px-2 py-1 disabled:opacity-40"
+                    className="rounded border border-border px-2 py-1 disabled:opacity-40 cursor-pointer"
                   >
                     Sau
                   </button>

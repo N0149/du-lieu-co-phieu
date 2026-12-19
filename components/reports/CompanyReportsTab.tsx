@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -11,9 +11,6 @@ import {
   LayoutList,
   LayoutGrid,
   RotateCcw,
-  ExternalLink,
-  Building2,
-  TrendingUp,
   Crown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -39,12 +36,19 @@ export interface CompanyReportItem {
 const REC_COLORS: Record<string, string> = {
   MUA: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
   "MUA MẠNH": "bg-emerald-600/20 text-emerald-300 border-emerald-500/40 font-bold",
+  OUTPERFORM: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  BUY: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  "CHỜ MUA": "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
   "KHẢ QUAN": "bg-teal-500/15 text-teal-400 border-teal-500/30",
   "TĂNG TỶ TRỌNG": "bg-sky-500/15 text-sky-400 border-sky-500/30",
   "TÍCH LŨY": "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  "TÍCH LUỸ": "bg-blue-500/15 text-blue-400 border-blue-500/30",
   "TÍCH CỰC": "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
   "NẮM GIỮ": "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  GIỮ: "bg-amber-500/15 text-amber-400 border-amber-500/30",
   "TRUNG LẬP": "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
+  NEUTRAL: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
+  "PHÙ HỢP THỊ TRƯỜNG": "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
   "THEO DÕI": "bg-slate-500/15 text-slate-300 border-slate-500/30",
   BÁN: "bg-rose-500/15 text-rose-400 border-rose-500/30",
   "GIẢM TỶ TRỌNG": "bg-rose-500/15 text-rose-400 border-rose-500/30",
@@ -58,14 +62,17 @@ export function CompanyReportsTab({
   initialTicker?: string;
   symbol?: string;
 }) {
-  const defaultTicker = symbol || initialTicker;
+  // Nếu `symbol` được truyền (từ trang /stock/[symbol]), cố định lọc đúng mã đó.
+  // Nếu chỉ có `initialTicker` (từ /bao-cao?ticker=HPG), chỉ điền sẵn vào ô tìm kiếm để user xóa/đổi mã tự do!
+  const lockedSymbol = symbol.trim().toUpperCase();
+  const initialQuery = lockedSymbol || initialTicker.trim().toUpperCase();
+
   const { isVip } = useAuth();
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({});
   const [reports, setReports] = useState<CompanyReportItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Nhận diện báo cáo độc quyền của Admin / Dữ Liệu Đầu Tư
   const isReportExclusive = (item: CompanyReportItem) => {
     const s = (item.source || "").toLowerCase();
     const t = (item.title || "").toLowerCase();
@@ -77,7 +84,9 @@ export function CompanyReportsTab({
       t.includes("chuyên sâu ai")
     );
   };
-  const [search, setSearch] = useState(defaultTicker);
+
+  const [search, setSearch] = useState(lockedSymbol ? "" : initialQuery);
+  const [debouncedSearch, setDebouncedSearch] = useState(lockedSymbol ? "" : initialQuery);
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [selectedRec, setSelectedRec] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -89,87 +98,116 @@ export function CompanyReportsTab({
 
   const pageSize = 20;
 
-  const fetchReports = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({
-        type: "company",
-        page: String(page),
-        limit: String(pageSize),
-      });
-
-      const effectiveSymbol = (symbol || initialTicker || "").trim().toUpperCase();
-      if (effectiveSymbol) {
-        params.set("symbol", effectiveSymbol);
-      }
-      if (search.trim() && search.trim().toUpperCase() !== effectiveSymbol) {
-        params.set("search", search.trim());
-      }
-      if (selectedSource !== "all") params.set("source", selectedSource);
-      if (selectedRec !== "all") params.set("recommendation", selectedRec);
-
-      const res = await fetch(`/api/analyst-reports?${params.toString()}`);
-      const data = await res.json();
-
-      if (data.success) {
-        setReports(data.reports || []);
-        setTotalPages(data.totalPages || 1);
-        setTotalItems(data.total || 0);
-        if (data.availableSources?.length && availableSources.length === 0) {
-          setAvailableSources(data.availableSources);
-        }
-        if (data.availableRecommendations?.length && availableRecs.length === 0) {
-          setAvailableRecs(data.availableRecommendations);
-        }
-      }
-    } catch (e) {
-      console.error("Lỗi tải báo cáo doanh nghiệp:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Đồng bộ lại khi điều hướng từ ngoài vào ?ticker=... mới
   useEffect(() => {
-    fetchReports();
-  }, [page, selectedSource, selectedRec]);
+    if (!lockedSymbol && initialTicker) {
+      const upper = initialTicker.trim().toUpperCase();
+      setSearch(upper);
+      setDebouncedSearch(upper);
+      setPage(1);
+    }
+  }, [initialTicker, lockedSymbol]);
 
-  // Debounced search
+  // Debounce từ khóa tìm kiếm (tránh double-fetch khi mount)
   useEffect(() => {
     const timer = setTimeout(() => {
-      setPage(1);
-      fetchReports();
-    }, 350);
+      setDebouncedSearch(search.trim());
+    }, 320);
     return () => clearTimeout(timer);
   }, [search]);
 
-  const resetFilters = () => {
-    setSearch(defaultTicker);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+
+    const params = new URLSearchParams({
+      type: "company",
+      page: String(page),
+      limit: String(pageSize),
+    });
+
+    if (lockedSymbol) {
+      params.set("symbol", lockedSymbol);
+      if (debouncedSearch) params.set("search", debouncedSearch);
+    } else if (debouncedSearch) {
+      // Nếu người dùng gõ chính xác mã CP 3 chữ cái (vd HPG, FPT), lọc thẳng theo symbol cho chuẩn tuyệt đối
+      if (/^[A-Za-z0-9]{3}$/.test(debouncedSearch)) {
+        params.set("symbol", debouncedSearch.toUpperCase());
+      } else {
+        params.set("search", debouncedSearch);
+      }
+    }
+
+    if (selectedSource !== "all") params.set("source", selectedSource);
+    if (selectedRec !== "all") params.set("recommendation", selectedRec);
+
+    fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.success) return;
+        setReports(data.reports || []);
+        setTotalPages(data.totalPages || 1);
+        setTotalItems(data.total || 0);
+        if (Array.isArray(data.availableSources) && data.availableSources.length > 0) {
+          setAvailableSources(data.availableSources);
+        }
+        if (Array.isArray(data.availableRecommendations) && data.availableRecommendations.length > 0) {
+          setAvailableRecs(data.availableRecommendations);
+        }
+      })
+      .catch((e) => {
+        if (e?.name !== "AbortError") {
+          console.error("Lỗi tải báo cáo doanh nghiệp:", e);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [page, selectedSource, selectedRec, debouncedSearch, lockedSymbol]);
+
+  const resetFilters = useCallback(() => {
+    setSearch("");
+    setDebouncedSearch("");
     setSelectedSource("all");
     setSelectedRec("all");
     setPage(1);
-  };
+    if (!lockedSymbol && typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("ticker")) {
+        url.searchParams.delete("ticker");
+        window.history.replaceState(null, "", url.pathname + url.search);
+      }
+    }
+  }, [lockedSymbol]);
 
   return (
     <div className="flex flex-col gap-5">
       {/* Bộ điều khiển & Tìm kiếm */}
       <div className="rounded-2xl border border-border bg-card/60 p-4 shadow-sm backdrop-blur">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Ô tìm kiếm */}
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Tìm theo Mã CK (HPG, FPT, MWG, VCB...) hoặc tiêu đề báo cáo..."
+              placeholder={
+                lockedSymbol
+                  ? `Tìm trong báo cáo của ${lockedSymbol} theo tiêu đề hoặc luận điểm...`
+                  : "Tìm theo Mã CK (HPG, FPT, MWG, VCB...) hoặc tiêu đề báo cáo..."
+              }
               className="h-10 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
 
-          {/* Bộ lọc Dropdown Nguồn CTCK & Khuyến nghị & Chế độ xem */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Lọc Khuyến Nghị */}
-            <div className="relative min-w-[140px] flex-1 sm:flex-initial">
+            {/* Lọc Khuyến Nghị (đã gom nhóm chuẩn hóa) */}
+            <div className="relative min-w-[155px] flex-1 sm:flex-initial">
               <select
                 value={selectedRec}
                 onChange={(e) => {
@@ -240,7 +278,7 @@ export function CompanyReportsTab({
 
         {/* Thanh trạng thái bộ lọc */}
         {(search || selectedSource !== "all" || selectedRec !== "all") && (
-          <div className="mt-3 flex items-center gap-2 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
             <span>Đang lọc:</span>
             {search && (
               <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
@@ -274,18 +312,17 @@ export function CompanyReportsTab({
           Tìm thấy <strong className="font-semibold text-foreground">{totalItems.toLocaleString("vi-VN")}</strong> báo cáo phân tích doanh nghiệp
         </span>
         <span>
-          Trang {page} / {totalPages}
+          Trang <strong className="text-foreground">{page}</strong> / {totalPages}
         </span>
       </div>
 
-      {/* Loading Skeleton */}
+      {/* Loading / Empty / Table / Grid */}
       {loading ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/40 p-8 text-center">
           <div className="size-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Đang tải kho báo cáo doanh nghiệp...</p>
         </div>
       ) : reports.length === 0 ? (
-        /* Empty State */
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/30 p-8 text-center">
           <div className="flex size-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
             <FileText className="size-6" />
@@ -305,7 +342,6 @@ export function CompanyReportsTab({
           </button>
         </div>
       ) : viewMode === "table" ? (
-        /* Chế độ Bảng */
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -322,26 +358,25 @@ export function CompanyReportsTab({
               </thead>
               <tbody className="divide-y divide-border/50 text-foreground">
                 {reports.map((item) => {
-                  const recClass = item.recommendation
-                    ? REC_COLORS[item.recommendation.toUpperCase()] || "bg-muted text-muted-foreground border-border"
+                  const recUpper = (item.recommendation || "").trim().toUpperCase();
+                  const recClass = recUpper
+                    ? REC_COLORS[recUpper] ||
+                      (recUpper.startsWith("MUA ")
+                        ? REC_COLORS.MUA
+                        : "bg-muted text-muted-foreground border-border")
                     : "";
 
                   return (
-                    <tr
-                      key={item.id}
-                      className="group transition-colors hover:bg-muted/30"
-                    >
-                      {/* Mã CP */}
+                    <tr key={item.id} className="group transition-colors hover:bg-muted/30">
                       <td className="py-3 pl-4 pr-3 font-semibold">
                         <Link
-                          href={`/stock/${item.symbol.toLowerCase()}`}
+                          href={`/stock/${item.symbol.toUpperCase()}`}
                           className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 hover:border-emerald-500/40 transition-colors"
                         >
                           {item.symbol}
                         </Link>
                       </td>
 
-                      {/* Tiêu đề */}
                       <td className="py-3 px-3">
                         {isReportExclusive(item) && !isVip ? (
                           <button
@@ -357,7 +392,7 @@ export function CompanyReportsTab({
                           >
                             <span className="flex items-center gap-1.5">
                               <Crown className="size-3 text-amber-400 shrink-0 inline" />
-                              <span>{item.title.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, '· 🔒 ??? Điểm')}</span>
+                              <span>{item.title.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, "· 🔒 ??? Điểm")}</span>
                             </span>
                           </button>
                         ) : item.downloadUrl ? (
@@ -381,7 +416,6 @@ export function CompanyReportsTab({
                         )}
                       </td>
 
-                      {/* CTCK */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
                           {isReportExclusive(item) && <Crown className="size-2.5 text-amber-400" />}
@@ -394,12 +428,10 @@ export function CompanyReportsTab({
                         </span>
                       </td>
 
-                      {/* Ngày */}
                       <td className="py-3 px-3 whitespace-nowrap font-mono text-muted-foreground text-[11px]">
                         {item.displayDate || item.date}
                       </td>
 
-                      {/* Khuyến nghị */}
                       <td className="py-3 px-3 text-center whitespace-nowrap">
                         {isReportExclusive(item) && !isVip ? (
                           <span className="inline-block rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-400">
@@ -419,12 +451,9 @@ export function CompanyReportsTab({
                         )}
                       </td>
 
-                      {/* Giá mục tiêu */}
                       <td className="py-3 px-3 text-right whitespace-nowrap font-mono font-medium">
                         {isReportExclusive(item) && !isVip ? (
-                          <span className="text-amber-400 font-bold text-xs">
-                            🔒 Khóa VIP
-                          </span>
+                          <span className="text-amber-400 font-bold text-xs">🔒 Khóa VIP</span>
                         ) : item.targetPrice ? (
                           <span className="text-emerald-400 font-bold">
                             {item.targetPrice.toLocaleString("vi-VN")} đ
@@ -434,7 +463,6 @@ export function CompanyReportsTab({
                         )}
                       </td>
 
-                      {/* Tải về */}
                       <td className="py-3 pr-4 pl-3 text-right whitespace-nowrap">
                         {isReportExclusive(item) && !isVip ? (
                           <button
@@ -473,11 +501,14 @@ export function CompanyReportsTab({
           </div>
         </div>
       ) : (
-        /* Chế độ Lưới */
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {reports.map((item) => {
-            const recClass = item.recommendation
-              ? REC_COLORS[item.recommendation.toUpperCase()] || "bg-muted text-muted-foreground border-border"
+            const recUpper = (item.recommendation || "").trim().toUpperCase();
+            const recClass = recUpper
+              ? REC_COLORS[recUpper] ||
+                (recUpper.startsWith("MUA ")
+                  ? REC_COLORS.MUA
+                  : "bg-muted text-muted-foreground border-border")
               : "";
 
             return (
@@ -488,7 +519,7 @@ export function CompanyReportsTab({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <Link
-                      href={`/stock/${item.symbol.toLowerCase()}`}
+                      href={`/stock/${item.symbol.toUpperCase()}`}
                       className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400 border border-emerald-500/20"
                     >
                       {item.symbol}
@@ -502,7 +533,7 @@ export function CompanyReportsTab({
                     {isReportExclusive(item) && !isVip ? (
                       <span className="flex items-center gap-1.5 text-amber-300">
                         <Crown className="size-3.5 text-amber-400 shrink-0 inline" />
-                        <span>{item.title.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, '· 🔒 ??? Điểm')}</span>
+                        <span>{item.title.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, "· 🔒 ??? Điểm")}</span>
                       </span>
                     ) : (
                       item.title
@@ -539,9 +570,7 @@ export function CompanyReportsTab({
                     ) : null}
 
                     {isReportExclusive(item) && !isVip ? (
-                      <span className="font-mono font-bold text-amber-400 text-xs">
-                        🔒 Khóa VIP
-                      </span>
+                      <span className="font-mono font-bold text-amber-400 text-xs">🔒 Khóa VIP</span>
                     ) : item.targetPrice ? (
                       <span className="font-mono font-bold text-emerald-400 text-xs">
                         {item.targetPrice.toLocaleString("vi-VN")} đ
@@ -611,7 +640,10 @@ export function CompanyReportsTab({
         open={vipModalOpen}
         onClose={() => setVipModalOpen(false)}
         title={vipModalConfig.title || "Mở Khóa Báo Cáo Phân Tích Độc Quyền (VIP)"}
-        subtitle={vipModalConfig.subtitle || "Báo cáo phân tích định giá độc quyền của Admin dành riêng cho Hội viên VIP. Nâng cấp ngay để mở khóa toàn bộ tài liệu."}
+        subtitle={
+          vipModalConfig.subtitle ||
+          "Báo cáo phân tích định giá độc quyền của Admin dành riêng cho Hội viên VIP. Nâng cấp ngay để mở khóa toàn bộ tài liệu."
+        }
       />
     </div>
   );

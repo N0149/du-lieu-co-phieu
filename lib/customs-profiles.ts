@@ -1,5 +1,4 @@
-import fs from 'fs'
-import path from 'path'
+import { createLiveJsonReader } from '@/lib/live-json-cache'
 
 export interface CustomsStockSegment {
   ten: string
@@ -21,21 +20,13 @@ export interface CustomsDriverProfile {
   cite?: string
 }
 
-let cachedProfiles: Record<string, CustomsDriverProfile> | null = null
+const readDriverProfiles = createLiveJsonReader<Record<string, CustomsDriverProfile>>(
+  'data/customs_driver_profiles.json',
+  {},
+)
 
 export function getAllDriverProfiles(): Record<string, CustomsDriverProfile> {
-  if (cachedProfiles) return cachedProfiles
-  try {
-    const filePath = path.join(process.cwd(), 'data', 'customs_driver_profiles.json')
-    if (fs.existsSync(filePath)) {
-      const raw = fs.readFileSync(filePath, 'utf-8')
-      cachedProfiles = JSON.parse(raw)
-      return cachedProfiles || {}
-    }
-  } catch (err) {
-    console.error('Error loading customs_driver_profiles.json:', err)
-  }
-  return {}
+  return readDriverProfiles() || {}
 }
 
 export function getCustomsDriverProfile(ticker: string): CustomsDriverProfile | null {
@@ -45,7 +36,9 @@ export function getCustomsDriverProfile(ticker: string): CustomsDriverProfile | 
   return profiles[upper] || null
 }
 
-export function searchCustomsProfiles(query: string): Array<{ ticker: string; profile: CustomsDriverProfile }> {
+export function searchCustomsProfiles(
+  query: string,
+): Array<{ ticker: string; profile: CustomsDriverProfile }> {
   if (!query || !query.trim()) return []
   const q = query.trim().toLowerCase()
   const profiles = getAllDriverProfiles()
@@ -57,7 +50,10 @@ export function searchCustomsProfiles(query: string): Array<{ ticker: string; pr
     const matchNganh = (profile.nganh || '').toLowerCase().includes(q)
     const matchMarket = (profile.main_market || '').toLowerCase().includes(q)
     const matchSegment = profile.segments?.some(
-      (s) => s.ten.toLowerCase().includes(q) || s.chitiet.toLowerCase().includes(q) || s.pill.toLowerCase().includes(q)
+      (s) =>
+        s.ten.toLowerCase().includes(q) ||
+        s.chitiet.toLowerCase().includes(q) ||
+        s.pill.toLowerCase().includes(q),
     )
 
     if (matchTicker || matchName || matchNganh || matchMarket || matchSegment) {

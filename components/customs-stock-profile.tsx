@@ -198,7 +198,7 @@ export function CustomsStockProfile({
         <div className="flex items-center gap-2 shrink-0">
           {showFullPageLink && (
             <Link
-              href={`/ticker/${ticker}`}
+              href={`/stock/${ticker}`}
               className="inline-flex items-center gap-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
             >
               <span>Xem trang cổ phiếu {ticker}</span>

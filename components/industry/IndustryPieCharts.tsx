@@ -1,9 +1,10 @@
 'use client'
 
-import React from 'react'
+import React, { useRef } from 'react'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
 import type { PieChartItem } from '@/lib/industry-types'
 import { ChartWatermark } from '@/components/ChartWatermark'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 
 interface IndustryPieChartsProps {
   marketCapPie: PieChartItem[]
@@ -43,12 +44,22 @@ function CustomPieTooltip({ active, payload, unitName = 'Vốn hóa' }: CustomTo
   return null
 }
 
-export function IndustryPieCharts({ marketCapPie, lnstPie, quarterLabel = 'Gần Nhất' }: IndustryPieChartsProps) {
+export function IndustryPieCharts({
+  marketCapPie,
+  lnstPie,
+  quarterLabel = 'Gần Nhất',
+}: IndustryPieChartsProps) {
+  const capCardRef = useRef<HTMLDivElement | null>(null)
+  const lnstCardRef = useRef<HTMLDivElement | null>(null)
+
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* 1. Biểu đồ Cơ cấu Vốn hóa */}
-      <div className="flex flex-col rounded-2xl border border-white/8 bg-[#161a23] p-4 shadow-sm sm:p-5">
-        <div className="flex items-center justify-between">
+      <div
+        ref={capCardRef}
+        className="flex flex-col rounded-2xl border border-white/8 bg-[#161a23] p-4 shadow-sm sm:p-5"
+      >
+        <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-[#F0F3F6] sm:text-base">
               Cơ cấu vốn hóa theo ngành
@@ -57,6 +68,13 @@ export function IndustryPieCharts({ marketCapPie, lnstPie, quarterLabel = 'Gần
               Tỷ trọng quy mô vốn hóa giữa các nhóm ngành ICB
             </p>
           </div>
+          <ChartDownloadButton
+            targetRef={capCardRef}
+            title="Cơ cấu vốn hóa theo ngành ICB"
+            subtitle="Tỷ trọng vốn hóa 19 nhóm ngành cấp 2 · dulieudautu.com"
+            fileName="co-cau-von-hoa-nganh-icb"
+            size="xs"
+          />
         </div>
 
         <div className="relative mt-2 h-64 w-full sm:h-72">
@@ -108,8 +126,11 @@ export function IndustryPieCharts({ marketCapPie, lnstPie, quarterLabel = 'Gần
       </div>
 
       {/* 2. Biểu đồ Cơ cấu LNST Quý */}
-      <div className="flex flex-col rounded-2xl border border-white/8 bg-[#161a23] p-4 shadow-sm sm:p-5">
-        <div className="flex items-center justify-between">
+      <div
+        ref={lnstCardRef}
+        className="flex flex-col rounded-2xl border border-white/8 bg-[#161a23] p-4 shadow-sm sm:p-5"
+      >
+        <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-[#F0F3F6] sm:text-base">
               Cơ cấu LNST quý theo ngành ({quarterLabel})
@@ -118,6 +139,13 @@ export function IndustryPieCharts({ marketCapPie, lnstPie, quarterLabel = 'Gần
               Đóng góp lợi nhuận sau thuế của các ngành trong kỳ
             </p>
           </div>
+          <ChartDownloadButton
+            targetRef={lnstCardRef}
+            title={`Cơ cấu LNST theo ngành ICB (${quarterLabel})`}
+            subtitle="Đóng góp lợi nhuận sau thuế các ngành · dulieudautu.com"
+            fileName={`co-cau-lnst-nganh-icb-${quarterLabel.replace('/', '-')}`}
+            size="xs"
+          />
         </div>
 
         <div className="relative mt-2 h-64 w-full sm:h-72">

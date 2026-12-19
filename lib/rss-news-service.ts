@@ -1,7 +1,6 @@
-import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
-import newsSnapshotRaw from '@/data/news_snapshot.json'
+import { readLiveJsonFile } from './live-json-cache'
 
 export type RawNewsItem = {
   id: string
@@ -137,23 +136,27 @@ const COMPANY_NAME_MAP: Record<string, string> = {
   'nhiệt điện hải phòng': 'HND',
 }
 
-let validStockSet: Set<string> | null = null
+const ROOT_DIR = /*turbopackIgnore: true*/ process.cwd()
+const MANIFEST_PATH = path.join(ROOT_DIR, 'data', 'longlive_manifest.json')
+const NEWS_SNAPSHOT_PATH = path.join(ROOT_DIR, 'data', 'news_snapshot.json')
+const MAX_NEWS_AGE_MS = 120 * 24 * 60 * 60 * 1000 // Loại bài rác quá 120 ngày (vd bài 2020)
+
+let cachedManifestRef: any = null
+let validStockSetCache: Set<string> = new Set<string>()
 
 function getValidStockSet(): Set<string> {
-  if (validStockSet) return validStockSet
-  validStockSet = new Set<string>()
-  try {
-    const manifestPath = path.join(process.cwd(), 'data', 'longlive_manifest.json')
-    if (fs.existsSync(manifestPath)) {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-      if (manifest.items) {
-        manifest.items.forEach((item: { t?: string }) => {
-          if (item.t) validStockSet!.add(item.t.toUpperCase())
-        })
+  const manifest = readLiveJsonFile<{ items?: Array<{ t?: string }> } | null>(MANIFEST_PATH, null)
+  if (manifest && manifest !== cachedManifestRef) {
+    cachedManifestRef = manifest
+    const next = new Set<string>()
+    if (Array.isArray(manifest.items)) {
+      for (const item of manifest.items) {
+        if (item.t) next.add(item.t.toUpperCase())
       }
     }
-  } catch {}
-  return validStockSet
+    validStockSetCache = next
+  }
+  return validStockSetCache
 }
 
 export function extractTickersFromText(text: string): string[] {
@@ -752,13 +755,18 @@ export async function fetchAllRssFeeds(force = false): Promise<RawNewsItem[]> {
         })
       }
 
-      // Sắp xếp giảm dần theo thời gian công bố
-      uniqueItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
+      // Lọc bỏ bài rác quá cũ (> 120 ngày) & sắp xếp giảm dần theo thời gian công bố
+      const minAllowedMs = Date.now() - MAX_NEWS_AGE_MS
+      const freshItems = uniqueItems.filter((it) => {
+        const ms = Date.parse(it.pubDate)
+        return !Number.isNaN(ms) && ms >= minAllowedMs
+      })
+      freshItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime())
 
-      globalForRss.__inMemoryNewsCache = uniqueItems
+      globalForRss.__inMemoryNewsCache = freshItems
       globalForRss.__lastFetchedTimestamp = Date.now()
 
-      return uniqueItems
+      return freshItems
     } catch (err) {
       console.warn('[RSS Service] Fetch error, falling back to cache/bundled:', err)
       if (globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0) {
@@ -774,50 +782,49 @@ export async function fetchAllRssFeeds(force = false): Promise<RawNewsItem[]> {
 }
 
 export function getCachedNews(): RawNewsItem[] {
+  const minAllowedMs = Date.now() - MAX_NEWS_AGE_MS
   const sanitizeList = (list: RawNewsItem[]): RawNewsItem[] => {
-    return (list || []).map((it) => {
-      let tickers: string[] = []
-      if (Array.isArray(it.tickers)) {
-        tickers = it.tickers
-          .map((t) => {
-            if (typeof t === 'string') return t.toUpperCase().trim()
-            if (t && typeof t === 'object') {
-              const s = (t as any).symbol || (t as any).ticker || (t as any).code
-              return typeof s === 'string' ? s.toUpperCase().trim() : null
-            }
-            return null
-          })
-          .filter((t): t is string => !!t && /^[A-Z0-9]{3}$/.test(t) && !t.includes('OBJECT'))
-      }
-      let primary = it.ticker
-      if (primary) {
-        if (typeof primary !== 'string' || !/^[A-Z0-9]{3}$/.test(primary) || primary.includes('OBJECT')) {
-          primary = tickers.length > 0 ? tickers[0] : null
+    return (list || [])
+      .filter((it) => {
+        const ms = Date.parse(it.pubDate || '')
+        return Number.isNaN(ms) || ms >= minAllowedMs
+      })
+      .map((it) => {
+        let tickers: string[] = []
+        if (Array.isArray(it.tickers)) {
+          tickers = it.tickers
+            .map((t) => {
+              if (typeof t === 'string') return t.toUpperCase().trim()
+              if (t && typeof t === 'object') {
+                const s = (t as any).symbol || (t as any).ticker || (t as any).code
+                return typeof s === 'string' ? s.toUpperCase().trim() : null
+              }
+              return null
+            })
+            .filter((t): t is string => !!t && /^[A-Z0-9]{3}$/.test(t) && !t.includes('OBJECT'))
         }
-      } else if (tickers.length > 0) {
-        primary = tickers[0]
-      }
-      return {
-        ...it,
-        ticker: primary,
-        tickers: Array.from(new Set(tickers)),
-      }
-    })
+        let primary = it.ticker
+        if (primary) {
+          if (typeof primary !== 'string' || !/^[A-Z0-9]{3}$/.test(primary) || primary.includes('OBJECT')) {
+            primary = tickers.length > 0 ? tickers[0] : null
+          }
+        } else if (tickers.length > 0) {
+          primary = tickers[0]
+        }
+        return {
+          ...it,
+          ticker: primary,
+          tickers: Array.from(new Set(tickers)),
+        }
+      })
   }
 
   if (globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0) {
     return sanitizeList(globalForRss.__inMemoryNewsCache)
   }
-  // Đọc snapshot tĩnh làm fallback — KHÔNG gán __lastFetchedTimestamp = Date.now()
-  // để lần gọi fetchAllRssFeeds() đầu tiên luôn biết cache chưa được cào live và chủ động cập nhật ngay.
-  try {
-    const filePath = path.join(process.cwd(), 'data', 'news_snapshot.json')
-    if (fs.existsSync(filePath)) {
-      const content = fs.readFileSync(filePath, 'utf-8')
-      return sanitizeList(JSON.parse(content))
-    }
-  } catch {}
-  return sanitizeList((newsSnapshotRaw as unknown as RawNewsItem[]) || [])
+  // Đọc snapshot trên ổ cứng qua mtimeMs RAM cache (0ms, không đóng gói 520KB vào bundle server)
+  const diskSnapshot = readLiveJsonFile<RawNewsItem[]>(NEWS_SNAPSHOT_PATH, [])
+  return sanitizeList(Array.isArray(diskSnapshot) ? diskSnapshot : [])
 }
 
 export function getLastFetchedTime(): number {

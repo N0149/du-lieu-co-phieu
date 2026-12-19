@@ -1,70 +1,94 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { BarChart3, TrendingUp, RefreshCw, CheckCircle2, Download } from 'lucide-react'
 import { FundSummaryCards } from '@/components/funds/fund-summary-cards'
 import { FundFilters } from '@/components/funds/fund-filters'
 import { FundTable } from '@/components/funds/fund-table'
 import { FundDetailModal } from '@/components/funds/fund-detail-modal'
-import {
-  FUNDS_DATA,
-  TOP_STOCK_HOLDINGS,
-  TOP_INDUSTRY_HOLDINGS,
-  FUND_ISSUERS,
+import { useAuth } from '@/lib/use-auth'
+import type {
   FundCategory,
   Fund,
   StockHoldingStats,
   IndustryHoldingStats,
-} from '@/lib/funds-data'
-import { type FundSnapshotData } from '@/lib/fund-service'
-import { BarChart3, TrendingUp, RefreshCw, CheckCircle2 } from 'lucide-react'
+  FundSnapshotData,
+} from '@/lib/funds-types'
 
 interface FundDashboardProps {
-  initialData?: FundSnapshotData
+  initialData: FundSnapshotData
+}
+
+const VALID_CATEGORIES = new Set<string>(['all', 'equity', 'bond', 'balanced'])
+
+function escapeCsvCell(value: unknown): string {
+  const s = value == null ? '' : String(value)
+  return `"${s.replace(/"/g, '""')}"`
 }
 
 export function FundDashboard({ initialData }: FundDashboardProps) {
-  const [funds, setFunds] = useState<Fund[]>(initialData?.funds ?? FUNDS_DATA)
-  const [topStocks, setTopStocks] = useState<StockHoldingStats[]>(initialData?.topStocks ?? TOP_STOCK_HOLDINGS)
+  const { isAdmin } = useAuth()
+  const searchParams = useSearchParams()
+  const tableSectionRef = useRef<HTMLElement>(null)
+
+  const [funds, setFunds] = useState<Fund[]>(initialData?.funds ?? [])
+  const [topStocks, setTopStocks] = useState<StockHoldingStats[]>(initialData?.topStocks ?? [])
   const [topIndustries, setTopIndustries] = useState<IndustryHoldingStats[]>(
-    initialData?.topIndustries ?? TOP_INDUSTRY_HOLDINGS
+    initialData?.topIndustries ?? [],
   )
-  const [issuers, setIssuers] = useState<string[]>(initialData?.issuers ?? FUND_ISSUERS)
+  const [issuers, setIssuers] = useState<string[]>(initialData?.issuers ?? ['Tất cả tổ chức'])
   const [formattedDate, setFormattedDate] = useState<string>(
-    initialData?.formattedDate ?? (funds[0]?.navDate || '09/10/2026')
+    initialData?.formattedDate ?? (initialData?.funds?.[0]?.navDate || ''),
   )
 
-  const [selectedCategory, setSelectedCategory] = useState<FundCategory | 'all'>('all')
+  const urlCat = searchParams.get('category') || 'all'
+  const urlQ = searchParams.get('q') || ''
+
+  const [selectedCategory, setSelectedCategory] = useState<FundCategory | 'all'>(() =>
+    VALID_CATEGORIES.has(urlCat) ? (urlCat as FundCategory | 'all') : 'all',
+  )
   const [selectedIssuer, setSelectedIssuer] = useState<string>('Tất cả tổ chức')
-  const [searchQuery, setSearchQuery] = useState<string>('')
+  const [searchQuery, setSearchQuery] = useState<string>(urlQ)
   const [activeFund, setActiveFund] = useState<Fund | null>(null)
 
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [refreshSuccess, setRefreshSuccess] = useState(false)
 
-  // Handle client-side live refresh
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (selectedCategory === 'all') url.searchParams.delete('category')
+    else url.searchParams.set('category', selectedCategory)
+    if (!searchQuery.trim()) url.searchParams.delete('q')
+    else url.searchParams.set('q', searchQuery.trim())
+    window.history.replaceState(null, '', url.pathname + url.search)
+  }, [selectedCategory, searchQuery])
+
   const handleRefresh = async () => {
     if (isRefreshing) return
     setIsRefreshing(true)
     setRefreshSuccess(false)
     try {
-      // Thử đồng bộ trực tiếp nếu là phiên Admin; người dùng thường sẽ tải snapshot mới nhất từ /api/funds
-      const res = await fetch('/api/sync-funds', { method: 'POST' })
-      if (res.ok) {
-        const json = await res.json()
-        const d = (json.snapshot || json.data) as FundSnapshotData
-        if (d && Array.isArray(d.funds) && d.funds.length > 0) {
-          setFunds(d.funds)
-          setTopStocks(d.topStocks)
-          setTopIndustries(d.topIndustries)
-          setIssuers(d.issuers)
-          setFormattedDate(d.formattedDate)
-          setRefreshSuccess(true)
-          setTimeout(() => setRefreshSuccess(false), 4000)
-          return
+      // Chỉ gọi POST /api/sync-funds khi là Admin để tránh lỗi 401 console với người dùng thường
+      if (isAdmin) {
+        const res = await fetch('/api/sync-funds', { method: 'POST' })
+        if (res.ok) {
+          const json = await res.json()
+          const d = (json.snapshot || json.data) as FundSnapshotData
+          if (d && Array.isArray(d.funds) && d.funds.length > 0) {
+            setFunds(d.funds)
+            setTopStocks(d.topStocks)
+            setTopIndustries(d.topIndustries)
+            setIssuers(d.issuers)
+            setFormattedDate(d.formattedDate)
+            setRefreshSuccess(true)
+            setTimeout(() => setRefreshSuccess(false), 4000)
+            return
+          }
         }
       }
 
-      // Tải lại snapshot mới nhất từ server qua /api/funds
       const getRes = await fetch('/api/funds', { cache: 'no-store' })
       if (getRes.ok) {
         const getJson = await getRes.json()
@@ -86,35 +110,91 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     }
   }
 
-  // Filter list
+  const handleFilterByStock = useCallback((symbol: string) => {
+    setSelectedCategory('all')
+    setSelectedIssuer('Tất cả tổ chức')
+    setSearchQuery(symbol)
+    tableSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
+  const handleResetFilters = useCallback(() => {
+    setSelectedCategory('all')
+    setSelectedIssuer('Tất cả tổ chức')
+    setSearchQuery('')
+  }, [])
+
   const filteredFunds = useMemo(() => {
     return funds.filter((fund) => {
-      // 1. Loại quỹ
-      if (selectedCategory !== 'all' && fund.category !== selectedCategory) {
-        return false
-      }
-      // 2. Tổ chức phát hành
-      if (selectedIssuer !== 'Tất cả tổ chức' && fund.issuer !== selectedIssuer) {
-        return false
-      }
-      // 3. Search query
+      if (selectedCategory !== 'all' && fund.category !== selectedCategory) return false
+      if (selectedIssuer !== 'Tất cả tổ chức' && fund.issuer !== selectedIssuer) return false
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim()
         const matchCode = fund.code.toLowerCase().includes(q)
         const matchName = fund.name.toLowerCase().includes(q)
         const matchIssuer = fund.issuer.toLowerCase().includes(q)
         const matchHolding = fund.holdings.some(
-          (h) => h.symbol.toLowerCase().includes(q) || h.name.toLowerCase().includes(q)
+          (h) => h.symbol.toLowerCase().includes(q) || h.name.toLowerCase().includes(q),
         )
-        if (!matchCode && !matchName && !matchIssuer && !matchHolding) {
-          return false
-        }
+        if (!matchCode && !matchName && !matchIssuer && !matchHolding) return false
       }
       return true
     })
   }, [funds, selectedCategory, selectedIssuer, searchQuery])
 
-  const top1Industry = topIndustries[0] || { industry: 'Ngân hàng', avgWeight: 27.58 }
+  const exportCsv = useCallback(() => {
+    if (filteredFunds.length === 0) return
+    const headers = [
+      'Mã quỹ',
+      'Tên quỹ',
+      'Loại quỹ',
+      'Tổ chức quản lý',
+      'NAV gần nhất (VNĐ)',
+      'Ngày NAV',
+      'YTD (%)',
+      '1 Năm (%)',
+      '3 Năm (%)',
+      'Từ khi lập (%)',
+      'Phí quản lý (%/năm)',
+      'Top Holdings',
+    ]
+    const catLabel = (c: FundCategory) =>
+      c === 'equity' ? 'Cổ phiếu' : c === 'bond' ? 'Trái phiếu' : 'Cân bằng'
+
+    const rows = filteredFunds.map((f) => [
+      f.code,
+      f.name,
+      catLabel(f.category),
+      f.issuer,
+      f.nav,
+      f.navDate,
+      f.ytdReturn ?? '',
+      f.return1Y ?? '',
+      f.return3Y ?? '',
+      f.returnInception ?? '',
+      f.managementFee ?? '',
+      f.holdings
+        .slice(0, 5)
+        .map((h) => `${h.symbol}(${h.weight}%)`)
+        .join('; '),
+    ])
+    const lines = [
+      headers.map(escapeCsvCell).join(','),
+      ...rows.map((r) => r.map(escapeCsvCell).join(',')),
+    ]
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `quy-mo-viet-nam-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }, [filteredFunds])
+
+  const top1Industry = topIndustries[0] || { industry: 'Ngân hàng', avgWeight: 25 }
+  const hasActiveFilters =
+    selectedCategory !== 'all' || selectedIssuer !== 'Tất cả tổ chức' || Boolean(searchQuery.trim())
 
   return (
     <div className="space-y-8">
@@ -134,20 +214,35 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
             Quỹ Đầu Tư Mở
           </h1>
           <p className="mt-1 text-sm text-[#9EACB9]">
-            Bóc tách khẩu vị đầu tư và danh mục nắm giữ của các định chế tài chính & quỹ mở hàng đầu tại Việt Nam.
+            Bóc tách khẩu vị đầu tư và danh mục nắm giữ của các định chế tài chính &amp; quỹ mở hàng đầu tại Việt Nam.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Nút Làm mới dữ liệu */}
           <button
+            type="button"
+            onClick={exportCsv}
+            disabled={filteredFunds.length === 0}
+            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#181C26] px-3.5 py-2 text-xs font-medium text-[#D0D7DE] transition-colors hover:bg-white/5 hover:text-white disabled:opacity-40 cursor-pointer"
+            title="Xuất danh sách quỹ mở đang lọc ra file CSV"
+          >
+            <Download className="size-3.5 text-emerald-400" />
+            <span>Xuất CSV</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#181C26] px-3.5 py-2 text-xs font-medium text-[#D0D7DE] transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
-            title="Đồng bộ dữ liệu NAV và danh mục mới nhất từ Fmarket"
+            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#181C26] px-3.5 py-2 text-xs font-medium text-[#D0D7DE] transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50 cursor-pointer"
+            title={
+              isAdmin
+                ? 'Đồng bộ dữ liệu NAV và danh mục mới nhất từ Fmarket'
+                : 'Tải lại dữ liệu mới nhất từ máy chủ'
+            }
           >
             <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin text-blue-400' : 'text-[#8B949E]'}`} />
-            <span>{isRefreshing ? 'Đang cập nhật...' : 'Làm mới dữ liệu'}</span>
+            <span>{isRefreshing ? 'Đang cập nhật...' : isAdmin ? 'Đồng bộ Fmarket' : 'Làm mới dữ liệu'}</span>
           </button>
 
           {refreshSuccess && (
@@ -171,23 +266,26 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
         </div>
       </div>
 
-      {/* Top 10 Cổ Phiếu & Top 10 Ngành (Tính toán chuẩn xác từ danh mục thực tế của tất cả quỹ) */}
+      {/* Top 10 Cổ Phiếu & Top 10 Ngành */}
       <section>
-        <FundSummaryCards topStocks={topStocks} topIndustries={topIndustries} />
+        <FundSummaryCards
+          topStocks={topStocks}
+          topIndustries={topIndustries}
+          onFilterSymbol={handleFilterByStock}
+        />
       </section>
 
       {/* Bảng Xếp Hạng Quỹ Mở */}
-      <section className="space-y-4">
+      <section ref={tableSectionRef} className="space-y-4 scroll-mt-6">
         <div>
           <h2 className="text-lg font-bold text-[#F0F3F6]">
-            Danh Sách & Hiệu Suất Sinh Lời Các Quỹ Mở
+            Danh Sách &amp; Hiệu Suất Sinh Lời Các Quỹ Mở
           </h2>
           <p className="text-xs text-[#9EACB9]">
             So sánh giá NAV, lợi nhuận YTD, 1 năm và 3 năm của {funds.length} quỹ mở trên thị trường. Click vào dòng để xem danh mục đầu tư chi tiết.
           </p>
         </div>
 
-        {/* Filters */}
         <FundFilters
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
@@ -196,13 +294,17 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           issuers={issuers}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={handleResetFilters}
         />
 
-        {/* Table */}
-        <FundTable funds={filteredFunds} onSelectFund={setActiveFund} />
+        <FundTable
+          funds={filteredFunds}
+          onSelectFund={setActiveFund}
+          onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+        />
       </section>
 
-      {/* Modal chi tiết khi click */}
       <FundDetailModal fund={activeFund} onClose={() => setActiveFund(null)} />
     </div>
   )

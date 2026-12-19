@@ -48,6 +48,7 @@ export interface PowerStockIntel {
 export interface ReservoirHydroData {
   lakeName: string;
   region: 'Tây Bắc Bộ' | 'Đông Bắc Bộ' | 'Bắc Trung Bộ' | 'Duyên Hải Nam Trung Bộ' | 'Tây Nguyên' | 'Đông Nam Bộ';
+  riverBasin?: string;
   htl: number; // Mực nước thượng lưu (m)
   hdbt: number; // Mực nước dâng bình thường (m)
   hc: number; // Mực nước chết (m)

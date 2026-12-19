@@ -1,17 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { TrendingUp, Layers, ArrowUpRight } from 'lucide-react'
-import { TOP_STOCK_HOLDINGS, TOP_INDUSTRY_HOLDINGS, StockHoldingStats, IndustryHoldingStats } from '@/lib/funds-data'
+import { TrendingUp, Layers, ArrowUpRight, Filter } from 'lucide-react'
+import type { StockHoldingStats, IndustryHoldingStats } from '@/lib/funds-types'
 
 interface FundSummaryCardsProps {
   topStocks?: StockHoldingStats[]
   topIndustries?: IndustryHoldingStats[]
+  onFilterSymbol?: (symbol: string) => void
 }
 
 export function FundSummaryCards({
-  topStocks = TOP_STOCK_HOLDINGS,
-  topIndustries = TOP_INDUSTRY_HOLDINGS,
+  topStocks = [],
+  topIndustries = [],
+  onFilterSymbol,
 }: FundSummaryCardsProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -27,7 +29,7 @@ export function FundSummaryCards({
                 Top 10 cổ phiếu được nắm giữ nhiều nhất
               </h3>
               <p className="text-xs text-[#9EACB9]">
-                Theo dữ liệu báo cáo danh mục NAV gần nhất từ các quỹ mở
+                Theo dữ liệu báo cáo danh mục NAV gần nhất · Bấm số quỹ để lọc nhanh bên dưới
               </p>
             </div>
           </div>
@@ -46,16 +48,13 @@ export function FundSummaryCards({
             </thead>
             <tbody className="divide-y divide-white/6 text-[#D0D7DE]">
               {topStocks.map((item) => (
-                <tr
-                  key={item.symbol}
-                  className="transition-colors hover:bg-white/[0.03]"
-                >
+                <tr key={item.symbol} className="transition-colors hover:bg-white/[0.03]">
                   <td className="py-2.5 pl-5 pr-2 text-center text-xs font-semibold text-[#8B949E]">
                     {item.rank}
                   </td>
                   <td className="py-2.5 px-3 font-semibold">
                     <Link
-                      href={`/stock/${item.symbol}`}
+                      href={`/stock/${item.symbol.toUpperCase()}`}
                       className="group inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 hover:underline"
                     >
                       <span>{item.symbol}</span>
@@ -64,9 +63,21 @@ export function FundSummaryCards({
                   </td>
                   <td className="py-2.5 px-3 text-[#9EACB9]">{item.industry}</td>
                   <td className="py-2.5 px-3 text-right font-medium text-[#F0F3F6]">
-                    <span className="inline-block rounded-full bg-white/5 px-2 py-0.5 font-mono text-[11px]">
-                      {item.fundCount} quỹ
-                    </span>
+                    {onFilterSymbol ? (
+                      <button
+                        type="button"
+                        onClick={() => onFilterSymbol(item.symbol)}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/5 hover:bg-blue-500/20 hover:text-blue-300 px-2.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer"
+                        title={`Lọc danh sách ${item.fundCount} quỹ đang nắm giữ ${item.symbol}`}
+                      >
+                        <Filter className="size-2.5 opacity-70" />
+                        <span>{item.fundCount} quỹ</span>
+                      </button>
+                    ) : (
+                      <span className="inline-block rounded-full bg-white/5 px-2 py-0.5 font-mono text-[11px]">
+                        {item.fundCount} quỹ
+                      </span>
+                    )}
                   </td>
                   <td className="py-2.5 pl-3 pr-5 text-right font-mono font-medium text-emerald-400">
                     {item.avgWeight.toFixed(2)}%
@@ -108,16 +119,11 @@ export function FundSummaryCards({
             </thead>
             <tbody className="divide-y divide-white/6 text-[#D0D7DE]">
               {topIndustries.map((item) => (
-                <tr
-                  key={item.industry}
-                  className="transition-colors hover:bg-white/[0.03]"
-                >
+                <tr key={item.industry} className="transition-colors hover:bg-white/[0.03]">
                   <td className="py-2.5 pl-5 pr-2 text-center text-xs font-semibold text-[#8B949E]">
                     {item.rank}
                   </td>
-                  <td className="py-2.5 px-3 font-semibold text-[#F0F3F6]">
-                    {item.industry}
-                  </td>
+                  <td className="py-2.5 px-3 font-semibold text-[#F0F3F6]">{item.industry}</td>
                   <td className="py-2.5 px-3 text-right font-medium text-[#9EACB9]">
                     <span className="inline-block rounded-full bg-white/5 px-2 py-0.5 font-mono text-[11px]">
                       {item.fundCount} quỹ

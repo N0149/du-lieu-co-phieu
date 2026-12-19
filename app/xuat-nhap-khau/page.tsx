@@ -1,10 +1,13 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { CustomsTradeViewer } from '@/components/customs-trade-viewer'
 import { AuthGate } from '@/components/auth/AuthGate'
-import type { TradeBalancePoint } from '@/components/TradeBalanceChart'
+import { TradeBalanceChart, type TradeBalancePoint } from '@/components/TradeBalanceChart'
 import { createLiveJsonReader } from '@/lib/live-json-cache'
 import tradeBalanceFallback from '@/data/customs_trade_balance.json'
+
+export const revalidate = 1800
 
 const getLiveTradeBalance = createLiveJsonReader<TradeBalancePoint[]>(
   'data/customs_trade_balance.json',
@@ -20,14 +23,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function XuatNhapKhauPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ tab?: string; ticker?: string }>
-}) {
-  const params = await searchParams
-  const defaultViewMode = params?.ticker || params?.tab === 'tier-a' ? 'tier_a' : 'matrix'
-  const initialTicker = params?.ticker ?? null
+export default async function XuatNhapKhauPage() {
   const tradeBalanceData = getLiveTradeBalance()
 
   return (
@@ -50,7 +46,7 @@ export default async function XuatNhapKhauPage({
 
         <AuthGate
           variant="blur"
-          blurHeight={380}
+          blurHeight={420}
           title="Mở khóa Thống Kê Hải Quan & Chuỗi Giá Trị Cổ Phiếu"
           subtitle="Đăng nhập tài khoản miễn phí để xem dữ liệu 2.500+ dòng hàng hóa hải quan và hồ sơ chuỗi giá trị 57+ mã niêm yết."
           features={[
@@ -59,15 +55,18 @@ export default async function XuatNhapKhauPage({
             'Đăng nhập nhanh 1-click bằng Google',
           ]}
           ctaText="Đăng nhập để xem dữ liệu xuất nhập khẩu"
+          preview={<TradeBalanceChart data={tradeBalanceData} />}
         >
-          <CustomsTradeViewer
-            tradeBalanceData={tradeBalanceData}
-            defaultViewMode={defaultViewMode}
-            initialTicker={initialTicker}
-          />
+          <Suspense
+            fallback={
+              <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-card p-12 text-sm text-muted-foreground">
+                Đang khởi tạo dữ liệu thống kê xuất nhập khẩu…
+              </div>
+            }
+          >
+            <CustomsTradeViewer tradeBalanceData={tradeBalanceData} />
+          </Suspense>
         </AuthGate>
-
-
 
         <p className="mt-6 text-[11px] leading-relaxed text-muted-foreground">
           Ghi chú: Số liệu thống kê sơ bộ theo kỳ báo cáo (SO_BO) — có thể thay đổi khi có số

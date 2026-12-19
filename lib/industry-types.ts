@@ -95,6 +95,19 @@ export interface StockSearchItem {
   name: string
 }
 
+/**
+ * Tuple gọn cho từng mã cổ phiếu phục vụ loại trừ động (tối ưu kích thước payload SSR):
+ * [marketCapBn, pe, pb, revLastQBn, lnstLastQBn, l2SectorCode]
+ */
+export type CompactStockMetric = [
+  number, // 0: marketCap (tỷ đồng)
+  number | null, // 1: P/E
+  number | null, // 2: P/B
+  number, // 3: Doanh thu quý gần nhất (tỷ đồng)
+  number, // 4: LNST quý gần nhất (tỷ đồng)
+  string, // 5: Mã ngành L2 (vd: '8600', '8300')
+]
+
 export interface IndustryFullData {
   summary: MarketSummary
   sectors: SectorL2Item[]
@@ -103,6 +116,7 @@ export interface IndustryFullData {
   valuationOverview: SectorValuationItem[]
   generatedAt: string
   allStocks?: StockSearchItem[]
+  stockMetrics?: Record<string, CompactStockMetric>
 }
 
 // Bảng màu phân biệt trực quan cho các ngành trong biểu đồ tròn (Pie Charts)
@@ -145,194 +159,138 @@ export function formatQuarterLabel(dateStr: string | null | undefined): string {
 }
 
 export const VIN_GROUP_SYMBOLS = ['VIC', 'VHM', 'VRE', 'VPL']
-export const SUGGESTED_EXCLUDE_SYMBOLS = ['VIC', 'VHM', 'VRE', 'VPL', 'GVR', 'SAB']
-
-export interface ExcludedStockInfo {
-  symbol: string
-  name: string
-  marketCap: number // tỷ đồng
-  revenue: number // tỷ đồng
-  lnst: number // tỷ đồng
-  pe: number
-  pb: number
-  sectorCode: string
-  qContrib: number
-  mContrib: number
-}
-
-// Bộ số liệu đã hiệu chuẩn khớp dữ liệu thực tế sàn cho các cổ phiếu lớn
-export const KNOWN_STOCK_EXCLUDES: Record<string, ExcludedStockInfo> = {
-  VIC: {
-    symbol: 'VIC',
-    name: 'Tập đoàn Vingroup - Công ty CP',
-    marketCap: 2050000,
-    revenue: 117965,
-    lnst: 6118,
-    pe: 81.09,
-    pb: 10.78,
-    sectorCode: '8600',
-    qContrib: 25280,
-    mContrib: 190167,
-  },
-  VHM: {
-    symbol: 'VHM',
-    name: 'Công ty Cổ phần Vinhomes',
-    marketCap: 381590,
-    revenue: 52722,
-    lnst: 26467,
-    pe: 7.51,
-    pb: 2.31,
-    sectorCode: '8600',
-    qContrib: 50810,
-    mContrib: 165190,
-  },
-  VRE: {
-    symbol: 'VRE',
-    name: 'Công ty Cổ phần Vincom Retail',
-    marketCap: 59299,
-    revenue: 2329,
-    lnst: 1609,
-    pe: 8.38,
-    pb: 1.23,
-    sectorCode: '8600',
-    qContrib: 7076,
-    mContrib: 48210,
-  },
-  VPL: {
-    symbol: 'VPL',
-    name: 'Công ty Cổ phần Vinpearl',
-    marketCap: 139137,
-    revenue: 3326,
-    lnst: 632,
-    pe: 48.84,
-    pb: 3.21,
-    sectorCode: '5700',
-    qContrib: 2848,
-    mContrib: 43345,
-  },
-  GVR: {
-    symbol: 'GVR',
-    name: 'Tập đoàn Công nghiệp Cao su Việt Nam',
-    marketCap: 129400,
-    revenue: 7099,
-    lnst: 2556,
-    pe: 21.6,
-    pb: 2.08,
-    sectorCode: '1300',
-    qContrib: 5990,
-    mContrib: 62211,
-  },
-  SAB: {
-    symbol: 'SAB',
-    name: 'Tổng CTCP Bia - Rượu - NGK Sài Gòn (Sabeco)',
-    marketCap: 58505,
-    revenue: 7014,
-    lnst: 1243,
-    pe: 12.8,
-    pb: 2.54,
-    sectorCode: '3500',
-    qContrib: 4570,
-    mContrib: 23033,
-  },
-}
+export const SUGGESTED_EXCLUDE_SYMBOLS = ['VIC', 'VHM', 'VRE', 'VPL', 'VCB', 'GVR', 'SAB']
 
 /**
- * Tính toán lại dữ liệu ngành khi có danh sách mã cổ phiếu bị loại trừ
+ * Tính toán lại dữ liệu ngành ICB và tổng quan thị trường khi loại trừ bất kỳ cổ phiếu nào
+ * dựa trên dữ liệu thực tế (stockMetrics từ longlive_manifest.json + financial_statements.db)
+ * và công thức Harmonic P/E, P/B nhất quán.
  */
 export function calculateFilteredIndustryData(
   baseData: IndustryFullData,
   excludedSymbols: string[]
 ): IndustryFullData {
   if (!excludedSymbols || excludedSymbols.length === 0) {
-    return {
-      ...baseData,
-      summary: {
-        ...baseData.summary,
-        roe: baseData.summary.roe ?? 16.57,
-        roa: baseData.summary.roa ?? 2.83,
-        grossMargin: baseData.summary.grossMargin ?? 20.15,
-        netMargin: baseData.summary.netMargin ?? 15.93,
-      },
+    return baseData
+  }
+
+  const excludedUpper = new Set(excludedSymbols.map((s) => s.toUpperCase().trim()).filter(Boolean))
+  if (excludedUpper.size === 0) return baseData
+
+  const stockMetrics = baseData.stockMetrics || {}
+
+  // Bản đồ fallback mã -> ngành L2 nếu mã chưa có trong stockMetrics
+  const symbolToSectorCode = new Map<string, string>()
+  for (const s of baseData.sectors) {
+    for (const sym of s.allSymbols) {
+      symbolToSectorCode.set(sym.toUpperCase(), s.code)
     }
   }
 
-  const excludedUpper = new Set(excludedSymbols.map((s) => s.toUpperCase().trim()))
-
   let capDiff = 0
+  let capDiffPe = 0
+  let capDiffPb = 0
   let revDiff = 0
   let lnstDiff = 0
   let qDiff = 0
   let mDiff = 0
+  let matchedTrackedCount = 0
 
-  // Sector-level adjustments
-  const sectorDiffs: Record<string, { cap: number; rev: number; lnst: number; count: number }> = {}
+  interface SectorDiff {
+    cap: number
+    capPe: number
+    capPb: number
+    rev: number
+    lnst: number
+    q: number
+    m: number
+    count: number
+  }
+  const sectorDiffs: Record<string, SectorDiff> = {}
 
   for (const sym of excludedUpper) {
-    const stockInfo = KNOWN_STOCK_EXCLUDES[sym]
-    if (stockInfo) {
-      capDiff += stockInfo.marketCap
-      revDiff += stockInfo.revenue
-      lnstDiff += stockInfo.lnst
-      qDiff += stockInfo.qContrib
-      mDiff += stockInfo.mContrib
+    const metric = stockMetrics[sym]
+    const sectorCode = metric?.[5] || symbolToSectorCode.get(sym) || ''
 
-      if (!sectorDiffs[stockInfo.sectorCode]) {
-        sectorDiffs[stockInfo.sectorCode] = { cap: 0, rev: 0, lnst: 0, count: 0 }
+    if (!metric && !sectorCode) continue
+    matchedTrackedCount += 1
+
+    const cap = metric?.[0] ?? 0
+    const pe = metric?.[1] ?? null
+    const pb = metric?.[2] ?? null
+    const rev = metric?.[3] ?? 0
+    const lnst = metric?.[4] ?? 0
+
+    // Đóng góp lợi nhuận TTM (E = Cap / PE) và VCSH (B = Cap / PB) cho công thức Harmonic
+    const hasValidPe = pe != null && Number.isFinite(pe) && pe > 0 && cap > 0
+    const hasValidPb = pb != null && Number.isFinite(pb) && pb > 0 && cap > 0
+    const qContrib = hasValidPe ? cap / pe : 0
+    const mContrib = hasValidPb ? cap / pb : 0
+
+    capDiff += cap
+    if (hasValidPe) capDiffPe += cap
+    if (hasValidPb) capDiffPb += cap
+    revDiff += rev
+    lnstDiff += lnst
+    qDiff += qContrib
+    mDiff += mContrib
+
+    if (sectorCode) {
+      if (!sectorDiffs[sectorCode]) {
+        sectorDiffs[sectorCode] = { cap: 0, capPe: 0, capPb: 0, rev: 0, lnst: 0, q: 0, m: 0, count: 0 }
       }
-      sectorDiffs[stockInfo.sectorCode].cap += stockInfo.marketCap
-      sectorDiffs[stockInfo.sectorCode].rev += stockInfo.revenue
-      sectorDiffs[stockInfo.sectorCode].lnst += stockInfo.lnst
-      sectorDiffs[stockInfo.sectorCode].count += 1
-    } else {
-      // Fallback for any other stock: assume average or minimal impact
-      capDiff += 500
-      sectorDiffs['other'] = sectorDiffs['other'] || { cap: 0, rev: 0, lnst: 0, count: 0 }
-      sectorDiffs['other'].count += 1
+      const sd = sectorDiffs[sectorCode]
+      sd.cap += cap
+      if (hasValidPe) sd.capPe += cap
+      if (hasValidPb) sd.capPb += cap
+      sd.rev += rev
+      sd.lnst += lnst
+      sd.q += qContrib
+      sd.m += mContrib
+      sd.count += 1
     }
   }
 
   // 1. Thị trường tổng quan mới
   const newMarketCap = Math.max(0, baseData.summary.marketCap - capDiff)
   const newRevenue = Math.max(0, baseData.summary.revenue - revDiff)
-  const newLnst = Math.max(0, baseData.summary.lnst - lnstDiff)
-  const newCount = Math.max(0, baseData.summary.trackedSymbols - excludedUpper.size)
+  const newLnst = baseData.summary.lnst - lnstDiff
+  const newCount = Math.max(0, baseData.summary.trackedSymbols - matchedTrackedCount)
 
-  // Recalculate PE / PB
-  let newPe = baseData.summary.pe
-  let newPb = baseData.summary.pb
-
-  // Harmonic PE / PB formula from ruatichsan
-  let origG = 0, origQ = 0, origD = 0, origM = 0
+  // Tính lại P/E, P/B toàn thị trường theo Harmonic weighted từ tổng ngành L2
+  let origG = 0
+  let origQ = 0
+  let origD = 0
+  let origM = 0
   for (const s of baseData.sectors) {
-    if (s.pe && s.pe > 0 && s.marketCap > 0) {
+    if (s.pe != null && s.pe > 0 && s.marketCap > 0) {
       origG += s.marketCap
       origQ += s.marketCap / s.pe
     }
-    if (s.pb && s.pb > 0 && s.marketCap > 0) {
+    if (s.pb != null && s.pb > 0 && s.marketCap > 0) {
       origD += s.marketCap
       origM += s.marketCap / s.pb
     }
   }
 
-  const finalG = origG - capDiff
+  let newPe = baseData.summary.pe
+  let newPb = baseData.summary.pb
+
+  const finalG = Math.max(0, origG - capDiffPe)
   const finalQ = origQ - qDiff
-  const finalD = origD - capDiff
+  if (finalG > 0 && finalQ > 0) {
+    newPe = parseFloat((finalG / finalQ).toFixed(2))
+  }
+
+  const finalD = Math.max(0, origD - capDiffPb)
   const finalM = origM - mDiff
+  if (finalD > 0 && finalM > 0) {
+    newPb = parseFloat((finalD / finalM).toFixed(2))
+  }
 
-  if (finalQ > 0) newPe = parseFloat((finalG / finalQ).toFixed(2))
-  if (finalM > 0) newPb = parseFloat((finalD / finalM).toFixed(2))
-
-  // Nếu chính xác là loại trừ nhóm Vin [VIC, VHM, VRE, VPL]
-  const isExactVin =
-    VIN_GROUP_SYMBOLS.every((sym) => excludedUpper.has(sym)) && excludedUpper.size === 4
-  const baseRoe = baseData.summary.roe ?? 16.57
-  const baseRoa = baseData.summary.roa ?? 2.83
-  const baseGrossMargin = baseData.summary.grossMargin ?? 20.15
-  const baseNetMargin = baseData.summary.netMargin ?? 15.93
-  const roe = isExactVin ? baseRoe - 0.6 : baseRoe - (excludedUpper.size * 0.15)
-  const roa = isExactVin ? baseRoa - 0.2 : baseRoa - (excludedUpper.size * 0.05)
-  const grossMargin = isExactVin ? baseGrossMargin - 2.19 : baseGrossMargin - (excludedUpper.size * 0.5)
-  const netMargin = isExactVin ? baseNetMargin - 0.69 : baseNetMargin - (excludedUpper.size * 0.17)
+  // Biên LN ròng thực tế tính lại trực tiếp từ LNST/Doanh thu mới; các chỉ số cân đối (ROE/ROA/Biên LNG) giữ gốc (không bịa tuyến tính)
+  const computedNetMargin =
+    newRevenue > 0 ? parseFloat(((newLnst / newRevenue) * 100).toFixed(2)) : baseData.summary.netMargin
 
   const updatedSummary: MarketSummary = {
     ...baseData.summary,
@@ -340,15 +298,14 @@ export function calculateFilteredIndustryData(
     revenue: newRevenue,
     lnst: newLnst,
     trackedSymbols: newCount,
-    pe: isExactVin ? 10.86 : newPe,
-    pb: isExactVin ? 1.69 : newPb,
-    roe: parseFloat(roe.toFixed(2)),
-    roa: parseFloat(roa.toFixed(2)),
-    grossMargin: parseFloat(grossMargin.toFixed(2)),
-    netMargin: parseFloat(netMargin.toFixed(2)),
+    pe: newPe,
+    pb: newPb,
+    revenueYoy: null,
+    lnstYoy: null,
+    netMargin: computedNetMargin,
   }
 
-  // 2. Cập nhật các ngành L2
+  // 2. Cập nhật từng ngành L2 với Harmonic P/E, P/B thực tế
   const updatedSectors = baseData.sectors.map((sector) => {
     const sDiff = sectorDiffs[sector.code]
     if (!sDiff) {
@@ -361,15 +318,27 @@ export function calculateFilteredIndustryData(
 
     const adjCap = Math.max(0, sector.marketCap - sDiff.cap)
     const adjRev = Math.max(0, sector.revenue - sDiff.rev)
-    const adjLnst = Math.max(0, sector.lnst - sDiff.lnst)
+    const adjLnst = sector.lnst - sDiff.lnst
     const adjCount = Math.max(0, sector.symbolCount - sDiff.count)
 
-    // Recalculate sector PE / PB if it's Real Estate (8600)
     let adjPe = sector.pe
+    if (sector.pe != null && sector.pe > 0 && sector.marketCap > 0) {
+      const secOrigQ = sector.marketCap / sector.pe
+      const secNewG = Math.max(0, sector.marketCap - sDiff.capPe)
+      const secNewQ = secOrigQ - sDiff.q
+      if (secNewG > 0 && secNewQ > 0) {
+        adjPe = parseFloat((secNewG / secNewQ).toFixed(2))
+      }
+    }
+
     let adjPb = sector.pb
-    if (sector.code === '8600' && (excludedUpper.has('VIC') || excludedUpper.has('VHM'))) {
-      adjPe = 12.4
-      adjPb = 1.45
+    if (sector.pb != null && sector.pb > 0 && sector.marketCap > 0) {
+      const secOrigM = sector.marketCap / sector.pb
+      const secNewD = Math.max(0, sector.marketCap - sDiff.capPb)
+      const secNewM = secOrigM - sDiff.m
+      if (secNewD > 0 && secNewM > 0) {
+        adjPb = parseFloat((secNewD / secNewM).toFixed(2))
+      }
     }
 
     return {
@@ -380,6 +349,8 @@ export function calculateFilteredIndustryData(
       symbolCount: adjCount,
       pe: adjPe,
       pb: adjPb,
+      revenueYoy: null,
+      lnstYoy: null,
       marketCapRatio: newMarketCap > 0 ? (adjCap / newMarketCap) * 100 : 0,
       lnstRatio: newLnst > 0 && adjLnst > 0 ? (adjLnst / newLnst) * 100 : 0,
     }
@@ -399,7 +370,7 @@ export function calculateFilteredIndustryData(
     formattedValue: formatBillionVnd(s.marketCap),
     color: SECTOR_COLORS[s.code] || '#94A3B8',
   }))
-  if (otherCapSum > 0) {
+  if (otherCapSum > 0 && newMarketCap > 0) {
     marketCapPie.push({
       name: 'Các ngành khác',
       code: 'other',
@@ -426,12 +397,12 @@ export function calculateFilteredIndustryData(
     formattedValue: formatBillionVnd(s.lnst),
     color: SECTOR_COLORS[s.code] || '#94A3B8',
   }))
-  if (otherLnstSum > 0) {
+  if (otherLnstSum > 0 && totalPositiveLnst > 0) {
     lnstPie.push({
       name: 'Các ngành khác',
       code: 'other',
       value: Math.round(otherLnstSum),
-      percent: totalPositiveLnst > 0 ? parseFloat(((otherLnstSum / totalPositiveLnst) * 100).toFixed(1)) : 0,
+      percent: parseFloat(((otherLnstSum / totalPositiveLnst) * 100).toFixed(1)),
       formattedValue: formatBillionVnd(otherLnstSum),
       color: SECTOR_COLORS.other,
     })

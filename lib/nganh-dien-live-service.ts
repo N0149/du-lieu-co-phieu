@@ -1,11 +1,85 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { getReadOnlyDb } from './sqlite-cache';
-import { POWER_STOCKS, type PowerStockIntel } from './nganh-dien-data';
+import { readLiveJsonFile, invalidateLiveJsonFile } from './live-json-cache';
+import {
+  POWER_STOCKS,
+  RESERVOIRS_HYDRO_DATA,
+  HOURLY_SMP_PRICES,
+  DAILY_GENERATION_BY_FUEL,
+  DAILY_GENERATION_BY_OWNER,
+  EAV_REGULATION_DOCS,
+  type PowerStockIntel,
+  type ReservoirHydroData,
+} from './nganh-dien-data';
 
 const CACHE_TTL_MS = 60 * 1000;
 let cachedStocks: PowerStockIntel[] | null = null;
 let cachedAt = 0;
+
+export const NGANH_DIEN_OFFLINE_DIR = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'nganh_dien',
+);
+
+export const NGANH_DIEN_OFFLINE_FILES = [
+  'nsmo_chu_so_huu.json',
+  'nsmo_loai_hinh_nguon.json',
+  'nsmo_smp_48_chu_ky.json',
+  'eav_quan_trac_ho_chua.json',
+  'nsmo_tong_quan_he_thong.json',
+  'eav_bieu_gia_act_tranh_duoc.json',
+  'sync_metadata.json',
+] as const;
+
+export interface AvoidedCostActTariffSlot {
+  CaoDiem: number;
+  BinhThuong: number;
+  ThapDiem: number;
+}
+
+export interface AvoidedCostActRegion {
+  MuaKho: AvoidedCostActTariffSlot;
+  MuaMua: AvoidedCostActTariffSlot;
+}
+
+export interface AvoidedCostActData {
+  source?: string;
+  regulation?: string;
+  applicableTo?: string;
+  affectedStocks?: string[];
+  updatedAt?: string;
+  tariffs?: {
+    MienBac?: AvoidedCostActRegion;
+    MienTrung?: AvoidedCostActRegion;
+    MienNam?: AvoidedCostActRegion;
+  };
+  timeSlots?: Record<string, string>;
+  keyInsight?: string;
+}
+
+export interface PowerSystemSummary {
+  source?: string;
+  pMaxMW: number;
+  pMaxTime: string;
+  totalGenerationMillionKWh: number;
+  updatedAt?: string;
+}
+
+export interface PowerDashboardBundle {
+  updatedAt: string;
+  metadata: Record<string, any>;
+  stocks: PowerStockIntel[];
+  reservoirs: ReservoirHydroData[];
+  reservoirsUpdatedAt: string;
+  smp: any[];
+  smpUpdatedAt: string;
+  fuelDistribution: any[];
+  ownerDistribution: any[];
+  systemSummary: PowerSystemSummary;
+  avoidedCostAct: AvoidedCostActData | null;
+  regulations: typeof EAV_REGULATION_DOCS;
+}
 
 interface KqkdSummary {
   periodLabel: string;
@@ -39,12 +113,12 @@ function findRowByKeywords(rows: any[][], keywords: string[]): any[] | null {
 
 function loadFinancialMap(): Map<string, KqkdSummary> {
   const map = new Map<string, KqkdSummary>();
-  const dbPath = path.join(process.cwd(), 'data', 'financial_statements.db');
+  const dbPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'financial_statements.db');
   const db = getReadOnlyDb(dbPath);
   if (!db) return map;
 
   const stmt = db.prepare(
-    'SELECT fiscal_dates, cdkt, kqkd FROM financial_statements WHERE symbol = ? AND period_type = ?'
+    'SELECT fiscal_dates, cdkt, kqkd FROM financial_statements WHERE symbol = ? AND period_type = ?',
   );
 
   for (const base of POWER_STOCKS) {
@@ -109,9 +183,13 @@ function loadFinancialMap(): Map<string, KqkdSummary> {
       const yoyRevVnd = yoyIdx >= 0 ? Number(revVals[yoyIdx]) || 0 : 0;
 
       const profitGrowthYoY =
-        yoyProfitVnd !== 0 ? Math.round(((latestProfitVnd - yoyProfitVnd) / Math.abs(yoyProfitVnd)) * 1000) / 10 : 0;
+        yoyProfitVnd !== 0
+          ? Math.round(((latestProfitVnd - yoyProfitVnd) / Math.abs(yoyProfitVnd)) * 1000) / 10
+          : 0;
       const revenueGrowthYoY =
-        yoyRevVnd !== 0 ? Math.round(((latestRevVnd - yoyRevVnd) / Math.abs(yoyRevVnd)) * 1000) / 10 : 0;
+        yoyRevVnd !== 0
+          ? Math.round(((latestRevVnd - yoyRevVnd) / Math.abs(yoyRevVnd)) * 1000) / 10
+          : 0;
 
       let ttmProfitBn: number | null = null;
       if (lastIdx >= 3) {
@@ -131,7 +209,12 @@ function loadFinancialMap(): Map<string, KqkdSummary> {
         }
       }
 
-      const capRow = findRowByKeywords(cdkt, ['vốn góp', 'vốn đầu tư của chủ sở hữu', 'vốn điều lệ', 'vốn góp của chủ sở hữu']);
+      const capRow = findRowByKeywords(cdkt, [
+        'vốn góp',
+        'vốn đầu tư của chủ sở hữu',
+        'vốn điều lệ',
+        'vốn góp của chủ sở hữu',
+      ]);
       let cdktShares: number | null = null;
       if (capRow) {
         const vals = capRow.slice(3).filter((v) => v != null && !isNaN(Number(v)));
@@ -160,31 +243,27 @@ function loadFinancialMap(): Map<string, KqkdSummary> {
 
 function loadKtplRateMap(): Map<string, number> {
   const map = new Map<string, number>();
-  const baseDir = process.cwd();
+  const baseDir = /*turbopackIgnore: true*/ process.cwd();
 
   const reportsPath = path.join(baseDir, 'data', 'reports-snapshot.json');
-  if (fs.existsSync(reportsPath)) {
-    try {
-      const repList = JSON.parse(fs.readFileSync(reportsPath, 'utf-8')) as any[];
-      for (const r of repList) {
-        const sym = (r?.ticker || '').toUpperCase().trim();
-        if (sym && r?.bonusWelfareRate != null) {
-          map.set(sym, Number(r.bonusWelfareRate));
-        }
+  const repList = readLiveJsonFile<any[]>(reportsPath, [], 30_000);
+  if (Array.isArray(repList)) {
+    for (const r of repList) {
+      const sym = (r?.ticker || '').toUpperCase().trim();
+      if (sym && r?.bonusWelfareRate != null) {
+        map.set(sym, Number(r.bonusWelfareRate));
       }
-    } catch {}
+    }
   }
 
   const agmPath = path.join(baseDir, 'data', 'agm_ktpl_snapshot.json');
-  if (fs.existsSync(agmPath)) {
-    try {
-      const agmData = JSON.parse(fs.readFileSync(agmPath, 'utf-8')) as Record<string, any>;
-      for (const [sym, info] of Object.entries(agmData)) {
-        if (info && typeof info.ktplRate === 'number') {
-          map.set(sym.toUpperCase(), info.ktplRate);
-        }
+  const agmData = readLiveJsonFile<Record<string, any>>(agmPath, {}, 30_000);
+  if (agmData && typeof agmData === 'object') {
+    for (const [sym, info] of Object.entries(agmData)) {
+      if (info && typeof info.ktplRate === 'number') {
+        map.set(sym.toUpperCase(), info.ktplRate);
       }
-    } catch {}
+    }
   }
 
   return map;
@@ -192,7 +271,7 @@ function loadKtplRateMap(): Map<string, number> {
 
 function loadDividendMap(): Map<string, number> {
   const map = new Map<string, number>();
-  const dbPath = path.join(process.cwd(), 'data', 'dividend_history.db');
+  const dbPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'dividend_history.db');
   const db = getReadOnlyDb(dbPath);
   if (!db) return map;
 
@@ -221,18 +300,19 @@ function loadManifestAndEvalShares(): {
 } {
   const manifestMap = new Map<string, { px?: number; cap?: number; pe?: number; pb?: number }>();
   const evalSharesMap = new Map<string, number>();
+  const baseDir = /*turbopackIgnore: true*/ process.cwd();
 
-  const mfPath = path.join(process.cwd(), 'data', 'longlive_manifest.json');
-  if (fs.existsSync(mfPath)) {
-    try {
-      const raw = JSON.parse(fs.readFileSync(mfPath, 'utf-8'));
-      for (const it of raw?.items || []) {
-        if (it?.t) manifestMap.set(String(it.t).toUpperCase(), it);
-      }
-    } catch {}
+  const mfPath = path.join(baseDir, 'data', 'longlive_manifest.json');
+  const raw = readLiveJsonFile<{ items?: Array<{ t?: string; px?: number; cap?: number; pe?: number; pb?: number }> }>(
+    mfPath,
+    {},
+    15_000,
+  );
+  for (const it of raw?.items || []) {
+    if (it?.t) manifestMap.set(String(it.t).toUpperCase(), it);
   }
 
-  const evalPath = path.join(process.cwd(), 'data', 'stock_evaluations.db');
+  const evalPath = path.join(baseDir, 'data', 'stock_evaluations.db');
   const evalDb = getReadOnlyDb(evalPath);
   if (evalDb) {
     const stmt = evalDb.prepare('SELECT raw_json FROM stock_evaluations WHERE symbol = ?');
@@ -263,6 +343,14 @@ function ratingFromGrowth(growth: number): {
   return { rating: 'SUY GIẢM', ratingBadgeColor: 'rose' };
 }
 
+export function invalidatePowerOfflineCache(): void {
+  cachedStocks = null;
+  cachedAt = 0;
+  for (const file of NGANH_DIEN_OFFLINE_FILES) {
+    invalidateLiveJsonFile(path.join(/*turbopackIgnore: true*/ NGANH_DIEN_OFFLINE_DIR, file));
+  }
+}
+
 /**
  * Enrich all 36 power stocks 100% from internal databases and snapshots:
  * financial_statements.db, agm_ktpl_snapshot.json, reports-snapshot.json,
@@ -285,9 +373,7 @@ export async function getEnrichedPowerStocks(): Promise<PowerStockIntel[]> {
     const mf = manifestMap.get(base.ticker);
 
     const currentPrice =
-      mf?.px && mf.px > 0
-        ? Math.round(mf.px * 100) / 100
-        : base.currentPrice;
+      mf?.px && mf.px > 0 ? Math.round(mf.px * 100) / 100 : base.currentPrice;
 
     const sharesOut =
       base.sharesOut ?? evalSharesMap.get(base.ticker) ?? fin?.cdktShares ?? null;
@@ -353,4 +439,90 @@ export async function getEnrichedPowerStocks(): Promise<PowerStockIntel[]> {
   cachedStocks = enriched;
   cachedAt = now;
   return enriched;
+}
+
+function readOfflineJson<T>(filename: string, fallback: T): T {
+  return readLiveJsonFile<T>(
+    path.join(/*turbopackIgnore: true*/ NGANH_DIEN_OFFLINE_DIR, filename),
+    fallback,
+    15_000,
+  );
+}
+
+/**
+ * Tổng hợp đầy đủ bundle dữ liệu Ngành Điện (36 mã + NSMO + 16 Hồ chứa EAV + Biểu giá ACT)
+ * từ RAM cache (mtimeMs), dùng chung cho SSR (ISR) và API route để tránh double-fetch khi mount.
+ */
+export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
+  const liveStocks = await getEnrichedPowerStocks();
+
+  const offlineOwner = readOfflineJson<any>('nsmo_chu_so_huu.json', {
+    source: 'https://www.nsmo.vn/',
+    data: DAILY_GENERATION_BY_OWNER,
+  });
+
+  const offlineFuel = readOfflineJson<any>('nsmo_loai_hinh_nguon.json', {
+    source: 'https://www.nsmo.vn/',
+    data: DAILY_GENERATION_BY_FUEL,
+  });
+
+  const offlineSmp = readOfflineJson<any>('nsmo_smp_48_chu_ky.json', {
+    source: 'https://www.nsmo.vn/',
+    cycles: HOURLY_SMP_PRICES,
+  });
+
+  const offlineReservoirs = readOfflineJson<any>('eav_quan_trac_ho_chua.json', {
+    source: 'https://hochuathuydien.evn.com.vn/',
+    reservoirs: RESERVOIRS_HYDRO_DATA,
+  });
+
+  const offlineSystem = readOfflineJson<PowerSystemSummary>('nsmo_tong_quan_he_thong.json', {
+    source: 'https://www.nsmo.vn/',
+    pMaxMW: 51207.4,
+    pMaxTime: '17:50',
+    totalGenerationMillionKWh: 1051.9,
+  });
+
+  const offlineAct = readOfflineJson<AvoidedCostActData | null>(
+    'eav_bieu_gia_act_tranh_duoc.json',
+    null,
+  );
+
+  const offlineMeta = readOfflineJson<Record<string, any>>('sync_metadata.json', {
+    lastSyncTime: '',
+    status: 'OFFLINE_READY',
+  });
+
+  const updatedAt =
+    offlineMeta?.lastSyncTime ||
+    offlineSystem?.updatedAt ||
+    offlineFuel?.updatedAt ||
+    '';
+
+  return {
+    updatedAt,
+    metadata: offlineMeta,
+    stocks: liveStocks,
+    reservoirs: Array.isArray(offlineReservoirs?.reservoirs)
+      ? offlineReservoirs.reservoirs
+      : RESERVOIRS_HYDRO_DATA,
+    reservoirsUpdatedAt: offlineReservoirs?.updatedAt || updatedAt,
+    smp: Array.isArray(offlineSmp?.cycles) ? offlineSmp.cycles : HOURLY_SMP_PRICES,
+    smpUpdatedAt: offlineSmp?.updatedAt || updatedAt,
+    fuelDistribution: Array.isArray(offlineFuel?.data)
+      ? offlineFuel.data
+      : DAILY_GENERATION_BY_FUEL,
+    ownerDistribution: Array.isArray(offlineOwner?.data)
+      ? offlineOwner.data
+      : DAILY_GENERATION_BY_OWNER,
+    systemSummary: {
+      source: offlineSystem?.source,
+      pMaxMW: offlineSystem?.pMaxMW || 51207.4,
+      pMaxTime: offlineSystem?.pMaxTime || '17:50',
+      totalGenerationMillionKWh: offlineSystem?.totalGenerationMillionKWh || 1051.9,
+      updatedAt: offlineSystem?.updatedAt,
+    },
+    avoidedCostAct: offlineAct,
+    regulations: EAV_REGULATION_DOCS,
+  };
 }

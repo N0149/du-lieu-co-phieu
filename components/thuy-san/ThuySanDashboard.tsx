@@ -1,15 +1,20 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   SEAFOOD_STOCKS,
   WEEKLY_MATERIAL_PRICES,
   VASEP_SECTOR_STATS,
-  SeafoodStockIntel,
+  type SeafoodStockIntel,
+  type RawMaterialWeeklyPrice,
+  type VasepMarketData,
 } from '@/lib/thuy-san-data';
+import type { SeafoodMacroOverview } from '@/lib/thuy-san-server';
 import { cn } from '@/lib/utils';
 import { ChartWatermark } from '@/components/ChartWatermark';
+import { ChartDownloadButton } from '@/components/ChartDownloadButton';
 import {
   ResponsiveContainer,
   BarChart,
@@ -47,7 +52,40 @@ import {
   Ship,
   FileText,
   Activity,
+  Download,
 } from 'lucide-react';
+
+type SeafoodTabId = 'STOCKS' | 'PRICES' | 'EXPORTS' | 'LOGISTICS';
+type PriceGroupFilter = 'ALL' | 'PANGASIUS_CLAM' | 'SHRIMP';
+
+const SEAFOOD_TAB_PARAM_TO_ID: Record<string, SeafoodTabId> = {
+  stocks: 'STOCKS',
+  prices: 'PRICES',
+  exports: 'EXPORTS',
+  logistics: 'LOGISTICS',
+};
+
+const SEAFOOD_TAB_ID_TO_PARAM: Record<SeafoodTabId, string> = {
+  STOCKS: 'stocks',
+  PRICES: 'prices',
+  EXPORTS: 'exports',
+  LOGISTICS: 'logistics',
+};
+
+const DEFAULT_MACRO_OVERVIEW: SeafoodMacroOverview = {
+  periodLabel: '11T/2026',
+  monthLabel: 'Tháng 11',
+  totalExportBillionUSD: 11.5,
+  growthYtdYoY: 11.7,
+  latestMonthExportBillionUSD: 1.1,
+  latestMonthGrowthYoY: 13.2,
+  pangasiusYtdBillionUSD: 2.19,
+  pangasiusYtdGrowthYoY: 10.5,
+  pangasiusMonthGrowthYoY: 14.5,
+  shrimpYtdBillionUSD: 4.61,
+  shrimpYtdGrowthYoY: 8.0,
+  shrimpMonthGrowthYoY: 0.5,
+};
 
 function formatSignedPct(val: number): string {
   return `${val > 0 ? `+${val}` : val}%`;
@@ -57,19 +95,74 @@ function formatPriceK(val: number): string {
   return `${val.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}k`;
 }
 
+function escapeCsvCell(value: unknown): string {
+  const s = value == null ? '' : String(value);
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+function downloadCsvFile(filename: string, headers: string[], rows: Array<Array<unknown>>) {
+  const lines = [
+    headers.map(escapeCsvCell).join(','),
+    ...rows.map((r) => r.map(escapeCsvCell).join(',')),
+  ];
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export interface ThuySanDashboardProps {
   stocks?: SeafoodStockIntel[];
+  weeklyPrices?: RawMaterialWeeklyPrice[];
+  sectorStats?: VasepMarketData[];
+  macroOverview?: SeafoodMacroOverview;
+  latestPeriodLabel?: string;
   priceUpdatedLabel?: string;
   bctcSourceLabel?: string;
 }
 
 export function ThuySanDashboard({
   stocks = SEAFOOD_STOCKS,
-  priceUpdatedLabel = 'Thị giá đồng bộ 30/11/2026',
+  weeklyPrices = WEEKLY_MATERIAL_PRICES,
+  sectorStats = VASEP_SECTOR_STATS,
+  macroOverview = DEFAULT_MACRO_OVERVIEW,
+  latestPeriodLabel = 'Q3/2026',
+  priceUpdatedLabel = 'Thị giá đồng bộ mới nhất',
   bctcSourceLabel = 'BCTC Q3/2026 & VASEP 11T/2026',
 }: ThuySanDashboardProps) {
-  // Main Tab State
-  const [activeTab, setActiveTab] = useState<'STOCKS' | 'PRICES' | 'EXPORTS' | 'LOGISTICS'>('STOCKS');
+  const searchParams = useSearchParams();
+  const urlTabParam = (searchParams.get('tab') || '').toLowerCase();
+
+  // Main Tab State synced with ?tab=
+  const [activeTab, setActiveTab] = useState<SeafoodTabId>(
+    () => SEAFOOD_TAB_PARAM_TO_ID[urlTabParam] || 'STOCKS',
+  );
+
+  useEffect(() => {
+    const mapped = SEAFOOD_TAB_PARAM_TO_ID[urlTabParam];
+    if (mapped) setActiveTab(mapped);
+  }, [urlTabParam]);
+
+  const handleSelectTab = useCallback((nextTab: SeafoodTabId) => {
+    setActiveTab(nextTab);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (nextTab === 'STOCKS') {
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.set('tab', SEAFOOD_TAB_ID_TO_PARAM[nextTab]);
+    }
+    window.history.replaceState(null, '', url.pathname + url.search);
+  }, []);
+
+  // Price chart group filter + export ref
+  const [priceGroupFilter, setPriceGroupFilter] = useState<PriceGroupFilter>('ALL');
+  const priceChartRef = useRef<HTMLDivElement>(null);
 
   // Stock Filter State
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -86,43 +179,75 @@ export function ThuySanDashboard({
   const [compareStock1, setCompareStock1] = useState<string>('FMC');
   const [compareStock2, setCompareStock2] = useState<string>('VHC');
 
+  const resetFilters = useCallback(() => {
+    setSelectedCategory('ALL');
+    setSelectedExchange('ALL');
+    setSearchQuery('');
+    setRatingFilter('ALL');
+  }, []);
+
+  // Latest week info
+  const latestWeek = weeklyPrices[0] ?? WEEKLY_MATERIAL_PRICES[0];
+  const latestWeekShortDate = useMemo(() => {
+    const parts = (latestWeek?.dateFormatted || '').split('/');
+    return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : 'Mới nhất';
+  }, [latestWeek]);
+
+  // Dynamic top gainers & decliners from live stocks
+  const bctcHighlight = useMemo(() => {
+    const sorted = [...stocks].sort(
+      (a, b) => b.q3Forecast.profitGrowthYoY - a.q3Forecast.profitGrowthYoY,
+    );
+    const gainers = sorted.slice(0, 2);
+    const nextGainers = sorted.slice(2, 4);
+    const decliners = [...sorted].reverse().slice(0, 2);
+    return { gainers, nextGainers, decliners };
+  }, [stocks]);
+
   // Filtered Stocks Memo
   const filteredStocks = useMemo(() => {
-    return stocks.filter((stock) => {
-      if (selectedCategory !== 'ALL' && stock.category !== selectedCategory) return false;
-      if (selectedExchange !== 'ALL' && stock.exchange !== selectedExchange) return false;
-      if (ratingFilter !== 'ALL' && stock.q3Forecast.rating !== ratingFilter) return false;
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchTicker = stock.ticker.toLowerCase().includes(query);
-        const matchName = stock.name.toLowerCase().includes(query);
-        const matchProduct = stock.mainProducts.some((p) => p.toLowerCase().includes(query));
-        if (!matchTicker && !matchName && !matchProduct) return false;
-      }
-      return true;
-    }).sort((a, b) => {
-      let valA: number;
-      let valB: number;
-      if (sortField === 'profitGrowthYoY') {
-        valA = a.q3Forecast.profitGrowthYoY;
-        valB = b.q3Forecast.profitGrowthYoY;
-      } else if (sortField === 'marketCap') {
-        valA = a.marketCap;
-        valB = b.marketCap;
-      } else if (sortField === 'pe') {
-        valA = a.pe;
-        valB = b.pe;
-      } else {
-        valA = a.q3Forecast.revenueEst;
-        valB = b.q3Forecast.revenueEst;
-      }
-      return sortOrder === 'desc' ? valB - valA : valA - valB;
-    });
+    return stocks
+      .filter((stock) => {
+        if (selectedCategory !== 'ALL' && stock.category !== selectedCategory) return false;
+        if (selectedExchange !== 'ALL' && stock.exchange !== selectedExchange) return false;
+        if (ratingFilter !== 'ALL' && stock.q3Forecast.rating !== ratingFilter) return false;
+        if (searchQuery.trim()) {
+          const query = searchQuery.toLowerCase();
+          const matchTicker = stock.ticker.toLowerCase().includes(query);
+          const matchName = stock.name.toLowerCase().includes(query);
+          const matchProduct = stock.mainProducts.some((p) => p.toLowerCase().includes(query));
+          if (!matchTicker && !matchName && !matchProduct) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortField === 'pe') {
+          const validA = a.pe > 0;
+          const validB = b.pe > 0;
+          if (validA && !validB) return -1;
+          if (!validA && validB) return 1;
+          if (!validA && !validB) return 0;
+          return sortOrder === 'desc' ? b.pe - a.pe : a.pe - b.pe;
+        }
+        let valA: number;
+        let valB: number;
+        if (sortField === 'profitGrowthYoY') {
+          valA = a.q3Forecast.profitGrowthYoY;
+          valB = b.q3Forecast.profitGrowthYoY;
+        } else if (sortField === 'marketCap') {
+          valA = a.marketCap;
+          valB = b.marketCap;
+        } else {
+          valA = a.q3Forecast.revenueEst;
+          valB = b.q3Forecast.revenueEst;
+        }
+        return sortOrder === 'desc' ? valB - valA : valA - valB;
+      });
   }, [stocks, selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
 
   // Chart data for Price Trends (Reverse to show chronological order)
   const priceChartData = useMemo(() => {
-    return [...WEEKLY_MATERIAL_PRICES].reverse().map((item) => ({
+    return [...weeklyPrices].reverse().map((item) => ({
       date: item.period.split('–')[0].trim(),
       'Cá tra (0.7-1kg)': item.pangasius_white_meat,
       'Cá tra giống': item.pangasius_fingerling,
@@ -131,7 +256,81 @@ export function ThuySanDashboard({
       'Tôm sú 30 con': item.black_tiger_shrimp_30,
       'Nghêu / Hàu': item.clam_mussel,
     }));
-  }, []);
+  }, [weeklyPrices]);
+
+  const exportStocksCsv = useCallback(() => {
+    if (filteredStocks.length === 0) return;
+    downloadCsvFile(
+      `thuy-san-co-phieu-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'Mã CP',
+        'Sàn',
+        'Tên doanh nghiệp',
+        'Phân ngành',
+        'Thị giá (nghìn đ)',
+        'Vốn hóa (Tỷ)',
+        'P/E',
+        'P/B',
+        'Tự chủ vùng nuôi',
+        `Doanh thu ${latestPeriodLabel} (Tỷ)`,
+        `DT YoY (%)`,
+        `LNST ${latestPeriodLabel} (Tỷ)`,
+        `LNST YoY (%)`,
+        'Đánh giá',
+      ],
+      filteredStocks.map((s) => [
+        s.ticker,
+        s.exchange,
+        s.name,
+        s.category,
+        s.currentPrice,
+        s.marketCap,
+        s.pe,
+        s.pb,
+        s.farmingAutonomy.rate,
+        s.q3Forecast.revenueEst,
+        s.q3Forecast.revenueGrowthYoY,
+        s.q3Forecast.profitEst,
+        s.q3Forecast.profitGrowthYoY,
+        s.q3Forecast.rating,
+      ]),
+    );
+  }, [filteredStocks, latestPeriodLabel]);
+
+  const exportWeeklyPricesCsv = useCallback(() => {
+    if (weeklyPrices.length === 0) return;
+    downloadCsvFile(
+      `thuy-san-gia-nguyen-lieu-tuan-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'Tuần báo cáo',
+        'Ngày cập nhật',
+        'Khu vực',
+        'Cá tra thịt trắng (đ/kg)',
+        'Biến động WoW (đ/kg)',
+        'Cá tra giống (đ/kg)',
+        'Tôm thẻ 100 con (đ/kg)',
+        'Tôm thẻ 50 con (đ/kg)',
+        'Tôm thẻ 30 con (đ/kg)',
+        'Tôm sú 30 con (đ/kg)',
+        'Nghêu / Hàu (đ/kg)',
+        'Cá diêu hồng (đ/kg)',
+      ],
+      weeklyPrices.map((w) => [
+        w.period,
+        w.dateFormatted,
+        w.region,
+        w.pangasius_white_meat,
+        w.pangasius_change_wow,
+        w.pangasius_fingerling,
+        w.white_shrimp_100,
+        w.white_shrimp_50,
+        w.white_shrimp_30,
+        w.black_tiger_shrimp_30,
+        w.clam_mussel,
+        w.tilapia,
+      ]),
+    );
+  }, [weeklyPrices]);
 
   // Comparison Stock 1 & 2 Objects
   const comp1 = useMemo(() => stocks.find((s) => s.ticker === compareStock1) || stocks[0], [stocks, compareStock1]);
@@ -139,33 +338,41 @@ export function ThuySanDashboard({
 
   return (
     <div className="space-y-6">
-      {/* 1. TOP KPI STRIP - METRICS CỐT LÕI TỪ VASEP THÁNG 11 & 11T/2026 */}
+      {/* 1. TOP KPI STRIP - METRICS CỐT LÕI TỪ VASEP & BCTC ĐỒNG BỘ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Xuất Khẩu Thủy Sản 11T</span>
+            <span>Xuất Khẩu Thủy Sản {macroOverview.periodLabel}</span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +11.7%
+              <TrendingUp className="size-3 mr-0.5" /> {formatSignedPct(macroOverview.growthYtdYoY)}
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-white">11,50</span>
+            <span className="text-xl sm:text-2xl font-black text-white">
+              {macroOverview.totalExportBillionUSD.toLocaleString('vi-VN', { minimumFractionDigits: 2 })}
+            </span>
             <span className="text-xs text-slate-400">tỷ USD</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            Tháng 11 ước đạt 1,10 tỷ USD (+13.2% YoY)
+            {macroOverview.monthLabel} ước đạt{' '}
+            {macroOverview.latestMonthExportBillionUSD.toLocaleString('vi-VN', { minimumFractionDigits: 2 })} tỷ USD (
+            {formatSignedPct(macroOverview.latestMonthGrowthYoY)} YoY)
           </div>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Cá Tra 11T (2,19 tỷ USD)</span>
+            <span>
+              Cá Tra ({macroOverview.pangasiusYtdBillionUSD.toLocaleString('vi-VN', { minimumFractionDigits: 2 })} tỷ USD)
+            </span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +10.5%
+              <TrendingUp className="size-3 mr-0.5" /> {formatSignedPct(macroOverview.pangasiusYtdGrowthYoY)}
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-cyan-400">Tháng 11 +14.5%</span>
+            <span className="text-xl sm:text-2xl font-black text-cyan-400">
+              {macroOverview.monthLabel} {formatSignedPct(macroOverview.pangasiusMonthGrowthYoY)}
+            </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
             Trung Quốc-HK +28.6% | ASEAN +21.3%
@@ -174,46 +381,75 @@ export function ThuySanDashboard({
 
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Tôm Xuất Khẩu 11T</span>
+            <span>Tôm Xuất Khẩu {macroOverview.periodLabel}</span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +8.0%
+              <TrendingUp className="size-3 mr-0.5" /> {formatSignedPct(macroOverview.shrimpYtdGrowthYoY)}
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-emerald-400">4,61</span>
+            <span className="text-xl sm:text-2xl font-black text-emerald-400">
+              {macroOverview.shrimpYtdBillionUSD.toLocaleString('vi-VN', { minimumFractionDigits: 2 })}
+            </span>
             <span className="text-xs text-slate-400">tỷ USD</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            T11 nhích +0.5% do thuế POR20 Mỹ &amp; cạnh tranh giá
+            {macroOverview.monthLabel} {formatSignedPct(macroOverview.shrimpMonthGrowthYoY)} do thuế POR20 Mỹ &amp; cạnh tranh giá
           </div>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>Giá Cá Tra Nguyên Liệu</span>
-            <span className="flex items-center text-amber-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +300 đ
+            <span
+              className={cn(
+                'flex items-center font-semibold text-[11px]',
+                latestWeek.pangasius_change_wow > 0
+                  ? 'text-amber-400'
+                  : latestWeek.pangasius_change_wow < 0
+                    ? 'text-rose-400'
+                    : 'text-slate-400',
+              )}
+            >
+              {latestWeek.pangasius_change_wow > 0 && <TrendingUp className="size-3 mr-0.5" />}
+              {latestWeek.pangasius_change_wow < 0 && <TrendingDown className="size-3 mr-0.5" />}
+              {latestWeek.pangasius_change_wow > 0
+                ? `+${latestWeek.pangasius_change_wow.toLocaleString('vi-VN')} đ`
+                : latestWeek.pangasius_change_wow < 0
+                  ? `${latestWeek.pangasius_change_wow.toLocaleString('vi-VN')} đ`
+                  : 'Đi ngang'}
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-amber-400">35 - 38,5k</span>
+            <span className="text-xl sm:text-2xl font-black text-amber-400">
+              {(latestWeek.pangasius_white_meat / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}k
+            </span>
             <span className="text-xs text-slate-400">đ/kg</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400 truncate">
-            Cuối T11 | Cá giống 50 - 58k đ/kg
+            Tuần {latestWeekShortDate} | Cá giống {(latestWeek.pangasius_fingerling / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}k đ/kg
           </div>
         </div>
 
         <div className="col-span-2 sm:col-span-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 shadow-sm">
           <div className="flex items-center justify-between text-xs text-emerald-300">
-            <span>BCTC Hợp Nhất Q3/2026</span>
+            <span>BCTC Hợp Nhất {latestPeriodLabel}</span>
             <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">FULL</span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-base font-black text-emerald-400">FMC +78% • CMX +58%</span>
+            <span className="text-base font-black text-emerald-400 truncate">
+              {bctcHighlight.gainers
+                .map((s) => `${s.ticker} ${formatSignedPct(Math.round(s.q3Forecast.profitGrowthYoY))}`)
+                .join(' • ')}
+            </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-300 truncate">
-            CCA +37% • ACL +35% | MPC -43% • VHC -50%
+            {bctcHighlight.nextGainers
+              .map((s) => `${s.ticker} ${formatSignedPct(Math.round(s.q3Forecast.profitGrowthYoY))}`)
+              .join(' • ')}{' '}
+            |{' '}
+            {bctcHighlight.decliners
+              .map((s) => `${s.ticker} ${formatSignedPct(Math.round(s.q3Forecast.profitGrowthYoY))}`)
+              .join(' • ')}
           </div>
         </div>
       </div>
@@ -222,28 +458,30 @@ export function ThuySanDashboard({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
-            onClick={() => setActiveTab('STOCKS')}
+            type="button"
+            onClick={() => handleSelectTab('STOCKS')}
             className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
               activeTab === 'STOCKS'
                 ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
                 : 'text-slate-400 hover:bg-white/5 hover:text-white'
             )}
           >
             <Scale className="size-4" />
-            <span>So Sánh 12 Cổ Phiếu Thủy Sản</span>
+            <span>So Sánh {stocks.length} Cổ Phiếu Thủy Sản</span>
             <span className={cn(
               'ml-1 rounded px-1.5 py-0.2 text-[10px] font-bold',
               activeTab === 'STOCKS' ? 'bg-slate-950/20 text-slate-950' : 'bg-white/10 text-emerald-400'
             )}>
-              12 Mã
+              {stocks.length} Mã
             </span>
           </button>
 
           <button
-            onClick={() => setActiveTab('PRICES')}
+            type="button"
+            onClick={() => handleSelectTab('PRICES')}
             className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
               activeTab === 'PRICES'
                 ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
                 : 'text-slate-400 hover:bg-white/5 hover:text-white'
@@ -251,15 +489,23 @@ export function ThuySanDashboard({
           >
             <Calendar className="size-4" />
             <span>Bảng Giá Nguyên Liệu Hàng Tuần</span>
-            <span className="ml-1 rounded bg-amber-400/20 text-amber-300 px-1.5 py-0.2 text-[10px] font-bold">
-              27/11
+            <span
+              className={cn(
+                'ml-1 rounded px-1.5 py-0.2 text-[10px] font-bold',
+                activeTab === 'PRICES'
+                  ? 'bg-slate-950/20 text-slate-950'
+                  : 'bg-amber-400/20 text-amber-300',
+              )}
+            >
+              {latestWeekShortDate}
             </span>
           </button>
 
           <button
-            onClick={() => setActiveTab('EXPORTS')}
+            type="button"
+            onClick={() => handleSelectTab('EXPORTS')}
             className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
               activeTab === 'EXPORTS'
                 ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
                 : 'text-slate-400 hover:bg-white/5 hover:text-white'
@@ -270,9 +516,10 @@ export function ThuySanDashboard({
           </button>
 
           <button
-            onClick={() => setActiveTab('LOGISTICS')}
+            type="button"
+            onClick={() => handleSelectTab('LOGISTICS')}
             className={cn(
-              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
               activeTab === 'LOGISTICS'
                 ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
                 : 'text-slate-400 hover:bg-white/5 hover:text-white'
@@ -541,18 +788,46 @@ export function ThuySanDashboard({
             </div>
           </div>
 
-          {/* Master Table of 12 Seafood Stocks */}
+          {/* Master Table of Seafood Stocks */}
           <div className="rounded-xl border border-white/10 bg-[#141721] overflow-hidden shadow-xl">
-            <div className="p-4 border-b border-white/10 flex items-center justify-between">
+            <div className="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <BarChart3 className="size-4 text-emerald-400" />
                 <h3 className="text-sm font-bold text-white">
-                  Bảng So Sánh Chỉ Số Chi Tiết 12 Doanh Nghiệp Thủy Sản ({filteredStocks.length} mã phù hợp)
+                  Bảng So Sánh Chỉ Số Chi Tiết {stocks.length} Doanh Nghiệp Thủy Sản ({filteredStocks.length} mã phù hợp)
                 </h3>
               </div>
-              <span className="text-xs text-slate-400">Nhấp vào từng hàng để xem phân tích chi tiết</span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-400 hidden sm:inline">
+                  Nhấp vào từng hàng để xem phân tích chi tiết
+                </span>
+                <button
+                  type="button"
+                  onClick={exportStocksCsv}
+                  disabled={filteredStocks.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0c0e14] px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+                  title="Xuất bảng cổ phiếu thủy sản đang lọc ra file CSV"
+                >
+                  <Download className="size-3.5 text-emerald-400" />
+                  <span>Xuất CSV</span>
+                </button>
+              </div>
             </div>
 
+            {filteredStocks.length === 0 ? (
+              <div className="p-10 text-center space-y-3">
+                <p className="text-sm font-semibold text-slate-300">
+                  Không tìm thấy cổ phiếu thủy sản nào khớp bộ lọc hiện tại.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-colors cursor-pointer"
+                >
+                  <span>Đặt lại bộ lọc</span>
+                </button>
+              </div>
+            ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
@@ -563,9 +838,9 @@ export function ThuySanDashboard({
                     <th className="py-3 px-3">Tự Chủ Vùng Nuôi</th>
                     <th className="py-3 px-3 text-right">Giá / P/E</th>
                     <th className="py-3 px-3 text-right">Vốn Hóa (Tỷ)</th>
-                    <th className="py-3 px-3 text-right">DT Q3/2026</th>
-                    <th className="py-3 px-3 text-right">LNST Q3/2026 (YoY)</th>
-                    <th className="py-3 px-3 text-center">Đánh Giá Q3</th>
+                    <th className="py-3 px-3 text-right">DT {latestPeriodLabel}</th>
+                    <th className="py-3 px-3 text-right">LNST {latestPeriodLabel} (YoY)</th>
+                    <th className="py-3 px-3 text-center">Đánh Giá</th>
                     <th className="py-3 px-3 text-center">Thao tác</th>
                   </tr>
                 </thead>
@@ -684,6 +959,7 @@ export function ThuySanDashboard({
                 </tbody>
               </table>
             </div>
+            )}
           </div>
 
           {/* Deep-dive Inspection Card for Selected Stock */}
@@ -832,24 +1108,60 @@ export function ThuySanDashboard({
       {/* ============================================================== */}
       {activeTab === 'PRICES' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-white/10 bg-[#141721] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div className="rounded-xl border border-white/10 bg-[#141721] p-4 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <Activity className="size-4.5 text-amber-400" />
                   <span>Diễn Biến Giá Nguyên Liệu Thủy Sản Nội Địa Hàng Tuần (VASEP)</span>
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Dữ liệu cập nhật trực tiếp từ các Sở NN&amp;PTNT tỉnh Đồng Tháp, An Giang, Cà Mau, Bạc Liêu được VASEP công bố hàng tuần.
+                  Dữ liệu cập nhật từ các Sở NN&amp;PTNT tỉnh Đồng Tháp, An Giang, Cà Mau, Bạc Liêu được VASEP công bố hàng tuần.
                 </p>
               </div>
               <span className="rounded bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 text-xs font-bold text-amber-300">
-                Tuần 27/11/2026: Cá tra thịt trắng neo cao 35.000 – 38.500 đ/kg | Cá giống 50.000 – 58.000 đ/kg
+                Tuần {latestWeek.dateFormatted}: Cá tra thịt trắng {latestWeek.pangasius_white_meat.toLocaleString('vi-VN')} đ/kg | Cá giống {latestWeek.pangasius_fingerling.toLocaleString('vi-VN')} đ/kg
               </span>
             </div>
 
+            {/* Price Group Switcher (tách trục Cá tra/Nghêu khỏi Tôm để thấy rõ biên độ biến động) & PNG Download */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-slate-400 font-semibold mr-1">Nhóm hiển thị:</span>
+                {(
+                  [
+                    { id: 'ALL', label: 'Tất cả (6 mặt hàng)' },
+                    { id: 'PANGASIUS_CLAM', label: 'Cá tra & Nghêu (25k–60k)' },
+                    { id: 'SHRIMP', label: 'Nhóm Tôm thẻ & Tôm sú (85k–165k)' },
+                  ] as const
+                ).map((grp) => (
+                  <button
+                    key={grp.id}
+                    type="button"
+                    onClick={() => setPriceGroupFilter(grp.id)}
+                    className={cn(
+                      'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer',
+                      priceGroupFilter === grp.id
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold'
+                        : 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white',
+                    )}
+                  >
+                    {grp.label}
+                  </button>
+                ))}
+              </div>
+
+              <ChartDownloadButton
+                targetRef={priceChartRef}
+                title="Diễn Biến Giá Nguyên Liệu Thủy Sản Hàng Tuần (VNĐ/kg)"
+                subtitle={`Nguồn: VASEP · Cập nhật tuần ${latestWeek.dateFormatted}`}
+                fileName={`thuy-san-gia-nguyen-lieu-${new Date().toISOString().slice(0, 10)}`}
+                size="xs"
+              />
+            </div>
+
             {/* Recharts Price Trends Line Chart */}
-            <div className="relative h-72 w-full pt-2">
+            <div ref={priceChartRef} className="relative h-72 w-full pt-2">
               <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={priceChartData} margin={{ top: 10, right: 20, left: 10, bottom: 5 }}>
@@ -858,15 +1170,23 @@ export function ThuySanDashboard({
                   <YAxis stroke="#94a3b8" fontSize={11} domain={['auto', 'auto']} tickFormatter={(v) => `${(v/1000).toFixed(0)}k`} />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#0f1218', borderColor: '#334155', fontSize: '12px' }}
-                    formatter={(val: any) => [`${Number(val).toLocaleString()} đ/kg`]}
+                    formatter={(val: any) => [`${Number(val).toLocaleString('vi-VN')} đ/kg`]}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                  <Line type="monotone" dataKey="Cá tra (0.7-1kg)" stroke="#38bdf8" strokeWidth={2.5} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-                  <Line type="monotone" dataKey="Cá tra giống" stroke="#818cf8" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Tôm thẻ 50 con" stroke="#f97316" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Tôm thẻ 100 con" stroke="#facc15" strokeWidth={1.5} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Tôm sú 30 con" stroke="#ef4444" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Nghêu / Hàu" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                  {(priceGroupFilter === 'ALL' || priceGroupFilter === 'PANGASIUS_CLAM') && (
+                    <>
+                      <Line type="monotone" dataKey="Cá tra (0.7-1kg)" stroke="#38bdf8" strokeWidth={2.5} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                      <Line type="monotone" dataKey="Cá tra giống" stroke="#818cf8" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="Nghêu / Hàu" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                    </>
+                  )}
+                  {(priceGroupFilter === 'ALL' || priceGroupFilter === 'SHRIMP') && (
+                    <>
+                      <Line type="monotone" dataKey="Tôm thẻ 50 con" stroke="#f97316" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="Tôm thẻ 100 con" stroke="#facc15" strokeWidth={1.5} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="Tôm sú 30 con" stroke="#ef4444" strokeWidth={2} dot={{ r: 3 }} />
+                    </>
+                  )}
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -874,11 +1194,23 @@ export function ThuySanDashboard({
 
           {/* Historical Weekly Data Table */}
           <div className="rounded-xl border border-white/10 bg-[#141721] overflow-hidden shadow-xl">
-            <div className="p-3.5 border-b border-white/10 flex items-center justify-between">
+            <div className="p-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-white uppercase tracking-wider">
                 Bảng Thống Kê Giá Chi Tiết Theo Tuần (VNĐ/kg)
               </span>
-              <span className="text-xs text-slate-400">Đơn vị: Đồng/kg</span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-400">Đơn vị: Đồng/kg</span>
+                <button
+                  type="button"
+                  onClick={exportWeeklyPricesCsv}
+                  disabled={weeklyPrices.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0c0e14] px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+                  title="Xuất bảng giá nguyên liệu tuần ra file CSV"
+                >
+                  <Download className="size-3.5 text-amber-400" />
+                  <span>Xuất CSV</span>
+                </button>
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -899,40 +1231,46 @@ export function ThuySanDashboard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 font-mono">
-                  {WEEKLY_MATERIAL_PRICES.map((w, idx) => (
+                  {weeklyPrices.map((w, idx) => (
                     <tr key={idx} className="hover:bg-white/5 transition-colors">
                       <td className="py-2.5 px-3 font-sans font-semibold text-white">{w.period}</td>
                       <td className="py-2.5 px-3 font-sans text-slate-400">{w.dateFormatted}</td>
                       <td className="py-2.5 px-3 text-right font-bold text-cyan-300">
-                        {w.pangasius_white_meat.toLocaleString()}
+                        {w.pangasius_white_meat.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         {w.pangasius_change_wow > 0 ? (
-                          <span className="text-emerald-400 font-bold">(+) {w.pangasius_change_wow.toLocaleString()}</span>
+                          <span className="text-emerald-400 font-bold">
+                            (+) {w.pangasius_change_wow.toLocaleString('vi-VN')}
+                          </span>
+                        ) : w.pangasius_change_wow < 0 ? (
+                          <span className="text-rose-400 font-bold">
+                            (-) {Math.abs(w.pangasius_change_wow).toLocaleString('vi-VN')}
+                          </span>
                         ) : (
                           <span className="text-slate-500">0</span>
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-right text-indigo-300 font-bold">
-                        {w.pangasius_fingerling.toLocaleString()}
+                        {w.pangasius_fingerling.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right text-slate-300">
-                        {w.white_shrimp_100.toLocaleString()}
+                        {w.white_shrimp_100.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right text-amber-300 font-semibold">
-                        {w.white_shrimp_50.toLocaleString()}
+                        {w.white_shrimp_50.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right text-orange-400 font-bold">
-                        {w.white_shrimp_30.toLocaleString()}
+                        {w.white_shrimp_30.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right text-rose-400 font-bold">
-                        {w.black_tiger_shrimp_30.toLocaleString()}
+                        {w.black_tiger_shrimp_30.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right text-emerald-400 font-bold">
-                        {w.clam_mussel.toLocaleString()}
+                        {w.clam_mussel.toLocaleString('vi-VN')}
                       </td>
                       <td className="py-2.5 px-3 text-right text-slate-400">
-                        {w.tilapia.toLocaleString()}
+                        {w.tilapia.toLocaleString('vi-VN')}
                       </td>
                     </tr>
                   ))}
@@ -949,17 +1287,19 @@ export function ThuySanDashboard({
                 <span>Doanh Nghiệp Hưởng Lợi Khi Giá Nguyên Liệu Tăng</span>
               </h4>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Khi giá cá tra nguyên liệu thị trường tăng vọt lên <strong>31.000 – 34.000 đ/kg</strong> và cá giống tăng vọt lên <strong>58.000 – 65.000 đ/kg</strong>:
+                Khi giá cá tra nguyên liệu thị trường neo cao quanh{' '}
+                <strong>{latestWeek.pangasius_white_meat.toLocaleString('vi-VN')} đ/kg</strong> và cá giống quanh{' '}
+                <strong>{latestWeek.pangasius_fingerling.toLocaleString('vi-VN')} đ/kg</strong>:
               </p>
               <ul className="text-xs space-y-1.5 text-slate-300">
                 <li>
-                  <strong className="text-emerald-400">ANV (Nam Việt):</strong> Tự chủ 100% thức ăn và ao nuôi $\rightarrow$ Giá vốn không đổi, trong khi đối thủ phải mua cá giá cao $\rightarrow$ <strong>Biên gộp mở rộng mạnh từ 8.5% lên 13-14%</strong>.
+                  <strong className="text-emerald-400">ANV (Nam Việt):</strong> Tự chủ 100% thức ăn và ao nuôi → Giá vốn không đổi, trong khi đối thủ phải mua cá giá cao → <strong>Biên gộp mở rộng mạnh khi giá bán tăng</strong>.
                 </li>
                 <li>
-                  <strong className="text-emerald-400">VHC (Vĩnh Hoàn):</strong> Tự chủ 65-70% vùng nuôi chất lượng cao Sa Đéc $\rightarrow$ Duy trì ổn định biên lợi nhuận cao nhất ngành fillet cá tra.
+                  <strong className="text-emerald-400">VHC (Vĩnh Hoàn):</strong> Tự chủ 65–70% vùng nuôi chất lượng cao Sa Đéc → Duy trì ổn định biên lợi nhuận cao nhất ngành fillet cá tra.
                 </li>
                 <li>
-                  <strong className="text-emerald-400">ACL (Cửu Long An Giang):</strong> Tự chủ &gt;85% ao nuôi $\rightarrow$ Hưởng trọn vẹn sóng tăng giá xuất khẩu sang Trung Quốc và Nam Mỹ mà không bị hụt nguồn cung.
+                  <strong className="text-emerald-400">ACL (Cửu Long An Giang):</strong> Tự chủ &gt;85% ao nuôi → Hưởng trọn vẹn sóng tăng giá xuất khẩu sang Trung Quốc và Nam Mỹ mà không bị hụt nguồn cung.
                 </li>
               </ul>
             </div>
@@ -991,7 +1331,7 @@ export function ThuySanDashboard({
       {activeTab === 'EXPORTS' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {VASEP_SECTOR_STATS.map((sec, idx) => (
+            {sectorStats.map((sec, idx) => (
               <div key={idx} className="rounded-xl border border-white/10 bg-[#141721] p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                   <div className="flex items-center gap-2">

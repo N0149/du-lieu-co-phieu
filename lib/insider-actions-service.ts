@@ -1,5 +1,5 @@
-import fs from 'node:fs'
 import path from 'node:path'
+import { readLiveJsonFile } from './live-json-cache'
 
 export interface InsiderActionRecord {
   id: string
@@ -26,15 +26,24 @@ export interface InsiderActionsResponse {
   totalCount: number
 }
 
-// In-memory cache
-let cachedInsiderActions: InsiderActionRecord[] | null = null
-let lastFetchTime = 0
-let isFetching = false
-const CACHE_TTL_MS = 2 * 60 * 1000 // 2 minutes
+// In-memory cache (lưu trên globalThis để ổn định qua HMR & tránh cào trùng)
+const globalForInsider = globalThis as unknown as {
+  __insiderActionsCache?: InsiderActionRecord[] | null
+  __insiderLastFetchTime?: number
+  __insiderInFlightPromise?: Promise<InsiderActionRecord[]> | null
+  __insiderSymbolCache?: Map<string, { items: InsiderActionRecord[]; expiresAt: number }>
+}
+if (!globalForInsider.__insiderSymbolCache) {
+  globalForInsider.__insiderSymbolCache = new Map()
+}
+const symbolActionsCache = globalForInsider.__insiderSymbolCache
+const CACHE_TTL_MS = 3 * 60 * 1000 // 3 phút RAM cache
+const MIN_FORCE_COOLDOWN_MS = 90 * 1000 // Chống spam: tối thiểu 90 giây kể cả khi force=true
+const SYMBOL_CACHE_TTL_MS = 5 * 60 * 1000 // 5 phút
 
-// Per-symbol cache (chia sẻ cho từng trang cổ phiếu tra cứu tức thì < 1ms)
-const symbolActionsCache = new Map<string, { items: InsiderActionRecord[]; expiresAt: number }>()
-const SYMBOL_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
+export function getInsiderActionsLastUpdated(): number {
+  return globalForInsider.__insiderLastFetchTime || 0
+}
 
 // Position dictionary translation
 const POSITION_MAP: Record<string, string> = {
@@ -108,31 +117,31 @@ export function formatVnDate(dateStr: string): string {
   return dateStr
 }
 
-// Company Manifest Cache
-let companyMapCache: Record<string, { name: string; px: number | null }> | null = null
+// Company Manifest Cache (tự làm mới theo mtimeMs qua readLiveJsonFile)
+const INSIDER_MANIFEST_PATH = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'data', 'longlive_manifest.json')
+let cachedManifestObjRef: any = null
+let companyMapCache: Record<string, { name: string; px: number | null }> = {}
 
 function getCompanyMap(): Record<string, { name: string; px: number | null }> {
-  if (companyMapCache) return companyMapCache
-  const map: Record<string, { name: string; px: number | null }> = {}
-  try {
-    const manifestPath = path.resolve(process.cwd(), 'data', 'longlive_manifest.json')
-    if (fs.existsSync(manifestPath)) {
-      const data = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
-      const items = data.items || []
-      for (const it of items) {
-        if (it.t) {
-          map[it.t.toUpperCase()] = {
-            name: it.n || '',
-            px: typeof it.px === 'number' ? it.px : null,
-          }
+  const data = readLiveJsonFile<{ items?: Array<{ t?: string; n?: string; px?: number }> } | null>(
+    INSIDER_MANIFEST_PATH,
+    null
+  )
+  if (data && data !== cachedManifestObjRef) {
+    cachedManifestObjRef = data
+    const map: Record<string, { name: string; px: number | null }> = {}
+    const items = data.items || []
+    for (const it of items) {
+      if (it.t) {
+        map[it.t.toUpperCase()] = {
+          name: it.n || '',
+          px: typeof it.px === 'number' ? it.px : null,
         }
       }
     }
-  } catch (err) {
-    console.warn('[InsiderActions] Failed to load company manifest:', err)
+    companyMapCache = map
   }
-  companyMapCache = map
-  return map
+  return companyMapCache
 }
 
 const STOCKBIZ_URL = 'http://en.stockbiz.vn/InsiderActionsStats.aspx'
@@ -268,58 +277,72 @@ export async function getInsiderActions(options?: {
     }
   }
 
-  // Cache hit
-  if (!force && cachedInsiderActions && cachedInsiderActions.length > 0 && now - lastFetchTime < CACHE_TTL_MS) {
-    return options?.limit ? cachedInsiderActions.slice(0, options.limit) : cachedInsiderActions
+  const cached = globalForInsider.__insiderActionsCache
+  const lastFetch = globalForInsider.__insiderLastFetchTime || 0
+  const elapsed = lastFetch ? now - lastFetch : Infinity
+
+  // Cache hit (tôn trọng TTL 3 phút và cooldown 90s kể cả khi force=true để bảo vệ IP VPS)
+  if (cached && cached.length > 0) {
+    if ((!force && elapsed < CACHE_TTL_MS) || (force && elapsed < MIN_FORCE_COOLDOWN_MS)) {
+      return options?.limit ? cached.slice(0, options.limit) : cached
+    }
   }
 
-  if (isFetching && cachedInsiderActions) {
-    return options?.limit ? cachedInsiderActions.slice(0, options.limit) : cachedInsiderActions
+  // Promise coalescing: nhiều request đồng thời chỉ chạy đúng 1 lượt cào Stockbiz
+  if (globalForInsider.__insiderInFlightPromise) {
+    const shared = await globalForInsider.__insiderInFlightPromise
+    return options?.limit ? shared.slice(0, options.limit) : shared
   }
 
-  isFetching = true
-  try {
-    // Quét 4 trang song song (0, 20, 40, 60) -> 80 giao dịch gần nhất
-    const pages = await Promise.all([
-      fetchStockbizPage(0),
-      fetchStockbizPage(20),
-      fetchStockbizPage(40),
-      fetchStockbizPage(60),
-    ])
+  globalForInsider.__insiderInFlightPromise = (async () => {
+    try {
+      // Quét 4 trang song song (0, 20, 40, 60) -> 80 giao dịch gần nhất
+      const pages = await Promise.all([
+        fetchStockbizPage(0),
+        fetchStockbizPage(20),
+        fetchStockbizPage(40),
+        fetchStockbizPage(60),
+      ])
 
-    const allItems: InsiderActionRecord[] = []
-    const seenIds = new Set<string>()
+      const allItems: InsiderActionRecord[] = []
+      const seenIds = new Set<string>()
 
-    for (const html of pages) {
-      const parsed = parseInsiderTableHtml(html)
-      for (const item of parsed) {
-        if (!seenIds.has(item.id)) {
-          seenIds.add(item.id)
-          allItems.push(item)
+      for (const html of pages) {
+        const parsed = parseInsiderTableHtml(html)
+        for (const item of parsed) {
+          if (!seenIds.has(item.id)) {
+            seenIds.add(item.id)
+            allItems.push(item)
+          }
         }
       }
-    }
 
-    if (allItems.length > 0) {
-      cachedInsiderActions = allItems
-      lastFetchTime = Date.now()
+      if (allItems.length > 0) {
+        globalForInsider.__insiderActionsCache = allItems
+        globalForInsider.__insiderLastFetchTime = Date.now()
 
-      // Lập chỉ mục theo từng mã cổ phiếu để trang chi tiết mã tra cứu tức thì < 1ms
-      const bySym = new Map<string, InsiderActionRecord[]>()
-      for (const item of allItems) {
-        if (!bySym.has(item.symbol)) bySym.set(item.symbol, [])
-        bySym.get(item.symbol)!.push(item)
+        // Lập chỉ mục theo từng mã cổ phiếu để trang chi tiết mã tra cứu tức thì < 1ms
+        const bySym = new Map<string, InsiderActionRecord[]>()
+        for (const item of allItems) {
+          if (!bySym.has(item.symbol)) bySym.set(item.symbol, [])
+          bySym.get(item.symbol)!.push(item)
+        }
+        const expiresAt = Date.now() + SYMBOL_CACHE_TTL_MS
+        for (const [symKey, symItems] of bySym.entries()) {
+          symbolActionsCache.set(symKey, { items: symItems, expiresAt })
+        }
+        return allItems
       }
-      for (const [symKey, symItems] of bySym.entries()) {
-        symbolActionsCache.set(symKey, { items: symItems, expiresAt: now + SYMBOL_CACHE_TTL_MS })
-      }
-    }
 
-    return options?.limit ? allItems.slice(0, options.limit) : allItems
-  } catch (err) {
-    console.error('[InsiderActions] Error fetching all pages:', err)
-    return cachedInsiderActions || []
-  } finally {
-    isFetching = false
-  }
+      return globalForInsider.__insiderActionsCache || []
+    } catch (err) {
+      console.error('[InsiderActions] Error fetching all pages:', err)
+      return globalForInsider.__insiderActionsCache || []
+    } finally {
+      globalForInsider.__insiderInFlightPromise = null
+    }
+  })()
+
+  const result = await globalForInsider.__insiderInFlightPromise
+  return options?.limit ? result.slice(0, options.limit) : result
 }

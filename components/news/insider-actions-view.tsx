@@ -19,8 +19,39 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/lib/use-auth'
 import type { InsiderActionRecord } from '@/lib/insider-actions-service'
 import type { CorporateDisclosure } from '@/lib/disclosures'
+
+function getTodayVnKey(): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).formatToParts(new Date())
+    const d = parts.find((p) => p.type === 'day')?.value || ''
+    const m = parts.find((p) => p.type === 'month')?.value || ''
+    const y = parts.find((p) => p.type === 'year')?.value || ''
+    return `${d}/${m}/${y}`
+  } catch {
+    return ''
+  }
+}
+
+function formatLiveFilingTime(publishedAt: string): string {
+  if (!publishedAt) return ''
+  const m = publishedAt.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/)
+  if (m) {
+    const [, , mo, d, hh, mm] = m
+    if (hh && mm && !(hh === '00' && mm === '00')) {
+      return `${hh}:${mm} ${d}/${mo}`
+    }
+    return `${d}/${mo}`
+  }
+  return publishedAt.slice(0, 10)
+}
 
 interface InsiderActionsViewProps {
   initialActions?: InsiderActionRecord[]
@@ -44,30 +75,31 @@ export function InsiderActionsView({
   onSearchChange,
   refreshTrigger,
 }: InsiderActionsViewProps) {
+  const { isLoggedIn } = useAuth()
   const [actions, setActions] = useState<InsiderActionRecord[]>(initialActions)
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all')
   const [volumeFilter, setVolumeFilter] = useState<VolumeFilter>('all')
   const [localSearch, setLocalSearch] = useState('')
   const [showLiveFilings, setShowLiveFilings] = useState(true)
+  const todayVnKey = useMemo(() => getTodayVnKey(), [])
 
   // Effective search query (ưu tiên header search nếu có, kết hợp localSearch)
   const query = (searchQuery || localSearch).trim().toLowerCase()
 
-  // Fetch or Refresh actions
-  const fetchActions = useCallback(async (force = false) => {
-    if (force) setIsRefreshing(true)
-    else if (actions.length === 0) setIsLoading(true)
+  // Fetch or Refresh actions (chỉ gọi API xác thực khi đã đăng nhập, tuân thủ RAM cache 3p trên server)
+  const fetchActions = useCallback(async (showSpinner = false) => {
+    if (!isLoggedIn) return
+    if (showSpinner) setIsRefreshing(true)
+    else if (actions.length <= 6) setIsLoading(true)
 
     try {
-      const res = await fetch(`/api/news/insider-actions?limit=100${force ? '&refresh=true' : ''}`)
+      const res = await fetch('/api/news/insider-actions?limit=100')
       if (res.ok) {
         const json = await res.json()
         if (json.data && Array.isArray(json.data)) {
           setActions(json.data)
-          setLastUpdated(new Date(json.lastUpdated || Date.now()))
         }
       }
     } catch (err) {
@@ -76,28 +108,31 @@ export function InsiderActionsView({
       setIsLoading(false)
       setIsRefreshing(false)
     }
-  }, [actions.length])
+  }, [isLoggedIn, actions.length])
 
+  // Nạp full 100 giao dịch ngay khi đã đăng nhập (SSR chỉ truyền tối đa 6 dòng preview cho Guest)
   useEffect(() => {
-    if (actions.length === 0) {
+    if (isLoggedIn && actions.length <= 6) {
       fetchActions(false)
     }
-  }, [actions.length, fetchActions])
+  }, [isLoggedIn, actions.length, fetchActions])
 
-  // Tự động cập nhật ngầm (Background Polling) mỗi 60 giây
+  // Tự động cập nhật ngầm mỗi 3 phút (tạm dừng khi tab ẩn để nhẹ tải VPS)
   useEffect(() => {
+    if (!isLoggedIn) return
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
       fetchActions(false)
-    }, 60000)
+    }, 3 * 60 * 1000)
     return () => clearInterval(interval)
-  }, [fetchActions])
+  }, [isLoggedIn, fetchActions])
 
   // Lắng nghe trigger làm mới từ bên ngoài (nút làm mới trên thanh header)
   useEffect(() => {
-    if (refreshTrigger && refreshTrigger > 0) {
+    if (isLoggedIn && refreshTrigger && refreshTrigger > 0) {
       fetchActions(true)
     }
-  }, [refreshTrigger, fetchActions])
+  }, [isLoggedIn, refreshTrigger, fetchActions])
 
   // Lọc văn bản công bố giao dịch nội bộ tức thì từ Sở (CafeF Live Disclosures)
   const latestInsiderFilings = useMemo(() => {
@@ -244,7 +279,7 @@ export function InsiderActionsView({
                       {filing.exchange}
                     </span>
                     <span className="text-[10px] text-[#94a3b8]">
-                      {filing.published_at.slice(11, 16)}
+                      {formatLiveFilingTime(filing.published_at)}
                     </span>
                   </div>
                   <p className="text-xs text-[#cbd5e1] line-clamp-2 leading-snug" title={filing.title}>
@@ -492,8 +527,8 @@ export function InsiderActionsView({
                     <span className="font-mono text-[12px] font-medium text-[#cbd5e1]">
                       {item.date}
                     </span>
-                    {/* Badge Hôm nay nếu trùng ngày hiện tại */}
-                    {item.rawDate.includes('9/24/2026') && (
+                    {/* Badge Mới nếu trùng ngày hiện tại theo giờ Việt Nam */}
+                    {todayVnKey && item.date === todayVnKey && (
                       <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-300 border border-sky-500/30">
                         Mới
                       </span>
