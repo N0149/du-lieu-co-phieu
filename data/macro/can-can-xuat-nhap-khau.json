@@ -17,7 +17,7 @@
     ],
     "unit": "Triệu USD",
     "description": "Chênh lệch giữa kim ngạch xuất khẩu và nhập khẩu hàng hóa (Xuất siêu/Nhập siêu).",
-    "updatedAt": "2026-12-03T14:03:44.443Z",
+    "updatedAt": "2026-12-19T10:26:42.734Z",
     "latestPeriod": "11-2026",
     "latestValue": 4234.628001999998
   },
@@ -68,7 +68,7 @@
                   ],
                   [
                     1793404800000,
-                    7306.737256
+                    7331.881713052564
                   ],
                   [
                     1790726400000,
@@ -145,7 +145,7 @@
                   "unit": "Triệu USD",
                   "description": "Cán cân xuất nhập khẩu phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -169,7 +169,7 @@
                   ],
                   [
                     1793404800000,
-                    -3508.074090000002
+                    -3435.8286514661195
                   ],
                   [
                     1790726400000,
@@ -246,7 +246,7 @@
                   "unit": "Triệu USD",
                   "description": "Cán cân xuất nhập khẩu của khu vực kinh tế trong nước phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của khu vực kinh tế trong nước của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -270,7 +270,7 @@
                   ],
                   [
                     1793404800000,
-                    10814.811346000002
+                    10767.71036451868
                   ],
                   [
                     1790726400000,
@@ -347,7 +347,7 @@
                   "unit": "Triệu USD",
                   "description": "Cán cân xuất nhập khẩu của khu vực có vốn đầu tư nước ngoài (FDI) phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của khu vực có vốn đầu tư nước ngoài (FDI) của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -481,7 +481,7 @@
                   "unit": "%",
                   "description": "Cán cân xuất nhập khẩu phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -582,7 +582,7 @@
                   "unit": "%",
                   "description": "Cán cân xuất nhập khẩu của khu vực kinh tế trong nước phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của khu vực kinh tế trong nước của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -683,7 +683,7 @@
                   "unit": "%",
                   "description": "Cán cân xuất nhập khẩu của khu vực có vốn đầu tư nước ngoài (FDI) phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của khu vực có vốn đầu tư nước ngoài (FDI) của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -802,7 +802,7 @@
                   "unit": "Triệu USD",
                   "description": "Cán cân xuất nhập khẩu phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -891,7 +891,7 @@
                   "unit": "Triệu USD",
                   "description": "Cán cân xuất nhập khẩu của khu vực kinh tế trong nước phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của khu vực kinh tế trong nước của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null
@@ -980,7 +980,7 @@
                   "unit": "Triệu USD",
                   "description": "Cán cân xuất nhập khẩu của khu vực có vốn đầu tư nước ngoài (FDI) phản ánh chênh lệch giữa giá trị xuất khẩu và giá trị nhập khẩu hàng hóa của khu vực có vốn đầu tư nước ngoài (FDI) của Việt Nam trong kỳ (tính bằng triệu USD). Giá trị dương thể hiện xuất siêu, giá trị âm thể hiện nhập siêu. Dữ liệu được tính toán từ số liệu xuất khẩu và nhập khẩu do Tổng cục Hải quan Việt Nam công bố.",
                   "frequency": "Hai tuần đầu mỗi tháng",
-                  "last_updated": "2026-12-03T03:57:20.707Z",
+                  "last_updated": "2026-12-04T09:11:51.938Z",
                   "source": "Tổng cục Hải quan - CUSTOM",
                   "note": null,
                   "related_blog": null

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-11-09T08:58:13.536Z",
+    "generated_at": "2026-11-26T10:20:29.235Z",
     "period": "Q3/2026",
     "banks_count": 27,
     "ranked_count": 27,
@@ -82,39 +82,39 @@
       "symbol": "VCB",
       "name": "VCB",
       "raw": {
-        "roe": 17.9,
-        "casa": 32.8,
-        "nim": 2.9,
-        "cof": 2.9,
-        "llr25": 197.4,
-        "llr35": 279.3,
-        "loanGrowth": 13.5,
-        "leverage": 10.7,
-        "npl25": 0.9,
-        "npl35": 0.6,
+        "roe": 17.3,
+        "casa": 32.2,
+        "nim": 3.1,
+        "cof": 3.3,
+        "llr25": 175,
+        "llr35": 243.2,
+        "loanGrowth": 11.8,
+        "leverage": 10.6,
+        "npl25": 1,
+        "npl35": 0.7,
         "accrual": 0.4
       },
       "ranks": {
-        "roe": 20,
-        "casa": 26,
-        "nim": 14,
+        "roe": 18,
+        "casa": 25,
+        "nim": 17,
         "cof": 27,
         "llr25": 27,
         "llr35": 27,
-        "loanGrowth": 17,
-        "leverage": 18,
+        "loanGrowth": 14,
+        "leverage": 19,
         "npl25": 27,
         "npl35": 27,
         "accrual": 27
       },
-      "overall_points": 257,
+      "overall_points": 255,
       "overall_place": 1
     },
     "CTG": {
       "symbol": "CTG",
       "name": "CTG",
       "raw": {
-        "roe": 21.1,
+        "roe": 21.9,
         "casa": 23.1,
         "nim": 3,
         "cof": 4.4,
@@ -127,9 +127,9 @@
         "accrual": 0.7
       },
       "ranks": {
-        "roe": 23,
+        "roe": 24,
         "casa": 24,
-        "nim": 16,
+        "nim": 15,
         "cof": 26,
         "llr25": 26,
         "llr35": 26,
@@ -140,13 +140,13 @@
         "accrual": 25
       },
       "overall_points": 222,
-      "overall_place": 5
+      "overall_place": 4
     },
     "BID": {
       "symbol": "BID",
       "name": "BID",
       "raw": {
-        "roe": 17.7,
+        "roe": 18.1,
         "casa": 20.1,
         "nim": 2,
         "cof": 4.6,
@@ -159,8 +159,8 @@
         "accrual": 0.9
       },
       "ranks": {
-        "roe": 18,
-        "casa": 20,
+        "roe": 19,
+        "casa": 21,
         "nim": 7,
         "cof": 25,
         "llr25": 15,
@@ -171,19 +171,19 @@
         "npl35": 18,
         "accrual": 20
       },
-      "overall_points": 178,
+      "overall_points": 180,
       "overall_place": 7
     },
     "ACB": {
       "symbol": "ACB",
       "name": "ACB",
       "raw": {
-        "roe": 16.6,
+        "roe": 16.2,
         "casa": 19.9,
         "nim": 3.1,
         "cof": 5.7,
         "llr25": 51.1,
-        "llr35": 91,
+        "llr35": 90.9,
         "loanGrowth": 14.2,
         "leverage": 10.6,
         "npl25": 2.1,
@@ -193,24 +193,24 @@
       "ranks": {
         "roe": 15,
         "casa": 19,
-        "nim": 17,
+        "nim": 16,
         "cof": 16,
         "llr25": 21,
         "llr35": 23,
         "loanGrowth": 19,
-        "leverage": 19,
+        "leverage": 18,
         "npl25": 24,
         "npl35": 26,
         "accrual": 23
       },
-      "overall_points": 222,
-      "overall_place": 4
+      "overall_points": 220,
+      "overall_place": 5
     },
     "MBB": {
       "symbol": "MBB",
       "name": "MBB",
       "raw": {
-        "roe": 20.3,
+        "roe": 21.3,
         "casa": 34,
         "nim": 4.1,
         "cof": 5,
@@ -242,7 +242,7 @@
       "symbol": "STB",
       "name": "STB",
       "raw": {
-        "roe": 5,
+        "roe": 2.5,
         "casa": 19.2,
         "nim": 2,
         "cof": 5.5,
@@ -255,11 +255,11 @@
         "accrual": 0.9
       },
       "ranks": {
-        "roe": 4,
+        "roe": 3,
         "casa": 18,
         "nim": 6,
         "cof": 20,
-        "llr25": 8,
+        "llr25": 9,
         "llr35": 4,
         "loanGrowth": 21,
         "leverage": 3,
@@ -274,7 +274,7 @@
       "symbol": "TCB",
       "name": "TCB",
       "raw": {
-        "roe": 14.9,
+        "roe": 15.2,
         "casa": 32.5,
         "nim": 3.7,
         "cof": 5.1,
@@ -288,18 +288,18 @@
       },
       "ranks": {
         "roe": 13,
-        "casa": 25,
+        "casa": 26,
         "nim": 25,
         "cof": 21,
         "llr25": 24,
         "llr35": 24,
-        "loanGrowth": 16,
+        "loanGrowth": 17,
         "leverage": 27,
         "npl25": 23,
         "npl35": 23,
         "accrual": 14
       },
-      "overall_points": 235,
+      "overall_points": 237,
       "overall_place": 2
     },
     "TPB": {
@@ -307,38 +307,38 @@
       "name": "TPB",
       "raw": {
         "roe": 17.3,
-        "casa": 21,
+        "casa": 20.1,
         "nim": 3.2,
         "cof": 5.5,
-        "llr25": 33,
-        "llr35": 66.5,
+        "llr25": 25.4,
+        "llr35": 57,
         "loanGrowth": 13.1,
         "leverage": 11.4,
-        "npl25": 3.7,
-        "npl35": 1.9,
+        "npl25": 4.7,
+        "npl35": 2.1,
         "accrual": 1.1
       },
       "ranks": {
         "roe": 17,
-        "casa": 21,
+        "casa": 20,
         "nim": 20,
         "cof": 19,
-        "llr25": 11,
-        "llr35": 15,
-        "loanGrowth": 15,
+        "llr25": 8,
+        "llr35": 12,
+        "loanGrowth": 16,
         "leverage": 15,
-        "npl25": 13,
-        "npl35": 17,
+        "npl25": 10,
+        "npl35": 15,
         "accrual": 13
       },
-      "overall_points": 176,
+      "overall_points": 165,
       "overall_place": 8
     },
     "VIB": {
       "symbol": "VIB",
       "name": "VIB",
       "raw": {
-        "roe": 15.6,
+        "roe": 16,
         "casa": 11.5,
         "nim": 3.3,
         "cof": 5.6,
@@ -370,7 +370,7 @@
       "symbol": "VPB",
       "name": "VPB",
       "raw": {
-        "roe": 16.6,
+        "roe": 16.5,
         "casa": 12.9,
         "nim": 4.7,
         "cof": 6.2,
@@ -402,7 +402,7 @@
       "symbol": "HDB",
       "name": "HDB",
       "raw": {
-        "roe": 21.4,
+        "roe": 22.3,
         "casa": 7.7,
         "nim": 3.6,
         "cof": 6.5,
@@ -415,7 +415,7 @@
         "accrual": 1
       },
       "ranks": {
-        "roe": 24,
+        "roe": 26,
         "casa": 8,
         "nim": 24,
         "cof": 6,
@@ -427,14 +427,14 @@
         "npl35": 5,
         "accrual": 16
       },
-      "overall_points": 134,
+      "overall_points": 136,
       "overall_place": 15
     },
     "SHB": {
       "symbol": "SHB",
       "name": "SHB",
       "raw": {
-        "roe": 17.9,
+        "roe": 18.6,
         "casa": 7.1,
         "nim": 2.9,
         "cof": 6.7,
@@ -466,7 +466,7 @@
       "symbol": "EIB",
       "name": "EIB",
       "raw": {
-        "roe": 1.5,
+        "roe": 0.7,
         "casa": 13.2,
         "nim": 2,
         "cof": 6.5,
@@ -479,7 +479,7 @@
         "accrual": 0.6
       },
       "ranks": {
-        "roe": 1,
+        "roe": 2,
         "casa": 16,
         "nim": 5,
         "cof": 4,
@@ -491,14 +491,14 @@
         "npl35": 11,
         "accrual": 26
       },
-      "overall_points": 103,
+      "overall_points": 104,
       "overall_place": 24
     },
     "LPB": {
       "symbol": "LPB",
       "name": "LPB",
       "raw": {
-        "roe": 26.4,
+        "roe": 26,
         "casa": 6.6,
         "nim": 2.3,
         "cof": 6.3,
@@ -516,21 +516,21 @@
         "nim": 8,
         "cof": 11,
         "llr25": 13,
-        "llr35": 14,
+        "llr35": 15,
         "loanGrowth": 22,
         "leverage": 7,
         "npl25": 17,
-        "npl35": 16,
+        "npl35": 17,
         "accrual": 19
       },
-      "overall_points": 159,
+      "overall_points": 161,
       "overall_place": 11
     },
     "BAB": {
       "symbol": "BAB",
       "name": "BAB",
       "raw": {
-        "roe": 8.1,
+        "roe": 8.8,
         "casa": 3.9,
         "nim": 1.4,
         "cof": 7.5,
@@ -543,7 +543,7 @@
         "accrual": 3.7
       },
       "ranks": {
-        "roe": 6,
+        "roe": 7,
         "casa": 1,
         "nim": 1,
         "cof": 1,
@@ -555,14 +555,14 @@
         "npl35": 25,
         "accrual": 2
       },
-      "overall_points": 120,
+      "overall_points": 121,
       "overall_place": 22
     },
     "KLB": {
       "symbol": "KLB",
       "name": "KLB",
       "raw": {
-        "roe": 22.7,
+        "roe": 22,
         "casa": 6,
         "nim": 3.4,
         "cof": 6.5,
@@ -575,7 +575,7 @@
         "accrual": 1.9
       },
       "ranks": {
-        "roe": 26,
+        "roe": 25,
         "casa": 4,
         "nim": 22,
         "cof": 7,
@@ -584,7 +584,7 @@
         "loanGrowth": 9,
         "leverage": 13,
         "npl25": 19,
-        "npl35": 15,
+        "npl35": 16,
         "accrual": 7
       },
       "overall_points": 163,
@@ -594,7 +594,7 @@
       "symbol": "NVB",
       "name": "NVB",
       "raw": {
-        "roe": 4.1,
+        "roe": 5.5,
         "casa": 10.5,
         "nim": 3,
         "cof": 6.4,
@@ -607,9 +607,9 @@
         "accrual": 0.9
       },
       "ranks": {
-        "roe": 3,
+        "roe": 4,
         "casa": 12,
-        "nim": 15,
+        "nim": 14,
         "cof": 8,
         "llr25": 6,
         "llr35": 1,
@@ -639,7 +639,7 @@
         "accrual": 1.3
       },
       "ranks": {
-        "roe": 25,
+        "roe": 23,
         "casa": 10,
         "nim": 18,
         "cof": 10,
@@ -651,14 +651,14 @@
         "npl35": 21,
         "accrual": 11
       },
-      "overall_points": 186,
+      "overall_points": 184,
       "overall_place": 6
     },
     "BVB": {
       "symbol": "BVB",
       "name": "BVB",
       "raw": {
-        "roe": 9.6,
+        "roe": 9.3,
         "casa": 8.8,
         "nim": 2.7,
         "cof": 6.5,
@@ -671,33 +671,33 @@
         "accrual": 1.7
       },
       "ranks": {
-        "roe": 7,
+        "roe": 8,
         "casa": 11,
         "nim": 12,
         "cof": 5,
-        "llr25": 10,
+        "llr25": 11,
         "llr35": 8,
         "loanGrowth": 8,
         "leverage": 1,
-        "npl25": 11,
+        "npl25": 12,
         "npl35": 9,
         "accrual": 8
       },
-      "overall_points": 90,
+      "overall_points": 93,
       "overall_place": 27
     },
     "MSB": {
       "symbol": "MSB",
       "name": "MSB",
       "raw": {
-        "roe": 14.2,
+        "roe": 14,
         "casa": 21.4,
         "nim": 3.4,
         "cof": 5.1,
         "llr25": 29.1,
         "llr35": 47.2,
         "loanGrowth": 13.9,
-        "leverage": 9.5,
+        "leverage": 9.4,
         "npl25": 4.4,
         "npl35": 2.7,
         "accrual": 2.8
@@ -707,15 +707,15 @@
         "casa": 22,
         "nim": 23,
         "cof": 22,
-        "llr25": 9,
+        "llr25": 10,
         "llr35": 9,
         "loanGrowth": 18,
         "leverage": 23,
-        "npl25": 10,
+        "npl25": 11,
         "npl35": 10,
         "accrual": 3
       },
-      "overall_points": 161,
+      "overall_points": 163,
       "overall_place": 10
     },
     "NAB": {
@@ -754,7 +754,7 @@
       "symbol": "OCB",
       "name": "OCB",
       "raw": {
-        "roe": 13.9,
+        "roe": 12.8,
         "casa": 12.1,
         "nim": 3.2,
         "cof": 6.1,
@@ -767,12 +767,12 @@
         "accrual": 1.3
       },
       "ranks": {
-        "roe": 11,
+        "roe": 10,
         "casa": 14,
         "nim": 19,
         "cof": 14,
         "llr25": 16,
-        "llr35": 12,
+        "llr35": 13,
         "loanGrowth": 11,
         "leverage": 21,
         "npl25": 7,
@@ -786,7 +786,7 @@
       "symbol": "PGB",
       "name": "PGB",
       "raw": {
-        "roe": 10.3,
+        "roe": 8.8,
         "casa": 22.9,
         "nim": 2.5,
         "cof": 5,
@@ -799,26 +799,26 @@
         "accrual": 1
       },
       "ranks": {
-        "roe": 9,
+        "roe": 6,
         "casa": 23,
         "nim": 11,
         "cof": 24,
         "llr25": 3,
         "llr35": 2,
-        "loanGrowth": 14,
+        "loanGrowth": 15,
         "leverage": 17,
         "npl25": 5,
         "npl35": 4,
         "accrual": 17
       },
-      "overall_points": 129,
-      "overall_place": 18
+      "overall_points": 127,
+      "overall_place": 21
     },
     "SGB": {
       "symbol": "SGB",
       "name": "SGB",
       "raw": {
-        "roe": 1.7,
+        "roe": -0.8,
         "casa": 8.4,
         "nim": 2.4,
         "cof": 5.7,
@@ -831,7 +831,7 @@
         "accrual": 0.8
       },
       "ranks": {
-        "roe": 2,
+        "roe": 1,
         "casa": 9,
         "nim": 9,
         "cof": 17,
@@ -843,14 +843,14 @@
         "npl35": 8,
         "accrual": 24
       },
-      "overall_points": 101,
+      "overall_points": 100,
       "overall_place": 25
     },
     "SSB": {
       "symbol": "SSB",
       "name": "SSB",
       "raw": {
-        "roe": 7.4,
+        "roe": 7.8,
         "casa": 13.5,
         "nim": 2.4,
         "cof": 5.9,
@@ -882,7 +882,7 @@
       "symbol": "VAB",
       "name": "VAB",
       "raw": {
-        "roe": 13.8,
+        "roe": 13.5,
         "casa": 6.7,
         "nim": 1.5,
         "cof": 6.6,
@@ -895,7 +895,7 @@
         "accrual": 6.2
       },
       "ranks": {
-        "roe": 10,
+        "roe": 11,
         "casa": 6,
         "nim": 3,
         "cof": 3,
@@ -907,14 +907,14 @@
         "npl35": 22,
         "accrual": 1
       },
-      "overall_points": 127,
-      "overall_place": 21
+      "overall_points": 128,
+      "overall_place": 18
     },
     "VBB": {
       "symbol": "VBB",
       "name": "VBB",
       "raw": {
-        "roe": 10.3,
+        "roe": 12.2,
         "casa": 5.4,
         "nim": 1.4,
         "cof": 6.3,
@@ -927,26 +927,26 @@
         "accrual": 1.9
       },
       "ranks": {
-        "roe": 8,
+        "roe": 9,
         "casa": 3,
         "nim": 2,
         "cof": 9,
         "llr25": 12,
-        "llr35": 13,
+        "llr35": 14,
         "loanGrowth": 12,
         "leverage": 6,
-        "npl25": 12,
+        "npl25": 13,
         "npl35": 12,
         "accrual": 6
       },
-      "overall_points": 95,
+      "overall_points": 98,
       "overall_place": 26
     }
   },
   "industry": {
     "roe": {
       "mean": 14.3,
-      "median": 15.6
+      "median": 16
     },
     "casa": {
       "mean": 14.6,
@@ -954,23 +954,23 @@
     },
     "nim": {
       "mean": 2.8,
-      "median": 2.9
+      "median": 3
     },
     "cof": {
       "mean": 5.8,
       "median": 6.1
     },
     "llr25": {
-      "mean": 45.4,
+      "mean": 44.3,
       "median": 39.4
     },
     "llr35": {
-      "mean": 74.7,
-      "median": 62.8
+      "mean": 73,
+      "median": 62.4
     },
     "loanGrowth": {
-      "mean": 16.5,
-      "median": 11.9
+      "mean": 16.4,
+      "median": 11.8
     },
     "leverage": {
       "mean": 12.2,

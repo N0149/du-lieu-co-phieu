@@ -18,15 +18,16 @@
     ],
     "unit": "Tỷ VND",
     "description": "Dư nợ tín dụng đối với nền kinh tế, động lực tăng trưởng quan trọng.",
-    "updatedAt": "2026-12-03T14:03:33.236Z",
-    "latestPeriod": "08-2026",
-    "latestValue": 20489434
+    "updatedAt": "2026-12-19T10:26:30.977Z",
+    "latestPeriod": "09-2026",
+    "latestValue": 20769227
   },
   "datasets": {
     "monthly": {
       "value": {
         "title": "Tín Dụng",
         "headers": [
+          "09-2026",
           "08-2026",
           "07-2026",
           "06-2026",
@@ -60,6 +61,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    20769227
+                  ],
                   [
                     1788134400000,
                     20489434
@@ -131,7 +136,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng tín dụng trong nền kinh tế là tổng lượng dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các ngành kinh tế, doanh nghiệp, tổ chức và cá nhân trong nền kinh tế Việt Nam. Chỉ số này giúp đánh giá mức độ tăng trưởng tín dụng, phản ánh sự phát triển của các hoạt động kinh tế và khả năng tiếp cận vốn của các doanh nghiệp và ngành nghề. Dữ liệu được thống kê từ trang web của SBV, cập nhật định kỳ hàng tháng và có độ trễ từ 2-3 tháng.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -149,6 +154,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    1260866
+                  ],
                   [
                     1788134400000,
                     1245854
@@ -220,7 +229,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Nông nghiệp, lâm nghiệp và thuỷ sản là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Nông nghiệp, lâm nghiệp và thuỷ sản. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -238,6 +247,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    4734786
+                  ],
                   [
                     1788134400000,
                     4878387
@@ -309,7 +322,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Công nghiệp và xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp và xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -327,6 +340,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    3299874
+                  ],
                   [
                     1788134400000,
                     3276604
@@ -398,7 +415,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Công nghiệp là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -416,6 +433,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    1434912
+                  ],
                   [
                     1788134400000,
                     1601783
@@ -487,7 +508,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -505,6 +526,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    5071079
+                  ],
                   [
                     1788134400000,
                     5126749
@@ -576,7 +601,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Hoạt động thương mại, vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Hoạt động thương mại, vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -594,6 +619,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    4522083
+                  ],
                   [
                     1788134400000,
                     4567396
@@ -665,7 +694,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Thương mại là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Thương mại. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -683,6 +712,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    548996
+                  ],
                   [
                     1788134400000,
                     559352
@@ -754,7 +787,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -772,6 +805,10 @@
                 "dateType": "thang",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    9702497
+                  ],
                   [
                     1788134400000,
                     9238445
@@ -843,7 +880,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng của Các hoạt động dịch vụ khác là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho Các hoạt động dịch vụ khác. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -856,6 +893,7 @@
       "yoy": {
         "title": "Tín Dụng",
         "headers": [
+          "09-2026",
           "08-2026",
           "07-2026",
           "06-2026",
@@ -889,6 +927,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    16.807173106959997
+                  ],
                   [
                     1788134400000,
                     17.38295521185194
@@ -960,7 +1002,7 @@
                   "unit": "%",
                   "description": "Tổng tín dụng trong nền kinh tế là tổng lượng dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các ngành kinh tế, doanh nghiệp, tổ chức và cá nhân trong nền kinh tế Việt Nam. Chỉ số này giúp đánh giá mức độ tăng trưởng tín dụng, phản ánh sự phát triển của các hoạt động kinh tế và khả năng tiếp cận vốn của các doanh nghiệp và ngành nghề. Dữ liệu được thống kê từ trang web của SBV, cập nhật định kỳ hàng tháng và có độ trễ từ 2-3 tháng.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -978,6 +1020,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    14.880806741765454
+                  ],
                   [
                     1788134400000,
                     15.030696159180001
@@ -1049,7 +1095,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Nông nghiệp, lâm nghiệp và thuỷ sản là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Nông nghiệp, lâm nghiệp và thuỷ sản. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1067,6 +1113,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    10.972191033890134
+                  ],
                   [
                     1788134400000,
                     16.749551714175123
@@ -1138,7 +1188,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Công nghiệp và xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp và xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1156,6 +1206,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    12.137079207298685
+                  ],
                   [
                     1788134400000,
                     13.345660734138171
@@ -1227,7 +1281,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Công nghiệp là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1245,6 +1299,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    8.382975780516318
+                  ],
                   [
                     1788134400000,
                     24.39108063774271
@@ -1316,7 +1374,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1334,6 +1392,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    5.807869789551658
+                  ],
                   [
                     1788134400000,
                     7.597427335618708
@@ -1405,7 +1467,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Hoạt động thương mại, vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Hoạt động thương mại, vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1423,6 +1485,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    3.942064685159218
+                  ],
                   [
                     1788134400000,
                     5.601695318162982
@@ -1494,7 +1560,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Thương mại là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Thương mại. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1512,6 +1578,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    24.166919280714108
+                  ],
                   [
                     1788134400000,
                     27.23118076505256
@@ -1583,7 +1653,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1601,6 +1671,10 @@
                 "dateType": "thang",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    27.26469029235123
+                  ],
                   [
                     1788134400000,
                     24.358433164117592
@@ -1672,7 +1746,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng của Các hoạt động dịch vụ khác là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho Các hoạt động dịch vụ khác. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1687,6 +1761,7 @@
       "value": {
         "title": "Tín Dụng",
         "headers": [
+          "09-2026",
           "06-2026",
           "03-2026",
           "12-2025",
@@ -1722,6 +1797,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    20769227
+                  ],
                   [
                     1782777600000,
                     20150411
@@ -1801,7 +1880,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng tín dụng trong nền kinh tế là tổng lượng dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các ngành kinh tế, doanh nghiệp, tổ chức và cá nhân trong nền kinh tế Việt Nam. Chỉ số này giúp đánh giá mức độ tăng trưởng tín dụng, phản ánh sự phát triển của các hoạt động kinh tế và khả năng tiếp cận vốn của các doanh nghiệp và ngành nghề. Dữ liệu được thống kê từ trang web của SBV, cập nhật định kỳ hàng tháng và có độ trễ từ 2-3 tháng.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1819,6 +1898,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    1260866
+                  ],
                   [
                     1782777600000,
                     1225073
@@ -1898,7 +1981,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Nông nghiệp, lâm nghiệp và thuỷ sản là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Nông nghiệp, lâm nghiệp và thuỷ sản. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -1916,6 +1999,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    4734786
+                  ],
                   [
                     1782777600000,
                     4735598
@@ -1995,7 +2082,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Công nghiệp và xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp và xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2013,6 +2100,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    3299874
+                  ],
                   [
                     1782777600000,
                     3240445
@@ -2092,7 +2183,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Công nghiệp là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2110,6 +2201,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    1434912
+                  ],
                   [
                     1782777600000,
                     1495153
@@ -2189,7 +2284,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2207,6 +2302,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    5071079
+                  ],
                   [
                     1782777600000,
                     5080910
@@ -2286,7 +2385,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Hoạt động thương mại, vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Hoạt động thương mại, vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2304,6 +2403,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    4522083
+                  ],
                   [
                     1782777600000,
                     4534518
@@ -2383,7 +2486,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Thương mại là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Thương mại. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2401,6 +2504,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    548996
+                  ],
                   [
                     1782777600000,
                     546391
@@ -2480,7 +2587,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2498,6 +2605,10 @@
                 "dateType": "quy",
                 "yAxis": 17,
                 "data": [
+                  [
+                    1790726400000,
+                    9702497
+                  ],
                   [
                     1782777600000,
                     9108831
@@ -2577,7 +2688,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng của Các hoạt động dịch vụ khác là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho Các hoạt động dịch vụ khác. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2590,6 +2701,7 @@
       "yoy": {
         "title": "Tín Dụng",
         "headers": [
+          "09-2026",
           "06-2026",
           "03-2026",
           "12-2025",
@@ -2625,6 +2737,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    16.807173106959997
+                  ],
                   [
                     1782777600000,
                     17.405165246467988
@@ -2704,7 +2820,7 @@
                   "unit": "%",
                   "description": "Tổng tín dụng trong nền kinh tế là tổng lượng dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các ngành kinh tế, doanh nghiệp, tổ chức và cá nhân trong nền kinh tế Việt Nam. Chỉ số này giúp đánh giá mức độ tăng trưởng tín dụng, phản ánh sự phát triển của các hoạt động kinh tế và khả năng tiếp cận vốn của các doanh nghiệp và ngành nghề. Dữ liệu được thống kê từ trang web của SBV, cập nhật định kỳ hàng tháng và có độ trễ từ 2-3 tháng.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2722,6 +2838,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    14.880806741765454
+                  ],
                   [
                     1782777600000,
                     13.876740152510061
@@ -2801,7 +2921,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Nông nghiệp, lâm nghiệp và thuỷ sản là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Nông nghiệp, lâm nghiệp và thuỷ sản. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2819,6 +2939,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    10.972191033890134
+                  ],
                   [
                     1782777600000,
                     14.872552165510688
@@ -2898,7 +3022,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Công nghiệp và xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp và xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -2916,6 +3040,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    12.137079207298685
+                  ],
                   [
                     1782777600000,
                     13.856273868082091
@@ -2995,7 +3123,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Công nghiệp là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3013,6 +3141,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    8.382975780516318
+                  ],
                   [
                     1782777600000,
                     17.138629190047965
@@ -3092,7 +3224,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3110,6 +3242,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    5.807869789551658
+                  ],
                   [
                     1782777600000,
                     6.540135869911372
@@ -3189,7 +3325,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Hoạt động thương mại, vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Hoạt động thương mại, vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3207,6 +3343,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    3.942064685159218
+                  ],
                   [
                     1782777600000,
                     4.7258954163621825
@@ -3286,7 +3426,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Thương mại là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Thương mại. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3304,6 +3444,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    24.166919280714108
+                  ],
                   [
                     1782777600000,
                     24.429080529782397
@@ -3383,7 +3527,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3401,6 +3545,10 @@
                 "dateType": "quy",
                 "yAxis": 1,
                 "data": [
+                  [
+                    1790726400000,
+                    27.26469029235123
+                  ],
                   [
                     1782777600000,
                     26.584335922966517
@@ -3480,7 +3628,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng của Các hoạt động dịch vụ khác là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho Các hoạt động dịch vụ khác. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3614,7 +3762,7 @@
                   "unit": "Tỷ VND",
                   "description": "Tổng tín dụng trong nền kinh tế là tổng lượng dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các ngành kinh tế, doanh nghiệp, tổ chức và cá nhân trong nền kinh tế Việt Nam. Chỉ số này giúp đánh giá mức độ tăng trưởng tín dụng, phản ánh sự phát triển của các hoạt động kinh tế và khả năng tiếp cận vốn của các doanh nghiệp và ngành nghề. Dữ liệu được thống kê từ trang web của SBV, cập nhật định kỳ hàng tháng và có độ trễ từ 2-3 tháng.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3715,7 +3863,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Nông nghiệp, lâm nghiệp và thuỷ sản là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Nông nghiệp, lâm nghiệp và thuỷ sản. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3816,7 +3964,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Công nghiệp và xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp và xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -3917,7 +4065,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Công nghiệp là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4018,7 +4166,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4119,7 +4267,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Hoạt động thương mại, vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Hoạt động thương mại, vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4220,7 +4368,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Thương mại là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Thương mại. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4321,7 +4469,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng Vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4422,7 +4570,7 @@
                   "unit": "Tỷ VND",
                   "description": "Chỉ số Tín dụng của Các hoạt động dịch vụ khác là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho Các hoạt động dịch vụ khác. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4554,7 +4702,7 @@
                   "unit": "%",
                   "description": "Tổng tín dụng trong nền kinh tế là tổng lượng dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các ngành kinh tế, doanh nghiệp, tổ chức và cá nhân trong nền kinh tế Việt Nam. Chỉ số này giúp đánh giá mức độ tăng trưởng tín dụng, phản ánh sự phát triển của các hoạt động kinh tế và khả năng tiếp cận vốn của các doanh nghiệp và ngành nghề. Dữ liệu được thống kê từ trang web của SBV, cập nhật định kỳ hàng tháng và có độ trễ từ 2-3 tháng.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4655,7 +4803,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Nông nghiệp, lâm nghiệp và thuỷ sản là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Nông nghiệp, lâm nghiệp và thuỷ sản. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4756,7 +4904,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Công nghiệp và xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp và xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4857,7 +5005,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Công nghiệp là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Công nghiệp. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -4958,7 +5106,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Xây dựng là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động sản xuất của ngành Xây dựng. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -5059,7 +5207,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Hoạt động thương mại, vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Hoạt động thương mại, vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -5160,7 +5308,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Thương mại là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Thương mại. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -5261,7 +5409,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng Vận tải và viễn thông là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho các hoạt động của ngành Vận tải và viễn thông. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
@@ -5362,7 +5510,7 @@
                   "unit": "%",
                   "description": "Chỉ số Tín dụng của Các hoạt động dịch vụ khác là một thành phần của Tổng tín dụng trong nền kinh tế, phản ánh tổng số dư nợ tín dụng mà các tổ chức tín dụng (ngân hàng, tổ chức tài chính) cung cấp cho Các hoạt động dịch vụ khác. Đây là chỉ số quan trọng đánh giá mức độ hỗ trợ tài chính cho sản xuất, kinh doanh và tiêu dùng, cũng như khả năng hấp thụ vốn của nền kinh tế.",
                   "frequency": "Độ trễ từ 1-3 tháng (ngày công bố không cố định)",
-                  "last_updated": "2026-10-16T09:36:39.571Z",
+                  "last_updated": "2026-12-14T09:46:37.077Z",
                   "source": "Ngân hàng Nhà nước - SBV",
                   "note": null,
                   "related_blog": null
