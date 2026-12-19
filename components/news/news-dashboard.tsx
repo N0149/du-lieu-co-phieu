@@ -1266,13 +1266,13 @@ export function NewsDashboard({
             <div className="w-10 text-center">
               {/* Bookmark column header */}
             </div>
-            <div className="w-28 sm:w-36 pl-1 text-left">
+            <div className="hidden sm:block sm:w-32 md:w-36 pl-1 text-left">
               Thời gian
             </div>
             <div className="flex-1 pl-2 text-left">
               Tiêu đề bài viết
             </div>
-            <div className="w-28 sm:w-36 pr-2 text-right">
+            <div className="hidden sm:block sm:w-32 md:w-36 pr-2 text-right">
               Nguồn
             </div>
           </div>
@@ -1283,11 +1283,11 @@ export function NewsDashboard({
               {[...Array(14)].map((_, i) => (
                 <div key={i} className="flex h-12 animate-pulse items-center px-4 lg:px-6">
                   <div className="size-4 w-10 rounded bg-[#161a22]" />
-                  <div className="h-3.5 w-28 sm:w-36 rounded bg-[#161a22]" />
+                  <div className="hidden sm:block h-3.5 sm:w-32 md:w-36 rounded bg-[#161a22]" />
                   <div className="flex-1 pl-2">
                     <div className="h-3.5 w-3/4 rounded bg-[#161a22]" />
                   </div>
-                  <div className="h-3.5 w-28 sm:w-36 rounded bg-[#161a22]" />
+                  <div className="hidden sm:block h-3.5 sm:w-32 md:w-36 rounded bg-[#161a22]" />
                 </div>
               ))}
             </div>
@@ -1394,16 +1394,16 @@ export function NewsDashboard({
                       </button>
                     </div>
 
-                    {/* Col 2: Relative Time (WiData Style) */}
+                    {/* Col 2: Relative Time (Desktop/Tablet) */}
                     <div
-                      className="w-28 sm:w-36 shrink-0 pl-1 pt-0.5 text-left text-xs font-normal text-[#8e95a5]"
+                      className="hidden sm:block sm:w-32 md:w-36 shrink-0 pl-1 pt-0.5 text-left text-xs font-normal text-[#8e95a5]"
                       suppressHydrationWarning
                     >
                       {relativeTime}
                     </div>
 
-                    {/* Col 3: Title + Ticker Pills (WiData Style) */}
-                    <div className="flex-1 pl-2 pr-4">
+                    {/* Col 3: Title + Mobile Meta + Ticker Pills (WiData Style) */}
+                    <div className="flex-1 min-w-0 pl-2 pr-2 sm:pr-4">
                       {/* Title */}
                       {item.link ? (
                         <a
@@ -1428,6 +1428,13 @@ export function NewsDashboard({
                           {decodeHtmlEntities(item.title || '')}
                         </span>
                       )}
+
+                      {/* Mobile Meta: Time & Source stacked cleanly under title (< 640px) */}
+                      <div className="mt-1 flex items-center gap-2 text-[11px] text-[#8e95a5] sm:hidden">
+                        <span suppressHydrationWarning>{relativeTime}</span>
+                        <span>·</span>
+                        <span className="truncate text-[#94a3b8]">{item.source}</span>
+                      </div>
 
                       {/* Ticker Badges (Pills placed directly under title like WiData) */}
                       {tickersList.length > 0 && (
@@ -1463,8 +1470,8 @@ export function NewsDashboard({
                       )}
                     </div>
 
-                    {/* Col 4: Source Name (WiData Style: simple right-aligned text) */}
-                    <div className="w-28 sm:w-36 shrink-0 pr-2 pt-0.5 text-right text-xs font-normal text-[#8e95a5]">
+                    {/* Col 4: Source Name (Desktop/Tablet) */}
+                    <div className="hidden sm:block sm:w-32 md:w-36 shrink-0 pr-2 pt-0.5 text-right text-xs font-normal text-[#8e95a5]">
                       {item.source}
                     </div>
                   </div>

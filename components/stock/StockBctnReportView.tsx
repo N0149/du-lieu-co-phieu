@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect, useCallback } from "react"
 import Link from "next/link"
+import { sanitizeHtml } from "@/lib/sanitize-html"
 import {
   BookOpen,
   Calendar,
@@ -526,7 +527,7 @@ export function StockBctnReportView({
               {/* Section Body (HTML Rendered via Marked) */}
               <div
                 className="agm-markdown-content bctn-markdown-content text-foreground/90 space-y-3"
-                dangerouslySetInnerHTML={{ __html: sec.contentHtml }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(sec.contentHtml) }}
               />
             </div>
           ))}

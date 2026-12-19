@@ -220,7 +220,7 @@ export function ScreenerResultsTable({
         ? (av as number) - (bv as number)
         : (bv as number) - (av as number)
     })
-  }, [stocks, sortCriterionId, sortOrder])
+  }, [stocks, sortCriterionId, sortOrder, activeCriteria])
 
   const totalPages = Math.max(1, Math.ceil(sortedStocks.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)

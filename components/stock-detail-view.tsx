@@ -3,6 +3,7 @@
 import { useMemo, useState, useRef, useEffect, useCallback, startTransition } from 'react'
 import Link from 'next/link'
 import { StockLink } from '@/components/stock-link'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 import dynamic from 'next/dynamic'
 import {
   ArrowLeft,
@@ -1669,7 +1670,7 @@ export function StockDetailView({
                   )}
                   {coreCard?.citation && (
                     <div className="border-t border-dashed border-border pt-2.5 text-[11px] text-muted-foreground leading-relaxed">
-                      <span dangerouslySetInnerHTML={{ __html: coreCard.citation }} />
+                      <span dangerouslySetInnerHTML={{ __html: sanitizeHtml(coreCard.citation) }} />
                     </div>
                   )}
                 </div>
@@ -1689,7 +1690,7 @@ export function StockDetailView({
                           {card.items.slice(0, 3).map((item, itemIdx) => (
                             <li key={itemIdx} className="flex items-start gap-1.5">
                               <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
-                              <span dangerouslySetInnerHTML={{ __html: item }} />
+                              <span dangerouslySetInnerHTML={{ __html: sanitizeHtml(item) }} />
                             </li>
                           ))}
                         </ul>

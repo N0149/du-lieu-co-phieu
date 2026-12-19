@@ -32,6 +32,7 @@ export const metadata: Metadata = {
   title: 'Ngành Thủy Sản VASEP & BCTC Quý 3/2026 | Dữ Liệu Cổ Phiếu',
   description:
     'Hệ thống dữ liệu ngành Thủy sản kết nối VASEP: Bóc tách kim ngạch xuất khẩu 11 tháng đầu năm 2026 (cập nhật T11/2026), diễn biến giá nguyên liệu hàng tuần (cuối T11/2026), thị giá & định giá đồng bộ trực tiếp và BCTC Quý 3/2026 của 12 cổ phiếu niêm yết.',
+  alternates: { canonical: '/thuy-san' },
 };
 
 export default async function ThuySanPage() {

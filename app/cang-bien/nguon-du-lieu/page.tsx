@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Nguồn Dữ Liệu Cảng Biển & Phương Pháp Luận | Phân Tích Chuyên Sâu',
   description:
     'Tìm hiểu nguồn gốc dữ liệu lịch điều động tàu từ 15 Cảng vụ Hàng hải, quy trình chuẩn hóa UN/LOCODE, khử trùng lặp và làm sạch tên tàu hằng ngày.',
+  alternates: { canonical: '/cang-bien/nguon-du-lieu' },
 }
 
 export default function NguonDuLieuPage() {

@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { TrendingUp, TrendingDown, Layers, ChevronDown, RefreshCw, Check } from 'lucide-react'
 import type { MarketIndicesData, MarketManifestData } from '@/lib/longlivestock'
+import { useAuth } from '@/lib/use-auth'
 import { cn } from '@/lib/utils'
 
 interface MarketIndicesStripProps {
@@ -19,6 +21,8 @@ export function MarketIndicesStrip({
   onToggleSectorPanel,
   totalSectorsCount = 19,
 }: MarketIndicesStripProps) {
+  const router = useRouter()
+  const { isAdmin } = useAuth()
   const [syncing, setSyncing] = useState(false)
   const [synced, setSynced] = useState(false)
 
@@ -27,20 +31,27 @@ export function MarketIndicesStrip({
   const handleManualSync = async () => {
     if (syncing) return
     setSyncing(true)
+    setSynced(false)
     try {
-      const res = await fetch('/api/sync-market-data', { method: 'POST' })
-      if (res.ok) {
-        setSynced(true)
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000)
+      if (isAdmin) {
+        const res = await fetch('/api/sync-market-data', { method: 'POST' })
+        if (!res.ok) {
+          router.refresh()
+        }
+      } else {
+        router.refresh()
       }
+      setSynced(true)
+      setTimeout(() => {
+        setSynced(false)
+      }, 2200)
     } catch (e) {
-      console.error('Lỗi khi đồng bộ:', e)
+      console.error('Lỗi khi làm mới dữ liệu:', e)
+      router.refresh()
     } finally {
       setTimeout(() => {
         setSyncing(false)
-      }, 1500)
+      }, 500)
     }
   }
 
@@ -52,7 +63,7 @@ export function MarketIndicesStrip({
         {/* SEO Title */}
         <div className="hidden items-center gap-2 border-r border-border pr-4 md:flex">
           <span className="font-bold text-foreground">
-            Dữ liệu 1.530 mã chứng khoán
+            Dữ liệu 1.560+ mã chứng khoán
           </span>
           <span className="text-muted-foreground">· Tự động cập nhật mỗi ngày</span>
         </div>

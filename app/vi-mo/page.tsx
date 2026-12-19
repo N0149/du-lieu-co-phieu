@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: 'Dữ Liệu Kinh Tế Vĩ Mô Việt Nam & Toàn Cầu | Dữ Liệu Đầu Tư',
   description:
     'Theo dõi toàn diện các chỉ số kinh tế vĩ mô Việt Nam: GDP thực & danh nghĩa, Cung tiền M2, Tín dụng toàn hệ thống, Vốn đầu tư toàn xã hội, Vốn đầu tư NSNN, PMI, IIP, CPI lạm phát và kim ngạch xuất nhập khẩu.',
+  alternates: {
+    canonical: '/vi-mo',
+  },
 };
 
 export default async function MacroPage() {

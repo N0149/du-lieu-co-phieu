@@ -48,7 +48,7 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
 
   const tableRef = useRef<HTMLDivElement>(null)
 
-  // Tải bộ lọc cá nhân từ LocalStorage khi khởi động
+  // Tải bộ lọc cá nhân từ LocalStorage & tự động thu gọn panel phụ trên điện thoại để thấy ngay bảng kết quả
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
@@ -56,6 +56,11 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
         setCustomPresets(JSON.parse(raw))
       }
     } catch {}
+
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsSavedPanelOpen(false)
+      setIsFilterPanelOpen(false)
+    }
   }, [])
 
   // Nếu initialStocks rỗng, fetch từ API /api/screener/stocks

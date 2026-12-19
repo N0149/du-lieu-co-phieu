@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import DriveDocViewer from "@/components/DriveDocViewer";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
@@ -7,9 +8,38 @@ import { isVipUser } from "@/lib/admin-auth";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent";
 import { buildLockedAiPreviewHtml } from "@/lib/content-guard";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 import reportsSnapshot from "@/data/reports-snapshot.json";
 import { getNghienCuuAiReportBySlugAsync } from "@/lib/nghien-cuu-ai-service";
 import { ArrowLeft, BookOpen, ExternalLink, Sparkles } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug: docId } = await params;
+  const matchedSnapshot = (reportsSnapshot as any[]).find(
+    (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
+  );
+  const localSlug = matchedSnapshot?.localSlug || docId;
+  const localReport = await getNghienCuuAiReportBySlugAsync(localSlug);
+
+  const title =
+    localReport?.displayTitle ||
+    matchedSnapshot?.title ||
+    "Báo Cáo Phân Tích Doanh Nghiệp";
+  const description =
+    localReport?.summary ||
+    matchedSnapshot?.summary ||
+    "Báo cáo phân tích cổ phiếu chuyên sâu từ đội ngũ Dữ Liệu Đầu Tư.";
+
+  return {
+    title: `${title} | Dữ Liệu Đầu Tư`,
+    description,
+    alternates: { canonical: `/bao-cao/${docId}` },
+  };
+}
 
 export default async function ReportDetailPage({
   params,
@@ -136,7 +166,9 @@ export default async function ReportDetailPage({
                   <div
                     className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
                     dangerouslySetInnerHTML={{
-                      __html: isVip ? localReport.contentHtml : buildLockedAiPreviewHtml(localReport.summary),
+                      __html: sanitizeHtml(
+                        isVip ? localReport.contentHtml : buildLockedAiPreviewHtml(localReport.summary)
+                      ),
                     }}
                   />
                 </ProtectedReportContent>

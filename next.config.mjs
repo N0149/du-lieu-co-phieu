@@ -50,7 +50,7 @@ const securityHeaders = [
 const nextConfig = {
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   poweredByHeader: false,
-  serverExternalPackages: ['node:sqlite'],
+  serverExternalPackages: ['node:sqlite', 'isomorphic-dompurify', 'jsdom'],
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts', 'marked'],
     // Bộ nhớ đệm Client Router Cache (Chuẩn FireAnt 0ms khi xem lại mã trong 5 phút)

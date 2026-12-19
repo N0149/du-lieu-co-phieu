@@ -4,9 +4,12 @@ import { LongLiveStockExplorer } from '@/components/longlivestock-explorer'
 import { getManifestData, getIndicesData } from '@/lib/longlivestock'
 
 export const metadata: Metadata = {
-  title: 'Tra Cứu 1.530 Mã Chứng Khoán · Thị Trường & Báo Cáo Phân Tích',
+  title: 'Tra Cứu 1.560+ Mã Chứng Khoán · Thị Trường & Báo Cáo Phân Tích',
   description:
-    'Tra cứu toàn diện 1.530 mã cổ phiếu Việt Nam (HOSE, HNX, UPCOM) kèm chỉ số VN-Index, bản đồ nhiệt ngành, bộ lọc số liệu và liên kết trực tiếp tới báo cáo phân tích chuyên sâu.',
+    'Tra cứu toàn diện 1.560+ mã cổ phiếu Việt Nam (HOSE, HNX, UPCOM) kèm chỉ số VN-Index, bản đồ nhiệt ngành, bộ lọc số liệu và liên kết trực tiếp tới báo cáo phân tích chuyên sâu.',
+  alternates: {
+    canonical: '/tra-cuu',
+  },
 }
 
 export default function TraCuuPage() {

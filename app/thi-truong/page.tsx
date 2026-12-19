@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   title: 'Thị Trường Tài Chính, Định Giá & Dư Nợ Margin CTCK | Dữ Liệu Đầu Tư',
   description:
     'Theo dõi biến động thị trường thế giới, hàng hóa, tỷ giá, biểu đồ định giá P/E, P/B VN-Index, báo cáo phân tích và thống kê dư nợ Margin 41 CTCK niêm yết.',
+  alternates: {
+    canonical: '/thi-truong',
+  },
 }
 
 export default async function MarketPage() {

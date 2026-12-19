@@ -2,6 +2,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
+function openReadOnlySqlite(dbPath: string): DatabaseSync {
+  const db = new DatabaseSync(dbPath, { readOnly: true })
+  try {
+    db.exec('PRAGMA busy_timeout = 5000;')
+  } catch {}
+  return db
+}
+
 export interface ScreenerStockItem {
   ticker: string
   name: string
@@ -347,8 +355,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const dividendMap = new Map<string, { cashVnd: number; hasCash: boolean }>()
   const divDbPath = path.join(baseDir, 'data', 'dividend_history.db')
   if (fs.existsSync(divDbPath)) {
+    let divDb: DatabaseSync | null = null
     try {
-      const divDb = new DatabaseSync(divDbPath, { readOnly: true })
+      divDb = openReadOnlySqlite(divDbPath)
       const rows = divDb
         .prepare('SELECT symbol, events_json FROM dividend_history')
         .all() as any[]
@@ -385,6 +394,10 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       }
     } catch (err) {
       console.warn('Lỗi đọc dividend_history.db:', err)
+    } finally {
+      try {
+        divDb?.close()
+      } catch {}
     }
   }
 
@@ -539,8 +552,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const financialMap = new Map<string, FinancialMetrics>()
   const fsDbPath = path.join(baseDir, 'data', 'financial_statements.db')
   if (fs.existsSync(fsDbPath)) {
+    let fsDb: DatabaseSync | null = null
     try {
-      const fsDb = new DatabaseSync(fsDbPath, { readOnly: true })
+      fsDb = openReadOnlySqlite(fsDbPath)
 
       const fsQuarterRows = fsDb
         .prepare(
@@ -1024,6 +1038,10 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       }
     } catch (err) {
       console.warn('Lỗi đọc financial_statements.db:', err)
+    } finally {
+      try {
+        fsDb?.close()
+      } catch {}
     }
   }
 
@@ -1031,8 +1049,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const evalMap = new Map<string, { score: number | null; rating: string | null }>()
   const evalDbPath = path.join(baseDir, 'data', 'stock_evaluations.db')
   if (fs.existsSync(evalDbPath)) {
+    let evalDb: DatabaseSync | null = null
     try {
-      const evalDb = new DatabaseSync(evalDbPath, { readOnly: true })
+      evalDb = openReadOnlySqlite(evalDbPath)
       const rows = evalDb
         .prepare('SELECT symbol, score360_total, score360_rating FROM stock_evaluations')
         .all() as any[]
@@ -1044,6 +1063,10 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       }
     } catch (err) {
       console.warn('Lỗi đọc stock_evaluations.db:', err)
+    } finally {
+      try {
+        evalDb?.close()
+      } catch {}
     }
   }
 
@@ -1107,8 +1130,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const profileMap = new Map<string, { foreign: number | null; state: number | null }>()
   const profileDbPath = path.join(baseDir, 'data', 'company_profiles.db')
   if (fs.existsSync(profileDbPath)) {
+    let profileDb: DatabaseSync | null = null
     try {
-      const profileDb = new DatabaseSync(profileDbPath, { readOnly: true })
+      profileDb = openReadOnlySqlite(profileDbPath)
       const rows = profileDb
         .prepare('SELECT symbol, foreign_rate, state_rate FROM company_profiles')
         .all() as any[]
@@ -1120,6 +1144,10 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       }
     } catch (err) {
       console.warn('Lỗi đọc company_profiles.db:', err)
+    } finally {
+      try {
+        profileDb?.close()
+      } catch {}
     }
   }
 
@@ -1133,8 +1161,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const planMap = new Map<string, PlanMetrics>()
   const bpDbPath = path.join(baseDir, 'data', 'business_plans.db')
   if (fs.existsSync(bpDbPath)) {
+    let bpDb: DatabaseSync | null = null
     try {
-      const bpDb = new DatabaseSync(bpDbPath, { readOnly: true })
+      bpDb = openReadOnlySqlite(bpDbPath)
       const rows = bpDb
         .prepare('SELECT symbol, plan_data FROM business_plans')
         .all() as any[]
@@ -1193,6 +1222,10 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       }
     } catch (err) {
       console.warn('Lỗi đọc business_plans.db:', err)
+    } finally {
+      try {
+        bpDb?.close()
+      } catch {}
     }
   }
 

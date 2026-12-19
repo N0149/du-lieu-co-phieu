@@ -45,27 +45,33 @@ const CONNECT_INFO = {
 const MCP_TOOLS = [
   {
     name: 'tra_cuu_ho_so_tai_chinh',
-    title: 'Tra cứu & Tự động Đính kèm Toàn bộ Tài liệu Cổ phiếu',
-    desc: 'Công cụ duy nhất tự động bóc tách và đính kèm trực tiếp vào chat: Thuyết minh BCTC Quý 3/2026, BCTC Bán Niên 2026, Toàn văn Báo Cáo Thường Niên Năm 2025/2026 (BCTN), Tài liệu ĐHĐCĐ AGM 2026, Bài Nghiên cứu chuyên sâu AI & Định giá, Dòng tiền CFO, Nợ vay và Định giá RNAV. Chỉ cần cấp quyền 1 lần duy nhất!',
-    badge: 'All-in-One Attachment · Ưu tiên số 1',
-  },
-  {
-    name: 'bo_loc_co_phieu',
-    title: 'Bộ lọc Cổ phiếu Thông minh (Screener)',
-    desc: 'Sàng lọc trên toàn bộ 1.530+ mã (HOSE, HNX, UPCoM) theo các tiêu chí tài chính: Ngành, Sàn, P/E, P/B, ROE, Tỷ suất cổ tức tiền mặt, Vốn hóa, Tỷ lệ trích Quỹ KTPL, Điểm đánh giá AI 360, và lọc doanh nghiệp đã có Báo Cáo Thường Niên (BCTN).',
-    badge: 'Smart Screener',
+    title: 'Tra cứu & Tự động Đính kèm Toàn bộ Hồ sơ Cổ phiếu',
+    desc: 'Công cụ chính chỉ cần gọi 1 lần duy nhất sẽ trả về đầy đủ: Thị giá, P/E thực tế sau Quỹ KTPL, P/B, ROE, RNAV, Thuyết minh BCTC Q3/2026, BCTC Bán Niên, BCTN 2025/2026, Tài liệu ĐHĐCĐ AGM 2026, Nghiên cứu AI, 10 tin Công bố thông tin, Giao dịch nội bộ, Dòng tiền Quỹ mở và dữ liệu đặc thù ngành (Cảng biển, XNK, Điện, Thủy sản).',
+    badge: 'All-in-One · Ưu tiên số 1',
   },
   {
     name: 'so_sanh_co_phieu',
     title: 'So sánh Đối đầu Cổ phiếu (Peer Comparison)',
-    desc: 'Đối chiếu trực tiếp từ 2 đến 5 mã cổ phiếu: Định giá P/E & P/B, Biên lợi nhuận gộp/ròng, Đòn bẩy nợ vay, Cổ tức tiền mặt, Trích Quỹ KTPL và Điểm AI 360.',
+    desc: 'Đối chiếu trực tiếp từ 2 đến 5 mã cổ phiếu (cùng ngành hoặc khác ngành): Định giá P/E & P/B, EPS, BVPS, Khả năng sinh lời (ROE, ROA, Biên LN gộp/ròng), Đòn bẩy nợ vay & Tiền mặt, Cổ tức tiền mặt, Tỷ lệ trích Quỹ KTPL và Điểm AI 360.',
     badge: 'Peer Benchmarking',
   },
   {
-    name: 'su_kien_va_cong_bo_thong_tin',
-    title: 'Sự kiện, Giá hàng hóa & Thống kê XNK Hải quan',
-    desc: 'Tra cứu thông báo cổ tức, giao dịch nội bộ, danh mục BCTN, giá cả hàng hóa thế giới (Dầu Brent/WTI, Thép, Cao su, Phân bón, Cước tàu BDI/WCI) và số liệu XNK từ Tổng cục Hải quan.',
-    badge: 'Macro & Commodities',
+    name: 'du_lieu_thi_truong_va_vi_mo',
+    title: 'Dữ liệu Toàn ngành, Vĩ mô & Hàng hóa Thế giới',
+    desc: 'Tra cứu dữ liệu tổng quan toàn ngành và vĩ mô: Cảng biển (DWT, lượt tàu, cầu bến, giá cước), XNK Hải quan TCHQ (92 mặt hàng, 64 tỉnh/thành, 644 hồ sơ chuỗi giá trị), 70+ Quỹ mở, Ngành Điện, Ngành Thủy sản, 17 chỉ tiêu Vĩ mô VN (GDP, CPI, M2, Tín dụng, OMO SBV, FDI...), Giá hàng hóa thế giới & Cước BDI/WCI.',
+    badge: 'Macro & Industries',
+  },
+  {
+    name: 'cham_diem_co_phieu',
+    title: 'Chấm điểm & Xếp hạng Cổ phiếu Theo Thị giá Thực',
+    desc: 'Tra kho nghiên cứu đã chấm sẵn của dulieudautu.com (hỗ trợ 1–5 mã cùng lúc) và tự động tính lại điểm động theo thị giá hôm nay, kèm Giá mục tiêu 5 năm, Giá mua tối đa (140đ/180đ), bảng nhạy G-Score và mô phỏng 100 triệu đồng.',
+    badge: 'VIP · Dynamic Scoring',
+  },
+  {
+    name: 'tinh_diem_dinh_gia_v3',
+    title: 'Hộp đen Chấm điểm Định giá Độc quyền V3',
+    desc: 'Động cơ tính điểm định giá độc quyền chạy trên máy chủ cho các mã chưa có trong kho chấm sẵn hoặc khi cần giả định lại: AI bóc tách LNST lõi sau Quỹ KTPL, cổ tức tiền mặt 5 năm, tiền mặt ròng, tài sản ngoài lõi và giá sàn kịch bản xấu để máy chủ trả về Điểm Xếp Hạng & Giá mục tiêu 5 năm.',
+    badge: 'VIP · Black-Box V3',
   },
 ]
 
@@ -83,8 +89,8 @@ const SAMPLE_PROMPTS = [
     prompt: 'Bóc tách tình hình xuất khẩu thủy sản của VHC và số liệu cán cân xuất nhập khẩu mới nhất từ Tổng cục Hải quan.',
   },
   {
-    title: 'Sàng lọc top cổ phiếu Cảng biển',
-    prompt: 'Lọc cho tôi các cổ phiếu ngành Cảng biển có ROE > 15%, P/E < 10 và tỷ suất cổ tức tiền mặt > 4%.',
+    title: 'Chấm điểm & xếp hạng định giá (VIP)',
+    prompt: 'Chấm điểm định giá, giá mục tiêu 5 năm và giá mua tối đa cho bộ 3 cổ phiếu HPG, MWG và FPT theo thị giá hôm nay.',
   },
   {
     title: 'So sánh đối đầu HPG vs NKG vs HSG',
@@ -131,7 +137,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Tôi phải làm gì nếu Claude báo "This connector has no tools available"?',
-    a: 'Tại trang connector trong Cài đặt của Claude, hãy bấm vào nút ba chấm (⋯) cạnh chữ Disconnect, sau đó chọn "Refresh tools list" và đợi 3-5 giây để Claude đồng bộ lại danh sách 3 công cụ phân tích.',
+    a: 'Tại trang connector trong Cài đặt của Claude, hãy bấm vào nút ba chấm (⋯) cạnh chữ Disconnect, sau đó chọn "Refresh tools list" và đợi 3-5 giây để Claude đồng bộ lại danh sách 5 công cụ phân tích.',
   },
   {
     q: 'ChatGPT gói Team/Enterprise không thấy nút "Add custom MCP server"?',
@@ -228,7 +234,7 @@ export default function KetNoiMcpPage() {
 
           <p className="text-sm sm:text-base text-[#9eacb9] max-w-3xl leading-relaxed">
             Biến trợ lý AI yêu thích của bạn (Claude, ChatGPT, Gemini, Grok) thành <strong>Chuyên gia Phân tích Tài chính cấp cao (CFA)</strong>.
-            AI sẽ tự động đọc 16 năm BCTC, Thuyết minh CAPEX & Lãi vay, Kế hoạch ĐHĐCĐ & Tỷ lệ trích Quỹ KTPL của hơn 1.530+ mã cổ phiếu Việt Nam để trả lời bạn.
+            AI sẽ tự động đọc 16 năm BCTC, Thuyết minh CAPEX & Lãi vay, Kế hoạch ĐHĐCĐ & Tỷ lệ trích Quỹ KTPL của hơn 1.560+ mã cổ phiếu Việt Nam để trả lời bạn.
           </p>
 
           {/* Quick Connection URL Card */}
@@ -543,7 +549,7 @@ export default function KetNoiMcpPage() {
                     <div className="space-y-2 flex-1">
                       <h3 className="font-bold text-white text-sm">Kết nối thành công & Quản lý Tool Permissions</h3>
                       <p className="text-xs text-[#9eacb9] leading-relaxed">
-                        Bạn sẽ được tự động chuyển về lại Claude. Trang connector hiển thị danh sách <strong>6 công cụ phân tích</strong> tại mục <strong>Tool permissions</strong>. Kết nối đã hoàn tất, bạn có thể đóng cửa sổ Settings.
+                        Bạn sẽ được tự động chuyển về lại Claude. Trang connector hiển thị danh sách <strong>5 công cụ phân tích</strong> tại mục <strong>Tool permissions</strong>. Kết nối đã hoàn tất, bạn có thể đóng cửa sổ Settings.
                       </p>
 
                       <div className="space-y-2 pt-1">
@@ -1086,7 +1092,7 @@ export default function KetNoiMcpPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Layers className="size-5 text-emerald-400" />
-              <span>Kho 6 Công Cụ Phân Tích Tài Chính Chuẩn CFA Tích Hợp Sẵn</span>
+              <span>Kho 5 Công Cụ Phân Tích Tài Chính Chuẩn CFA Tích Hợp Sẵn</span>
             </h2>
             <span className="text-xs text-[#9eacb9]">Tự động kích hoạt thông minh qua MCP</span>
           </div>

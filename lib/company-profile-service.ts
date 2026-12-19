@@ -468,7 +468,8 @@ async function enrichTradesWithLiveFeed(
       profile.insiderTrades = merged
 
       // Tự động lưu ngầm vào local cache và SQLite nếu có giao dịch mới để các lần sau tải tức thì
-      if (hasNew) {
+      // Bỏ qua ghi nền trong pha build production để không gây lock SQLite hoặc làm bẩn file data trên git
+      if (hasNew && process.env.NEXT_PHASE !== 'phase-production-build') {
         void (async () => {
           try {
             const cacheFile = path.join(CACHE_DIR, `${sym}.json`)
@@ -484,6 +485,7 @@ async function enrichTradesWithLiveFeed(
               try {
                 const db = new DatabaseSync(DB_PROFILE_PATH)
                 try {
+                  db.exec('PRAGMA busy_timeout = 5000;')
                   db.prepare(`
                     INSERT INTO company_profiles (symbol, foreign_rate, state_rate, other_rate, raw_json, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?)

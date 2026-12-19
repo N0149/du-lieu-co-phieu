@@ -12,11 +12,14 @@ import {
   Building2,
   FileText,
   Newspaper,
+  Crown,
 } from 'lucide-react'
 import { StockSearch } from '@/components/stock-search'
 import { TrialBadge } from '@/components/TrialBadge'
 import { UserNav } from '@/components/auth/UserNav'
 import { VerticalSidebarNav, NAV_GROUPS } from '@/components/vertical-sidebar-nav'
+import { getRecentSearches, RECENT_SEARCHES_EVENT } from '@/lib/recent-searches'
+import { useAuth } from '@/lib/use-auth'
 import { cn } from '@/lib/utils'
 
 interface SiteHeaderProps {
@@ -25,8 +28,40 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
   const pathname = usePathname()
+  const { isVip, vipUntilFormatted } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [recentTicker, setRecentTicker] = useState<string>('MWG')
+
+  // Đồng bộ mã xem gần nhất để nút "Doanh nghiệp" luôn dẫn về cổ phiếu bạn đang theo dõi
+  useEffect(() => {
+    const syncRecent = () => {
+      try {
+        const list = getRecentSearches()
+        const latestStock = list.find((r) => r.ticker && /^[A-Z0-9]{3,5}$/.test(r.ticker))
+        if (latestStock?.ticker) {
+          setRecentTicker(latestStock.ticker.toUpperCase())
+        }
+      } catch {}
+    }
+    syncRecent()
+    window.addEventListener(RECENT_SEARCHES_EVENT, syncRecent)
+    return () => window.removeEventListener(RECENT_SEARCHES_EVENT, syncRecent)
+  }, [pathname])
+
+  // Tự động đóng menu mobile khi đổi trang hoặc bấm Escape
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
 
   // Initialize sidebar collapsed state from localStorage and sync html attribute
   useEffect(() => {
@@ -139,59 +174,100 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           </div>
         </div>
 
-        {/* Mobile Menu Drawer (< lg) with Complete Vertical Tabs */}
+        {/* Mobile Menu Drawer (< lg) with Backdrop + VIP CTA + Complete Vertical Tabs */}
         {menuOpen && (
-          <nav className="border-t border-border bg-[#0e1117]/95 px-4 py-3 backdrop-blur lg:hidden max-h-[calc(100vh-3.5rem)] overflow-y-auto">
-            <div className="flex flex-col gap-4">
-              {/* Vertical Navigation Groups in Mobile */}
-              {NAV_GROUPS.map((group, gIdx) => (
-                <div key={gIdx} className="space-y-1">
-                  {group.title && (
-                    <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
-                      {group.title}
-                    </div>
+          <>
+            <div
+              className="fixed inset-x-0 top-14 bottom-0 z-30 bg-black/60 backdrop-blur-[1px] lg:hidden"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <nav className="relative z-40 border-t border-border bg-[#0e1117]/98 px-4 py-3 backdrop-blur lg:hidden max-h-[calc(100vh-7.5rem)] overflow-y-auto shadow-2xl">
+              <div className="flex flex-col gap-4">
+                {/* Mobile VIP Status / Upgrade Banner (bổ sung cho màn < 640px nơi TrialBadge bị ẩn) */}
+                <Link
+                  href="/nang-cap"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    'flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-colors',
+                    isVip
+                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                      : 'border-amber-500/40 bg-gradient-to-r from-amber-500/20 to-amber-600/10 text-amber-300'
                   )}
+                >
+                  <span className="flex items-center gap-2">
+                    <Crown className="size-4 text-amber-300 shrink-0" />
+                    <span>
+                      {isVip
+                        ? `Hội viên VIP${vipUntilFormatted ? ` · HSD ${vipUntilFormatted}` : ''}`
+                        : 'Nâng cấp Hội viên VIP (Từ 74k/tháng)'}
+                    </span>
+                  </span>
+                  <span className="rounded bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-black">
+                    {isVip ? 'Quản lý' : 'Xem gói'}
+                  </span>
+                </Link>
 
-                  <div className="space-y-1">
-                    {group.items.map((item) => {
-                      const active = isItemActive(item.href)
-                      const Icon = item.icon
+                {/* Vertical Navigation Groups in Mobile */}
+                {NAV_GROUPS.map((group, gIdx) => (
+                  <div key={gIdx} className="space-y-1">
+                    {group.title && (
+                      <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
+                        {group.title}
+                      </div>
+                    )}
 
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setMenuOpen(false)}
-                          className={cn(
-                            'flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors',
-                            active
-                              ? 'bg-emerald-500/15 text-emerald-400 font-semibold border border-emerald-500/30 shadow-xs'
-                              : 'text-[#9EACB9] hover:bg-white/5 hover:text-white'
-                          )}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Icon
-                              className={cn(
-                                'size-4 shrink-0',
-                                active ? 'text-emerald-400' : 'text-[#64748b]'
-                              )}
-                            />
-                            <span className="truncate">{item.label}</span>
-                          </div>
+                    <div className="space-y-1">
+                      {group.items.map((item) => {
+                        const isDynamicStock = item.href === '/stock/MWG'
+                        const resolvedHref = isDynamicStock ? `/stock/${recentTicker}` : item.href
+                        const resolvedBadge = isDynamicStock ? recentTicker : item.badge
+                        const active = isItemActive(item.href)
+                        const Icon = item.icon
 
-                          {item.badge && (
-                            <span className="rounded bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-bold text-emerald-400">
-                              {item.badge}
-                            </span>
-                          )}
-                        </Link>
-                      )
-                    })}
+                        return (
+                          <Link
+                            key={item.href}
+                            href={resolvedHref}
+                            onClick={() => setMenuOpen(false)}
+                            className={cn(
+                              'flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors',
+                              active
+                                ? 'bg-emerald-500/15 text-emerald-400 font-semibold border border-emerald-500/30 shadow-xs'
+                                : 'text-[#9EACB9] hover:bg-white/5 hover:text-white'
+                            )}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <Icon
+                                className={cn(
+                                  'size-4 shrink-0',
+                                  active ? 'text-emerald-400' : 'text-[#64748b]'
+                                )}
+                              />
+                              <span className="truncate">{item.label}</span>
+                            </div>
+
+                            {resolvedBadge && (
+                              <span
+                                className={cn(
+                                  'rounded px-1.5 py-0.2 text-[9px] font-bold',
+                                  resolvedBadge === 'VIP'
+                                    ? 'bg-amber-500/20 text-amber-300'
+                                    : 'bg-emerald-500/15 text-emerald-400'
+                                )}
+                              >
+                                {resolvedBadge}
+                              </span>
+                            )}
+                          </Link>
+                        )
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </nav>
+                ))}
+              </div>
+            </nav>
+          </>
         )}
       </header>
 
@@ -219,9 +295,9 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
             <span className="leading-tight">Tin tức</span>
           </Link>
 
-          {/* 2. Tra cứu Doanh nghiệp / Cổ phiếu (Mặc định MWG) */}
+          {/* 2. Tra cứu Doanh nghiệp / Cổ phiếu (tự động mở mã xem gần nhất) */}
           <Link
-            href="/stock/MWG"
+            href={`/stock/${recentTicker}`}
             prefetch={false}
             className={cn(
               'flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl text-[10px] sm:text-[10.5px] font-semibold transition-all active:scale-90',

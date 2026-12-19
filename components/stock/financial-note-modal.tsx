@@ -14,6 +14,7 @@ import {
   Minimize2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 import type { BctcNoteItem } from "@/lib/bctc-service";
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent";
 
@@ -212,7 +213,7 @@ export function FinancialNoteModal({
             <ProtectedReportContent documentLabel="Thuyết minh BCTC" className="space-y-3">
               <div
                 className="agm-markdown-content agm-compact-layout text-xs sm:text-sm leading-relaxed text-foreground/90"
-                dangerouslySetInnerHTML={{ __html: currentNote.contentHtml }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentNote.contentHtml) }}
               />
             </ProtectedReportContent>
           ) : (

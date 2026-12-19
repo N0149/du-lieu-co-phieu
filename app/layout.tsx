@@ -7,6 +7,7 @@ import { AntiScrapingTrap } from '@/components/security/anti-scraping-trap'
 import { NavigationProgressBar } from '@/components/navigation-progress-bar'
 import { ThemeInitializer } from '@/components/theme-toggle'
 import { PageViewTracker } from '@/components/analytics/PageViewTracker'
+import { ScrollToTop } from '@/components/scroll-to-top'
 import './globals.css'
 
 const inter = Inter({
@@ -26,9 +27,6 @@ export const metadata: Metadata = {
   },
   description:
     'Cổng dữ liệu đầu tư giá trị cấp tổ chức: bộ lọc cổ phiếu định giá hấp dẫn, phân tích tài sản và bóc tách giá trị tiềm ẩn.',
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     title: 'Phân Tích Chuyên Sâu Cổ Phiếu - Cổng Dữ Liệu & Báo Cáo Đầu Tư',
     description:
@@ -95,6 +93,7 @@ export default function RootLayout({
         </Suspense>
         <div className="flex-1 pb-16 lg:pb-0">{children}</div>
         <SiteFooter />
+        <ScrollToTop />
         <AntiScrapingTrap />
         <Suspense fallback={null}>
           <PageViewTracker />

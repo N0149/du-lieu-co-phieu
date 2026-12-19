@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'Thống Kê Xuất Nhập Khẩu - Phân Tích Chuyên Sâu Cổ Phiếu',
   description:
     'Số liệu thống kê xuất nhập khẩu hàng hóa Việt Nam theo kỳ/tháng (nguồn Tổng cục Hải quan) — phục vụ phân tích vĩ mô.',
+  alternates: {
+    canonical: '/xuat-nhap-khau',
+  },
 }
 
 export default async function XuatNhapKhauPage({

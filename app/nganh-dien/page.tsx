@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   title: 'Dữ Liệu Ngành Điện NSMO & EAV | Kết Quả Q3 & Dự Báo Q4 36 Cổ Phiếu | Dữ Liệu Cổ Phiếu',
   description:
     'Hệ thống giám sát dữ liệu ngành Điện kết nối trực tiếp dữ liệu điều độ NSMO và thủy văn hồ chứa EAV: Giám sát giá cận biên thị trường SMP 48 chu kỳ, quan trắc 16 hồ thủy điện trọng điểm và dự báo doanh thu, lợi nhuận 36 cổ phiếu điện (POW, PGV, NT2, QTP, HND, PPC, BTP, NBP, VSH, TMP, SHP, SJD, SBA, TBC, GHC, DRL, VPD, VCP, HJS, NED, SEB, EIC, BSA, REE, GEG, HDG, TTA, SBH, HPD, GSM, SJE, SD9, SD3, TV1, S55, SDT).',
+  alternates: { canonical: '/nganh-dien' },
 };
 
 export default async function NganhDienPage() {

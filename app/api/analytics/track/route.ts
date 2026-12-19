@@ -4,7 +4,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { recordPageView } from '@/lib/analytics-service'
-import { getClientIp, isScraperUserAgent } from '@/lib/security'
+import { checkInMemoryRateLimit, getClientIp, isScraperUserAgent } from '@/lib/security'
 import { createClient } from '@/lib/supabase/server'
 
 const BOT_UA_PATTERN = /bot|crawler|spider|slurp|lighthouse|pingdom|uptimerobot|vercel-screenshot|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot/i
@@ -19,10 +19,25 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = getClientIp(request.headers)
+
+    // Chống spam Redis: tối đa 60 lượt ghi nhận / phút mỗi IP
+    const rl = checkInMemoryRateLimit(`rl:analytics:${ip}`, {
+      windowMs: 60_000,
+      max: 60,
+    })
+    if (!rl.success) {
+      return NextResponse.json(
+        { skipped: true, error: 'Too many requests' },
+        { status: 429 },
+      )
+    }
+
     const body = await request.json().catch(() => ({}))
-    const path = typeof body.path === 'string' ? body.path : '/'
-    const referrer = typeof body.referrer === 'string' ? body.referrer : ''
-    const clientVisitorId = typeof body.visitorId === 'string' ? body.visitorId : null
+    const rawPath = typeof body.path === 'string' ? body.path.trim() : '/'
+    const path = rawPath.startsWith('/') ? rawPath.slice(0, 200) : '/'
+    const referrer = typeof body.referrer === 'string' ? body.referrer.trim().slice(0, 300) : ''
+    const clientVisitorId =
+      typeof body.visitorId === 'string' ? body.visitorId.trim().slice(0, 100) || null : null
 
     // Lấy thông tin user nếu có session đăng nhập để cập nhật trạng thái hoạt động 24h
     let userId: string | null = null

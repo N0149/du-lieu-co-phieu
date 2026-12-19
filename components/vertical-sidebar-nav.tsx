@@ -23,8 +23,10 @@ import {
   Fish,
   Bot,
   Landmark,
+  Crown,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { getRecentSearches, RECENT_SEARCHES_EVENT } from '@/lib/recent-searches'
 
 export type NavItem = {
   label: string
@@ -55,7 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/stock/MWG',
         icon: Building2,
         badge: 'MWG',
-        description: 'Chi tiết tài chính, BCTC & phân tích MWG',
+        description: 'Chi tiết tài chính, BCTC & phân tích doanh nghiệp',
       },
       {
         label: 'Thị Trường',
@@ -81,7 +83,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/bo-loc',
         icon: Filter,
         badge: 'Pro',
-        description: 'Bộ lọc 1.530+ mã chuyên sâu, P/E, ROE & kỹ thuật',
+        description: 'Bộ lọc 1.560+ mã chuyên sâu, P/E, ROE & kỹ thuật',
       },
       {
         label: 'Kết nối MCP (AI)',
@@ -133,7 +135,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Quỹ Mở',
         href: '/quy-mo',
         icon: PieChart,
-        description: 'Top holdings 42 quỹ đầu tư lớn nhất',
+        description: 'Top holdings 70+ quỹ đầu tư lớn nhất',
       },
     ],
   },
@@ -150,7 +152,14 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Báo Cáo Phân Tích',
         href: '/bao-cao',
         icon: FileText,
-        description: 'Kho 94+ bài phân tích chuyên sâu & audio',
+        description: 'Kho 150+ bài phân tích chuyên sâu & audio',
+      },
+      {
+        label: 'Bảng giá & Gói VIP',
+        href: '/nang-cap',
+        icon: Crown,
+        badge: 'VIP',
+        description: 'So sánh quyền lợi 3 phân tầng & nâng cấp VIP',
       },
     ],
   },
@@ -169,9 +178,25 @@ export function VerticalSidebarNav({
 }: VerticalSidebarNavProps) {
   const pathname = usePathname()
   const [pendingHref, setPendingHref] = useState<string | null>(null)
+  const [recentTicker, setRecentTicker] = useState<string>('MWG')
 
   useEffect(() => {
     setPendingHref(null)
+  }, [pathname])
+
+  useEffect(() => {
+    const syncRecent = () => {
+      try {
+        const list = getRecentSearches()
+        const latestStock = list.find((r) => r.ticker && /^[A-Z0-9]{3,5}$/.test(r.ticker))
+        if (latestStock?.ticker) {
+          setRecentTicker(latestStock.ticker.toUpperCase())
+        }
+      } catch {}
+    }
+    syncRecent()
+    window.addEventListener(RECENT_SEARCHES_EVENT, syncRecent)
+    return () => window.removeEventListener(RECENT_SEARCHES_EVENT, syncRecent)
   }, [pathname])
 
   const isItemActive = (href: string) => {
@@ -227,15 +252,18 @@ export function VerticalSidebarNav({
             {/* Nav Items */}
             <div className="space-y-0.5">
               {group.items.map((item) => {
+                const isDynamicStock = item.href === '/stock/MWG'
+                const resolvedHref = isDynamicStock ? `/stock/${recentTicker}` : item.href
+                const resolvedBadge = isDynamicStock ? recentTicker : item.badge
                 const active = isItemActive(item.href)
                 const Icon = item.icon
 
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={resolvedHref}
                     prefetch={false}
-                    onClick={() => setPendingHref(item.href)}
+                    onClick={() => setPendingHref(resolvedHref)}
                     className={cn(
                       'group relative flex items-center rounded-lg text-xs font-medium transition-all',
                       collapsed
@@ -274,9 +302,16 @@ export function VerticalSidebarNav({
                     {!collapsed && (
                       <div className="flex flex-1 items-center justify-between min-w-0">
                         <span className="truncate">{item.label}</span>
-                        {item.badge && (
-                          <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-bold text-emerald-400">
-                            {item.badge}
+                        {resolvedBadge && (
+                          <span
+                            className={cn(
+                              'ml-1.5 rounded px-1.5 py-0.2 text-[9px] font-bold',
+                              resolvedBadge === 'VIP'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-emerald-500/15 text-emerald-400'
+                            )}
+                          >
+                            {resolvedBadge}
                           </span>
                         )}
                       </div>
@@ -287,9 +322,9 @@ export function VerticalSidebarNav({
                       <div className="pointer-events-none absolute left-full ml-2 hidden rounded-md border border-white/10 bg-[#1a1f2c] px-2.5 py-1 text-xs font-medium text-white shadow-lg whitespace-nowrap group-hover:block z-50">
                         <div className="flex items-center gap-1.5">
                           <span>{item.label}</span>
-                          {item.badge && (
+                          {resolvedBadge && (
                             <span className="rounded bg-emerald-500/20 px-1 text-[9px] text-emerald-400">
-                              {item.badge}
+                              {resolvedBadge}
                             </span>
                           )}
                         </div>

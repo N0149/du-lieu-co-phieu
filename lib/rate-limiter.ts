@@ -18,30 +18,10 @@ const redis = hasRedis
   : null
 
 /** Hạn mức đồng bộ 100% từ lib/entitlements.ts (Single Source of Truth) */
-export const FREE_DAILY_LIMIT = TIER_QUOTAS.aiChatDaily.member
 export const MCP_FREE_DAILY_LIMIT = TIER_QUOTAS.mcpDailyCalls.member
 export const MCP_VIP_DAILY_LIMIT = TIER_QUOTAS.mcpDailyCalls.vip
 export const MCP_FREE_MAX_TICKERS = TIER_QUOTAS.mcpDailyTickers.member
 export const MCP_VIP_MAX_TICKERS = TIER_QUOTAS.mcpDailyTickers.vip
-export const VIP_DAILY_LIMIT = TIER_QUOTAS.aiChatDaily.vip
-
-export const freeRateLimiter = redis
-  ? new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(FREE_DAILY_LIMIT, '1 d'),
-      prefix: '@ratelimit:free',
-      analytics: true,
-    })
-  : null
-
-export const vipRateLimiter = redis
-  ? new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(VIP_DAILY_LIMIT, '1 d'),
-      prefix: '@ratelimit:vip',
-      analytics: true,
-    })
-  : null
 
 export const mcpRateLimiter = redis
   ? new Ratelimit({
@@ -121,36 +101,6 @@ function checkInMemoryFallback(identifier: string, limit: number): RateLimitResu
     limit,
     remaining,
     reset,
-  }
-}
-
-/**
- * Kiểm tra giới hạn số lượt hỏi AI trên website.
- * - Người dùng miễn phí (Khách vãng lai / Dùng thử): 40 lượt / 24 giờ.
- * - Thành viên VIP: 150 lượt / 24 giờ.
- */
-export async function checkRateLimit(
-  identifier: string,
-  isVip: boolean = false
-): Promise<RateLimitResult> {
-  const limit = isVip ? VIP_DAILY_LIMIT : FREE_DAILY_LIMIT
-  const limiter = isVip ? vipRateLimiter : freeRateLimiter
-
-  if (!limiter) {
-    return checkInMemoryFallback(`ai:${identifier}`, limit)
-  }
-
-  try {
-    const res = await limiter.limit(identifier)
-    return {
-      success: res.success,
-      limit: res.limit,
-      remaining: res.remaining,
-      reset: res.reset,
-    }
-  } catch (err) {
-    console.warn('[rate-limiter] Lỗi kết nối Upstash Redis, fallback in-memory:', err)
-    return checkInMemoryFallback(`ai:${identifier}`, limit)
   }
 }
 

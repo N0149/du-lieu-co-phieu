@@ -85,7 +85,7 @@ export function FeaturedHighlightsStrip() {
               prefetch={false}
               className="rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition-colors"
             >
-              Bộ lọc 1.530+ mã
+              Bộ lọc 1.560+ mã
             </Link>
           </div>
           <button
@@ -113,7 +113,7 @@ export function FeaturedHighlightsStrip() {
             Dành cho người mới
           </span>
           <p className="text-xs sm:text-[13px] font-medium text-[#cbd5e1]">
-            <strong className="font-bold text-[#f0f3f6]">Dữ Liệu Đầu Tư</strong> — Bóc tách 1.530+ mã cổ phiếu, dữ liệu thực địa theo ngành & kết nối trực tiếp vào AI
+            <strong className="font-bold text-[#f0f3f6]">Dữ Liệu Đầu Tư</strong> — Bóc tách 1.560+ mã cổ phiếu, dữ liệu thực địa theo ngành & kết nối trực tiếp vào AI
           </p>
         </div>
 
@@ -248,7 +248,7 @@ export function FeaturedHighlightsStrip() {
                   <Filter className="size-4" />
                 </span>
                 <span className="text-[13px] font-bold text-[#f0f3f6] group-hover:text-amber-300 transition-colors">
-                  Bộ lọc 1.530+ mã & P/E thực
+                  Bộ lọc 1.560+ mã & P/E thực
                 </span>
               </div>
               <span className="rounded-md border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">

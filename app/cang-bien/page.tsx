@@ -40,6 +40,7 @@ export const metadata: Metadata = {
   title: 'Dữ Liệu Cảng Biển & Tình Báo Hàng Hải Việt Nam | Phân Tích Chuyên Sâu',
   description:
     'Nền tảng tình báo hàng hải và dữ liệu vận hành cảng biển Việt Nam: trọng tải tàu (DWT), số lượt tàu ra/vào theo từng bến và mã cổ phiếu niêm yết (PHP, GMD, DVP, DXP, SGP, PDN, CDN...).',
+  alternates: { canonical: '/cang-bien' },
 }
 
 export default async function CangBienPage() {

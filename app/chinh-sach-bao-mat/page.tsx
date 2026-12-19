@@ -1,8 +1,13 @@
 import { ShieldCheck } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 
-export const metadata = {
-  title: 'Chính sách bảo mật — Phân Tích Chuyên Sâu Cổ Phiếu',
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Chính sách bảo mật — Dữ Liệu Đầu Tư',
+  description:
+    'Chính sách bảo mật dữ liệu tài khoản và quyền riêng tư người dùng tại nền tảng Dữ Liệu Đầu Tư.',
+  alternates: { canonical: '/chinh-sach-bao-mat' },
 }
 
 export default function PrivacyPage() {

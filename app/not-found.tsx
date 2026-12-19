@@ -42,7 +42,7 @@ export default function NotFound() {
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-[#F0F3F6] transition-colors hover:bg-white/10"
             >
               <Filter className="size-4 text-emerald-400" />
-              Bộ lọc 1.530+ mã
+              Bộ lọc 1.560+ mã
             </Link>
             <Link
               href="/thi-truong"

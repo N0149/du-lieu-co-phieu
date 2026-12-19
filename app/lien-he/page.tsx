@@ -3,8 +3,13 @@ import { UserRound, Phone, Mail, Landmark, HeartHandshake } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { CopyButton } from '@/components/copy-button'
 
-export const metadata = {
-  title: 'Liên hệ — Phân Tích Chuyên Sâu Cổ Phiếu',
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Liên hệ — Dữ Liệu Đầu Tư',
+  description:
+    'Thông tin liên hệ hỗ trợ kỹ thuật, nâng cấp tài khoản VIP và kết nối dữ liệu cổ phiếu tại Dữ Liệu Đầu Tư.',
+  alternates: { canonical: '/lien-he' },
 }
 
 export default function ContactPage() {

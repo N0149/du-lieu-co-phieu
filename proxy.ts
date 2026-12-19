@@ -43,7 +43,7 @@ function isPrefetchRequest(request: NextRequest, pathname: string): boolean {
   )
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const userAgent = request.headers.get('user-agent') || ''
   const ip = getClientIp(request.headers)

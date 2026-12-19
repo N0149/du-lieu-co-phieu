@@ -1,8 +1,13 @@
 import { ScrollText } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 
-export const metadata = {
-  title: 'Điều khoản sử dụng — Phân Tích Chuyên Sâu Cổ Phiếu',
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Điều khoản sử dụng — Dữ Liệu Đầu Tư',
+  description:
+    'Điều khoản sử dụng và miễn trừ trách nhiệm đầu tư trên nền tảng dữ liệu cổ phiếu dulieudautu.com.',
+  alternates: { canonical: '/dieu-khoan' },
 }
 
 export default function TermsPage() {

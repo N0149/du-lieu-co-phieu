@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: 'Quỹ Đầu Tư Mở - Bóc Tách Khẩu Vị & Top Cổ Phiếu Nắm Giữ',
   description:
     'Theo dõi dòng tiền thông minh (Smart Money) từ 69 quỹ mở Việt Nam (Dragon Capital, VinaCapital, VCBF, SSIAM,...). Thống kê top 10 cổ phiếu và nhóm ngành được gom mua nhiều nhất.',
+  alternates: {
+    canonical: '/quy-mo',
+  },
   openGraph: {
     title: 'Quỹ Đầu Tư Mở - Dữ Liệu Đầu Tư Cổ Phiếu',
     description:

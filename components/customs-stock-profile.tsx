@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { Building2, ExternalLink, ArrowUpRight, BarChart3, Globe, ShieldAlert, Sparkles, FileText, CheckCircle } from 'lucide-react'
 import { CustomsDriverProfile } from '@/lib/customs-profiles'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 import { cn } from '@/lib/utils'
 
 interface CustomsStockProfileProps {
@@ -158,7 +159,7 @@ export function CustomsStockProfile({
 
           <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground list-disc pl-4 marker:text-teal-400">
             {profile.markets?.map((item, idx) => (
-              <li key={idx} dangerouslySetInnerHTML={{ __html: item }} />
+              <li key={idx} dangerouslySetInnerHTML={{ __html: sanitizeHtml(item) }} />
             ))}
           </ul>
         </div>
@@ -172,7 +173,7 @@ export function CustomsStockProfile({
 
           <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground list-disc pl-4 marker:text-sky-400">
             {profile.drivers?.map((item, idx) => (
-              <li key={idx} dangerouslySetInnerHTML={{ __html: item }} />
+              <li key={idx} dangerouslySetInnerHTML={{ __html: sanitizeHtml(item) }} />
             ))}
           </ul>
         </div>

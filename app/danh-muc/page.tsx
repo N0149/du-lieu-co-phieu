@@ -14,6 +14,9 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Danh Mục Theo Dõi (Watchlist) · Dữ Liệu Đầu Tư',
   description: 'Tự tạo và quản lý danh mục cổ phiếu theo dõi cá nhân, đồng bộ tức thì trên mọi thiết bị.',
+  alternates: {
+    canonical: '/danh-muc',
+  },
 }
 
 export default async function WatchlistPage() {

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Tra Cứu Tàu Biển & Lịch Sử Cập Cảng Việt Nam | Dữ Liệu Cảng Biển',
   description:
     'Tìm kiếm thông tin tàu biển qua các cảng Việt Nam: Chiều dài (LOA), Mớn nước, Trọng tải (DWT, GRT), Cảng thường ghé và lịch sử điều động.',
+  alternates: { canonical: '/cang-bien/tau' },
 }
 
 export default async function VesselSearchPage() {

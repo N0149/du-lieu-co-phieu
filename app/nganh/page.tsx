@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: 'Đánh Giá Ngành ICB & Cơ Cấu Vốn Hóa, Lợi Nhuận | Dữ Liệu Đầu Tư',
   description:
     'Bức tranh toàn cảnh 19 nhóm ngành ICB: cơ cấu vốn hóa, lợi nhuận sau thuế theo quý, định giá P/E, P/B và danh sách cổ phiếu trực thuộc từng ngành.',
+  alternates: {
+    canonical: '/nganh',
+  },
 }
 
 export default async function IndustryPage() {

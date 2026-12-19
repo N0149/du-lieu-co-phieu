@@ -88,11 +88,6 @@ export const BANK_PAYMENT_INFO = {
 
 /** Hạn mức sử dụng thống nhất giữa Backend (rate-limiter / content-guard) và UI */
 export const TIER_QUOTAS = {
-  aiChatDaily: {
-    guest: 40,
-    member: 40,
-    vip: 150,
-  },
   mcpDailyCalls: {
     guest: 5,
     member: 5,
@@ -118,11 +113,11 @@ export const MEMBER_PRIVILEGES = [
 ] as const
 
 export const VIP_PRIVILEGES = [
-  'Toàn bộ Báo cáo Nghiên cứu AI, Định giá RNAV & Audio Podcast độc quyền',
-  'Báo cáo Phân tích chuyên sâu độc quyền từ đội ngũ Admin',
-  'Tình báo Hàng hải chi tiết: sản lượng DWT, cầu bến & lịch tàu thực tế',
+  'Toàn bộ Báo cáo Nghiên cứu AI (150+ mã), Định giá RNAV & Audio Podcast độc quyền',
+  'Báo cáo Phân tích chuyên sâu độc quyền Admin & Điểm đánh giá 360°',
+  'Tình báo Hàng hải chi tiết: sản lượng DWT, từng cầu bến & 100+ lượt tàu',
   'Chỉ số độc quyền: P/E thực tế sau Quỹ KTPL & Tỷ lệ trích ngoài cổ đông',
-  'Kết nối MCP AI hạn mức cao (45 lượt / 15 mã/ngày) + 150 lượt AI Chat/ngày',
+  'Kết nối MCP AI hạn mức cao (45 lượt · 15 mã/ngày) & Hộp đen chấm điểm V3.0',
 ] as const
 
 export type FeatureMatrixRow = {
@@ -136,80 +131,94 @@ export type FeatureMatrixRow = {
 export const FREEMIUM_COMPARISON_MATRIX: FeatureMatrixRow[] = [
   {
     category: 'Dữ liệu thị trường & Tin tức',
-    feature: 'Công bố thông tin 3 sàn (HOSE, HNX, UPCOM) & Tin tức realtime',
+    feature: 'Công bố thông tin 3 sàn (HOSE, HNX, UPCOM) & Tin tức tài chính realtime',
     guest: true,
     member: true,
     vip: true,
   },
   {
     category: 'Dữ liệu thị trường & Tin tức',
-    feature: 'Chỉ số VN-Index, P/E – P/B lịch sử, Vĩ mô, Ngành ICB & Bộ lọc 1.560+ mã',
+    feature: 'Chỉ số VN-Index, P/E – P/B lịch sử, Vĩ mô & Bản đồ 19 ngành ICB',
     guest: true,
     member: true,
     vip: true,
   },
   {
-    category: 'Phân tích Doanh nghiệp',
+    category: 'Dữ liệu thị trường & Tin tức',
+    feature: 'Bộ lọc 1.560+ mã cổ phiếu chuyên sâu (kèm sao chép danh sách & tỷ lệ tùy chỉnh)',
+    guest: 'Top 10 mã',
+    member: 'Toàn bộ 1.560+ mã',
+    vip: 'Toàn bộ 1.560+ mã',
+  },
+  {
+    category: 'Phân tích Doanh nghiệp & Chuyên đề ngành',
     feature: 'Tổng quan cổ phiếu, Đồ thị nến, Sổ lệnh, Red Flag Scanner & Smart Money Radar',
     guest: true,
     member: true,
     vip: true,
   },
   {
-    category: 'Phân tích Doanh nghiệp',
-    feature: 'BCTC đầy đủ 16 năm, Thuyết minh BCTC, Nghị quyết ĐHĐCĐ & BCTN',
+    category: 'Phân tích Doanh nghiệp & Chuyên đề ngành',
+    feature: 'BCTC đầy đủ 16 năm, Thuyết minh BCTC, Nghị quyết ĐHĐCĐ, BCTN & Kế hoạch KD',
     guest: 'Xem trước',
     member: '25 mã / ngày',
     vip: '80 mã / ngày',
   },
   {
-    category: 'Phân tích Doanh nghiệp',
-    feature: 'Đồng bộ Watchlist đa thiết bị & Xuất dữ liệu BCTC Excel/CSV',
-    guest: 'Lưu trình duyệt',
+    category: 'Phân tích Doanh nghiệp & Chuyên đề ngành',
+    feature: 'Dữ liệu ngành Điện (NSMO/Hồ chứa), Thủy sản (VASEP), Xuất nhập khẩu & 69+ Quỹ Mở',
+    guest: 'Xem trước',
     member: true,
     vip: true,
   },
   {
-    category: 'Đặc quyền Phân tích & Dữ liệu thực địa',
-    feature: 'Chỉ số P/E thực tế sau Quỹ KTPL & Tỷ lệ trích ngoài cổ đông (BĐH/HĐQT)',
+    category: 'Phân tích Doanh nghiệp & Chuyên đề ngành',
+    feature: 'Đồng bộ Danh mục theo dõi (Watchlist) đa thiết bị & Xuất BCTC ra Excel/CSV',
+    guest: false,
+    member: true,
+    vip: true,
+  },
+  {
+    category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
+    feature: 'Chỉ số P/E thực tế sau Quỹ KTPL & Tỷ lệ trích ngoài cổ đông (BĐH / HĐQT)',
     guest: false,
     member: false,
     vip: true,
   },
   {
-    category: 'Đặc quyền Phân tích & Dữ liệu thực địa',
+    category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
     feature: 'Báo cáo Nghiên cứu chuyên sâu AI (150+ mã), Định giá RNAV & Audio Podcast',
     guest: 'Tóm tắt',
     member: 'Tóm tắt',
     vip: 'Toàn văn + Audio',
   },
   {
-    category: 'Đặc quyền Phân tích & Dữ liệu thực địa',
-    feature: 'Báo cáo Phân tích độc quyền Admin & Khuyến nghị định giá',
+    category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
+    feature: 'Báo cáo Phân tích độc quyền Admin & Điểm đánh giá toàn diện 360°',
     guest: false,
     member: false,
     vip: true,
   },
   {
-    category: 'Đặc quyền Phân tích & Dữ liệu thực địa',
+    category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
     feature: 'Tình báo Cảng biển chuyên sâu (chuỗi DWT, từng cầu bến & 100+ lượt tàu)',
     guest: 'Tổng quan',
     member: 'Tổng quan',
     vip: 'Chi tiết đầy đủ',
   },
   {
-    category: 'Trợ lý AI & Kết nối MCP',
-    feature: 'Trợ lý AI Chat phân tích tài chính trên web (không cần BYOK)',
-    guest: '40 lượt / ngày',
-    member: '40 lượt / ngày',
-    vip: '150 lượt / ngày',
-  },
-  {
-    category: 'Trợ lý AI & Kết nối MCP',
-    feature: 'Kết nối MCP vào Claude, ChatGPT, Gemini & Hộp đen chấm điểm V3',
+    category: 'Kết nối AI qua MCP (/ket-noi-mcp)',
+    feature: 'Đưa BCTC 16 năm, Thuyết minh & Dữ liệu ngành vào Claude, ChatGPT, Gemini',
     guest: false,
     member: '5 lượt · 3 mã/ngày',
-    vip: '45 lượt · 15 mã/ngày + V3',
+    vip: '45 lượt · 15 mã/ngày',
+  },
+  {
+    category: 'Kết nối AI qua MCP (/ket-noi-mcp)',
+    feature: 'Tra cứu Điểm định giá 111+ mã & Hộp đen chấm điểm V3.0 qua MCP',
+    guest: false,
+    member: false,
+    vip: true,
   },
 ]
 

@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect, useCallback } from "react"
 import Link from "next/link"
+import { sanitizeHtml } from "@/lib/sanitize-html"
 import {
   FileSpreadsheet,
   FileText,
@@ -768,7 +769,7 @@ export function StockBctcReportView({
                   "agm-markdown-content text-xs sm:text-sm leading-relaxed text-foreground/90 space-y-3 sm:space-y-4",
                   isCompactLayout ? "agm-compact-layout" : "agm-wide-layout"
                 )}
-                dangerouslySetInnerHTML={{ __html: sec.contentHtml }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(sec.contentHtml) }}
               />
             </div>
           ))}

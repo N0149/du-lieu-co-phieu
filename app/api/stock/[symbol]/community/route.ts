@@ -5,8 +5,22 @@ import {
   deleteCommunityPost,
 } from '@/lib/stock-community-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+import { checkInMemoryRateLimit } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
+
+function sanitizeHttpsImageUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined
+  const trimmed = raw.trim()
+  if (trimmed.length > 1000) return undefined
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol !== 'https:') return undefined
+    return parsed.toString()
+  } catch {
+    return undefined
+  }
+}
 
 export async function GET(
   request: NextRequest,
@@ -45,8 +59,8 @@ export async function POST(
   try {
     const { symbol } = await params
     const ticker = symbol?.toUpperCase().trim()
-    if (!ticker) {
-      return NextResponse.json({ success: false, error: 'Thiếu mã cổ phiếu' }, { status: 400 })
+    if (!ticker || !/^[A-Z0-9]{2,10}$/.test(ticker)) {
+      return NextResponse.json({ success: false, error: 'Mã cổ phiếu không hợp lệ' }, { status: 400 })
     }
 
     const user = await getAuthenticatedUser(request)
@@ -57,21 +71,52 @@ export async function POST(
       )
     }
 
+    // Chống spam bài viết cộng đồng: tối đa 10 bài / 10 phút mỗi tài khoản
+    const rl = checkInMemoryRateLimit(`rl:community:${user.id}`, {
+      windowMs: 10 * 60_000,
+      max: 10,
+    })
+    if (!rl.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'RATE_LIMITED',
+          message: 'Bạn đăng bài quá nhanh. Vui lòng thử lại sau ít phút.',
+        },
+        { status: 429 }
+      )
+    }
+
     const body = await request.json()
-    const content = (body.content || '').trim()
+    const content = typeof body.content === 'string' ? body.content.trim() : ''
     if (!content) {
       return NextResponse.json(
         { success: false, error: 'Nội dung bài viết không được để trống.' },
         { status: 400 }
       )
     }
+    if (content.length > 5000) {
+      return NextResponse.json(
+        { success: false, error: 'Nội dung bài viết tối đa 5.000 ký tự.' },
+        { status: 400 }
+      )
+    }
+
+    const title = typeof body.title === 'string' ? body.title.trim().slice(0, 200) : undefined
+    const safeImageUrl = sanitizeHttpsImageUrl(body.imageUrl)
+    if (body.imageUrl && !safeImageUrl) {
+      return NextResponse.json(
+        { success: false, error: 'Đường dẫn ảnh minh họa phải là URL HTTPS hợp lệ.' },
+        { status: 400 }
+      )
+    }
 
     const newPost = createCommunityPost(ticker, user, {
-      title: body.title,
+      title,
       content,
       sentiment: body.sentiment,
-      tickers: body.tickers,
-      imageUrl: body.imageUrl,
+      tickers: Array.isArray(body.tickers) ? body.tickers.slice(0, 10) : undefined,
+      imageUrl: safeImageUrl,
     })
 
     return NextResponse.json({

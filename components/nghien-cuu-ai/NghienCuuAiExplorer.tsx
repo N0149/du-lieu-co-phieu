@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 import {
   Sparkles,
   Search,
@@ -1773,7 +1774,7 @@ export function NghienCuuAiExplorer({
                     <ProtectedReportContent documentLabel="báo cáo Nghiên cứu AI">
                       <div
                         className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
-                        dangerouslySetInnerHTML={{ __html: detailData.contentHtml }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(detailData.contentHtml) }}
                       />
                     </ProtectedReportContent>
                   </AuthGate>
