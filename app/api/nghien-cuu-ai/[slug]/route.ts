@@ -5,19 +5,44 @@ import {
 } from '@/lib/nghien-cuu-ai-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { isVipUser } from '@/lib/admin-auth'
-import { checkWebDocumentQuota, sanitizeNghienCuuAiPreview, stripNghienCuuAiMarkdown } from '@/lib/content-guard'
-import { getClientIp } from '@/lib/security'
+import {
+  checkWebDocumentQuota,
+  sanitizeNghienCuuAiPreview,
+  stripNghienCuuAiMarkdown,
+} from '@/lib/content-guard'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
+
+const PRIVATE_NO_STORE_HEADERS = {
+  'Cache-Control': 'private, no-store',
+  Vary: 'Cookie, Authorization',
+  'X-Robots-Tag': 'noindex',
+}
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:nghien-cuu-ai-detail:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.' },
+      { status: 429, headers: { 'Retry-After': '60', ...PRIVATE_NO_STORE_HEADERS } }
+    )
+  }
+
   try {
     const { slug } = await params
     if (!slug) {
-      return NextResponse.json({ error: 'Thiếu slug báo cáo' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Thiếu slug báo cáo' },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+      )
     }
 
     // Hỗ trợ tra cứu theo slug hoặc mã cổ phiếu
@@ -32,17 +57,17 @@ export async function GET(
     if (!report) {
       return NextResponse.json(
         { error: `Không tìm thấy báo cáo nghiên cứu AI cho "${slug}"` },
-        { status: 404 }
+        { status: 404, headers: PRIVATE_NO_STORE_HEADERS }
       )
     }
 
-    // Bảo vệ tầng Server: chỉ trả toàn văn Nghiên cứu AI cho Hội viên VIP
+    // Bảo vệ tầng Server: chỉ trả toàn văn & điểm định giá Nghiên cứu AI cho Hội viên VIP
     const authUser = await getAuthenticatedUser(request)
     const isVip = Boolean(authUser?.isVip) || isVipUser(authUser)
 
     if (!authUser || !isVip) {
       return NextResponse.json(sanitizeNghienCuuAiPreview(report), {
-        headers: { 'Cache-Control': 'private, no-store' },
+        headers: PRIVATE_NO_STORE_HEADERS,
       })
     }
 
@@ -51,7 +76,7 @@ export async function GET(
       authUser,
       report.ticker || slug,
       'AI_RESEARCH',
-      getClientIp(request.headers)
+      ip
     )
     if (!quota.allowed) {
       return NextResponse.json(
@@ -59,18 +84,18 @@ export async function GET(
           error: 'DAILY_DOC_LIMIT_EXCEEDED',
           message: `Bạn đã đạt giới hạn đọc ${quota.maxTickers} báo cáo khác nhau trong 24 giờ để bảo vệ bản quyền dữ liệu.`,
         },
-        { status: 429, headers: { 'Cache-Control': 'private, no-store' } }
+        { status: 429, headers: PRIVATE_NO_STORE_HEADERS }
       )
     }
 
     return NextResponse.json(stripNghienCuuAiMarkdown(report), {
-      headers: { 'Cache-Control': 'private, no-store' },
+      headers: PRIVATE_NO_STORE_HEADERS,
     })
   } catch (error) {
     console.error('[API nghien-cuu-ai] Lỗi đọc báo cáo:', error)
     return NextResponse.json(
       { error: 'Lỗi server khi tải báo cáo nghiên cứu AI' },
-      { status: 500 }
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
     )
   }
 }

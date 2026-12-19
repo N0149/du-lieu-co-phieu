@@ -12,9 +12,8 @@
  * để tải trang cực nhanh (<50ms khi warm cache, ~300ms khi cold) mà giá & điểm luôn đổi đúng theo ngày!
  */
 
-import fs from 'node:fs'
 import path from 'node:path'
-import livePricesFallback from '@/data/nghien_cuu_ai_live_prices.json'
+import { readLiveJsonFile } from '@/lib/live-json-cache'
 import { getAllStocks } from '@/lib/longlivestock'
 
 export interface DailyQuoteSnapshot {
@@ -47,9 +46,13 @@ const HISTORY_CACHE_TTL_MS = 60 * 60 * 1000 // 1 giờ
 
 const quoteBatchCache = new Map<string, { data: DailyQuoteSnapshot; expiresAt: number }>()
 const historyCache = new Map<string, { points: DailyClosePoint[]; expiresAt: number }>()
+const inFlightQuoteBySymbol = new Map<string, Promise<DailyQuoteSnapshot | null>>()
+const inFlightHistoryByKey = new Map<string, Promise<DailyClosePoint[]>>()
 let lastBatchFetchedAt: string | null = null
 
-const PRICE_HISTORY_DIR = path.join(process.cwd(), 'data', 'price_history')
+const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
+const LIVE_PRICES_FILE = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'nghien_cuu_ai_live_prices.json')
+const PRICE_HISTORY_DIR = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'price_history')
 
 const REQUEST_HEADERS = {
   Accept: 'application/json',
@@ -87,13 +90,14 @@ function isoToDdmmyyyy(iso: string | null): string | null {
 }
 
 /**
- * Đọc lịch sử giá đóng cửa theo ngày từ ổ đĩa nội bộ data/price_history/{SYM}.json
+ * Đọc lịch sử giá đóng cửa theo ngày từ ổ đĩa nội bộ data/price_history/{SYM}.json (cache RAM theo mtimeMs)
  */
 function readLocalDailyHistory(symbol: string, maxDays: number): DailyClosePoint[] {
   try {
-    const fp = path.join(PRICE_HISTORY_DIR, `${symbol.toUpperCase()}.json`)
-    if (!fs.existsSync(fp)) return []
-    const parsed = JSON.parse(fs.readFileSync(fp, 'utf-8'))
+    const cleanSym = symbol.toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+    if (!cleanSym) return []
+    const fp = path.join(/*turbopackIgnore: true*/ PRICE_HISTORY_DIR, `${cleanSym}.json`)
+    const parsed = readLiveJsonFile<{ points?: any[] } | null>(fp, null, 60_000)
     const pts = Array.isArray(parsed?.points) ? parsed.points : []
     const out: DailyClosePoint[] = []
 
@@ -198,46 +202,32 @@ export async function fetchDailyCloseHistory(
 
   const now = Date.now()
   const cached = historyCache.get(sym)
-  if (!forceRefresh && cached && cached.expiresAt > now) {
+  if (!forceRefresh && cached) {
+    if (cached.expiresAt > now) {
+      return cached.points
+    }
+    // Stale-While-Revalidate trong RAM: trả ngay chuỗi cũ trong 0ms và làm mới ngầm ở background
+    const bgKey = `${sym}:${calendarDays}`
+    if (!inFlightHistoryByKey.has(bgKey)) {
+      void fetchDailyCloseHistory(sym, calendarDays, true).catch(() => {})
+    }
     return cached.points
   }
 
-  const toSec = Math.floor(now / 1000)
-  const fromSec = toSec - calendarDays * 86400
-  let points: DailyClosePoint[] = []
-
-  // 1. Thử Entrade 1D OHLC
-  try {
-    const url = `https://services.entrade.com.vn/chart-api/v2/ohlcs/stock?from=${fromSec}&to=${toSec}&symbol=${encodeURIComponent(sym)}&resolution=1D`
-    const res = await fetch(url, {
-      headers: REQUEST_HEADERS,
-      signal: AbortSignal.timeout(3500),
-      cache: 'no-store',
-    })
-    if (res.ok) {
-      const data = await res.json()
-      if (data && Array.isArray(data.t) && Array.isArray(data.c) && data.t.length > 0) {
-        const dedup = new Map<string, number>()
-        for (let i = 0; i < data.t.length; i++) {
-          const { iso } = formatDatePairFromMs(Number(data.t[i]) * 1000)
-          const closeK = normalizePriceK(Number(data.c[i]))
-          if (iso && closeK != null) {
-            dedup.set(iso, closeK)
-          }
-        }
-        points = Array.from(dedup.entries())
-          .sort((a, b) => a[0].localeCompare(b[0]))
-          .map(([date, close]) => ({ date, close }))
-      }
-    }
-  } catch {
-    // Fallback xuống VNDirect / Local bên dưới
+  const inflightKey = `${sym}:${calendarDays}`
+  if (!forceRefresh) {
+    const existing = inFlightHistoryByKey.get(inflightKey)
+    if (existing) return existing
   }
 
-  // 2. Fallback VNDirect dchart nếu Entrade rỗng
-  if (points.length === 0) {
+  const task = (async (): Promise<DailyClosePoint[]> => {
+    const toSec = Math.floor(Date.now() / 1000)
+    const fromSec = toSec - calendarDays * 86400
+    let points: DailyClosePoint[] = []
+
+    // 1. Thử Entrade 1D OHLC
     try {
-      const url = `https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${encodeURIComponent(sym)}&from=${fromSec}&to=${toSec}`
+      const url = `https://services.entrade.com.vn/chart-api/v2/ohlcs/stock?from=${fromSec}&to=${toSec}&symbol=${encodeURIComponent(sym)}&resolution=1D`
       const res = await fetch(url, {
         headers: REQUEST_HEADERS,
         signal: AbortSignal.timeout(3500),
@@ -245,7 +235,7 @@ export async function fetchDailyCloseHistory(
       })
       if (res.ok) {
         const data = await res.json()
-        if (data?.s === 'ok' && Array.isArray(data.t) && Array.isArray(data.c)) {
+        if (data && Array.isArray(data.t) && Array.isArray(data.c) && data.t.length > 0) {
           const dedup = new Map<string, number>()
           for (let i = 0; i < data.t.length; i++) {
             const { iso } = formatDatePairFromMs(Number(data.t[i]) * 1000)
@@ -260,20 +250,57 @@ export async function fetchDailyCloseHistory(
         }
       }
     } catch {
-      // Fallback local
+      // Fallback xuống VNDirect / Local bên dưới
     }
-  }
 
-  // 3. Fallback đọc file lịch sử local
-  if (points.length === 0) {
-    points = readLocalDailyHistory(sym, 65)
-  }
+    // 2. Fallback VNDirect dchart nếu Entrade rỗng
+    if (points.length === 0) {
+      try {
+        const url = `https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${encodeURIComponent(sym)}&from=${fromSec}&to=${toSec}`
+        const res = await fetch(url, {
+          headers: REQUEST_HEADERS,
+          signal: AbortSignal.timeout(3500),
+          cache: 'no-store',
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.s === 'ok' && Array.isArray(data.t) && Array.isArray(data.c)) {
+            const dedup = new Map<string, number>()
+            for (let i = 0; i < data.t.length; i++) {
+              const { iso } = formatDatePairFromMs(Number(data.t[i]) * 1000)
+              const closeK = normalizePriceK(Number(data.c[i]))
+              if (iso && closeK != null) {
+                dedup.set(iso, closeK)
+              }
+            }
+            points = Array.from(dedup.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([date, close]) => ({ date, close }))
+          }
+        }
+      } catch {
+        // Fallback local
+      }
+    }
 
-  // Lưu cache 1 giờ
-  if (points.length > 0) {
-    historyCache.set(sym, { points, expiresAt: now + HISTORY_CACHE_TTL_MS })
-  }
-  return points
+    // 3. Fallback đọc file lịch sử local
+    if (points.length === 0) {
+      points = readLocalDailyHistory(sym, 65)
+    }
+
+    // Lưu cache 1 giờ
+    if (points.length > 0) {
+      historyCache.set(sym, { points, expiresAt: Date.now() + HISTORY_CACHE_TTL_MS })
+    }
+    return points
+  })().finally(() => {
+    if (inFlightHistoryByKey.get(inflightKey) === task) {
+      inFlightHistoryByKey.delete(inflightKey)
+    }
+  })
+
+  inFlightHistoryByKey.set(inflightKey, task)
+  return task
 }
 
 /**
@@ -300,15 +327,14 @@ async function runWithConcurrency<T, R>(
 }
 
 /**
- * Lấy giá fallback đồng bộ từ snapshot tĩnh & manifest (không gọi mạng)
+ * Lấy giá fallback đồng bộ từ snapshot đĩa (cache RAM theo mtimeMs) & manifest (không gọi mạng)
  */
 export function getStaticFallbackQuoteMap(): Map<string, DailyQuoteSnapshot> {
   const map = new Map<string, DailyQuoteSnapshot>()
   try {
-    const liveObj = livePricesFallback as Record<
-      string,
-      { price: number; change?: number; changePercent?: number; tradingDate?: number }
-    >
+    const liveObj = readLiveJsonFile<
+      Record<string, { price: number; change?: number; changePercent?: number; tradingDate?: number }>
+    >(LIVE_PRICES_FILE, {}, 30_000)
     for (const [sym, item] of Object.entries(liveObj)) {
       if (item && typeof item.price === 'number' && item.price > 0) {
         const key = sym.toUpperCase()
@@ -355,7 +381,7 @@ export function getStaticFallbackQuoteMap(): Map<string, DailyQuoteSnapshot> {
 }
 
 /**
- * Tải giá thị trường mới nhất theo ngày cho toàn bộ danh sách mã nghiên cứu AI.
+ * Tải giá thị trường mới nhất theo ngày cho toàn bộ danh sách mã nghiên cứu AI (có in-flight coalescing chống thundering herd).
  * Trả về Map<TICKER, DailyQuoteSnapshot> + thời điểm cập nhật.
  */
 export async function fetchAllResearchQuotes(
@@ -373,59 +399,86 @@ export async function fetchAllResearchQuotes(
   const result = new Map<string, DailyQuoteSnapshot>()
   const now = Date.now()
   const toFetch: string[] = []
+  const staleToRevalidate: string[] = []
 
   for (const sym of unique) {
     const cached = quoteBatchCache.get(sym)
-    if (!forceRefresh && cached && cached.expiresAt > now) {
+    if (!forceRefresh && cached) {
       result.set(sym, cached.data)
+      if (cached.expiresAt <= now) {
+        staleToRevalidate.push(sym)
+      }
     } else {
       toFetch.push(sym)
     }
   }
 
+  // Stale-While-Revalidate trong RAM: trả ngay giá đang có trong 1ms và tự cập nhật ngầm ở background
+  if (staleToRevalidate.length > 0) {
+    const unqueued = staleToRevalidate.filter((sym) => !inFlightQuoteBySymbol.has(sym))
+    if (unqueued.length > 0) {
+      void fetchAllResearchQuotes(unqueued, true).catch(() => {})
+    }
+  }
+
   if (toFetch.length > 0) {
     const fetched = await runWithConcurrency(toFetch, 16, async (sym) => {
-      // 1. Ưu tiên 24hMoney
-      const q = await fetchSingle24hMoneyQuote(sym)
-      if (q) return q
-
-      // 2. Dự phòng Entrade 1D (lấy 2 phiên gần nhất)
-      const hist = await fetchDailyCloseHistory(sym, 14, forceRefresh)
-      if (hist.length > 0) {
-        const last = hist[hist.length - 1]
-        const prev = hist.length >= 2 ? hist[hist.length - 2] : null
-        const chg = prev ? Math.round((last.close - prev.close) * 100) / 100 : 0
-        const pct =
-          prev && prev.close > 0
-            ? Math.round(((last.close - prev.close) / prev.close) * 10000) / 100
-            : 0
-        return {
-          symbol: sym,
-          price: last.close,
-          prevClose: prev?.close ?? null,
-          change: chg,
-          changePercent: pct,
-          tradingDate: isoToDdmmyyyy(last.date),
-          tradingDateIso: last.date,
-          tradingTime: null,
-          source: 'entrade' as const,
-        }
+      if (!forceRefresh) {
+        const existing = inFlightQuoteBySymbol.get(sym)
+        if (existing) return existing
       }
 
-      // 3. Dự phòng snapshot tĩnh
-      return fallbackMap.get(sym) ?? null
+      const task = (async (): Promise<DailyQuoteSnapshot | null> => {
+        // 1. Ưu tiên 24hMoney
+        const q = await fetchSingle24hMoneyQuote(sym)
+        if (q) return q
+
+        // 2. Dự phòng Entrade 1D (lấy 2 phiên gần nhất)
+        const hist = await fetchDailyCloseHistory(sym, 14, forceRefresh)
+        if (hist.length > 0) {
+          const last = hist[hist.length - 1]
+          const prev = hist.length >= 2 ? hist[hist.length - 2] : null
+          const chg = prev ? Math.round((last.close - prev.close) * 100) / 100 : 0
+          const pct =
+            prev && prev.close > 0
+              ? Math.round(((last.close - prev.close) / prev.close) * 10000) / 100
+              : 0
+          return {
+            symbol: sym,
+            price: last.close,
+            prevClose: prev?.close ?? null,
+            change: chg,
+            changePercent: pct,
+            tradingDate: isoToDdmmyyyy(last.date),
+            tradingDateIso: last.date,
+            tradingTime: null,
+            source: 'entrade' as const,
+          }
+        }
+
+        // 3. Dự phòng snapshot tĩnh
+        return fallbackMap.get(sym) ?? null
+      })().finally(() => {
+        if (inFlightQuoteBySymbol.get(sym) === task) {
+          inFlightQuoteBySymbol.delete(sym)
+        }
+      })
+
+      inFlightQuoteBySymbol.set(sym, task)
+      return task
     })
 
+    const finishedAt = Date.now()
     for (const item of fetched) {
       if (item) {
         result.set(item.symbol, item)
         quoteBatchCache.set(item.symbol, {
           data: item,
-          expiresAt: now + QUOTE_CACHE_TTL_MS,
+          expiresAt: finishedAt + QUOTE_CACHE_TTL_MS,
         })
       }
     }
-    lastBatchFetchedAt = new Date(now).toISOString()
+    lastBatchFetchedAt = new Date(finishedAt).toISOString()
   }
 
   // Xác định ngày giao dịch mới nhất trong toàn danh mục

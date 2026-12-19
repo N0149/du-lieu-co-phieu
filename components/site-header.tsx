@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Menu,
   TrendingUp,
@@ -28,10 +28,21 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const { isVip, vipUntilFormatted } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [recentTicker, setRecentTicker] = useState<string>('MWG')
+
+  const prefetchOnIntent = useCallback(
+    (href: string) => {
+      if (!href || href === pathname) return
+      try {
+        router.prefetch(href)
+      } catch {}
+    },
+    [pathname, router]
+  )
 
   // Đồng bộ mã xem gần nhất để nút "Doanh nghiệp" luôn dẫn về cổ phiếu bạn đang theo dõi
   useEffect(() => {
@@ -284,6 +295,8 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <Link
             href="/"
             prefetch={false}
+            onMouseEnter={() => prefetchOnIntent('/')}
+            onTouchStart={() => prefetchOnIntent('/')}
             className={cn(
               'flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl text-[10px] sm:text-[10.5px] font-semibold transition-all active:scale-90',
               pathname === '/' || pathname === '/tin-tuc'
@@ -299,6 +312,8 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <Link
             href={`/stock/${recentTicker}`}
             prefetch={false}
+            onMouseEnter={() => prefetchOnIntent(`/stock/${recentTicker}`)}
+            onTouchStart={() => prefetchOnIntent(`/stock/${recentTicker}`)}
             className={cn(
               'flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl text-[10px] sm:text-[10.5px] font-semibold transition-all active:scale-90',
               pathname?.startsWith('/stock') ||
@@ -317,6 +332,8 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <Link
             href="/thi-truong"
             prefetch={false}
+            onMouseEnter={() => prefetchOnIntent('/thi-truong')}
+            onTouchStart={() => prefetchOnIntent('/thi-truong')}
             className={cn(
               'flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl text-[10px] sm:text-[10.5px] font-semibold transition-all active:scale-90',
               pathname?.startsWith('/thi-truong')
@@ -332,6 +349,8 @@ export function SiteHeader({ hideSearch = false }: SiteHeaderProps) {
           <Link
             href="/bao-cao"
             prefetch={false}
+            onMouseEnter={() => prefetchOnIntent('/bao-cao')}
+            onTouchStart={() => prefetchOnIntent('/bao-cao')}
             className={cn(
               'flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl text-[10.5px] font-semibold transition-all active:scale-90',
               pathname?.startsWith('/bao-cao')

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import type { DailyScorePoint } from '@/lib/nghien-cuu-ai-scoring'
 
 interface ScoreSparklineProps {
@@ -18,6 +18,7 @@ export function ScoreSparkline({
   showRefLine = true,
   className = '',
 }: ScoreSparklineProps) {
+  const reactId = useId()
   const computed = useMemo(() => {
     const slice = (points || []).slice(-35)
     if (slice.length < 2) return null
@@ -90,7 +91,7 @@ export function ScoreSparkline({
   }
 
   const strokeColor = computed.isUp ? '#10b981' : '#f59e0b'
-  const fillId = `spark-${computed.first.date}-${computed.last.score}-${width}`
+  const fillId = `spark-${reactId.replace(/:/g, '')}`
 
   return (
     <div

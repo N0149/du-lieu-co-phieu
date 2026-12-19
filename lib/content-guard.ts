@@ -8,7 +8,10 @@ import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
 import { TIER_QUOTAS } from '@/lib/entitlements'
 import { sendDiscordNotification } from '@/lib/discord-notify'
 import type { UserAuthProfile } from '@/lib/article-interactions-service'
-import type { NghienCuuAiDetail } from '@/lib/nghien-cuu-ai-service'
+import {
+  sanitizeNghienCuuAiReportForPublic,
+  type NghienCuuAiDetail,
+} from '@/lib/nghien-cuu-ai-service'
 import type { BctcReportData } from '@/lib/bctc-service'
 import type { BctnReportData } from '@/lib/bctn-service'
 import type { AgmReportData } from '@/lib/agm-service'
@@ -139,10 +142,11 @@ export function buildLockedAiPreviewHtml(summary?: string | null): string {
 }
 
 export function sanitizeNghienCuuAiPreview(report: NghienCuuAiDetail): NghienCuuAiDetail & { isLockedPreview: true } {
+  const safeBase = sanitizeNghienCuuAiReportForPublic(report)
   return {
-    ...report,
+    ...safeBase,
     markdown: '',
-    contentHtml: buildLockedAiPreviewHtml(report.summary),
+    contentHtml: buildLockedAiPreviewHtml(safeBase.summary),
     isLockedPreview: true,
   }
 }

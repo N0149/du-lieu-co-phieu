@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Newspaper,
   TrendingUp,
@@ -171,14 +171,28 @@ interface VerticalSidebarNavProps {
   className?: string
 }
 
+const prefetchedSidebarRoutes = new Set<string>()
+
 export function VerticalSidebarNav({
   collapsed,
   onToggleCollapse,
   className,
 }: VerticalSidebarNavProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const [pendingHref, setPendingHref] = useState<string | null>(null)
   const [recentTicker, setRecentTicker] = useState<string>('MWG')
+
+  const handlePrefetch = useCallback(
+    (href: string) => {
+      if (!href || href === pathname || prefetchedSidebarRoutes.has(href)) return
+      prefetchedSidebarRoutes.add(href)
+      try {
+        router.prefetch(href)
+      } catch {}
+    },
+    [pathname, router]
+  )
 
   useEffect(() => {
     setPendingHref(null)
@@ -263,6 +277,8 @@ export function VerticalSidebarNav({
                     key={item.href}
                     href={resolvedHref}
                     prefetch={false}
+                    onMouseEnter={() => handlePrefetch(resolvedHref)}
+                    onFocus={() => handlePrefetch(resolvedHref)}
                     onClick={() => setPendingHref(resolvedHref)}
                     className={cn(
                       'group relative flex items-center rounded-lg text-xs font-medium transition-all',

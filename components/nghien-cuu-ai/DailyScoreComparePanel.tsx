@@ -3,14 +3,8 @@
 import { useState, useMemo } from 'react'
 import {
   TrendingUp,
-  TrendingDown,
   RotateCcw,
-  Plus,
-  X,
   Sliders,
-  Award,
-  ShieldCheck,
-  Sparkles,
   BookOpen,
 } from 'lucide-react'
 import type { NghienCuuAiReport } from '@/lib/nghien-cuu-ai-service'
@@ -386,7 +380,7 @@ export function DailyScoreComparePanel({
           <div className="rounded-xl border border-purple-500/25 bg-purple-500/5 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-purple-300">
-                Giả lập Hệ số Quản trị G-Score theo nhận định cá nhân (0.50 – 1.20)
+                Giả lập Hệ số Quản trị G-Score theo nhận định cá nhân (0.00 – 1.20 · hỗ trợ V3.0)
               </span>
               {hasCustomG && (
                 <button
@@ -402,31 +396,58 @@ export function DailyScoreComparePanel({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {activeComputed.map(({ report, color, gScoreUsed }) => {
                 const origG = report.scoringParams?.gScore ?? 1.0
+                const isV3 = report.scoringParams?.modelVersion === 'v3'
                 return (
                   <div
                     key={report.slug}
-                    className="flex items-center gap-2.5 rounded-lg bg-[#141824] px-3 py-2 border border-white/5"
+                    className="flex flex-col gap-1.5 rounded-lg bg-[#141824] px-3 py-2 border border-white/5"
                   >
-                    <span className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                    <span className="font-mono text-xs font-bold text-white w-10">{report.ticker}</span>
-                    <input
-                      type="range"
-                      min={0.5}
-                      max={1.2}
-                      step={0.01}
-                      value={gScoreUsed}
-                      onChange={(e) =>
-                        setCustomGScores((prev) => ({
-                          ...prev,
-                          [report.slug]: parseFloat(e.target.value),
-                        }))
-                      }
-                      className="flex-1 accent-purple-500 cursor-pointer"
-                    />
-                    <span className="font-mono text-xs font-bold text-purple-300 w-10 text-right">
-                      {gScoreUsed.toFixed(2)}
-                    </span>
-                    <span className="text-[10px] text-[#64748B] font-mono">({origG})</span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                      <span className="font-mono text-xs font-bold text-white w-10">{report.ticker}</span>
+                      <input
+                        type="range"
+                        min={isV3 ? 0 : 0.5}
+                        max={isV3 ? 1.0 : 1.2}
+                        step={0.01}
+                        value={gScoreUsed}
+                        onChange={(e) =>
+                          setCustomGScores((prev) => ({
+                            ...prev,
+                            [report.slug]: parseFloat(e.target.value),
+                          }))
+                        }
+                        className="flex-1 accent-purple-500 cursor-pointer"
+                      />
+                      <span className="font-mono text-xs font-bold text-purple-300 w-10 text-right">
+                        {gScoreUsed.toFixed(2)}
+                      </span>
+                      <span className="text-[10px] text-[#64748B] font-mono">({origG})</span>
+                    </div>
+                    {isV3 && (
+                      <div className="flex items-center justify-end gap-1">
+                        {[0, 0.7, 0.85, 1.0].map((tier) => (
+                          <button
+                            key={tier}
+                            type="button"
+                            onClick={() =>
+                              setCustomGScores((prev) => ({
+                                ...prev,
+                                [report.slug]: tier,
+                              }))
+                            }
+                            className={cn(
+                              'rounded px-1.5 py-0.5 text-[10px] font-mono border cursor-pointer transition-colors',
+                              Math.abs(gScoreUsed - tier) < 0.005
+                                ? 'bg-purple-500/30 border-purple-400 text-white font-bold'
+                                : 'bg-white/5 border-white/10 text-[#9EACB9] hover:text-white'
+                            )}
+                          >
+                            {tier.toFixed(2)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )
               })}
@@ -768,7 +789,9 @@ export function DailyScoreComparePanel({
                             ? 'text-emerald-400'
                             : sc != null && sc >= 150
                               ? 'text-blue-400'
-                              : 'text-amber-400'
+                              : sc != null && sc >= 100
+                                ? 'text-amber-400'
+                                : 'text-rose-400'
                         )}
                       >
                         {sc != null ? `${sc.toFixed(1)}đ` : '—'}
@@ -942,26 +965,33 @@ export function DailyScoreComparePanel({
                 ))}
               </tr>
 
-              {/* Động cơ 3: SOTP */}
+              {/* Động cơ 3: SOTP / Mục tiêu 5N (FV5) */}
               <tr>
                 <td className="px-4 py-2.5 text-[#9EACB9] sticky left-0 bg-[#1a1f2c] z-10">
-                  Động cơ 3 · R_SOTP (Upside)
+                  Động cơ 3 · SOTP / FV5 (Upside)
                 </td>
-                {activeComputed.map(({ report, breakdown }) => (
-                  <td
-                    key={report.slug}
-                    className="px-4 py-2.5 text-center border-l border-white/5 font-mono text-amber-300 font-semibold"
-                  >
-                    {breakdown ? `+${breakdown.rSotpPct.toFixed(2)}%` : '—'}
-                    {report.scoringParams && breakdown?.sotpUpsidePct != null && (
-                      <span className="block text-[9.5px] text-[#9EACB9]">
-                        SOTP {report.scoringParams.sotpPerShare.toFixed(1)}k (
-                        {breakdown.sotpUpsidePct > 0 ? '+' : ''}
-                        {breakdown.sotpUpsidePct.toFixed(0)}%)
-                      </span>
-                    )}
-                  </td>
-                ))}
+                {activeComputed.map(({ report, breakdown }) => {
+                  const isExitModel =
+                    breakdown?.modelVersion === 'v3' ||
+                    breakdown?.modelVersion === 'v2.5' ||
+                    breakdown?.modelVersion === 'v2'
+                  const refVal = breakdown?.fv5PerShare ?? report.scoringParams?.sotpPerShare ?? null
+                  return (
+                    <td
+                      key={report.slug}
+                      className="px-4 py-2.5 text-center border-l border-white/5 font-mono text-amber-300 font-semibold"
+                    >
+                      {breakdown ? `+${breakdown.rSotpPct.toFixed(2)}%` : '—'}
+                      {refVal != null && breakdown?.sotpUpsidePct != null && (
+                        <span className="block text-[9.5px] text-[#9EACB9]">
+                          {isExitModel ? 'FV5' : 'SOTP'} {refVal.toFixed(1)}k (
+                          {breakdown.sotpUpsidePct > 0 ? '+' : ''}
+                          {breakdown.sotpUpsidePct.toFixed(0)}%)
+                        </span>
+                      )}
+                    </td>
+                  )
+                })}
               </tr>
 
               {/* Hệ số G-Score */}

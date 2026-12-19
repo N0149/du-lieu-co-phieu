@@ -1,10 +1,7 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { marked } from 'marked'
-import nghienCuuAiSnapshotFallback from '@/data/nghien_cuu_ai_snapshot.json'
-import scoringParamsFallback from '@/data/nghien_cuu_ai_scoring_params.json'
-import updatesFallback from '@/data/nghien_cuu_ai_updates.json'
-import { createLiveJsonReader } from './live-json-cache'
+import { readLiveJsonFile } from './live-json-cache'
 import { ensureFreshR2Manifest, fetchR2Text, listR2KeysByPrefix } from './r2-client'
 import {
   computeThreeEngineScore,
@@ -37,18 +34,16 @@ export {
   type SlugUpdateHistory,
 }
 
-const getLiveNghienCuuAiSnapshot = createLiveJsonReader<any[]>(
-  'data/nghien_cuu_ai_snapshot.json',
-  nghienCuuAiSnapshotFallback as any[],
-)
-const getLiveScoringParams = createLiveJsonReader<Record<string, ScoringModelParams>>(
-  'data/nghien_cuu_ai_scoring_params.json',
-  scoringParamsFallback as Record<string, ScoringModelParams>,
-)
-const getLiveUpdatesMap = createLiveJsonReader<Record<string, SlugUpdateHistory>>(
-  'data/nghien_cuu_ai_updates.json',
-  updatesFallback as Record<string, SlugUpdateHistory>,
-)
+const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
+const SNAPSHOT_FILE = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'nghien_cuu_ai_snapshot.json')
+const SCORING_PARAMS_FILE = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'nghien_cuu_ai_scoring_params.json')
+const UPDATES_FILE = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'nghien_cuu_ai_updates.json')
+
+const getLiveNghienCuuAiSnapshot = (): any[] => readLiveJsonFile<any[]>(SNAPSHOT_FILE, [], 15_000)
+const getLiveScoringParams = (): Record<string, ScoringModelParams> =>
+  readLiveJsonFile<Record<string, ScoringModelParams>>(SCORING_PARAMS_FILE, {}, 15_000)
+const getLiveUpdatesMap = (): Record<string, SlugUpdateHistory> =>
+  readLiveJsonFile<Record<string, SlugUpdateHistory>>(UPDATES_FILE, {}, 15_000)
 
 export interface NghienCuuAiReport {
   slug: string
@@ -96,6 +91,10 @@ export interface NghienCuuAiReport {
   updateEvents?: ScoreUpdateEvent[] // Sắp xếp mới nhất lên trên cùng
   latestUpdate?: ScoreUpdateEvent | null
   totalFundamentalDelta?: number | null // Tổng Δ điểm nội tại cộng dồn qua các sự kiện
+
+  // Cờ hiển thị an toàn cho giao diện công khai (không lộ số điểm VIP)
+  hasScore?: boolean
+  modelVersion?: 'v1' | 'v2' | 'v2.5' | 'v3' | null
 }
 
 export interface NghienCuuAiDetail extends NghienCuuAiReport {
@@ -116,7 +115,150 @@ export interface NghienCuuAiKpis {
   fetchedAt?: string
 }
 
-const CONTENT_DIR = path.join(process.cwd(), 'content', 'nghien_cuu_ai')
+const CONTENT_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'content', 'nghien_cuu_ai')
+const mdHtmlCache = new Map<string, { mtimeMs: number; markdown: string; contentHtml: string }>()
+
+/**
+ * Làm sạch tiêu đề báo cáo cho người dùng chưa nâng VIP / Googlebot SEO (ẩn điểm số định giá).
+ */
+export function sanitizeReportTitleForPublic(title: string | null | undefined): string {
+  const clean = String(title || '')
+    .replace(/\.docx$/i, '')
+    .trim()
+  if (!clean) return 'Báo cáo nghiên cứu chuyên sâu AI'
+  return clean
+    .replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:[.,]\d+)?)/gi, '· Định giá chuyên sâu (VIP)')
+    .replace(/\b(\d{2,3}(?:[.,]\d+)?)\s*điểm\b/gi, '🔒 ??? điểm')
+}
+
+/**
+ * Làm sạch tóm tắt báo cáo cho người dùng chưa nâng VIP / SEO meta (che toàn bộ điểm số, CAGR, SOTP/FV5, upside).
+ */
+export function sanitizeReportSummaryForPublic(
+  summary: string | null | undefined,
+  ticker?: string | null
+): string {
+  const raw = String(summary || '').trim()
+  const sym = (ticker || '').toUpperCase().trim()
+  if (!raw) {
+    return sym && sym !== 'MACRO'
+      ? `Báo cáo nghiên cứu chuyên sâu 5 trụ cột forensic, rà soát nợ vay, dòng tiền và định giá lãi kép cho cổ phiếu ${sym}.`
+      : 'Tài liệu phương pháp và quy trình phân tích cổ phiếu chuyên sâu.'
+  }
+  if (sym === 'MACRO') return raw
+
+  const redacted = raw
+    .replace(/đạt\s*[\d.,]+\s*điểm/gi, 'đạt [🔒 Điểm VIP]')
+    .replace(/\b\d{2,3}(?:[.,]\d+)?\s*điểm\b/gi, '[🔒 Điểm VIP]')
+    .replace(/(?:CAGR|lãi kép)[^,.;)]*\d+(?:[.,]\d+)?%/gi, 'CAGR [🔒 VIP]')
+    .replace(/(?:FV5|SOTP|giá mục tiêu|mục tiêu 5 năm|upside)[^,.;)]*\d[\d.,]*\s*(?:k|đ|đồng|%|VNĐ)?/gi, '[🔒 Định giá VIP]')
+    .replace(/tăng\s*[+-]?\d+(?:[.,]\d+)?%/gi, 'upside [🔒 VIP]')
+
+  return redacted.length > 260 ? `${redacted.slice(0, 257).trimEnd()}...` : redacted
+}
+
+/**
+ * Loại bỏ toàn bộ dữ liệu định giá VIP khỏi 1 bản ghi NghienCuuAiReport trước khi gửi cho Guest/Free hoặc ISR HTML.
+ */
+export function sanitizeNghienCuuAiReportForPublic(report: NghienCuuAiReport): NghienCuuAiReport {
+  const hasScore = Boolean(report.hasScore ?? (report.currentScore != null || report.score != null))
+  const modelVersion =
+    report.modelVersion ??
+    report.currentBreakdown?.modelVersion ??
+    report.scoringParams?.modelVersion ??
+    null
+
+  return {
+    ...report,
+    title: sanitizeReportTitleForPublic(report.title),
+    displayTitle: sanitizeReportTitleForPublic(report.displayTitle || report.title),
+    summary: sanitizeReportSummaryForPublic(report.summary, report.ticker),
+    score: null,
+    classification: null,
+    targetPrice: null,
+    upside: null,
+    currentScore: null,
+    scoreDelta: null,
+    currentClassification: null,
+    scoringParams: null,
+    currentBreakdown: null,
+    baseBreakdown: null,
+    prevDayScore: null,
+    dailyScoreDelta: null,
+    scoreDelta1W: null,
+    scoreDelta1M: null,
+    recentScoreHistory: undefined,
+    updateHistory: null,
+    updateEvents: [],
+    latestUpdate: null,
+    totalFundamentalDelta: null,
+    hasScore,
+    modelVersion,
+  }
+}
+
+/**
+ * Ẩn các chỉ số lộ top cổ phiếu trong KPI khi gửi cho Guest/Free/ISR.
+ */
+export function sanitizeNghienCuuAiKpisForPublic(kpis: NghienCuuAiKpis): NghienCuuAiKpis {
+  return {
+    ...kpis,
+    avgScore: '🔒',
+    maxScore: '🔒',
+    topReport: undefined,
+  }
+}
+
+function parseReportDateMs(dateStr: string | null | undefined): number {
+  if (!dateStr) return 0
+  const s = String(dateStr).trim()
+  if (s.includes('/')) {
+    const [d, m, y] = s.split('/')
+    const t = Date.UTC(Number(y), Number(m) - 1, Number(d))
+    return isNaN(t) ? 0 : t
+  }
+  const t = Date.parse(s)
+  return isNaN(t) ? 0 : t
+}
+
+/**
+ * Đảm bảo KHÔNG bỏ sót mã cổ phiếu nào ở chế độ "Mỗi mã 1 bản mới nhất" (primaryOnly=true):
+ * - Các mã chưa có entry `isPrimaryForTicker=true` trong scoring_params sẽ tự chọn bản mới nhất làm primary.
+ * - Các bài Chuyên đề quy trình (`MACRO`) cũng được giữ hiển thị.
+ */
+function ensurePrimaryCoverage(reports: NghienCuuAiReport[]): NghienCuuAiReport[] {
+  const tickersWithPrimary = new Set<string>()
+  const byTicker = new Map<string, NghienCuuAiReport[]>()
+
+  for (const r of reports) {
+    const t = (r.ticker || '').toUpperCase().trim()
+    if (!t || t === 'MACRO') {
+      r.isPrimaryForTicker = true
+      continue
+    }
+    if (r.isPrimaryForTicker) {
+      tickersWithPrimary.add(t)
+    }
+    const bucket = byTicker.get(t)
+    if (bucket) bucket.push(r)
+    else byTicker.set(t, [r])
+  }
+
+  for (const [ticker, list] of byTicker.entries()) {
+    if (tickersWithPrimary.has(ticker) || list.length === 0) continue
+    const best = [...list].sort((a, b) => {
+      const scoreA = a.currentScore ?? a.score
+      const scoreB = b.currentScore ?? b.score
+      if ((scoreB != null) !== (scoreA != null)) return scoreB != null ? 1 : -1
+      const dateDiff = parseReportDateMs(b.date) - parseReportDateMs(a.date)
+      if (dateDiff !== 0) return dateDiff
+      return (b.charCount || 0) - (a.charCount || 0)
+    })[0]
+    best.isPrimaryForTicker = true
+  }
+
+  return reports
+}
 
 function round1(n: number): number {
   return Math.round(n * 10) / 10
@@ -326,11 +468,13 @@ function hydrateReport(
     updateEvents,
     latestUpdate,
     totalFundamentalDelta,
+    hasScore: currentScore != null || baseScore != null,
+    modelVersion: currentBreakdown?.modelVersion ?? params?.modelVersion ?? null,
   } as NghienCuuAiReport
 }
 
 /**
- * Lấy danh sách báo cáo đồng bộ (dùng fallback snapshot tĩnh + công thức 3 động cơ chính xác).
+ * Lấy danh sách báo cáo đồng bộ (dùng fallback snapshot đĩa + công thức 3 động cơ chính xác).
  * Giữ tương thích hoàn toàn cho các caller đồng bộ (sitemap, report-stocks, v.v.).
  */
 export function getAllNghienCuuAiReports(): NghienCuuAiReport[] {
@@ -344,7 +488,7 @@ export function getAllNghienCuuAiReports(): NghienCuuAiReport[] {
     uniqueReports.push(hydrateReport(r, quoteMap))
   }
 
-  return uniqueReports
+  return ensurePrimaryCoverage(uniqueReports)
 }
 
 /**
@@ -407,6 +551,8 @@ export async function getAllNghienCuuAiReportsLive(options?: {
     uniqueReports.push(hydrateReport(r, quotes, historyMap))
   }
 
+  ensurePrimaryCoverage(uniqueReports)
+
   const kpis = getNghienCuuAiKpisFromReports(uniqueReports, {
     latestTradingDate,
     fetchedAt,
@@ -421,12 +567,29 @@ export async function getAllNghienCuuAiReportsLive(options?: {
 }
 
 /**
- * Đọc nội dung Markdown của 1 báo cáo (local hoặc R2)
+ * Đọc file Markdown local và cache cả HTML đã render theo mtimeMs (0ms trên VPS).
  */
-async function loadReportMarkdownAsync(report: NghienCuuAiReport): Promise<string> {
-  const filePath = path.join(CONTENT_DIR, `${report.slug}.md`)
-  if (fs.existsSync(filePath)) {
-    return fs.readFileSync(filePath, 'utf-8')
+function readCachedLocalMarkdownAndHtml(filePath: string): { markdown: string; contentHtml: string } | null {
+  try {
+    const stat = fs.statSync(filePath)
+    const cached = mdHtmlCache.get(filePath)
+    if (cached && cached.mtimeMs === stat.mtimeMs) {
+      return { markdown: cached.markdown, contentHtml: cached.contentHtml }
+    }
+    const markdown = fs.readFileSync(filePath, 'utf-8')
+    const contentHtml = formatReportMarkdownToHtml(markdown)
+    mdHtmlCache.set(filePath, { mtimeMs: stat.mtimeMs, markdown, contentHtml })
+    return { markdown, contentHtml }
+  } catch {
+    return null
+  }
+}
+
+function findLocalMarkdownFile(report: NghienCuuAiReport): string | null {
+  const safeSlug = String(report.slug || '').replace(/[^a-zA-Z0-9._-]/g, '')
+  if (safeSlug) {
+    const exactPath = path.join(/*turbopackIgnore: true*/ CONTENT_DIR, `${safeSlug}.md`)
+    if (fs.existsSync(exactPath)) return exactPath
   }
   if (fs.existsSync(CONTENT_DIR)) {
     const candidateFiles = fs.readdirSync(CONTENT_DIR)
@@ -434,8 +597,23 @@ async function loadReportMarkdownAsync(report: NghienCuuAiReport): Promise<strin
       (f) => f.includes(report.slug) || (report.ticker && f.startsWith(report.ticker))
     )
     if (matched) {
-      return fs.readFileSync(path.join(CONTENT_DIR, matched), 'utf-8')
+      return path.join(/*turbopackIgnore: true*/ CONTENT_DIR, matched)
     }
+  }
+  return null
+}
+
+/**
+ * Đọc nội dung Markdown + HTML của 1 báo cáo (ưu tiên cache RAM local theo mtimeMs, fallback R2)
+ */
+async function loadReportContentAsync(report: NghienCuuAiReport): Promise<{
+  markdown: string
+  contentHtml: string
+}> {
+  const localFile = findLocalMarkdownFile(report)
+  if (localFile) {
+    const hit = readCachedLocalMarkdownAndHtml(localFile)
+    if (hit) return hit
   }
 
   let markdown = (await fetchR2Text(`content/nghien_cuu_ai/${report.slug}.md`)) || ''
@@ -449,7 +627,10 @@ async function loadReportMarkdownAsync(report: NghienCuuAiReport): Promise<strin
       markdown = (await fetchR2Text(matchedKey)) || ''
     }
   }
-  return markdown
+  return {
+    markdown,
+    contentHtml: formatReportMarkdownToHtml(markdown),
+  }
 }
 
 /**
@@ -464,31 +645,20 @@ export function getNghienCuuAiReportBySlug(slug: string): NghienCuuAiDetail | nu
 
   if (!report) return null
 
-  const filePath = path.join(CONTENT_DIR, `${report.slug}.md`)
-  let markdown = ''
-  if (fs.existsSync(filePath)) {
-    markdown = fs.readFileSync(filePath, 'utf-8')
-  } else if (fs.existsSync(CONTENT_DIR)) {
-    const candidateFiles = fs.readdirSync(CONTENT_DIR)
-    const matched = candidateFiles.find(
-      (f) => f.includes(report.slug) || f.startsWith(report.ticker || 'NONE')
-    )
-    if (matched) {
-      markdown = fs.readFileSync(path.join(CONTENT_DIR, matched), 'utf-8')
-    }
-  }
-
-  const contentHtml = formatReportMarkdownToHtml(markdown)
+  const localFile = findLocalMarkdownFile(report)
+  const loaded = localFile
+    ? readCachedLocalMarkdownAndHtml(localFile)
+    : null
 
   return {
     ...report,
-    markdown,
-    contentHtml,
+    markdown: loaded?.markdown ?? '',
+    contentHtml: loaded?.contentHtml ?? '',
   }
 }
 
 /**
- * Lấy báo cáo theo slug (async, hỗ trợ R2 + giá & điểm live hôm nay + chuỗi lịch sử ngày 90 ngày)
+ * Lấy báo cáo theo slug (async, hỗ trợ cache RAM local + R2 + giá & điểm live hôm nay + chuỗi lịch sử ngày 90 ngày)
  */
 export async function getNghienCuuAiReportBySlugAsync(
   slug: string
@@ -526,8 +696,7 @@ export async function getNghienCuuAiReportBySlugAsync(
   }
 
   const report = hydrateReport(raw, quoteMap, historyMap)
-  const markdown = await loadReportMarkdownAsync(report)
-  const contentHtml = formatReportMarkdownToHtml(markdown)
+  const { markdown, contentHtml } = await loadReportContentAsync(report)
 
   return {
     ...report,
@@ -554,7 +723,12 @@ export function getNghienCuuAiKpisFromReports(
   meta?: { latestTradingDate?: string | null; fetchedAt?: string }
 ): NghienCuuAiKpis {
   const total = list.length
-  const primaryScored = list.filter((r) => r.isPrimaryForTicker && (r.currentScore ?? r.score) != null)
+  const primaryScored = list.filter(
+    (r) =>
+      r.isPrimaryForTicker &&
+      (r.ticker || '').toUpperCase() !== 'MACRO' &&
+      (r.currentScore ?? r.score) != null
+  )
   const effectiveList = primaryScored.length > 0 ? primaryScored : list
 
   const superAttractive = effectiveList.filter(
