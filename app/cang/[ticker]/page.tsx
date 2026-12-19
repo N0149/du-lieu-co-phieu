@@ -9,6 +9,7 @@ import {
   getDashboardSummary,
   formatDWT,
   formatCalls,
+  NON_LISTED_MARITIME_TICKERS,
 } from '@/lib/maritime'
 import { PortThroughputChart } from '@/components/cang-bien/PortThroughputChart'
 import { YoYThroughputComparison } from '@/components/cang-bien/YoYThroughputComparison'
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const canonicalPath = `/cang/${intel.ticker.toLowerCase()}`
   return {
-    title: `${intel.name} (${intel.ticker}) — Sản lượng tàu, Trọng tải DWT, Thị phần | Dữ liệu Cảng biển`,
+    title: `${intel.name} (${intel.ticker}) — Sản lượng tàu, Trọng tải DWT | Cảng Biển & Vận Tải Biển`,
     description: `Số liệu vận hành ${intel.name} (${intel.ticker}): Lượt tàu qua cảng, trọng tải DWT, các bến quản lý, khung giá bốc dỡ và phân tích biên lợi nhuận gộp BCTC.`,
     alternates: {
       canonical: canonicalPath,
@@ -84,10 +85,10 @@ export default async function StockPortDetailPage({ params }: Props) {
   ])
   const isLoggedIn = Boolean(authUser)
   const isVip = isVipUser(authUser)
+  const isListedStock = !NON_LISTED_MARITIME_TICKERS.has(intel.ticker.toUpperCase())
 
   const monthlyData = intel.free?.monthly || []
   const berths = intel.berths || []
-  const berthNav = intel.berth_nav || []
 
   // Filter live calls for this stock
   const tickerCalls = (summary?.recent_port_calls || []).filter(
@@ -141,7 +142,7 @@ export default async function StockPortDetailPage({ params }: Props) {
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <Link href="/cang-bien" className="hover:text-slate-200 transition-colors">
-                Cảng Biển
+                Cảng Biển &amp; Vận Tải Biển
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <span className="text-teal-400 font-bold">{intel.ticker}</span>
@@ -179,13 +180,20 @@ export default async function StockPortDetailPage({ params }: Props) {
               </p>
             </div>
 
-            <Link
-              href={`/stock/${intel.ticker.toLowerCase()}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 px-4 py-2 text-xs font-black shadow-md shadow-teal-500/20 hover:brightness-110 transition-all shrink-0 self-start md:self-center"
-            >
-              <span>Xem BCTC &amp; Định Giá {intel.ticker}</span>
-              <ExternalLink className="size-4" />
-            </Link>
+            {isListedStock ? (
+              <Link
+                href={`/stock/${intel.ticker.toUpperCase()}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 px-4 py-2 text-xs font-black shadow-md shadow-teal-500/20 hover:brightness-110 transition-all shrink-0 self-start md:self-center"
+              >
+                <span>Xem BCTC &amp; Định Giá {intel.ticker}</span>
+                <ExternalLink className="size-4" />
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-semibold text-slate-300 shrink-0 self-start md:self-center">
+                <Anchor className="size-3.5 text-teal-400" />
+                <span>Cảng chuyên dùng chưa niêm yết</span>
+              </span>
+            )}
           </div>
 
           {/* Scope Note */}
@@ -200,15 +208,25 @@ export default async function StockPortDetailPage({ params }: Props) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-1">
             {/* KPI 1 */}
             <div className="rounded-2xl border border-[#1e2430] bg-[#161a22] p-4 shadow-xl shadow-black/30 backdrop-blur-sm hover:border-teal-500/40 transition-all">
-              <div className="text-xs text-slate-400 font-semibold flex items-center justify-between">
+              <div className="text-xs text-slate-400 font-semibold flex items-center justify-between gap-1">
                 <span>Tháng gần nhất ({latestMonth?.ym || '—'})</span>
-                <span className="size-2 rounded-full bg-teal-400" />
+                {latestMonth?.partial ? (
+                  <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 text-[9px] font-bold text-amber-300">
+                    Đang chạy
+                  </span>
+                ) : (
+                  <span className="size-2 rounded-full bg-teal-400" />
+                )}
               </div>
               <div className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-emerald-300 mt-1.5 tracking-tight">
                 {(latestMonth?.in || 0) + (latestMonth?.out || 0)} lượt
               </div>
               <div className="text-[11px] text-teal-400 font-semibold mt-0.5">
-                {latestDwt > 0 ? formatDWT(latestDwt) : `Vào: ${latestMonth?.in || 0} | Ra: ${latestMonth?.out || 0}`}
+                {latestDwt > 0
+                  ? formatDWT(latestDwt)
+                  : latestMonth?.partial
+                    ? `Tháng chưa đóng sổ · Vào: ${latestMonth?.in || 0}`
+                    : `Vào: ${latestMonth?.in || 0} | Ra: ${latestMonth?.out || 0}`}
               </div>
             </div>
 
@@ -300,10 +318,17 @@ export default async function StockPortDetailPage({ params }: Props) {
 
               <div className="space-y-2.5">
                 {safeBerths.map((bName, idx) => {
+                  const lowerB = bName.toLowerCase()
                   const isDeepSea =
-                    bName.toLowerCase().includes('lạch huyện') ||
-                    bName.toLowerCase().includes('gemalink') ||
-                    bName.toLowerCase().includes('tiên sa')
+                    lowerB.includes('lạch huyện') ||
+                    lowerB.includes('hict') ||
+                    lowerB.includes('htit') ||
+                    lowerB.includes('gemalink') ||
+                    lowerB.includes('cái mép') ||
+                    lowerB.includes('cmit') ||
+                    lowerB.includes('tcit') ||
+                    lowerB.includes('ssit') ||
+                    lowerB.includes('tiên sa')
                   return (
                     <div
                       key={idx}

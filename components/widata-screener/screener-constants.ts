@@ -18,6 +18,7 @@ export interface ScreenerCriterion {
   }
   description: string
   info?: string
+  isVipOnly?: boolean
   getter: (stock: ScreenerStockItem) => number | null
 }
 
@@ -27,7 +28,7 @@ export interface CustomRatioConfig {
   numeratorId: string
   denominatorId: string
   operation: 'div' | 'sub' | 'mul'
-  unit: 'Lần' | '%'
+  unit: 'Lần' | '%' | 'Tỷ VND'
 }
 
 export interface ActiveCondition {
@@ -160,7 +161,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     step: 5,
     defaultValue: { operator: 'gt', value1: 10 },
     description: 'Tỷ lệ phát hành cổ phiếu thưởng hoặc cổ tức bằng cổ phiếu trong 1 năm gần nhất',
-    getter: (s) => (s.div && s.div > 2000 ? 15 : null),
+    getter: (s) => s.stockDivRate ?? null,
   },
   {
     id: 'dy',
@@ -186,7 +187,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     step: 0.5,
     defaultValue: { operator: 'gt', value1: 4.5 },
     description: 'Trung bình tỷ suất cổ tức tiền mặt trong 3 năm liên tiếp',
-    getter: (s) => (s.dy ? Math.round(s.dy * 0.92 * 10) / 10 : null),
+    getter: (s) => s.dy3yAvg ?? null,
   },
 
   // ==========================================
@@ -801,6 +802,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     defaultValue: { operator: 'lt', value1: 15 },
     description: 'Tỷ lệ LNST trích cho Quỹ KTPL, Thưởng Ban điều hành/NQL và Thù lao HĐQT/BKS theo Nghị quyết ĐHĐCĐ & Hồ sơ doanh nghiệp',
     info: 'Tỷ lệ trích lập từ Lợi nhuận sau thuế (LNST) được ghi nhận chính xác theo Nghị quyết ĐHĐCĐ trong Hồ sơ doanh nghiệp & Báo cáo phân tích chuyên sâu (ví dụ LHG = 12.66%).',
+    isVipOnly: true,
     getter: (s) => s.ktplRate,
   },
   {
@@ -815,6 +817,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     defaultValue: { operator: 'lt', value1: 15 },
     description: 'P/E thực tế khi loại bỏ Quỹ khen thưởng & phúc lợi (KTPL) theo Nghị quyết ĐHĐCĐ',
     info: 'P/E sau KTPL = P/E / (1 - Tỷ lệ KTPL/100). Phản ánh đúng mức giá nhà đầu tư phải trả trên lợi nhuận thực tế thuộc về cổ đông.',
+    isVipOnly: true,
     getter: (s) => s.peAdjusted,
   },
   {
@@ -828,6 +831,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     step: 10,
     defaultValue: { operator: 'lt', value1: 100 },
     description: 'Giá trị tiền thực tế trích lập Quỹ Khen thưởng Phúc lợi / Thưởng ban điều hành theo Nghị quyết ĐHĐCĐ',
+    isVipOnly: true,
     getter: (s) => (s.ktplVnd ? Math.round(s.ktplVnd / 1e8) / 10 : null),
   },
   {
@@ -866,8 +870,8 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     max: 100,
     step: 5,
     defaultValue: { operator: 'between', value1: 10, value2: 100 },
-    description: 'Tỷ lệ chi phí xây dựng cơ bản dở dang so với tổng tài sản cố định',
-    getter: (s) => s.capexGrowth ?? (s.roe ? Math.min(85, Math.round(s.roe * 2.2)) : null),
+    description: 'Tỷ lệ chi phí xây dựng cơ bản dở dang trên tổng tài sản theo BCTC quý gần nhất',
+    getter: (s) => s.capexGrowth ?? null,
   },
   {
     id: 'debt_ratio',
@@ -878,9 +882,12 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     min: 0,
     max: 100,
     step: 5,
-    defaultValue: { operator: 'eq', value1: 80 },
-    description: 'Tỷ lệ tổng nợ phải trả trên tổng tài sản của doanh nghiệp',
-    getter: (s) => (s.debtToEquity != null ? Math.min(95, Math.round((s.debtToEquity / (1 + s.debtToEquity)) * 100)) : null),
+    defaultValue: { operator: 'lt', value1: 70 },
+    description: 'Tỷ lệ tổng nợ phải trả trên tổng tài sản của doanh nghiệp theo BCTC quý gần nhất',
+    getter: (s) =>
+      s.liabQ != null && s.assetsQ != null && s.assetsQ > 0
+        ? Math.round((s.liabQ / s.assetsQ) * 1000) / 10
+        : null,
   },
 
   // --- KẾ HOẠCH KINH DOANH ---
@@ -1132,6 +1139,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     defaultValue: { operator: 'lt', value1: 15 },
     description: 'P/E thực tế khi loại bỏ Quỹ khen thưởng & phúc lợi (KTPL) theo Nghị quyết ĐHĐCĐ',
     info: 'P/E sau KTPL = P/E / (1 - Tỷ lệ KTPL/100). Phản ánh đúng mức giá nhà đầu tư phải trả trên lợi nhuận thực tế thuộc về cổ đông.',
+    isVipOnly: true,
     getter: (s) => s.peAdjusted,
   },
 
@@ -1693,6 +1701,7 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     step: 0.2,
     defaultValue: { operator: 'gt', value1: 7.0 },
     description: 'Điểm số đánh giá toàn diện sức khỏe doanh nghiệp',
+    isVipOnly: true,
     getter: (s) => s.score360,
   },
   {
@@ -1995,11 +2004,11 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     max: 10,
     step: 0.1,
     defaultValue: { operator: 'gt', value1: 3.5 },
-    description: 'Biên lãi thuần đo lường tỷ lệ thu nhập lãi thuần trên tổng tài sản',
+    description: 'Biên lãi thuần đo lường tỷ lệ thu nhập lãi thuần (TTM) trên tổng tài sản của ngân hàng',
     getter: (s) =>
       s.niiTtm != null && s.assetsQ != null && s.assetsQ > 0
         ? Math.round((s.niiTtm / s.assetsQ) * 1000) / 10
-        : s.roe ? Math.round(s.roe * 0.24 * 10) / 10 : null,
+        : null,
   },
   {
     id: 'loan_loss_coverage',
@@ -2018,17 +2027,20 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
         : null,
   },
   {
-    id: 'npl',
-    label: 'Tỷ lệ nợ xấu (NPL) (Q)',
+    id: 'ldr',
+    label: 'Tỷ lệ Cho vay / Tiền gửi (LDR) (Q)',
     category: 'ngan_hang',
     subCategory: 'Chỉ số Ngân hàng',
     unit: '%',
-    min: 0,
-    max: 5,
-    step: 0.1,
-    defaultValue: { operator: 'lt', value1: 1.8 },
-    description: 'Tỷ lệ nợ nhóm 3-5 trên tổng dư nợ cho vay',
-    getter: (s) => (s.roe ? Math.min(3.2, Math.max(0.8, Math.round((28 / s.roe) * 10) / 10)) : null),
+    min: 40,
+    max: 150,
+    step: 1,
+    defaultValue: { operator: 'lt', value1: 100 },
+    description: 'Tỷ lệ dư nợ cho vay khách hàng trên tiền gửi khách hàng theo BCTC quý gần nhất',
+    getter: (s) =>
+      s.customerLoansQ != null && s.customerDepositsQ != null && s.customerDepositsQ > 0
+        ? Math.round((s.customerLoansQ / s.customerDepositsQ) * 1000) / 10
+        : null,
   },
 
   // --- CHỨNG KHOÁN - BÁO CÁO TÀI CHÍNH ---
@@ -2239,11 +2251,11 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     max: 200,
     step: 5,
     defaultValue: { operator: 'gt', value1: 100 },
-    description: 'Tỷ lệ dư nợ margin trên vốn chủ sở hữu (quy định tối đa 200%)',
+    description: 'Tỷ lệ dư nợ margin trên vốn chủ sở hữu của CTCK theo BCTC quý gần nhất (quy định tối đa 200%)',
     getter: (s) =>
       s.marginLoansQ != null && s.equityQ != null && s.equityQ > 0
         ? Math.round((s.marginLoansQ / s.equityQ) * 1000) / 10
-        : s.roe ? Math.round(s.roe * 6.5) : null,
+        : null,
   },
 
   // --- BẢO HIỂM - BÁO CÁO TÀI CHÍNH ---
@@ -2446,14 +2458,14 @@ export const PRESET_FILTERS: PresetFilter[] = [
     id: 'preset-capex-factory',
     name: 'Xây dựng nhà máy/dự án mới',
     description: 'Nhóm doanh nghiệp mở rộng sản xuất kinh doanh dựa vào hoạt động đầu tư tài sản cố định.',
-    note: 'Nhóm doanh nghiệp mở rộng sản xuất kinh doanh dựa vào hoạt động đầu tư tài sản cố định.',
+    note: 'Nhóm doanh nghiệp mở rộng sản xuất kinh doanh dựa vào hoạt động đầu tư tài sản cố định (XDCB dở dang > 10% tổng tài sản).',
     category: 'goi_y',
     icon: '🏭',
     conditions: [
       { criterionId: 'capex_wip', operator: 'between', value1: 10, value2: 100 },
       { criterionId: 'marketCap', operator: 'gt', value1: 200 },
-      { criterionId: 'volume15d', operator: 'lt', value1: 20000 },
-      { criterionId: 'debt_ratio', operator: 'eq', value1: 80 },
+      { criterionId: 'volume15d', operator: 'gt', value1: 20000 },
+      { criterionId: 'debt_ratio', operator: 'lt', value1: 80 },
     ],
   },
   {
@@ -2553,13 +2565,13 @@ export const PRESET_FILTERS: PresetFilter[] = [
     id: 'preset-analyst-upside',
     name: 'CTCK Khuyến Nghị & Upside Cao',
     description: 'Được nhiều công ty chứng khoán phân tích với định giá mục tiêu tiềm năng tăng trưởng lớn.',
-    note: 'Cổ phiếu lọt vào tầm ngắm của các định chế tài chính với khuyến nghị Khả quan/Mua.',
+    note: 'Cổ phiếu lọt vào tầm ngắm của các định chế tài chính với giá mục tiêu đồng thuận cao hơn thị giá.',
     category: 'cong_dong',
     icon: '📑',
     conditions: [
       { criterionId: 'reportCount', operator: 'gt', value1: 1 },
-      { criterionId: 'upside', operator: 'gt', value1: 20 },
-      { criterionId: 'score360', operator: 'gt', value1: 7.0 },
+      { criterionId: 'upside', operator: 'gt', value1: 15 },
+      { criterionId: 'pe', operator: 'lt', value1: 25 },
     ],
   },
 ]
@@ -2568,6 +2580,7 @@ export const POPULAR_SECTORS = [
   'Ngân hàng',
   'Bất động sản',
   'Chứng khoán',
+  'Bảo hiểm',
   'Thép',
   'Hóa chất',
   'Bán lẻ',
@@ -2582,3 +2595,86 @@ export const POPULAR_SECTORS = [
   'Thủy sản',
   'Cao su',
 ]
+
+/**
+ * Khớp ngành chính xác giữa danh sách POPULAR_SECTORS và phân ngành ICB thực tế của 1.560+ mã
+ * (tránh lỗi 0 kết quả do dấu "&" vs "và", và tránh "Dầu khí" lẫn với nhóm "Điện, nước & xăng dầu khí đốt").
+ */
+export function matchesSectorFilter(stock: ScreenerStockItem, selectedSector: string): boolean {
+  if (!selectedSector) return true
+  const sec = (stock.sector || '').toLowerCase()
+  const l1 = (stock.icbL1 || '').toLowerCase()
+  const l2 = (stock.icbL2 || '').toLowerCase()
+
+  switch (selectedSector) {
+    case 'Ngân hàng':
+      return l2 === 'ngân hàng' || sec.includes('ngân hàng')
+    case 'Bất động sản':
+      return l2.includes('bất động sản') || sec.includes('bất động sản')
+    case 'Chứng khoán':
+      return sec.includes('chứng khoán')
+    case 'Bảo hiểm':
+      return l2.includes('bảo hiểm') || sec.includes('bảo hiểm')
+    case 'Thép':
+      return sec === 'thép' || sec.includes('thép')
+    case 'Hóa chất':
+      return l2.includes('hóa chất') || sec.includes('hóa chất')
+    case 'Bán lẻ':
+      return l2.includes('bán lẻ') || sec.includes('bán lẻ')
+    case 'Công nghệ thông tin':
+      return l1.includes('công nghệ thông tin') || l2.includes('công nghệ thông tin')
+    case 'Thực phẩm & Đồ uống':
+      return (
+        l2.includes('thực phẩm và đồ uống') ||
+        sec.includes('thực phẩm') ||
+        sec === 'bia' ||
+        sec.includes('nước giải khát') ||
+        sec.includes('rượu')
+      )
+    case 'Xây dựng & Vật liệu':
+      return (
+        l2.includes('xây dựng và vật liệu') ||
+        sec.includes('xây dựng') ||
+        sec.includes('vật liệu xây dựng')
+      )
+    case 'Dầu khí':
+      return (
+        l1 === 'dầu khí' ||
+        l2 === 'dầu khí' ||
+        sec.includes('dầu khí') ||
+        sec.includes('dầu mỏ') ||
+        sec.includes('phân phối khí đốt')
+      )
+    case 'Cảng biển & Vận tải':
+      return sec.includes('vận tải') || sec.includes('cảng') || Boolean(stock.isPort)
+    case 'Điện & Nước':
+      return (
+        (l2.includes('điện, nước') && !sec.includes('phân phối khí đốt')) ||
+        sec.includes('cung cấp điện') ||
+        sec.includes('nước sạch') ||
+        sec.includes('đa tiện ích')
+      )
+    case 'Dược phẩm & Y tế':
+      return (
+        l1.includes('dược phẩm') ||
+        l2 === 'y tế' ||
+        sec.includes('dược phẩm') ||
+        sec.includes('y tế')
+      )
+    case 'Dệt may':
+      return (
+        sec.includes('quần áo') ||
+        sec.includes('dệt') ||
+        sec.includes('may mặc') ||
+        sec.includes('da giầy')
+      )
+    case 'Thủy sản':
+      return sec.includes('thủy sản') || sec.includes('nông sản')
+    case 'Cao su':
+      return sec.includes('cao su') || sec === 'lốp'
+    default: {
+      const q = selectedSector.toLowerCase()
+      return sec.includes(q) || l1.includes(q) || l2.includes(q)
+    }
+  }
+}

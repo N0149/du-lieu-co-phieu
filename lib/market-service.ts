@@ -15,6 +15,7 @@ export interface MarketItem {
 }
 
 export interface WorldMarketData {
+  updatedAt?: string
   worldStock: MarketItem[]
   commodity: MarketItem[]
   changeRate: MarketItem[]
@@ -88,6 +89,55 @@ function formatPercent(val: any): string {
   const num = Number(val)
   if (isNaN(num)) return String(val)
   return (num > 0 ? '+' : '') + num.toFixed(2) + '%'
+}
+
+async function fetchYahooFuturesQuote(
+  ticker: string
+): Promise<{ price: number; change: number; changePercent: number; tradeDate: number | null } | null> {
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=5d&interval=1d`
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(3000),
+      next: { revalidate: 1800 },
+    })
+    if (!res.ok) return null
+    const json = await res.json()
+    const result = json?.chart?.result?.[0]
+    if (!result) return null
+
+    const meta = result.meta || {}
+    const closes: number[] = (result.indicators?.quote?.[0]?.close || []).filter(
+      (v: any) => typeof v === 'number' && !isNaN(v)
+    )
+    const price =
+      typeof meta.regularMarketPrice === 'number' && !isNaN(meta.regularMarketPrice)
+        ? meta.regularMarketPrice
+        : closes[closes.length - 1]
+    if (price == null || isNaN(price)) return null
+
+    const prevClose =
+      closes.length >= 2
+        ? closes[closes.length - 2]
+        : typeof meta.chartPreviousClose === 'number' && !isNaN(meta.chartPreviousClose)
+        ? meta.chartPreviousClose
+        : price
+
+    const change = Number((price - prevClose).toFixed(2))
+    const changePercent = prevClose > 0 ? Number(((change / prevClose) * 100).toFixed(2)) : 0
+    const tradeDate =
+      typeof meta.regularMarketTime === 'number'
+        ? meta.regularMarketTime
+        : result.timestamp?.[result.timestamp.length - 1] ?? null
+
+    return { price, change, changePercent, tradeDate }
+  } catch {
+    return null
+  }
 }
 
 let cachedWorldData: WorldMarketData | null = null
@@ -177,59 +227,78 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
           }
         })
 
-      // 4 Mặt hàng bổ sung: Ngô (ZC=F), Đậu tương (ZS=F), Bông (CT=F), Phân Urea (UREA)
-      const todayStr = formatDate(new Date())
+      // 4 Mặt hàng bổ sung: lấy giá live Yahoo Finance cho Ngô (ZC=F), Đậu tương (ZS=F), Bông (CT=F);
+      // Phân Urea (không có mã futures miễn phí) giữ giá tham chiếu World Bank kèm ngày chốt thực tế.
+      const [cornQuote, soyQuote, cottonQuote] = await Promise.all([
+        fetchYahooFuturesQuote('ZC=F'),
+        fetchYahooFuturesQuote('ZS=F'),
+        fetchYahooFuturesQuote('CT=F'),
+      ])
+
+      const buildLiveOrFallback = (
+        base: Omit<MarketItem, 'price' | 'change' | 'percent' | 'date' | 'direction'>,
+        quote: { price: number; change: number; changePercent: number; tradeDate: number | null } | null,
+        fallback: { price: string; change: string; percent: string; date: string; direction: 'up' | 'down' | 'flat' }
+      ): MarketItem => {
+        if (!quote) return { ...base, ...fallback }
+        return {
+          ...base,
+          price: formatPrice(quote.price),
+          change: formatChange(quote.change),
+          percent: formatPercent(quote.changePercent),
+          date: quote.tradeDate ? formatDate(quote.tradeDate) : fallback.date,
+          direction: quote.change > 0 ? 'up' : quote.change < 0 ? 'down' : 'flat',
+        }
+      }
+
       const extraCommodities: MarketItem[] = [
-        {
-          id: 'com-corn',
-          symbol: 'ZC=F',
-          code: 'Corn',
-          fullName: 'Ngô (Corn Futures - ZC=F)',
-          market: 'USd/Bu',
-          name: 'Ngô (Corn)',
-          price: '537.75',
-          change: '-8.25',
-          percent: '-1.51%',
-          date: todayStr,
-          direction: 'down',
-        },
-        {
-          id: 'com-soybeans',
-          symbol: 'ZS=F',
-          code: 'Soybeans',
-          fullName: 'Đậu tương (Soybeans Futures - ZS=F)',
-          market: 'USd/Bu',
-          name: 'Đậu tương (Soybeans)',
-          price: '1,303.75',
-          change: '-14.00',
-          percent: '-1.06%',
-          date: todayStr,
-          direction: 'down',
-        },
-        {
-          id: 'com-cotton',
-          symbol: 'CT=F',
-          code: 'Cotton',
-          fullName: 'Bông (Cotton Futures - CT=F)',
-          market: 'USd/Lbs',
-          name: 'Bông (Cotton)',
-          price: '91.73',
-          change: '-1.41',
-          percent: '-1.51%',
-          date: todayStr,
-          direction: 'down',
-        },
+        buildLiveOrFallback(
+          {
+            id: 'com-corn',
+            symbol: 'ZC=F',
+            code: 'Corn',
+            fullName: 'Ngô (Corn Futures - ZC=F)',
+            market: 'USd/Bu',
+            name: 'Ngô (Corn)',
+          },
+          cornQuote,
+          { price: '537.75', change: '-8.25', percent: '-1.51%', date: '02/09', direction: 'down' }
+        ),
+        buildLiveOrFallback(
+          {
+            id: 'com-soybeans',
+            symbol: 'ZS=F',
+            code: 'Soybeans',
+            fullName: 'Đậu tương (Soybeans Futures - ZS=F)',
+            market: 'USd/Bu',
+            name: 'Đậu tương (Soybeans)',
+          },
+          soyQuote,
+          { price: '1,303.75', change: '-14.00', percent: '-1.06%', date: '02/09', direction: 'down' }
+        ),
+        buildLiveOrFallback(
+          {
+            id: 'com-cotton',
+            symbol: 'CT=F',
+            code: 'Cotton',
+            fullName: 'Bông (Cotton Futures - CT=F)',
+            market: 'USd/Lbs',
+            name: 'Bông (Cotton)',
+          },
+          cottonQuote,
+          { price: '91.73', change: '-1.41', percent: '-1.51%', date: '02/09', direction: 'down' }
+        ),
         {
           id: 'com-urea',
           symbol: 'UREA',
           code: 'Urea',
-          fullName: 'Giá phân Urea (Granular FOB)',
+          fullName: 'Giá phân Urea (Granular FOB — Tham chiếu World Bank)',
           market: 'USD/T',
           name: 'Giá phân Urea',
           price: '439.00',
           change: '+6.50',
           percent: '+1.50%',
-          date: todayStr,
+          date: '02/09',
           direction: 'up',
         },
       ]
@@ -317,6 +386,7 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
       })
 
       const result: WorldMarketData = {
+        updatedAt: new Date(now).toISOString(),
         worldStock,
         commodity,
         changeRate,
@@ -350,7 +420,7 @@ export async function fetchWorldMarketData(): Promise<WorldMarketData | null> {
     return cachedWorldData
   }
 
-  const snapshotPath = path.join(process.cwd(), 'data', 'world_market_snapshot.json')
+  const snapshotPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'world_market_snapshot.json')
 
   // Stale-While-Revalidate: Ưu tiên trả snapshot/cache nội bộ ngay (<1ms), làm mới ngầm không chặn SSR
   if (cachedWorldData) {
@@ -361,6 +431,11 @@ export async function fetchWorldMarketData(): Promise<WorldMarketData | null> {
   if (fs.existsSync(snapshotPath)) {
     try {
       const snap = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8')) as WorldMarketData
+      if (!snap.updatedAt) {
+        try {
+          snap.updatedAt = fs.statSync(snapshotPath).mtime.toISOString()
+        } catch {}
+      }
       cachedWorldData = snap
       refreshWorldMarketDataFromRemote(snapshotPath).catch(() => {})
       return snap

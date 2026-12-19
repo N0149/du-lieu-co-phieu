@@ -10,8 +10,9 @@ import {
   CheckCircle2,
   Search,
   Filter,
+  Sparkles,
 } from 'lucide-react'
-import type { PresetFilter } from './screener-constants'
+import { PRESET_FILTERS, type PresetFilter } from './screener-constants'
 import { cn } from '@/lib/utils'
 
 interface ScreenerSavedFiltersPanelProps {
@@ -27,10 +28,13 @@ export function ScreenerSavedFiltersPanel({
   onSelectPreset,
   onDeleteCustomPreset,
 }: ScreenerSavedFiltersPanelProps) {
+  const [activeTab, setActiveTab] = useState<'goi_y' | 'ca_nhan'>('goi_y')
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
-  const filteredPresets = customPresets.filter((p) => {
+  const listForTab = activeTab === 'goi_y' ? PRESET_FILTERS : customPresets
+
+  const filteredPresets = listForTab.filter((p) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase().trim()
     return (
@@ -41,7 +45,12 @@ export function ScreenerSavedFiltersPanel({
 
   const handleShare = (preset: PresetFilter, e: React.MouseEvent) => {
     e.stopPropagation()
-    const encoded = encodeURIComponent(JSON.stringify(preset.conditions))
+    const payload = {
+      conditions: preset.conditions,
+      exchange: preset.exchange || '',
+      sector: preset.sector || '',
+    }
+    const encoded = encodeURIComponent(JSON.stringify(payload))
     const url = `${window.location.origin}/bo-loc?filter=${encoded}`
     navigator.clipboard.writeText(url).then(() => {
       setCopiedId(preset.id)
@@ -58,27 +67,57 @@ export function ScreenerSavedFiltersPanel({
 
   return (
     <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#141822] text-foreground">
-      {/* Header Panel */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#121620] px-3.5 py-3">
-        <div className="flex items-center gap-2">
-          <Bookmark className="size-4 text-primary" />
-          <span className="text-xs font-bold uppercase tracking-wider text-white">
-            Bộ lọc của tôi
+      {/* Header Panel với 2 tab: Gợi ý chiến lược | Cá nhân */}
+      <div className="flex items-center gap-1 border-b border-white/10 bg-[#121620] p-1.5 text-xs font-medium">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('goi_y')
+            setSearchQuery('')
+          }}
+          className={cn(
+            'flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors cursor-pointer',
+            activeTab === 'goi_y'
+              ? 'bg-[#20293a] text-white font-bold shadow-xs'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Sparkles className="size-3.5 text-amber-400" />
+          <span>Gợi ý</span>
+          <span className="rounded-full bg-white/10 px-1.5 py-0.2 text-[10px] font-bold">
+            {PRESET_FILTERS.length}
           </span>
-        </div>
-        <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[11px] font-bold text-primary">
-          {customPresets.length}
-        </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('ca_nhan')
+            setSearchQuery('')
+          }}
+          className={cn(
+            'flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors cursor-pointer',
+            activeTab === 'ca_nhan'
+              ? 'bg-[#20293a] text-white font-bold shadow-xs'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Bookmark className="size-3.5 text-primary" />
+          <span>Cá nhân</span>
+          <span className="rounded-full bg-primary/20 px-1.5 py-0.2 text-[10px] font-bold text-primary">
+            {customPresets.length}
+          </span>
+        </button>
       </div>
 
-      {/* Ô tìm kiếm bộ lọc (chỉ hiện khi có từ 3 bộ lọc trở lên) */}
-      {customPresets.length >= 3 && (
+      {/* Ô tìm kiếm bộ lọc */}
+      {listForTab.length >= 3 && (
         <div className="border-b border-white/10 bg-[#121620] p-2">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Tìm bộ lọc đã lưu..."
+              placeholder={activeTab === 'goi_y' ? 'Tìm chiến lược gợi ý...' : 'Tìm bộ lọc đã lưu...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-7 w-full rounded border border-white/15 bg-[#1a202c] pl-7 pr-2.5 text-[11px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
@@ -87,9 +126,9 @@ export function ScreenerSavedFiltersPanel({
         </div>
       )}
 
-      {/* Danh sách các bộ lọc cá nhân đã lưu */}
+      {/* Danh sách bộ lọc */}
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
-        {customPresets.length === 0 ? (
+        {listForTab.length === 0 ? (
           <div className="flex h-48 flex-col items-center justify-center p-4 text-center">
             <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-white/5 text-muted-foreground">
               <BookmarkPlus className="size-5" />
@@ -106,6 +145,7 @@ export function ScreenerSavedFiltersPanel({
         ) : (
           filteredPresets.map((preset) => {
             const isActive = preset.id === activePresetId
+            const isCustom = preset.category === 'ca_nhan'
             return (
               <div
                 key={preset.id}
@@ -121,6 +161,8 @@ export function ScreenerSavedFiltersPanel({
                   <div className="flex items-center gap-1.5 min-w-0">
                     {isActive ? (
                       <CheckCircle2 className="size-3.5 text-primary shrink-0" />
+                    ) : preset.icon ? (
+                      <span className="text-xs shrink-0">{preset.icon}</span>
                     ) : (
                       <Filter className="size-3 text-muted-foreground shrink-0" />
                     )}
@@ -129,12 +171,13 @@ export function ScreenerSavedFiltersPanel({
                         'font-bold truncate text-xs',
                         isActive ? 'text-primary' : 'text-white',
                       )}
+                      title={preset.name}
                     >
                       {preset.name}
                     </span>
                   </div>
 
-                  {/* Nút hành động: Chia sẻ & Xóa */}
+                  {/* Nút hành động: Chia sẻ & Xóa (chỉ xóa với bộ lọc cá nhân) */}
                   <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
                     <button
                       type="button"
@@ -148,16 +191,24 @@ export function ScreenerSavedFiltersPanel({
                         <Share2 className="size-3" />
                       )}
                     </button>
-                    <button
-                      type="button"
-                      onClick={(e) => handleDelete(preset.id, e)}
-                      title="Xóa bộ lọc này"
-                      className="rounded p-1 text-muted-foreground hover:bg-rose-500/20 hover:text-rose-400 transition-colors"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
+                    {isCustom && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleDelete(preset.id, e)}
+                        title="Xóa bộ lọc này"
+                        className="rounded p-1 text-muted-foreground hover:bg-rose-500/20 hover:text-rose-400 transition-colors"
+                      >
+                        <Trash2 className="size-3" />
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {preset.description && activeTab === 'goi_y' && (
+                  <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-muted-foreground">
+                    {preset.description}
+                  </p>
+                )}
 
                 {/* Thông tin số lượng tiêu chí */}
                 <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">

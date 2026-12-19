@@ -1,22 +1,9 @@
 'use client'
 
-import { useState, useMemo, useRef } from 'react'
-import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
-  Layers,
-  Building2,
-  DollarSign,
-  PieChart,
-  Percent,
-  Download,
-  Maximize2,
-  X,
-  ChevronRight,
-  Info,
-} from 'lucide-react'
+import { useState, useMemo, useRef, useEffect } from 'react'
+import { Download, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/lib/use-auth'
 import type { CtckFullData, MarginSummaryItem, BrokerageRow } from '@/lib/ctck-types'
 import { CTCK_COLORS, filterPeriodsByRange } from '@/lib/ctck-types'
 
@@ -31,13 +18,85 @@ const RANGES = [
   { key: 'all', label: 'All' },
 ]
 
-/** Hàm xuất SVG sang ảnh PNG */
-function exportSvgToPng(svgElement: SVGSVGElement | null, fileName: string) {
+/** Tính giá trị trần trục Y đẹp và có đệm ~12% để không tràn khung SVG */
+function computeNiceMax(rawMax: number, minFloor = 10): number {
+  const padded = Math.max(rawMax * 1.12, minFloor)
+  const exp = Math.floor(Math.log10(padded))
+  const mag = Math.pow(10, exp)
+  const norm = padded / mag
+  let nice = 10
+  if (norm <= 1.2) nice = 1.2
+  else if (norm <= 1.6) nice = 1.6
+  else if (norm <= 2) nice = 2
+  else if (norm <= 2.5) nice = 2.5
+  else if (norm <= 3) nice = 3
+  else if (norm <= 4) nice = 4
+  else if (norm <= 5) nice = 5
+  else if (norm <= 6) nice = 6
+  else if (norm <= 8) nice = 8
+  return nice * mag
+}
+
+/** Định dạng gọn trục Y tỷ đồng (400 -> "400", 3200 -> "3.2k", 360000 -> "360k") */
+function formatShortBn(val: number): string {
+  if (val === 0) return '0'
+  if (val >= 1000) {
+    const k = val / 1000
+    return Number.isInteger(k) ? `${k}k` : `${k.toFixed(1)}k`
+  }
+  return String(Math.round(val))
+}
+
+/** Gộp dữ liệu quý sang năm: giữ kỳ chốt cuối cùng của mỗi năm (Q4 hoặc quý gần nhất năm hiện tại) */
+function collapseToAnnualByPeriod<T extends { period: string; label?: string }>(items: T[]): T[] {
+  const byYear = new Map<string, T>()
+  for (const item of items) {
+    const year = item.period.slice(0, 4)
+    byYear.set(year, item)
+  }
+  return Array.from(byYear.entries()).map(([year, item]) => ({
+    ...item,
+    label: item.period.endsWith('Q4') ? year : `${year} (${item.period.slice(5)})`,
+  }))
+}
+
+/** Gộp thị phần môi giới HoSE theo năm (trung bình các quý trong năm) */
+function collapseBrokerageToAnnual(rows: BrokerageRow[], brokerCodes: string[]): BrokerageRow[] {
+  const groups = new Map<number, BrokerageRow[]>()
+  for (const r of rows) {
+    const list = groups.get(r.year) || []
+    list.push(r)
+    groups.set(r.year, list)
+  }
+  return Array.from(groups.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([year, list]) => {
+      const hasFullYear = list.length >= 4
+      const agg: BrokerageRow = {
+        label: hasFullYear ? `${year}` : `${year} (${list.length}Q)`,
+        year,
+        quarter: list[list.length - 1]?.quarter || 4,
+      }
+      for (const code of brokerCodes) {
+        const vals = list.map((r) => r[code]).filter((v): v is number => typeof v === 'number' && !isNaN(v))
+        agg[code] = vals.length > 0 ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : null
+      }
+      return agg
+    })
+}
+
+/** Hàm xuất SVG sang ảnh PNG có tiêu đề và tỷ lệ sắc nét 2x */
+function exportSvgToPng(svgElement: SVGSVGElement | null, fileName: string, chartTitle?: string) {
   if (!svgElement) return
 
   try {
     const clone = svgElement.cloneNode(true) as SVGSVGElement
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    const vb = svgElement.viewBox?.baseVal
+    const w = vb?.width || 600
+    const h = vb?.height || 230
+    clone.setAttribute('width', String(w))
+    clone.setAttribute('height', String(h))
 
     const svgString = new XMLSerializer().serializeToString(clone)
     const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' })
@@ -47,15 +106,22 @@ function exportSvgToPng(svgElement: SVGSVGElement | null, fileName: string) {
     const img = new Image()
     img.onload = () => {
       const scale = 2
+      const headerH = chartTitle ? 34 : 0
+      const pad = 12
       const canvas = document.createElement('canvas')
-      canvas.width = 620 * scale
-      canvas.height = 230 * scale
+      canvas.width = (w + pad * 2) * scale
+      canvas.height = (h + headerH + pad * 2) * scale
       const ctx = canvas.getContext('2d')
       if (!ctx) return
 
       ctx.fillStyle = '#161a23'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      if (chartTitle) {
+        ctx.fillStyle = '#F0F3F6'
+        ctx.font = `bold ${14 * scale}px system-ui, -apple-system, sans-serif`
+        ctx.fillText(chartTitle, pad * scale, (pad + 18) * scale)
+      }
+      ctx.drawImage(img, pad * scale, (pad + headerH) * scale, w * scale, h * scale)
 
       const pngUrl = canvas.toDataURL('image/png')
       const link = document.createElement('a')
@@ -71,8 +137,34 @@ function exportSvgToPng(svgElement: SVGSVGElement | null, fileName: string) {
 }
 
 export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProps) {
-  const [data] = useState<CtckFullData | null>(initialData || null)
+  const { isLoggedIn } = useAuth()
+  const [data, setData] = useState<CtckFullData | null>(initialData || null)
+  const [loadingFull, setLoadingFull] = useState<boolean>(false)
   const [selectedSymbol, setSelectedSymbol] = useState<string>('ALL')
+
+  // Tự động nạp đầy đủ dữ liệu 41 CTCK qua API xác thực khi người dùng đã đăng nhập
+  useEffect(() => {
+    if (!isLoggedIn) return
+    if (data && !data.isPreview) return
+
+    let cancelled = false
+    setLoadingFull(true)
+    fetch('/api/market/ctck', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.success && json.data) {
+          setData(json.data)
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingFull(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [isLoggedIn, data])
 
   // Mốc thời gian
   const [timeRange1, setTimeRange1] = useState<string>('all')
@@ -97,9 +189,12 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
   const svgRef3 = useRef<SVGSVGElement | null>(null)
   const svgRef4 = useRef<SVGSVGElement | null>(null)
 
-  if (!data) return null
-
-  const { overview, ctckSymbols, marketSummary, top10ByPeriod, companies, brokerageShare } = data
+  const overview = data?.overview
+  const ctckSymbols = data?.ctckSymbols || []
+  const marketSummary = data?.marketSummary || []
+  const top10ByPeriod = data?.top10ByPeriod || []
+  const companies = data?.companies || []
+  const brokerageShare = data?.brokerageShare
 
   // Dữ liệu lọc theo công ty
   const activeSeries = useMemo(() => {
@@ -123,12 +218,75 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
     }))
   }, [selectedSymbol, marketSummary, companies])
 
-  const filtered1 = useMemo(() => filterPeriodsByRange(activeSeries, timeRange1), [activeSeries, timeRange1])
-  const filtered2 = useMemo(() => filterPeriodsByRange(activeSeries, timeRange2), [activeSeries, timeRange2])
-  const filtered3 = useMemo(() => filterPeriodsByRange(top10ByPeriod, timeRange3), [top10ByPeriod, timeRange3])
-  const filtered4 = useMemo(() => filterPeriodsByRange(brokerageShare.rows, timeRange4), [brokerageShare.rows, timeRange4])
+  const filtered1 = useMemo(() => {
+    const ranged = filterPeriodsByRange(activeSeries, timeRange1)
+    return periodType1 === 'nam' ? collapseToAnnualByPeriod(ranged) : ranged
+  }, [activeSeries, timeRange1, periodType1])
+
+  const filtered2 = useMemo(() => {
+    const ranged = filterPeriodsByRange(activeSeries, timeRange2)
+    return periodType2 === 'nam' ? collapseToAnnualByPeriod(ranged) : ranged
+  }, [activeSeries, timeRange2, periodType2])
+
+  const filtered3 = useMemo(() => {
+    const ranged = filterPeriodsByRange(top10ByPeriod, timeRange3)
+    return periodType3 === 'nam' ? collapseToAnnualByPeriod(ranged) : ranged
+  }, [top10ByPeriod, timeRange3, periodType3])
+
+  const brokerCodes = useMemo(() => (brokerageShare?.brokers || []).map((b) => b.code), [brokerageShare?.brokers])
+
+  const filtered4 = useMemo(() => {
+    const rows = brokerageShare?.rows || []
+    const ranged = filterPeriodsByRange(rows, timeRange4)
+    return periodType4 === 'nam' ? collapseBrokerageToAnnual(ranged, brokerCodes) : ranged
+  }, [brokerageShare?.rows, timeRange4, periodType4, brokerCodes])
+
+  // Thang đo trục Y động cho 4 biểu đồ
+  const { maxDebt1, maxPct1 } = useMemo(() => {
+    const rawDebt = Math.max(0, ...filtered1.map((d) => d.margin_debt_bn || 0))
+    const rawPct = Math.max(0, ...filtered1.map((d) => d.margin_vcsh_pct || 0))
+    return {
+      maxDebt1: computeNiceMax(rawDebt, 100),
+      maxPct1: computeNiceMax(rawPct, 40),
+    }
+  }, [filtered1])
+
+  const { maxTotal2, yoyMin2, yoyMax2 } = useMemo(() => {
+    const rawTotal = Math.max(0, ...filtered2.map((d) => Math.max(d.margin_debt_bn || 0, d.du_dia_bn || 0)))
+    const yoyVals = filtered2.map((d) => d.yoy_growth || 0)
+    const minY = Math.min(-40, ...yoyVals)
+    const maxY = Math.max(80, ...yoyVals)
+    const niceMin = Math.floor(minY / 20) * 20
+    const niceMax = Math.ceil((maxY * 1.1) / 20) * 20
+    return {
+      maxTotal2: computeNiceMax(rawTotal, 100),
+      yoyMin2: niceMin,
+      yoyMax2: Math.max(niceMax, niceMin + 40),
+    }
+  }, [filtered2])
+
+  const maxTotal3 = useMemo(() => {
+    const raw = Math.max(0, ...filtered3.map((d) => d.total_bn || 0))
+    return computeNiceMax(raw, 1000)
+  }, [filtered3])
+
+  const maxShare4 = useMemo(() => {
+    let raw = 0
+    for (const r of filtered4) {
+      for (const code of brokerCodes) {
+        const v = r[code]
+        if (typeof v === 'number' && !isNaN(v) && v > raw) raw = v
+      }
+    }
+    return computeNiceMax(raw, 20)
+  }, [filtered4, brokerCodes])
+
+  if (!data || !overview || !brokerageShare) return null
 
   const latestTop10 = top10ByPeriod[top10ByPeriod.length - 1]?.companies || []
+  const top10LegendSymbols = latestTop10.length > 0
+    ? latestTop10.map((c) => c.symbol)
+    : ['TCX', 'SSI', 'VPX', 'VCK', 'HCM', 'VCI', 'MBS', 'VIX', 'VND', 'SHS']
 
   return (
     <div className="w-full space-y-6 animate-in fade-in duration-200">
@@ -206,11 +364,16 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
       </div>
 
       {/* ── DROPDOWN CHỌN CTCK ── */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <select
           value={selectedSymbol}
-          onChange={(e) => setSelectedSymbol(e.target.value)}
-          className="rounded-lg border border-white/15 bg-[#161a23] px-3 py-1.5 text-xs font-bold text-[#F0F3F6] shadow-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+          onChange={(e) => {
+            setSelectedSymbol(e.target.value)
+            setHoverIdx1(null)
+            setHoverIdx2(null)
+          }}
+          disabled={loadingFull || ctckSymbols.length === 0}
+          className="rounded-lg border border-white/15 bg-[#161a23] px-3 py-1.5 text-xs font-bold text-[#F0F3F6] shadow-sm focus:border-emerald-500 focus:outline-none cursor-pointer disabled:opacity-60"
         >
           <option value="ALL">Toàn ngành (tổng hợp)</option>
           {ctckSymbols.map((s) => (
@@ -219,6 +382,12 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
             </option>
           ))}
         </select>
+        {loadingFull && (
+          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
+            <Loader2 className="size-3.5 animate-spin" />
+            <span>Đang nạp chi tiết 41 CTCK...</span>
+          </span>
+        )}
         {selectedSymbol !== 'ALL' && (
           <button
             type="button"
@@ -230,7 +399,7 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
         )}
       </div>
 
-      {/* ── KHỐI 1: CHO VAY MARGIN — TOÀN NGÀNH (BỐ CỤC 50% - 50% CHUẨN RUATICHSAN) ── */}
+      {/* ── KHỐI 1: CHO VAY MARGIN — TOÀN NGÀNH ── */}
       <section className="rounded-xl border border-white/8 bg-[#14171f] p-3.5 shadow-md">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5">
           <h3 className="text-xs sm:text-sm font-bold text-[#F0F3F6]">
@@ -244,7 +413,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 <button
                   key={r.key}
                   type="button"
-                  onClick={() => setTimeRange1(r.key)}
+                  onClick={() => {
+                    setTimeRange1(r.key)
+                    setHoverIdx1(null)
+                  }}
                   className={cn(
                     'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer font-mono',
                     timeRange1 === r.key ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -259,7 +431,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
             <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#161a23] p-0.5">
               <button
                 type="button"
-                onClick={() => setPeriodType1('quy')}
+                onClick={() => {
+                  setPeriodType1('quy')
+                  setHoverIdx1(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType1 === 'quy' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -269,7 +444,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
               </button>
               <button
                 type="button"
-                onClick={() => setPeriodType1('nam')}
+                onClick={() => {
+                  setPeriodType1('nam')
+                  setHoverIdx1(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType1 === 'nam' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -281,7 +459,13 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
             <button
               type="button"
-              onClick={() => exportSvgToPng(svgRef1.current, `ChoVayMargin_${selectedSymbol}`)}
+              onClick={() =>
+                exportSvgToPng(
+                  svgRef1.current,
+                  `ChoVayMargin_${selectedSymbol}`,
+                  `Cho vay margin — ${selectedSymbol === 'ALL' ? 'Toàn ngành' : selectedSymbol} (${periodType1 === 'nam' ? 'Theo năm' : 'Theo quý'})`
+                )
+              }
               className="flex size-6.5 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[#9EACB9] hover:bg-white/15 hover:text-white cursor-pointer"
               title="Tải ảnh PNG"
             >
@@ -324,32 +508,30 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                   (%)
                 </text>
 
-                {/* Grid & Nhãn Y kép (320k -> 0k & 140% -> 0%) */}
-                {[
-                  { y: 25, valLeft: '320k', valRight: '140%' },
-                  { y: 68, valLeft: '240k', valRight: '105%' },
-                  { y: 111, valLeft: '160k', valRight: '70%' },
-                  { y: 154, valLeft: '80k', valRight: '35%' },
-                  { y: 197, valLeft: '0', valRight: '0%' },
-                ].map((row, i) => (
-                  <g key={i}>
-                    <line x1="45" y1={row.y} x2="555" y2={row.y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
-                    <text x="40" y={row.y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
-                      {row.valLeft}
-                    </text>
-                    <text x="560" y={row.y + 3} textAnchor="start" fontSize="8.5" fill="#3b82f6">
-                      {row.valRight}
-                    </text>
-                  </g>
-                ))}
+                {/* Grid & Nhãn Y kép động */}
+                {[1, 0.75, 0.5, 0.25, 0].map((ratio, i) => {
+                  const y = 25 + i * 43
+                  const valLeft = formatShortBn(maxDebt1 * ratio)
+                  const valRight = `${Math.round(maxPct1 * ratio)}%`
+                  return (
+                    <g key={i}>
+                      <line x1="45" y1={y} x2="555" y2={y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
+                      <text x="40" y={y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
+                        {valLeft}
+                      </text>
+                      <text x="560" y={y + 3} textAnchor="start" fontSize="8.5" fill="#3b82f6">
+                        {valRight}
+                      </text>
+                    </g>
+                  )
+                })}
 
                 {/* Cột Dư nợ Margin (Màu Đỏ) */}
                 {filtered1.map((item, idx) => {
-                  const maxDebt = 320000
-                  const step = 510 / filtered1.length
-                  const barW = Math.max(2.5, Math.min(11, step * 0.55))
+                  const step = 510 / Math.max(1, filtered1.length)
+                  const barW = Math.max(2.5, Math.min(18, step * 0.55))
                   const x = 45 + idx * step + step / 2 - barW / 2
-                  const barH = (item.margin_debt_bn / maxDebt) * 172
+                  const barH = Math.min(172, Math.max(0, (item.margin_debt_bn / maxDebt1) * 172))
                   const y = 197 - barH
                   return (
                     <rect
@@ -367,27 +549,28 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
                 {/* Đường Tỷ lệ Margin/VCSH (%) - Màu Xanh Dương */}
                 {(() => {
-                  const maxPct = 140
-                  const step = 510 / filtered1.length
+                  const step = 510 / Math.max(1, filtered1.length)
                   const pts: string[] = []
                   filtered1.forEach((item, idx) => {
                     const x = 45 + idx * step + step / 2
-                    const y = 197 - (item.margin_vcsh_pct / maxPct) * 172
+                    const y = Math.max(25, Math.min(197, 197 - (item.margin_vcsh_pct / maxPct1) * 172))
                     pts.push(`${x.toFixed(1)},${y.toFixed(1)}`)
                   })
                   return (
                     <>
-                      <polyline
-                        fill="none"
-                        stroke="#3b82f6"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        points={pts.join(' ')}
-                      />
+                      {pts.length >= 2 && (
+                        <polyline
+                          fill="none"
+                          stroke="#3b82f6"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={pts.join(' ')}
+                        />
+                      )}
                       {filtered1.map((item, idx) => {
                         const x = 45 + idx * step + step / 2
-                        const y = 197 - (item.margin_vcsh_pct / maxPct) * 172
+                        const y = Math.max(25, Math.min(197, 197 - (item.margin_vcsh_pct / maxPct1) * 172))
                         return (
                           <circle
                             key={item.period}
@@ -408,11 +591,11 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 {filtered1.map((item, idx) => {
                   const showTick = filtered1.length <= 8 || idx % Math.ceil(filtered1.length / 7) === 0 || idx === filtered1.length - 1
                   if (!showTick) return null
-                  const step = 510 / filtered1.length
+                  const step = 510 / Math.max(1, filtered1.length)
                   const x = 45 + idx * step + step / 2
                   return (
                     <text key={item.period} x={x} y="217" textAnchor="middle" fontSize="8.5" fill="#8B98A5">
-                      {item.period}
+                      {periodType1 === 'nam' ? item.label : item.period}
                     </text>
                   )
                 })}
@@ -508,7 +691,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 <button
                   key={r.key}
                   type="button"
-                  onClick={() => setTimeRange2(r.key)}
+                  onClick={() => {
+                    setTimeRange2(r.key)
+                    setHoverIdx2(null)
+                  }}
                   className={cn(
                     'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer font-mono',
                     timeRange2 === r.key ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -522,7 +708,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
             <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#161a23] p-0.5">
               <button
                 type="button"
-                onClick={() => setPeriodType2('quy')}
+                onClick={() => {
+                  setPeriodType2('quy')
+                  setHoverIdx2(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType2 === 'quy' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -532,7 +721,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
               </button>
               <button
                 type="button"
-                onClick={() => setPeriodType2('nam')}
+                onClick={() => {
+                  setPeriodType2('nam')
+                  setHoverIdx2(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType2 === 'nam' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -544,7 +736,13 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
             <button
               type="button"
-              onClick={() => exportSvgToPng(svgRef2.current, `DuDiaMargin_${selectedSymbol}`)}
+              onClick={() =>
+                exportSvgToPng(
+                  svgRef2.current,
+                  `DuDiaMargin_${selectedSymbol}`,
+                  `Dư địa margin — ${selectedSymbol === 'ALL' ? 'Toàn ngành' : selectedSymbol} (${periodType2 === 'nam' ? 'Theo năm' : 'Theo quý'})`
+                )
+              }
               className="flex size-6.5 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[#9EACB9] hover:bg-white/15 hover:text-white cursor-pointer"
               title="Tải ảnh PNG"
             >
@@ -585,50 +783,49 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                   (%)
                 </text>
 
-                {/* Trục Y kép: 800k -> 0k & 180% -> -60% */}
-                {[
-                  { y: 25, valLeft: '800k', valRight: '180%' },
-                  { y: 68, valLeft: '600k', valRight: '120%' },
-                  { y: 111, valLeft: '400k', valRight: '60%' },
-                  { y: 154, valLeft: '200k', valRight: '0%' },
-                  { y: 197, valLeft: '0', valRight: '-60%' },
-                ].map((row, i) => (
-                  <g key={i}>
-                    <line x1="45" y1={row.y} x2="555" y2={row.y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
-                    <text x="40" y={row.y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
-                       {row.valLeft}
-                    </text>
-                    <text x="560" y={row.y + 3} textAnchor="start" fontSize="8.5" fill="#f97316">
-                       {row.valRight}
-                    </text>
-                  </g>
-                ))}
+                {/* Trục Y kép động */}
+                {[1, 0.75, 0.5, 0.25, 0].map((ratio, i) => {
+                  const y = 25 + i * 43
+                  const valLeft = formatShortBn(maxTotal2 * ratio)
+                  const valRight = `${Math.round(yoyMin2 + (yoyMax2 - yoyMin2) * ratio)}%`
+                  return (
+                    <g key={i}>
+                      <line x1="45" y1={y} x2="555" y2={y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
+                      <text x="40" y={y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
+                        {valLeft}
+                      </text>
+                      <text x="560" y={y + 3} textAnchor="start" fontSize="8.5" fill="#f97316">
+                        {valRight}
+                      </text>
+                    </g>
+                  )
+                })}
 
                 {/* Cột Cho vay (Đỏ) và Dư địa (Xanh lá) */}
                 {filtered2.map((item, idx) => {
-                  const maxTotal = 800000
-                  const step = 510 / filtered2.length
-                  const barW = Math.max(2, Math.min(6.5, step * 0.38))
+                  const step = 510 / Math.max(1, filtered2.length)
+                  const barW = Math.max(2, Math.min(10, step * 0.36))
                   const xCenter = 45 + idx * step + step / 2
 
-                  const h1 = (item.margin_debt_bn / maxTotal) * 172
-                  const h2 = (item.du_dia_bn / maxTotal) * 172
+                  const h1 = Math.min(172, Math.max(0, (item.margin_debt_bn / maxTotal2) * 172))
+                  const h2 = Math.min(172, Math.max(0, (item.du_dia_bn / maxTotal2) * 172))
 
                   return (
                     <g key={item.period}>
-                      <rect x={xCenter - barW - 0.5} y={197 - h1} width={barW} height={Math.max(1, h1)} fill="#ef4444" rx="1" opacity={0.9} />
-                      <rect x={xCenter + 0.5} y={197 - h2} width={barW} height={Math.max(1, h2)} fill="#10b981" rx="1" opacity={0.9} />
+                      <rect x={xCenter - barW - 0.5} y={197 - h1} width={barW} height={Math.max(1, h1)} fill="#ef4444" rx="1" opacity={hoverIdx2 === idx ? 1 : 0.88} />
+                      <rect x={xCenter + 0.5} y={197 - h2} width={barW} height={Math.max(1, h2)} fill="#10b981" rx="1" opacity={hoverIdx2 === idx ? 1 : 0.88} />
                     </g>
                   )
                 })}
 
                 {/* Đường Tăng trưởng YoY (Cam) */}
-                {(() => {
+                {filtered2.length >= 2 && (() => {
+                  const span = Math.max(1, yoyMax2 - yoyMin2)
                   const pts = filtered2.map((item, idx) => {
                     const step = 510 / filtered2.length
                     const x = 45 + idx * step + step / 2
-                    const val = Math.max(-60, Math.min(180, item.yoy_growth || 0))
-                    const y = 197 - ((val + 60) / 240) * 172
+                    const val = Math.max(yoyMin2, Math.min(yoyMax2, item.yoy_growth || 0))
+                    const y = 197 - ((val - yoyMin2) / span) * 172
                     return `${x.toFixed(1)},${y.toFixed(1)}`
                   })
                   return <polyline fill="none" stroke="#f97316" strokeWidth="1.8" strokeLinecap="round" points={pts.join(' ')} />
@@ -638,11 +835,11 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 {filtered2.map((item, idx) => {
                   const showTick = filtered2.length <= 8 || idx % Math.ceil(filtered2.length / 7) === 0 || idx === filtered2.length - 1
                   if (!showTick) return null
-                  const step = 510 / filtered2.length
+                  const step = 510 / Math.max(1, filtered2.length)
                   const x = 45 + idx * step + step / 2
                   return (
                     <text key={item.period} x={x} y="217" textAnchor="middle" fontSize="8.5" fill="#8B98A5">
-                      {item.period}
+                      {periodType2 === 'nam' ? item.label : item.period}
                     </text>
                   )
                 })}
@@ -736,7 +933,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 <button
                   key={r.key}
                   type="button"
-                  onClick={() => setTimeRange3(r.key)}
+                  onClick={() => {
+                    setTimeRange3(r.key)
+                    setHoverIdx3(null)
+                  }}
                   className={cn(
                     'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer font-mono',
                     timeRange3 === r.key ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -750,7 +950,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
             <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#161a23] p-0.5">
               <button
                 type="button"
-                onClick={() => setPeriodType3('quy')}
+                onClick={() => {
+                  setPeriodType3('quy')
+                  setHoverIdx3(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType3 === 'quy' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -760,7 +963,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
               </button>
               <button
                 type="button"
-                onClick={() => setPeriodType3('nam')}
+                onClick={() => {
+                  setPeriodType3('nam')
+                  setHoverIdx3(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType3 === 'nam' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -772,7 +978,13 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
             <button
               type="button"
-              onClick={() => exportSvgToPng(svgRef3.current, 'Top10_Margin_CTCK')}
+              onClick={() =>
+                exportSvgToPng(
+                  svgRef3.current,
+                  'Top10_Margin_CTCK',
+                  `TOP 10 CTCK theo dư nợ margin (${periodType3 === 'nam' ? 'Theo năm' : 'Theo quý'})`
+                )
+              }
               className="flex size-6.5 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[#9EACB9] hover:bg-white/15 hover:text-white cursor-pointer"
               title="Tải ảnh PNG"
             >
@@ -810,40 +1022,36 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                   (tỷ)
                 </text>
 
-                {[
-                  { y: 25, val: '320k' },
-                  { y: 68, val: '240k' },
-                  { y: 111, val: '160k' },
-                  { y: 154, val: '80k' },
-                  { y: 197, val: '0' },
-                ].map((row, i) => (
-                  <g key={i}>
-                    <line x1="45" y1={row.y} x2="555" y2={row.y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
-                    <text x="40" y={row.y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
-                      {row.val}
-                    </text>
-                  </g>
-                ))}
+                {[1, 0.75, 0.5, 0.25, 0].map((ratio, i) => {
+                  const y = 25 + i * 43
+                  return (
+                    <g key={i}>
+                      <line x1="45" y1={y} x2="555" y2={y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
+                      <text x="40" y={y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
+                        {formatShortBn(maxTotal3 * ratio)}
+                      </text>
+                    </g>
+                  )
+                })}
 
                 {/* Stacked Bars */}
                 {filtered3.map((item, idx) => {
-                  const maxTotal = 320000
-                  const step = 510 / filtered3.length
-                  const barW = Math.max(2.5, Math.min(11, step * 0.55))
+                  const step = 510 / Math.max(1, filtered3.length)
+                  const barW = Math.max(2.5, Math.min(18, step * 0.55))
                   const x = 45 + idx * step + step / 2 - barW / 2
 
                   let currentY = 197
                   return (
                     <g key={item.period}>
                       {item.companies.map((comp) => {
-                        const h = (comp.margin_debt_bn / maxTotal) * 172
+                        const h = Math.max(0, (comp.margin_debt_bn / maxTotal3) * 172)
                         currentY -= h
                         const color = CTCK_COLORS[comp.symbol] || '#64748b'
                         return (
                           <rect
                             key={comp.symbol}
                             x={x}
-                            y={currentY}
+                            y={Math.max(25, currentY)}
                             width={barW}
                             height={Math.max(1, h)}
                             fill={color}
@@ -859,19 +1067,19 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 {filtered3.map((item, idx) => {
                   const showTick = filtered3.length <= 8 || idx % Math.ceil(filtered3.length / 7) === 0 || idx === filtered3.length - 1
                   if (!showTick) return null
-                  const step = 510 / filtered3.length
+                  const step = 510 / Math.max(1, filtered3.length)
                   const x = 45 + idx * step + step / 2
                   return (
                     <text key={item.period} x={x} y="217" textAnchor="middle" fontSize="8.5" fill="#8B98A5">
-                      {item.period}
+                      {periodType3 === 'nam' ? ((item as any).label || item.period.slice(0, 4)) : item.period}
                     </text>
                   )
                 })}
               </svg>
 
-              {/* Legend Top 10 */}
+              {/* Legend Top 10 (động theo kỳ mới nhất) */}
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2.5 border-t border-white/8 pt-1 text-[10px] font-medium text-[#9EACB9]">
-                {['TCX', 'SSI', 'VPX', 'VCK', 'HCM', 'VCI', 'MBS', 'VIX', 'VND', 'SHS'].map((sym) => (
+                {top10LegendSymbols.map((sym) => (
                   <div key={sym} className="flex items-center gap-1">
                     <span className="size-2 rounded-xs" style={{ backgroundColor: CTCK_COLORS[sym] || '#64748b' }} />
                     <span>{sym}</span>
@@ -958,7 +1166,7 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
               Thị phần môi giới Top 10 CTCK sàn HoSE
             </h3>
             <p className="text-[10.5px] text-[#8B98A5]">
-              Diễn biến qua 24 quý từ 2020 đến nay theo số liệu HoSE
+              Diễn biến qua {brokerageShare.rows.length} quý từ {brokerageShare.rows[0]?.year || 2020} đến nay theo số liệu HoSE
             </p>
           </div>
 
@@ -968,7 +1176,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 <button
                   key={r.key}
                   type="button"
-                  onClick={() => setTimeRange4(r.key)}
+                  onClick={() => {
+                    setTimeRange4(r.key)
+                    setHoverIdx4(null)
+                  }}
                   className={cn(
                     'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer font-mono',
                     timeRange4 === r.key ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -982,7 +1193,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
             <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#161a23] p-0.5">
               <button
                 type="button"
-                onClick={() => setPeriodType4('quy')}
+                onClick={() => {
+                  setPeriodType4('quy')
+                  setHoverIdx4(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType4 === 'quy' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -992,7 +1206,10 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
               </button>
               <button
                 type="button"
-                onClick={() => setPeriodType4('nam')}
+                onClick={() => {
+                  setPeriodType4('nam')
+                  setHoverIdx4(null)
+                }}
                 className={cn(
                   'rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all cursor-pointer',
                   periodType4 === 'nam' ? 'bg-blue-600 text-white font-bold' : 'text-[#9EACB9] hover:text-white'
@@ -1004,7 +1221,13 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
             <button
               type="button"
-              onClick={() => exportSvgToPng(svgRef4.current, 'ThiPhanMoiGioi_HoSE')}
+              onClick={() =>
+                exportSvgToPng(
+                  svgRef4.current,
+                  'ThiPhanMoiGioi_HoSE',
+                  `Thị phần môi giới Top 10 CTCK sàn HoSE (${periodType4 === 'nam' ? 'Trung bình năm' : 'Theo quý'})`
+                )
+              }
               className="flex size-6.5 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[#9EACB9] hover:bg-white/15 hover:text-white cursor-pointer"
               title="Tải ảnh PNG"
             >
@@ -1042,21 +1265,20 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                   (%)
                 </text>
 
-                {/* Trục Y: 25% -> 0% */}
-                {[
-                  { y: 25, val: '25%' },
-                  { y: 68, val: '20%' },
-                  { y: 111, val: '15%' },
-                  { y: 154, val: '10%' },
-                  { y: 197, val: '0%' },
-                ].map((row, i) => (
-                  <g key={i}>
-                    <line x1="45" y1={row.y} x2="555" y2={row.y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
-                    <text x="40" y={row.y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
-                      {row.val}
-                    </text>
-                  </g>
-                ))}
+                {/* Trục Y động chia đều 4 khoảng */}
+                {[1, 0.75, 0.5, 0.25, 0].map((ratio, i) => {
+                  const y = 25 + i * 43
+                  const v = maxShare4 * ratio
+                  const label = Number.isInteger(v) ? `${v}%` : `${v.toFixed(1)}%`
+                  return (
+                    <g key={i}>
+                      <line x1="45" y1={y} x2="555" y2={y} stroke="rgba(255,255,255,0.06)" strokeDasharray="2 2" />
+                      <text x="40" y={y + 3} textAnchor="end" fontSize="8.5" fill="#8B98A5">
+                        {label}
+                      </text>
+                    </g>
+                  )
+                })}
 
                 {/* 10 Đường Line thị phần */}
                 {brokerageShare.brokers.map((b) => {
@@ -1065,10 +1287,9 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                   filtered4.forEach((row, idx) => {
                     const val = row[b.code]
                     if (val != null && !isNaN(val)) {
-                      const step = 510 / filtered4.length
+                      const step = 510 / Math.max(1, filtered4.length)
                       const x = 45 + idx * step + step / 2
-                      const maxPct = 25
-                      const y = 197 - (val / maxPct) * 172
+                      const y = Math.max(25, Math.min(197, 197 - (val / maxShare4) * 172))
                       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`)
                     }
                   })
@@ -1090,7 +1311,7 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 {filtered4.map((item, idx) => {
                   const showTick = filtered4.length <= 8 || idx % Math.ceil(filtered4.length / 6) === 0 || idx === filtered4.length - 1
                   if (!showTick) return null
-                  const step = 510 / filtered4.length
+                  const step = 510 / Math.max(1, filtered4.length)
                   const x = 45 + idx * step + step / 2
                   return (
                     <text key={item.label} x={x} y="217" textAnchor="middle" fontSize="8.5" fill="#8B98A5">

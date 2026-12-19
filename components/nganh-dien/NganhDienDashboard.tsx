@@ -13,6 +13,7 @@ import {
   ReservoirHydroData,
 } from '@/lib/nganh-dien-data';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/lib/use-auth';
 import { ChartWatermark } from '@/components/ChartWatermark';
 import {
   ResponsiveContainer,
@@ -89,6 +90,7 @@ function formatPeSub(stock: PowerStockIntel): string {
 }
 
 export function NganhDienDashboard({ initialStocks }: { initialStocks?: PowerStockIntel[] }) {
+  const { isAdmin } = useAuth();
   // Dynamic 36 Stocks State (hydrated from SSR or /api/nganh-dien)
   const [stocksData, setStocksData] = useState<PowerStockIntel[]>(
     initialStocks && initialStocks.length > 0 ? initialStocks : POWER_STOCKS
@@ -190,8 +192,10 @@ export function NganhDienDashboard({ initialStocks }: { initialStocks?: PowerSto
   const handleManualSync = async () => {
     try {
       setIsSyncing(true);
-      setSyncStatus('Đang đồng bộ...');
-      const res = await fetch('/api/nganh-dien?action=sync');
+      setSyncStatus(isAdmin ? 'Đang đồng bộ NSMO & EAV...' : 'Đang tải dữ liệu mới nhất...');
+      const res = await fetch('/api/nganh-dien', {
+        method: isAdmin ? 'POST' : 'GET',
+      });
       if (res.ok) {
         const json = await res.json();
         if (json.success) {

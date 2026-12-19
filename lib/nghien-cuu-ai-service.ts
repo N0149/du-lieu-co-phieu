@@ -1,9 +1,10 @@
 import fs from 'fs'
 import path from 'path'
 import { marked } from 'marked'
-import nghienCuuAiSnapshot from '@/data/nghien_cuu_ai_snapshot.json'
-import scoringParamsRaw from '@/data/nghien_cuu_ai_scoring_params.json'
-import updatesRaw from '@/data/nghien_cuu_ai_updates.json'
+import nghienCuuAiSnapshotFallback from '@/data/nghien_cuu_ai_snapshot.json'
+import scoringParamsFallback from '@/data/nghien_cuu_ai_scoring_params.json'
+import updatesFallback from '@/data/nghien_cuu_ai_updates.json'
+import { createLiveJsonReader } from './live-json-cache'
 import { ensureFreshR2Manifest, fetchR2Text, listR2KeysByPrefix } from './r2-client'
 import {
   computeThreeEngineScore,
@@ -36,8 +37,18 @@ export {
   type SlugUpdateHistory,
 }
 
-const SCORING_PARAMS_MAP = scoringParamsRaw as Record<string, ScoringModelParams>
-const UPDATES_MAP = updatesRaw as Record<string, SlugUpdateHistory>
+const getLiveNghienCuuAiSnapshot = createLiveJsonReader<any[]>(
+  'data/nghien_cuu_ai_snapshot.json',
+  nghienCuuAiSnapshotFallback as any[],
+)
+const getLiveScoringParams = createLiveJsonReader<Record<string, ScoringModelParams>>(
+  'data/nghien_cuu_ai_scoring_params.json',
+  scoringParamsFallback as Record<string, ScoringModelParams>,
+)
+const getLiveUpdatesMap = createLiveJsonReader<Record<string, SlugUpdateHistory>>(
+  'data/nghien_cuu_ai_updates.json',
+  updatesFallback as Record<string, SlugUpdateHistory>,
+)
 
 export interface NghienCuuAiReport {
   slug: string
@@ -169,8 +180,8 @@ function hydrateReport(
 ): NghienCuuAiReport {
   const slug = String(r.slug || '')
   const tickerUpper = (r.ticker || '').toUpperCase().trim()
-  const params: ScoringModelParams | null = SCORING_PARAMS_MAP[slug] ?? null
-  const updateHistory: SlugUpdateHistory | null = UPDATES_MAP[slug] ?? null
+  const params: ScoringModelParams | null = getLiveScoringParams()[slug] ?? null
+  const updateHistory: SlugUpdateHistory | null = getLiveUpdatesMap()[slug] ?? null
   const updateEvents: ScoreUpdateEvent[] =
     updateHistory && Array.isArray(updateHistory.events)
       ? [...updateHistory.events].sort((a, b) =>
@@ -327,7 +338,7 @@ export function getAllNghienCuuAiReports(): NghienCuuAiReport[] {
   const seenSlugs = new Set<string>()
   const uniqueReports: NghienCuuAiReport[] = []
 
-  for (const r of nghienCuuAiSnapshot as any[]) {
+  for (const r of getLiveNghienCuuAiSnapshot()) {
     if (!r.slug || seenSlugs.has(r.slug)) continue
     seenSlugs.add(r.slug)
     uniqueReports.push(hydrateReport(r, quoteMap))
@@ -353,7 +364,8 @@ export async function getAllNghienCuuAiReportsLive(options?: {
   const historyDays = options?.historyDays ?? 95
   const forceRefresh = options?.forceRefresh ?? false
 
-  const rawList = nghienCuuAiSnapshot as any[]
+  const rawList = getLiveNghienCuuAiSnapshot()
+  const scoringParamsMap = getLiveScoringParams()
   const allTickers = Array.from(
     new Set(
       rawList
@@ -373,7 +385,7 @@ export async function getAllNghienCuuAiReportsLive(options?: {
     const scoredTickers = Array.from(
       new Set(
         rawList
-          .filter((r) => SCORING_PARAMS_MAP[r.slug] || r.score != null)
+          .filter((r) => scoringParamsMap[r.slug] || r.score != null)
           .map((r) => String(r.ticker || '').toUpperCase().trim())
           .filter((t) => t && t !== 'MACRO')
       )
@@ -482,7 +494,7 @@ export async function getNghienCuuAiReportBySlugAsync(
   slug: string
 ): Promise<NghienCuuAiDetail | null> {
   const normSlug = slug.toLowerCase().trim()
-  const rawList = nghienCuuAiSnapshot as any[]
+  const rawList = getLiveNghienCuuAiSnapshot()
   const raw = rawList.find(
     (r) =>
       String(r.slug || '').toLowerCase() === normSlug ||

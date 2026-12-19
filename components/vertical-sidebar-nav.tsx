@@ -105,11 +105,11 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Chuyên đề & Công cụ',
     items: [
       {
-        label: 'Cảng Biển',
+        label: 'Cảng Biển & Vận Tải Biển',
         href: '/cang-bien',
         icon: Anchor,
         badge: 'Tàu bè',
-        description: 'Tình báo hàng hải & sản lượng cảng biển',
+        description: 'Tình báo hàng hải, sản lượng cảng & cước vận tải biển',
       },
       {
         label: 'Ngành Điện & NSMO',

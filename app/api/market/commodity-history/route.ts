@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
-export const revalidate = 1800 // Cache 30 phút
 
 const COMMODITY_MAP: Record<string, { ticker: string; name: string; unit: string }> = {
   // Dầu thô
@@ -210,8 +209,9 @@ function generateSeriesPoints(
   else if (range === '1m') stepDays = 1
 
   const points: { date: string; ymd: string; price: number; timestamp: number }[] = []
+  const endTime = livePrice != null ? now.getTime() : new Date(anchors[anchors.length - 1]?.ymd || now).getTime()
+  const endDateObj = new Date(endTime)
   let curTime = Math.max(cutoffTime, new Date(anchors[0]?.ymd || cutoffTime).getTime())
-  const endTime = now.getTime()
 
   function getNoise(t: number, amp: number) {
     const seed = Math.sin(t / 86400000) * 10000
@@ -251,13 +251,13 @@ function generateSeriesPoints(
     curTime += stepDays * 24 * 3600 * 1000
   }
 
-  const day = String(now.getDate()).padStart(2, '0')
-  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(endDateObj.getDate()).padStart(2, '0')
+  const month = String(endDateObj.getMonth() + 1).padStart(2, '0')
   points.push({
-    date: `${day}/${month}/${now.getFullYear()}`,
-    ymd: now.toISOString().slice(0, 10),
+    date: `${day}/${month}/${endDateObj.getFullYear()}`,
+    ymd: endDateObj.toISOString().slice(0, 10),
     price: latestPrice,
-    timestamp: Math.floor(now.getTime() / 1000),
+    timestamp: Math.floor(endTime / 1000),
   })
 
   return points
@@ -279,11 +279,10 @@ export async function GET(request: NextRequest) {
       const isRubber = ticker === 'RUBBER'
       const baseSeries = isRubber ? RUBBER_10Y_SERIES : UREA_10Y_SERIES
 
-      // Lấy giá live đồng bộ từ bảng thị trường nếu có
+      // Lấy giá live đồng bộ từ bảng thị trường nếu có; nếu không có thì giữ đúng mốc cuối của chuỗi tham chiếu
       const livePrice = await getLiveCommodityPrice(isRubber ? 'RUBBER' : 'UREA')
-      const effectivePrice = livePrice || baseSeries[baseSeries.length - 1]?.p || (isRubber ? 238.2 : 439.0)
 
-      const points = generateSeriesPoints(baseSeries, range, effectivePrice)
+      const points = generateSeriesPoints(baseSeries, range, livePrice ?? undefined)
 
       const prices = points.map((p) => p.price)
       const minPrice = Math.min(...prices)

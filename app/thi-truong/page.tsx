@@ -5,11 +5,10 @@ import { MarketTabsContainer } from '@/components/market/MarketTabsContainer'
 import { fetchWorldMarketData } from '@/lib/market-service'
 import { getPePbRawData, filterValuationData } from '@/lib/pe-pb-service'
 import { fetchMarketReports } from '@/lib/reports-service'
-import { getCtckFullData } from '@/lib/ctck-service'
+import { getCtckPreviewData } from '@/lib/ctck-service'
 
-// Tối ưu hóa bộ nhớ đệm CDN Edge Vercel (ISR) 60 giây:
-// Giúp trang tải tức thì < 50ms cho người dùng, tự động cập nhật nền định kỳ 1 phút
-export const revalidate = 900 // 15 phút (giảm tải ISR writes)
+// ISR 15 phút trên VPS: phục vụ tức thì từ bộ nhớ đệm, tự làm mới nền định kỳ
+export const revalidate = 900
 
 export const metadata: Metadata = {
   title: 'Thị Trường Tài Chính, Định Giá & Dư Nợ Margin CTCK | Dữ Liệu Đầu Tư',
@@ -26,7 +25,7 @@ export default async function MarketPage() {
     fetchWorldMarketData(),
     getPePbRawData(),
     fetchMarketReports(1, 20),
-    Promise.resolve().then(() => getCtckFullData()),
+    Promise.resolve().then(() => getCtckPreviewData()),
   ])
 
   // 1. Dữ liệu Hàng 1: Thế giới, Hàng hóa, Tỷ giá, Vàng, Crypto (SSR)

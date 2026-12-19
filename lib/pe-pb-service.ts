@@ -1,6 +1,4 @@
-import fs from 'fs'
-import path from 'path'
-import crypto from 'crypto'
+import { createLiveJsonReader } from './live-json-cache'
 
 export interface ValuationDataPoint {
   date: string // DD-MM-YYYY
@@ -41,29 +39,15 @@ interface RawPePbData {
   PBR: number[]
 }
 
-let cachedData: RawPePbData | null = null
+const EMPTY_PE_PB: RawPePbData = { tradingDates: [], PER: [], PBR: [] }
+const readLivePePb = createLiveJsonReader<RawPePbData>('data/pe_pb_vnindex.json', EMPTY_PE_PB)
 
 export async function getPePbRawData(): Promise<RawPePbData> {
-  if (cachedData && cachedData.tradingDates?.length > 0) {
-    return cachedData
+  const parsed = readLivePePb()
+  if (parsed && Array.isArray(parsed.tradingDates) && Array.isArray(parsed.PER) && Array.isArray(parsed.PBR)) {
+    return parsed
   }
-
-  // 1. Kiểm tra file local data/pe_pb_vnindex.json
-  const localFile = path.join(process.cwd(), 'data', 'pe_pb_vnindex.json')
-  try {
-    if (fs.existsSync(localFile)) {
-      const content = fs.readFileSync(localFile, 'utf-8')
-      const parsed = JSON.parse(content)
-      if (parsed.tradingDates && parsed.PER && parsed.PBR) {
-        cachedData = parsed
-        return parsed
-      }
-    }
-  } catch (err) {
-    console.warn('[PePbService] Read local file error:', err)
-  }
-
-  return { tradingDates: [], PER: [], PBR: [] }
+  return EMPTY_PE_PB
 }
 
 export function computeStats(values: number[], currentVal?: number): StatsBand | null {

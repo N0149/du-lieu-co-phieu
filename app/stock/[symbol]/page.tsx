@@ -24,10 +24,10 @@ import { scanStockRedFlags } from '@/lib/red-flag-scanner'
 import { getStockNowcast } from '@/lib/nowcast-service'
 import { getSmartMoneyRadar } from '@/lib/smart-money-radar'
 
-// Tối ưu hóa bộ nhớ đệm CDN Edge / ISR 24 giờ (86400 giây):
-// KHÔNG đọc searchParams ở Server Component để Next.js thật sự cache ISR (< 50ms TTFB).
+// Tối ưu hóa bộ nhớ đệm ISR 5 phút trên VPS (khớp chu kỳ giá live, TTFB < 50ms):
+// KHÔNG đọc searchParams ở Server Component để Next.js thật sự cache ISR.
 // Tham số ?tab= được StockDetailView đọc phía Client tức thì và tải on-demand.
-export const revalidate = 86400
+export const revalidate = 300
 export const dynamicParams = true
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dulieudautu.com').replace(/\/$/, '')
@@ -93,7 +93,6 @@ export default async function StockDetailPage({
   const [
     stockData,
     evaluationData,
-    financialChartAnnual,
     initialCandles,
     companyWebsiteMeta,
     companyProfileData,
@@ -106,7 +105,6 @@ export default async function StockDetailPage({
   ] = await Promise.all([
     fetchStockDetailData(ticker, getLocalPriceWeekly(ticker)),
     getStockEvaluation(ticker),
-    getFinancialChartData(ticker, 'annual'),
     Promise.resolve(getLocalStockCandles(ticker) || []),
     Promise.resolve(getCompanyWebsiteMeta(ticker)),
     getCompanyFullProfile(ticker),
@@ -122,43 +120,45 @@ export default async function StockDetailPage({
     notFound()
   }
 
-
-  // Tự động chuyển đổi dữ liệu chuỗi năm tài chính sang financials nếu financials đang trống
-  if (stockData && (!stockData.financials || stockData.financials.length === 0) && financialChartAnnual?.newFiscalDateYear) {
-    const years = financialChartAnnual.newFiscalDateYear
-    const revs = financialChartAnnual.doanhSoThuan || []
-    const profs = financialChartAnnual.lnst || []
-    const assets = financialChartAnnual.tongCongTaiSan || []
-    const equity = financialChartAnnual.nvVonChuSoHuu || []
-    stockData.financials = years.map((yStr: string, idx: number) => {
-      const yr = parseInt(yStr.slice(0, 4), 10)
-      const r = revs[idx] != null ? Math.round(revs[idx]) : null
-      const p = profs[idx] != null ? Math.round(profs[idx]) : null
-      const net_margin = r && p != null && r > 0 ? Math.round((p / r) * 1000) / 10 : null
-      return {
-        year: yr,
-        revenue: r,
-        profit: p,
-        assets: assets[idx] != null ? Math.round(assets[idx]) : null,
-        equity: equity[idx] != null ? Math.round(equity[idx]) : null,
-        liabilities: null,
-        eps: null,
-        bvps: null,
-        roe: null,
-        roa: null,
-        gross_margin: null,
-        net_margin,
-        revenue_growth: null,
-        npat_growth: null,
-        current_ratio: null,
-        debt_to_equity: null,
-        operating_cash_flow: null,
-        investing_cash_flow: null,
-        financing_cash_flow: null,
-        free_cash_flow: null,
-        dividend: null,
-      }
-    })
+  // Chỉ tải fallback chuỗi biểu đồ năm khi stockData.financials đang rỗng (tránh đọc thừa JSON/R2 trên mọi SSR)
+  if (!stockData.financials || stockData.financials.length === 0) {
+    const financialChartAnnual = await getFinancialChartData(ticker, 'annual')
+    if (financialChartAnnual?.newFiscalDateYear) {
+      const years = financialChartAnnual.newFiscalDateYear
+      const revs = financialChartAnnual.doanhSoThuan || []
+      const profs = financialChartAnnual.lnst || []
+      const assets = financialChartAnnual.tongCongTaiSan || []
+      const equity = financialChartAnnual.nvVonChuSoHuu || []
+      stockData.financials = years.map((yStr: string, idx: number) => {
+        const yr = parseInt(yStr.slice(0, 4), 10)
+        const r = revs[idx] != null ? Math.round(revs[idx]) : null
+        const p = profs[idx] != null ? Math.round(profs[idx]) : null
+        const net_margin = r && p != null && r > 0 ? Math.round((p / r) * 1000) / 10 : null
+        return {
+          year: yr,
+          revenue: r,
+          profit: p,
+          assets: assets[idx] != null ? Math.round(assets[idx]) : null,
+          equity: equity[idx] != null ? Math.round(equity[idx]) : null,
+          liabilities: null,
+          eps: null,
+          bvps: null,
+          roe: null,
+          roa: null,
+          gross_margin: null,
+          net_margin,
+          revenue_growth: null,
+          npat_growth: null,
+          current_ratio: null,
+          debt_to_equity: null,
+          operating_cash_flow: null,
+          investing_cash_flow: null,
+          financing_cash_flow: null,
+          free_cash_flow: null,
+          dividend: null,
+        }
+      })
+    }
   }
 
   // Lấy các bài báo cáo phân tích thực tế của mã từ kho dữ liệu
@@ -241,6 +241,7 @@ export default async function StockDetailPage({
       <main className="w-full py-3 sm:py-5">
         <div className="px-2 sm:px-6 lg:px-8 w-full">
           <StockDetailView
+            key={ticker}
             stockData={stockData}
             relatedStocks={[]}
             icbHierarchy={null}

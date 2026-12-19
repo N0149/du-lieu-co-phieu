@@ -42,37 +42,54 @@ export function StockBctnReportView({
 }: StockBctnReportViewProps) {
   const [data, setData] = useState<BctnReportData | null>(bctnData || null)
   const [tickers, setTickers] = useState<string[]>(availableTickers)
-  const [isLoading, setIsLoading] = useState<boolean>(!bctnData && (!availableTickers || availableTickers.length === 0))
-  const yearCacheRef = useRef<Record<number, BctnReportData>>({})
+  const [isLoading, setIsLoading] = useState<boolean>(!bctnData)
+  const [fetchError, setFetchError] = useState<{ type: 'quota' | 'network'; message: string } | null>(null)
+  const [retryTick, setRetryTick] = useState(0)
+  const yearCacheRef = useRef<Record<string, BctnReportData>>({})
 
   useEffect(() => {
+    const cacheKey = bctnData ? `${ticker}:${bctnData.year}` : ''
     if (bctnData) {
-      yearCacheRef.current[bctnData.year] = bctnData
+      yearCacheRef.current[cacheKey] = bctnData
       setData(bctnData)
       setTickers(availableTickers)
+      setFetchError(null)
       setIsLoading(false)
       return
     }
 
     let isMounted = true
     setIsLoading(true)
+    setFetchError(null)
     fetch(`/api/stock/${encodeURIComponent(ticker)}/bctn`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi khi nạp dữ liệu Báo Cáo Thường Niên")
+      .then(async (res) => {
+        if (res.status === 429) {
+          const errJson = await res.json().catch(() => ({}))
+          throw Object.assign(
+            new Error(errJson?.message || 'Bạn đã đạt giới hạn lượt xem Báo cáo thường niên trong ngày. Nâng cấp Hội viên VIP để mở rộng lên 80 mã/ngày.'),
+            { isQuota: true }
+          )
+        }
+        if (!res.ok) throw new Error("Không thể tải dữ liệu Báo Cáo Thường Niên lúc này. Vui lòng thử lại.")
         return res.json()
       })
       .then((res) => {
         if (!isMounted) return
         if (res.bctnData) {
-          yearCacheRef.current[res.bctnData.year] = res.bctnData
+          yearCacheRef.current[`${ticker}:${res.bctnData.year}`] = res.bctnData
         }
         setData(res.bctnData || null)
         if (res.availableTickers && Array.isArray(res.availableTickers)) {
           setTickers(res.availableTickers)
         }
       })
-      .catch((err) => {
+      .catch((err: any) => {
+        if (!isMounted) return
         console.error("Lỗi tải BCTN:", err)
+        setFetchError({
+          type: err?.isQuota ? 'quota' : 'network',
+          message: err?.message || 'Lỗi kết nối khi tải Báo cáo thường niên.',
+        })
       })
       .finally(() => {
         if (isMounted) setIsLoading(false)
@@ -81,30 +98,43 @@ export function StockBctnReportView({
     return () => {
       isMounted = false
     }
-  }, [bctnData, availableTickers, ticker])
+  }, [bctnData, availableTickers, ticker, retryTick])
 
   const handleYearChange = (targetYear: number) => {
     if (data?.year === targetYear && !isLoading) return
     setSelectedSectionId("all")
     setSearchKeyword("")
-    if (yearCacheRef.current[targetYear]) {
-      setData(yearCacheRef.current[targetYear])
+    setFetchError(null)
+    const cacheKey = `${ticker}:${targetYear}`
+    if (yearCacheRef.current[cacheKey]) {
+      setData(yearCacheRef.current[cacheKey])
       return
     }
     setIsLoading(true)
     fetch(`/api/stock/${encodeURIComponent(ticker)}/bctn?year=${targetYear}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi tải BCTN năm " + targetYear)
+      .then(async (res) => {
+        if (res.status === 429) {
+          const errJson = await res.json().catch(() => ({}))
+          throw Object.assign(
+            new Error(errJson?.message || 'Bạn đã đạt giới hạn lượt xem trong ngày. Nâng cấp VIP để tiếp tục tra cứu.'),
+            { isQuota: true }
+          )
+        }
+        if (!res.ok) throw new Error("Không thể tải BCTN năm " + targetYear)
         return res.json()
       })
       .then((res) => {
         if (res.bctnData) {
-          yearCacheRef.current[targetYear] = res.bctnData
+          yearCacheRef.current[cacheKey] = res.bctnData
           setData(res.bctnData)
         }
       })
-      .catch((err) => {
+      .catch((err: any) => {
         console.error("Lỗi chuyển năm BCTN:", err)
+        setFetchError({
+          type: err?.isQuota ? 'quota' : 'network',
+          message: err?.message || 'Lỗi kết nối khi chuyển năm BCTN.',
+        })
       })
       .finally(() => {
         setIsLoading(false)
@@ -230,6 +260,39 @@ export function StockBctnReportView({
         <p className="text-xs text-muted-foreground font-mono">
           Đang nạp dữ liệu Báo Cáo Thường Niên {ticker}...
         </p>
+      </div>
+    )
+  }
+
+  if (fetchError) {
+    return (
+      <div className="rounded-2xl border border-amber-500/30 bg-card/80 p-6 sm:p-10 text-center space-y-4">
+        <div className="max-w-md mx-auto space-y-2">
+          <h3 className="text-base sm:text-lg font-bold text-foreground">
+            {fetchError.type === 'quota' ? 'Đã đạt hạn mức tra cứu tài liệu hôm nay' : 'Không thể tải Báo Cáo Thường Niên'}
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {fetchError.message}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          {fetchError.type === 'quota' ? (
+            <Link
+              href="/nang-cap"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2 text-xs sm:text-sm font-black text-black shadow-sm hover:brightness-110 transition-all"
+            >
+              <span>👑 Nâng cấp Hội viên VIP (80 mã/ngày)</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRetryTick((n) => n + 1)}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs sm:text-sm font-bold text-foreground hover:bg-muted transition-colors cursor-pointer"
+            >
+              <span>Thử tải lại</span>
+            </button>
+          )}
+        </div>
       </div>
     )
   }

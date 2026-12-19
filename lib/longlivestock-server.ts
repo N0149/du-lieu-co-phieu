@@ -115,6 +115,7 @@ export async function fetchStockDetailData(
       bvps: null,
       pe: adjustedPe,
       pb: adjustedPb,
+      roe: manifestItem.roe ?? null,
       dividend: manifestItem.div ?? null,
     },
     financials: [],

@@ -2,14 +2,14 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { MaritimeStock, StockIntelDetail, formatDWT, formatCalls } from '@/lib/maritime-types'
-import { Ship, ArrowRight, CheckCircle, Layers, MapPin, TrendingUp, Sparkles, Navigation, Crown } from 'lucide-react'
+import { MaritimeStock, StockCardIntelSummary } from '@/lib/maritime-types'
+import { Ship, ArrowRight, CheckCircle, Layers, MapPin, Navigation, Crown } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 
 interface Props {
   stocks: MaritimeStock[]
-  stocksIntel: Record<string, StockIntelDetail>
+  stocksIntel: Record<string, StockCardIntelSummary>
 }
 
 export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {

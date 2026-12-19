@@ -4,11 +4,10 @@ import { HomeMarketTickerStrip } from '@/components/home/HomeMarketTickerStrip'
 import { FeaturedHighlightsStrip } from '@/components/home/FeaturedHighlightsStrip'
 import { NowcastSectorStrip } from '@/components/home/NowcastSectorStrip'
 import { NewsDashboard, NewsSnapshotItem } from '@/components/news/news-dashboard'
-import { getIndicesData } from '@/lib/longlivestock'
+import { getIndicesData, getManifestData } from '@/lib/longlivestock'
 import { getHomeNowcastOverview } from '@/lib/nowcast-service'
 import { getCachedNews, fetchAllRssFeeds } from '@/lib/rss-news-service'
 import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
-import manifestRaw from '@/data/longlive_manifest.json'
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dulieudautu.com').replace(/\/$/, '')
 
@@ -55,7 +54,7 @@ function getStockPriceMap(
 ): Record<string, { px: number | null; w1: number | null }> {
   const map: Record<string, { px: number | null; w1: number | null }> = {}
   try {
-    const items = (manifestRaw as any)?.items || []
+    const items = getManifestData()?.items || []
     for (const it of items) {
       const code = it.t?.toUpperCase()
       if (code && relevantTickers.has(code)) {
@@ -108,10 +107,7 @@ export default async function HomePage() {
 
   const homeNowcast = getHomeNowcastOverview()
   const indicesData = getIndicesData()
-  const manifestMeta = manifestRaw as {
-    asof?: string
-    breadth?: { up: number; down: number; flat: number }
-  }
+  const manifestMeta = getManifestData()
 
   const homeJsonLd = {
     '@context': 'https://schema.org',

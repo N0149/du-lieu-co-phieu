@@ -5,7 +5,7 @@ import { getCachedNews, fetchAllRssFeeds } from '@/lib/rss-news-service'
 import { getLiveMarketDisclosures, getRecentMarketDisclosures } from '@/lib/disclosures'
 import { getUserWatchlist } from '@/lib/watchlist-service'
 import { getInsiderActions } from '@/lib/insider-actions-service'
-import manifestRaw from '@/data/longlive_manifest.json'
+import { getManifestData } from '@/lib/longlivestock'
 
 // Bộ nhớ đệm ISR 10 phút khớp chu kỳ làm mới tin tức:
 export const revalidate = 600
@@ -49,7 +49,7 @@ function getStockPriceMap(
 ): Record<string, { px: number | null; w1: number | null }> {
   const map: Record<string, { px: number | null; w1: number | null }> = {}
   try {
-    const items = (manifestRaw as any)?.items || []
+    const items = getManifestData()?.items || []
     for (const it of items) {
       const code = it.t?.toUpperCase()
       if (code && relevantTickers.has(code)) {

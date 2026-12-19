@@ -1,13 +1,21 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import type { Metadata } from 'next'
 import { Star } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { WatchlistManager } from '@/components/watchlist/WatchlistManager'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { getAllStocks } from '@/lib/longlivestock'
+import { createLiveJsonReader } from '@/lib/live-json-cache'
 import { stocks, upside, marginOfSafety } from '@/lib/data'
 import { getUserWatchlist } from '@/lib/watchlist-service'
+
+const getLivePriceChangesMap = createLiveJsonReader<Record<string, any>>(
+  'data/stock_price_changes.json',
+  {},
+)
+const getLiveExchangeMap = createLiveJsonReader<Record<string, string>>(
+  'data/stock_exchanges.json',
+  {},
+)
 
 export const dynamic = 'force-dynamic'
 
@@ -29,22 +37,9 @@ export default async function WatchlistPage() {
     ? { email: serverWatchlist.userEmail || '', id: serverWatchlist.userId || '' }
     : null
 
-  // 1.1 Đọc dữ liệu biến động giá đa khung thời gian và sàn giao dịch
-  let priceChangesMap: Record<string, any> = {}
-  try {
-    const pPath = path.join(process.cwd(), 'data', 'stock_price_changes.json')
-    if (fs.existsSync(pPath)) {
-      priceChangesMap = JSON.parse(fs.readFileSync(pPath, 'utf-8'))
-    }
-  } catch {}
-
-  let exchangeMap: Record<string, string> = {}
-  try {
-    const exPath = path.join(process.cwd(), 'data', 'stock_exchanges.json')
-    if (fs.existsSync(exPath)) {
-      exchangeMap = JSON.parse(fs.readFileSync(exPath, 'utf-8'))
-    }
-  } catch {}
+  // 1.1 Đọc dữ liệu biến động giá đa khung thời gian và sàn giao dịch (RAM cache 0ms + mtimeMs)
+  const priceChangesMap = getLivePriceChangesMap()
+  const exchangeMap = getLiveExchangeMap()
 
   // 2. Thu nhỏ payload manifest gửi sang Client kèm đầy đủ chỉ số so sánh
   const allManifestStocks = allStocks.map((s) => {

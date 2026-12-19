@@ -26,6 +26,7 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
   const [period, setPeriod] = useState<string>('10y')
   const [fromDate, setFromDate] = useState<string>('')
   const [toDate, setToDate] = useState<string>('')
+  const [dateError, setDateError] = useState<string | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
 
   const [modalChart, setModalChart] = useState<'PE' | 'PB' | null>(null)
@@ -63,6 +64,7 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
 
   const handlePeriodChange = async (newPeriod: string) => {
     setPeriod(newPeriod)
+    setDateError(null)
     setLoading(true)
 
     try {
@@ -84,6 +86,11 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
 
   const handleCustomDateFilter = async () => {
     if (!fromDate || !toDate) return
+    if (fromDate > toDate) {
+      setDateError('Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc')
+      return
+    }
+    setDateError(null)
     setPeriod('')
     setLoading(true)
 
@@ -140,14 +147,20 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
             <input
               type="date"
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
+              onChange={(e) => {
+                setFromDate(e.target.value)
+                if (dateError) setDateError(null)
+              }}
               className="rounded-lg border border-white/10 bg-[#161a23] px-2 py-1 text-xs text-[#F0F3F6] focus:border-emerald-500 focus:outline-none"
             />
             <span className="text-[#8B98A5]">đến</span>
             <input
               type="date"
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
+              onChange={(e) => {
+                setToDate(e.target.value)
+                if (dateError) setDateError(null)
+              }}
               className="rounded-lg border border-white/10 bg-[#161a23] px-2 py-1 text-xs text-[#F0F3F6] focus:border-emerald-500 focus:outline-none"
             />
             <button
@@ -158,6 +171,9 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
               Lọc
             </button>
           </div>
+          {dateError && (
+            <p className="text-[11px] font-medium text-rose-400">{dateError}</p>
+          )}
 
           {data?.latestDate && (
             <span className="text-xs text-[#9EACB9]">

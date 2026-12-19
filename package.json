@@ -39,7 +39,7 @@
     "sync-widata-reports": "node scripts/sync-widata-reports.mjs",
     "sync-company-websites": "node scripts/crawl-company-websites.mjs",
     "sync-thuy-san": "node scripts/sync-thuy-san-vasep.mjs",
-    "sync-china-news": "node scripts/news/sync-china-news.mjs",
+    "sync-market-stats": "node scripts/sync-market-stats.mjs",
     "sync-funds": "node scripts/sync-funds.mjs",
     "sync-cangbien": "python scripts/cangbien/sync_daily.py",
     "sync-cangbien:force": "python scripts/cangbien/sync_daily.py --force",

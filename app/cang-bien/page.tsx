@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
 import {
   getDashboardSummary,
-  getNationalMap,
   getNationalTraffic,
-  getAllStocksIntel,
+  getStocksCardIntelSummary,
+  getTrackedMaritimeTickers,
   formatDWT,
   formatCalls,
 } from '@/lib/maritime'
@@ -24,45 +24,43 @@ import {
   TrendingUp,
   Activity,
   ShieldCheck,
-  Search,
-  ExternalLink,
   ChevronRight,
-  Database,
-  ArrowUpRight,
   Layers,
-  LayoutGrid,
   Sparkles,
   Zap,
   Globe2,
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Dữ Liệu Cảng Biển & Tình Báo Hàng Hải Việt Nam | Phân Tích Chuyên Sâu',
+  title: 'Cảng Biển & Vận Tải Biển Việt Nam | Tình Báo Hàng Hải & Cước Vận Tải',
   description:
-    'Nền tảng tình báo hàng hải và dữ liệu vận hành cảng biển Việt Nam: trọng tải tàu (DWT), số lượt tàu ra/vào theo từng bến và mã cổ phiếu niêm yết (PHP, GMD, DVP, DXP, SGP, PDN, CDN...).',
+    'Nền tảng dữ liệu Cảng biển & Vận tải biển Việt Nam: trọng tải tàu (DWT), lượt tàu ra/vào từng bến, cước vận tải biển quốc tế (BDI, WCI, BDTI, BCTI) và cổ phiếu niêm yết (PHP, GMD, HAH, DVP, VOS, PVT...).',
   alternates: { canonical: '/cang-bien' },
 }
 
 export default async function CangBienPage() {
-  const [authUser, summary, mapData, trafficData, stocksIntel] = await Promise.all([
+  const [authUser, summary, trafficData, stocksCardIntel, trackedTickers] = await Promise.all([
     getAuthenticatedUser(),
     Promise.resolve(getDashboardSummary()),
-    Promise.resolve(getNationalMap()),
     Promise.resolve(getNationalTraffic()),
-    Promise.resolve(getAllStocksIntel()),
+    Promise.resolve(getStocksCardIntelSummary()),
+    Promise.resolve(getTrackedMaritimeTickers()),
   ])
   const isLoggedIn = Boolean(authUser)
 
   const ports = trafficData?.ports || summary?.port_authorities || []
   const stocks = summary?.stocks || []
-  const liveCalls = summary?.recent_port_calls || []
+  const allLiveCalls = summary?.recent_port_calls || []
+  // Bảo vệ payload tầng server: khách chưa đăng nhập chỉ nhận 8 dòng preview thay vì toàn bộ 1.393 chuyến (~648KB)
+  const safeLiveCalls = isLoggedIn ? allLiveCalls : allLiveCalls.slice(0, 8)
   const kpis = summary?.kpis || {
-    total_port_authorities: 15,
-    total_calls_30d: 15693,
-    total_dwt_30d: 207933660,
-    tracked_stocks_count: 11,
-    live_port_calls_count: 100,
+    total_port_authorities: ports.length || 16,
+    total_calls_30d: 15635,
+    total_dwt_30d: 210046708,
+    tracked_stocks_count: stocks.length || 13,
+    live_port_calls_count: allLiveCalls.length,
   }
+  const authorityCount = kpis.total_port_authorities || ports.length || 16
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-teal-500 selection:text-slate-950">
@@ -85,7 +83,7 @@ export default async function CangBienPage() {
                 Trang chủ
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
-              <span className="text-teal-400 font-bold">Cảng Biển &amp; Tình Báo Hàng Hải</span>
+              <span className="text-teal-400 font-bold">Cảng Biển &amp; Vận Tải Biển</span>
             </div>
 
             {/* Maritime Sub-navigation Tabs */}
@@ -99,11 +97,11 @@ export default async function CangBienPage() {
               <span>DỮ LIỆU VẬN HÀNH THỜI GIAN THỰC</span>
             </div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
-              Tình Báo Hàng Hải &amp; Dữ Liệu Cảng Biển
+              Cảng Biển &amp; Vận Tải Biển Việt Nam
             </h1>
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-3xl">
-              Theo dõi trọng tải tàu (DWT) và số lượt tàu cập bến thực tế từ 15 Cảng vụ Hàng hải —
-              dự phóng sản lượng và doanh thu cổ phiếu cảng biển trước khi BCTC quý công bố 45–90 ngày.
+              Theo dõi trọng tải tàu (DWT), lượt tàu cập bến thực tế từ {authorityCount} Cảng vụ Hàng hải và chỉ số cước vận tải biển quốc tế —
+              dự phóng sản lượng và doanh thu cổ phiếu cảng biển &amp; đội tàu trước khi BCTC quý công bố 45–90 ngày.
             </p>
           </div>
 
@@ -119,7 +117,7 @@ export default async function CangBienPage() {
                 <span className="size-2 rounded-full bg-teal-400 animate-pulse" />
               </div>
               <div className="text-2xl sm:text-3xl font-black text-white mt-2 tracking-tight">
-                {kpis.total_port_authorities}
+                {authorityCount}
               </div>
               <div className="text-[11px] text-teal-400 font-semibold mt-1">
                 Từ Quảng Ninh tới Cà Mau
@@ -173,7 +171,7 @@ export default async function CangBienPage() {
                 {kpis.tracked_stocks_count} Mã
               </div>
               <div className="text-[11px] text-amber-300/80 font-semibold mt-1">
-                PHP, GMD, DVP, DXP, MIPEC...
+                PHP, GMD, HAH, DVP, DXP...
               </div>
             </div>
           </div>
@@ -186,11 +184,11 @@ export default async function CangBienPage() {
           isLoggedIn={isLoggedIn}
           variant="blur"
           blurHeight={360}
-          title="Đăng nhập để xem Dữ Liệu Tình Báo Cảng Biển & Hàng Hải"
-          subtitle="Tạo tài khoản miễn phí trong 3 giây bằng Google để theo dõi danh mục 13 mã cổ phiếu cảng biển, sản lượng DWT và số liệu vận hành thời gian thực."
+          title="Đăng nhập để xem Dữ Liệu Cảng Biển & Vận Tải Biển"
+          subtitle={`Tạo tài khoản miễn phí trong 3 giây bằng Google để theo dõi danh mục ${kpis.tracked_stocks_count} mã cổ phiếu cảng biển & vận tải biển, sản lượng DWT và nhật ký tàu cập cảng thời gian thực.`}
           features={[
-            'Dữ liệu điều động tàu thực tế từ 15 Cảng vụ Hàng hải toàn quốc',
-            'Theo dõi 13 mã cổ phiếu cảng biển & vận tải (GMD, HAH, PHP, DVP...)',
+            `Dữ liệu điều động tàu thực tế từ ${authorityCount} Cảng vụ Hàng hải toàn quốc`,
+            `Theo dõi ${kpis.tracked_stocks_count} mã cổ phiếu cảng biển & vận tải (GMD, HAH, PHP, DVP...)`,
             'Biến động chỉ số cước vận tải container, hàng rời và tàu dầu quốc tế',
           ]}
           ctaText="Đăng nhập tài khoản miễn phí"
@@ -198,7 +196,7 @@ export default async function CangBienPage() {
           <div className="space-y-12">
             {/* Section 1: Stock Grid for Investors */}
             <section className="space-y-4">
-              <MaritimeStockGrid stocks={stocks} stocksIntel={stocksIntel} />
+              <MaritimeStockGrid stocks={stocks} stocksIntel={stocksCardIntel} />
             </section>
 
             {/* Teaser Banner: Global Freight Rates Tab */}
@@ -227,10 +225,10 @@ export default async function CangBienPage() {
 
             {/* Section 2: Live Port Calls Table (Full Width) */}
             <section className="space-y-4">
-              <LivePortCallsTable calls={liveCalls} />
+              <LivePortCallsTable calls={safeLiveCalls} trackedTickers={trackedTickers} />
             </section>
 
-            {/* Section 3: 15 Port Authorities Summary (Collapsible) */}
+            {/* Section 3: Port Authorities Summary (Collapsible) */}
             <section className="space-y-4">
               <PortAuthoritiesStrip ports={ports} />
             </section>

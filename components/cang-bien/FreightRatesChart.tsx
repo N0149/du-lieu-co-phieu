@@ -101,15 +101,16 @@ export function FreightRatesChart({
       height - padding.bottom
     } Z`
 
-    // Generate ~5 evenly spaced date labels along X axis
-    const labelIndices = [
+    // Generate up to 5 unique evenly spaced date labels along X axis (tránh trùng nhãn khi khung 1M ít điểm)
+    const rawIndices = [
       0,
       Math.floor(pts.length * 0.25),
       Math.floor(pts.length * 0.5),
       Math.floor(pts.length * 0.75),
       pts.length - 1,
     ]
-    const labels = labelIndices.map((idx) => {
+    const uniqueIndices = Array.from(new Set(rawIndices))
+    const labels = uniqueIndices.map((idx) => {
       const pt = pts[idx]
       return { x: pt.x, text: pt.date }
     })
@@ -440,13 +441,13 @@ export function FreightRatesChart({
             })}
           </svg>
 
-          {/* Floating Tooltip Bubble */}
+          {/* Floating Tooltip Bubble (clamp vị trí ngang/dọc tránh bị cắt ở sát mép khung) */}
           {hoveredPoint && (
             <div
-              className="pointer-events-none absolute z-20 rounded-xl border border-teal-500/40 bg-slate-900/95 px-3.5 py-2 shadow-2xl shadow-black/90 backdrop-blur-md text-xs font-mono text-white transition-all transform -translate-x-1/2 -translate-y-full"
+              className="pointer-events-none absolute z-20 rounded-xl border border-teal-500/40 bg-slate-900/95 px-3.5 py-2 shadow-2xl shadow-black/90 backdrop-blur-md text-xs font-mono text-white transition-all -translate-x-1/2 -translate-y-full"
               style={{
-                left: `${(hoveredPoint.x / width) * 100}%`,
-                top: `${(hoveredPoint.y / height) * 100 - 10}%`,
+                left: `${Math.min(88, Math.max(12, (hoveredPoint.x / width) * 100))}%`,
+                top: `${Math.max(24, (hoveredPoint.y / height) * 100 - 8)}%`,
               }}
             >
               <div className="text-[10px] text-slate-400 font-sans">{hoveredPoint.date}</div>

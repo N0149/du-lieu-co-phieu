@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 import { fetchWorldMarketData } from '@/lib/market-service'
 
 export const dynamic = 'force-dynamic'
-export const revalidate = 1800 // Cache 30 phút (1800 giây)
 
 export async function GET() {
   try {
@@ -18,11 +17,18 @@ export async function GET() {
       )
     }
 
-    return NextResponse.json({
-      success: true,
-      timestamp: new Date().toISOString(),
-      data,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        timestamp: data.updatedAt || new Date().toISOString(),
+        data,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+        },
+      }
+    )
   } catch (error: any) {
     console.error('[Market World API Error]:', error)
     return NextResponse.json(

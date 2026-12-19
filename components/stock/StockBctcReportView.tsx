@@ -78,6 +78,8 @@ export function StockBctcReportView({
                        (bctcDataCongTyMe && (!targetPeriod || bctcDataCongTyMe.periodKey === targetPeriod))
     return !hasInitial
   })
+  const [fetchError, setFetchError] = useState<{ type: 'quota' | 'network'; message: string } | null>(null)
+  const [retryTick, setRetryTick] = useState(0)
 
   // Quản lý kỳ BCTC mục tiêu
   const [selectedPeriod, setSelectedPeriod] = useState<string>(targetPeriod)
@@ -86,19 +88,19 @@ export function StockBctcReportView({
   )
   const periodCache = useRef<Record<string, { hopNhat: BctcReportData | null; congTyMe: BctcReportData | null; docs?: BctcCompanyDocumentsPayload | null }>>({})
 
-  // Lưu cache số liệu nạp ban đầu (0ms overhead)
+  // Lưu cache số liệu nạp ban đầu (key theo ticker:period để không rò rỉ chéo mã)
   useEffect(() => {
     if (bctcDataHopNhat || bctcDataCongTyMe) {
       const pKey = bctcDataHopNhat?.periodKey || bctcDataCongTyMe?.periodKey || targetPeriod
       if (pKey) {
-        periodCache.current[pKey] = {
+        periodCache.current[`${ticker}:${pKey}`] = {
           hopNhat: bctcDataHopNhat || null,
           congTyMe: bctcDataCongTyMe || null,
           docs: bctcDocuments || docs,
         }
       }
     }
-  }, [bctcDataHopNhat, bctcDataCongTyMe, targetPeriod, bctcDocuments])
+  }, [bctcDataHopNhat, bctcDataCongTyMe, targetPeriod, bctcDocuments, ticker])
 
   useEffect(() => {
     const matchesTarget = (bctcDataHopNhat && bctcDataHopNhat.periodKey === targetPeriod) ||
@@ -110,22 +112,33 @@ export function StockBctcReportView({
       setTickers(availableTickers)
       setDocs(bctcDocuments)
       setSelectedPeriod(targetPeriod)
+      setFetchError(null)
       setIsLoading(false)
       return
     }
 
     let isMounted = true
     setIsLoading(true)
+    setFetchError(null)
     const url = `/api/stock/${encodeURIComponent(ticker)}/bctc?period=${encodeURIComponent(targetPeriod)}`
     fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi tải Thuyết minh BCTC")
+      .then(async (res) => {
+        if (res.status === 429) {
+          const errJson = await res.json().catch(() => ({}))
+          throw Object.assign(
+            new Error(errJson?.message || 'Bạn đã đạt giới hạn lượt xem BCTC chi tiết trong ngày. Nâng cấp Hội viên VIP để mở rộng lên 80 mã/ngày.'),
+            { isQuota: true }
+          )
+        }
+        if (!res.ok) throw new Error("Không thể tải Thuyết minh BCTC lúc này. Vui lòng thử lại.")
         return res.json()
       })
       .then((res) => {
         if (!isMounted) return
-        setDataHopNhat(res.bctcDataHopNhat || null)
-        setDataCongTyMe(res.bctcDataCongTyMe || null)
+        const hopNhat = res.bctcDataHopNhat || null
+        const congTyMe = res.bctcDataCongTyMe || null
+        setDataHopNhat(hopNhat)
+        setDataCongTyMe(congTyMe)
         if (res.availableTickers && Array.isArray(res.availableTickers)) {
           setTickers(res.availableTickers)
         }
@@ -133,10 +146,20 @@ export function StockBctcReportView({
           setAvailablePeriods(res.availablePeriods)
         }
         if (res.bctcDocuments) setDocs(res.bctcDocuments)
+        periodCache.current[`${ticker}:${targetPeriod}`] = {
+          hopNhat,
+          congTyMe,
+          docs: res.bctcDocuments || bctcDocuments,
+        }
         setSelectedPeriod(targetPeriod)
       })
-      .catch((err) => {
+      .catch((err: any) => {
+        if (!isMounted) return
         console.error("Lỗi tải BCTC:", err)
+        setFetchError({
+          type: err?.isQuota ? 'quota' : 'network',
+          message: err?.message || 'Lỗi kết nối khi tải Thuyết minh BCTC.',
+        })
       })
       .finally(() => {
         if (isMounted) setIsLoading(false)
@@ -145,7 +168,7 @@ export function StockBctcReportView({
     return () => {
       isMounted = false
     }
-  }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, targetPeriod])
+  }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, targetPeriod, retryTick])
 
   const hasHopNhat = Boolean(dataHopNhat?.hasReport && dataHopNhat.reportType === 'HopNhat')
   const hasCongTyMe = Boolean(dataCongTyMe?.hasReport && dataCongTyMe.reportType === 'CongTyMe')
@@ -202,14 +225,16 @@ export function StockBctcReportView({
     setSelectedPeriod(periodId)
     setSelectedSectionId("all")
     setSearchKeyword("")
+    setFetchError(null)
 
     if (onSwitchPeriod) {
       onSwitchPeriod(periodId)
     }
 
-    // 0ms cache hit tức thì
-    if (periodCache.current[periodId]) {
-      const cached = periodCache.current[periodId]
+    // 0ms cache hit tức thì (key theo ticker:periodId để không rò rỉ chéo mã)
+    const cacheKey = `${ticker}:${periodId}`
+    if (periodCache.current[cacheKey]) {
+      const cached = periodCache.current[cacheKey]
       setDataHopNhat(cached.hopNhat)
       setDataCongTyMe(cached.congTyMe)
       if (cached.docs) setDocs(cached.docs)
@@ -219,8 +244,15 @@ export function StockBctcReportView({
 
     setIsLoading(true)
     fetch(`/api/stock/${encodeURIComponent(ticker)}/bctc?period=${encodeURIComponent(periodId)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi tải BCTC kỳ " + periodId)
+      .then(async (res) => {
+        if (res.status === 429) {
+          const errJson = await res.json().catch(() => ({}))
+          throw Object.assign(
+            new Error(errJson?.message || 'Bạn đã đạt giới hạn lượt xem BCTC chi tiết trong ngày. Nâng cấp VIP để mở rộng lên 80 mã/ngày.'),
+            { isQuota: true }
+          )
+        }
+        if (!res.ok) throw new Error("Không thể tải BCTC kỳ " + periodId)
         return res.json()
       })
       .then((res) => {
@@ -232,14 +264,18 @@ export function StockBctcReportView({
           setAvailablePeriods(res.availablePeriods)
         }
         if (res.bctcDocuments) setDocs(res.bctcDocuments)
-        periodCache.current[periodId] = {
+        periodCache.current[cacheKey] = {
           hopNhat,
           congTyMe,
           docs: res.bctcDocuments || docs,
         }
       })
-      .catch((err) => {
+      .catch((err: any) => {
         console.error("Lỗi chuyển kỳ BCTC:", err)
+        setFetchError({
+          type: err?.isQuota ? 'quota' : 'network',
+          message: err?.message || 'Lỗi kết nối khi chuyển kỳ BCTC.',
+        })
       })
       .finally(() => {
         setIsLoading(false)
@@ -393,6 +429,44 @@ export function StockBctcReportView({
         <div className="flex flex-col items-center justify-center p-12 space-y-3 rounded-2xl border border-border/70 bg-card/60">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-xs text-muted-foreground font-mono">Đang tải {formatPeriodDisplayName(selectedPeriod)} {ticker}...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (fetchError) {
+    return (
+      <div className="space-y-4">
+        {renderSubTabsBar()}
+        <div className="rounded-2xl border border-amber-500/30 bg-card/80 p-6 sm:p-10 text-center space-y-4">
+          <div className="max-w-md mx-auto space-y-2">
+            <h3 className="text-base sm:text-lg font-bold text-foreground">
+              {fetchError.type === 'quota'
+                ? 'Đã đạt hạn mức tra cứu tài liệu hôm nay'
+                : `Không thể tải ${formatPeriodDisplayName(selectedPeriod)}`}
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {fetchError.message}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            {fetchError.type === 'quota' ? (
+              <Link
+                href="/nang-cap"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2 text-xs sm:text-sm font-black text-black shadow-sm hover:brightness-110 transition-all"
+              >
+                <span>👑 Nâng cấp Hội viên VIP (80 mã/ngày)</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setRetryTick((n) => n + 1)}
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs sm:text-sm font-bold text-foreground hover:bg-muted transition-colors cursor-pointer"
+              >
+                <span>Thử tải lại</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     )

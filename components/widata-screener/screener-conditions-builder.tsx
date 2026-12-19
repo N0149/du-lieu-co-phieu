@@ -50,9 +50,11 @@ function DualRangeSlider({
   onChange: (v1: number, v2: number) => void
 }) {
   const [activeThumb, setActiveThumb] = useState<'min' | 'max' | null>(null)
+  const clampedV1 = Math.min(max, Math.max(min, val1))
+  const clampedV2 = Math.min(max, Math.max(min, val2))
   const rangeSpan = max - min || 1
-  const leftPercent = Math.min(100, Math.max(0, ((val1 - min) / rangeSpan) * 100))
-  const rightPercent = Math.min(100, Math.max(0, ((val2 - min) / rangeSpan) * 100))
+  const leftPercent = Math.min(100, Math.max(0, ((clampedV1 - min) / rangeSpan) * 100))
+  const rightPercent = Math.min(100, Math.max(0, ((clampedV2 - min) / rangeSpan) * 100))
   const widthPercent = Math.max(0, rightPercent - leftPercent)
 
   return (
@@ -75,12 +77,12 @@ function DualRangeSlider({
         min={min}
         max={max}
         step={step}
-        value={val1}
+        value={clampedV1}
         onPointerDown={() => setActiveThumb('min')}
         onPointerUp={() => setActiveThumb(null)}
         onChange={(e) => {
-          const v = Math.min(Number(e.target.value), val2)
-          onChange(v, val2)
+          const v = Math.min(Number(e.target.value), clampedV2)
+          onChange(v, clampedV2)
         }}
         style={{
           zIndex: activeThumb === 'min' ? 30 : leftPercent > 50 ? 20 : 10,
@@ -94,12 +96,12 @@ function DualRangeSlider({
         min={min}
         max={max}
         step={step}
-        value={val2}
+        value={clampedV2}
         onPointerDown={() => setActiveThumb('max')}
         onPointerUp={() => setActiveThumb(null)}
         onChange={(e) => {
-          const v = Math.max(Number(e.target.value), val1)
-          onChange(val1, v)
+          const v = Math.max(Number(e.target.value), clampedV1)
+          onChange(clampedV1, v)
         }}
         style={{
           zIndex: activeThumb === 'max' ? 30 : rightPercent < 50 ? 20 : 15,
@@ -113,54 +115,81 @@ function DualRangeSlider({
 /**
  * Từng dòng chỉ tiêu đã chọn
  * - Hàng trên: Tên chỉ tiêu bên trái, 2 pill input [val1 %-] [val2 %] + nút (x) bên phải
- * - Hàng dưới: DualRangeSlider full-width
+ * - Hàng dưới: DualRangeSlider full-width (chống outlier theo phân vị, hỗ trợ đầy đủ gt/lt/between/eq)
  */
 function ConditionRow({
   cond,
   meta,
-  actualMin,
-  actualMax,
+  sliderMin,
+  sliderMax,
   onUpdate,
   onRemove,
   onEdit,
 }: {
   cond: ActiveCondition
   meta: ScreenerCriterion
-  actualMin: number
-  actualMax: number
+  sliderMin: number
+  sliderMax: number
   onUpdate: (updates: Partial<ActiveCondition>) => void
   onRemove: () => void
   onEdit?: () => void
 }) {
-  const minBound = Math.min(actualMin, cond.value1)
-  const maxBound = Math.max(actualMax, cond.value2 ?? actualMax)
+  // Ánh xạ chính xác các toán tử gt / lt / eq / between sang 2 đầu [effV1, effV2]
+  const effV1 =
+    cond.operator === 'lt'
+      ? sliderMin
+      : cond.value1
+  const effV2 =
+    cond.operator === 'lt'
+      ? cond.value1
+      : cond.operator === 'gt'
+        ? sliderMax
+        : cond.operator === 'eq'
+          ? cond.value1
+          : (cond.value2 ?? sliderMax)
+
+  const minBound = Math.min(sliderMin, effV1)
+  const maxBound = Math.max(sliderMax, effV2)
 
   // Local state để người dùng gõ số âm, số thập phân không bị giật
-  const [text1, setText1] = useState(String(cond.value1))
-  const [text2, setText2] = useState(String(cond.value2 ?? maxBound))
+  const [text1, setText1] = useState(String(effV1))
+  const [text2, setText2] = useState(String(effV2))
 
   useEffect(() => {
-    setText1(String(cond.value1))
-  }, [cond.value1])
+    setText1(String(effV1))
+  }, [effV1])
 
   useEffect(() => {
-    setText2(String(cond.value2 ?? maxBound))
-  }, [cond.value2, maxBound])
+    setText2(String(effV2))
+  }, [effV2])
+
+  const commitRange = (nextV1: number, nextV2: number) => {
+    const low = Math.min(nextV1, nextV2)
+    const high = Math.max(nextV1, nextV2)
+    // Giữ toán tử mở (gt / lt) nếu người dùng chỉ giới hạn 1 đầu, chuyển sang between khi giới hạn cả 2 đầu
+    if (cond.operator === 'gt' && high >= maxBound) {
+      onUpdate({ operator: 'gt', value1: low, value2: undefined })
+    } else if (cond.operator === 'lt' && low <= minBound) {
+      onUpdate({ operator: 'lt', value1: high, value2: undefined })
+    } else {
+      onUpdate({ operator: 'between', value1: low, value2: high })
+    }
+  }
 
   const handleBlur1 = () => {
     let num = parseFloat(text1)
-    if (isNaN(num)) num = minBound
-    const clamped = Math.max(minBound, Math.min(num, cond.value2 ?? maxBound))
-    setText1(String(clamped))
-    onUpdate({ value1: clamped })
+    if (isNaN(num)) num = effV1
+    const nextV1 = Math.min(num, effV2)
+    setText1(String(nextV1))
+    commitRange(nextV1, effV2)
   }
 
   const handleBlur2 = () => {
     let num = parseFloat(text2)
-    if (isNaN(num)) num = maxBound
-    const clamped = Math.min(maxBound, Math.max(num, cond.value1))
-    setText2(String(clamped))
-    onUpdate({ value2: clamped })
+    if (isNaN(num)) num = effV2
+    const nextV2 = Math.max(num, effV1)
+    setText2(String(nextV2))
+    commitRange(effV1, nextV2)
   }
 
   return (
@@ -200,8 +229,8 @@ function ConditionRow({
                 const val = e.target.value
                 setText1(val)
                 const num = parseFloat(val)
-                if (!isNaN(num)) {
-                  onUpdate({ value1: num })
+                if (!isNaN(num) && num <= effV2) {
+                  commitRange(num, effV2)
                 }
               }}
               onBlur={handleBlur1}
@@ -221,8 +250,8 @@ function ConditionRow({
                 const val = e.target.value
                 setText2(val)
                 const num = parseFloat(val)
-                if (!isNaN(num)) {
-                  onUpdate({ value2: num })
+                if (!isNaN(num) && num >= effV1) {
+                  commitRange(effV1, num)
                 }
               }}
               onBlur={handleBlur2}
@@ -251,10 +280,10 @@ function ConditionRow({
           min={minBound}
           max={maxBound}
           step={meta.step}
-          val1={cond.value1}
-          val2={cond.value2 ?? maxBound}
+          val1={effV1}
+          val2={effV2}
           onChange={(v1, v2) => {
-            onUpdate({ value1: v1, value2: v2 })
+            commitRange(v1, v2)
           }}
         />
       </div>
@@ -277,8 +306,8 @@ export function ScreenerConditionsBuilder({
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false)
   const [saveName, setSaveName] = useState('')
 
-  // Tính toán min và max thực tế từ danh sách stocks cho từng chỉ tiêu đã chọn
-  const actualBoundsMap = useMemo(() => {
+  // Tính khoảng trượt thông minh (chống outlier theo phân vị P2-P98 kết hợp giới hạn chuẩn meta.min..meta.max)
+  const sliderBoundsMap = useMemo(() => {
     const map = new Map<string, { min: number; max: number }>()
     if (stocks.length === 0) return map
 
@@ -292,8 +321,8 @@ export function ScreenerConditionsBuilder({
           subCategory: 'Tỷ lệ tùy chỉnh',
           unit: cond.customRatio.unit,
           min: 0,
-          max: 10,
-          step: cond.customRatio.unit === '%' ? 1 : 0.05,
+          max: cond.customRatio.unit === 'Tỷ VND' ? 50000 : 10,
+          step: cond.customRatio.unit === '%' ? 1 : cond.customRatio.unit === 'Tỷ VND' ? 10 : 0.05,
           defaultValue: { operator: 'between', value1: 0, value2: 10 },
           description: `Tỷ lệ BCTC tùy chỉnh: ${cond.customRatio.name}`,
           getter: (s: ScreenerStockItem) => calcCustomRatioValue(s, cond.customRatio!),
@@ -301,21 +330,41 @@ export function ScreenerConditionsBuilder({
       }
       if (!meta) continue
 
-      let minVal = Infinity
-      let maxVal = -Infinity
+      const vals: number[] = []
       for (const s of stocks) {
         const v = meta.getter(s)
-        if (v != null && !isNaN(v)) {
-          if (v < minVal) minVal = v
-          if (v > maxVal) maxVal = v
+        if (v != null && Number.isFinite(v)) {
+          vals.push(v)
         }
       }
 
-      if (minVal !== Infinity && maxVal !== -Infinity) {
-        // Làm tròn 2 chữ số thập phân
+      if (vals.length > 0) {
+        vals.sort((a, b) => a - b)
+        let sMin: number
+        let sMax: number
+        if (vals.length >= 20) {
+          const p2 = vals[Math.floor(vals.length * 0.02)]
+          const p98 = vals[Math.min(vals.length - 1, Math.ceil(vals.length * 0.98))]
+          sMin = cond.customRatio ? p2 : Math.max(meta.min, p2)
+          sMax = cond.customRatio ? p98 : Math.min(meta.max, p98)
+          // Đảm bảo khoảng trượt hợp lệ khi dữ liệu tập trung hẹp
+          if (sMin >= sMax) {
+            sMin = vals[0]
+            sMax = vals[vals.length - 1]
+          }
+        } else {
+          sMin = vals[0]
+          sMax = vals[vals.length - 1]
+        }
+
+        if (sMin === sMax) {
+          sMin = sMin - meta.step
+          sMax = sMax + meta.step
+        }
+
         map.set(cond.criterionId, {
-          min: Math.floor(minVal * 100) / 100,
-          max: Math.ceil(maxVal * 100) / 100,
+          min: Math.floor(sMin * 100) / 100,
+          max: Math.ceil(sMax * 100) / 100,
         })
       }
     }
@@ -425,8 +474,8 @@ export function ScreenerConditionsBuilder({
                     subCategory: 'Tỷ lệ tùy chỉnh',
                     unit: cond.customRatio.unit,
                     min: 0,
-                    max: 10,
-                    step: cond.customRatio.unit === '%' ? 1 : 0.05,
+                    max: cond.customRatio.unit === 'Tỷ VND' ? 50000 : 10,
+                    step: cond.customRatio.unit === '%' ? 1 : cond.customRatio.unit === 'Tỷ VND' ? 10 : 0.05,
                     defaultValue: { operator: 'between', value1: 0, value2: 10 },
                     description: `Tỷ lệ BCTC tùy chỉnh: ${cond.customRatio.name}`,
                     getter: (s: ScreenerStockItem) => calcCustomRatioValue(s, cond.customRatio!),
@@ -434,17 +483,17 @@ export function ScreenerConditionsBuilder({
                 }
                 if (!meta) return null
 
-                const bounds = actualBoundsMap.get(cond.criterionId)
-                const actualMin = bounds ? bounds.min : meta.min
-                const actualMax = bounds ? bounds.max : meta.max
+                const bounds = sliderBoundsMap.get(cond.criterionId)
+                const sliderMin = bounds ? bounds.min : meta.min
+                const sliderMax = bounds ? bounds.max : meta.max
 
                 return (
                   <ConditionRow
                     key={cond.criterionId}
                     cond={cond}
                     meta={meta}
-                    actualMin={actualMin}
-                    actualMax={actualMax}
+                    sliderMin={sliderMin}
+                    sliderMax={sliderMax}
                     onUpdate={(updates) => onUpdateCondition(cond.criterionId, updates)}
                     onRemove={() => onRemoveCondition(cond.criterionId)}
                     onEdit={cond.customRatio && onEditCustomRatio ? () => onEditCustomRatio(cond.customRatio!) : undefined}

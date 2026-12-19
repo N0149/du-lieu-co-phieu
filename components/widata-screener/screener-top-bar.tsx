@@ -223,7 +223,7 @@ export function ScreenerTopBar({
             )}
           >
             <Bookmark className="size-3.5" />
-            <span className="hidden sm:inline">Bộ lọc của tôi</span>
+            <span className="hidden sm:inline">Gợi ý &amp; Cá nhân</span>
             {savedCount > 0 && (
               <span className="rounded-full bg-primary/25 px-1.5 py-0.2 text-[10px] font-bold text-primary">
                 {savedCount}

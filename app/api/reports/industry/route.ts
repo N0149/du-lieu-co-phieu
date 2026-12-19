@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
-import industryReportsSnapshot from "../../../../data/industry-reports.json";
+import { createLiveJsonReader } from "@/lib/live-json-cache";
+import industryReportsFallback from "../../../../data/industry-reports.json";
+
+type IndustryReportsSnapshot = typeof industryReportsFallback;
+const getLiveIndustryReports = createLiveJsonReader<IndustryReportsSnapshot>(
+  "data/industry-reports.json",
+  industryReportsFallback,
+);
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    const industryReportsSnapshot = getLiveIndustryReports();
     const { searchParams } = new URL(request.url);
     const sector = searchParams.get("sector")?.trim();
     const search = searchParams.get("search")?.trim().toLowerCase();

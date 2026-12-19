@@ -493,6 +493,7 @@ export function StockDetailView({
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({})
   // Tab đang hiển thị trên thanh nút bấm (cập nhật NGAY LẬP TỨC để phản hồi giao diện không delay)
   const [activeTab, setActiveTab] = useState<StockDetailTab>(() => resolveValidTab(initialTab))
+  const [requestedBctcPeriod, setRequestedBctcPeriod] = useState<string | null>(null)
   const [financialsViewRequest, setFinancialsViewRequest] = useState<{
     subtab: 'kqkd' | 'cdkt'
     period: 'quarter' | 'annual'
@@ -676,6 +677,14 @@ export function StockDetailView({
     const params = new URLSearchParams(window.location.search)
     const tabParam = params.get('tab')
     if (tabParam) {
+      const rawLower = tabParam.toLowerCase().trim()
+      if (rawLower === 'bctc-ban-nien' || rawLower === 'ban-nien' || rawLower === 'bannien' || rawLower === 'bctc-6t') {
+        setRequestedBctcPeriod('Ban_Nien_2026')
+      } else if (rawLower === 'bctc-2025' || rawLower === 'nam-2025' || rawLower === 'bctc-nam-2025') {
+        setRequestedBctcPeriod('BCTC_2025')
+      } else if (rawLower === 'bctc-q3' || rawLower === 'bctc-quy-3' || rawLower === 'q3' || rawLower === 'quy-3') {
+        setRequestedBctcPeriod('Quy_3_2026')
+      }
       const resolved = resolveValidTab(tabParam)
       setActiveTab(resolved)
       setMountedTabs((prev) => (prev.has(resolved) ? prev : new Set(prev).add(resolved)))
@@ -854,7 +863,15 @@ export function StockDetailView({
     return rep?.bonusWelfareRate ?? null
   }, [ktplRate, agmData, reports])
 
-  const currentPrice = evaluationData?.price != null ? evaluationData.price : market.price != null ? market.price * 1000 : null
+  // Giá live thống nhất toàn trang (khớp 100% với StockEvaluationHeader & Biểu đồ nến)
+  const currentPrice =
+    unifiedQuote?.price != null && unifiedQuote.price > 0
+      ? unifiedQuote.price
+      : evaluationData?.price != null && evaluationData.price > 0
+        ? evaluationData.price
+        : market.price != null && market.price > 0
+          ? market.price * 1000
+          : null
   const epsVal = evaluationData?.metrics?.eps ?? valuation?.eps ?? null
   const basePE = (currentPrice != null && currentPrice > 0 && epsVal != null && epsVal > 0)
     ? currentPrice / epsVal
@@ -895,9 +912,9 @@ export function StockDetailView({
     }
   }
 
-  // 5. SVG Biểu đồ giá 5 năm (Weekly)
+  // 5. SVG Biểu đồ giá 5 năm (Weekly) — bỏ qua tính toán khi tab Biểu đồ bị ẩn
   const priceChartSvg = useMemo(() => {
-    if (!price_weekly || price_weekly.length < 2) return null
+    if (!ENABLE_FINANCIAL_CHARTS_TAB || !price_weekly || price_weekly.length < 2) return null
     const data = price_weekly.slice(-260)
     const W = 620
     const H = 220
@@ -983,7 +1000,7 @@ export function StockDetailView({
 
   // 6. SVG Biểu đồ Doanh thu & LNST đa năm
   const revChartData = useMemo(() => {
-    if (!chartFinancials || chartFinancials.length < 2) return null
+    if (!ENABLE_FINANCIAL_CHARTS_TAB || !chartFinancials || chartFinancials.length < 2) return null
     const data = chartFinancials.slice(-16)
     const W = 620
     const H = 220
@@ -1080,7 +1097,7 @@ export function StockDetailView({
 
   // 7. Biểu đồ sản lượng cảng biển (nếu có)
   const tpChartData = useMemo(() => {
-    if (!is_port || !throughput || throughput.length < 2) return null
+    if (!ENABLE_FINANCIAL_CHARTS_TAB || !is_port || !throughput || throughput.length < 2) return null
     const W = 620
     const H = 200
     const padL = 46
@@ -1208,7 +1225,7 @@ export function StockDetailView({
         shortLabel: 'Báo cáo',
         icon: FileText,
         iconColor: 'text-sky-500',
-        badge: 'NEW',
+        badge: reports.length > 0 ? `${reports.length}` : undefined,
       },
       {
         id: 'agm' as StockDetailTab,
@@ -1237,19 +1254,42 @@ export function StockDetailView({
     )
 
     return list
-  }, [agmData, articlesData, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, ticker])
+  }, [agmData, articlesData, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, reports.length, ticker])
 
   return (
     <div className="space-y-5 pb-12 w-full">
       {/* ── 0. BREADCRUMB & ACTION BAR ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          <span>Về trang chủ</span>
-        </Link>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>Trang chủ</span>
+          </Link>
+          <span className="text-muted-foreground/40">/</span>
+          <Link
+            href="/tra-cuu"
+            className="transition-colors hover:text-foreground"
+          >
+            Tra cứu
+          </Link>
+          {company.sector && (
+            <>
+              <span className="hidden sm:inline text-muted-foreground/40">/</span>
+              <Link
+                href="/nganh"
+                className="hidden sm:inline max-w-[180px] truncate transition-colors hover:text-foreground"
+                title={company.sector}
+              >
+                {company.sector}
+              </Link>
+            </>
+          )}
+          <span className="text-muted-foreground/40">/</span>
+          <span className="font-mono font-bold text-foreground">{ticker}</span>
+        </nav>
 
         <div className="flex items-center gap-2">
           {websiteUrl && (
@@ -1576,13 +1616,13 @@ export function StockDetailView({
                   </div>
                 )}
 
-                {financials.length > 0 && (
+                {chartFinancials.length > 0 && (
                   <div className="rounded-lg bg-background/70 px-3 py-1.5 border border-border/60">
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
                       Dữ liệu BCTC
                     </div>
                     <div className="mt-0.5 text-xs font-bold text-foreground whitespace-nowrap">
-                      {financials[0]?.year} – {financials[financials.length - 1]?.year} ({financials.length} năm)
+                      {chartFinancials[0]?.year} – {chartFinancials[chartFinancials.length - 1]?.year} ({chartFinancials.length} năm)
                     </div>
                   </div>
                 )}
@@ -2297,11 +2337,11 @@ export function StockDetailView({
               companyName={company.name}
               dividendData={dividendHistory}
               dividendYield={
-                stockData.valuation.dividend && market.price
-                  ? (stockData.valuation.dividend / (market.price * 1000)) * 100
+                stockData.valuation.dividend && currentPrice && currentPrice > 0
+                  ? (stockData.valuation.dividend / currentPrice) * 100
                   : null
               }
-              currentPrice={market.price ? market.price * 1000 : undefined}
+              currentPrice={currentPrice ?? undefined}
               companyProfileData={effectiveProfileData}
             />
           </AuthGate>
@@ -2329,7 +2369,7 @@ export function StockDetailView({
           <StockCommunityTab
             symbol={ticker}
             companyName={company.name}
-            currentPrice={market.price ? market.price * 1000 : undefined}
+            currentPrice={currentPrice ?? undefined}
           />
         </div>
       )}
@@ -2691,8 +2731,16 @@ export function StockDetailView({
                             <span className="text-muted-foreground">
                               Tiềm năng tăng giá (Upside):{' '}
                               {effectiveIsVip ? (
-                                <b className="font-mono text-emerald-600 dark:text-emerald-400">
-                                  +{fmt(r.upside, 1)}%
+                                <b
+                                  className={cn(
+                                    'font-mono',
+                                    (r.upside ?? 0) >= 0
+                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                      : 'text-rose-600 dark:text-rose-400',
+                                  )}
+                                >
+                                  {(r.upside ?? 0) > 0 ? '+' : ''}
+                                  {fmt(r.upside, 1)}%
                                 </b>
                               ) : (
                                 <b className="font-mono text-amber-400">🔒 ???%</b>
@@ -2820,7 +2868,7 @@ export function StockDetailView({
             companyName={company.name}
             availableTickers={availableBctcTickers}
             bctcDocuments={bctcDocuments}
-            targetPeriod={hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026'))}
+            targetPeriod={requestedBctcPeriod || (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026')))}
             bctcDataHopNhat={bctcDataHopNhat}
             bctcDataCongTyMe={bctcDataCongTyMe}
           />

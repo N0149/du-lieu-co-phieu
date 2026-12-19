@@ -2,46 +2,32 @@ import React from 'react'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
-import { getDashboardSummary, formatDWT } from '@/lib/maritime'
+import { getAllVesselsDirectory, getTrackedMaritimeTickers } from '@/lib/maritime'
 import { MaritimeSubNav } from '@/components/cang-bien/MaritimeSubNav'
-import { Ship, Search, ChevronRight, Anchor, Navigation, ArrowLeft, LayoutGrid, Database, Activity } from 'lucide-react'
+import { Ship, ChevronRight } from 'lucide-react'
 import { VesselSearchClient } from './vessel-search-client'
 import { AuthGate } from '@/components/auth/AuthGate'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
-  title: 'Tra Cứu Tàu Biển & Lịch Sử Cập Cảng Việt Nam | Dữ Liệu Cảng Biển',
+  title: 'Tra Cứu Tàu Biển & Lịch Sử Cập Cảng Việt Nam | Cảng Biển & Vận Tải Biển',
   description:
-    'Tìm kiếm thông tin tàu biển qua các cảng Việt Nam: Chiều dài (LOA), Mớn nước, Trọng tải (DWT, GRT), Cảng thường ghé và lịch sử điều động.',
+    'Tìm kiếm thông tin 1.900+ tàu biển qua các cảng Việt Nam: Chiều dài (LOA), Mớn nước, Trọng tải (DWT, GRT), Cảng thường ghé và lịch sử điều động.',
   alternates: { canonical: '/cang-bien/tau' },
 }
 
 export default async function VesselSearchPage() {
-  const summary = getDashboardSummary()
-  const calls = summary?.recent_port_calls || []
-
-  // Aggregate unique vessels from recent calls
-  const vesselMap = new Map<string, any>()
-  calls.forEach((c: any) => {
-    if (!vesselMap.has(c.vessel_name)) {
-      vesselMap.set(c.vessel_name, {
-        name: c.vessel_name,
-        dwt: c.dwt || 0,
-        gt: c.gt || 0,
-        loa: c.loa || 0,
-        draft: c.draft || 0,
-        lastBerth: c.berth_name || '—',
-        stockTicker: c.stock_ticker || null,
-        authority: c.authority_id || 'haiphong',
-        lastDate: c.call_date,
-        callsCount: 1,
-      })
-    } else {
-      const existing = vesselMap.get(c.vessel_name)
-      existing.callsCount += 1
-      if (!existing.dwt && c.dwt) existing.dwt = c.dwt
-    }
-  })
-
-  const vessels = Array.from(vesselMap.values()).sort((a, b) => b.dwt - a.dwt)
+  const [authUser, allVessels, trackedTickers] = await Promise.all([
+    getAuthenticatedUser(),
+    Promise.resolve(getAllVesselsDirectory()),
+    Promise.resolve(getTrackedMaritimeTickers()),
+  ])
+  const isLoggedIn = Boolean(authUser)
+  // Bảo vệ payload tầng server: khách chưa đăng nhập chỉ nhận 6 thẻ preview thay vì toàn bộ 1.900+ tàu
+  const safeVessels = isLoggedIn ? allVessels : allVessels.slice(0, 6)
+  const vesselCountLabel = allVessels.length.toLocaleString('vi-VN')
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-teal-500 selection:text-slate-950">
@@ -63,7 +49,7 @@ export default async function VesselSearchPage() {
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <Link href="/cang-bien" className="hover:text-slate-200 transition-colors">
-                Cảng Biển
+                Cảng Biển &amp; Vận Tải Biển
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <span className="text-teal-400 font-bold">Tra cứu tàu</span>
@@ -77,13 +63,13 @@ export default async function VesselSearchPage() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-black text-teal-300 mb-2.5">
                 <Ship className="size-3.5 text-teal-400" />
-                <span>HỒ SƠ TÀU BIỂN TOÀN CẦU &amp; VIỆT NAM</span>
+                <span>HỒ SƠ {vesselCountLabel} TÀU BIỂN TOÀN CẦU &amp; VIỆT NAM</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
                 Tra Cứu Tàu Biển Cập Cảng Việt Nam
               </h1>
               <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-                Thông số kích thước chiều dài LOA, mớn nước, trọng tải thiết kế DWT và lịch sử điều động
+                Thông số kích thước chiều dài LOA, mớn nước, trọng tải thiết kế DWT và lịch sử điều động qua các cảng Việt Nam
               </p>
             </div>
           </div>
@@ -93,18 +79,19 @@ export default async function VesselSearchPage() {
       {/* Main Container with Search Client */}
       <div className="mx-auto max-w-[1600px] px-4 pt-8">
         <AuthGate
+          isLoggedIn={isLoggedIn}
           variant="blur"
           blurHeight={300}
           title="Mở khóa Tra Cứu Tàu Biển & Lịch Sử Cập Cảng"
-          subtitle="Đăng nhập tài khoản miễn phí để tra cứu thông số kỹ thuật chi tiết (LOA, DWT, GT, Draft) và lịch sử cập cảng của toàn bộ tàu biển."
+          subtitle={`Đăng nhập tài khoản miễn phí để tra cứu thông số kỹ thuật chi tiết (LOA, DWT, GT, Draft) và lịch sử cập cảng của toàn bộ ${vesselCountLabel} tàu biển.`}
           features={[
-            'Tra cứu thông số kỹ thuật chi tiết hơn 2.500+ tàu biển',
+            `Tra cứu thông số kỹ thuật chi tiết ${vesselCountLabel} tàu biển thực tế`,
             'Lịch sử các chuyến tàu thường ghé qua các cảng Việt Nam',
             'Đăng nhập nhanh 1-click bằng Google',
           ]}
           ctaText="Đăng nhập để tra cứu tàu"
         >
-          <VesselSearchClient initialVessels={vessels} />
+          <VesselSearchClient initialVessels={safeVessels} trackedTickers={trackedTickers} />
         </AuthGate>
       </div>
     </main>

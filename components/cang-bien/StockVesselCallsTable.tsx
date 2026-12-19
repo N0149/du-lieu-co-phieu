@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react'
-import { LivePortCall } from '@/lib/maritime-types'
+import { LivePortCall, formatMaritimeSource } from '@/lib/maritime-types'
 import {
   Ship,
   Search,
@@ -27,7 +27,7 @@ export function StockVesselCallsTable({ calls, ticker }: Props) {
   const initialCalls = useMemo(() => calls.slice(0, MAX_TOTAL_CALLS), [calls])
 
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterDirection, setFilterDirection] = useState<'all' | 'in' | 'out'>('all')
+  const [filterDirection, setFilterDirection] = useState<'all' | 'in' | 'out' | 'shift'>('all')
   const [currentPage, setCurrentPage] = useState(1)
 
   // Filter calls based on search and direction
@@ -41,7 +41,8 @@ export function StockVesselCallsTable({ calls, ticker }: Props) {
       const matchDir =
         filterDirection === 'all' ||
         (filterDirection === 'in' && c.call_direction === 'in') ||
-        (filterDirection === 'out' && c.call_direction === 'out')
+        (filterDirection === 'out' && c.call_direction === 'out') ||
+        (filterDirection === 'shift' && c.call_direction !== 'in' && c.call_direction !== 'out')
 
       return matchSearch && matchDir
     })
@@ -64,7 +65,7 @@ export function StockVesselCallsTable({ calls, ticker }: Props) {
     setCurrentPage(1)
   }
 
-  const handleDirectionChange = (dir: 'all' | 'in' | 'out') => {
+  const handleDirectionChange = (dir: 'all' | 'in' | 'out' | 'shift') => {
     setFilterDirection(dir)
     setCurrentPage(1)
   }
@@ -171,6 +172,17 @@ export function StockVesselCallsTable({ calls, ticker }: Props) {
             >
               Rời cảng
             </button>
+            <button
+              type="button"
+              onClick={() => handleDirectionChange('shift')}
+              className={`rounded-lg px-2.5 py-1 font-medium transition-all ${
+                filterDirection === 'shift'
+                  ? 'bg-amber-500/20 text-amber-300 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Dời bến
+            </button>
           </div>
 
           {(searchTerm || filterDirection !== 'all') && (
@@ -246,7 +258,7 @@ export function StockVesselCallsTable({ calls, ticker }: Props) {
                       {c.berth_name || '—'}
                     </td>
                     <td className="py-3 px-3.5 text-slate-400 text-[11px] whitespace-nowrap">
-                      {c.source || 'Cảng vụ Hàng hải'}
+                      {formatMaritimeSource(c.source, c.authority_id)}
                     </td>
                   </tr>
                 )

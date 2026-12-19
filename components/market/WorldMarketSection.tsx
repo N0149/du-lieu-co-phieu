@@ -24,6 +24,24 @@ interface WorldMarketSectionProps {
   initialData?: WorldMarketData | null
 }
 
+function formatUpdatedTimeVN(iso?: string): string {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return '—'
+  try {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      hour12: false,
+    }).format(d)
+  } catch {
+    return iso.slice(11, 16)
+  }
+}
+
 export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
   const [data, setData] = useState<WorldMarketData | null>(initialData || null)
   const [loading, setLoading] = useState<boolean>(!initialData)
@@ -41,12 +59,10 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
   const [showGold, setShowGold] = useState<boolean>(false)
   const [showCrypto, setShowCrypto] = useState<boolean>(false)
 
-  const [lastUpdated, setLastUpdated] = useState<string>(() => {
-    const now = new Date()
-    return `${String(now.getHours()).padStart(2, '0')}:${String(
-      now.getMinutes()
-    ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-  })
+  // Lấy trực tiếp timestamp cập nhật thật từ server để tránh đồng hồ giả & Hydration Mismatch
+  const [lastUpdated, setLastUpdated] = useState<string>(() =>
+    formatUpdatedTimeVN(initialData?.updatedAt)
+  )
 
   const isFetchingRef = useRef(false)
 
@@ -72,12 +88,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
       const json = await res.json()
       if (json.success && json.data) {
         setData(json.data)
-        const now = new Date()
-        setLastUpdated(
-          `${String(now.getHours()).padStart(2, '0')}:${String(
-            now.getMinutes()
-          ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-        )
+        setLastUpdated(formatUpdatedTimeVN(json.data.updatedAt || json.timestamp))
       } else {
         setErrorMsg(json.error || 'Không thể cập nhật dữ liệu thị trường')
       }
@@ -135,7 +146,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
               </h3>
               {isCommodity && (
                 <span className="hidden sm:inline text-[10px] text-amber-400/80 font-normal">
-                  (Click xem biểu đồ 1 năm)
+                  (Click xem biểu đồ lịch sử)
                 </span>
               )}
             </div>
@@ -215,7 +226,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
                           ? 'cursor-pointer hover:bg-amber-500/10'
                           : 'hover:bg-white/[0.03]'
                       )}
-                      title={isCommodity ? 'Bấm để xem biểu đồ giá 1 năm' : undefined}
+                      title={isCommodity ? 'Bấm để xem biểu đồ giá lịch sử' : undefined}
                     >
                       <td
                         className="py-2.5 pl-3 pr-2 font-medium text-[#8B98A5] truncate max-w-[80px]"

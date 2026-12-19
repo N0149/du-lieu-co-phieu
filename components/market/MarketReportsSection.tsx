@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useTransition } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   FileText,
   Download,
@@ -29,9 +29,15 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
   const [debouncedSearch, setDebouncedSearch] = useState<string>('')
   const [sourceFilter, setSourceFilter] = useState<string>('ALL')
   const [loading, setLoading] = useState<boolean>(false)
+  const hasInitialReportsRef = useRef<boolean>(Boolean(initialReports))
+  const isFirstSearchEffectRef = useRef<boolean>(true)
 
   // Debounce ô tìm kiếm 350ms
   useEffect(() => {
+    if (isFirstSearchEffectRef.current) {
+      isFirstSearchEffectRef.current = false
+      return
+    }
     const timer = setTimeout(() => {
       setDebouncedSearch(search)
       setPage(1) // Reset về trang 1 khi gõ tìm kiếm
@@ -64,10 +70,20 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
     []
   )
 
-  // Trigger fetch khi thay đổi trang, từ khóa hoặc nguồn
+  // Trigger fetch khi thay đổi trang, từ khóa hoặc nguồn (bỏ qua lần mount đầu nếu SSR đã truyền initialReports)
   useEffect(() => {
+    if (
+      hasInitialReportsRef.current &&
+      page === (initialReports?.page || 1) &&
+      debouncedSearch === '' &&
+      sourceFilter === 'ALL'
+    ) {
+      hasInitialReportsRef.current = false
+      return
+    }
+    hasInitialReportsRef.current = false
     fetchReports(page, debouncedSearch, sourceFilter)
-  }, [page, debouncedSearch, sourceFilter, fetchReports])
+  }, [page, debouncedSearch, sourceFilter, fetchReports, initialReports?.page])
 
   const reports = data?.reports || []
   const total = data?.total || 0

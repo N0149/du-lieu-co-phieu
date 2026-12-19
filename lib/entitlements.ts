@@ -201,7 +201,7 @@ export const FREEMIUM_COMPARISON_MATRIX: FeatureMatrixRow[] = [
   },
   {
     category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
-    feature: 'Tình báo Cảng biển chuyên sâu (chuỗi DWT, từng cầu bến & 100+ lượt tàu)',
+    feature: 'Tình báo Cảng biển & Vận tải biển chuyên sâu (chuỗi DWT, từng cầu bến & 100+ lượt tàu)',
     guest: 'Tổng quan',
     member: 'Tổng quan',
     vip: 'Chi tiết đầy đủ',

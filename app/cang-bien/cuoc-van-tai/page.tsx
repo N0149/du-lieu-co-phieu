@@ -21,17 +21,16 @@ import {
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Chỉ Số Cước Vận Tải Biển Quốc Tế (BDI, WCI, BDTI, BCTI) 10 Năm | Dữ Liệu Cảng Biển',
+  title: 'Chỉ Số Cước Vận Tải Biển Quốc Tế (BDI, WCI, BDTI, BCTI) 10 Năm | Cảng Biển & Vận Tải Biển',
   description:
-    'Theo dõi biến động chỉ số cước vận tải biển toàn cầu lịch sử 10 năm (2016-2026): Baltic Dry Index (BDI), Drewry World Container (WCI), Baltic Tanker (BDTI, BCTI) và tác động trực tiếp tới cổ phiếu HAH, VOS, PVT, GMD.',
+    'Theo dõi biến động chỉ số cước vận tải biển toàn cầu lịch sử 10 năm (2016-2026): Baltic Dry Index (BDI), Drewry World Container (WCI), Baltic Tanker (BDTI, BCTI) và tác động trực tiếp tới cổ phiếu HAH, VOS, VNA, VST, PVT, GMD.',
   alternates: { canonical: '/cang-bien/cuoc-van-tai' },
 }
 
-export const revalidate = 86400 // Cache 24 giờ trên Edge CDN
+export const revalidate = 900 // Revalidate mỗi 15 phút trên VPS khớp nhịp cập nhật cước biển hằng ngày
 
 export default function CuocVanTaiPage() {
   const freightData = getFreightRates()
-  const indices = freightData?.indices || {}
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-teal-500 selection:text-slate-950">
@@ -55,7 +54,7 @@ export default function CuocVanTaiPage() {
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <Link href="/cang-bien" className="hover:text-slate-200 transition-colors">
-                Cảng Biển
+                Cảng Biển &amp; Vận Tải Biển
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <span className="text-teal-400 font-bold">Cước Vận Tải Biển Quốc Tế</span>
@@ -126,7 +125,7 @@ export default function CuocVanTaiPage() {
                   <span>·</span>
                   <Link href="/stock/VNA" className="hover:underline">VNA</Link>
                   <span>·</span>
-                  <span className="text-slate-400">HNA</span>
+                  <Link href="/stock/VST" className="hover:underline">VST</Link>
                 </div>
               </div>
             </div>
@@ -152,7 +151,7 @@ export default function CuocVanTaiPage() {
                   <span>·</span>
                   <Link href="/cang/gmd" className="hover:underline">GMD</Link>
                   <span>·</span>
-                  <span className="text-slate-400">VSC</span>
+                  <Link href="/stock/VSC" className="hover:underline">VSC</Link>
                 </div>
               </div>
             </div>
@@ -202,7 +201,7 @@ export default function CuocVanTaiPage() {
                 <div className="flex items-center gap-1.5 font-bold text-emerald-300">
                   <Link href="/stock/PVT" className="hover:underline">PVT</Link>
                   <span>·</span>
-                  <span className="text-slate-400">PVP</span>
+                  <Link href="/stock/PVP" className="hover:underline">PVP</Link>
                   <span>·</span>
                   <Link href="/stock/VIP" className="hover:underline">VIP</Link>
                 </div>

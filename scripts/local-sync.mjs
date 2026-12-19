@@ -50,8 +50,26 @@ const TRACKED_DATA_TARGETS = [
   'data/disclosures_30d.json',
   'data/corporate_disclosures.db',
   'data/r2_content_manifest.json',
+  'data/nganh_dien/',
+  'data/industry/',
+  'data/macro/',
+  'data/thuy_san_vasep_snapshot.json',
+  'data/pe_pb_vnindex.json',
+  'data/ctck_margin_lending.json',
+  'data/brokerage_share_hose.json',
   'lib/funds-data.ts',
 ];
+
+function isFileOlderThanDays(relPath, maxAgeDays) {
+  try {
+    const fullPath = path.join(ROOT_DIR, relPath);
+    if (!fs.existsSync(fullPath)) return true;
+    const ageMs = Date.now() - fs.statSync(fullPath).mtimeMs;
+    return ageMs >= maxAgeDays * 24 * 60 * 60 * 1000;
+  } catch {
+    return true;
+  }
+}
 
 function logHeader(title) {
   console.log(`\n======================================================`);
@@ -211,6 +229,34 @@ async function main() {
 
   // Bước 9b: Biên dịch lại Snapshot Bộ lọc Cổ phiếu (/bo-loc & MCP) khớp dữ liệu mới nhất
   runCommand('node', ['scripts/sync-screener-snapshot.mjs'], 'Biên dịch Snapshot Bộ lọc Cổ phiếu (screener_stocks_snapshot.json)');
+
+  // Bước 9c: Dữ liệu Ngành Điện NSMO & Hồ chứa EAV (hàng ngày, chạy nhanh ~5s)
+  const pyBin = process.platform === 'win32' ? 'python' : 'python3';
+  runCommand(pyBin, ['scripts/sync_nganh_dien_offline.py'], 'Đồng bộ Ngành Điện NSMO & Hồ chứa EAV');
+
+  // Bước 9d: Định giá P/E & P/B VN-Index (định kỳ tuần, chạy khi file cũ >= 6 ngày)
+  if (isFileOlderThanDays('data/pe_pb_vnindex.json', 6)) {
+    runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=pe-pb'], 'Đồng bộ P/E & P/B VN-Index (định kỳ tuần)');
+  }
+
+  // Bước 9e: Margin 41 CTCK & Thị phần môi giới HOSE (định kỳ quý, kiểm tra lại nếu file cũ >= 25 ngày)
+  if (
+    isFileOlderThanDays('data/ctck_margin_lending.json', 25) ||
+    isFileOlderThanDays('data/brokerage_share_hose.json', 25)
+  ) {
+    runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=ctck'], 'Đồng bộ Margin CTCK & Thị phần HOSE (định kỳ quý)');
+  }
+
+  // Bước 9f: Các bộ dữ liệu theo tuần (Ngành ICB, Vĩ mô, Thủy sản) — chỉ chạy khi file cũ >= 6 ngày để giữ tốc độ
+  if (isFileOlderThanDays('data/industry/sector_icb_summary.json', 6)) {
+    runCommand('node', ['scripts/sync-industry-data.mjs'], 'Đồng bộ Đánh giá Ngành ICB (định kỳ tuần)');
+  }
+  if (isFileOlderThanDays('data/macro/summary.json', 6)) {
+    runCommand('node', ['scripts/sync-macro-data.mjs'], 'Đồng bộ Kinh tế Vĩ mô (định kỳ tuần)');
+  }
+  if (isFileOlderThanDays('data/thuy_san_vasep_snapshot.json', 6)) {
+    runCommand('node', ['scripts/sync-thuy-san-vasep.mjs'], 'Đồng bộ Ngành Thủy sản VASEP (định kỳ tuần)');
+  }
 
   // Bước 10: Đồng bộ kho tài liệu (BCTC, BCTN, AGM, Charts) lên Cloudflare R2
   runCommand('node', ['scripts/sync-to-r2.mjs'], 'Đồng bộ kho tài liệu BCTC, BCTN, AGM & Charts lên Cloudflare R2');

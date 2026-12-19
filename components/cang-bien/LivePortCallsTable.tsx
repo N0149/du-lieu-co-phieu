@@ -1,19 +1,43 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
-import { LivePortCall, formatDWT } from '@/lib/maritime-types'
-import { Ship, Search, ArrowDownRight, ArrowUpRight, RefreshCw, Filter, ExternalLink, ArrowDown, ArrowUp, Compass } from 'lucide-react'
+import React, { useState, useMemo, useEffect } from 'react'
+import { LivePortCall, formatMaritimeSource } from '@/lib/maritime-types'
+import {
+  Ship,
+  Search,
+  ArrowDownRight,
+  ArrowUpRight,
+  RefreshCw,
+  ExternalLink,
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
 import Link from 'next/link'
 
 interface Props {
   calls: LivePortCall[]
+  trackedTickers?: string[]
 }
 
-export function LivePortCallsTable({ calls }: Props) {
+const PAGE_SIZE = 25
+
+export function LivePortCallsTable({ calls, trackedTickers = [] }: Props) {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterDirection, setFilterDirection] = useState<string>('all')
   const [filterTicker, setFilterTicker] = useState<string>('all')
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
+  const [currentPage, setCurrentPage] = useState(1)
+
+  const trackedSet = useMemo(
+    () => new Set(trackedTickers.map((t) => t.toUpperCase())),
+    [trackedTickers],
+  )
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [searchTerm, filterDirection, filterTicker, sortOrder, calls])
 
   const uniqueTickers = useMemo(() => {
     const set = new Set<string>()
@@ -55,6 +79,13 @@ export function LivePortCallsTable({ calls }: Props) {
       })
   }, [calls, searchTerm, filterDirection, filterTicker, sortOrder])
 
+  const totalPages = Math.max(1, Math.ceil(filteredCalls.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedCalls = filteredCalls.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  )
+
   return (
     <div className="rounded-xl border border-white/8 bg-[#212631] p-5 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.25)] space-y-4">
       {/* Table Header & Controls */}
@@ -66,13 +97,13 @@ export function LivePortCallsTable({ calls }: Props) {
             </span>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-[#F0F3F6] tracking-tight flex items-center gap-2">
-                <span>Nhật Ký Tàu Cập Cảng Hôm Nay (Dữ Liệu Thật)</span>
+                <span>Nhật Ký Tàu Cập Cảng Gần Nhất (Dữ Liệu Thật)</span>
                 <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                  {filteredCalls.length} chuyến
+                  {filteredCalls.length.toLocaleString('vi-VN')} chuyến
                 </span>
               </h3>
               <p className="text-xs text-[#9EACB9] mt-0.5">
-                Cập nhật tự động từ CSDL Cảng vụ Hải Phòng &amp; Cổng thông tin Hoa tiêu Miền Nam
+                Cập nhật tự động từ CSDL Cảng vụ Hải Phòng, Cảng vụ Đà Nẵng &amp; Hoa tiêu Miền Nam
               </p>
             </div>
           </div>
@@ -152,19 +183,25 @@ export function LivePortCallsTable({ calls }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5 font-mono">
-            {filteredCalls.length === 0 ? (
+            {paginatedCalls.length === 0 ? (
               <tr>
                 <td colSpan={8} className="py-10 text-center text-[#9EACB9] font-sans">
                   Không tìm thấy chuyến tàu nào phù hợp với bộ lọc tìm kiếm.
                 </td>
               </tr>
             ) : (
-              filteredCalls.slice(0, 50).map((c, idx) => {
+              paginatedCalls.map((c, idx) => {
                 const isIn = c.call_direction === 'in'
                 const isOut = c.call_direction === 'out'
+                const tickerUpper = c.stock_ticker ? c.stock_ticker.toUpperCase() : null
+                const tickerHref = tickerUpper
+                  ? trackedSet.has(tickerUpper)
+                    ? `/cang/${tickerUpper.toLowerCase()}`
+                    : `/stock/${tickerUpper}`
+                  : null
 
                 return (
-                  <tr key={idx} className="hover:bg-white/[0.03] transition-colors font-sans group">
+                  <tr key={c.id || idx} className="hover:bg-white/[0.03] transition-colors font-sans group">
                     <td className="py-3 px-3.5 whitespace-nowrap text-[#9EACB9] font-mono text-xs">
                       {c.scheduled_time ? c.scheduled_time.slice(5, 16) : c.call_date}
                     </td>
@@ -204,17 +241,17 @@ export function LivePortCallsTable({ calls }: Props) {
                       {c.loa ? `${c.loa}m` : '—'} / {c.draft ? `${c.draft}m` : '—'}
                     </td>
 
-                    <td className="py-3 px-3.5 font-medium text-[#F0F3F6] whitespace-nowrap max-w-[170px] truncate">
+                    <td className="py-3 px-3.5 font-medium text-[#F0F3F6] whitespace-nowrap max-w-[170px] truncate" title={c.berth_name || ''}>
                       {c.berth_name || '—'}
                     </td>
 
                     <td className="py-3 px-3.5 whitespace-nowrap">
-                      {c.stock_ticker ? (
+                      {tickerUpper && tickerHref ? (
                         <Link
-                          href={`/cang/${c.stock_ticker.toLowerCase()}`}
+                          href={tickerHref}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-bold text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all shadow-xs"
                         >
-                          <span>{c.stock_ticker}</span>
+                          <span>{tickerUpper}</span>
                           <ExternalLink className="size-3" />
                         </Link>
                       ) : (
@@ -223,7 +260,7 @@ export function LivePortCallsTable({ calls }: Props) {
                     </td>
 
                     <td className="py-3 px-3.5 whitespace-nowrap text-[11px] text-[#9EACB9]">
-                      {c.source === 'cvhh_haiphong' ? 'Cảng vụ Hải Phòng' : 'Hoa tiêu Miền Nam'}
+                      {formatMaritimeSource(c.source, c.authority_id)}
                     </td>
                   </tr>
                 )
@@ -232,6 +269,38 @@ export function LivePortCallsTable({ calls }: Props) {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Footer */}
+      {filteredCalls.length > PAGE_SIZE && (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#9EACB9]">
+          <span>
+            Hiển thị <strong className="text-[#F0F3F6]">{(safePage - 1) * PAGE_SIZE + 1}</strong> –{' '}
+            <strong className="text-[#F0F3F6]">{Math.min(safePage * PAGE_SIZE, filteredCalls.length)}</strong> trong tổng số{' '}
+            <strong className="text-emerald-400">{filteredCalls.length.toLocaleString('vi-VN')}</strong> chuyến
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={safePage === 1}
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#1A1D26] text-[#F0F3F6] hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5" />
+            </button>
+            <span className="px-2 font-mono text-xs text-[#F0F3F6]">
+              {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage === totalPages}
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#1A1D26] text-[#F0F3F6] hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronRight className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

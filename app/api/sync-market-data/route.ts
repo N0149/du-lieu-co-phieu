@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import fs from 'node:fs'
 import path from 'node:path'
 import { syncMarketDataFromSsi } from '@/lib/ssi-market-sync'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
+import { isAdminEmail } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
+
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false
+  const a = Buffer.from(candidate, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
 
 export async function GET(request: NextRequest) {
   return handleSync(request)
@@ -72,22 +82,42 @@ function revalidateMarketPages() {
 }
 
 async function handleSync(request: NextRequest) {
-  const authHeader = request.headers.get('authorization')
-  const cronSecret = process.env.CRON_SECRET
+  const authHeader = (request.headers.get('authorization') || '').trim()
+  const cronSecret = process.env.CRON_SECRET?.trim()
 
-  if (process.env.NODE_ENV === 'production' || cronSecret) {
+  let isAuthorized = false
+
+  if (cronSecret) {
     const url = new URL(request.url)
-    const querySecret = url.searchParams.get('secret')
-    const isAuthorized =
-      Boolean(cronSecret) &&
-      (authHeader === `Bearer ${cronSecret}` || querySecret === cronSecret)
-
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { error: 'Unauthorized', message: 'Yêu cầu mã xác thực CRON_SECRET hợp lệ.' },
-        { status: 401 }
-      )
+    const querySecret = (url.searchParams.get('secret') || '').trim()
+    if (
+      safeSecretEqual(authHeader, `Bearer ${cronSecret}`) ||
+      safeSecretEqual(querySecret, cronSecret)
+    ) {
+      isAuthorized = true
     }
+  }
+
+  // Cho phép Quản trị viên (Admin) đã đăng nhập bấm nút "Làm mới giá" trực tiếp trên web
+  if (!isAuthorized) {
+    try {
+      const { user } = await getRequestSupabaseUser(request)
+      if (user?.email && isAdminEmail(user.email)) {
+        isAuthorized = true
+      }
+    } catch {}
+  }
+
+  // Cho phép local development chạy thử khi chưa cấu hình secret
+  if (!isAuthorized && process.env.NODE_ENV !== 'production' && !cronSecret) {
+    isAuthorized = true
+  }
+
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: 'Unauthorized', message: 'Yêu cầu mã xác thực CRON_SECRET hoặc tài khoản Quản trị viên.' },
+      { status: 401 }
+    )
   }
 
   const url = new URL(request.url)

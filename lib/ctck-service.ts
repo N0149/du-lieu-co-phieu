@@ -12,13 +12,32 @@ import type {
 export * from './ctck-types'
 
 let cachedData: CtckFullData | null = null
+let cachedMtimeKey = ''
+let lastStatCheckAt = 0
+const CTCK_STAT_CHECK_MS = 15_000
 
 function loadLocalData(): CtckFullData {
-  if (cachedData) return cachedData
-
-  const dataDir = path.join(process.cwd(), 'data')
+  const dataDir = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
   const marginFile = path.join(dataDir, 'ctck_margin_lending.json')
   const brokerFile = path.join(dataDir, 'brokerage_share_hose.json')
+
+  const now = Date.now()
+  if (cachedData && now - lastStatCheckAt < CTCK_STAT_CHECK_MS) {
+    return cachedData
+  }
+  lastStatCheckAt = now
+
+  let mtimeKey = ''
+  try {
+    const m1 = fs.existsSync(marginFile) ? fs.statSync(marginFile).mtimeMs : 0
+    const m2 = fs.existsSync(brokerFile) ? fs.statSync(brokerFile).mtimeMs : 0
+    mtimeKey = `${m1}:${m2}`
+    if (cachedData && mtimeKey === cachedMtimeKey) {
+      return cachedData
+    }
+  } catch {
+    if (cachedData) return cachedData
+  }
 
   let rawMargin: any = null
   let rawBroker: any = null
@@ -38,6 +57,8 @@ function loadLocalData(): CtckFullData {
   } catch (err) {
     console.error('[CTCK Service] Error reading broker file:', err)
   }
+
+  cachedMtimeKey = mtimeKey
 
   const rawSummary: any[] = rawMargin?.market_summary || []
   const summaryWithGrowth: MarginSummaryItem[] = rawSummary.map((item, idx) => {
@@ -162,4 +183,26 @@ function loadLocalData(): CtckFullData {
 
 export function getCtckFullData(): CtckFullData {
   return loadLocalData()
+}
+
+/**
+ * Bản rút gọn công khai cho SSR Guest preview (~2 KB thay vì 382 KB),
+ * tránh rò rỉ dữ liệu chi tiết 41 CTCK vào HTML cho khách chưa đăng nhập.
+ */
+export function getCtckPreviewData(): CtckFullData {
+  const full = loadLocalData()
+  return {
+    isPreview: true,
+    overview: full.overview,
+    ctckSymbols: [],
+    marketSummary: full.marketSummary.slice(-8),
+    top10ByPeriod: [],
+    companies: [],
+    brokerageShare: {
+      brokers: full.brokerageShare.brokers.slice(0, 6),
+      rows: [],
+      latestPeriod: full.brokerageShare.latestPeriod,
+      latestShares: full.brokerageShare.latestShares.slice(0, 5),
+    },
+  }
 }

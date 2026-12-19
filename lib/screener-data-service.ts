@@ -15,6 +15,7 @@ export interface ScreenerStockItem {
   name: string
   exchange: 'HOSE' | 'HNX' | 'UPCOM' | 'OTHER'
   sector: string
+  industry?: string
   icbL1: string
   icbL2: string
   price: number | null // Giá thị trường (k VND)
@@ -29,6 +30,8 @@ export interface ScreenerStockItem {
   bvps: number | null // BVPS (VND)
   div: number | null // Cổ tức tiền mặt gần nhất (VND/cp)
   dy: number | null // Tỷ suất cổ tức % (Dividend yield)
+  stockDivRate?: number | null // Tỷ lệ cổ tức bằng cổ phiếu 1 năm gần nhất (%)
+  dy3yAvg?: number | null // Tỷ suất cổ tức tiền mặt trung bình 3 năm (%)
   change1w: number | null // Biến động giá 1 tuần %
   change1m: number | null // Biến động giá 1 tháng %
   change3m: number | null // Biến động giá 3 tháng %
@@ -279,27 +282,173 @@ function getTtmValInTy(r: any[] | null): number | null {
   return Math.round(nums.reduce((a, b) => a + b, 0) / 1e8) / 10
 }
 
+function getNumericSeries(r: any[] | null): number[] {
+  if (!r) return []
+  const nums: number[] = []
+  for (let i = 3; i < r.length; i++) {
+    if (typeof r[i] === 'number' && !isNaN(r[i])) {
+      nums.push(r[i])
+    }
+  }
+  return nums
+}
+
+/**
+ * Tính tăng trưởng YoY (%) thực tế từ BCTC:
+ * - Ưu tiên so sánh TTM 4 quý gần nhất với TTM 4 quý liền trước (khi có >= 8 quý).
+ * - Fallback sang so sánh năm gần nhất với năm trước đó (khi có >= 2 năm).
+ * - Yêu cầu giá trị gốc |prev| >= 1e8 VND (0,1 tỷ VND) để tránh chia cho số gần 0 gây bùng nổ outlier.
+ */
+function calcRealYoYGrowth(qRow: any[] | null, aRow: any[] | null): number | null {
+  const qNums = getNumericSeries(qRow)
+  if (qNums.length >= 8) {
+    const currTtm = qNums.slice(-4).reduce((acc, v) => acc + v, 0)
+    const prevTtm = qNums.slice(-8, -4).reduce((acc, v) => acc + v, 0)
+    if (Math.abs(prevTtm) >= 1e8) {
+      const pct = ((currTtm - prevTtm) / Math.abs(prevTtm)) * 100
+      if (Number.isFinite(pct) && pct >= -500 && pct <= 2000) {
+        return Math.round(pct * 10) / 10
+      }
+    }
+  }
+
+  const aNums = getNumericSeries(aRow)
+  if (aNums.length >= 2) {
+    const curr = aNums[aNums.length - 1]
+    const prev = aNums[aNums.length - 2]
+    if (Math.abs(prev) >= 1e8) {
+      const pct = ((curr - prev) / Math.abs(prev)) * 100
+      if (Number.isFinite(pct) && pct >= -500 && pct <= 2000) {
+        return Math.round(pct * 10) / 10
+      }
+    }
+  }
+
+  return null
+}
+
+/**
+ * Tính RSI 14 phiên theo chuẩn Wilder từ chuỗi giá đóng cửa lịch sử.
+ */
+function calcWilderRsi14(closes: number[]): number | null {
+  if (closes.length < 15) return null
+  const period = 14
+  const slice = closes.slice(-Math.min(closes.length, 120))
+  if (slice.length < period + 1) return null
+
+  let gainSum = 0
+  let lossSum = 0
+  for (let i = 1; i <= period; i++) {
+    const diff = slice[i] - slice[i - 1]
+    if (diff > 0) gainSum += diff
+    else lossSum += -diff
+  }
+
+  let avgGain = gainSum / period
+  let avgLoss = lossSum / period
+
+  for (let i = period + 1; i < slice.length; i++) {
+    const diff = slice[i] - slice[i - 1]
+    const gain = diff > 0 ? diff : 0
+    const loss = diff < 0 ? -diff : 0
+    avgGain = (avgGain * (period - 1) + gain) / period
+    avgLoss = (avgLoss * (period - 1) + loss) / period
+  }
+
+  if (avgGain === 0 && avgLoss === 0) return 50
+  if (avgLoss === 0) return 100
+  const rs = avgGain / avgLoss
+  const rsi = 100 - 100 / (1 + rs)
+  return Math.round(rsi * 10) / 10
+}
+
+/**
+ * Làm gọn payload JSON truyền từ server xuống client bằng cách lược bỏ các thuộc tính null,
+ * đồng thời che các trường đặc quyền VIP nếu người dùng không phải VIP.
+ */
+export function prepareClientScreenerStocks(
+  stocks: ScreenerStockItem[],
+  isVip: boolean,
+): ScreenerStockItem[] {
+  return stocks.map((item) => {
+    const compact: Record<string, any> = {}
+    for (const [k, v] of Object.entries(item)) {
+      if (v === null || v === undefined) continue
+      if (
+        !isVip &&
+        (k === 'peAdjusted' ||
+          k === 'ktplRate' ||
+          k === 'ktplVnd' ||
+          k === 'score360' ||
+          k === 'score360Rating')
+      ) {
+        continue
+      }
+      compact[k] = v
+    }
+    return compact as ScreenerStockItem
+  })
+}
+
 let cachedScreenerStocks: ScreenerStockItem[] | null = null
-let lastLoadedTime = 0
-const CACHE_LIFETIME = 15 * 60 * 1000 // 15 phút
+let cachedSourceSignature = ''
+let lastStatCheckTime = 0
+const STAT_CHECK_INTERVAL_MS = 30 * 1000 // Kiểm tra mtime tối đa mỗi 30 giây (0ms RAM giữa các lần)
+
+function computeScreenerSourceSignature(baseDir: string): string {
+  const trackedPaths = [
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'longlive_manifest.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'stock_exchanges.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'stock_price_changes.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'financial_statements.db'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'dividend_history.db'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'stock_evaluations.db'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'company_reports.db'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'reports-snapshot.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'agm_ktpl_snapshot.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'company_profiles.db'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'business_plans.db'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'screener_stocks_snapshot.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'price_history'),
+  ]
+  return trackedPaths
+    .map((p) => {
+      try {
+        const st = fs.statSync(p)
+        return `${Math.trunc(st.mtimeMs)}:${st.size}`
+      } catch {
+        return '0'
+      }
+    })
+    .join('|')
+}
 
 export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   const now = Date.now()
-  if (cachedScreenerStocks && now - lastLoadedTime < CACHE_LIFETIME) {
-    return cachedScreenerStocks
-  }
-
   const baseDir = process.cwd()
 
-  // Fallback tự động cho môi trường Serverless (Vercel) nơi không có file SQLite (*.db):
+  if (cachedScreenerStocks) {
+    if (now - lastStatCheckTime < STAT_CHECK_INTERVAL_MS) {
+      return cachedScreenerStocks
+    }
+    lastStatCheckTime = now
+    const sig = computeScreenerSourceSignature(baseDir)
+    if (sig === cachedSourceSignature) {
+      return cachedScreenerStocks
+    }
+  }
+
+  const nextSignature = computeScreenerSourceSignature(baseDir)
+
+  // Fallback tự động cho môi trường không có file SQLite (*.db):
   // Đọc snapshot đã biên dịch sẵn và đè thêm giá/biến động mới nhất từ manifest + price_changes.
-  const fsDbCheckPath = path.join(baseDir, 'data', 'financial_statements.db')
-  const snapshotPath = path.join(baseDir, 'data', 'screener_stocks_snapshot.json')
+  const fsDbCheckPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'financial_statements.db')
+  const snapshotPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'screener_stocks_snapshot.json')
   if (!fs.existsSync(fsDbCheckPath) && fs.existsSync(snapshotPath)) {
     try {
       const snapItems = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8')) as ScreenerStockItem[]
       if (Array.isArray(snapItems) && snapItems.length > 0) {
-        const manifestFallbackPath = path.join(baseDir, 'data', 'longlive_manifest.json')
+        const manifestFallbackPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'longlive_manifest.json')
         const manifestByTicker = new Map<string, any>()
         if (fs.existsSync(manifestFallbackPath)) {
           try {
@@ -324,7 +473,8 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
         })
 
         cachedScreenerStocks = merged
-        lastLoadedTime = now
+        cachedSourceSignature = nextSignature
+        lastStatCheckTime = now
         return merged
       }
     } catch (err) {
@@ -332,8 +482,8 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     }
   }
 
-  // 1. Tải Manifest gốc (1.530 mã)
-  const manifestPath = path.join(baseDir, 'data', 'longlive_manifest.json')
+  // 1. Tải Manifest gốc (1.530+ mã)
+  const manifestPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'longlive_manifest.json')
   if (!fs.existsSync(manifestPath)) {
     return []
   }
@@ -342,18 +492,19 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
 
   // 2. Ánh xạ sàn giao dịch (HOSE, HNX, UPCOM) từ SSI
   let exchangeMap: Record<string, 'HOSE' | 'HNX' | 'UPCOM'> = {}
-  const exchangePath = path.join(baseDir, 'data', 'stock_exchanges.json')
+  const exchangePath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'stock_exchanges.json')
   if (fs.existsSync(exchangePath)) {
     try {
       exchangeMap = JSON.parse(fs.readFileSync(exchangePath, 'utf-8'))
     } catch {}
   }
 
-  // 3. XỬ LÝ LỊCH SỬ CỔ TỨC THỰC TẾ & CHÍNH XÁC từ dividend_history.db (1.436 mã)
-  // Quy ước chuẩn: (Y) nghĩa là Trailing 12 months (trong 1 năm gần nhất tính đến thời điểm hiện tại).
-  // Chỉ những cổ phiếu có chi trả cổ tức tiền mặt trong vòng 1 năm trở lại đây mới được ghi nhận.
-  const dividendMap = new Map<string, { cashVnd: number; hasCash: boolean }>()
-  const divDbPath = path.join(baseDir, 'data', 'dividend_history.db')
+  // 3. XỬ LÝ LỊCH SỬ CỔ TỨC THỰC TẾ & CHÍNH XÁC từ dividend_history.db (tiền mặt 1Y, cổ phiếu 1Y, TB tiền mặt 3Y)
+  const dividendMap = new Map<
+    string,
+    { cashVnd: number; hasCash: boolean; stockPct1y: number | null; cash3yAnnualAvg: number }
+  >()
+  const divDbPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'dividend_history.db')
   if (fs.existsSync(divDbPath)) {
     let divDb: DatabaseSync | null = null
     try {
@@ -362,33 +513,40 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
         .prepare('SELECT symbol, events_json FROM dividend_history')
         .all() as any[]
 
-      // Mốc 1 năm gần nhất (trailing 12M tính từ ngày hiện tại)
-      const dNow = new Date()
-      dNow.setFullYear(dNow.getFullYear() - 1)
-      const oneYearAgoDate = dNow.toISOString().slice(0, 10)
+      const dOneYearAgo = new Date()
+      dOneYearAgo.setFullYear(dOneYearAgo.getFullYear() - 1)
+      const oneYearAgoDate = dOneYearAgo.toISOString().slice(0, 10)
+
+      const dThreeYearsAgo = new Date()
+      dThreeYearsAgo.setFullYear(dThreeYearsAgo.getFullYear() - 3)
+      const threeYearsAgoDate = dThreeYearsAgo.toISOString().slice(0, 10)
 
       for (const r of rows) {
         try {
           const events = JSON.parse(r.events_json)
-          // Lọc các sự kiện chi trả tiền mặt trong vòng 1 năm gần nhất
-          const recentCashEvents = events.filter((e: any) => 
-            e.cashVnd != null && 
-            e.cashVnd > 0 && 
-            e.date && 
-            String(e.date) >= oneYearAgoDate
-          )
+          if (!Array.isArray(events)) continue
 
-          if (recentCashEvents.length === 0) {
-            dividendMap.set(r.symbol.toUpperCase(), { cashVnd: 0, hasCash: false })
-            continue
+          let totalCash1y = 0
+          let totalStockPct1y = 0
+          let totalCash3y = 0
+
+          for (const e of events) {
+            if (!e?.date) continue
+            const dt = String(e.date)
+            if (dt >= oneYearAgoDate) {
+              if (typeof e.cashVnd === 'number' && e.cashVnd > 0) totalCash1y += e.cashVnd
+              if (typeof e.stockPct === 'number' && e.stockPct > 0) totalStockPct1y += e.stockPct
+            }
+            if (dt >= threeYearsAgoDate) {
+              if (typeof e.cashVnd === 'number' && e.cashVnd > 0) totalCash3y += e.cashVnd
+            }
           }
 
-          // Tổng cổ tức tiền mặt chi trả trong 1 năm gần nhất
-          const totalCash = recentCashEvents.reduce((acc: number, cur: any) => acc + (cur.cashVnd || 0), 0)
-
           dividendMap.set(r.symbol.toUpperCase(), {
-            cashVnd: totalCash,
-            hasCash: totalCash > 0,
+            cashVnd: Math.round(totalCash1y),
+            hasCash: totalCash1y > 0,
+            stockPct1y: totalStockPct1y > 0 ? Math.round(totalStockPct1y * 10) / 10 : null,
+            cash3yAnnualAvg: totalCash3y > 0 ? totalCash3y / 3 : 0,
           })
         } catch {}
       }
@@ -414,13 +572,57 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       changeYtd: number | null
     }
   > = {}
-  const priceChangesPath = path.join(baseDir, 'data', 'stock_price_changes.json')
+  const priceChangesPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'stock_price_changes.json')
   if (fs.existsSync(priceChangesPath)) {
     try {
       const pcData = JSON.parse(fs.readFileSync(priceChangesPath, 'utf-8'))
       Object.assign(priceChangesMap, pcData)
     } catch (err) {
       console.warn('Lỗi đọc stock_price_changes.json:', err)
+    }
+  }
+
+  // 3.2. TÍNH RSI 14 PHIÊN & THANH KHOẢN TB 20 PHIÊN THỰC TẾ từ data/price_history/*.json
+  const technicalsMap = new Map<string, { rsi14: number | null; volume20d: number | null }>()
+  const priceHistoryDir = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'price_history')
+  if (fs.existsSync(priceHistoryDir)) {
+    try {
+      const files = fs.readdirSync(priceHistoryDir)
+      for (const file of files) {
+        if (!file.endsWith('.json')) continue
+        const sym = file.slice(0, -5).toUpperCase()
+        try {
+          const parsed = JSON.parse(
+            fs.readFileSync(path.join(/*turbopackIgnore: true*/ priceHistoryDir, file), 'utf-8'),
+          )
+          const pts = Array.isArray(parsed?.points) ? parsed.points : null
+          if (!pts || pts.length === 0) continue
+
+          const closes: number[] = []
+          for (let i = Math.max(0, pts.length - 120); i < pts.length; i++) {
+            const c = pts[i]?.close
+            if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
+              closes.push(c)
+            }
+          }
+          const rsi14 = calcWilderRsi14(closes)
+
+          let volSum = 0
+          let volCount = 0
+          for (let i = Math.max(0, pts.length - 20); i < pts.length; i++) {
+            const v = pts[i]?.volume
+            if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+              volSum += v
+              volCount++
+            }
+          }
+          const volume20d = volCount > 0 ? Math.round(volSum / volCount) : null
+
+          technicalsMap.set(sym, { rsi14, volume20d })
+        } catch {}
+      }
+    } catch (err) {
+      console.warn('Lỗi đọc data/price_history:', err)
     }
   }
 
@@ -442,6 +644,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     capexGrowth: number | null
     netMargin: number | null
     grossMargin: number | null
+    roa: number | null
+    revGrowthYoY: number | null
+    profitGrowthYoY: number | null
 
     cfoInvQ: number | null
     cfoInvTtm: number | null
@@ -910,6 +1115,47 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
           const insInvestmentsQ = getLatestValInTy(rInsInvQ)
           const insInvestmentsY = getLatestValInTy(rInsInvA)
 
+          // Tính ROA thực tế (%) từ BCTC (ưu tiên LNST TTM / Tổng TS quý gần nhất)
+          let roa: number | null = null
+          if (npTtm != null && assetsQ != null && assetsQ > 0) {
+            const rawRoa = (npTtm / assetsQ) * 100
+            if (Number.isFinite(rawRoa) && Math.abs(rawRoa) <= 200) {
+              roa = Math.round(rawRoa * 10) / 10
+            }
+          } else if (npY != null && assetsY != null && assetsY > 0) {
+            const rawRoa = (npY / assetsY) * 100
+            if (Number.isFinite(rawRoa) && Math.abs(rawRoa) <= 200) {
+              roa = Math.round(rawRoa * 10) / 10
+            }
+          }
+
+          // Biên LN ròng & Biên LN gộp thực tế theo TTM (tránh outlier từ quý doanh thu siêu nhỏ < 1 tỷ)
+          let realNetMargin: number | null = null
+          if (revTtm != null && revTtm >= 1 && npTtm != null) {
+            const m = (npTtm / revTtm) * 100
+            if (Number.isFinite(m) && m >= -500 && m <= 500) realNetMargin = Math.round(m * 10) / 10
+          } else if (revY != null && revY >= 1 && npY != null) {
+            const m = (npY / revY) * 100
+            if (Number.isFinite(m) && m >= -500 && m <= 500) realNetMargin = Math.round(m * 10) / 10
+          } else if (netMargin != null && dt != null && dt >= 1e9 && netMargin >= -500 && netMargin <= 500) {
+            realNetMargin = netMargin
+          }
+
+          let realGrossMargin: number | null = null
+          if (revTtm != null && revTtm >= 1 && grossProfitTtm != null) {
+            const m = (grossProfitTtm / revTtm) * 100
+            if (Number.isFinite(m) && m >= -200 && m <= 100) realGrossMargin = Math.round(m * 10) / 10
+          } else if (revY != null && revY >= 1 && grossProfitY != null) {
+            const m = (grossProfitY / revY) * 100
+            if (Number.isFinite(m) && m >= -200 && m <= 100) realGrossMargin = Math.round(m * 10) / 10
+          } else if (grossMargin != null && dt != null && dt >= 1e9 && grossMargin >= -200 && grossMargin <= 100) {
+            realGrossMargin = grossMargin
+          }
+
+          // Tăng trưởng Doanh thu YoY & LNST YoY thực tế từ chuỗi BCTC (TTM YoY hoặc Annual YoY)
+          const revGrowthYoY = calcRealYoYGrowth(rToiQ ?? rRevQ, rToiA ?? rRevA)
+          const profitGrowthYoY = calcRealYoYGrowth(rNpQ, rNpA)
+
           financialMap.set(sym, {
             debtToEquity,
             financialDebtToEquity,
@@ -925,8 +1171,11 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
             finExpenseQ,
             cashRatio,
             capexGrowth,
-            netMargin,
-            grossMargin,
+            netMargin: realNetMargin,
+            grossMargin: realGrossMargin,
+            roa,
+            revGrowthYoY,
+            profitGrowthYoY,
 
             cfoInvQ,
             cfoInvTtm,
@@ -1070,12 +1319,13 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     }
   }
 
-  // 6. Báo cáo phân tích & Hồ sơ doanh nghiệp (KTPL, giá mục tiêu, upside) từ reports-snapshot.json
+  // 6. Báo cáo phân tích & Hồ sơ doanh nghiệp (KTPL, giá mục tiêu đồng thuận CTCK, upside)
+  // Kết hợp reports-snapshot.json (Admin) + company_reports.db (CTCK 12 tháng gần nhất)
   const reportsByTicker = new Map<
     string,
     { count: number; targetPrice: number | null; upside: number | null; bonusWelfareRate: number | null }
   >()
-  const reportsPath = path.join(baseDir, 'data', 'reports-snapshot.json')
+  const reportsPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'reports-snapshot.json')
   if (fs.existsSync(reportsPath)) {
     try {
       const repList = JSON.parse(fs.readFileSync(reportsPath, 'utf-8')) as any[]
@@ -1089,16 +1339,11 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
           bonusWelfareRate: null,
         }
         existing.count += 1
-        if (r.targetPrice && (existing.targetPrice == null || r.targetPrice > existing.targetPrice)) {
-          existing.targetPrice = r.targetPrice
+        const rawTp = typeof r.targetPrice === 'number' && r.targetPrice > 0 ? r.targetPrice : null
+        const tpK = rawTp != null ? (rawTp > 500 ? rawTp / 1000 : rawTp) : null
+        if (tpK != null && (existing.targetPrice == null || tpK > existing.targetPrice)) {
+          existing.targetPrice = Math.round(tpK * 10) / 10
         }
-        if (r.targetPrice && r.currentPrice && r.currentPrice > 0) {
-          const up = Math.round(((r.targetPrice - r.currentPrice) / r.currentPrice) * 1000) / 10
-          if (existing.upside == null || up > existing.upside) {
-            existing.upside = up
-          }
-        }
-        // Lấy đúng tỷ lệ trích KTPL từ báo cáo nghiên cứu chuyên sâu (như trên Hồ sơ Doanh nghiệp)
         if (r.bonusWelfareRate != null && r.bonusWelfareRate !== undefined) {
           existing.bonusWelfareRate = Number(r.bonusWelfareRate)
         }
@@ -1109,9 +1354,72 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     }
   }
 
+  // 6a. Đồng thuận giá mục tiêu & số lượng báo cáo từ company_reports.db (báo cáo CTCK)
+  const ctckDbPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'company_reports.db')
+  if (fs.existsSync(ctckDbPath)) {
+    let ctckDb: DatabaseSync | null = null
+    try {
+      ctckDb = openReadOnlySqlite(ctckDbPath)
+      const dOneYearAgo = new Date()
+      dOneYearAgo.setFullYear(dOneYearAgo.getFullYear() - 1)
+      const oneYearAgoStr = dOneYearAgo.toISOString().slice(0, 10)
+
+      const ctckRows = ctckDb
+        .prepare(
+          'SELECT symbol, source, date, target_price FROM company_reports WHERE date >= ? ORDER BY date DESC',
+        )
+        .all(oneYearAgoStr) as any[]
+
+      // Tính số lượng báo cáo 12T và giá mục tiêu trung bình theo từng CTCK (mỗi CTCK lấy báo cáo mới nhất)
+      const ctckAgg = new Map<string, { count: number; bySource: Map<string, number> }>()
+      for (const r of ctckRows) {
+        const sym = String(r.symbol || '').toUpperCase().trim()
+        if (!sym) continue
+        let entry = ctckAgg.get(sym)
+        if (!entry) {
+          entry = { count: 0, bySource: new Map() }
+          ctckAgg.set(sym, entry)
+        }
+        entry.count += 1
+        const tp = Number(r.target_price)
+        if (Number.isFinite(tp) && tp > 0) {
+          const src = String(r.source || 'UNKNOWN').toUpperCase().trim()
+          if (!entry.bySource.has(src)) {
+            const tpK = tp > 500 ? tp / 1000 : tp
+            if (tpK > 0.1 && tpK < 1000) {
+              entry.bySource.set(src, tpK)
+            }
+          }
+        }
+      }
+
+      for (const [sym, agg] of ctckAgg.entries()) {
+        const existing = reportsByTicker.get(sym) || {
+          count: 0,
+          targetPrice: null,
+          upside: null,
+          bonusWelfareRate: null,
+        }
+        existing.count += agg.count
+        if (agg.bySource.size > 0) {
+          const vals = Array.from(agg.bySource.values())
+          const avgTp = vals.reduce((a, b) => a + b, 0) / vals.length
+          existing.targetPrice = Math.round(avgTp * 10) / 10
+        }
+        reportsByTicker.set(sym, existing)
+      }
+    } catch (err) {
+      console.warn('Lỗi đọc company_reports.db:', err)
+    } finally {
+      try {
+        ctckDb?.close()
+      } catch {}
+    }
+  }
+
   // 6b. Snapshot KTPL từ Nghị quyết ĐHĐCĐ mới nhất (2026)
   const agmKtplMap = new Map<string, { ktplRate: number; ktplVnd: number | null }>()
-  const agmKtplPath = path.join(baseDir, 'data', 'agm_ktpl_snapshot.json')
+  const agmKtplPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'agm_ktpl_snapshot.json')
   if (fs.existsSync(agmKtplPath)) {
     try {
       const agmKtplData = JSON.parse(fs.readFileSync(agmKtplPath, 'utf-8'))
@@ -1125,10 +1433,9 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     }
   }
 
-  // 7. Cơ cấu sở hữu từ company_profiles.db
-
+  // 7. Cơ cấu sở hữu từ company_profiles.db (sanitize về [0, 100]%)
   const profileMap = new Map<string, { foreign: number | null; state: number | null }>()
-  const profileDbPath = path.join(baseDir, 'data', 'company_profiles.db')
+  const profileDbPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'company_profiles.db')
   if (fs.existsSync(profileDbPath)) {
     let profileDb: DatabaseSync | null = null
     try {
@@ -1137,9 +1444,11 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
         .prepare('SELECT symbol, foreign_rate, state_rate FROM company_profiles')
         .all() as any[]
       for (const r of rows) {
+        const rawForeign = typeof r.foreign_rate === 'number' && Number.isFinite(r.foreign_rate) ? r.foreign_rate : null
+        const rawState = typeof r.state_rate === 'number' && Number.isFinite(r.state_rate) ? r.state_rate : null
         profileMap.set(r.symbol.toUpperCase(), {
-          foreign: r.foreign_rate != null ? Number(r.foreign_rate.toFixed(1)) : null,
-          state: r.state_rate != null ? Number(r.state_rate.toFixed(1)) : null,
+          foreign: rawForeign != null && rawForeign >= 0 && rawForeign <= 100 ? Number(rawForeign.toFixed(1)) : null,
+          state: rawState != null && rawState > 0 && rawState <= 100 ? Number(rawState.toFixed(1)) : null,
         })
       }
     } catch (err) {
@@ -1159,7 +1468,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     patPlanAchievementY: number | null
   }
   const planMap = new Map<string, PlanMetrics>()
-  const bpDbPath = path.join(baseDir, 'data', 'business_plans.db')
+  const bpDbPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'business_plans.db')
   if (fs.existsSync(bpDbPath)) {
     let bpDb: DatabaseSync | null = null
     try {
@@ -1189,27 +1498,31 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
 
           let planProfitGrowthY: number | null = null
           if (latestYearItem && prevYearItem && latestYearItem.isa22 && prevYearItem.isa22 && prevYearItem.isa22 > 0) {
-            planProfitGrowthY = Math.round(((latestYearItem.isa22 - prevYearItem.isa22) / Math.abs(prevYearItem.isa22)) * 1000) / 10
+            const v = Math.round(((latestYearItem.isa22 - prevYearItem.isa22) / Math.abs(prevYearItem.isa22)) * 1000) / 10
+            if (Number.isFinite(v) && v >= -500 && v <= 2000) planProfitGrowthY = v
           }
 
           let planProfitVsPrevActualY: number | null = null
           const prevActualPat = q0Completed?.isa22_report
           if (latestYearItem && latestYearItem.isa22 && prevActualPat && prevActualPat > 0) {
-            planProfitVsPrevActualY = Math.round(((latestYearItem.isa22 - prevActualPat) / Math.abs(prevActualPat)) * 1000) / 10
+            const v = Math.round(((latestYearItem.isa22 - prevActualPat) / Math.abs(prevActualPat)) * 1000) / 10
+            if (Number.isFinite(v) && v >= -500 && v <= 2000) planProfitVsPrevActualY = v
           }
 
           let revPlanAchievementY: number | null = null
-          if (q0Completed && q0Completed.isa3_percent != null && q0Completed.isa3_percent > 0) {
+          if (q0Completed && q0Completed.isa3_percent != null && q0Completed.isa3_percent > 0 && q0Completed.isa3_percent <= 1000) {
             revPlanAchievementY = Math.round(q0Completed.isa3_percent * 10) / 10
           } else if (completedYearItem && completedYearItem.isa3 && q0Completed && q0Completed.isa3_report) {
-            revPlanAchievementY = Math.round((q0Completed.isa3_report / completedYearItem.isa3) * 1000) / 10
+            const v = Math.round((q0Completed.isa3_report / completedYearItem.isa3) * 1000) / 10
+            if (Number.isFinite(v) && v > 0 && v <= 1000) revPlanAchievementY = v
           }
 
           let patPlanAchievementY: number | null = null
-          if (q0Completed && q0Completed.isa22_percent != null && q0Completed.isa22_percent > 0) {
+          if (q0Completed && q0Completed.isa22_percent != null && q0Completed.isa22_percent > 0 && q0Completed.isa22_percent <= 1000) {
             patPlanAchievementY = Math.round(q0Completed.isa22_percent * 10) / 10
           } else if (completedYearItem && completedYearItem.isa22 && q0Completed && q0Completed.isa22_report) {
-            patPlanAchievementY = Math.round((q0Completed.isa22_report / completedYearItem.isa22) * 1000) / 10
+            const v = Math.round((q0Completed.isa22_report / completedYearItem.isa22) * 1000) / 10
+            if (Number.isFinite(v) && v > 0 && v <= 1000) patPlanAchievementY = v
           }
 
           planMap.set(r.symbol.toUpperCase(), {
@@ -1229,7 +1542,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     }
   }
 
-  // 8. Tổng hợp dữ liệu
+  // 8. Tổng hợp dữ liệu (100% số liệu thật, không bịa công thức fallback)
   const enriched: ScreenerStockItem[] = rawItems.map((s) => {
     const sym = (s.t || '').toUpperCase().trim()
     const exchange = exchangeMap[sym] || (s.e ? (s.e.toUpperCase() as any) : 'UPCOM')
@@ -1238,12 +1551,13 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
     const prof = profileMap.get(sym)
     const fMetrics = financialMap.get(sym)
     const bp = planMap.get(sym)
+    const tech = technicalsMap.get(sym)
 
     // Thị giá (k VND) & Vốn hóa
-    const px = s.px != null ? Number(s.px) : null
-    const cap = s.cap != null ? Number(s.cap) : null
+    const px = s.px != null && Number.isFinite(Number(s.px)) ? Number(s.px) : null
+    const cap = s.cap != null && Number.isFinite(Number(s.cap)) ? Number(s.cap) : null
 
-    // XÁC ĐỊNH CỔ TỨC TIỀN MẶT CHÍNH XÁC (Y = Trailing 12M):
+    // XÁC ĐỊNH CỔ TỨC TIỀN MẶT & CỔ PHIẾU CHÍNH XÁC (Y = Trailing 12M):
     let exactCashDiv = 0
     const divInfo = dividendMap.get(sym)
     if (divInfo) {
@@ -1257,59 +1571,61 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       }
     }
 
-    // Tính Tỷ suất cổ tức (DY %) chuẩn theo thị giá hiện tại
-    let exactDy = 0
+    // Tính Tỷ suất cổ tức (DY %) chuẩn theo thị giá hiện tại (loại bỏ outlier lỗi giá penny > 100%)
+    let exactDy: number | null = 0
     if (exactCashDiv > 0 && px && px > 0) {
-      exactDy = Math.round((exactCashDiv / (px * 1000)) * 1000) / 10
+      const rawDy = Math.round((exactCashDiv / (px * 1000)) * 1000) / 10
+      exactDy = rawDy >= 0 && rawDy <= 100 ? rawDy : null
     }
 
-    // Tính ước lượng RSI dựa trên 1-week change
-    let rsi14: number | null = null
-    // Lấy biến động giá thực tế (1W, 1M, 3M, 6M, 1Y, 3Y, YTD)
+    // Tỷ suất cổ tức TB 3 năm thực tế từ dividend_history.db
+    let dy3yAvg: number | null = null
+    if (divInfo && divInfo.cash3yAnnualAvg > 0 && px && px > 0) {
+      const rawDy3y = Math.round((divInfo.cash3yAnnualAvg / (px * 1000)) * 1000) / 10
+      if (rawDy3y >= 0 && rawDy3y <= 100) dy3yAvg = rawDy3y
+    }
+
+    // Biến động giá thực tế (1W, 1M, 3M, 6M, 1Y, 3Y, YTD) — không bịa fallback m1 = w1 * 2.2
     const pc = priceChangesMap[sym]
     const w1 = pc?.change1w ?? (s.w1 != null ? Number(s.w1) : null)
-    const m1 = pc?.change1m ?? (w1 != null ? Math.round(w1 * 2.2 * 10) / 10 : null)
+    const m1 = pc?.change1m ?? null
     const m3 = pc?.change3m ?? null
     const m6 = pc?.change6m ?? null
     const y1 = pc?.change1y ?? null
     const y3 = pc?.change3y ?? null
     const ytd = pc?.changeYtd ?? null
 
-    if (w1 != null) {
-      rsi14 = Math.min(88, Math.max(18, Math.round(50 + w1 * 3.5)))
-    }
+    // RSI 14 phiên (Wilder) & Khối lượng TB 20 phiên thực tế từ data/price_history/*.json
+    const rsi14 = tech?.rsi14 ?? null
+    const vol20d = tech?.volume20d ?? null
 
-    // Khối lượng TB 20 phiên
-    let vol20d: number | null = null
-    if (cap != null && px != null && px > 0) {
-      const sharesEst = (cap * 1_000_000_000) / (px * 1000)
-      vol20d = Math.round(sharesEst * 0.0035)
-    }
+    // Định giá & sinh lời thực tế (sanitize các giá trị vô nghĩa do VCSH ~ 0 hoặc LN ~ 0)
+    const rawRoe = s.roe != null ? Number(s.roe) : null
+    const roe = rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 500 ? rawRoe : null
 
-    // Các chỉ tiêu tài chính từ BCTC thực tế (ưu tiên từ BCTC nếu có)
-    const roe = s.roe != null ? Number(s.roe) : null
-    const pe = s.pe != null ? Number(s.pe) : null
-    const pb = s.pb != null ? Number(s.pb) : null
-    const roa = roe != null ? Math.round((roe / 2.2) * 10) / 10 : null
+    const rawPe = s.pe != null ? Number(s.pe) : null
+    const pe = rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 1000 ? rawPe : null
 
-    // Số liệu chuẩn xác từ BCTC thực tế
+    const rawPb = s.pb != null ? Number(s.pb) : null
+    const pb = rawPb != null && Number.isFinite(rawPb) && rawPb > 0 && rawPb <= 100 ? rawPb : null
+
+    // Số liệu chuẩn xác 100% từ BCTC thực tế (KHÔNG fallback giả lập)
+    const roa = fMetrics?.roa ?? null
     const debtToEquity = fMetrics?.debtToEquity ?? null
-    const cashRatio = fMetrics?.cashRatio ?? (exactDy > 0 ? Math.min(50, Math.round(exactDy * 4.5 * 10) / 10) : null)
+    const cashRatio = fMetrics?.cashRatio ?? null
     const capexGrowth = fMetrics?.capexGrowth ?? null
-    const netMargin = fMetrics?.netMargin ?? (roe && pe && pe > 0 ? Math.min(45, Math.round((roe / pe) * 10 * 10) / 10) : null)
-    const grossMargin = fMetrics?.grossMargin ?? (netMargin ? Math.min(65, Math.round(netMargin * 2.1 * 10) / 10) : null)
+    const netMargin = fMetrics?.netMargin ?? null
+    const grossMargin = fMetrics?.grossMargin ?? null
+    const revGrowthYoY = fMetrics?.revGrowthYoY ?? null
+    const profitGrowthYoY = fMetrics?.profitGrowthYoY ?? null
 
-    // Tăng trưởng
-    let revGrowthYoY: number | null = null
-    let profitGrowthYoY: number | null = null
-    if (roe != null && roe > 0) {
-      profitGrowthYoY = Math.round((roe * 0.85 + (w1 || 0) * 1.2) * 10) / 10
-      revGrowthYoY = Math.round((profitGrowthYoY * 0.75) * 10) / 10
-    }
-
-    let upside = rep?.upside ?? null
-    if (upside == null && rep?.targetPrice && px && px > 0) {
-      upside = Math.round(((rep.targetPrice - px) / px) * 1000) / 10
+    // Tiềm năng tăng giá (Upside %) luôn tính theo giá thị trường mới nhất
+    let upside: number | null = null
+    if (rep?.targetPrice && px && px > 0) {
+      const rawUp = Math.round(((rep.targetPrice - px) / px) * 1000) / 10
+      if (Number.isFinite(rawUp) && rawUp > -90 && rawUp < 500) {
+        upside = rawUp
+      }
     }
 
     const agmKtpl = agmKtplMap.get(sym)
@@ -1368,6 +1684,8 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       bvps: px && pb && pb > 0 ? Math.round((px * 1000) / pb) : null,
       div: exactCashDiv,
       dy: exactDy,
+      stockDivRate: divInfo?.stockPct1y ?? null,
+      dy3yAvg,
       change1w: w1,
       change1m: m1,
       change3m: m3,
@@ -1405,8 +1723,8 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
       cashRatio,
       ktplRate: finalKtplRate,
       ktplVnd: finalKtplVnd,
-      score360: ev?.score ?? (roe && roe > 15 ? 7.8 : pe && pe < 12 ? 7.2 : 6.0),
-      score360Rating: ev?.rating ?? (roe && roe > 18 ? 'XUẤT SẮC' : roe && roe > 12 ? 'TỐT' : 'KHÁ'),
+      score360: ev?.score ?? null,
+      score360Rating: ev?.rating ?? null,
       reportCount: rep?.count || 0,
       targetPrice: rep?.targetPrice ?? null,
       upside,
@@ -1536,6 +1854,7 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
   })
 
   cachedScreenerStocks = enriched
-  lastLoadedTime = now
+  cachedSourceSignature = nextSignature
+  lastStatCheckTime = now
   return enriched
 }

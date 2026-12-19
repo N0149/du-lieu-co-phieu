@@ -94,10 +94,11 @@ export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
       const isEstimated = Boolean(recCompare?.est)
       const hasCompareData = valCompare !== null && valCompare > 0
 
-      if (valCompare !== null && valBase !== null) {
+      // Chỉ cộng dồn lũy kế YoY cho các tháng đã đóng sổ (loại tháng partial đang chạy dở để tránh sai lệch so với đủ 30 ngày năm trước)
+      if (valCompare !== null && valBase !== null && !isPartial) {
         sumBase += valBase
         sumCompare += valCompare
-        countComparedMonths = m
+        countComparedMonths += 1
       }
 
       rows.push({
@@ -308,10 +309,10 @@ export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
               )
             })}
 
-            {/* Cumulative Row (YTD) */}
+            {/* Cumulative Row (YTD — chỉ tính các tháng đã đóng sổ để so sánh công bằng) */}
             <tr className="bg-[#1A1D26] font-bold border-t border-white/10 font-sans">
               <td className="py-3.5 px-4 text-emerald-400 font-bold">
-                Lũy Kế {monthRows.countComparedMonths > 0 ? `${monthRows.countComparedMonths} Tháng` : 'Cùng Kỳ'}
+                Lũy Kế {monthRows.countComparedMonths > 0 ? `${monthRows.countComparedMonths} Tháng Đã Chốt` : 'Cùng Kỳ'}
               </td>
               <td className="py-3.5 px-4 text-right text-[#9EACB9] font-mono">
                 {formatVal(monthRows.sumBase)}

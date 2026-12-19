@@ -40,21 +40,32 @@ export function StockAgmReportView({
 }: StockAgmReportViewProps) {
   const [data, setData] = useState<AgmReportData | null>(agmData)
   const [tickers, setTickers] = useState<string[]>(availableTickers)
-  const [isLoading, setIsLoading] = useState<boolean>(!agmData && (!availableTickers || availableTickers.length === 0))
+  const [isLoading, setIsLoading] = useState<boolean>(!agmData)
+  const [fetchError, setFetchError] = useState<{ type: 'quota' | 'network'; message: string } | null>(null)
+  const [retryTick, setRetryTick] = useState(0)
 
   useEffect(() => {
     if (agmData) {
       setData(agmData)
       setTickers(availableTickers)
+      setFetchError(null)
       setIsLoading(false)
       return
     }
 
     let isMounted = true
     setIsLoading(true)
+    setFetchError(null)
     fetch(`/api/stock/${encodeURIComponent(ticker)}/agm`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi khi nạp dữ liệu ĐHĐCĐ")
+      .then(async (res) => {
+        if (res.status === 429) {
+          const errJson = await res.json().catch(() => ({}))
+          throw Object.assign(
+            new Error(errJson?.message || 'Bạn đã đạt giới hạn lượt xem tài liệu ĐHĐCĐ trong ngày. Nâng cấp Hội viên VIP để mở rộng lên 80 mã/ngày.'),
+            { isQuota: true }
+          )
+        }
+        if (!res.ok) throw new Error("Không thể tải dữ liệu ĐHĐCĐ lúc này. Vui lòng thử lại.")
         return res.json()
       })
       .then((res) => {
@@ -64,8 +75,13 @@ export function StockAgmReportView({
           setTickers(res.availableTickers)
         }
       })
-      .catch((err) => {
+      .catch((err: any) => {
+        if (!isMounted) return
         console.error("Lỗi tải ĐHĐCĐ:", err)
+        setFetchError({
+          type: err?.isQuota ? 'quota' : 'network',
+          message: err?.message || 'Lỗi kết nối khi tải dữ liệu ĐHĐCĐ.',
+        })
       })
       .finally(() => {
         if (isMounted) setIsLoading(false)
@@ -74,7 +90,7 @@ export function StockAgmReportView({
     return () => {
       isMounted = false
     }
-  }, [agmData, availableTickers, ticker])
+  }, [agmData, availableTickers, ticker, retryTick])
 
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")
@@ -152,6 +168,39 @@ export function StockAgmReportView({
       <div className="flex flex-col items-center justify-center p-12 space-y-3 rounded-2xl border border-border/70 bg-card/60">
         <Loader2 className="size-8 animate-spin text-primary" />
         <p className="text-xs text-muted-foreground font-mono">Đang tải Báo cáo ĐHĐCĐ {ticker}...</p>
+      </div>
+    )
+  }
+
+  if (fetchError) {
+    return (
+      <div className="rounded-2xl border border-amber-500/30 bg-card/80 p-6 sm:p-10 text-center space-y-4">
+        <div className="max-w-md mx-auto space-y-2">
+          <h3 className="text-base sm:text-lg font-bold text-foreground">
+            {fetchError.type === 'quota' ? 'Đã đạt hạn mức tra cứu tài liệu hôm nay' : 'Không thể tải Báo cáo ĐHĐCĐ'}
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {fetchError.message}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          {fetchError.type === 'quota' ? (
+            <Link
+              href="/nang-cap"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2 text-xs sm:text-sm font-black text-black shadow-sm hover:brightness-110 transition-all"
+            >
+              <span>👑 Nâng cấp Hội viên VIP (80 mã/ngày)</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRetryTick((n) => n + 1)}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs sm:text-sm font-bold text-foreground hover:bg-muted transition-colors cursor-pointer"
+            >
+              <span>Thử tải lại</span>
+            </button>
+          )}
+        </div>
       </div>
     )
   }

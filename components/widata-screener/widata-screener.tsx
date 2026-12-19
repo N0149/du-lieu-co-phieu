@@ -1,7 +1,10 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue } from 'react'
+import Link from 'next/link'
+import { Crown, X, Loader2 } from 'lucide-react'
 import type { ScreenerStockItem } from '@/lib/screener-data-service'
+import { useAuth } from '@/lib/use-auth'
 import { ScreenerTopBar } from './screener-top-bar'
 import { ScreenerSavedFiltersPanel } from './screener-saved-filters-panel'
 import { ScreenerCriteriaTree } from './screener-criteria-tree'
@@ -15,6 +18,7 @@ import {
   type CustomRatioConfig,
   CRITERIA_MAP,
   calcCustomRatioValue,
+  matchesSectorFilter,
 } from './screener-constants'
 
 interface WiDataScreenerProps {
@@ -23,10 +27,50 @@ interface WiDataScreenerProps {
 
 const STORAGE_KEY = 'widata_screener_custom_presets'
 
+function computeInitialRange(
+  stocks: ScreenerStockItem[],
+  getter: (s: ScreenerStockItem) => number | null,
+  fallbackMin: number,
+  fallbackMax: number,
+  clampToMeta: boolean,
+): { min: number; max: number } {
+  const vals: number[] = []
+  for (const s of stocks) {
+    const v = getter(s)
+    if (v != null && Number.isFinite(v)) vals.push(v)
+  }
+  if (vals.length === 0) return { min: fallbackMin, max: fallbackMax }
+  vals.sort((a, b) => a - b)
+
+  let low: number
+  let high: number
+  if (vals.length >= 20) {
+    const p2 = vals[Math.floor(vals.length * 0.02)]
+    const p98 = vals[Math.min(vals.length - 1, Math.ceil(vals.length * 0.98))]
+    low = clampToMeta ? Math.max(fallbackMin, p2) : p2
+    high = clampToMeta ? Math.min(fallbackMax, p98) : p98
+    if (low >= high) {
+      low = vals[0]
+      high = vals[vals.length - 1]
+    }
+  } else {
+    low = vals[0]
+    high = vals[vals.length - 1]
+  }
+  return {
+    min: Math.floor(low * 100) / 100,
+    max: Math.ceil(high * 100) / 100,
+  }
+}
+
 export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
-  // Toàn bộ dữ liệu cổ phiếu (1.530 mã)
+  const { isVip, loading: authLoading } = useAuth()
+
+  // Toàn bộ dữ liệu cổ phiếu (1.560+ mã)
   const [stocks, setStocks] = useState<ScreenerStockItem[]>(initialStocks || [])
   const [loading, setLoading] = useState(stocks.length === 0)
+  const [vipHydrated, setVipHydrated] = useState(false)
+  const [vipPromptLabel, setVipPromptLabel] = useState<string | null>(null)
 
   // Trạng thái thanh Top Bar
   const [selectedExchange, setSelectedExchange] = useState<string>('')
@@ -48,12 +92,38 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
 
   const tableRef = useRef<HTMLDivElement>(null)
 
-  // Tải bộ lọc cá nhân từ LocalStorage & tự động thu gọn panel phụ trên điện thoại để thấy ngay bảng kết quả
+  // Tải bộ lọc cá nhân từ LocalStorage, đọc liên kết chia sẻ (?filter=...) & tự động thu gọn panel phụ trên mobile
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
         setCustomPresets(JSON.parse(raw))
+      }
+    } catch {}
+
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const sharedFilter = params.get('filter')
+      if (sharedFilter) {
+        const parsed = JSON.parse(sharedFilter)
+        const rawConds: ActiveCondition[] = Array.isArray(parsed)
+          ? parsed
+          : Array.isArray(parsed?.conditions)
+            ? parsed.conditions
+            : []
+
+        const validConds = rawConds.filter((c) => {
+          if (!c || typeof c.criterionId !== 'string' || typeof c.value1 !== 'number') return false
+          return Boolean(c.customRatio || CRITERIA_MAP.has(c.criterionId))
+        })
+
+        if (validConds.length > 0) {
+          setConditions(validConds)
+        }
+        if (!Array.isArray(parsed) && parsed) {
+          if (typeof parsed.exchange === 'string') setSelectedExchange(parsed.exchange)
+          if (typeof parsed.sector === 'string') setSelectedSector(parsed.sector)
+        }
       }
     } catch {}
 
@@ -72,12 +142,41 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
         .then((d) => {
           if (d.success && Array.isArray(d.data)) {
             setStocks(d.data)
+            if (d.isVip) setVipHydrated(true)
           }
         })
         .catch((err) => console.error('Lỗi tải dữ liệu cổ phiếu:', err))
         .finally(() => setLoading(false))
     }
   }, [stocks.length])
+
+  // Nếu người dùng là VIP, tải bổ sung các trường đặc quyền VIP (P/E sau KTPL, Tỷ lệ KTPL, Điểm 360°)
+  useEffect(() => {
+    if (authLoading || !isVip || vipHydrated) return
+    let cancelled = false
+    fetch('/api/screener/stocks', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled && d.success && Array.isArray(d.data) && d.data.length > 0) {
+          setStocks(d.data)
+          setVipHydrated(true)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [authLoading, isVip, vipHydrated])
+
+  // Nếu user không phải VIP nhưng mở link chia sẻ có chứa tiêu chí VIP -> lọc bỏ tiêu chí VIP để tránh 0 kết quả
+  useEffect(() => {
+    if (authLoading || isVip) return
+    setConditions((prev) => {
+      const hasVip = prev.some((c) => CRITERIA_MAP.get(c.criterionId)?.isVipOnly)
+      if (!hasVip) return prev
+      return prev.filter((c) => !CRITERIA_MAP.get(c.criterionId)?.isVipOnly)
+    })
+  }, [authLoading, isVip])
 
   // Danh sách các ID chỉ tiêu đang được kích hoạt
   const activeCriterionIds = useMemo(() => {
@@ -87,46 +186,37 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
   // Toggle chỉ tiêu từ Cột cây chỉ tiêu (Cột 2)
   const handleToggleCriterion = useCallback(
     (criterion: ScreenerCriterion) => {
+      if (criterion.isVipOnly && !isVip) {
+        setVipPromptLabel(criterion.label)
+        return
+      }
       setConditions((prev) => {
         const exists = prev.find((c) => c.criterionId === criterion.id)
         if (exists) {
           // Bỏ chọn chỉ tiêu
           return prev.filter((c) => c.criterionId !== criterion.id)
         } else {
-          // Tính cận biên min và max thực tế từ danh sách stocks hiện có
-          let actualMin = criterion.min
-          let actualMax = criterion.max
-
-          if (stocks.length > 0) {
-            let minVal = Infinity
-            let maxVal = -Infinity
-            for (const s of stocks) {
-              const v = criterion.getter(s)
-              if (v != null && !isNaN(v)) {
-                if (v < minVal) minVal = v
-                if (v > maxVal) maxVal = v
-              }
-            }
-            if (minVal !== Infinity && maxVal !== -Infinity) {
-              actualMin = Math.floor(minVal * 100) / 100
-              actualMax = Math.ceil(maxVal * 100) / 100
-            }
-          }
-
+          const range = computeInitialRange(
+            stocks,
+            criterion.getter,
+            criterion.min,
+            criterion.max,
+            true,
+          )
           return [
             ...prev,
             {
               criterionId: criterion.id,
               operator: 'between',
-              value1: actualMin,
-              value2: actualMax,
+              value1: range.min,
+              value2: range.max,
             },
           ]
         }
       })
       setActivePresetId(null)
     },
-    [stocks],
+    [stocks, isVip],
   )
 
   // Cập nhật giá trị hoặc toán tử của điều kiện
@@ -155,13 +245,21 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
     setActivePresetId(null)
   }, [])
 
-  // Chọn bộ lọc mẫu (Gợi ý, Cá nhân, Cộng đồng)
-  const handleSelectPreset = useCallback((preset: PresetFilter) => {
-    setConditions([...preset.conditions])
-    if (preset.exchange != null) setSelectedExchange(preset.exchange)
-    if (preset.sector != null) setSelectedSector(preset.sector)
-    setActivePresetId(preset.id)
-  }, [])
+  // Chọn bộ lọc mẫu (Gợi ý, Cá nhân, Cộng đồng) — luôn đồng bộ sạch Sàn/Ngành/Mã CK
+  const handleSelectPreset = useCallback(
+    (preset: PresetFilter) => {
+      const nextConditions = isVip
+        ? [...preset.conditions]
+        : preset.conditions.filter((c) => !CRITERIA_MAP.get(c.criterionId)?.isVipOnly)
+
+      setConditions(nextConditions)
+      setSelectedExchange(preset.exchange || '')
+      setSelectedSector(preset.sector || '')
+      setSelectedTickers([])
+      setActivePresetId(preset.id)
+    },
+    [isVip],
+  )
 
   // Lưu bộ lọc vào tab Cá nhân
   const handleSavePreset = useCallback(
@@ -204,23 +302,13 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
   // Lưu hoặc cập nhật tỷ lệ BCTC tự thiết kế
   const handleSaveCustomRatio = useCallback(
     (config: CustomRatioConfig) => {
-      let actualMin = 0
-      let actualMax = 10
-      if (stocks.length > 0) {
-        let minVal = Infinity
-        let maxVal = -Infinity
-        for (const s of stocks) {
-          const v = calcCustomRatioValue(s, config)
-          if (v != null && !isNaN(v)) {
-            if (v < minVal) minVal = v
-            if (v > maxVal) maxVal = v
-          }
-        }
-        if (minVal !== Infinity && maxVal !== -Infinity) {
-          actualMin = Math.floor(minVal * 100) / 100
-          actualMax = Math.ceil(maxVal * 100) / 100
-        }
-      }
+      const range = computeInitialRange(
+        stocks,
+        (s) => calcCustomRatioValue(s, config),
+        0,
+        config.unit === 'Tỷ VND' ? 50000 : 10,
+        false,
+      )
 
       setConditions((prev) => {
         const existingIndex = prev.findIndex((c) => c.criterionId === config.id)
@@ -228,6 +316,9 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
           const next = [...prev]
           next[existingIndex] = {
             ...next[existingIndex],
+            operator: 'between',
+            value1: range.min,
+            value2: range.max,
             customRatio: config,
           }
           return next
@@ -237,8 +328,8 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
           {
             criterionId: config.id,
             operator: 'between',
-            value1: actualMin,
-            value2: actualMax,
+            value1: range.min,
+            value2: range.max,
             customRatio: config,
           },
         ]
@@ -286,7 +377,6 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
       return stocks
     }
 
-    const lowerSector = deferredSector ? deferredSector.toLowerCase() : ''
     const tickerSet = deferredTickers.length > 0 ? new Set(deferredTickers) : null
 
     // Pre-compile matchers một lần duy nhất trước khi duyệt 1.567 cổ phiếu
@@ -315,12 +405,9 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
         return false
       }
 
-      // 2. Ngành
-      if (lowerSector) {
-        const target = `${stock.sector || ''} ${stock.icbL1 || ''} ${stock.icbL2 || ''}`.toLowerCase()
-        if (!target.includes(lowerSector)) {
-          return false
-        }
+      // 2. Ngành (khớp chuẩn ICB, không bị lỗi "&" vs "và" hoặc lẫn Điện/Nước vào Dầu khí)
+      if (deferredSector && !matchesSectorFilter(stock, deferredSector)) {
+        return false
       }
 
       // 3. Ticker
@@ -364,7 +451,7 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-foreground">
-      {/* 1. TOP BAR: Lọc Sàn, Ngành, Mã CK, Bật/Tắt Bộ lọc cá nhân, Ẩn/Hiện Bộ lọc */}
+      {/* 1. TOP BAR: Lọc Sàn, Ngành, Mã CK, Bật/Tắt Bộ lọc gợi ý & cá nhân, Ẩn/Hiện Bộ lọc */}
       <ScreenerTopBar
         selectedExchange={selectedExchange}
         onChangeExchange={setSelectedExchange}
@@ -382,7 +469,7 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
         onToggleFilterPanel={() => setIsFilterPanelOpen((prev) => !prev)}
       />
 
-      {/* 2. KHU VỰC THIẾT LẬP BỘ LỌC (CÂY CHỈ TIÊU TRÁI -> KHUNG ĐIỀU KIỆN GIỮA -> BỘ LỌC CÁ NHÂN PHẢI) */}
+      {/* 2. KHU VỰC THIẾT LẬP BỘ LỌC (CÂY CHỈ TIÊU TRÁI -> KHUNG ĐIỀU KIỆN GIỮA -> BỘ LỌC MẪU & CÁ NHÂN PHẢI) */}
       {isFilterPanelOpen && (
         <div className="flex flex-col lg:flex-row border-b border-white/10 bg-[#0f1218] shrink-0 h-auto lg:h-[450px]">
           {/* CỘT 1 (BÊN TRÁI): CÂY CHỈ TIÊU LỌC */}
@@ -390,6 +477,8 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
             <ScreenerCriteriaTree
               activeCriterionIds={activeCriterionIds}
               onToggleCriterion={handleToggleCriterion}
+              isVip={isVip}
+              onRequireVip={(label) => setVipPromptLabel(label)}
               onOpenCustomRatioModal={() => {
                 setEditingCustomRatio(null)
                 setIsCustomRatioModalOpen(true)
@@ -419,7 +508,7 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
             />
           </div>
 
-          {/* CỘT 3 (BÊN PHẢI): BỘ LỌC CÁ NHÂN ĐÃ LƯU (GỌN GÀNG, TIỆN DỤNG) */}
+          {/* CỘT 3 (BÊN PHẢI): BỘ LỌC GỢI Ý & CÁ NHÂN */}
           {isSavedPanelOpen && (
             <aside className="w-full shrink-0 lg:w-64 xl:w-72 overflow-y-auto bg-[#141822]">
               <ScreenerSavedFiltersPanel
@@ -435,12 +524,19 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
 
       {/* 3. BẢNG KẾT QUẢ LỌC CỔ PHIẾU (RỘNG TOÀN MÀN HÌNH - FULL WIDTH) */}
       <div ref={tableRef} className="w-full p-4 bg-[#0f1218] flex-1">
-        <ScreenerResultsTable
-          stocks={filteredStocks}
-          conditions={conditions}
-          isFilterPanelOpen={isFilterPanelOpen}
-          onToggleFilterPanel={() => setIsFilterPanelOpen((prev) => !prev)}
-        />
+        {loading ? (
+          <div className="flex h-64 items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-[#161a23] text-xs text-muted-foreground">
+            <Loader2 className="size-4 animate-spin text-primary" />
+            <span>Đang tải dữ liệu bộ lọc 1.560+ mã cổ phiếu...</span>
+          </div>
+        ) : (
+          <ScreenerResultsTable
+            stocks={filteredStocks}
+            conditions={conditions}
+            isFilterPanelOpen={isFilterPanelOpen}
+            onToggleFilterPanel={() => setIsFilterPanelOpen((prev) => !prev)}
+          />
+        )}
       </div>
 
       {/* 4. MODAL THIẾT KẾ TỶ LỆ BCTC TÙY CHỈNH */}
@@ -450,6 +546,59 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
         onSaveRatio={handleSaveCustomRatio}
         editingConfig={editingCustomRatio}
       />
+
+      {/* 5. MODAL THÔNG BÁO ĐẶC QUYỀN VIP CHO CÁC CHỈ TIÊU ĐỘC QUYỀN (KTPL / P/E SAU KTPL / ĐIỂM 360°) */}
+      {vipPromptLabel && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => setVipPromptLabel(null)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-xl border border-amber-500/30 bg-[#161b26] p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setVipPromptLabel(null)}
+              className="absolute right-3 top-3 rounded-lg p-1 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 border border-amber-400/30">
+                <Crown className="size-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white">Chỉ tiêu độc quyền Hội viên VIP</h3>
+                <p className="text-[11px] text-amber-300 font-medium">{vipPromptLabel}</p>
+              </div>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-slate-300">
+              Bộ chỉ số <strong>P/E thực tế sau Quỹ KTPL</strong>, <strong>Tỷ lệ trích ngoài cổ đông</strong> và{' '}
+              <strong>Điểm đánh giá AI 360°</strong> được tổng hợp từ Nghị quyết ĐHĐCĐ và hệ thống chấm điểm chuyên sâu, dành riêng cho Hội viên VIP.
+            </p>
+
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setVipPromptLabel(null)}
+                className="h-8 rounded-lg border border-white/10 px-3 text-xs font-medium text-muted-foreground hover:bg-white/10 hover:text-foreground cursor-pointer"
+              >
+                Để sau
+              </button>
+              <Link
+                href="/nang-cap"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-amber-500 px-4 text-xs font-bold text-black hover:bg-amber-400 transition-colors"
+              >
+                <Crown className="size-3.5" />
+                <span>Nâng cấp VIP</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -4,7 +4,8 @@ import { SiteHeader } from '@/components/site-header';
 import { MacroDashboard } from '@/components/macro/MacroDashboard';
 import { getMacroCatalog, getMacroSummary, getMacroIndicator } from '@/lib/macro-service';
 
-export const dynamic = 'force-dynamic';
+// ISR 15 phút trên VPS: đọc từ RAM cache 0ms, giảm tải CPU và phản hồi tức thì
+export const revalidate = 900;
 
 export const metadata: Metadata = {
   title: 'Dữ Liệu Kinh Tế Vĩ Mô Việt Nam & Toàn Cầu | Dữ Liệu Đầu Tư',

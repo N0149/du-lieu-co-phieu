@@ -152,6 +152,7 @@ export type StockDetailData = {
     bvps: number | null
     pe: number | null
     pb: number | null
+    roe?: number | null
     dividend: number | null
   }
   financials: StockFinancialYear[]

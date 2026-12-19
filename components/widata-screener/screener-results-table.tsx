@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { StockLink } from '@/components/stock-link'
 import {
   ArrowUpDown,
@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Lock,
   Sparkles,
+  Crown,
 } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
@@ -43,7 +44,11 @@ function formatCriterionValue(
   if (val == null || isNaN(val)) return '—'
 
   if (criterion.subCategory === 'Tỷ lệ tùy chỉnh') {
-    return criterion.unit === '%' ? `${val.toFixed(1)}%` : `${val.toFixed(2)} lần`
+    if (criterion.unit === '%') return `${val.toFixed(1)}%`
+    if (criterion.unit === 'Tỷ VND') {
+      return `${val.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tỷ`
+    }
+    return `${val.toFixed(2)} lần`
   }
 
   if (criterion.id === 'pb') {
@@ -147,7 +152,7 @@ export function ScreenerResultsTable({
   const [sortCriterionId, setSortCriterionId] = useState<string>('ticker')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
   const [currentPage, setCurrentPage] = useState(1)
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, isVip } = useAuth()
   const [authModalConfig, setAuthModalConfig] = useState<{
     open: boolean
     title: string
@@ -158,6 +163,11 @@ export function ScreenerResultsTable({
     subtitle: '',
   })
   const [copied, setCopied] = useState(false)
+
+  // Luôn reset về trang 1 khi kết quả lọc hoặc điều kiện lọc thay đổi
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [stocks, conditions])
 
   // Lấy danh sách các tiêu chí lọc đang được chọn ở khung trên
   const activeCriteria = useMemo(() => {
@@ -183,8 +193,8 @@ export function ScreenerResultsTable({
             subCategory: 'Tỷ lệ tùy chỉnh',
             unit: cond.customRatio.unit,
             min: 0,
-            max: 10,
-            step: cond.customRatio.unit === '%' ? 1 : 0.05,
+            max: cond.customRatio.unit === 'Tỷ VND' ? 50000 : 10,
+            step: cond.customRatio.unit === '%' ? 1 : cond.customRatio.unit === 'Tỷ VND' ? 10 : 0.05,
             defaultValue: { operator: 'between', value1: 0, value2: 10 },
             description: `Tỷ lệ BCTC tùy chỉnh: ${cond.customRatio.name}`,
             getter: (s: ScreenerStockItem) => calcCustomRatioValue(s, cond.customRatio!),
@@ -222,13 +232,21 @@ export function ScreenerResultsTable({
     })
   }, [stocks, sortCriterionId, sortOrder, activeCriteria])
 
+  const GUEST_PREVIEW_LIMIT = 10
   const totalPages = Math.max(1, Math.ceil(sortedStocks.length / PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
+  const safePage = !isLoggedIn ? 1 : Math.min(currentPage, totalPages)
   const rawPageRows = sortedStocks.slice(
     (safePage - 1) * PAGE_SIZE,
     safePage * PAGE_SIZE,
   )
-  const pageRows = !isLoggedIn ? rawPageRows.slice(0, 10) : rawPageRows
+  const pageRows = !isLoggedIn ? rawPageRows.slice(0, GUEST_PREVIEW_LIMIT) : rawPageRows
+  const displayFrom = sortedStocks.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1
+  const displayTo =
+    sortedStocks.length === 0
+      ? 0
+      : !isLoggedIn
+        ? Math.min(GUEST_PREVIEW_LIMIT, sortedStocks.length)
+        : Math.min(safePage * PAGE_SIZE, sortedStocks.length)
 
   const handleSort = (criterionId: string) => {
     if (sortCriterionId === criterionId) {
@@ -236,7 +254,7 @@ export function ScreenerResultsTable({
     } else {
       setSortCriterionId(criterionId)
       // Mặc định tăng dần cho P/E, P/B; giảm dần cho các chỉ số sinh lời & quy mô
-      const defaultAsc = ['pe', 'pb', 'debtToEquity', 'ticker'].includes(
+      const defaultAsc = ['pe', 'pe_adjusted', 'pe_after_ktpl', 'pb', 'debtToEquity', 'ticker'].includes(
         criterionId,
       )
       setSortOrder(defaultAsc ? 'asc' : 'desc')
@@ -252,7 +270,7 @@ export function ScreenerResultsTable({
         title: 'Đăng nhập để sao chép danh sách mã',
         subtitle: 'Đăng nhập miễn phí bằng Google để sao chép toàn bộ danh sách mã thỏa mãn bộ lọc.',
       })
-      return;
+      return
     }
     const text = sortedStocks.map((s) => s.ticker).join(', ')
     if (!text) return
@@ -268,21 +286,24 @@ export function ScreenerResultsTable({
       setAuthModalConfig({
         open: true,
         title: 'Đăng nhập để xuất file CSV',
-        subtitle: 'Đăng nhập miễn phí để tải toàn bộ bảng số liệu 1.530+ mã về máy tính.',
+        subtitle: 'Đăng nhập miễn phí để tải toàn bộ bảng số liệu 1.560+ mã về máy tính.',
       })
-      return;
+      return
     }
     if (sortedStocks.length === 0) return
+    const exportCriteria = activeCriteria.filter((c) => !(c.isVipOnly && !isVip))
     const headers = [
       'Mã CK',
-      ...activeCriteria.map(
+      'Sàn',
+      ...exportCriteria.map(
         (c) => `"${c.label}${c.unit ? ` (${c.unit})` : ''}"`,
       ),
     ]
 
     const rows = sortedStocks.map((s) => [
       s.ticker,
-      ...activeCriteria.map((c) => {
+      s.exchange,
+      ...exportCriteria.map((c) => {
         const val = c.getter(s)
         return val != null ? val : ''
       }),
@@ -298,6 +319,7 @@ export function ScreenerResultsTable({
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
+    URL.revokeObjectURL(url)
   }
 
   const renderSortIcon = (criterionId: string) => {
@@ -383,7 +405,7 @@ export function ScreenerResultsTable({
               {/* Cột Mã CK (Cố định bên trái) */}
               <th
                 onClick={() => handleSort('ticker')}
-                className="sticky left-0 z-20 bg-[#1a1f2c] cursor-pointer px-4 py-3 hover:text-foreground whitespace-nowrap shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[120px] min-w-[120px]"
+                className="sticky left-0 z-20 bg-[#1a1f2c] cursor-pointer px-4 py-3 hover:text-foreground whitespace-nowrap shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[160px] min-w-[160px]"
               >
                 Mã CK {renderSortIcon('ticker')}
               </th>
@@ -397,6 +419,12 @@ export function ScreenerResultsTable({
                 >
                   <span className="inline-flex items-center gap-1">
                     {c.label}
+                    {c.isVipOnly && (
+                      <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 border border-amber-400/30 px-1 py-0.2 text-[9px] font-bold text-amber-300">
+                        <Crown className="size-2.5" />
+                        VIP
+                      </span>
+                    )}
                     {c.subCategory === 'Tỷ lệ tùy chỉnh' && (
                       <span className="rounded bg-indigo-500/25 border border-indigo-400/30 px-1 py-0.2 text-[9px] font-bold text-indigo-300">
                         Tùy chỉnh
@@ -427,23 +455,48 @@ export function ScreenerResultsTable({
                     key={s.ticker}
                     className="group transition-colors hover:bg-white/[0.03] fast-table-row"
                   >
-                    {/* Mã CK */}
-                    <td className="sticky left-0 z-10 bg-[#161a23] group-hover:bg-[#1d222e] px-4 py-2.5 font-bold shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[120px] min-w-[120px]">
-                      <StockLink ticker={s.ticker}
-                        href={stockHref}
-                        className="inline-flex items-center gap-1.5 text-primary hover:underline"
-                      >
-                        <span className="text-sm font-extrabold">{s.ticker}</span>
+                    {/* Mã CK + Sàn + Tên công ty */}
+                    <td
+                      title={`${s.ticker} (${s.exchange}) — ${s.name}`}
+                      className="sticky left-0 z-10 bg-[#161a23] group-hover:bg-[#1d222e] px-4 py-2 font-bold shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[160px] min-w-[160px] max-w-[190px]"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <StockLink
+                          ticker={s.ticker}
+                          href={stockHref}
+                          className="inline-flex items-center gap-1.5 text-primary hover:underline"
+                        >
+                          <span className="text-sm font-extrabold">{s.ticker}</span>
+                        </StockLink>
+                        <span className="rounded bg-white/8 px-1 py-0.2 text-[9px] font-semibold text-slate-400">
+                          {s.exchange}
+                        </span>
                         {s.isVN30 && (
                           <span className="rounded bg-amber-500/20 px-1 py-0.2 text-[9px] font-bold text-amber-400">
                             VN30
                           </span>
                         )}
-                      </StockLink>
+                      </div>
+                      <div className="truncate text-[10px] font-normal text-muted-foreground/80 mt-0.5">
+                        {s.name}
+                      </div>
                     </td>
 
                     {/* Dữ liệu từng tiêu chí lọc */}
                     {activeCriteria.map((c) => {
+                      if (c.isVipOnly && !isVip) {
+                        return (
+                          <td
+                            key={c.id}
+                            className="px-4 py-2.5 text-right whitespace-nowrap min-w-[160px] text-amber-400/80"
+                          >
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold">
+                              <Lock className="size-3" />
+                              VIP
+                            </span>
+                          </td>
+                        )
+                      }
                       const val = c.getter(s)
                       return (
                         <td
@@ -466,15 +519,19 @@ export function ScreenerResultsTable({
       </div>
 
       {/* Banner mở khóa kết quả cho khách vãng lai */}
-      {!isLoggedIn && (
+      {!isLoggedIn && sortedStocks.length > GUEST_PREVIEW_LIMIT && (
         <div className="border-t border-emerald-500/20 bg-emerald-500/10 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
               <Lock className="size-3.5" />
             </div>
             <div>
-              <p className="font-bold text-white">Bạn đang xem 10 mã đầu tiên của bộ lọc</p>
-              <p className="text-[#9EACB9] text-[11px]">Đăng nhập tài khoản miễn phí để xem toàn bộ danh sách hơn 1.530 mã và xuất file CSV.</p>
+              <p className="font-bold text-white">
+                Bạn đang xem trước {GUEST_PREVIEW_LIMIT} / {sortedStocks.length.toLocaleString('vi-VN')} mã thỏa mãn bộ lọc
+              </p>
+              <p className="text-[#9EACB9] text-[11px]">
+                Đăng nhập tài khoản miễn phí để xem toàn bộ danh sách hơn 1.560 mã và xuất file CSV.
+              </p>
             </div>
           </div>
           <button
@@ -506,8 +563,8 @@ export function ScreenerResultsTable({
       {/* Phân trang (Pagination) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#121620] px-4 py-2.5 text-xs text-muted-foreground">
         <div>
-          Hiển thị {(safePage - 1) * PAGE_SIZE + 1} -{' '}
-          {Math.min(safePage * PAGE_SIZE, sortedStocks.length)} trên tổng số{' '}
+          Hiển thị {displayFrom} - {displayTo}
+          {!isLoggedIn && sortedStocks.length > GUEST_PREVIEW_LIMIT ? ' (xem trước)' : ''} trên tổng số{' '}
           <span className="font-bold text-foreground">
             {sortedStocks.length.toLocaleString('vi-VN')}
           </span>{' '}
@@ -517,7 +574,17 @@ export function ScreenerResultsTable({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            onClick={() => {
+              if (!isLoggedIn) {
+                setAuthModalConfig({
+                  open: true,
+                  title: 'Đăng nhập để chuyển trang xem toàn bộ mã',
+                  subtitle: 'Đăng nhập miễn phí bằng Google để duyệt toàn bộ kết quả bộ lọc.',
+                })
+                return
+              }
+              setCurrentPage((p) => Math.max(1, p - 1))
+            }}
             disabled={safePage === 1}
             className="flex h-7 w-7 items-center justify-center rounded border border-white/10 bg-[#1c212c] transition-colors hover:bg-white/10 hover:text-foreground disabled:opacity-40 disabled:pointer-events-none"
           >
@@ -525,13 +592,23 @@ export function ScreenerResultsTable({
           </button>
 
           <span className="px-2 font-mono text-xs text-foreground">
-            {safePage} / {totalPages}
+            {safePage} / {!isLoggedIn ? 1 : totalPages}
           </span>
 
           <button
             type="button"
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={safePage === totalPages}
+            onClick={() => {
+              if (!isLoggedIn) {
+                setAuthModalConfig({
+                  open: true,
+                  title: 'Đăng nhập để chuyển trang xem toàn bộ mã',
+                  subtitle: 'Đăng nhập miễn phí bằng Google để duyệt toàn bộ kết quả bộ lọc.',
+                })
+                return
+              }
+              setCurrentPage((p) => Math.min(totalPages, p + 1))
+            }}
+            disabled={isLoggedIn ? safePage === totalPages : sortedStocks.length <= GUEST_PREVIEW_LIMIT}
             className="flex h-7 w-7 items-center justify-center rounded border border-white/10 bg-[#1c212c] transition-colors hover:bg-white/10 hover:text-foreground disabled:opacity-40 disabled:pointer-events-none"
           >
             <ChevronRight className="size-3.5" />

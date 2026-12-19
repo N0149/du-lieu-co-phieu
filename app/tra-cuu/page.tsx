@@ -3,6 +3,9 @@ import { SiteHeader } from '@/components/site-header'
 import { LongLiveStockExplorer } from '@/components/longlivestock-explorer'
 import { getManifestData, getIndicesData } from '@/lib/longlivestock'
 
+// ISR 5 phút trên VPS (đọc RAM mtimeMs 0ms + tự làm mới ngay khi /api/sync-market-data chạy)
+export const revalidate = 300
+
 export const metadata: Metadata = {
   title: 'Tra Cứu 1.560+ Mã Chứng Khoán · Thị Trường & Báo Cáo Phân Tích',
   description:

@@ -26,7 +26,7 @@ export function CustomRatioModal({
   const [numeratorId, setNumeratorId] = useState<string>('long_term_debt_q')
   const [denominatorId, setDenominatorId] = useState<string>('equity_q')
   const [operation, setOperation] = useState<'div' | 'sub' | 'mul'>('div')
-  const [unit, setUnit] = useState<'Lần' | '%'>('Lần')
+  const [unit, setUnit] = useState<'Lần' | '%' | 'Tỷ VND'>('Lần')
   const [customName, setCustomName] = useState<string>('')
   const [isNameManuallyEdited, setIsNameManuallyEdited] = useState(false)
 
@@ -158,10 +158,10 @@ export function CustomRatioModal({
                 </button>
                 <button
                   type="button"
-                  title="Trừ (Hiệu số)"
+                  title="Trừ (Hiệu số - Tỷ VND)"
                   onClick={() => {
                     setOperation('sub')
-                    setUnit('Lần')
+                    setUnit('Tỷ VND')
                   }}
                   className={`size-7 rounded text-xs font-bold transition-colors ${
                     operation === 'sub'
@@ -201,28 +201,36 @@ export function CustomRatioModal({
           <div className="flex items-center justify-between border-t border-b border-white/10 py-3">
             <span className="text-xs font-semibold text-muted-foreground">Đơn vị đo lường:</span>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setUnit('Lần')}
-                className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                  unit === 'Lần'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
-                }`}
-              >
-                Hệ số (Lần)
-              </button>
-              <button
-                type="button"
-                onClick={() => setUnit('%')}
-                className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                  unit === '%'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
-                }`}
-              >
-                Tỷ lệ phần trăm (%)
-              </button>
+              {operation === 'sub' ? (
+                <span className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-medium text-white shadow-xs">
+                  Giá trị (Tỷ VND)
+                </span>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setUnit('Lần')}
+                    className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                      unit === 'Lần'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
+                    }`}
+                  >
+                    Hệ số (Lần)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUnit('%')}
+                    className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                      unit === '%'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
+                    }`}
+                  >
+                    Tỷ lệ phần trăm (%)
+                  </button>
+                </>
+              )}
             </div>
           </div>
 

@@ -50,6 +50,7 @@ export interface BrokerItem {
 }
 
 export interface CtckFullData {
+  isPreview?: boolean
   overview: {
     marginDebtBn: number
     marginDebtFormatted: string
@@ -99,6 +100,7 @@ export const CTCK_COLORS: Record<string, string> = {
   VNDS: '#f97316',
   MAS: '#6366f1',
   KIS: '#ec4899',
+  VPBS: '#f72585',
   Khác: '#64748b',
 }
 

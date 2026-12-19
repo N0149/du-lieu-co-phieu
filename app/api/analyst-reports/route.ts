@@ -1,39 +1,17 @@
 import path from "node:path";
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { createLiveJsonReader } from "@/lib/live-json-cache";
 
 export const dynamic = "force-dynamic";
 
 const DATA_DIR = path.resolve(process.cwd(), "data");
 const COMPANY_DB_PATH = path.join(DATA_DIR, "company_reports.db");
 const INDUSTRY_DB_PATH = path.join(DATA_DIR, "industry_reports.db");
-const COMPANY_SNAPSHOT_PATH = path.join(DATA_DIR, "company_reports_snapshot.json");
-const INDUSTRY_SNAPSHOT_PATH = path.join(DATA_DIR, "industry_reports_snapshot.json");
 const WIDATA_REPORTS_DIR = path.join(DATA_DIR, "widata_archive", "reports");
 
-let cachedCompanySnapshot: any[] | null = null;
-function getCompanySnapshot(): any[] {
-  if (cachedCompanySnapshot) return cachedCompanySnapshot;
-  if (fs.existsSync(COMPANY_SNAPSHOT_PATH)) {
-    try {
-      cachedCompanySnapshot = JSON.parse(fs.readFileSync(COMPANY_SNAPSHOT_PATH, "utf8")) || [];
-      return cachedCompanySnapshot || [];
-    } catch {}
-  }
-  return [];
-}
-
-let cachedIndustrySnapshot: any[] | null = null;
-function getIndustrySnapshot(): any[] {
-  if (cachedIndustrySnapshot) return cachedIndustrySnapshot;
-  if (fs.existsSync(INDUSTRY_SNAPSHOT_PATH)) {
-    try {
-      cachedIndustrySnapshot = JSON.parse(fs.readFileSync(INDUSTRY_SNAPSHOT_PATH, "utf8")) || [];
-      return cachedIndustrySnapshot || [];
-    } catch {}
-  }
-  return [];
-}
+const getCompanySnapshot = createLiveJsonReader<any[]>("data/company_reports_snapshot.json", []);
+const getIndustrySnapshot = createLiveJsonReader<any[]>("data/industry_reports_snapshot.json", []);
 
 function loadJsonFile(filename: string): any[] {
   const p = path.join(WIDATA_REPORTS_DIR, filename);

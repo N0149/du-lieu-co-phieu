@@ -219,8 +219,18 @@ export function StockEvaluationHeader({
     }
   }, [ticker, evaluationData?.metrics?.volume10d, sharedCandles, useSharedSource])
 
-  const currentPrice = liveData.price ?? (evaluationData?.price != null ? evaluationData.price : market.price != null ? market.price * 1000 : 11000)
-  const priceDisplay = Number(currentPrice).toLocaleString('vi-VN', { maximumFractionDigits: 0 })
+  const currentPrice: number | null =
+    liveData.price != null && liveData.price > 0
+      ? liveData.price
+      : evaluationData?.price != null && evaluationData.price > 0
+        ? evaluationData.price
+        : market.price != null && market.price > 0
+          ? market.price * 1000
+          : null
+  const priceDisplay =
+    currentPrice != null && currentPrice > 0
+      ? Number(currentPrice).toLocaleString('vi-VN', { maximumFractionDigits: 0 })
+      : '—'
 
   // Biến động trong phiên
   const changeVal = liveData.change ?? evaluationData?.priceChange ?? 0
@@ -243,7 +253,7 @@ export function StockEvaluationHeader({
   const sharesVal = m?.sharesOut ?? 0
   let rawCap = m?.marketCap ?? market.market_cap_ty ?? 0
   if (rawCap > 10_000_000_000) rawCap = Math.round(rawCap / 1_000_000_000)
-  const marketCapBn = (currentPrice > 0 && sharesVal > 0)
+  const marketCapBn = (currentPrice != null && currentPrice > 0 && sharesVal > 0)
     ? Math.round((currentPrice * sharesVal) / 1_000_000_000)
     : rawCap
 
@@ -271,7 +281,7 @@ export function StockEvaluationHeader({
     : (bvpsVal != null && bvpsVal > 0 ? `${fmtNum(bvpsVal)} đ` : '—')
 
   // P/E (D)
-  const peVal = (currentPrice > 0 && epsVal && epsVal > 0)
+  const peVal = (currentPrice != null && currentPrice > 0 && epsVal && epsVal > 0)
     ? currentPrice / epsVal
     : (m?.pe ?? valuation.pe)
   const peDisplay = peVal != null && peVal > 0 ? `${fmtNum(peVal, 1)} lần` : '—'
@@ -290,7 +300,7 @@ export function StockEvaluationHeader({
   const epsDisplay = epsVal != null && epsVal !== 0 ? `${fmtNum(epsVal, Math.abs(epsVal) >= 100 ? 0 : 1)} đ` : '—'
 
   // P/B (D) — luôn ưu tiên tính lại theo giá hiện tại (currentPrice / BVPS hoặc Vốn hóa / Giá trị sổ sách)
-  const pbVal = (currentPrice > 0 && bvpsVal && bvpsVal > 0)
+  const pbVal = (currentPrice != null && currentPrice > 0 && bvpsVal && bvpsVal > 0)
     ? currentPrice / bvpsVal
     : (marketCapBn > 0 && bookValueBn != null && bookValueBn > 0)
     ? marketCapBn / bookValueBn
@@ -307,10 +317,10 @@ export function StockEvaluationHeader({
   // Kiểm toán
   const auditorDisplay = m?.auditor || '—'
 
-  // ROE (từ BCTC năm gần nhất)
-  const roeVal = latestFin?.roe != null ? latestFin.roe : null
-  const roeDisplay = roeVal != null
-    ? `${fmtNum(roeVal > 1 ? roeVal : roeVal * 100, 1)}%`
+  // ROE (đơn vị %, lấy từ BCTC năm gần nhất hoặc manifest — tuyệt đối không nhân 100 khi ROE âm hoặc < 1%)
+  const roeVal = latestFin?.roe ?? valuation.roe ?? null
+  const roeDisplay = roeVal != null && Number.isFinite(Number(roeVal))
+    ? `${fmtNum(Number(roeVal), 1)}%`
     : '—'
 
   // 3a. Danh sách 9 tiêu chí cơ bản cho Chế độ Mở rộng (3 cột x 3 hàng)

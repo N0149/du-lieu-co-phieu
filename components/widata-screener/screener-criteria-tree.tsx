@@ -6,8 +6,8 @@ import {
   ChevronDown,
   ChevronRight,
   Info,
-  Check,
   Calculator,
+  Crown,
 } from 'lucide-react'
 import {
   type ScreenerCriterion,
@@ -19,6 +19,8 @@ interface ScreenerCriteriaTreeProps {
   activeCriterionIds: Set<string>
   onToggleCriterion: (criterion: ScreenerCriterion) => void
   onOpenCustomRatioModal?: () => void
+  isVip?: boolean
+  onRequireVip?: (criterionLabel: string) => void
 }
 
 const CATEGORY_GROUPS = [
@@ -69,6 +71,8 @@ export function ScreenerCriteriaTree({
   activeCriterionIds,
   onToggleCriterion,
   onOpenCustomRatioModal,
+  isVip = false,
+  onRequireVip,
 }: ScreenerCriteriaTreeProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('Quy mô & Vốn hóa')
@@ -79,6 +83,14 @@ export function ScreenerCriteriaTree({
     bao_hiem: false,
     chung_khoan: false,
   })
+
+  const handleCriterionToggle = (criterion: ScreenerCriterion) => {
+    if (criterion.isVipOnly && !isVip) {
+      onRequireVip?.(criterion.label)
+      return
+    }
+    onToggleCriterion(criterion)
+  }
 
   const toggleGroup = (groupId: string) => {
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }))
@@ -142,6 +154,7 @@ export function ScreenerCriteriaTree({
           ) : (
             searchResults.map((criterion) => {
               const isChecked = activeCriterionIds.has(criterion.id)
+              const locked = Boolean(criterion.isVipOnly && !isVip)
               return (
                 <label
                   key={criterion.id}
@@ -156,10 +169,19 @@ export function ScreenerCriteriaTree({
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={() => onToggleCriterion(criterion)}
+                      onChange={() => handleCriterionToggle(criterion)}
                       className="size-3.5 rounded border-white/20 bg-[#121620] accent-primary"
                     />
                     <span className="truncate">{criterion.label}</span>
+                    {criterion.isVipOnly && (
+                      <span
+                        title={locked ? 'Đặc quyền Hội viên VIP' : 'Chỉ số VIP đã mở khóa'}
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/20 border border-amber-400/30 px-1 py-0.2 text-[9px] font-bold text-amber-300"
+                      >
+                        <Crown className="size-2.5" />
+                        VIP
+                      </span>
+                    )}
                   </div>
                   <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
                     {criterion.subCategory}
@@ -231,6 +253,7 @@ export function ScreenerCriteriaTree({
             ) : (
               activeSubCategoryCriteria.map((criterion) => {
                 const isChecked = activeCriterionIds.has(criterion.id)
+                const locked = Boolean(criterion.isVipOnly && !isVip)
                 return (
                   <label
                     key={criterion.id}
@@ -245,12 +268,21 @@ export function ScreenerCriteriaTree({
                       <input
                         type="checkbox"
                         checked={isChecked}
-                        onChange={() => onToggleCriterion(criterion)}
+                        onChange={() => handleCriterionToggle(criterion)}
                         className="size-3.5 rounded border-white/20 bg-[#121620] accent-primary"
                       />
                       <span className="text-[11px] leading-snug line-clamp-2">
                         {criterion.label}
                       </span>
+                      {criterion.isVipOnly && (
+                        <span
+                          title={locked ? 'Đặc quyền Hội viên VIP' : 'Chỉ số VIP đã mở khóa'}
+                          className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/20 border border-amber-400/30 px-1 py-0.2 text-[9px] font-bold text-amber-300"
+                        >
+                          <Crown className="size-2.5" />
+                          VIP
+                        </span>
+                      )}
                     </div>
 
                     <span

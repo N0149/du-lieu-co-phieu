@@ -112,7 +112,7 @@ export function MarketTabsContainer({
     }, 20)
   }
 
-  const reportsTotal = initialReports?.total || 1073
+  const reportsTotal = initialReports?.total ?? 0
 
   return (
     <div className="space-y-6">
@@ -127,6 +127,8 @@ export function MarketTabsContainer({
             <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl text-[#F0F3F6]">
               {activeTab === 'reports'
                 ? 'Báo Cáo Phân Tích Thị Trường'
+                : activeTab === 'ctck'
+                ? 'Thống Kê Dư Nợ Margin & Thị Phần CTCK'
                 : 'Tổng Quan Thị Trường & Định Giá'}
             </h1>
           </div>
@@ -161,9 +163,11 @@ export function MarketTabsContainer({
             >
               <FileText className="size-3.5" />
               <span>Báo cáo thị trường</span>
-              <span className="rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 px-1.5 py-0.2 text-[10px] font-mono font-bold">
-                {reportsTotal > 999 ? '1k+' : reportsTotal}
-              </span>
+              {reportsTotal > 0 && (
+                <span className="rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 px-1.5 py-0.2 text-[10px] font-mono font-bold">
+                  {reportsTotal > 999 ? '1k+' : reportsTotal}
+                </span>
+              )}
             </button>
 
             {/* Tab 3: Thống kê CTCK */}

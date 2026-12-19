@@ -6,9 +6,9 @@ import { MaritimeSubNav } from '@/components/cang-bien/MaritimeSubNav'
 import { Database, ShieldCheck, RefreshCw, CheckCircle, ChevronRight, ArrowLeft, Anchor, Cpu, Ship, LayoutGrid, Search, Lock, Layers } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Nguồn Dữ Liệu Cảng Biển & Phương Pháp Luận | Phân Tích Chuyên Sâu',
+  title: 'Nguồn Dữ Liệu Cảng Biển & Vận Tải Biển | Phương Pháp Luận',
   description:
-    'Tìm hiểu nguồn gốc dữ liệu lịch điều động tàu từ 15 Cảng vụ Hàng hải, quy trình chuẩn hóa UN/LOCODE, khử trùng lặp và làm sạch tên tàu hằng ngày.',
+    'Tìm hiểu nguồn gốc dữ liệu lịch điều động tàu từ 16 Cảng vụ Hàng hải, chỉ số cước vận tải biển quốc tế, quy trình chuẩn hóa UN/LOCODE và khử trùng lặp hằng ngày.',
   alternates: { canonical: '/cang-bien/nguon-du-lieu' },
 }
 
@@ -33,7 +33,7 @@ export default function NguonDuLieuPage() {
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <Link href="/cang-bien" className="hover:text-slate-200 transition-colors">
-                Cảng Biển
+                Cảng Biển &amp; Vận Tải Biển
               </Link>
               <ChevronRight className="size-3 text-slate-600" />
               <span className="text-teal-400 font-bold">Nguồn dữ liệu</span>
@@ -53,7 +53,7 @@ export default function NguonDuLieuPage() {
                 Nguồn Dữ Liệu &amp; Quy Trình Xử Lý
               </h1>
               <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
-                Nguyên tắc thu thập, làm sạch và chuẩn hoá dữ liệu vận hành cảng biển Việt Nam
+                Nguyên tắc thu thập, làm sạch và chuẩn hoá dữ liệu vận hành cảng biển &amp; cước vận tải biển quốc tế
               </p>
             </div>
           </div>

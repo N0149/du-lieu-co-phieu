@@ -71,6 +71,17 @@ export interface MacroSummary {
   summary: MacroSummaryItem[];
 }
 
+// Kiểm tra kiểu giá trị tăng trưởng theo %
+export function isGrowthValueType(valueType: string): boolean {
+  return valueType === 'yoy' || valueType === 'qoq' || valueType === 'mom';
+}
+
+// Đơn vị hiển thị thực tế theo kiểu giá trị đang chọn (YoY/QoQ/MoM luôn là '%')
+export function getEffectiveMacroUnit(baseUnit: string, valueType: string): string {
+  if (isGrowthValueType(valueType)) return '%';
+  return baseUnit;
+}
+
 // Định dạng số hiển thị chuẩn Việt Nam (dùng được cả Client và Server)
 export function formatMacroValue(val: number | null | undefined, unit?: string): string {
   if (val === null || val === undefined || isNaN(val)) return '—';
@@ -86,28 +97,48 @@ export function formatMacroValue(val: number | null | undefined, unit?: string):
     maximumFractionDigits: decimals,
   }).format(val);
 
-  return unit ? `${formatted} ${unit}` : formatted;
+  if (!unit) return formatted;
+  return unit === '%' ? `${formatted}%` : `${formatted} ${unit}`;
 }
 
-// Chuyển đổi mã kỳ thành nhãn dễ đọc (vd: 06-2026 -> Q2-2026 cho kỳ quý, hoặc T06/2026 cho kỳ tháng)
+// Chuyển đổi mã kỳ thành nhãn dễ đọc (hỗ trợ cả MM-YYYY và DD-MM-YYYY như OMO 01-11-2026)
 export function formatPeriodLabel(header: string, timeFrame: string): string {
   if (!header) return '';
   const parts = header.split('-');
+  let day = '';
+  let monthStr = '';
+  let year = '';
+
   if (parts.length === 2) {
-    const [monthOrDay, year] = parts;
-    const m = parseInt(monthOrDay, 10);
-    if (timeFrame === 'quarterly') {
-      if (m <= 3) return `Q1-${year}`;
-      if (m <= 6) return `Q2-${year}`;
-      if (m <= 9) return `Q3-${year}`;
-      return `Q4-${year}`;
+    [monthStr, year] = parts;
+  } else if (parts.length === 3) {
+    // DD-MM-YYYY (vd: 01-11-2026) hoặc YYYY-MM-DD
+    if (parts[0].length === 4) {
+      [year, monthStr, day] = parts;
+    } else {
+      [day, monthStr, year] = parts;
     }
-    if (timeFrame === 'monthly') {
-      return `T${monthOrDay}/${year}`;
-    }
-    if (timeFrame === 'yearly') {
-      return `Năm ${year}`;
-    }
+  } else {
+    return header;
+  }
+
+  const m = parseInt(monthStr, 10);
+  if (isNaN(m) || !year) return header;
+
+  if (timeFrame === 'daily' && day) {
+    return `${day.padStart(2, '0')}/${monthStr.padStart(2, '0')}/${year}`;
+  }
+  if (timeFrame === 'quarterly') {
+    if (m <= 3) return `Q1-${year}`;
+    if (m <= 6) return `Q2-${year}`;
+    if (m <= 9) return `Q3-${year}`;
+    return `Q4-${year}`;
+  }
+  if (timeFrame === 'monthly') {
+    return `T${monthStr.padStart(2, '0')}/${year}`;
+  }
+  if (timeFrame === 'yearly') {
+    return `Năm ${year}`;
   }
   return header;
 }

@@ -33,10 +33,10 @@ export function PortAuthoritiesStrip({ ports }: Props) {
           <div>
             <div className="flex items-center gap-2.5">
               <h3 className="text-sm sm:text-base font-bold text-[#F0F3F6] tracking-tight">
-                Thống Kê 15 Cảng Vụ Hàng Hải Toàn Quốc (Dữ Liệu Bổ Trợ)
+                Thống Kê {ports.length} Cảng Vụ Hàng Hải Toàn Quốc (Dữ Liệu Bổ Trợ)
               </h3>
               <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] text-emerald-400 font-semibold border border-emerald-500/20">
-                15 Cảng Vụ
+                {ports.length} Cảng Vụ
               </span>
             </div>
             <p className="text-xs text-[#9EACB9] mt-0.5">
@@ -86,7 +86,7 @@ export function PortAuthoritiesStrip({ ports }: Props) {
                       : 'text-slate-400 hover:text-slate-200 hover:bg-[#1f2430]'
                   }`}
                 >
-                  {r === 'all' ? 'Toàn quốc (15)' : r}
+                  {r === 'all' ? `Toàn quốc (${ports.length})` : r}
                 </button>
               ))}
             </div>
@@ -95,8 +95,8 @@ export function PortAuthoritiesStrip({ ports }: Props) {
           {/* Grid of Port Authorities Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
             {filteredPorts.map((p) => {
-              const calls30d = p.calls_30d || 450
-              const dwt30d = p.dwt_30d || 5200000
+              const calls30d = typeof p.calls_30d === 'number' ? p.calls_30d : 0
+              const dwt30d = typeof p.dwt_30d === 'number' ? p.dwt_30d : 0
 
               return (
                 <div
@@ -120,11 +120,15 @@ export function PortAuthoritiesStrip({ ports }: Props) {
                   <div className="space-y-1.5 pt-2 border-t border-[#1e2430] font-mono text-[11px]">
                     <div className="flex justify-between items-center text-slate-400">
                       <span className="font-sans text-[10px]">Lượt tàu:</span>
-                      <span className="font-bold text-sky-400">{formatCalls(calls30d)}</span>
+                      <span className="font-bold text-sky-400">
+                        {calls30d > 0 ? formatCalls(calls30d) : 'Đang cập nhật'}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center text-slate-400">
                       <span className="font-sans text-[10px]">Tổng DWT:</span>
-                      <span className="font-bold text-emerald-400">{formatDWT(dwt30d)}</span>
+                      <span className="font-bold text-emerald-400">
+                        {dwt30d > 0 ? formatDWT(dwt30d) : '—'}
+                      </span>
                     </div>
                   </div>
                 </div>

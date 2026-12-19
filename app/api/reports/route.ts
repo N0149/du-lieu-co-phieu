@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import reportsSnapshot from "../../../data/reports-snapshot.json";
+import { createLiveJsonReader } from "@/lib/live-json-cache";
+import reportsSnapshotFallback from "../../../data/reports-snapshot.json";
+
+const getLiveReportsSnapshot = createLiveJsonReader<unknown>(
+  "data/reports-snapshot.json",
+  reportsSnapshotFallback,
+);
 
 // CƠ CHẾ DỮ LIỆU: STATIC SNAPSHOT (mặc định).
 // - Route phục vụ file data/reports-snapshot.json (đã lưu sẵn toàn bộ báo cáo đã parse) →
@@ -590,7 +596,7 @@ export async function GET(request: Request) {
   // Bỏ qua chỉ khi env REPORTS_SOURCE=live hoặc query ?live=1 (dùng bởi script refresh).
   const forceLive = new URL(request.url).searchParams.get("live") === "1";
   if (process.env.REPORTS_SOURCE !== "live" && !forceLive) {
-    return NextResponse.json(reportsSnapshot, {
+    return NextResponse.json(getLiveReportsSnapshot(), {
       headers: { "x-reports-source": "snapshot" },
     });
   }

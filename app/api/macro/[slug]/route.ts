@@ -8,12 +8,16 @@ export async function GET(
   try {
     const { slug } = await params;
 
+    const cacheHeaders = {
+      'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+    };
+
     if (slug === 'catalog') {
       const catalog = getMacroCatalog();
       if (!catalog) {
         return NextResponse.json({ error: 'Không tìm thấy catalog' }, { status: 404 });
       }
-      return NextResponse.json(catalog);
+      return NextResponse.json(catalog, { headers: cacheHeaders });
     }
 
     if (slug === 'summary') {
@@ -21,7 +25,7 @@ export async function GET(
       if (!summary) {
         return NextResponse.json({ error: 'Không tìm thấy summary' }, { status: 404 });
       }
-      return NextResponse.json(summary);
+      return NextResponse.json(summary, { headers: cacheHeaders });
     }
 
     const data = getMacroIndicator(slug);
@@ -29,7 +33,7 @@ export async function GET(
       return NextResponse.json({ error: `Không tìm thấy chỉ tiêu ${slug}` }, { status: 404 });
     }
 
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: cacheHeaders });
   } catch (err) {
     console.error('[API /api/macro] Lỗi xử lý:', err);
     return NextResponse.json({ error: 'Lỗi máy chủ nội bộ' }, { status: 500 });

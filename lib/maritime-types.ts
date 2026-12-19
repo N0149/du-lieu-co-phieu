@@ -132,6 +132,62 @@ export interface StockIntelDetail {
   }
 }
 
+export interface VesselDirectoryItem {
+  name: string
+  dwt: number
+  gt: number
+  loa: number
+  draft: number
+  lastBerth: string
+  stockTicker: string | null
+  authority: string
+  lastDate: string
+  callsCount: number
+  vesselType?: string | null
+}
+
+export interface StockCardIntelSummary {
+  region?: string
+  berths?: string[]
+}
+
+export const NON_LISTED_MARITIME_TICKERS = new Set(['MIPEC'])
+
+export const PORT_AUTHORITY_NAMES: Record<string, string> = {
+  quangninh: 'Cảng vụ Quảng Ninh',
+  haiphong: 'Cảng vụ Hải Phòng',
+  thaibinh: 'Cảng vụ Thái Bình',
+  thanhhoa: 'Cảng vụ Thanh Hóa',
+  nghean: 'Cảng vụ Nghệ An',
+  danang: 'Cảng vụ Đà Nẵng',
+  quangngai: 'Cảng vụ Quảng Ngãi',
+  quynhon: 'Cảng vụ Quy Nhơn',
+  nhatrang: 'Cảng vụ Nha Trang',
+  quangtri: 'Cảng vụ Quảng Trị',
+  hue: 'Cảng vụ Thừa Thiên Huế',
+  binhthuan: 'Cảng vụ Bình Thuận',
+  hcm: 'Cảng vụ TP.HCM',
+  dongnai: 'Cảng vụ Đồng Nai',
+  cantho: 'Cảng vụ Cần Thơ',
+  caimep: 'Cảng vụ Vũng Tàu (Cái Mép)',
+}
+
+export function formatAuthorityName(authorityId?: string | null): string {
+  if (!authorityId) return 'Cảng vụ Hàng hải'
+  const key = authorityId.toLowerCase().trim()
+  return PORT_AUTHORITY_NAMES[key] || authorityId
+}
+
+export function formatMaritimeSource(source?: string | null, authorityId?: string | null): string {
+  const s = (source || '').trim()
+  if (!s) return formatAuthorityName(authorityId)
+  const lower = s.toLowerCase()
+  if (lower === 'cvhh_haiphong') return 'Cảng vụ Hải Phòng'
+  if (lower === 'pilot_south') return 'Hoa tiêu Miền Nam'
+  if (lower === 'dlcb_backfill') return formatAuthorityName(authorityId)
+  return s
+}
+
 export function formatDWT(n: number | null | undefined): string {
   if (n == null || isNaN(n)) return '—'
   if (n >= 1e9) return (n / 1e9).toFixed(2) + ' tỷ DWT'

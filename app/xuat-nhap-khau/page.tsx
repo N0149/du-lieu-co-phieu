@@ -3,7 +3,13 @@ import { SiteHeader } from '@/components/site-header'
 import { CustomsTradeViewer } from '@/components/customs-trade-viewer'
 import { AuthGate } from '@/components/auth/AuthGate'
 import type { TradeBalancePoint } from '@/components/TradeBalanceChart'
-import tradeBalance from '@/data/customs_trade_balance.json'
+import { createLiveJsonReader } from '@/lib/live-json-cache'
+import tradeBalanceFallback from '@/data/customs_trade_balance.json'
+
+const getLiveTradeBalance = createLiveJsonReader<TradeBalancePoint[]>(
+  'data/customs_trade_balance.json',
+  (tradeBalanceFallback ?? []) as TradeBalancePoint[],
+)
 
 export const metadata: Metadata = {
   title: 'Thống Kê Xuất Nhập Khẩu - Phân Tích Chuyên Sâu Cổ Phiếu',
@@ -22,7 +28,7 @@ export default async function XuatNhapKhauPage({
   const params = await searchParams
   const defaultViewMode = params?.ticker || params?.tab === 'tier-a' ? 'tier_a' : 'matrix'
   const initialTicker = params?.ticker ?? null
-  const tradeBalanceData = (tradeBalance ?? []) as TradeBalancePoint[]
+  const tradeBalanceData = getLiveTradeBalance()
 
   return (
     <div className="min-h-screen">

@@ -350,7 +350,7 @@ def run_freight_crawler():
             "vietnamese_name": "Chỉ số Cước Hàng Rời",
             "category": "dry_bulk",
             "unit": "pts",
-            "affected_stocks": ["VOS", "VNA", "HNA"],
+            "affected_stocks": ["VOS", "VNA", "VST"],
             "summary": "Đo lường chi phí thuê tàu vận tải hàng rời (than đá, quặng sắt, ngũ cốc) toàn cầu. Tác động trực tiếp tới biên lợi nhuận của VOS và các đội tàu hàng khô.",
             "source": live_bdi.get("source") if live_bdi else "Baltic Exchange / Hellenic"
         },

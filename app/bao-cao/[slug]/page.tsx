@@ -9,9 +9,15 @@ import { AuthGate } from "@/components/auth/AuthGate";
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent";
 import { buildLockedAiPreviewHtml } from "@/lib/content-guard";
 import { sanitizeHtml } from "@/lib/sanitize-html";
-import reportsSnapshot from "@/data/reports-snapshot.json";
+import { createLiveJsonReader } from "@/lib/live-json-cache";
+import reportsSnapshotFallback from "@/data/reports-snapshot.json";
 import { getNghienCuuAiReportBySlugAsync } from "@/lib/nghien-cuu-ai-service";
 import { ArrowLeft, BookOpen, ExternalLink, Sparkles } from "lucide-react";
+
+const getLiveReportsSnapshot = createLiveJsonReader<any[]>(
+  "data/reports-snapshot.json",
+  reportsSnapshotFallback as any[],
+);
 
 export async function generateMetadata({
   params,
@@ -19,7 +25,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug: docId } = await params;
-  const matchedSnapshot = (reportsSnapshot as any[]).find(
+  const matchedSnapshot = getLiveReportsSnapshot().find(
     (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
   );
   const localSlug = matchedSnapshot?.localSlug || docId;
@@ -55,7 +61,7 @@ export default async function ReportDetailPage({
   const isVip = isVipUser(authUser);
 
   // Tìm xem bài báo cáo này có file Markdown nghiên cứu chuyên sâu AI nội bộ không
-  const matchedSnapshot = (reportsSnapshot as any[]).find(
+  const matchedSnapshot = getLiveReportsSnapshot().find(
     (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
   );
   const localSlug = matchedSnapshot?.localSlug || docId;
