@@ -1,5 +1,5 @@
 {
-  "lastSyncTime": "2026-12-19T17:26:21.914241",
+  "lastSyncTime": "2026-12-20T17:50:53.775755",
   "status": "SUCCESS_OFFLINE_SAVED",
   "directory": "d:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
   "datasets": [
@@ -11,12 +11,12 @@
     {
       "file": "nsmo_loai_hinh_nguon.json",
       "desc": "Sản lượng theo loại hình nguồn (than, thủy điện, khí, gió, mặt trời...)",
-      "sizeBytes": 2376
+      "sizeBytes": 2378
     },
     {
       "file": "nsmo_smp_48_chu_ky.json",
       "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO",
-      "sizeBytes": 15480
+      "sizeBytes": 15362
     },
     {
       "file": "nsmo_tong_quan_he_thong.json",
