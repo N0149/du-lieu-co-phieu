@@ -32,6 +32,8 @@ interface ScreenerResultsTableProps {
   conditions?: ActiveCondition[]
   isFilterPanelOpen?: boolean
   onToggleFilterPanel?: () => void
+  displayTotalCount?: number
+  isHydratingPool?: boolean
 }
 
 const PAGE_SIZE = 25
@@ -148,6 +150,8 @@ export function ScreenerResultsTable({
   conditions,
   isFilterPanelOpen = true,
   onToggleFilterPanel,
+  displayTotalCount,
+  isHydratingPool = false,
 }: ScreenerResultsTableProps) {
   const [sortCriterionId, setSortCriterionId] = useState<string>('ticker')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
@@ -233,7 +237,8 @@ export function ScreenerResultsTable({
   }, [stocks, sortCriterionId, sortOrder, activeCriteria])
 
   const GUEST_PREVIEW_LIMIT = 10
-  const totalPages = Math.max(1, Math.ceil(sortedStocks.length / PAGE_SIZE))
+  const effectiveTotalCount = displayTotalCount ?? sortedStocks.length
+  const totalPages = Math.max(1, Math.ceil(effectiveTotalCount / PAGE_SIZE))
   const safePage = !isLoggedIn ? 1 : Math.min(currentPage, totalPages)
   const rawPageRows = sortedStocks.slice(
     (safePage - 1) * PAGE_SIZE,
@@ -345,10 +350,15 @@ export function ScreenerResultsTable({
           <span className="font-semibold text-foreground">
             Kết quả lọc:{' '}
             <span className="text-primary font-bold">
-              {sortedStocks.length.toLocaleString('vi-VN')}
+              {effectiveTotalCount.toLocaleString('vi-VN')}
             </span>{' '}
             mã
           </span>
+          {isHydratingPool && (
+            <span className="text-[11px] text-muted-foreground animate-pulse">
+              (đang đồng bộ toàn thị trường...)
+            </span>
+          )}
           <span className="text-muted-foreground">·</span>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <SlidersHorizontal className="size-3.5 text-primary" />
@@ -564,9 +574,9 @@ export function ScreenerResultsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#121620] px-4 py-2.5 text-xs text-muted-foreground">
         <div>
           Hiển thị {displayFrom} - {displayTo}
-          {!isLoggedIn && sortedStocks.length > GUEST_PREVIEW_LIMIT ? ' (xem trước)' : ''} trên tổng số{' '}
+          {!isLoggedIn && effectiveTotalCount > GUEST_PREVIEW_LIMIT ? ' (xem trước)' : ''} trên tổng số{' '}
           <span className="font-bold text-foreground">
-            {sortedStocks.length.toLocaleString('vi-VN')}
+            {effectiveTotalCount.toLocaleString('vi-VN')}
           </span>{' '}
           mã
         </div>

@@ -23,6 +23,7 @@ import {
 
 interface WiDataScreenerProps {
   initialStocks: ScreenerStockItem[]
+  initialTotalCount?: number
 }
 
 const STORAGE_KEY = 'widata_screener_custom_presets'
@@ -63,12 +64,18 @@ function computeInitialRange(
   }
 }
 
-export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
+export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScreenerProps) {
   const { isVip, loading: authLoading } = useAuth()
 
-  // Toàn bộ dữ liệu cổ phiếu (1.560+ mã)
+  // Toàn bộ dữ liệu cổ phiếu (1.560+ mã) — SSR chỉ nhúng 30 mã vốn hóa lớn nhất để trang nhẹ <200KB
   const [stocks, setStocks] = useState<ScreenerStockItem[]>(initialStocks || [])
-  const [loading, setLoading] = useState(stocks.length === 0)
+  const [loading, setLoading] = useState((initialStocks?.length ?? 0) === 0)
+  const [fullPoolLoaded, setFullPoolLoaded] = useState<boolean>(
+    () =>
+      (initialStocks?.length ?? 0) > 0 &&
+      (!initialTotalCount || (initialStocks?.length ?? 0) >= initialTotalCount),
+  )
+  const [hydratingPool, setHydratingPool] = useState<boolean>(false)
   const [vipHydrated, setVipHydrated] = useState(false)
   const [vipPromptLabel, setVipPromptLabel] = useState<string | null>(null)
 
@@ -133,40 +140,49 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
     }
   }, [])
 
-  // Nếu initialStocks rỗng, fetch từ API /api/screener/stocks
+  // Hợp nhất tải đủ 1.560+ mã (và trường đặc quyền VIP nếu đủ quyền) trong 1 request duy nhất sau khi SSR paint
   useEffect(() => {
-    if (stocks.length === 0) {
-      setLoading(true)
-      fetch('/api/screener/stocks')
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.success && Array.isArray(d.data)) {
-            setStocks(d.data)
-            if (d.isVip) setVipHydrated(true)
-          }
-        })
-        .catch((err) => console.error('Lỗi tải dữ liệu cổ phiếu:', err))
-        .finally(() => setLoading(false))
-    }
-  }, [stocks.length])
+    if (authLoading) return
+    const needsFullPool = !fullPoolLoaded
+    const needsVipUpgrade = isVip && !vipHydrated
+    if (!needsFullPool && !needsVipUpgrade) return
 
-  // Nếu người dùng là VIP, tải bổ sung các trường đặc quyền VIP (P/E sau KTPL, Tỷ lệ KTPL, Điểm 360°)
-  useEffect(() => {
-    if (authLoading || !isVip || vipHydrated) return
-    let cancelled = false
-    fetch('/api/screener/stocks', { credentials: 'include' })
-      .then((r) => r.json())
+    const controller = new AbortController()
+    if (needsFullPool) {
+      setHydratingPool(true)
+    }
+
+    fetch('/api/screener/stocks', {
+      credentials: 'include',
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!cancelled && d.success && Array.isArray(d.data) && d.data.length > 0) {
+        if (controller.signal.aborted || !d?.success || !Array.isArray(d.data)) return
+        if (d.data.length > 0) {
           setStocks(d.data)
+          setFullPoolLoaded(true)
+        }
+        if (d.isVip || needsVipUpgrade) {
           setVipHydrated(true)
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          console.error('Lỗi tải dữ liệu cổ phiếu:', err)
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+          setHydratingPool(false)
+        }
+      })
+
     return () => {
-      cancelled = true
+      controller.abort()
     }
-  }, [authLoading, isVip, vipHydrated])
+  }, [authLoading, isVip, fullPoolLoaded, vipHydrated])
 
   // Nếu user không phải VIP nhưng mở link chia sẻ có chứa tiêu chí VIP -> lọc bỏ tiêu chí VIP để tránh 0 kết quả
   useEffect(() => {
@@ -449,6 +465,17 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
     return stocks.map((s) => ({ ticker: s.ticker, name: s.name }))
   }, [stocks])
 
+  const hasActiveFilter = Boolean(
+    deferredExchange ||
+      deferredSector ||
+      deferredTickers.length > 0 ||
+      deferredConditions.length > 0,
+  )
+  const effectiveMatchingCount =
+    !fullPoolLoaded && !hasActiveFilter && initialTotalCount
+      ? initialTotalCount
+      : filteredStocks.length
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-foreground">
       {/* 1. TOP BAR: Lọc Sàn, Ngành, Mã CK, Bật/Tắt Bộ lọc gợi ý & cá nhân, Ẩn/Hiện Bộ lọc */}
@@ -464,7 +491,7 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
         isSavedPanelOpen={isSavedPanelOpen}
         onToggleSavedPanel={() => setIsSavedPanelOpen((prev) => !prev)}
         savedCount={customPresets.length}
-        totalCount={filteredStocks.length}
+        totalCount={effectiveMatchingCount}
         isFilterPanelOpen={isFilterPanelOpen}
         onToggleFilterPanel={() => setIsFilterPanelOpen((prev) => !prev)}
       />
@@ -504,7 +531,7 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
                 setEditingCustomRatio(cfg)
                 setIsCustomRatioModalOpen(true)
               }}
-              matchingCount={filteredStocks.length}
+              matchingCount={effectiveMatchingCount}
             />
           </div>
 
@@ -535,6 +562,8 @@ export function WiDataScreener({ initialStocks }: WiDataScreenerProps) {
             conditions={conditions}
             isFilterPanelOpen={isFilterPanelOpen}
             onToggleFilterPanel={() => setIsFilterPanelOpen((prev) => !prev)}
+            displayTotalCount={!fullPoolLoaded && !hasActiveFilter ? initialTotalCount : undefined}
+            isHydratingPool={hydratingPool}
           />
         )}
       </div>

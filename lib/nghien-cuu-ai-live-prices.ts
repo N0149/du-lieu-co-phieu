@@ -41,14 +41,84 @@ export interface DailyClosePoint {
   close: number // k VNĐ/cp
 }
 
-const QUOTE_CACHE_TTL_MS = 5 * 60 * 1000 // 5 phút
-const HISTORY_CACHE_TTL_MS = 60 * 60 * 1000 // 1 giờ
+const QUOTE_CACHE_TTL_MS = 5 * 60 * 1000 // 5 phút soft TTL (trả 0ms từ RAM)
+const QUOTE_HARD_STALE_MS = 30 * 60 * 1000 // 30 phút hard expiry trong giờ giao dịch (ép await lấy giá mới)
+const QUOTE_OFFHOURS_HARD_STALE_MS = 4 * 60 * 60 * 1000 // 4 giờ hard expiry ngoài phiên/cuối tuần
+const HISTORY_CACHE_TTL_MS = 60 * 60 * 1000 // 1 giờ soft TTL
+const HISTORY_HARD_STALE_MS = 4 * 60 * 60 * 1000 // 4 giờ hard expiry cho chuỗi nến 1D
+const LIVE_FETCH_CONCURRENCY = 12
 
-const quoteBatchCache = new Map<string, { data: DailyQuoteSnapshot; expiresAt: number }>()
-const historyCache = new Map<string, { points: DailyClosePoint[]; expiresAt: number }>()
+const quoteBatchCache = new Map<
+  string,
+  { data: DailyQuoteSnapshot; fetchedAtMs: number; expiresAt: number }
+>()
+const historyCache = new Map<
+  string,
+  { points: DailyClosePoint[]; fetchedAtMs: number; expiresAt: number }
+>()
 const inFlightQuoteBySymbol = new Map<string, Promise<DailyQuoteSnapshot | null>>()
 const inFlightHistoryByKey = new Map<string, Promise<DailyClosePoint[]>>()
 let lastBatchFetchedAt: string | null = null
+
+interface VnTimeInfo {
+  iso: string
+  dayOfWeek: number
+  minutesOfDay: number
+  isWeekday: boolean
+}
+
+function getVnTimeInfo(nowMs: number): VnTimeInfo {
+  const vn = new Date(nowMs + 7 * 3600 * 1000)
+  const y = vn.getUTCFullYear()
+  const m = String(vn.getUTCMonth() + 1).padStart(2, '0')
+  const d = String(vn.getUTCDate()).padStart(2, '0')
+  const dayOfWeek = vn.getUTCDay()
+  const minutesOfDay = vn.getUTCHours() * 60 + vn.getUTCMinutes()
+  return {
+    iso: `${y}-${m}-${d}`,
+    dayOfWeek,
+    minutesOfDay,
+    isWeekday: dayOfWeek >= 1 && dayOfWeek <= 5,
+  }
+}
+
+/**
+ * Kiểm tra cache báo giá có quá cũ (hard-expired) cần await làm mới thay vì trả SWR hay không.
+ * Ngăn tình trạng cache từ trước giờ mở cửa/hôm trước bị dính ngày cũ suốt nhiều giờ liền.
+ */
+function isQuoteHardExpired(
+  cached: { data: DailyQuoteSnapshot; fetchedAtMs: number; expiresAt: number },
+  nowMs: number,
+  vnNow: VnTimeInfo
+): boolean {
+  if (cached.expiresAt > nowMs) return false
+  // Ngày giao dịch trong tuần đã qua 09:15 VN nhưng cache vẫn đang mang ngày phiên cũ -> ép làm mới ngay
+  if (
+    vnNow.isWeekday &&
+    vnNow.minutesOfDay >= 9 * 60 + 15 &&
+    cached.data.tradingDateIso !== vnNow.iso
+  ) {
+    return true
+  }
+  const ageMs = nowMs - cached.fetchedAtMs
+  const isMarketWindow =
+    vnNow.isWeekday && vnNow.minutesOfDay >= 8 * 60 + 55 && vnNow.minutesOfDay <= 15 * 60 + 30
+  return ageMs >= (isMarketWindow ? QUOTE_HARD_STALE_MS : QUOTE_OFFHOURS_HARD_STALE_MS)
+}
+
+function isHistoryHardExpired(
+  cached: { points: DailyClosePoint[]; fetchedAtMs: number; expiresAt: number },
+  nowMs: number,
+  vnNow: VnTimeInfo
+): boolean {
+  if (cached.expiresAt > nowMs) return false
+  if (nowMs - cached.fetchedAtMs >= HISTORY_HARD_STALE_MS) return true
+  if (vnNow.isWeekday && vnNow.minutesOfDay >= 15 * 60 + 5) {
+    const lastDate = cached.points[cached.points.length - 1]?.date
+    if (!lastDate || lastDate < vnNow.iso) return true
+  }
+  return false
+}
 
 const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
 const LIVE_PRICES_FILE = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'nghien_cuu_ai_live_prices.json')
@@ -141,7 +211,7 @@ async function fetchSingle24hMoneyQuote(symbol: string): Promise<DailyQuoteSnaps
     const url = `https://api-finance-t19.24hmoney.vn/v2/ios/stock/detail-even-deactivate?symbol=${encodeURIComponent(sym.toLowerCase())}`
     const res = await fetch(url, {
       headers: REQUEST_HEADERS,
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(4000),
       cache: 'no-store',
     })
     if (!res.ok) return null
@@ -201,17 +271,20 @@ export async function fetchDailyCloseHistory(
   if (!sym || sym === 'MACRO') return []
 
   const now = Date.now()
+  const vnNow = getVnTimeInfo(now)
   const cached = historyCache.get(sym)
   if (!forceRefresh && cached) {
     if (cached.expiresAt > now) {
       return cached.points
     }
-    // Stale-While-Revalidate trong RAM: trả ngay chuỗi cũ trong 0ms và làm mới ngầm ở background
-    const bgKey = `${sym}:${calendarDays}`
-    if (!inFlightHistoryByKey.has(bgKey)) {
-      void fetchDailyCloseHistory(sym, calendarDays, true).catch(() => {})
+    if (!isHistoryHardExpired(cached, now, vnNow)) {
+      // Stale-While-Revalidate trong RAM: chỉ dùng khi dữ liệu chưa quá ngưỡng hard-expiry
+      const bgKey = `${sym}:${calendarDays}`
+      if (!inFlightHistoryByKey.has(bgKey)) {
+        void fetchDailyCloseHistory(sym, calendarDays, true).catch(() => {})
+      }
+      return cached.points
     }
-    return cached.points
   }
 
   const inflightKey = `${sym}:${calendarDays}`
@@ -283,14 +356,20 @@ export async function fetchDailyCloseHistory(
       }
     }
 
-    // 3. Fallback đọc file lịch sử local
+    // 3. Fallback đọc file lịch sử local hoặc bản cache cũ trong RAM nếu upstream tạm lỗi
     if (points.length === 0) {
-      points = readLocalDailyHistory(sym, 65)
+      const localPts = readLocalDailyHistory(sym, 65)
+      points = localPts.length > 0 ? localPts : (cached?.points ?? [])
     }
 
     // Lưu cache 1 giờ
     if (points.length > 0) {
-      historyCache.set(sym, { points, expiresAt: Date.now() + HISTORY_CACHE_TTL_MS })
+      const finishedAt = Date.now()
+      historyCache.set(sym, {
+        points,
+        fetchedAtMs: finishedAt,
+        expiresAt: finishedAt + HISTORY_CACHE_TTL_MS,
+      })
     }
     return points
   })().finally(() => {
@@ -398,12 +477,13 @@ export async function fetchAllResearchQuotes(
   const fallbackMap = getStaticFallbackQuoteMap()
   const result = new Map<string, DailyQuoteSnapshot>()
   const now = Date.now()
+  const vnNow = getVnTimeInfo(now)
   const toFetch: string[] = []
   const staleToRevalidate: string[] = []
 
   for (const sym of unique) {
     const cached = quoteBatchCache.get(sym)
-    if (!forceRefresh && cached) {
+    if (!forceRefresh && cached && !isQuoteHardExpired(cached, now, vnNow)) {
       result.set(sym, cached.data)
       if (cached.expiresAt <= now) {
         staleToRevalidate.push(sym)
@@ -413,7 +493,7 @@ export async function fetchAllResearchQuotes(
     }
   }
 
-  // Stale-While-Revalidate trong RAM: trả ngay giá đang có trong 1ms và tự cập nhật ngầm ở background
+  // Stale-While-Revalidate trong RAM: trả ngay giá đang có trong 1ms khi chưa chạm ngưỡng hard-expiry và làm mới ngầm ở background
   if (staleToRevalidate.length > 0) {
     const unqueued = staleToRevalidate.filter((sym) => !inFlightQuoteBySymbol.has(sym))
     if (unqueued.length > 0) {
@@ -422,7 +502,7 @@ export async function fetchAllResearchQuotes(
   }
 
   if (toFetch.length > 0) {
-    const fetched = await runWithConcurrency(toFetch, 16, async (sym) => {
+    const fetched = await runWithConcurrency(toFetch, LIVE_FETCH_CONCURRENCY, async (sym) => {
       if (!forceRefresh) {
         const existing = inFlightQuoteBySymbol.get(sym)
         if (existing) return existing
@@ -456,8 +536,8 @@ export async function fetchAllResearchQuotes(
           }
         }
 
-        // 3. Dự phòng snapshot tĩnh
-        return fallbackMap.get(sym) ?? null
+        // 3. Dự phòng bản cache cũ trong RAM hoặc snapshot tĩnh nếu upstream tạm lỗi
+        return quoteBatchCache.get(sym)?.data ?? fallbackMap.get(sym) ?? null
       })().finally(() => {
         if (inFlightQuoteBySymbol.get(sym) === task) {
           inFlightQuoteBySymbol.delete(sym)
@@ -474,6 +554,7 @@ export async function fetchAllResearchQuotes(
         result.set(item.symbol, item)
         quoteBatchCache.set(item.symbol, {
           data: item,
+          fetchedAtMs: finishedAt,
           expiresAt: finishedAt + QUOTE_CACHE_TTL_MS,
         })
       }
@@ -511,7 +592,7 @@ export async function fetchBatchDailyCloseHistories(
     new Set(tickers.map((t) => t.toUpperCase().trim()).filter((t) => t && t !== 'MACRO'))
   )
 
-  const histories = await runWithConcurrency(unique, 16, async (sym) => {
+  const histories = await runWithConcurrency(unique, LIVE_FETCH_CONCURRENCY, async (sym) => {
     const pts = await fetchDailyCloseHistory(sym, calendarDays, forceRefresh)
     const cloned = pts.map((p) => ({ ...p }))
 

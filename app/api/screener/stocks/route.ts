@@ -5,10 +5,23 @@ import {
 } from '@/lib/screener-data-service'
 import { getRequestSupabaseUser } from '@/lib/supabase/server'
 import { isVipUser } from '@/lib/admin-auth'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:screener-stocks:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { success: false, error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.' },
+      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } },
+    )
+  }
+
   try {
     const { user } = await getRequestSupabaseUser(request)
     const isVip = isVipUser(user)
@@ -24,15 +37,20 @@ export async function GET(request: Request) {
       },
       {
         headers: {
-          'Cache-Control': 'private, no-store',
+          'Cache-Control': 'private, max-age=180, stale-while-revalidate=600',
+          Vary: 'Cookie, Authorization',
+          'X-Robots-Tag': 'noindex',
         },
       },
     )
-  } catch (err: any) {
+  } catch (err) {
     console.error('Lỗi API /api/screener/stocks:', err)
     return NextResponse.json(
-      { success: false, error: err?.message || 'Lỗi xử lý dữ liệu bộ lọc' },
-      { status: 500 },
+      { success: false, error: 'Lỗi xử lý dữ liệu bộ lọc' },
+      {
+        status: 500,
+        headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' },
+      },
     )
   }
 }
