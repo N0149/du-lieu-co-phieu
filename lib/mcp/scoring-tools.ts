@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // lib/mcp/scoring-tools.ts
-// Dịch vụ Chấm điểm Định giá 2 Tầng trên VPS cho MCP Server:
+// Dịch vụ Chấm điểm Định giá 2 Tầng trên VPS cho MCP Server (Quy trình Chuẩn 3 Động Cơ Lãi Kép):
 //   - Tầng 1 (cham_diem_co_phieu): Tra cứu kho 111+ mã đã chấm sẵn + tính lại điểm
-//     động theo thị giá live hôm nay (0đ chi phí AI, 100% bảo mật quy trình).
-//   - Tầng 2 (tinh_diem_dinh_gia_v3): Hộp đen toán học V3.0 trên VPS cho ~850 mã
+//     động theo thị giá live hôm nay (0đ chi phí AI, 100% bảo mật công thức).
+//   - Tầng 2 (tinh_diem_dinh_gia): Hộp đen toán học 3 động cơ trên VPS cho ~850 mã
 //     chưa chấm — AI của khách đọc BCTC & gửi số liệu kế toán thô, VPS chạy toàn
 //     bộ công thức bí mật và chỉ trả về bảng kết quả cuối cùng (0đ chi phí AI của chủ web).
 // ─────────────────────────────────────────────────────────────────────────────
@@ -23,11 +23,11 @@ import {
 import { fetchAllResearchQuotes, type DailyQuoteSnapshot } from '@/lib/nghien-cuu-ai-live-prices'
 import { getEnrichedScreenerStocks } from '@/lib/screener-data-service'
 import {
-  runV3BlackBoxEngine,
-  formatV3BlackBoxMarkdown,
-  evaluateV3Action,
-  type V3BlackBoxInput,
-} from '@/lib/nghien-cuu-ai-v3-engine'
+  runClassicBlackBoxEngine,
+  formatClassicBlackBoxMarkdown,
+  evaluateClassicAction,
+  type ClassicBlackBoxInput,
+} from '@/lib/nghien-cuu-ai-classic-engine'
 
 export interface McpCallerContext {
   userId?: string
@@ -92,7 +92,7 @@ function loadScoringDatabase() {
  */
 export function appendMcpScoringLog(entry: {
   email?: string
-  tool: 'cham_diem_co_phieu' | 'tinh_diem_dinh_gia_v3'
+  tool: 'cham_diem_co_phieu' | 'tinh_diem_dinh_gia'
   symbol: string
   tier: 'tier1-db' | 'tier1-miss' | 'tier2-blackbox'
   finalScore?: number | null
@@ -152,9 +152,9 @@ function findPrimaryReportForTicker(ticker: string): PrimaryMatch | null {
   )
   if (candidates.length === 0) return null
 
-  // Ưu tiên: (1) isPrimaryForTicker === true -> (2) modelVersion mới nhất (v3 > v2.5 > v2 > v1) -> (3) có params -> (4) mới cập nhật nhất
+  // Ưu tiên: (1) isPrimaryForTicker === true -> (2) có params -> (3) chuẩn V1 (3 động cơ) -> (4) mới cập nhật nhất
   const versionRank = (v?: string) => {
-    if (v === 'v3') return 4
+    if (!v || v === 'v1') return 4
     if (v === 'v2.5') return 3
     if (v === 'v2') return 2
     return 1
@@ -165,10 +165,10 @@ function findPrimaryReportForTicker(ticker: string): PrimaryMatch | null {
     const pb = paramsMap[b.slug] || null
     const primDiff = Number(Boolean(pb?.isPrimaryForTicker)) - Number(Boolean(pa?.isPrimaryForTicker))
     if (primDiff !== 0) return primDiff
-    const verDiff = versionRank(pb?.modelVersion) - versionRank(pa?.modelVersion)
-    if (verDiff !== 0) return verDiff
     const hasParamDiff = Number(Boolean(pb)) - Number(Boolean(pa))
     if (hasParamDiff !== 0) return hasParamDiff
+    const verDiff = versionRank(pb?.modelVersion) - versionRank(pa?.modelVersion)
+    if (verDiff !== 0) return verDiff
     return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
   })
 
@@ -185,9 +185,9 @@ function buildTier1NotFoundGuidance(missingSymbols: string[]): string {
   const list = missingSymbols.join(', ')
   return [
     `### 🧭 MÃ CHƯA CÓ TRONG KHO CHẤM SẴN: ${list}`,
-    `Mã **${list}** chưa có báo cáo chấm điểm sẵn trên hệ thống. Tuy nhiên AI có thể **tự chấm điểm ngay bằng Động cơ Hộp Đen Độc Quyền** theo đúng 2 bước sau:`,
+    `Mã **${list}** chưa có báo cáo chấm điểm sẵn trên hệ thống. AI có thể **tự chấm điểm ngay bằng Động cơ Hộp Đen Độc Quyền (3 Động cơ Lãi kép)** theo đúng 2 bước sau:`,
     `1. Gọi công cụ \`tra_cuu_ho_so_tai_chinh\` cho mã **${missingSymbols[0]}** để đọc đầy đủ BCTC, BCTN, AGM, thị giá và chỉ số tài chính.`,
-    `2. Phân tích cơ bản 5 trụ cột (chất lượng lợi nhuận lõi đã trừ Quỹ KTPL & loại thu nhập bất thường/lãi tiền gửi tách riêng; chuẩn hóa xuyên chu kỳ nếu thuộc ngành chu kỳ; tiền mặt ròng tự do; tài sản ngoài lõi & công nợ ẩn; dự phóng LNST lõi & cổ tức tiền mặt 5 năm; giá sàn Bear Case 12–18 tháng; đánh giá quản trị cổ đông nhỏ lẻ) rồi gửi các con số kế toán đầu vào thô đó vào công cụ **\`tinh_diem_dinh_gia_v3\`** để máy chủ dulieudautu.com tính điểm xếp hạng, giá mục tiêu 5 năm, giá mua tối đa và bảng mô phỏng 100 triệu chính xác.`,
+    `2. Phân tích cơ bản 5 trụ cột (tiền mặt ròng, tài sản ẩn/của để dành, công ty liên kết, nghĩa vụ tài chính đất đai/CPH 2 lớp, quản trị & giao dịch bên liên quan, dự phóng LNST hợp nhất, LNST cốt lõi trừ lãi tiền gửi và cổ tức tiền mặt, SOTP chuẩn hóa & RNAV cơ sở) rồi gửi các con số đầu vào thô đó vào công cụ **\`tinh_diem_dinh_gia\`** để máy chủ dulieudautu.com tính P/E Lõi, Điểm Phòng thủ (Cấp 1), Điểm Xếp hạng Chuẩn hóa (Cấp 2), Điểm Mở khóa (Cấp 3) và Bảng mô phỏng 100 triệu đồng.`,
   ].join('\n')
 }
 
@@ -201,13 +201,13 @@ interface ComputedTier1Item {
   breakdown: DynamicScoreBreakdown | null
   score: number
   defensiveScore: number
-  rawScore: number
+  yDivPct: number | null
   gScore: number
-  maxBuy140K: number | null
-  maxBuy180K: number | null
+  buyPrice150K: number | null
+  buyPrice200K: number | null
   targetPriceK: number | null
+  priceToSotp: number | null
   upsidePct: number | null
-  coreFloorPass: boolean
   verdictLabel: string
   maxAllocation: string
 }
@@ -224,38 +224,38 @@ function computeTier1Item(
   let breakdown: DynamicScoreBreakdown | null = null
   let score = Number(report.score || 0)
   let defensiveScore = score
-  let rawScore = score
-  let gScore = customGScore ?? Number(params?.gScore ?? 0.85)
-  let maxBuy140K: number | null = null
-  let maxBuy180K: number | null = null
-  let targetPriceK: number | null = params?.fv5PerShare ?? params?.sotpPerShare ?? report.targetPrice ?? null
+  let yDivPct: number | null = null
+  let gScore = customGScore ?? Number(params?.gScore ?? 1.0)
+  let buyPrice150K: number | null = null
+  let buyPrice200K: number | null = null
+  let targetPriceK: number | null = params?.sotpPerShare ?? params?.fv5PerShare ?? report.targetPrice ?? null
 
   if (params && livePriceK > 0) {
     const opts = customGScore != null ? { overrideGScore: customGScore } : undefined
     breakdown = computeThreeEngineScore(params, livePriceK, opts)
     score = breakdown.score
     defensiveScore = breakdown.defensiveScore
-    rawScore = breakdown.rawScore ?? Math.round(breakdown.rawCagrPct * 10 * 10) / 10
+    yDivPct = breakdown.yDivPct
     gScore = breakdown.gScore
-    targetPriceK = breakdown.fv5PerShare ?? params.sotpPerShare ?? targetPriceK
-    maxBuy140K = breakdown.buyPrice140 ?? solveTargetPriceForScore(params, 140, opts)
-    maxBuy180K = breakdown.buyPrice180 ?? solveTargetPriceForScore(params, 180, opts)
+    targetPriceK = params.sotpPerShare || breakdown.fv5PerShare || targetPriceK
+    buyPrice150K = breakdown.buyPrice150 ?? solveTargetPriceForScore(params, 150, opts)
+    buyPrice200K = breakdown.buyPrice200 ?? solveTargetPriceForScore(params, 200, opts)
   } else if (basePriceK > 0 && livePriceK > 0 && report.score != null) {
     score = Math.round(Number(report.score) * (basePriceK / livePriceK) * 10) / 10
     defensiveScore = score
-    rawScore = score
   }
+
+  const priceToSotp =
+    targetPriceK && targetPriceK > 0 && livePriceK > 0
+      ? Math.round((livePriceK / targetPriceK) * 100) / 100
+      : null
 
   const upsidePct =
     targetPriceK && livePriceK > 0
       ? Math.round(((targetPriceK - livePriceK) / livePriceK) * 1000) / 10
       : null
 
-  const rawDefScore =
-    breakdown?.rawDefensiveScore ??
-    (gScore > 0 ? Math.round((defensiveScore / gScore) * 10) / 10 : defensiveScore)
-  const coreFloorPass = rawDefScore > 100
-  const verdict = evaluateV3Action(score, gScore, coreFloorPass)
+  const verdict = evaluateClassicAction(score, gScore)
 
   return {
     ticker,
@@ -267,13 +267,13 @@ function computeTier1Item(
     breakdown,
     score,
     defensiveScore,
-    rawScore,
+    yDivPct,
     gScore,
-    maxBuy140K,
-    maxBuy180K,
+    buyPrice150K,
+    buyPrice200K,
     targetPriceK,
+    priceToSotp,
     upsidePct,
-    coreFloorPass,
     verdictLabel: verdict.actionLabel,
     maxAllocation: verdict.maxAllocation,
   }
@@ -282,13 +282,13 @@ function computeTier1Item(
 function formatSingleTier1Report(item: ComputedTier1Item): string {
   const { ticker, report, params, updateHistory, quote, livePriceK, breakdown } = item
   const verLabel =
-    params?.modelVersion === 'v3'
-      ? 'Chuẩn V3.0 (5-Year Exit Value)'
-      : params?.modelVersion === 'v2.5'
-        ? 'Chuẩn V2.5 (5-Year Exit Value)'
-        : params?.modelVersion === 'v2'
-          ? 'Chuẩn V2.0 (5-Year Exit Value)'
-          : 'Chuẩn Định giá Lãi kép dulieudautu.com'
+    !params?.modelVersion || params.modelVersion === 'v1'
+      ? 'Chuẩn 3 Động Cơ Lãi Kép dulieudautu.com'
+      : params.modelVersion === 'v3'
+        ? 'Báo cáo V3.0 trong kho'
+        : params.modelVersion === 'v2.5'
+          ? 'Báo cáo V2.5 trong kho'
+          : 'Báo cáo V2.0 trong kho'
 
   const chg1DStr =
     quote && isFinite(quote.changePercent)
@@ -305,45 +305,36 @@ function formatSingleTier1Report(item: ComputedTier1Item): string {
 
   const lines: string[] = [
     `# 🎯 ĐIỂM ĐỊNH GIÁ ĐỘC QUYỀN CẬP NHẬT HÔM NAY: ${ticker}`,
-    `*Nguồn: Kho Nghiên cứu Chuyên sâu AI dulieudautu.com · ${verLabel}${params?.reportPeriod ? ` · Kỳ ${params.reportPeriod}` : ''} · Mốc chuẩn: Gửi tiết kiệm 10,0%/năm = 100 điểm*\n`,
+    `*Nguồn: Kho Nghiên cứu Chuyên sâu AI dulieudautu.com · ${verLabel}${params?.reportPeriod ? ` · Kỳ ${params.reportPeriod}` : ''} · Mốc chuẩn: Gửi tiết kiệm lãi kép 10,0%/năm = 100 điểm*\n`,
     `## 📌 TÓM TẮT ĐIỂM ĐỘNG THEO THỊ GIÁ HÔM NAY`,
     `- **Thị giá trực tiếp:** **${fmtVnd(livePriceK)}**${chg1DStr}`,
-    `- **🏆 ĐIỂM XẾP HẠNG HÔM NAY (Cấp độ 2):** **${fmtNumVn(item.score, 1)} ĐIỂM**${deltaStr}`,
-    `- **Điểm Gốc (Trước G-Score):** **${fmtNumVn(item.rawScore, 1)}đ** | **\`G-Score\` đang áp dụng:** **${fmtNumVn(item.gScore, 2)}** | **Phòng thủ Cấp 1 (Core Floor):** **${fmtNumVn(item.defensiveScore, 1)}đ** (${item.coreFloorPass ? '✅ Đạt > 100đ' : '⚠️ Dưới 100đ'})`,
-    `- **Giá Mục Tiêu 5 Năm / SOTP Chuẩn hóa:** **${fmtVnd(item.targetPriceK)}**${item.upsidePct != null ? ` (${item.upsidePct >= 0 ? '+' : ''}${fmtNumVn(item.upsidePct, 1)}%)` : ''}`,
-    `- **Giá Mua Tối Đa Đạt Chuẩn MUA (140đ):** **${fmtVnd(item.maxBuy140K)}** | **Mốc Mua Trọng Điểm (180đ):** **${fmtVnd(item.maxBuy180K)}**`,
+    `- **🏆 ĐIỂM XẾP HẠNG CHUẨN HÓA HÔM NAY (Cấp độ 2):** **${fmtNumVn(item.score, 1)} ĐIỂM**${deltaStr}`,
+    `- **Điểm Phòng thủ Tuyệt đối (Cấp 1):** **${fmtNumVn(item.defensiveScore, 1)} điểm** | **Tỷ suất cổ tức tiền mặt:** **${item.yDivPct != null ? `${fmtNumVn(item.yDivPct, 2)}%/năm` : '—'}** | **\`G-Score\` đang áp dụng:** **${fmtNumVn(item.gScore, 2)}**`,
+    `- **SOTP Chuẩn hóa / Mục tiêu:** **${fmtVnd(item.targetPriceK)}**${item.priceToSotp != null ? ` (Giá / SOTP = **${fmtNumVn(item.priceToSotp, 2)}x**` : ''}${item.upsidePct != null ? `, ${item.upsidePct >= 0 ? '+' : ''}${fmtNumVn(item.upsidePct, 1)}%` : ''}${item.priceToSotp != null ? ')' : ''}`,
+    `- **Vùng giá hành động (theo \`G-Score\` ${fmtNumVn(item.gScore, 2)}):** Tích sản khá (**≥150đ**): **≤ ${fmtVnd(item.buyPrice150K)}** | Trọng điểm (**>200đ**): **≤ ${fmtVnd(item.buyPrice200K)}**`,
+    `- **➡️ KHUYẾN NGHỊ TẠI GIÁ HÔM NAY:** **${item.verdictLabel}** | **Tỷ trọng vốn khuyến nghị:** **${item.maxAllocation}**`,
   ]
-
-  if (breakdown?.bearFloorPrice && breakdown.maxDownsidePct != null) {
-    lines.push(
-      `- **Bear Case Floor ngắn hạn:** **${fmtVnd(breakdown.bearFloorPrice)}** (${fmtNumVn(breakdown.maxDownsidePct, 1)}%)${breakdown.upsideDownsideRatio != null ? ` | **Tỷ lệ Upside/Downside:** **${fmtNumVn(breakdown.upsideDownsideRatio, 2)}x**` : ''}`
-    )
-  }
-
-  lines.push(
-    `- **➡️ KHUYẾN NGHỊ TẠI GIÁ HÔM NAY:** **${item.verdictLabel}** | **Tỷ trọng tối đa:** **${item.maxAllocation}**`
-  )
 
   // Bảng nhạy G-Score động theo giá hôm nay (khi có params đầy đủ)
   if (params && livePriceK > 0) {
-    lines.push(`\n### 🛡️ BẢNG QUY ĐỔI NHANH THEO KHẨU VỊ \`G-SCORE\` TẠI GIÁ HÔM NAY`)
+    lines.push(`\n### 🛡️ BẢNG QUY ĐỔI NHANH THEO \`G-SCORE\` CÁ NHÂN TẠI GIÁ HÔM NAY`)
     lines.push(
-      `| Mức \`G-Score\` | Điểm Hôm Nay | Giá Mua Tối Đa (140đ) | Mốc Trọng Điểm (180đ) | Khuyến Nghị | Tỷ Trọng Tối Đa |`
+      `| Mức \`G-Score\` | Điểm Phòng Thủ (C1) | Điểm Chuẩn Hóa (C2) | Giá Tích Sản (150đ) | Giá Trọng Điểm (200đ) | Khuyến Nghị |`
     )
-    lines.push(`|:---|---:|---:|---:|:---|:---|`)
-    for (const g of [0.7, 0.85, 1.0]) {
+    lines.push(`|:---|---:|---:|---:|---:|:---|`)
+    for (const g of [0.7, 0.85, 1.0, 1.15]) {
       const bdG = computeThreeEngineScore(params, livePriceK, { overrideGScore: g })
-      const p140 = bdG.buyPrice140 ?? solveTargetPriceForScore(params, 140, { overrideGScore: g })
-      const p180 = bdG.buyPrice180 ?? solveTargetPriceForScore(params, 180, { overrideGScore: g })
-      const actG = evaluateV3Action(bdG.score, g, item.coreFloorPass)
+      const p150 = bdG.buyPrice150 ?? solveTargetPriceForScore(params, 150, { overrideGScore: g })
+      const p200 = bdG.buyPrice200 ?? solveTargetPriceForScore(params, 200, { overrideGScore: g })
+      const actG = evaluateClassicAction(bdG.score, g)
       const activeMark = Math.abs(g - item.gScore) < 0.03 ? ' ◄' : ''
       lines.push(
-        `| **G = ${fmtNumVn(g, 2)}${activeMark}** | **${fmtNumVn(bdG.score, 1)}đ** | ${fmtVnd(p140)} | ${fmtVnd(p180)} | ${actG.actionLabel} | ${actG.maxAllocation} |`
+        `| **G = ${fmtNumVn(g, 2)}${activeMark}** | ${fmtNumVn(bdG.defensiveScore, 1)}đ | **${fmtNumVn(bdG.score, 1)}đ** | ${fmtVnd(p150)} | ${fmtVnd(p200)} | ${actG.actionLabel} |`
       )
     }
   }
 
-  // Bảng mô phỏng 100 triệu đồng trong 5 năm
+  // Bảng mô phỏng lãi kép 100 triệu đồng trong 5 năm
   if (breakdown) {
     const defCagr = breakdown.defensiveScore / 10 / 100
     const def1Y = Math.round(100 * Math.pow(1 + defCagr, 1) * 10) / 10
@@ -351,14 +342,14 @@ function formatSingleTier1Report(item: ComputedTier1Item): string {
     const def5Y = Math.round(100 * Math.pow(1 + defCagr, 5) * 10) / 10
 
     lines.push(`\n### 💰 MÔ PHỎNG LÃI KÉP 100 TRIỆU ĐỒNG TRONG 5 NĂM (TẠI GIÁ ${fmtVnd(livePriceK)})`)
-    lines.push(`| Kịch Bản | Sau 1 Năm | Sau 3 Năm | Sau 5 Năm | CAGR 5 Năm | Điểm Hôm Nay |`)
+    lines.push(`| Kịch Bản | Sau 1 Năm | Sau 3 Năm | Sau 5 Năm | CAGR 5 Năm | Điểm Quy Chuẩn |`)
     lines.push(`|:---|---:|---:|---:|---:|---:|`)
-    lines.push(`| **Gửi Tiết kiệm 10%/năm** | 110,0 tr | 133,1 tr | 161,1 tr | 10,00%/năm | **100,0** |`)
+    lines.push(`| **0. Gửi Tiết kiệm 10%/năm (Gộp gốc + lãi)** | 110,0 tr | 133,1 tr | 161,1 tr | 10,00%/năm | **100,0 ĐIỂM** |`)
     lines.push(
-      `| **Cấp độ 1: ${ticker} — Phòng thủ (Core Only)** | ${fmtNumVn(def1Y, 1)} tr | ${fmtNumVn(def3Y, 1)} tr | ${fmtNumVn(def5Y, 1)} tr | ${fmtNumVn(defCagr * 100, 2)}%/năm | **${fmtNumVn(breakdown.defensiveScore, 1)}** |`
+      `| **1. ${ticker} — Cấp độ Phòng thủ Tuyệt đối** | ${fmtNumVn(def1Y, 1)} tr | ${fmtNumVn(def3Y, 1)} tr | ${fmtNumVn(def5Y, 1)} tr | ${fmtNumVn(defCagr * 100, 2)}%/năm | **${fmtNumVn(breakdown.defensiveScore, 1)} ĐIỂM** |`
     )
     lines.push(
-      `| **Cấp độ 2: ${ticker} — Chuẩn hóa Chính thức** | ${fmtNumVn(breakdown.compound100m1Y, 1)} tr | ${fmtNumVn(breakdown.compound100m3Y, 1)} tr | ${fmtNumVn(breakdown.compound100m5Y, 1)} tr | ${fmtNumVn(breakdown.cagrPct, 2)}%/năm | **${fmtNumVn(breakdown.score, 1)}** |`
+      `| **2. ${ticker} — Cấp độ Chuẩn hóa Thực tế** | ${fmtNumVn(breakdown.compound100m1Y, 1)} tr | ${fmtNumVn(breakdown.compound100m3Y, 1)} tr | ${fmtNumVn(breakdown.compound100m5Y, 1)} tr | ${fmtNumVn(breakdown.cagrPct, 2)}%/năm | **${fmtNumVn(breakdown.score, 1)} ĐIỂM** |`
     )
   }
 
@@ -382,7 +373,7 @@ function formatSingleTier1Report(item: ComputedTier1Item): string {
   }
 
   lines.push(
-    `\n💡 *Muốn xem toàn văn bài phân tích chuyên sâu và thuyết minh BCTC của ${ticker}, hãy gọi thêm \`tra_cuu_ho_so_tai_chinh(symbol="${ticker}")\`. Muốn tự điều chỉnh giả định dự phóng mới, có thể dùng \`tinh_diem_dinh_gia_v3\`.*`
+    `\n💡 *Muốn xem toàn văn bài phân tích chuyên sâu và thuyết minh BCTC của ${ticker}, hãy gọi thêm \`tra_cuu_ho_so_tai_chinh(symbol="${ticker}")\`. Muốn tự điều chỉnh giả định hoặc G-Score riêng, có thể gọi \`tinh_diem_dinh_gia\`.*`
   )
 
   return lines.join('\n')
@@ -466,20 +457,20 @@ export async function handleTier1ScoreLookup(
     return buildTier1NotFoundGuidance(missing)
   }
 
-  // Trường hợp so sánh 2–5 mã
+  // Trường hợp so sánh 2–5 mã (Ma trận So sánh Ngang hàng — Phần 4 Quy trình cũ)
   computed.sort((a, b) => b.score - a.score)
   const sections: string[] = []
 
   if (computed.length > 0) {
     const rows: string[] = [
-      `# 🏆 MA TRẬN SO SÁNH ĐIỂM ĐỊNH GIÁ HÔM NAY (${computed.map((c) => c.ticker).join(' VS ')})`,
-      `*Tính toán động theo thị giá trực tiếp hôm nay · Mốc chuẩn: Gửi tiết kiệm 10,0%/năm = 100 điểm*\n`,
-      `| Hạng | Mã CP | Thị Giá Hôm Nay | Điểm Gốc | \`G-Score\` | **ĐIỂM HÔM NAY** | Phòng Thủ C1 | Mục Tiêu 5N / SOTP | Giá Mua Tối Đa (140đ) | Khuyến Nghị & Tỷ Trọng |`,
-      `|:---:|:---:|---:|---:|---:|---:|---:|---:|---:|:---|`,
+      `# 🏆 MA TRẬN SO SÁNH NGANG HÀNG & PHÂN BỔ VỐN (${computed.map((c) => c.ticker).join(' VS ')})`,
+      `*Tính toán động theo thị giá trực tiếp hôm nay · Xếp theo Điểm Xếp hạng Chuẩn hóa (Cấp 2) từ cao xuống thấp*\n`,
+      `| Hạng | Mã CP | Thị Giá | Giá / SOTP | Cổ tức (\`Y_div\`) | \`G-Score\` | Phòng Thủ (C1) | **ĐIỂM CHUẨN HÓA (C2)** | Giá Mua 150đ / 200đ | Khuyến Nghị & Tỷ Trọng |`,
+      `|:---:|:---:|---:|---:|---:|---:|---:|---:|:---:|:---|`,
     ]
     computed.forEach((c, idx) => {
       rows.push(
-        `| #${idx + 1} | **${c.ticker}** | ${fmtVnd(c.livePriceK)} | ${fmtNumVn(c.rawScore, 1)} | ${fmtNumVn(c.gScore, 2)} | **${fmtNumVn(c.score, 1)}đ** | ${fmtNumVn(c.defensiveScore, 1)}đ | ${fmtVnd(c.targetPriceK)} (${c.upsidePct != null ? `${c.upsidePct >= 0 ? '+' : ''}${fmtNumVn(c.upsidePct, 0)}%` : '—'}) | ${fmtVnd(c.maxBuy140K)} | ${c.verdictLabel} (${c.maxAllocation}) |`
+        `| #${idx + 1} | **${c.ticker}** | ${fmtVnd(c.livePriceK)} | ${c.priceToSotp != null ? `${fmtNumVn(c.priceToSotp, 2)}x` : '—'} | ${c.yDivPct != null ? `${fmtNumVn(c.yDivPct, 1)}%` : '—'} | ${fmtNumVn(c.gScore, 2)} | ${fmtNumVn(c.defensiveScore, 1)}đ | **${fmtNumVn(c.score, 1)}đ** | ${c.buyPrice150K ? `${fmtNumVn(c.buyPrice150K, 1)}k` : '—'} / ${c.buyPrice200K ? `${fmtNumVn(c.buyPrice200K, 1)}k` : '—'} | ${c.verdictLabel} (${c.maxAllocation}) |`
       )
     })
     sections.push(rows.join('\n'))
@@ -493,10 +484,10 @@ export async function handleTier1ScoreLookup(
 }
 
 /**
- * TIER 2 HANDLER: Hộp đen Toán học V3.0 chạy trên VPS (100% dùng AI của khách đọc BCTC, 0đ AI của chủ web)
+ * TIER 2 HANDLER: Hộp đen Toán học Quy trình cũ (V1 — 3 Động cơ Lãi kép) chạy trên VPS
  */
-export async function handleTier2BlackBoxV3(
-  rawInput: Omit<V3BlackBoxInput, 'currentPriceK' | 'currentSharesMillion'> & {
+export async function handleTier2BlackBoxClassic(
+  rawInput: Omit<ClassicBlackBoxInput, 'currentPriceK' | 'currentSharesMillion'> & {
     currentPriceK?: number
     currentSharesMillion?: number
   },
@@ -561,8 +552,8 @@ export async function handleTier2BlackBoxV3(
     )
   }
 
-  // 3. Chạy Hộp đen V3.0 trên VPS
-  const result = runV3BlackBoxEngine({
+  // 3. Chạy Hộp đen Quy trình cũ (3 Động cơ Lãi kép) trên VPS
+  const result = runClassicBlackBoxEngine({
     ...rawInput,
     symbol: sym,
     currentPriceK,
@@ -573,13 +564,13 @@ export async function handleTier2BlackBoxV3(
   // 4. Ghi log trên VPS để theo dõi mã khách VIP hay tự chấm nhất
   appendMcpScoringLog({
     email: ctx.email,
-    tool: 'tinh_diem_dinh_gia_v3',
+    tool: 'tinh_diem_dinh_gia',
     symbol: sym,
     tier: 'tier2-blackbox',
-    finalScore: result.level2.finalScore,
+    finalScore: result.level2.score,
     gScore: result.gScore,
     priceK: result.currentPriceK,
   })
 
-  return formatV3BlackBoxMarkdown(result)
+  return formatClassicBlackBoxMarkdown(result)
 }

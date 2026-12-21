@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   getInternalDisclosuresForSymbols,
@@ -8,7 +9,10 @@ import {
 } from '@/lib/disclosures'
 import { getCachedNews, fetchAllRssFeeds, getLastFetchedTime, type RawNewsItem } from '@/lib/rss-news-service'
 import { getStockByTicker } from '@/lib/longlivestock'
-import stockExchangesRaw from '@/data/stock_exchanges.json'
+import { readLiveJsonFile } from '@/lib/live-json-cache'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+import { isAdminEmail } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 20
@@ -16,11 +20,15 @@ export const maxDuration = 20
 const MAX_WATCHLIST_SYMBOLS = 300
 const DEFAULT_DAYS = 30
 const MERGED_CACHE_TTL_MS = 60 * 1000 // 1 phút
+const FORCE_REFRESH_MIN_COOLDOWN_MS = 30 * 1000 // Tối thiểu 30s mới cho user thường làm mới lại 1 cacheKey
 const MAX_MERGED_CACHE_ENTRIES = 100
 const SMALL_WATCHLIST_FALLBACK_LIMIT = 20
 const MAX_EMPTY_SYMBOL_LIVE_CHECKS = 4
 
-const stockExchanges = stockExchangesRaw as Record<string, string>
+const EXCHANGES_FILE = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'stock_exchanges.json')
+function getLiveStockExchanges(): Record<string, string> {
+  return readLiveJsonFile<Record<string, string>>(EXCHANGES_FILE, {}, 60_000)
+}
 
 type WatchlistDisclosureItem = CorporateDisclosure & {
   resolveId?: string
@@ -95,7 +103,8 @@ function isForeignTickerPrefix(title: string, sym: string): boolean {
   const prefixMatch = (title || '').trim().match(/^([A-Z0-9]{3,4})\s*[:\-–]/)
   if (!prefixMatch) return false
   const prefixSym = prefixMatch[1].toUpperCase()
-  return prefixSym !== sym && Boolean(stockExchanges[prefixSym] || prefixSym.length === 3)
+  const exchanges = getLiveStockExchanges()
+  return prefixSym !== sym && Boolean(exchanges[prefixSym] || prefixSym.length === 3)
 }
 
 function isPressArticle(d: CorporateDisclosure, sym: string): boolean {
@@ -108,15 +117,39 @@ function isPressArticle(d: CorporateDisclosure, sym: string): boolean {
 }
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:watchlist-feed:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { success: false, error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.' },
+      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } }
+    )
+  }
+
   try {
     const { searchParams } = new URL(request.url)
     const rawSymbols = searchParams.get('symbols') || searchParams.get('tickers') || ''
     const daysParam = parseInt(searchParams.get('days') || String(DEFAULT_DAYS), 10)
     const days = Number.isFinite(daysParam) ? Math.min(Math.max(daysParam, 1), 90) : DEFAULT_DAYS
-    const forceRefresh =
+    const wantsRefresh =
       searchParams.get('refresh') === 'true' ||
       searchParams.get('refresh') === '1' ||
       searchParams.get('refresh') === 'force'
+
+    let isAdminOrCron = false
+    if (wantsRefresh) {
+      const cronSecret = process.env.CRON_SECRET
+      const authHeader = request.headers.get('authorization') || ''
+      if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+        isAdminOrCron = true
+      } else {
+        const authUser = await getAuthenticatedUser(request)
+        isAdminOrCron = isAdminEmail(authUser?.email)
+      }
+    }
 
     const symbols = Array.from(
       new Set(
@@ -147,7 +180,12 @@ export async function GET(request: NextRequest) {
     const cacheKey = `${[...symbols].sort().join(',')}|${days}`
     const cache = globalForWatchlistFeed.__watchlistFeedCache!
     const cached = cache.get(cacheKey)
-    if (!forceRefresh && cached && Date.now() - cached.timestamp < MERGED_CACHE_TTL_MS) {
+    const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
+    // Chống spam ?refresh=1: non-admin chỉ được làm mới nếu cache đã cũ hơn 30s
+    const canBypassCache =
+      wantsRefresh && (isAdminOrCron || cacheAge >= FORCE_REFRESH_MIN_COOLDOWN_MS)
+
+    if (!canBypassCache && cached && cacheAge < MERGED_CACHE_TTL_MS) {
       return NextResponse.json({
         success: true,
         ...cached.payload,
@@ -238,7 +276,7 @@ export async function GET(request: NextRequest) {
         disclosureMap.set(key, {
           ...d,
           symbol: sym,
-          exchange: (d.exchange || stockExchanges[sym] || 'UPCOM').toUpperCase(),
+          exchange: (d.exchange || getLiveStockExchanges()[sym] || 'UPCOM').toUpperCase(),
         })
         symbolHitCounts.set(sym, (symbolHitCounts.get(sym) || 0) + 1)
       } else {

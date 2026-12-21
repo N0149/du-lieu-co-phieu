@@ -76,6 +76,17 @@ import { AuthModal } from '@/components/auth/AuthModal'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 import type { CompanyWebsiteMeta } from '@/lib/company-website-service'
 import type { BctcCompanyDocumentsPayload } from '@/lib/bctc-document-service'
+import type { PrecomputedFinancialOverview } from '@/components/stock/FinancialOverviewSummaryCards'
+
+function isVietnamMarketHours(): boolean {
+  const now = new Date()
+  const vn = new Date(now.getTime() + 7 * 3600 * 1000)
+  const day = vn.getUTCDay() // 0 = CN, 6 = T7
+  if (day === 0 || day === 6) return false
+  const minutes = vn.getUTCHours() * 60 + vn.getUTCMinutes()
+  // Phiên VN: 08:55 (535) → 15:05 (905)
+  return minutes >= 535 && minutes <= 905
+}
 
 export type StockDetailTab =
   | 'overview'
@@ -131,6 +142,7 @@ interface StockDetailViewProps {
   articlesData?: StockArticlesPayload | null
   initialFinancialStatements?: RawFinancialStatementData | null
   initialFinancialStatementsAnnual?: RawFinancialStatementData | null
+  precomputedOverview?: PrecomputedFinancialOverview | null
   initialTab?: StockDetailTab
   icbHierarchy?: StockIcbHierarchy | null
   companyWebsiteMeta?: CompanyWebsiteMeta | null
@@ -471,6 +483,7 @@ export function StockDetailView({
   articlesData = null,
   initialFinancialStatements = null,
   initialFinancialStatementsAnnual = null,
+  precomputedOverview = null,
   initialTab = 'overview',
   icbHierarchy = null,
   companyWebsiteMeta = null,
@@ -484,6 +497,38 @@ export function StockDetailView({
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
   const effectiveIsLoggedIn = clientIsLoggedIn
   const effectiveIsVip = clientIsVip
+
+  // Hydrate nhẹ (~1ms từ RAM cache VPS) các thông số VIP (ktplRate & báo cáo độc quyền có điểm/target)
+  // giúp HTML ISR công khai của /stock/[symbol] không bao giờ lộ dữ liệu VIP.
+  const [vipKtplRate, setVipKtplRate] = useState<number | null>(ktplRate)
+  const [vipReports, setVipReports] = useState<Report[] | null>(null)
+
+  useEffect(() => {
+    setVipKtplRate(ktplRate)
+    setVipReports(null)
+  }, [stockData.ticker, ktplRate])
+
+  useEffect(() => {
+    if (!effectiveIsVip) return
+    const controller = new AbortController()
+    const sym = stockData.ticker.toUpperCase().trim()
+    fetch(`/api/stock/${encodeURIComponent(sym)}/vip-meta`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.isVip) return
+        if (data.ktplRate !== undefined) setVipKtplRate(data.ktplRate)
+        if (Array.isArray(data.reports) && data.reports.length > 0) {
+          setVipReports(data.reports)
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [effectiveIsVip, stockData.ticker])
+
+  const effectiveReports = vipReports ?? reports
+
   const [authModalConfig, setAuthModalConfig] = useState<{ open: boolean; title: string; subtitle: string }>({
     open: false,
     title: 'Đăng nhập tài khoản',
@@ -503,8 +548,8 @@ export function StockDetailView({
   const profileFetchedRef = useRef<string | null>(companyProfileData ? stockData.ticker : null)
 
   // ── NGUỒN GIÁ & NẾN THỐNG NHẤT (SINGLE SOURCE OF TRUTH) ──
-  // Cả Header phía trên (StockEvaluationHeader) và Đồ thị nến phía dưới (TradingViewCandleChart)
-  // dùng chung 1 API và 1 state duy nhất -> đảm bảo khớp 100% giá, biến động % và ngày giao dịch.
+  // - Lần mở trang: đồng bộ nến 5 năm + quote 1 lần duy nhất.
+  // - Định kỳ 60 giây: CHỈ chạy trong giờ giao dịch VN (T2–T6, 08:55–15:05) và chỉ gọi /live-quote (~300 byte thay vì 130 KB nến).
   const [unifiedCandles, setUnifiedCandles] = useState<CandleDataPoint[]>(initialCandles || [])
   const [unifiedQuote, setUnifiedQuote] = useState<UnifiedStockQuote | null>(null)
   const [unifiedMarketLoading, setUnifiedMarketLoading] = useState<boolean>(!initialCandles || initialCandles.length === 0)
@@ -518,13 +563,13 @@ export function StockDetailView({
 
   useEffect(() => {
     let isMounted = true
+    const controller = new AbortController()
     const sym = stockData.ticker.toUpperCase().trim()
 
-    const fetchUnifiedMarket = async (forceOnMount = false) => {
-      if (!forceOnMount && typeof document !== 'undefined' && document.hidden) return
+    const fetchInitialCandles = async () => {
       try {
         const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/prices?format=candles&years=5&v=2`, {
-          cache: 'no-store',
+          signal: controller.signal,
         })
         if (!res.ok) return
         const data = await res.json()
@@ -542,10 +587,51 @@ export function StockDetailView({
       }
     }
 
-    fetchUnifiedMarket(true)
-    const timer = setInterval(() => fetchUnifiedMarket(false), 60000)
+    const pollLiveQuoteInSession = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return
+      if (!isVietnamMarketHours()) return
+      try {
+        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/live-quote`, {
+          signal: controller.signal,
+        })
+        if (!res.ok) return
+        const q = await res.json()
+        if (!isMounted || !q || !(q.price > 0)) return
+
+        const priceK = q.priceK ?? q.price / 1000
+        setUnifiedQuote({
+          price: q.price,
+          priceK,
+          change: q.change ?? null,
+          changePct: q.changePercent ?? null,
+          tradingDate: q.tradingDate ?? null,
+        })
+
+        // Ghép giá khớp lệnh mới nhất vào nến cuối cùng nếu cùng ngày giao dịch
+        setUnifiedCandles((prev) => {
+          if (!prev || prev.length === 0) return prev
+          const last = prev[prev.length - 1]
+          if (q.tradingDate && last.dateStr === q.tradingDate) {
+            const next = [...prev]
+            next[next.length - 1] = {
+              ...last,
+              close: priceK,
+              high: Math.max(last.high, q.highestPrice ? q.highestPrice / 1000 : priceK),
+              low: Math.min(last.low, q.lowestPrice ? q.lowestPrice / 1000 : priceK),
+              volume: q.volume != null && q.volume > 0 ? q.volume : last.volume,
+            }
+            return next
+          }
+          return prev
+        })
+      } catch {}
+    }
+
+    fetchInitialCandles()
+    const timer = setInterval(pollLiveQuoteInSession, 60000)
     return () => {
       isMounted = false
+      controller.abort()
       clearInterval(timer)
     }
   }, [stockData.ticker, marketRefreshTick])
@@ -846,22 +932,22 @@ export function StockDetailView({
       ? (latestDiv / (market.price * 1000)) * 100
       : null
 
-  const hasReports = reports.length > 0
+  const hasReports = effectiveReports.length > 0
 
   // Tỷ lệ trích Quỹ khen thưởng phúc lợi (KTPL) & P/E thực tế sau KTPL
   const bonusWelfareRate = useMemo(() => {
-    // 1. Ưu tiên prop ktplRate
-    if (ktplRate != null && ktplRate !== undefined) {
-      return ktplRate
+    // 1. Ưu tiên prop ktplRate / VIP hydrated vipKtplRate
+    if (vipKtplRate != null && vipKtplRate !== undefined) {
+      return vipKtplRate
     }
     // 2. Tiếp theo từ dữ liệu Nghị quyết ĐHĐCĐ mới nhất
     if (agmData?.ktplRate != null && agmData.ktplRate !== undefined) {
       return agmData.ktplRate
     }
     // 3. Fallback từ báo cáo phân tích chuyên sâu
-    const rep = reports.find((r) => r.bonusWelfareRate != null && r.bonusWelfareRate !== undefined)
+    const rep = effectiveReports.find((r) => r.bonusWelfareRate != null && r.bonusWelfareRate !== undefined)
     return rep?.bonusWelfareRate ?? null
-  }, [ktplRate, agmData, reports])
+  }, [vipKtplRate, agmData, effectiveReports])
 
   // Giá live thống nhất toàn trang (khớp 100% với StockEvaluationHeader & Biểu đồ nến)
   const currentPrice =
@@ -1545,6 +1631,7 @@ export function StockDetailView({
             ticker={ticker}
             quarterData={initialFinancialStatements}
             annualData={initialFinancialStatementsAnnual}
+            precomputedOverview={precomputedOverview}
             onViewFullReport={handleOpenFullFinancials}
           />
 
@@ -2619,7 +2706,7 @@ export function StockDetailView({
               </div>
 
               <div className="space-y-3">
-                {reports.map((r, idx) => {
+                {effectiveReports.map((r, idx) => {
                   const hasTarget = r.targetPrice != null && r.targetPrice > 0
                   const hasUpside = r.upside != null
                   const isBuy =

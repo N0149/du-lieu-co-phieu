@@ -36,15 +36,22 @@ export async function GET(
       });
     }
 
-    return NextResponse.json({
-      symbol: ticker,
-      period,
-      ...data,
-    });
+    return NextResponse.json(
+      {
+        symbol: ticker,
+        period,
+        ...data,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+        },
+      }
+    );
   } catch (error) {
     console.error(`[api/financials] Error fetching financial statements:`, error);
     return NextResponse.json(
-      { error: "Internal Server Error", detail: String(error) },
+      { error: "Lỗi máy chủ khi tải báo cáo tài chính" },
       { status: 500 }
     );
   }

@@ -90,9 +90,9 @@ export function computeThreeEngineScore(params, price) {
 
 export function getScoreClassification(score) {
   if (score == null || isNaN(score)) return ''
-  if (score >= 160) return 'Siêu Hấp Dẫn'
-  if (score >= 130) return 'Khả Quan'
-  if (score >= 100) return 'Theo Dõi'
+  if (score > 200) return 'Siêu Hấp Dẫn'
+  if (score > 150) return 'Khả Quan'
+  if (score > 100) return 'Theo Dõi'
   return 'Kém Hấp Dẫn'
 }
 
@@ -629,11 +629,12 @@ export function parseGeminiReport(markdown, options = {}) {
   const detectedV3 = jsonModelVer === 'v3' || jsonModelVer === 'v3.0' || (!jsonModelVer && isV3ReportText(markdown))
   const detectedV2 =
     !detectedV3 &&
+    jsonModelVer !== 'v1' &&
     (Boolean(
       jsonBlock &&
         (['v2', 'v2.5'].includes(jsonModelVer) || Number(jsonBlock.fv5PerShare) > 0)
     ) ||
-      isV2ReportText(markdown))
+      (!jsonModelVer && isV2ReportText(markdown)))
   const detectedV25 =
     !detectedV3 &&
     (jsonModelVer === 'v2.5' || /v2\.5|phiên bản 2\.5|cash drag/i.test(String(markdown || '')))

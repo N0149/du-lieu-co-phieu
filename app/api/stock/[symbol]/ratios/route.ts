@@ -23,11 +23,15 @@ export async function GET(
       )
     }
 
-    return NextResponse.json(data)
+    return NextResponse.json(data, {
+      headers: {
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=1800',
+      },
+    })
   } catch (error) {
     console.error('[api/stock/ratios] Error:', error)
     return NextResponse.json(
-      { error: 'Internal server error', detail: String(error) },
+      { error: 'Lỗi máy chủ khi tải chỉ số tài chính' },
       { status: 500 }
     )
   }

@@ -7,16 +7,25 @@ import {
   getStockByTicker,
 } from '@/lib/longlivestock'
 import { fetchStockDetailData } from '@/lib/longlivestock-server'
-import { getReportsForTicker } from '@/lib/report-stocks'
+import { getReportsForTicker } from '@/lib/report-stocks-server'
 import { getLocalFinancialSnapshot } from '@/lib/local-financials'
 import { getStockEvaluation } from '@/lib/stock-evaluation-service'
 import { getCompanyFullProfile } from '@/lib/company-profile-service'
 import { getFinancialChartData } from '@/lib/financial-charts-service'
 import { getDividendHistory } from '@/lib/dividend-history-service'
-import { getAvailableAgmTickers, getAgmKtpl } from '@/lib/agm-service'
+import { getAvailableAgmTickers } from '@/lib/agm-service'
 import { getAvailableBctcTickers, hasBctcReportForPeriod } from '@/lib/bctc-service'
 import { getAvailableBctnTickers } from '@/lib/bctn-service'
 import { getFinancialStatements } from '@/lib/financial-statements-db'
+import {
+  buildIncomeOverviewDataset,
+  buildBalanceOverviewDataset,
+} from '@/lib/financial-statement-order'
+import {
+  sanitizeReportTitleForPublic,
+  sanitizeReportSummaryForPublic,
+} from '@/lib/nghien-cuu-ai-service'
+import type { PrecomputedFinancialOverview } from '@/components/stock/FinancialOverviewSummaryCards'
 import { getLocalPriceWeekly, getLocalStockCandles } from '@/lib/stock-price-history-service'
 import { getCompanyWebsiteMeta } from '@/lib/company-website-service'
 import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
@@ -161,8 +170,46 @@ export default async function StockDetailPage({
     }
   }
 
-  // Lấy các bài báo cáo phân tích thực tế của mã từ kho dữ liệu
-  const reports = getReportsForTicker(ticker)
+  // Lấy các bài báo cáo phân tích thực tế của mã từ kho dữ liệu và làm sạch dữ liệu VIP khỏi HTML ISR công khai
+  // (Hội viên VIP sẽ tự động nạp điểm số, giá mục tiêu & ktplRate qua /api/stock/[symbol]/vip-meta trong ~1ms)
+  const rawReports = getReportsForTicker(ticker)
+  const publicReports = rawReports.map((r) => ({
+    ...r,
+    title: sanitizeReportTitleForPublic(r.title),
+    summary: sanitizeReportSummaryForPublic(r.summary, r.ticker || ticker),
+    score: null,
+    classification: null,
+    targetPrice: null,
+    currentPrice: null,
+    upside: null,
+    recommendation: null,
+    bonusWelfareRate: null,
+  }))
+
+  // Tính sẵn bộ dữ liệu tóm tắt KQKD & CĐKT (~6 KB) cho Tab Tổng quan ngay trên Server
+  // để không cần nhúng 95 KB BCTC đầy đủ 34 quý + 16 năm vào HTML của trang /stock/[symbol]
+  const qDates = financialStatementsQuarter?.fiscalDates || []
+  const aDates = financialStatementsAnnual?.fiscalDates || []
+  const latestQYear = qDates.length > 0 ? parseInt(qDates[qDates.length - 1].slice(0, 4), 10) : 0
+  const latestAYear = aDates.length > 0 ? parseInt(aDates[aDates.length - 1].slice(0, 4), 10) : 0
+  const defaultAnnual =
+    aDates.length > 0 &&
+    (qDates.length === 0 ||
+      latestAYear > latestQYear ||
+      (qDates.length <= 4 && aDates.length >= 4 && latestAYear >= latestQYear))
+
+  const precomputedOverview: PrecomputedFinancialOverview | null =
+    qDates.length > 0 || aDates.length > 0
+      ? {
+          defaultAnnual,
+          hasQuarter: qDates.length > 0,
+          hasAnnual: aDates.length > 0,
+          incomeQuarter: buildIncomeOverviewDataset(financialStatementsQuarter, 'quarter'),
+          incomeAnnual: buildIncomeOverviewDataset(financialStatementsAnnual, 'annual'),
+          balanceQuarter: buildBalanceOverviewDataset(financialStatementsQuarter, 'quarter'),
+          balanceAnnual: buildBalanceOverviewDataset(financialStatementsAnnual, 'annual'),
+        }
+      : null
 
   // Đọc dữ liệu chi tiết BCTC cục bộ áp dụng cho TẤT CẢ các mã cổ phiếu
   const detailedSnapshot = getLocalFinancialSnapshot(
@@ -171,9 +218,6 @@ export default async function StockDetailPage({
     stockData.company.exchange,
     stockData.financials
   )
-
-  // Tỷ lệ lợi nhuận trích ngoài cổ đông (KTPL, Thưởng BĐH, Thù lao HĐQT)
-  const ktplRate = getAgmKtpl(ticker)
 
   // Danh mục file PDF/ZIP BCTC kiểm toán gốc & các cổng công bố thông tin chính thức
   const bctcDocuments = getCompanyBctcDocuments(ticker, companyWebsiteMeta?.website)
@@ -245,10 +289,11 @@ export default async function StockDetailPage({
             stockData={stockData}
             relatedStocks={[]}
             icbHierarchy={null}
-            reports={reports}
+            reports={publicReports}
             detailedSnapshot={detailedSnapshot}
-            initialFinancialStatements={financialStatementsQuarter}
-            initialFinancialStatementsAnnual={financialStatementsAnnual}
+            initialFinancialStatements={null}
+            initialFinancialStatementsAnnual={null}
+            precomputedOverview={precomputedOverview}
             bankAnalysisData={null}
             evaluationData={evaluationData}
             companyProfileData={companyProfileData}
@@ -277,7 +322,7 @@ export default async function StockDetailPage({
             hasBctcQ3={hasBctcQ3}
             hasBctcBanNien={hasBctcBanNien}
             hasBctc2025={hasBctc2025}
-            ktplRate={ktplRate}
+            ktplRate={null}
             articlesData={null}
             initialTab="overview"
             companyWebsiteMeta={companyWebsiteMeta}

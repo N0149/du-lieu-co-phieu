@@ -122,7 +122,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Thủy Sản & VASEP',
         href: '/thuy-san',
         icon: Fish,
-        badge: 'Q3/2026',
+        badge: 'VASEP',
         description: 'Dữ liệu VASEP, giá nguyên liệu & so sánh 12 cổ phiếu',
       },
       {
@@ -135,7 +135,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Quỹ Mở',
         href: '/quy-mo',
         icon: PieChart,
-        description: 'Top holdings 70+ quỹ đầu tư lớn nhất',
+        description: 'Danh mục & hiệu suất 73 quỹ mở tại Việt Nam',
       },
     ],
   },
@@ -152,7 +152,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Báo Cáo Phân Tích',
         href: '/bao-cao',
         icon: FileText,
-        description: 'Kho 150+ bài phân tích chuyên sâu & audio',
+        description: 'Kho 6.500+ báo cáo DN, Ngành, Vĩ mô & RNAV',
       },
       {
         label: 'Bảng giá & Gói VIP',

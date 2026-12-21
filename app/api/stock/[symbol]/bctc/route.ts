@@ -43,7 +43,7 @@ export async function GET(
           bctcDocuments,
           isLockedPreview: true,
         },
-        { headers: { 'Cache-Control': 'private, no-store' } }
+        { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization', 'X-Robots-Tag': 'noindex' } }
       )
     }
 

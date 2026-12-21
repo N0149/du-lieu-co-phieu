@@ -228,9 +228,9 @@
           <button class="btn btn-sm" onclick="copyCustomInstruction()">📋 Copy hướng dẫn</button>
         </div>
       </div>
-      <div class="code-snippet" id="customInstructionText">Cuối mỗi báo cáo chấm điểm V3.0, hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường:
-{"modelVersion":"v3","ticker":"...","basePrice":...,"fv5PerShare":...,"defensiveFv5PerShare":...,"bearFloorPrice":...,"dividendPerShare":...,"ownerEps":...,"gScore":0.85,"rawBaseScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"}
-(Tất cả giá/FV5/giá sàn/cổ tức/EPS quy đổi sang đơn vị nghìn đồng/cp, ví dụ 13.100đ ghi 13.1; gScore chọn đúng 1 trong 4 bậc 0.00 / 0.70 / 0.85 / 1.00).</div>
+      <div class="code-snippet" id="customInstructionText">Cuối mỗi báo cáo chấm điểm, hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường:
+{"modelVersion":"v1","ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"}
+(Tất cả giá/cổ tức/EPS/SOTP quy đổi sang đơn vị nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).</div>
     </div>
 
     <div id="publishLog" class="log-box"></div>

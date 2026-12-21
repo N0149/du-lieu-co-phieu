@@ -1,6 +1,6 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import { getReadOnlyDb } from './sqlite-cache'
+import { readLiveJsonFile } from './live-json-cache'
 
 export type SmartMoneyTone = 'bullish' | 'neutral' | 'bearish' | 'none'
 
@@ -91,22 +91,24 @@ interface FundIndexEntry {
   topFunds: Array<{ code: string; issuer: string; weightPct: number }>
 }
 
+const SMART_MONEY_DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
+const FUNDS_SNAPSHOT_FILE = path.join(/*turbopackIgnore: true*/ SMART_MONEY_DATA_DIR, 'funds_snapshot.json')
+const SHAREHOLDER_CACHE_DIR = path.join(/*turbopackIgnore: true*/ SMART_MONEY_DATA_DIR, 'shareholder_cache')
+
 let cachedFundIndex: {
-  mtimeMs: number
+  sourceRef: unknown
   totalFunds: number
   formattedDate: string | null
   bySymbol: Map<string, FundIndexEntry>
 } | null = null
 
 function getFundIndex() {
-  const filePath = path.join(process.cwd(), 'data', 'funds_snapshot.json')
-  if (!fs.existsSync(filePath)) return null
+  const raw = readLiveJsonFile<any>(FUNDS_SNAPSHOT_FILE, null, 30_000)
+  if (!raw) return null
+  if (cachedFundIndex && cachedFundIndex.sourceRef === raw) {
+    return cachedFundIndex
+  }
   try {
-    const st = fs.statSync(filePath)
-    if (cachedFundIndex && cachedFundIndex.mtimeMs === st.mtimeMs) {
-      return cachedFundIndex
-    }
-    const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
     const funds: any[] = raw?.funds || []
     const topStocks: any[] = raw?.topStocks || []
     const rankMap = new Map<string, number>()
@@ -151,7 +153,7 @@ function getFundIndex() {
     }
 
     cachedFundIndex = {
-      mtimeMs: st.mtimeMs,
+      sourceRef: raw,
       totalFunds: raw?.fundsCount || activeFunds || funds.length,
       formattedDate: raw?.formattedDate || null,
       bySymbol,
@@ -527,11 +529,14 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
   const items: Array<InsiderHighlightItem & { ms: number }> = []
   const seenKeys = new Set<string>()
 
-  // 1. Đọc từ data/shareholder_cache/{SYMBOL}.json (hỗ trợ cả 2 schema)
-  const cachePath = path.join(process.cwd(), 'data', 'shareholder_cache', `${ticker}.json`)
-  if (fs.existsSync(cachePath)) {
+  // 1. Đọc từ data/shareholder_cache/{SYMBOL}.json (cache RAM theo mtimeMs)
+  const cleanTicker = ticker.toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+  const cachePath = cleanTicker
+    ? path.join(/*turbopackIgnore: true*/ SHAREHOLDER_CACHE_DIR, `${cleanTicker}.json`)
+    : ''
+  const raw = cachePath ? readLiveJsonFile<any>(cachePath, null, 60_000) : null
+  if (raw) {
     try {
-      const raw = JSON.parse(fs.readFileSync(cachePath, 'utf-8'))
 
       // Schema A: insiderTrades
       if (Array.isArray(raw?.insiderTrades)) {

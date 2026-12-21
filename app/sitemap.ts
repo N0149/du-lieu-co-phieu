@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getAllStocks } from '@/lib/longlivestock'
 import { getAllStocksIntel } from '@/lib/maritime'
-import { getSnapshotReports } from '@/lib/report-stocks'
+import { getSnapshotReports } from '@/lib/report-stocks-server'
 import { getAllNghienCuuAiReports } from '@/lib/nghien-cuu-ai-service'
 
 export default function sitemap(): MetadataRoute.Sitemap {

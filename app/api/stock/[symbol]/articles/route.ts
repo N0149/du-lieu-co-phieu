@@ -18,15 +18,22 @@ export async function GET(
     const manifestStock = getStockByTicker(ticker)
     const articles = await getStockArticlesAsync(ticker, manifestStock?.n || '')
 
-    return NextResponse.json({
-      success: true,
-      data: articles,
-      asOf: new Date().toISOString(),
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        data: articles,
+        asOf: new Date().toISOString(),
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
+        },
+      }
+    )
   } catch (err: any) {
     console.error('[API /api/stock/[symbol]/articles] Error:', err)
     return NextResponse.json(
-      { success: false, error: err.message || 'Lỗi xử lý bài viết' },
+      { success: false, error: 'Lỗi xử lý bài viết doanh nghiệp' },
       { status: 500 }
     )
   }

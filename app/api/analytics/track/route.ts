@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { recordPageView } from '@/lib/analytics-service'
 import { checkInMemoryRateLimit, getClientIp, isScraperUserAgent } from '@/lib/security'
-import { createClient } from '@/lib/supabase/server'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 
 const BOT_UA_PATTERN = /bot|crawler|spider|slurp|lighthouse|pingdom|uptimerobot|vercel-screenshot|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot/i
 
@@ -44,13 +44,10 @@ export async function POST(request: NextRequest) {
     let userEmail: string | null = null
 
     try {
-      const supabase = await createClient()
-      if (supabase) {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (user) {
-          userId = user.id
-          userEmail = user.email || null
-        }
+      const { user } = await getRequestSupabaseUser(request)
+      if (user) {
+        userId = user.id
+        userEmail = user.email || null
       }
     } catch {}
 

@@ -1321,6 +1321,13 @@ export function FinancialStatementsExplorer({
             } else {
               setAnnualData(data);
             }
+          } else if (
+            periodMode === "quarter" &&
+            !userManuallyChangedPeriodRef.current &&
+            !urlPeriod
+          ) {
+            // Doanh nghiệp không có BCTC quý (chỉ công bố năm) -> tự chuyển sang kỳ Năm
+            setPeriodMode("annual");
           }
           setLoading(false);
         }

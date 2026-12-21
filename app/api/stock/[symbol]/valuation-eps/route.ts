@@ -15,7 +15,8 @@ export async function GET(
   }
 
   const { searchParams } = new URL(request.url)
-  const years = parseInt(searchParams.get('years') || '3', 10)
+  const rawYears = parseInt(searchParams.get('years') || '3', 10)
+  const years = Number.isFinite(rawYears) ? Math.max(1, Math.min(15, rawYears)) : 3
 
   try {
     const data = await getValuationEpsData(ticker, years)

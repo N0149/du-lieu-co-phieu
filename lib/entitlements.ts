@@ -113,7 +113,7 @@ export const MEMBER_PRIVILEGES = [
 ] as const
 
 export const VIP_PRIVILEGES = [
-  'Toàn bộ Báo cáo Nghiên cứu AI (150+ mã), Định giá RNAV & Audio Podcast độc quyền',
+  'Toàn bộ Báo cáo Nghiên cứu AI (122+ mã · 158 báo cáo), Định giá RNAV & Audio Podcast độc quyền',
   'Báo cáo Phân tích chuyên sâu độc quyền Admin & Điểm đánh giá 360°',
   'Tình báo Hàng hải chi tiết: sản lượng DWT, từng cầu bến & 100+ lượt tàu',
   'Chỉ số độc quyền: P/E thực tế sau Quỹ KTPL & Tỷ lệ trích ngoài cổ đông',
@@ -166,7 +166,7 @@ export const FREEMIUM_COMPARISON_MATRIX: FeatureMatrixRow[] = [
   },
   {
     category: 'Phân tích Doanh nghiệp & Chuyên đề ngành',
-    feature: 'Dữ liệu ngành Điện (NSMO/Hồ chứa), Thủy sản (VASEP), Xuất nhập khẩu & 69+ Quỹ Mở',
+    feature: 'Dữ liệu ngành Điện (NSMO/Hồ chứa), Thủy sản (VASEP), Xuất nhập khẩu, 73+ Quỹ Mở & 6.500+ Báo cáo CTCK',
     guest: 'Xem trước',
     member: true,
     vip: true,
@@ -187,7 +187,7 @@ export const FREEMIUM_COMPARISON_MATRIX: FeatureMatrixRow[] = [
   },
   {
     category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
-    feature: 'Báo cáo Nghiên cứu chuyên sâu AI (150+ mã), Định giá RNAV & Audio Podcast',
+    feature: 'Báo cáo Nghiên cứu chuyên sâu AI (122+ mã · 158 báo cáo), Định giá RNAV & Audio Podcast',
     guest: 'Tóm tắt',
     member: 'Tóm tắt',
     vip: 'Toàn văn + Audio',
@@ -215,7 +215,7 @@ export const FREEMIUM_COMPARISON_MATRIX: FeatureMatrixRow[] = [
   },
   {
     category: 'Kết nối AI qua MCP (/ket-noi-mcp)',
-    feature: 'Tra cứu Điểm định giá 111+ mã & Hộp đen chấm điểm V3.0 qua MCP',
+    feature: 'Tra cứu Điểm định giá 122+ mã & Hộp đen chấm điểm V3.0 qua MCP',
     guest: false,
     member: false,
     vip: true,

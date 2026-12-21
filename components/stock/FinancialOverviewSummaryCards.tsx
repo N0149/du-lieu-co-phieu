@@ -32,10 +32,21 @@ import {
   type OverviewSummarySeries,
 } from "@/lib/financial-statement-order";
 
+export interface PrecomputedFinancialOverview {
+  defaultAnnual: boolean
+  hasQuarter: boolean
+  hasAnnual: boolean
+  incomeQuarter: FinancialOverviewDataset | null
+  incomeAnnual: FinancialOverviewDataset | null
+  balanceQuarter: FinancialOverviewDataset | null
+  balanceAnnual: FinancialOverviewDataset | null
+}
+
 export interface FinancialOverviewSummaryCardsProps {
   ticker: string;
   quarterData?: RawFinancialStatementData | null;
   annualData?: RawFinancialStatementData | null;
+  precomputedOverview?: PrecomputedFinancialOverview | null;
   onViewFullReport?: (subtab: "kqkd" | "cdkt", period: "quarter" | "annual") => void;
 }
 
@@ -593,6 +604,7 @@ export function FinancialOverviewSummaryCards({
   ticker,
   quarterData: initialQuarterData,
   annualData: initialAnnualData,
+  precomputedOverview,
   onViewFullReport,
 }: FinancialOverviewSummaryCardsProps) {
   const [quarterData, setQuarterData] = useState<RawFinancialStatementData | null>(initialQuarterData || null);
@@ -608,8 +620,11 @@ export function FinancialOverviewSummaryCards({
   }, [initialAnnualData]);
 
   const defaultAnnual = useMemo(
-    () => isAnnualFinancialCompany(quarterData, annualData),
-    [quarterData, annualData]
+    () =>
+      precomputedOverview
+        ? precomputedOverview.defaultAnnual
+        : isAnnualFinancialCompany(quarterData, annualData),
+    [precomputedOverview, quarterData, annualData]
   );
 
   const [incomePeriod, setIncomePeriod] = useState<"quarter" | "annual">(
@@ -621,13 +636,26 @@ export function FinancialOverviewSummaryCards({
 
   // Đồng bộ lại mặc định khi đổi mã cổ phiếu
   useEffect(() => {
-    const nextMode = isAnnualFinancialCompany(initialQuarterData, initialAnnualData) ? "annual" : "quarter";
+    const nextMode = precomputedOverview
+      ? precomputedOverview.defaultAnnual
+        ? "annual"
+        : "quarter"
+      : isAnnualFinancialCompany(initialQuarterData, initialAnnualData)
+        ? "annual"
+        : "quarter";
     setIncomePeriod(nextMode);
     setBalancePeriod(nextMode);
-  }, [ticker, initialQuarterData, initialAnnualData]);
+  }, [ticker, precomputedOverview, initialQuarterData, initialAnnualData]);
 
-  // Fallback client fetch nếu thiếu dữ liệu kỳ đang chọn
+  // Fallback client fetch nếu thiếu dữ liệu kỳ đang chọn (và chưa có precomputed)
   const ensurePeriodData = (period: "quarter" | "annual") => {
+    if (precomputedOverview) {
+      const hasPre =
+        period === "quarter"
+          ? Boolean(precomputedOverview.incomeQuarter || precomputedOverview.balanceQuarter)
+          : Boolean(precomputedOverview.incomeAnnual || precomputedOverview.balanceAnnual);
+      if (hasPre) return;
+    }
     const cached = period === "quarter" ? quarterData : annualData;
     if (cached && cached.fiscalDates && cached.fiscalDates.length > 0) return;
     setLoadingPeriod(period);
@@ -653,18 +681,40 @@ export function FinancialOverviewSummaryCards({
     ensurePeriodData(mode);
   };
 
-  const incomeDataset = useMemo(
-    () => buildIncomeOverviewDataset(incomePeriod === "quarter" ? quarterData : annualData, incomePeriod),
-    [quarterData, annualData, incomePeriod]
-  );
+  const incomeDataset = useMemo(() => {
+    if (precomputedOverview) {
+      const pre =
+        incomePeriod === "quarter"
+          ? precomputedOverview.incomeQuarter
+          : precomputedOverview.incomeAnnual;
+      if (pre) return pre;
+    }
+    return buildIncomeOverviewDataset(
+      incomePeriod === "quarter" ? quarterData : annualData,
+      incomePeriod
+    );
+  }, [precomputedOverview, quarterData, annualData, incomePeriod]);
 
-  const balanceDataset = useMemo(
-    () => buildBalanceOverviewDataset(balancePeriod === "quarter" ? quarterData : annualData, balancePeriod),
-    [quarterData, annualData, balancePeriod]
-  );
+  const balanceDataset = useMemo(() => {
+    if (precomputedOverview) {
+      const pre =
+        balancePeriod === "quarter"
+          ? precomputedOverview.balanceQuarter
+          : precomputedOverview.balanceAnnual;
+      if (pre) return pre;
+    }
+    return buildBalanceOverviewDataset(
+      balancePeriod === "quarter" ? quarterData : annualData,
+      balancePeriod
+    );
+  }, [precomputedOverview, quarterData, annualData, balancePeriod]);
 
-  const hasQuarter = Boolean(quarterData && quarterData.fiscalDates?.length > 0);
-  const hasAnnual = Boolean(annualData && annualData.fiscalDates?.length > 0);
+  const hasQuarter = Boolean(
+    precomputedOverview?.hasQuarter || (quarterData && quarterData.fiscalDates?.length > 0)
+  );
+  const hasAnnual = Boolean(
+    precomputedOverview?.hasAnnual || (annualData && annualData.fiscalDates?.length > 0)
+  );
 
   // Nếu hoàn toàn không có cả 2 dataset thì ẩn gọn
   if (!incomeDataset && !balanceDataset && !loadingPeriod) {

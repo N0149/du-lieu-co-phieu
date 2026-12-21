@@ -22,7 +22,7 @@ export function SiteFooter() {
           </h2>
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
             <p>
-              <strong>dulieudautu.com (Dữ Liệu Đầu Tư)</strong> là cổng thông tin tài chính chuyên sâu, tổng hợp dữ liệu giao dịch, tin tức và công bố thông tin 3 sàn (HOSE, HNX, UPCOM) theo thời gian thực. Website hoạt động công khai, cho phép mọi người dùng tự do truy cập tra cứu báo cáo tài chính, tin tức và chỉ số thị trường mà không bắt buộc phải đăng nhập. Đăng nhập tài khoản chỉ là tính năng tùy chọn nhằm hỗ trợ người dùng lưu trữ và đồng bộ danh mục cổ phiếu theo dõi (Watchlist) cá nhân giữa các thiết bị.
+              <strong>dulieudautu.com (Dữ Liệu Đầu Tư)</strong> là cổng thông tin tài chính chuyên sâu, tổng hợp dữ liệu giao dịch, tin tức và công bố thông tin 3 sàn (HOSE, HNX, UPCOM) theo thời gian thực. Người dùng có thể tự do tra cứu tin tức, chỉ số thị trường, vĩ mô, ngành ICB và tổng quan doanh nghiệp; đăng nhập miễn phí bằng Google để mở khóa đầy đủ Bộ lọc 1.560+ mã, BCTC 16 năm, 6.500+ báo cáo phân tích và đồng bộ Danh mục theo dõi (Watchlist); hoặc nâng cấp Hội viên VIP cho các dữ liệu thực địa, Nghiên cứu AI và kết nối MCP.
             </p>
             <p>
               Các thông tin và nhận định trong các báo cáo phân tích trên website được

@@ -92,7 +92,7 @@ const SOURCE_BUCKETS = [
 ]
 
 const JSON_INSTRUCTION_SUFFIX =
-  '\n\n(Lưu ý định dạng V3.0: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v3","ticker":"...","basePrice":...,"fv5PerShare":...,"defensiveFv5PerShare":...,"bearFloorPrice":...,"dividendPerShare":...,"ownerEps":...,"gScore":0.85,"rawBaseScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/FV5/giá sàn/cổ tức/EPS quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1; gScore chọn đúng 1 trong 4 bậc 0.00 / 0.70 / 0.85 / 1.00).'
+  '\n\n(Lưu ý định dạng: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v1","ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/cổ tức/EPS/SOTP quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).'
 
 fs.mkdirSync(PATHS.bundlesDir, { recursive: true })
 fs.mkdirSync(PATHS.eventsDir, { recursive: true })
@@ -490,32 +490,35 @@ async function saveReportPipeline(payload) {
     : parsed.params
 
   const calc = finalParams?.basePrice > 0 ? computeThreeEngineScore(finalParams, finalParams.basePrice) : null
-  // Tự động phân biệt V3.0 (mặc định mới) và V2.5 để đặt tên chuẩn "{TICKER} V3.docx" / "{TICKER} V2.docx"
-  const detectedModelVer = finalParams?.modelVersion || parsed.modelVersion || 'v3'
+  // Mặc định chuẩn Quy trình cũ (V1 — 3 Động cơ Lãi kép), vẫn hỗ trợ đọc/lưu nếu người dùng dán bài V2.5/V3
+  const detectedModelVer = finalParams?.modelVersion || parsed.modelVersion || 'v1'
   const isV3 = detectedModelVer === 'v3'
-  const isExitValueModel = isV3 || detectedModelVer === 'v2.5' || detectedModelVer === 'v2'
-  const verTag = isV3 ? 'v3' : 'v2.5'
+  const isV2 = detectedModelVer === 'v2.5' || detectedModelVer === 'v2'
+  const isExitValueModel = isV3 || isV2
+  const verTag = isV3 ? 'v3' : isV2 ? 'v2.5' : 'v1'
   const finalScore = finalParams?.baseScore || calc?.score || null
   const finalPrice = finalParams?.basePrice || normalizePriceK(priceHint) || null
-  const finalSotp = finalParams?.fv5PerShare || finalParams?.sotpPerShare || null
+  const finalSotp = isExitValueModel
+    ? (finalParams?.fv5PerShare || finalParams?.sotpPerShare || null)
+    : (finalParams?.sotpPerShare || null)
   const upside =
     finalSotp && finalPrice && finalPrice > 0
       ? Math.round(((finalSotp - finalPrice) / finalPrice) * 1000) / 10
       : null
   const classification = isV3
-    ? Number(finalParams?.gScore ?? 0.85) <= 0
+    ? Number(finalParams?.gScore ?? 1.0) <= 0
       ? 'Loại (G = 0)'
       : getScoreClassification(finalScore)
-    : finalParams?.qgGrade === 'F'
+    : isV2 && finalParams?.qgGrade === 'F'
       ? 'Loại (Hạng F)'
       : getScoreClassification(finalScore)
 
-  // Xác định slug & tên file chuẩn: V3 -> "{TICKER} V3.docx", V2.5 -> "{TICKER} V2.docx"
+  // Xác định slug & tên file chuẩn: V1 -> "{TICKER} điểm.docx", V2.5 -> "{TICKER} V2.docx", V3 -> "{TICKER} V3.docx"
   const snapshot = loadJsonSafe(PATHS.snapshotJson, [])
   const scoringParams = loadJsonSafe(PATHS.scoringParamsJson, {})
 
-  const verSuffix = isV3 ? 'v3' : 'v2'
-  const verLabelTitle = isV3 ? 'V3' : 'V2'
+  const verSuffix = isV3 ? 'v3' : isV2 ? 'v2' : 'diem'
+  const verLabelTitle = isV3 ? 'V3' : isV2 ? 'V2' : 'điểm'
   const defaultSlug = `${ticker.toLowerCase()}-${ticker.toLowerCase()}-${verSuffix}`
   const existingDefault = snapshot.find((r) => r.slug === defaultSlug)
 

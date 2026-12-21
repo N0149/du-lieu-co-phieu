@@ -9,8 +9,8 @@
 //                                    Thủy sản), Giá hàng hóa/cước tàu, Vĩ mô & CBTT thị trường
 //   4. cham_diem_co_phieu          — Tầng 1 (VIP): Tra cứu điểm định giá cập nhật theo thị giá
 //                                    hôm nay cho 111+ mã đã chấm sẵn (so sánh 1-5 mã)
-//   5. tinh_diem_dinh_gia_v3       — Tầng 2 (VIP): Hộp đen toán học V3.0 trên VPS cho mọi mã
-//                                    chưa chấm (100% dùng AI của khách đọc BCTC, khóa kín công thức)
+//   5. tinh_diem_dinh_gia          — Tầng 2 (VIP): Hộp đen toán học 3 Động cơ Lãi kép (Quy trình
+//                                    chuẩn V1) trên VPS cho mọi mã chưa chấm (100% dùng AI của khách)
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -22,7 +22,7 @@ import { getBctnReportAsync } from '@/lib/bctn-service'
 import { fmtBillion, fmtNum, fmtPct, fmtPrice } from '@/lib/format'
 import {
   handleTier1ScoreLookup,
-  handleTier2BlackBoxV3,
+  handleTier2BlackBoxClassic,
   type McpCallerContext,
 } from './scoring-tools'
 
@@ -364,7 +364,7 @@ export function createDulieudautuMcpServer(
   // 4. Tool TẦNG 1 (VIP): Tra cứu điểm định giá độc quyền cập nhật theo thị giá hôm nay (1–5 mã)
   server.tool(
     'cham_diem_co_phieu',
-    'CÔNG CỤ ĐẦU TIÊN CẦN GỌI khi người dùng hỏi chấm điểm, xếp hạng hoặc so sánh điểm định giá cổ phiếu (hỗ trợ 1 đến 5 mã). Tự động tra kho nghiên cứu đã chấm sẵn của dulieudautu.com và tính lại điểm động chính xác theo thị giá trực tiếp hôm nay, kèm giá mục tiêu 5 năm, giá mua tối đa (140đ/180đ), bảng nhạy G-Score (0.70/0.85/1.00) và mô phỏng 100 triệu đồng. Nếu mã chưa có trong kho chấm sẵn, hệ thống sẽ hướng dẫn AI đọc hồ sơ qua `tra_cuu_ho_so_tai_chinh` và gửi số liệu kế toán thô vào `tinh_diem_dinh_gia_v3`. (Đặc quyền Hội viên VIP).',
+    'CÔNG CỤ ĐẦU TIÊN CẦN GỌI khi người dùng hỏi chấm điểm, xếp hạng hoặc so sánh điểm định giá cổ phiếu (hỗ trợ 1 đến 5 mã). Tự động tra kho nghiên cứu đã chấm sẵn của dulieudautu.com và tính lại điểm động chính xác theo thị giá trực tiếp hôm nay, kèm SOTP chuẩn hóa, giá mục tiêu 150đ/200đ, bảng nhạy G-Score cá nhân và mô phỏng lãi kép 100 triệu đồng. Nếu mã chưa có trong kho chấm sẵn, hệ thống sẽ hướng dẫn AI đọc hồ sơ qua `tra_cuu_ho_so_tai_chinh` và gửi số liệu kế toán thô vào `tinh_diem_dinh_gia`. (Đặc quyền Hội viên VIP).',
     {
       symbol: z
         .string()
@@ -377,13 +377,13 @@ export function createDulieudautuMcpServer(
         .min(1)
         .max(5)
         .optional()
-        .describe('Danh sách 2–5 mã cổ phiếu cần so sánh bảng điểm định giá ngang hàng (VD: ["DRI", "LHG", "DPR"]).'),
+        .describe('Danh sách 2–5 mã cổ phiếu cần so sánh ma trận điểm định giá ngang hàng (VD: ["DRI", "LHG", "DPR"]).'),
       customGScore: z
         .number()
         .min(0)
         .max(1.2)
         .optional()
-        .describe('Tùy chọn mức hệ số quản trị G-Score theo khẩu vị người dùng (0.70, 0.85 hoặc 1.00). Bỏ trống để dùng mức mặc định của báo cáo.'),
+        .describe('Tùy chọn hệ số quản trị G-Score theo đánh giá cá nhân của người dùng (từ 0.00 đến 1.20). Bỏ trống để dùng mức mặc định của báo cáo.'),
     },
     async ({ symbol, symbols, customGScore }) => {
       try {
@@ -405,10 +405,10 @@ export function createDulieudautuMcpServer(
     }
   )
 
-  // 5. Tool TẦNG 2 (VIP): Hộp đen Toán học V3.0 chạy trên VPS cho các mã chưa chấm sẵn
+  // 5. Tool TẦNG 2 (VIP): Hộp đen Toán học Quy trình cũ (3 Động cơ Lãi kép) chạy trên VPS
   server.tool(
-    'tinh_diem_dinh_gia_v3',
-    'Động cơ tính điểm định giá độc quyền (Black-Box Engine) chạy trên máy chủ dulieudautu.com dành cho mã cổ phiếu CHƯA có trong kho `cham_diem_co_phieu` hoặc khi cần chấm lại với giả định mới. Quy trình: AI đọc BCTC/BCTN/AGM qua `tra_cuu_ho_so_tai_chinh`, phân tích cơ bản và bóc tách các số liệu kế toán thô (LNST lõi đã trừ Quỹ KTPL & loại lãi tiền gửi/liên kết tách riêng, cổ tức tiền mặt 5 năm, tiền mặt ròng tự do, tài sản ngoài lõi, giá sàn kịch bản xấu, mức quản trị) rồi gửi vào công cụ này. Máy chủ sẽ tự động chạy toàn bộ hệ thống chấm điểm độc quyền và trả về Điểm Gốc, Điểm Xếp Hạng Cuối Cùng, Giá Mục Tiêu 5 Năm, Giá Mua Tối Đa, Bảng nhạy G-Score và Bảng mô phỏng 100 triệu đồng. (Đặc quyền Hội viên VIP).',
+    'tinh_diem_dinh_gia',
+    'Động cơ tính điểm định giá độc quyền (Black-Box Engine — 3 Động cơ Lãi kép, Benchmark gửi tiết kiệm 10%/năm = 100 điểm) chạy trên máy chủ dulieudautu.com dành cho mã cổ phiếu CHƯA có trong kho `cham_diem_co_phieu` hoặc khi cần chấm lại với giả định mới. Quy trình: AI đọc BCTC/BCTN/AGM qua `tra_cuu_ho_so_tai_chinh`, phân tích cơ bản 5 trụ cột (chất lượng lợi nhuận, tiền mặt ròng, tài sản ẩn/liên kết, nghĩa vụ đất đai/CPH 2 lớp, quản trị & bên liên quan) và gửi các số liệu kế toán đầu vào thô vào công cụ này. Máy chủ sẽ tự động tính P/E Lõi Thực Tế, Điểm Phòng thủ (Cấp 1), Điểm Xếp hạng Chuẩn hóa (Cấp 2), Điểm Mở khóa Toàn diện (Cấp 3), Vùng giá 150đ/200đ, Bảng nhạy G-Score cá nhân và Bảng mô phỏng lãi kép 100 triệu đồng. (Đặc quyền Hội viên VIP).',
     {
       symbol: z
         .string()
@@ -425,87 +425,72 @@ export function createDulieudautuMcpServer(
         .positive()
         .optional()
         .describe('Số lượng cổ phiếu đang lưu hành hiện tại (triệu CP). Bỏ trống để máy chủ tự tra cứu.'),
-      year5DilutedSharesMillion: z
+      annualCashDividendVnd: z
         .number()
-        .positive()
+        .min(0)
+        .describe('Cổ tức tiền mặt dự kiến hàng năm (VNĐ/cp, VD: 2000 cho 2.000đ/cp; ghi 0 nếu không chia cổ tức tiền mặt).'),
+      projectedNetProfitBillion: z
+        .number()
+        .min(0)
+        .describe('LNST Hợp nhất dự phóng hàng năm (tỷ VNĐ) — dùng tính Earnings Yield thực tế (đã loại phần bất thường một lần).'),
+      coreNetProfitExInterestBillion: z
+        .number()
         .optional()
-        .describe('Số lượng cổ phiếu pha loãng dự kiến Năm 5 nếu có ESOP / phát hành thêm (triệu CP). Mặc định bằng số CP hiện tại.'),
-      businessProfile: z
-        .enum([
-          'SUPER_GROWTH',
-          'QUALITY_GROWTH_DEFENSIVE',
-          'SLOW_GROWTH_DIVIDEND',
-          'CYCLICAL_TURNAROUND',
-        ])
+        .describe('LNST cốt lõi dự phóng đã trừ lãi tiền gửi ròng (tỷ VNĐ, tùy chọn) — dùng tính P/E Lõi Thực Tế.'),
+      kRoicTier: z
+        .enum(['HIGH_GROWTH', 'SOLID_COMPOUNDER', 'LOW_IDLE_CASH'])
         .describe(
-          'Phân nhóm mô hình kinh doanh: SUPER_GROWTH (tăng trưởng mạnh ROIC cao), QUALITY_GROWTH_DEFENSIVE (tăng trưởng khá/phòng thủ chất lượng/KCN/cảng/hạ tầng tốt), SLOW_GROWTH_DIVIDEND (tăng trưởng chậm/bò sữa cổ tức), hoặc CYCLICAL_TURNAROUND (chu kỳ hàng hóa/xây lắp biên mỏng/tái cấu trúc).'
+          'Phân nhóm hiệu quả tái đầu tư lợi nhuận giữ lại: HIGH_GROWTH (ROE/ROIC > 20%, tăng trưởng lợi nhuận 2 chữ số), SOLID_COMPOUNDER (ROIC 12–20%, tài sản tạo dòng tiền vững chắc như nhà xưởng KCN đất sạch), LOW_IDLE_CASH (chủ yếu gửi ngân hàng lãi thấp 4–6% hoặc đầu tư kém hiệu quả).'
         ),
-      proposedExitPe: z
+      proposedKRoic: z
         .number()
-        .positive()
+        .min(0.5)
+        .max(1.2)
         .optional()
-        .describe('P/E lõi hợp lý Năm 5 dự kiến (tùy chọn; máy chủ sẽ tự động kiểm định kỷ luật theo nhóm ngành).'),
-      yearlyCoreNpatBillion: z
-        .array(z.number())
-        .length(5)
-        .optional()
-        .describe('Chuỗi LNST lõi thực thuộc cổ đông từng năm Năm 1 -> Năm 5 (tỷ VNĐ) — đã trừ Quỹ KTPL, đã loại thu nhập bất thường, lãi tiền gửi ròng & lãi liên kết tách riêng ngoài lõi.'),
-      coreNpatYear5Billion: z
+        .describe('Hệ số hiệu quả tái đầu tư đề xuất (0.50 – 1.20, tùy chọn; máy chủ sẽ kiểm soát theo khung phân nhóm).'),
+      netCashBillion: z
         .number()
-        .describe('LNST lõi thực thuộc cổ đông dự phóng Năm 5 (tỷ VNĐ) — đã trừ Quỹ KTPL và chống tính trùng tài sản ngoài lõi. Với nhóm chu kỳ phải dùng mức chuẩn hóa xuyên chu kỳ, không dùng đỉnh chu kỳ.'),
-      defensiveCoreNpatYear5Billion: z
-        .number()
-        .optional()
-        .describe('LNST lõi Năm 5 ở kịch bản phòng thủ thận trọng (tỷ VNĐ, tùy chọn).'),
-      annualCashDividendsVnd: z
-        .array(z.number().min(0))
-        .min(1)
-        .max(5)
-        .describe('Cổ tức tiền mặt dự kiến trước thuế từng năm Năm 1 -> Năm 5 (đơn vị: VNĐ/cp, VD: [1500, 1500, 2000, 2000, 2500]). Nếu không trả cổ tức ghi [0, 0, 0, 0, 0].'),
-      year5FreeNetCashBillion: z
-        .number()
-        .describe('Tiền mặt ròng tự do dự kiến cuối Năm 5 (tỷ VNĐ, sau đối soát dòng tiền FCF - Capex mở rộng - Cổ tức - nghĩa vụ CPH/KTPL). Số dương = Net Cash tự do (đã trừ tiền người mua trả trước bị khóa); số âm = còn Net Debt (đã cộng lãi vay quá hạn treo).'),
-      excessIdleCashIncreaseBillion: z
+        .describe('Tiền mặt ròng Net Cash = (Tiền + TĐ tiền + ĐTTC ngắn hạn HTM) - Tổng nợ vay ngắn & dài hạn (tỷ VNĐ; số âm nếu Net Debt).'),
+      liquidAssociatesBillion: z
         .number()
         .min(0)
         .optional()
-        .describe('Phần tiền mặt dư thừa tăng thêm trong 5 năm bị đọng nhàn rỗi không tái đầu tư ROIC cao và không chia cổ tức (tỷ VNĐ). Mặc định 0.'),
-      cashDragSeverity: z
-        .enum(['NONE', 'MODERATE', 'SEVERE'])
-        .optional()
-        .describe('Mức độ tồn đọng tiền mặt kém hiệu quả (NONE: chia cổ tức tốt/tái đầu tư hiệu quả; MODERATE: giữ tiền dư thừa khá lớn; SEVERE: bẫy tiền mặt lãi cao cổ tức rất thấp).'),
-      nonCoreAssetsYear5WeightedBillion: z
-        .number()
-        .min(0)
-        .describe('Tổng giá trị Tài sản ngoài lõi chuẩn hóa Năm 5 đã nhân xác suất thực thi (tỷ VNĐ: cổ phần công ty liên kết tách riêng khỏi LNST lõi, quỹ đất/dự án sạch sau nghĩa vụ đất đai 2 lớp). Ghi 0 nếu không có.'),
-      bullExtraCatalystBillion: z
+        .describe('Giá trị hợp lý danh mục công ty liên kết / đầu tư thanh khoản trả cổ tức đều (tỷ VNĐ, mặc định 0).'),
+      pendingLandNetRnavBillion: z
         .number()
         .min(0)
         .optional()
-        .describe('Giá trị mở khóa thêm ở Kịch bản Tích cực Cấp độ 3 nếu dự án/quỹ đất/catalyst hoàn thành toàn phần (tỷ VNĐ, tùy chọn).'),
-      bearCaseFloorPriceK: z
+        .describe('Net RNAV quỹ đất dự án chờ khai thác sau khi đã trừ nghĩa vụ đất đai 2 lớp: nộp NSNN & GPMB/hạ tầng (tỷ VNĐ, mặc định 0).'),
+      sotpNormalizedBillion: z
         .number()
-        .positive()
+        .min(0)
         .optional()
-        .describe('Giá sàn kịch bản xấu ngắn hạn 12–18 tháng (nghìn VNĐ/cp, giả lập LNST lõi giảm 25–35% hoặc về đáy chu kỳ, tài sản ẩn tính 0đ).'),
-      governanceTier: z
-        .enum(['KNOCKOUT', 'WEAK_FLAWS', 'GOOD_AVERAGE', 'EXCELLENT'])
-        .describe(
-          'Mức thẩm định quản trị đối với cổ đông nhỏ lẻ: KNOCKOUT (gian lận BCTC/rút ruột/pha loãng ác ý lặp lại/nguy cơ vỡ nợ thực sự), WEAK_FLAWS (có vết lớn: chậm cổ tức, KTPL >15–20%, công nợ kẹt >30% VCSH, đầu tư ngoài ngành thua lỗ), GOOD_AVERAGE (làm ăn thật ổn định, còn điểm trừ nhẹ KTPL 10–15% hoặc giữ tiền thụ động), EXCELLENT (minh bạch xuất sắc, cổ tức đều đúng hẹn, KTPL <10%, không pha loãng).'
-        ),
+        .describe('Tổng giá trị SOTP Chuẩn hóa toàn doanh nghiệp sau khi nhân trọng số thực thi W_catalyst (tỷ VNĐ, tùy chọn nếu đã truyền sotpNormalizedPerShareK).'),
+      sotpNormalizedPerShareK: z
+        .number()
+        .min(0)
+        .optional()
+        .describe('Giá trị SOTP Chuẩn hóa trên mỗi cổ phiếu (nghìn VNĐ/cp, VD: 42.5 cho 42.500đ/cp).'),
+      fullRnavPerShareK: z
+        .number()
+        .min(0)
+        .optional()
+        .describe('Giá trị RNAV Cơ sở toàn diện trên mỗi cổ phiếu khi tháo gỡ 100% pháp lý dự án (nghìn VNĐ/cp, dùng cho Cấp độ 3 Mở khóa Toàn diện).'),
+      gScore: z
+        .number()
+        .min(0)
+        .max(1.2)
+        .optional()
+        .describe('Hệ số Quản trị & Bảo toàn vốn G-Score theo đánh giá cá nhân của người dùng (0.00 đến 1.20; mặc định 1.00).'),
       governanceNote: z
         .string()
         .max(300)
         .optional()
-        .describe('Tóm tắt 1–2 câu căn cứ pháp y từ BCTC/AGM cho mức quản trị đã chọn.'),
-      isCyclicalMidCycleNormalized: z
-        .boolean()
-        .optional()
-        .describe('Xác nhận đã chuẩn hóa lợi nhuận xuyên chu kỳ nếu doanh nghiệp thuộc nhóm chu kỳ.'),
+        .describe('Ghi chú ngắn 1–2 câu về giao dịch bên liên quan, lịch sử cổ tức tiền mặt, pha loãng ESOP.'),
     },
     async (args) => {
       try {
-        const text = await handleTier2BlackBoxV3(args, callerCtx)
+        const text = await handleTier2BlackBoxClassic(args, callerCtx)
         return {
           content: [{ type: 'text', text }],
         }
@@ -515,7 +500,7 @@ export function createDulieudautuMcpServer(
           content: [
             {
               type: 'text',
-              text: `Lỗi tính điểm định giá V3 cho ${args.symbol}: ${err instanceof Error ? err.message : String(err)}`,
+              text: `Lỗi tính điểm định giá cho ${args.symbol}: ${err instanceof Error ? err.message : String(err)}`,
             },
           ],
         }

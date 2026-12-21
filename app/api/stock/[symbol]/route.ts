@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic'
 
 const cache = new Map<string, { data: StockDetailData; timestamp: number }>()
 const CACHE_TTL_MS = 1000 * 60 * 5 // 5 minutes cache
+const MAX_CACHE_ENTRIES = 300
 
 export async function GET(
   request: NextRequest,
@@ -59,6 +60,10 @@ export async function GET(
       )
     }
 
+    if (cache.size >= MAX_CACHE_ENTRIES) {
+      const firstKey = cache.keys().next().value
+      if (firstKey) cache.delete(firstKey)
+    }
     cache.set(ticker, { data, timestamp: Date.now() })
     return NextResponse.json(data, {
       headers: {

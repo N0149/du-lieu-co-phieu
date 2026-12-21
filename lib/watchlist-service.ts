@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 
 export type WatchlistItem = {
   id: string
@@ -57,13 +57,8 @@ export async function getUserWatchlist(): Promise<{
   userId?: string
   items: WatchlistItem[]
 }> {
-  const supabase = await createClient()
-  if (!supabase) {
-    return { isAuthenticated: false, items: [] }
-  }
-
-  const { data: { user }, error: authErr } = await supabase.auth.getUser()
-  if (authErr || !user) {
+  const { supabase, user } = await getRequestSupabaseUser()
+  if (!supabase || !user) {
     return { isAuthenticated: false, items: [] }
   }
 
@@ -102,12 +97,10 @@ export async function addTickerToWatchlist(
     return { success: false, error: 'Mã cổ phiếu không hợp lệ.' }
   }
 
-  const supabase = await createClient()
+  const { supabase, user } = await getRequestSupabaseUser()
   if (!supabase) {
     return { success: false, error: 'Chưa cấu hình cơ sở dữ liệu Supabase.' }
   }
-
-  const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
     return { success: false, error: 'UNAUTHENTICATED' }
   }
@@ -146,10 +139,8 @@ export async function removeTickerFromWatchlist(
   ticker: string
 ): Promise<{ success: boolean; error?: string }> {
   const cleanTicker = ticker.trim().toUpperCase()
-  const supabase = await createClient()
+  const { supabase, user } = await getRequestSupabaseUser()
   if (!supabase) return { success: false, error: 'Chưa kết nối Supabase' }
-
-  const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: 'UNAUTHENTICATED' }
 
   const { error } = await supabase
@@ -175,11 +166,8 @@ export async function syncGuestWatchlist(
 ): Promise<{ success: boolean; count: number }> {
   if (!tickers || tickers.length === 0) return { success: true, count: 0 }
 
-  const supabase = await createClient()
-  if (!supabase) return { success: false, count: 0 }
-
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, count: 0 }
+  const { supabase, user } = await getRequestSupabaseUser()
+  if (!supabase || !user) return { success: false, count: 0 }
 
   const watchlistId = await getOrCreateDefaultWatchlist(supabase, user.id)
   if (!watchlistId) return { success: false, count: 0 }
@@ -213,10 +201,8 @@ export async function addBulkTickersToWatchlist(
 ): Promise<{ success: boolean; count: number; error?: string }> {
   if (!tickers || tickers.length === 0) return { success: true, count: 0 }
 
-  const supabase = await createClient()
+  const { supabase, user } = await getRequestSupabaseUser()
   if (!supabase) return { success: false, count: 0, error: 'Chưa kết nối cơ sở dữ liệu Supabase.' }
-
-  const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, count: 0, error: 'UNAUTHENTICATED' }
 
   const watchlistId = await getOrCreateDefaultWatchlist(supabase, user.id)

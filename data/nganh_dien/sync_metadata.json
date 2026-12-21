@@ -1,27 +1,27 @@
 {
-  "lastSyncTime": "2026-12-20T17:50:53.775755",
+  "lastSyncTime": "2026-12-21T20:08:00.430340",
   "status": "SUCCESS_OFFLINE_SAVED",
   "directory": "d:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
   "datasets": [
     {
       "file": "nsmo_chu_so_huu.json",
       "desc": "Sản lượng phát điện theo chủ sở hữu (GENCO 1-2-3, EVN, PVN, BOT, JSC, TKV...)",
-      "sizeBytes": 3444
+      "sizeBytes": 3439
     },
     {
       "file": "nsmo_loai_hinh_nguon.json",
       "desc": "Sản lượng theo loại hình nguồn (than, thủy điện, khí, gió, mặt trời...)",
-      "sizeBytes": 2378
+      "sizeBytes": 2366
     },
     {
       "file": "nsmo_smp_48_chu_ky.json",
       "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO",
-      "sizeBytes": 15362
+      "sizeBytes": 15528
     },
     {
       "file": "nsmo_tong_quan_he_thong.json",
       "desc": "Thông số phụ tải Pmax và sản lượng toàn quốc ngày từ NSMO",
-      "sizeBytes": 2007
+      "sizeBytes": 2005
     },
     {
       "file": "eav_quan_trac_ho_chua.json",

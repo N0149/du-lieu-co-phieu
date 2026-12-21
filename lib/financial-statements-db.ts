@@ -6,8 +6,8 @@ import { getReadOnlyDb, createLruCache } from "./sqlite-cache";
 
 const LOCAL_FS_LRU = createLruCache<RawFinancialStatementData>(200, 15 * 60 * 1000);
 
-const DATA_DIR = path.resolve(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "financial_statements.db");
+const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "data");
+const DB_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, "financial_statements.db");
 
 const CIPHER_KEY_HEX = "fa4abc75c049cac6b2d58d501f183a3f4eeace7d3f79f37724b1737d095371e5";
 const API_BASE_URL = "https://api.ruatichsan.com/api/v1/data/public/financial-statements";
@@ -23,8 +23,8 @@ export interface RawFinancialStatementData {
 let supabaseInstance: SupabaseClient | null = null;
 function getSupabase(): SupabaseClient | null {
   if (supabaseInstance) return supabaseInstance;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pxtmuwrpuywrkclobfpa.supabase.co';
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_Jjx3eb2edh-gxHZKYEZIog_UyWNqV9Z';
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   supabaseInstance = createClient(url, key);
   return supabaseInstance;

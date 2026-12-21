@@ -1,30 +1,30 @@
 {
   "source": "https://www.nsmo.vn/",
   "api": "api/services/app/Pages/GetInfoHTDNgay",
-  "updatedAt": "2026-12-20T17:50:53.757961",
-  "operatingDate": "2026-12-19T00:00:00",
-  "pMaxMW": 49702.651,
-  "pMaxTime": "2026-12-19T17:50:00",
-  "totalGenerationMillionKWh": 995.495007,
+  "updatedAt": "2026-12-21T20:08:00.391723",
+  "operatingDate": "2026-12-20T00:00:00",
+  "pMaxMW": 46911.082,
+  "pMaxTime": "2026-12-20T17:50:00",
+  "totalGenerationMillionKWh": 895.376277,
   "generationByFuel": [
     {
       "idLoaiHinh": 1,
       "tenLoaiHinh": "Thủy điện",
-      "sanLuong": 153.477762,
+      "sanLuong": 85.520145,
       "isBold": false,
       "isItalic": false
     },
     {
       "idLoaiHinh": 2,
       "tenLoaiHinh": "Nhiệt điện than",
-      "sanLuong": 549.61125,
+      "sanLuong": 502.877665,
       "isBold": false,
       "isItalic": false
     },
     {
       "idLoaiHinh": 6,
       "tenLoaiHinh": "Tuabin khí (Gas + Dầu DO)",
-      "sanLuong": 119.971205,
+      "sanLuong": 75.251132,
       "isBold": false,
       "isItalic": false
     },
@@ -38,42 +38,42 @@
     {
       "idLoaiHinh": 8,
       "tenLoaiHinh": "Điện gió",
-      "sanLuong": 75.473585,
+      "sanLuong": 121.061468,
       "isBold": false,
       "isItalic": false
     },
     {
       "idLoaiHinh": 9,
       "tenLoaiHinh": "ĐMT trang trại",
-      "sanLuong": 44.192117,
+      "sanLuong": 42.49866,
       "isBold": false,
       "isItalic": false
     },
     {
       "idLoaiHinh": 13,
       "tenLoaiHinh": "ĐMT mái nhà (ước tính thương phẩm)",
-      "sanLuong": 23.75575,
+      "sanLuong": 24.947,
       "isBold": false,
       "isItalic": false
     },
     {
       "idLoaiHinh": 13,
       "tenLoaiHinh": "ĐMT mái nhà (ước tính đầu cực)",
-      "sanLuong": 33.2266,
+      "sanLuong": 33.64035,
       "isBold": false,
       "isItalic": true
     },
     {
       "idLoaiHinh": 99,
       "tenLoaiHinh": "Nhập khẩu điện",
-      "sanLuong": 24.759924,
+      "sanLuong": 38.961333,
       "isBold": false,
       "isItalic": false
     },
     {
       "idLoaiHinh": 99,
       "tenLoaiHinh": "Khác (Sinh khối, Diesel Nam, …)",
-      "sanLuong": 4.253414,
+      "sanLuong": 4.258875,
       "isBold": false,
       "isItalic": false
     }
