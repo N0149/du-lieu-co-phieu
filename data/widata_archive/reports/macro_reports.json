@@ -1,5 +1,23 @@
 [
   {
+    "id": 27315,
+    "title": "Thử thách sức bền",
+    "source": "EVS",
+    "date": "2026-12-22T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28399_EVS_2026-12-22.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-22T19:47:09.676Z"
+  },
+  {
+    "id": 27319,
+    "title": "Lạm phát hạ nhiệt nhờ giá dầu đảo chiều",
+    "source": "SSV",
+    "date": "2026-12-22T00:00:00.000Z",
+    "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28402_SSV_2026-12-22.pdf",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-22T19:47:09.676Z"
+  },
+  {
     "id": 27263,
     "title": "Cập nhật thuế quan và thương mại Mỹ - Việt Nam",
     "source": "NSI",
