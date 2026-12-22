@@ -1,16 +1,16 @@
 {
   "source": "https://www.nsmo.vn/",
   "api": "Dashboard/GetBcsxChartDataPhanBoTheoChuSoHuu",
-  "updatedAt": "2026-12-21T20:07:57.494952",
-  "totalGenerationMWh": 603741.89,
-  "totalGenerationMillionKWh": 603.74,
+  "updatedAt": "2026-12-22T21:10:34.162734",
+  "totalGenerationMWh": 664207.12,
+  "totalGenerationMillionKWh": 664.21,
   "data": [
     {
       "owner": "BOT",
       "rawCategory": "BOT",
-      "generationMWh": 142354.4,
-      "generationMillionKWh": 142.35,
-      "percentage": 23.58,
+      "generationMWh": 162774.93,
+      "generationMillionKWh": 162.77,
+      "percentage": 24.51,
       "color": "#7c3aed",
       "associatedStock": "",
       "relatedTickers": []
@@ -18,9 +18,9 @@
     {
       "owner": "EVNGENCO 3",
       "rawCategory": "EVNGENCO 3",
-      "generationMWh": 118134.72,
-      "generationMillionKWh": 118.13,
-      "percentage": 19.57,
+      "generationMWh": 128309.93,
+      "generationMillionKWh": 128.31,
+      "percentage": 19.32,
       "color": "#2563eb",
       "associatedStock": "Gắn với PGV (EVNGENCO 3 - Phú Mỹ, Buôn Kuốp)",
       "relatedTickers": [
@@ -30,9 +30,9 @@
     {
       "owner": "EVNGENCO 1",
       "rawCategory": "EVNGENCO 1",
-      "generationMWh": 92402.4,
-      "generationMillionKWh": 92.4,
-      "percentage": 15.3,
+      "generationMWh": 95294.59,
+      "generationMillionKWh": 95.29,
+      "percentage": 14.35,
       "color": "#0284c7",
       "associatedStock": "",
       "relatedTickers": []
@@ -40,9 +40,9 @@
     {
       "owner": "PVN",
       "rawCategory": "PVN",
-      "generationMWh": 81760.61,
-      "generationMillionKWh": 81.76,
-      "percentage": 13.54,
+      "generationMWh": 86431.8,
+      "generationMillionKWh": 86.43,
+      "percentage": 13.01,
       "color": "#e11d48",
       "associatedStock": "Gắn với POW (Tổng Công ty Điện lực Dầu khí), NT2",
       "relatedTickers": [
@@ -53,9 +53,9 @@
     {
       "owner": "Khối Cổ phần (JSC)",
       "rawCategory": "JSC",
-      "generationMWh": 59917.85,
-      "generationMillionKWh": 59.92,
-      "percentage": 9.92,
+      "generationMWh": 64113.2,
+      "generationMillionKWh": 64.11,
+      "percentage": 9.65,
       "color": "#10b981",
       "associatedStock": "QTP, HND, VSH, TMP, REE, HDG, SBA, CHP, TBC, VPD...",
       "relatedTickers": [
@@ -73,9 +73,9 @@
     {
       "owner": "EVN (Công ty mẹ)",
       "rawCategory": "EVN",
-      "generationMWh": 34550.15,
-      "generationMillionKWh": 34.55,
-      "percentage": 5.72,
+      "generationMWh": 43955.67,
+      "generationMillionKWh": 43.96,
+      "percentage": 6.62,
       "color": "#1e40af",
       "associatedStock": "",
       "relatedTickers": []
@@ -83,9 +83,9 @@
     {
       "owner": "TKV",
       "rawCategory": "TKV",
-      "generationMWh": 30116.03,
-      "generationMillionKWh": 30.12,
-      "percentage": 4.99,
+      "generationMWh": 30273.56,
+      "generationMillionKWh": 30.27,
+      "percentage": 4.56,
       "color": "#d97706",
       "associatedStock": "Gắn với DTK (Tổng Công ty Điện lực TKV - Nhiệt điện than)",
       "relatedTickers": [
@@ -95,9 +95,9 @@
     {
       "owner": "EVNGENCO 2",
       "rawCategory": "EVNGENCO 2",
-      "generationMWh": 25450.59,
-      "generationMillionKWh": 25.45,
-      "percentage": 4.22,
+      "generationMWh": 29970.8,
+      "generationMillionKWh": 29.97,
+      "percentage": 4.51,
       "color": "#0d9488",
       "associatedStock": "Phả Lại (PPC), Hải Phòng (HND), Thác Mơ (TMP)",
       "relatedTickers": [
@@ -109,9 +109,9 @@
     {
       "owner": "Khác",
       "rawCategory": "Khác",
-      "generationMWh": 13018.93,
-      "generationMillionKWh": 13.02,
-      "percentage": 2.16,
+      "generationMWh": 16802.51,
+      "generationMillionKWh": 16.8,
+      "percentage": 2.53,
       "color": "#94a3b8",
       "associatedStock": "",
       "relatedTickers": []
@@ -119,9 +119,9 @@
     {
       "owner": "Nhập khẩu",
       "rawCategory": "Nhập khẩu",
-      "generationMWh": 6036.19,
-      "generationMillionKWh": 6.04,
-      "percentage": 1.0,
+      "generationMWh": 6280.14,
+      "generationMillionKWh": 6.28,
+      "percentage": 0.95,
       "color": "#64748b",
       "associatedStock": "",
       "relatedTickers": []

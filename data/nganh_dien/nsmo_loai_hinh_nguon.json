@@ -1,64 +1,64 @@
 {
   "source": "https://www.nsmo.vn/",
   "api": "Dashboard/GetBcsxChartDataPhanBoTheoLoaiHinh",
-  "updatedAt": "2026-12-21T20:07:57.683114",
-  "totalGenerationMWh": 898004.33,
-  "totalGenerationMillionKWh": 898.0,
+  "updatedAt": "2026-12-22T21:10:34.365178",
+  "totalGenerationMWh": 974700.01,
+  "totalGenerationMillionKWh": 974.7,
   "data": [
     {
       "fuel": "Nhiệt điện than",
       "rawCategory": "NĐ Than",
-      "generationMWh": 502877.66,
-      "generationMillionKWh": 502.88,
-      "percentage": 56.0,
+      "generationMWh": 535119.55,
+      "generationMillionKWh": 535.12,
+      "percentage": 54.9,
       "color": "#f97316"
-    },
-    {
-      "fuel": "Điện Gió",
-      "rawCategory": "Gió",
-      "generationMWh": 121061.47,
-      "generationMillionKWh": 121.06,
-      "percentage": 13.48,
-      "color": "#10b981"
     },
     {
       "fuel": "Thủy điện",
       "rawCategory": "Thủy điện",
-      "generationMWh": 118445.28,
-      "generationMillionKWh": 118.45,
-      "percentage": 13.19,
+      "generationMWh": 141093.07,
+      "generationMillionKWh": 141.09,
+      "percentage": 14.48,
       "color": "#0ea5e9"
+    },
+    {
+      "fuel": "Điện Gió",
+      "rawCategory": "Gió",
+      "generationMWh": 122156.3,
+      "generationMillionKWh": 122.16,
+      "percentage": 12.53,
+      "color": "#10b981"
     },
     {
       "fuel": "Tua bin khí (Gas/DO)",
       "rawCategory": "TBK",
-      "generationMWh": 75251.13,
-      "generationMillionKWh": 75.25,
-      "percentage": 8.38,
+      "generationMWh": 101694.94,
+      "generationMillionKWh": 101.69,
+      "percentage": 10.43,
       "color": "#8b5cf6"
     },
     {
       "fuel": "ĐMT Trang trại",
       "rawCategory": "Mặt trời",
-      "generationMWh": 42498.66,
-      "generationMillionKWh": 42.5,
-      "percentage": 4.73,
+      "generationMWh": 37128.83,
+      "generationMillionKWh": 37.13,
+      "percentage": 3.81,
       "color": "#eab308"
     },
     {
       "fuel": "ĐMT Mái nhà",
       "rawCategory": "MTMN",
-      "generationMWh": 33640.35,
-      "generationMillionKWh": 33.64,
-      "percentage": 3.75,
+      "generationMWh": 33280.2,
+      "generationMillionKWh": 33.28,
+      "percentage": 3.41,
       "color": "#f59e0b"
     },
     {
       "fuel": "Điện Sinh khối & Khác",
       "rawCategory": "Sinh khối",
-      "generationMWh": 4229.77,
+      "generationMWh": 4227.12,
       "generationMillionKWh": 4.23,
-      "percentage": 0.47,
+      "percentage": 0.43,
       "color": "#84cc16"
     },
     {
