@@ -28,7 +28,7 @@ function stripNullish(obj) {
 
 function main() {
   const start = Date.now()
-  const stocks = getEnrichedScreenerStocks()
+  const stocks = getEnrichedScreenerStocks({ forceRebuildFromDb: true })
 
   if (!Array.isArray(stocks) || stocks.length === 0) {
     console.error('❌ Không thể biên dịch screener_stocks_snapshot.json: danh sách mã rỗng.')

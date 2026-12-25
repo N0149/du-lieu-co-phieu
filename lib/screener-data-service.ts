@@ -423,11 +423,14 @@ function computeScreenerSourceSignature(baseDir: string): string {
     .join('|')
 }
 
-export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
+export function getEnrichedScreenerStocks(options?: {
+  forceRebuildFromDb?: boolean
+}): ScreenerStockItem[] {
+  const forceRebuildFromDb = Boolean(options?.forceRebuildFromDb)
   const now = Date.now()
   const baseDir = process.cwd()
 
-  if (cachedScreenerStocks) {
+  if (!forceRebuildFromDb && cachedScreenerStocks) {
     if (now - lastStatCheckTime < STAT_CHECK_INTERVAL_MS) {
       return cachedScreenerStocks
     }
@@ -440,45 +443,119 @@ export function getEnrichedScreenerStocks(): ScreenerStockItem[] {
 
   const nextSignature = computeScreenerSourceSignature(baseDir)
 
-  // Fallback tự động cho môi trường không có file SQLite (*.db):
-  // Đọc snapshot đã biên dịch sẵn và đè thêm giá/biến động mới nhất từ manifest + price_changes.
+  // Fast-path siêu tốc (~25ms thay vì 2–15s đọc 6 SQLite + 1.500 file price_history):
+  // Luôn ưu tiên screener_stocks_snapshot.json đã biên dịch sẵn (được local-sync cập nhật hàng ngày),
+  // chỉ build lại từ SQLite khi chạy script sync-screener-snapshot (forceRebuildFromDb=true),
+  // khi thiếu snapshot, hoặc khi financial_statements.db mới hơn snapshot > 1 giờ.
+  // Giá, vốn hóa, P/E, P/B, ROE, P/E sau KTPL, Upside và % biến động giá luôn được đè tươi từ manifest + price_changes.
   const fsDbCheckPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'financial_statements.db')
   const snapshotPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'screener_stocks_snapshot.json')
-  if (!fs.existsSync(fsDbCheckPath) && fs.existsSync(snapshotPath)) {
+  if (!forceRebuildFromDb && fs.existsSync(snapshotPath)) {
     try {
-      const snapItems = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8')) as ScreenerStockItem[]
-      if (Array.isArray(snapItems) && snapItems.length > 0) {
-        const manifestFallbackPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'longlive_manifest.json')
-        const manifestByTicker = new Map<string, any>()
-        if (fs.existsSync(manifestFallbackPath)) {
-          try {
-            const m = JSON.parse(fs.readFileSync(manifestFallbackPath, 'utf-8'))
-            for (const it of m.items || []) {
-              if (it?.t) manifestByTicker.set(String(it.t).toUpperCase(), it)
-            }
-          } catch {}
-        }
+      const snapStat = fs.statSync(snapshotPath)
+      let fsDbMtime = 0
+      try {
+        fsDbMtime = fs.statSync(fsDbCheckPath).mtimeMs
+      } catch {}
+      const snapshotIsFreshEnough = fsDbMtime === 0 || snapStat.mtimeMs + 3_600_000 >= fsDbMtime
 
-        const merged = snapItems.map((item) => {
-          const m = manifestByTicker.get(item.ticker.toUpperCase())
-          if (!m) return item
-          return {
-            ...item,
-            price: m.px ?? item.price,
-            marketCap: m.cap ?? item.marketCap,
-            pe: m.pe ?? item.pe,
-            pb: m.pb ?? item.pb,
-            roe: m.roe ?? item.roe,
+      if (snapshotIsFreshEnough) {
+        const snapItems = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8')) as ScreenerStockItem[]
+        if (Array.isArray(snapItems) && snapItems.length > 0) {
+          const manifestFallbackPath = path.join(
+            /*turbopackIgnore: true*/ baseDir,
+            'data',
+            'longlive_manifest.json',
+          )
+          const manifestByTicker = new Map<string, any>()
+          if (fs.existsSync(manifestFallbackPath)) {
+            try {
+              const m = JSON.parse(fs.readFileSync(manifestFallbackPath, 'utf-8'))
+              for (const it of m.items || []) {
+                if (it?.t) manifestByTicker.set(String(it.t).toUpperCase(), it)
+              }
+            } catch {}
           }
-        })
 
-        cachedScreenerStocks = merged
-        cachedSourceSignature = nextSignature
-        lastStatCheckTime = now
-        return merged
+          let priceChangesOverlay: Record<string, any> = {}
+          const pcOverlayPath = path.join(
+            /*turbopackIgnore: true*/ baseDir,
+            'data',
+            'stock_price_changes.json',
+          )
+          if (fs.existsSync(pcOverlayPath)) {
+            try {
+              priceChangesOverlay = JSON.parse(fs.readFileSync(pcOverlayPath, 'utf-8')) || {}
+            } catch {}
+          }
+
+          const merged = snapItems.map((item) => {
+            const sym = item.ticker.toUpperCase()
+            const m = manifestByTicker.get(sym)
+            const pc = priceChangesOverlay[sym]
+            const px = m?.px != null && Number.isFinite(Number(m.px)) ? Number(m.px) : item.price
+            const cap =
+              m?.cap != null && Number.isFinite(Number(m.cap)) ? Number(m.cap) : item.marketCap
+            const rawPe = m?.pe != null ? Number(m.pe) : null
+            const pe =
+              rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 1000
+                ? rawPe
+                : item.pe
+            const rawPb = m?.pb != null ? Number(m.pb) : null
+            const pb =
+              rawPb != null && Number.isFinite(rawPb) && rawPb > 0 && rawPb <= 100
+                ? rawPb
+                : item.pb
+            const rawRoe = m?.roe != null ? Number(m.roe) : null
+            const roe =
+              rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 500
+                ? rawRoe
+                : item.roe
+
+            const peAdjusted =
+              pe != null &&
+              pe > 0 &&
+              item.ktplRate != null &&
+              item.ktplRate >= 0 &&
+              item.ktplRate < 100
+                ? Math.round((pe / (1 - item.ktplRate / 100)) * 10) / 10
+                : pe ?? item.peAdjusted ?? null
+
+            let upside = item.upside ?? null
+            if (item.targetPrice && px && px > 0) {
+              const rawUp = Math.round(((item.targetPrice - px) / px) * 1000) / 10
+              if (Number.isFinite(rawUp) && rawUp > -90 && rawUp < 500) {
+                upside = rawUp
+              }
+            }
+
+            return {
+              ...item,
+              price: px,
+              marketCap: cap,
+              pe,
+              peAdjusted,
+              pb,
+              roe,
+              upside,
+              change1w: pc?.change1w ?? item.change1w ?? null,
+              change1m: pc?.change1m ?? item.change1m ?? null,
+              change3m: pc?.change3m ?? item.change3m ?? null,
+              change6m: pc?.change6m ?? item.change6m ?? null,
+              change1y: pc?.change1y ?? item.change1y ?? null,
+              change3y: pc?.change3y ?? item.change3y ?? null,
+              changeYtd: pc?.changeYtd ?? item.changeYtd ?? null,
+            }
+          })
+
+          cachedScreenerStocks = merged
+          cachedSourceSignature = nextSignature
+          lastStatCheckTime = now
+          return merged
+        }
       }
     } catch (err) {
-      console.warn('Lỗi đọc screener_stocks_snapshot.json fallback:', err)
+      console.warn('Lỗi đọc screener_stocks_snapshot.json fast-path:', err)
     }
   }
 

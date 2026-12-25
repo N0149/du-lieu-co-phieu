@@ -57,6 +57,8 @@ const TRACKED_DATA_TARGETS = [
   'data/pe_pb_vnindex.json',
   'data/ctck_margin_lending.json',
   'data/brokerage_share_hose.json',
+  'data/nghien_cuu_ai_live_prices.json',
+  'data/world_market_snapshot.json',
   'lib/funds-data.ts',
 ];
 
@@ -192,14 +194,43 @@ async function main() {
     process.exit(0);
   }
 
-  // Bước 1: Pull cập nhật mới nhất từ GitHub Actions về
+  // Bước 1: Pull cập nhật mới nhất từ GitHub Actions về (tự dọn rebase dở dang nếu có)
   if (!skipGit) {
-    console.log('\n[Git] Đồng bộ mã nguồn và dữ liệu từ GitHub (git pull --rebase)...');
+    console.log('\n[Git] Đồng bộ mã nguồn và dữ liệu từ GitHub...');
     try {
-      execSync('git pull --autostash --rebase origin main', { cwd: ROOT_DIR, stdio: 'inherit' });
-      console.log('✅ [Git] Đồng bộ nhánh main từ GitHub thành công.');
+      const gitDir = path.join(ROOT_DIR, '.git');
+      const indexLock = path.join(gitDir, 'index.lock');
+      if (fs.existsSync(indexLock)) {
+        const lockAgeMs = Date.now() - fs.statSync(indexLock).mtimeMs;
+        if (lockAgeMs > 30 * 60 * 1000) {
+          console.warn('⚠️ [Git] Phát hiện file .git/index.lock bị kẹt quá 30 phút -> tự động dọn sạch.');
+          fs.unlinkSync(indexLock);
+        }
+      }
+      if (
+        fs.existsSync(path.join(gitDir, 'rebase-merge')) ||
+        fs.existsSync(path.join(gitDir, 'rebase-apply'))
+      ) {
+        console.warn('⚠️ [Git] Phát hiện phiên rebase bị treo từ lần trước -> tự động hủy sạch.');
+        spawnSync('git', ['rebase', '--abort'], { cwd: ROOT_DIR, stdio: 'inherit' });
+      }
+      if (fs.existsSync(path.join(gitDir, 'MERGE_HEAD'))) {
+        spawnSync('git', ['merge', '--abort'], { cwd: ROOT_DIR, stdio: 'inherit' });
+      }
+
+      execSync('git fetch origin main', { cwd: ROOT_DIR, stdio: 'inherit' });
+      try {
+        execSync('git pull --autostash --rebase -X ours origin main', {
+          cwd: ROOT_DIR,
+          stdio: 'inherit',
+        });
+        console.log('✅ [Git] Đồng bộ nhánh main từ GitHub thành công.');
+      } catch (pullErr) {
+        console.warn('⚠️ [Git] Rebase trước khi đồng bộ gặp xung đột -> hủy rebase để đồng bộ tiếp:', pullErr.message);
+        spawnSync('git', ['rebase', '--abort'], { cwd: ROOT_DIR, stdio: 'inherit' });
+      }
     } catch (err) {
-      console.warn('⚠️ [Git] Cảnh báo khi git pull: ' + err.message);
+      console.warn('⚠️ [Git] Cảnh báo khi git fetch/pull: ' + err.message);
     }
   }
 
@@ -230,14 +261,16 @@ async function main() {
   // Bước 9b: Biên dịch lại Snapshot Bộ lọc Cổ phiếu (/bo-loc & MCP) khớp dữ liệu mới nhất
   runCommand('node', ['scripts/sync-screener-snapshot.mjs'], 'Biên dịch Snapshot Bộ lọc Cổ phiếu (screener_stocks_snapshot.json)');
 
+  // Bước 9b2: Đồng bộ snapshot giá đóng cửa mới nhất cho Kho Nghiên cứu AI (/nghien-cuu-ai SSR)
+  runCommand('node', ['scripts/sync-nghien-cuu-ai-prices.mjs'], 'Đồng bộ Snapshot giá Kho Nghiên cứu AI (nghien_cuu_ai_live_prices.json)');
+
   // Bước 9c: Dữ liệu Ngành Điện NSMO & Hồ chứa EAV (hàng ngày, chạy nhanh ~5s)
   const pyBin = process.platform === 'win32' ? 'python' : 'python3';
   runCommand(pyBin, ['scripts/sync_nganh_dien_offline.py'], 'Đồng bộ Ngành Điện NSMO & Hồ chứa EAV');
 
-  // Bước 9d: Định giá P/E & P/B VN-Index (định kỳ tuần, chạy khi file cũ >= 6 ngày)
-  if (isFileOlderThanDays('data/pe_pb_vnindex.json', 6)) {
-    runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=pe-pb'], 'Đồng bộ P/E & P/B VN-Index (định kỳ tuần)');
-  }
+  // Bước 9d: Định giá P/E & P/B VN-Index & Đánh giá Ngành ICB (hàng ngày sau phiên để luôn khớp ngày giao dịch)
+  runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=pe-pb'], 'Đồng bộ P/E & P/B VN-Index hàng ngày');
+  runCommand('node', ['scripts/sync-industry-data.mjs'], 'Đồng bộ Đánh giá Ngành ICB hàng ngày');
 
   // Bước 9e: Margin 41 CTCK & Thị phần môi giới HOSE (định kỳ quý, kiểm tra lại nếu file cũ >= 25 ngày)
   if (
@@ -247,10 +280,7 @@ async function main() {
     runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=ctck'], 'Đồng bộ Margin CTCK & Thị phần HOSE (định kỳ quý)');
   }
 
-  // Bước 9f: Các bộ dữ liệu theo tuần (Ngành ICB, Vĩ mô, Thủy sản) — chỉ chạy khi file cũ >= 6 ngày để giữ tốc độ
-  if (isFileOlderThanDays('data/industry/sector_icb_summary.json', 6)) {
-    runCommand('node', ['scripts/sync-industry-data.mjs'], 'Đồng bộ Đánh giá Ngành ICB (định kỳ tuần)');
-  }
+  // Bước 9f: Các bộ dữ liệu theo tuần (Vĩ mô, Thủy sản) — chỉ chạy khi file cũ >= 6 ngày để giữ tốc độ
   if (isFileOlderThanDays('data/macro/summary.json', 6)) {
     runCommand('node', ['scripts/sync-macro-data.mjs'], 'Đồng bộ Kinh tế Vĩ mô (định kỳ tuần)');
   }
@@ -269,37 +299,45 @@ async function main() {
     }, null, 2), 'utf-8');
   } catch (e) {}
 
-  // Bước 8: Git Commit & Push dữ liệu sạch lên GitHub
+  // Bước 11: Git Commit & Push dữ liệu sạch lên GitHub (chống kẹt xung đột JSON với GitHub Actions)
   if (!skipGit) {
     console.log('\n[Git] Kiểm tra và đẩy dữ liệu mới lên GitHub...');
+    let hasStagedChanges = false;
     try {
-      // Chỉ add các mục dữ liệu xác định
       for (const target of TRACKED_DATA_TARGETS) {
         if (fs.existsSync(path.join(ROOT_DIR, target))) {
           spawnSync('git', ['add', '-f', target], { cwd: ROOT_DIR });
         }
       }
-
-      // Kiểm tra có thay đổi nào trong staged không
-      const stagedDiff = execSync('git diff --cached --quiet', { cwd: ROOT_DIR, stdio: 'pipe' });
+      execSync('git diff --cached --quiet', { cwd: ROOT_DIR, stdio: 'pipe' });
       console.log('ℹ️ [Git] Không có dữ liệu mới cần commit.');
-    } catch (diffErr) {
-      // exit code 1 nghĩa là CÓ thay đổi staged -> commit & push
+    } catch {
+      hasStagedChanges = true;
+    }
+
+    if (hasStagedChanges) {
       try {
         const timestamp = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
         const commitMsg = `chore(local-sync): auto update market, maritime & drive data (${timestamp})`;
         execSync(`git commit -m "${commitMsg}"`, { cwd: ROOT_DIR, stdio: 'inherit' });
         console.log(`✅ [Git] Đã commit dữ liệu mới: ${commitMsg}`);
 
-        // Kéo rebase nhẹ lần cuối trước khi push
+        // Đồng bộ với origin/main: giữ nguyên các file chỉ có trên GitHub Actions (ví dụ bctc_cloud_status.json)
+        // và ưu tiên phiên bản snapshot vừa cào mới nhất tại local nếu hai bên cùng chạm 1 file JSON.
+        execSync('git fetch origin main', { cwd: ROOT_DIR, stdio: 'inherit' });
         try {
-          execSync('git pull --autostash --rebase origin main', { cwd: ROOT_DIR, stdio: 'inherit' });
-        } catch (_) {}
+          execSync('git rebase --autostash -X theirs origin/main', { cwd: ROOT_DIR, stdio: 'inherit' });
+        } catch (rebaseErr) {
+          console.warn('⚠️ [Git] Rebase gặp xung đột (ví dụ file nhị phân .db) -> chuyển sang merge -X ours an toàn...');
+          spawnSync('git', ['rebase', '--abort'], { cwd: ROOT_DIR, stdio: 'inherit' });
+          execSync('git merge --no-edit -X ours origin/main', { cwd: ROOT_DIR, stdio: 'inherit' });
+        }
 
         execSync('git push origin main', { cwd: ROOT_DIR, stdio: 'inherit' });
         console.log('🚀 [Git] ĐÃ PUSH THÀNH CÔNG DỮ LIỆU MỚI LÊN GITHUB REPOSITORY!');
       } catch (pushErr) {
         console.error('❌ [Git] Lỗi khi commit/push:', pushErr.message);
+        process.exitCode = 1;
       }
     }
   }
