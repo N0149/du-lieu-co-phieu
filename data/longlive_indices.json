@@ -1,76 +1,76 @@
 {
- "updated": "2026-12-22T20:26:38",
+ "updated": "2026-12-25T20:25:55",
  "items": [
   {
    "id": "VNINDEX",
    "label": "VN-Index (HOSE)",
-   "price": 1619.59,
-   "chg": 0.06,
-   "d": "2026-12-22",
+   "price": 1573.14,
+   "chg": 0.13,
+   "d": "2026-12-25",
    "unit": ""
   },
   {
    "id": "VN30",
    "label": "VN30",
-   "price": 1712.07,
-   "chg": 0.18,
-   "d": "2026-12-22",
+   "price": 1667.97,
+   "chg": 0.4,
+   "d": "2026-12-25",
    "unit": ""
   },
   {
    "id": "HNXINDEX",
    "label": "HNX-Index",
-   "price": 244.24,
-   "chg": 2.33,
-   "d": "2026-12-22",
+   "price": 245.72,
+   "chg": 0.61,
+   "d": "2026-12-23",
    "unit": ""
   },
   {
    "id": "UPCOMINDEX",
    "label": "UPCOM",
-   "price": 120.35,
-   "chg": 0.84,
-   "d": "2026-12-22",
+   "price": 120.56,
+   "chg": 0.47,
+   "d": "2026-12-25",
    "unit": ""
   },
   {
    "id": "GOLD",
    "label": "Vàng",
-   "price": 3589.8,
-   "chg": -1.27,
-   "d": "2026-12-22",
+   "price": 3646.7,
+   "chg": 0.78,
+   "d": "2026-12-24",
    "unit": "USD/oz"
   },
   {
    "id": "BRENT",
    "label": "Dầu Brent",
-   "price": 91.53,
-   "chg": 1.02,
-   "d": "2026-12-22",
+   "price": 90.8,
+   "chg": 0.17,
+   "d": "2026-12-24",
    "unit": "USD/thùng"
   },
   {
    "id": "WTI",
    "label": "Dầu WTI",
-   "price": 84.51,
-   "chg": 3.14,
-   "d": "2026-12-22",
+   "price": 80.93,
+   "chg": -0.44,
+   "d": "2026-12-24",
    "unit": "USD/thùng"
   },
   {
    "id": "USDVND",
    "label": "USD/VND",
-   "price": 26100.0,
-   "chg": 0.21,
-   "d": "2026-12-22",
+   "price": 25990.0,
+   "chg": -0.27,
+   "d": "2026-12-25",
    "unit": "đ"
   },
   {
    "id": "HRC",
    "label": "Thép HRC",
-   "price": 1480.0,
-   "chg": 4.67,
-   "d": "2026-12-22",
+   "price": 1421.0,
+   "chg": 0.35,
+   "d": "2026-12-24",
    "unit": "USD/tấn"
   }
  ]
