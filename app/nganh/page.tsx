@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { IndustryContainer } from '@/components/industry/IndustryContainer'
-import { getIndustryFullData } from '@/lib/industry-service'
+import { getIndustrySsrData } from '@/lib/industry-service'
 
 // Bộ nhớ đệm ISR 30 phút trên VPS (RAM cache trong industry-service tự làm mới theo mtimeMs)
 export const revalidate = 1800
@@ -21,10 +21,10 @@ export default async function IndustryPage() {
   let errorMessage: string | null = null
 
   try {
-    initialData = await getIndustryFullData()
+    initialData = await getIndustrySsrData()
   } catch (err: any) {
     console.error('[IndustryPage SSR] Lỗi tải dữ liệu ngành:', err)
-    errorMessage = err.message || 'Không thể tải dữ liệu ngành'
+    errorMessage = 'Không thể tải dữ liệu ngành lúc này. Vui lòng thử lại sau.'
   }
 
   return (

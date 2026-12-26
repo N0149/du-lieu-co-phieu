@@ -19,8 +19,9 @@ export const metadata: Metadata = {
 export default async function MacroPage() {
   const catalog = getMacroCatalog();
   const summary = getMacroSummary();
-  const defaultSlug = 'dau-tu-toan-xh';
-  const defaultRecord = getMacroIndicator(defaultSlug);
+  const preferredSlug = 'gdp-thuc';
+  const defaultRecord = getMacroIndicator(preferredSlug) || getMacroIndicator('dau-tu-toan-xh');
+  const defaultSlug = defaultRecord?.meta.slug || preferredSlug;
 
   if (!catalog || !defaultRecord) {
     return (

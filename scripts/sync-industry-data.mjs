@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -124,11 +125,6 @@ async function syncIndustryData() {
     JSON.stringify(summary, null, 2),
     'utf-8'
   );
-  fs.writeFileSync(
-    path.join(INDUSTRY_DIR, 'icb-summary.json'),
-    JSON.stringify(summary, null, 2),
-    'utf-8'
-  );
   if (sectorStocks) {
     fs.writeFileSync(
       path.join(INDUSTRY_DIR, 'sector_stocks.json'),
@@ -184,11 +180,6 @@ async function syncIndustryData() {
         JSON.stringify(valData, null, 2),
         'utf-8'
       );
-      fs.writeFileSync(
-        path.join(INDUSTRY_DIR, 'sector-valuation-overview.json'),
-        JSON.stringify(valData, null, 2),
-        'utf-8'
-      );
       console.log(`   ✅ Đã lưu sector_valuation_overview.json (${valData.sectors?.length || 0} ngành)`);
     } else {
       console.warn(`   ⚠️ API sector-valuation trả về status ${valRes.status}`);
@@ -238,11 +229,6 @@ async function syncIndustryData() {
         JSON.stringify(benchData, null, 2),
         'utf-8'
       );
-      fs.writeFileSync(
-        path.join(INDUSTRY_DIR, 'banking-industry-benchmark.json'),
-        JSON.stringify(benchData, null, 2),
-        'utf-8'
-      );
       console.log('   ✅ Đã lưu banking_benchmark.json (Cơ cấu cho vay 27 ngân hàng)');
     }
   } catch (err) {
@@ -274,6 +260,65 @@ async function syncIndustryData() {
     }
   } catch (err) {
     console.warn('   ⚠️ Không tải được manifest:', err.message);
+  }
+
+  // 6. Biên dịch sẵn KQKD quý gần nhất từng mã từ SQLite sang stock_kqkd_latest.json (< 2ms load cho /nganh SSR)
+  try {
+    const dbPath = path.join(ROOT_DIR, 'data', 'financial_statements.db');
+    const marketKqkdPath = path.join(KQKD_DIR, 'market.json');
+    if (fs.existsSync(dbPath) && fs.existsSync(marketKqkdPath)) {
+      const marketKqkd = JSON.parse(fs.readFileSync(marketKqkdPath, 'utf-8'));
+      const targetQuarterIso = marketKqkd.quarters?.at(-1) || '';
+      const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
+      const rows = db
+        .prepare("SELECT symbol, fiscal_dates, kqkd FROM financial_statements WHERE period_type = 'quarter'")
+        .all();
+      const items = {};
+      for (const row of rows) {
+        const sym = String(row.symbol || '').toUpperCase().trim();
+        if (!sym) continue;
+        try {
+          const dates = JSON.parse(row.fiscal_dates);
+          if (!Array.isArray(dates) || dates.length === 0) continue;
+          let dateIdx = targetQuarterIso ? dates.lastIndexOf(targetQuarterIso) : -1;
+          if (dateIdx < 0) dateIdx = dates.length - 1;
+          const kqkd = JSON.parse(row.kqkd);
+          if (!Array.isArray(kqkd)) continue;
+          const extractVal = (r) => {
+            const idx = r.length - dates.length + dateIdx;
+            if (idx < 0 || idx >= r.length) return null;
+            const v = Number(r[idx]);
+            return Number.isFinite(v) ? v / 1e9 : null;
+          };
+          let rev = null, revP = 99, lnst = null, lnstP = 99;
+          for (const r of kqkd) {
+            if (!Array.isArray(r) || r.length < dates.length) continue;
+            const label = String(r[0] || '').trim().toLowerCase();
+            if (!label) continue;
+            if (label === 'doanh thu thuần về bán hàng và cung cấp dịch vụ') { const v = extractVal(r); if (v !== null && revP > 1) { rev = v; revP = 1; } }
+            else if (label === 'tổng thu nhập hoạt động') { const v = extractVal(r); if (v !== null && revP > 2) { rev = v; revP = 2; } }
+            else if (label === 'doanh thu thuần về hoạt động kinh doanh' || label === 'doanh thu hoạt động') { const v = extractVal(r); if (v !== null && revP > 3) { rev = v; revP = 3; } }
+            else if (label.startsWith('doanh thu thuần') && revP > 4) { const v = extractVal(r); if (v !== null) { rev = v; revP = 4; } }
+            if (label === 'lợi nhuận sau thuế thu nhập doanh nghiệp') { const v = extractVal(r); if (v !== null && lnstP > 1) { lnst = v; lnstP = 1; } }
+            else if (label === 'lợi nhuận sau thuế của cổ đông công ty mẹ' && lnstP > 2) { const v = extractVal(r); if (v !== null) { lnst = v; lnstP = 2; } }
+          }
+          if (rev !== null || lnst !== null) {
+            items[sym] = [rev !== null ? Math.round(rev * 10) / 10 : 0, lnst !== null ? Math.round(lnst * 10) / 10 : 0];
+          }
+        } catch {}
+      }
+      db.close();
+      const outPath = path.join(INDUSTRY_DIR, 'stock_kqkd_latest.json');
+      fs.writeFileSync(
+        `${outPath}.tmp`,
+        JSON.stringify({ quarter: targetQuarterIso, generatedAt: new Date().toISOString(), count: Object.keys(items).length, items }),
+        'utf-8'
+      );
+      fs.renameSync(`${outPath}.tmp`, outPath);
+      console.log(`   ✅ Đã biên dịch stock_kqkd_latest.json (${Object.keys(items).length} mã, kỳ ${targetQuarterIso})`);
+    }
+  } catch (err) {
+    console.warn('   ⚠️ Không biên dịch được stock_kqkd_latest.json:', err.message);
   }
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(2);

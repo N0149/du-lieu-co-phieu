@@ -181,22 +181,25 @@ export function StockEvaluationHeader({
     }
   }, [ticker, useSharedSource])
 
-  // 1b. Khối lượng giao dịch bình quân 15 ngày (KLGD TB15D) — ưu tiên tính trực tiếp từ sharedCandles
-  const [vol15d, setVol15d] = React.useState<number | null>(evaluationData?.metrics?.volume10d ?? null)
+  // 1b. Khối lượng giao dịch bình quân 15 phiên (KLGD TB15D) — ưu tiên tính chính xác 15 phiên từ sharedCandles, fallback volume10d
+  const [volAvgState, setVolAvgState] = React.useState<{ value: number | null; days: 15 | 10 }>({
+    value: evaluationData?.metrics?.volume10d ?? null,
+    days: 10,
+  })
 
   React.useEffect(() => {
-    if (evaluationData?.metrics?.volume10d && evaluationData.metrics.volume10d > 0) {
-      setVol15d(evaluationData.metrics.volume10d)
-      return
-    }
     if (sharedCandles && sharedCandles.length > 0) {
       const last15 = sharedCandles.slice(-15)
       const sum = last15.reduce((acc, p) => acc + (Number(p.volume) || 0), 0)
       const avg = Math.round(sum / last15.length)
       if (avg > 0) {
-        setVol15d(avg)
+        setVolAvgState({ value: avg, days: 15 })
         return
       }
+    }
+    if (evaluationData?.metrics?.volume10d && evaluationData.metrics.volume10d > 0) {
+      setVolAvgState({ value: evaluationData.metrics.volume10d, days: 10 })
+      return
     }
     if (useSharedSource) return
     // Fallback nếu component dùng độc lập
@@ -209,7 +212,7 @@ export function StockEvaluationHeader({
         if (last15.length > 0) {
           const sum = last15.reduce((acc: number, p: any) => acc + (Number(p.volume) || 0), 0)
           const avg = Math.round(sum / last15.length)
-          if (avg > 0) setVol15d(avg)
+          if (avg > 0) setVolAvgState({ value: avg, days: 15 })
         }
       })
       .catch(() => {})
@@ -232,18 +235,15 @@ export function StockEvaluationHeader({
       ? Number(currentPrice).toLocaleString('vi-VN', { maximumFractionDigits: 0 })
       : '—'
 
-  // Biến động trong phiên
+  // Biến động trong phiên (đồng nhất sang VNĐ khớp với thị giá đang hiển thị VNĐ, ví dụ +1.600 đ thay vì +1,60)
   const changeVal = liveData.change ?? evaluationData?.priceChange ?? 0
   const changePct = liveData.changePct ?? evaluationData?.priceChangePct ?? 0
 
   const isDown = changeVal < 0 || changePct < 0
   const isUp = changeVal > 0 || changePct > 0
 
-  // Định dạng hiển thị biến động giá tuyệt đối: e.g. -1,30 hoặc +0,50 hoặc 0,00
-  const changeDisplay = (isUp ? '+' : '') + Number(changeVal).toLocaleString('vi-VN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+  const changeVnd = Math.round(Number(changeVal) * 1000)
+  const changeDisplay = `${isUp ? '+' : ''}${changeVnd.toLocaleString('vi-VN')} đ`
 
   // Ngày chốt phiên
   const dateDisplay = liveData.tradingDate || evaluationData?.tradingDate || priceChanges.lastDate
@@ -292,8 +292,9 @@ export function StockEvaluationHeader({
       ? peVal / (1 - ktplRate / 100)
       : null
 
-  // KLGD TB15D
-  const vol10dVal = vol15d ?? m?.volume10d ?? null
+  // KLGD TB15D (hoặc TB10D khi fallback)
+  const vol10dVal = volAvgState.value ?? m?.volume10d ?? null
+  const volAvgLabel = volAvgState.days === 15 ? 'KLGD TB15D' : 'KLGD TB10D'
   const volDisplay = formatVolumeTcbs(vol10dVal)
 
   // EPS
@@ -335,7 +336,7 @@ export function StockEvaluationHeader({
     },
 
     // Hàng 2
-    { label: 'KLGD TB15D', value: volDisplay },
+    { label: volAvgLabel, value: volDisplay },
     { label: 'EPS', value: epsDisplay },
     { label: 'P/B (D)', value: pbDisplay },
 
@@ -414,9 +415,9 @@ export function StockEvaluationHeader({
     },
     {
       id: 'vol15d',
-      label: 'KLGD TB15D',
+      label: volAvgLabel,
       value: volDisplay,
-      tooltip: 'Khối lượng giao dịch khớp lệnh trung bình 15 phiên gần nhất',
+      tooltip: `Khối lượng giao dịch khớp lệnh trung bình ${volAvgState.days} phiên gần nhất`,
     },
     {
       id: 'shares',

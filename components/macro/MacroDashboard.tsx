@@ -26,6 +26,10 @@ import {
   ResponsiveContainer,
   AreaChart,
   Area,
+  BarChart,
+  Bar,
+  Cell,
+  ReferenceLine,
   XAxis,
   YAxis,
   Tooltip,
@@ -80,14 +84,16 @@ const VALUE_TYPE_LABELS: Record<string, string> = {
 
 const FEATURED_KPI_SLUGS = [
   'gdp-thuc',
-  'cpi',
+  'chi-so-gia-cpi',
   'tin-dung',
-  'xuat-nhap-khau',
-  'fdi',
-  'pmi',
+  'can-can-xuat-nhap-khau',
+  'pmi-san-xuat',
   'cung-tien',
-  'lai-suat-lien-ngan-hang',
 ];
+
+function isValidDataset(ds: any): boolean {
+  return Boolean(ds && Array.isArray(ds.headers) && ds.headers.length > 0 && Array.isArray(ds.parent) && ds.parent.length > 0);
+}
 
 function escapeCsvCell(val: string): string {
   return `"${String(val).replace(/"/g, '""')}"`;
@@ -112,6 +118,13 @@ export function MacroDashboard({
   const [selectedMetricId, setSelectedMetricId] = useState<string | null>(null);
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const recordCacheRef = useRef<Map<string, MacroRecord>>(new Map([[initialSlug, initialRecord]]));
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   // Chọn 6 thẻ KPI nổi bật từ initialSummary (tận dụng dữ liệu tóm tắt đã load SSR)
   const featuredKpis = useMemo(() => {
@@ -161,10 +174,54 @@ export function MacroDashboard({
     return Array.from(map.values());
   }, [initialCatalog, searchQuery]);
 
-  // Đổi chỉ tiêu vĩ mô khi click ở sidebar / KPI Strip hoặc từ URL query
+  const applyLoadedRecord = useCallback(
+    (slug: string, data: MacroRecord, syncUrl: boolean) => {
+      const validTfs = Object.keys(data.datasets || {}).filter((tf) =>
+        Object.values(data.datasets?.[tf] || {}).some((ds) => isValidDataset(ds))
+      );
+      const nextTf = validTfs.includes(data.meta.defaultTimeFrame)
+        ? data.meta.defaultTimeFrame
+        : validTfs[0] || data.meta.defaultTimeFrame;
+      const validVts = Object.keys(data.datasets?.[nextTf] || {}).filter((vt) =>
+        isValidDataset(data.datasets?.[nextTf]?.[vt])
+      );
+      const nextVt = validVts.includes(data.meta.defaultValueType)
+        ? data.meta.defaultValueType
+        : validVts[0] || data.meta.defaultValueType;
+
+      setCurrentSlug(slug);
+      setCurrentRecord(data);
+      setTimeFrame(nextTf);
+      setValueType(nextVt);
+      setSelectedMetricId(null);
+      setTableSearch('');
+
+      if (syncUrl && typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (slug === initialSlug) {
+          url.searchParams.delete('chi-tieu');
+        } else {
+          url.searchParams.set('chi-tieu', slug);
+        }
+        window.history.replaceState({}, '', url.toString());
+      }
+    },
+    [initialSlug]
+  );
+
+  // Đổi chỉ tiêu vĩ mô khi click ở sidebar / KPI Strip hoặc từ URL query (có RAM cache client 0ms)
   const handleSelectIndicator = useCallback(
     async (slug: string, syncUrl = true) => {
       if (slug === currentSlug) return;
+
+      const cached = recordCacheRef.current.get(slug);
+      if (cached) {
+        abortRef.current?.abort();
+        setLoadingSlug(null);
+        setErrorMsg(null);
+        applyLoadedRecord(slug, cached, syncUrl);
+        return;
+      }
 
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -179,31 +236,8 @@ export function MacroDashboard({
           throw new Error(`Không thể tải dữ liệu chỉ tiêu (HTTP ${res.status})`);
         }
         const data: MacroRecord = await res.json();
-        const availableTfs = Object.keys(data.datasets || {});
-        const nextTf = data.datasets?.[data.meta.defaultTimeFrame]
-          ? data.meta.defaultTimeFrame
-          : availableTfs[0] || data.meta.defaultTimeFrame;
-        const availableVts = Object.keys(data.datasets?.[nextTf] || {});
-        const nextVt = data.datasets?.[nextTf]?.[data.meta.defaultValueType]
-          ? data.meta.defaultValueType
-          : availableVts[0] || data.meta.defaultValueType;
-
-        setCurrentSlug(slug);
-        setCurrentRecord(data);
-        setTimeFrame(nextTf);
-        setValueType(nextVt);
-        setSelectedMetricId(null);
-        setTableSearch('');
-
-        if (syncUrl && typeof window !== 'undefined') {
-          const url = new URL(window.location.href);
-          if (slug === initialSlug) {
-            url.searchParams.delete('chi-tieu');
-          } else {
-            url.searchParams.set('chi-tieu', slug);
-          }
-          window.history.replaceState({}, '', url.toString());
-        }
+        recordCacheRef.current.set(slug, data);
+        applyLoadedRecord(slug, data, syncUrl);
       } catch (err: any) {
         if (err?.name === 'AbortError') return;
         console.error('Lỗi tải chỉ tiêu vĩ mô:', err);
@@ -214,7 +248,7 @@ export function MacroDashboard({
         }
       }
     },
-    [currentSlug, initialSlug]
+    [currentSlug, applyLoadedRecord]
   );
 
   // Hỗ trợ deep-link URL (?chi-tieu=gdp-thuc)
@@ -230,24 +264,26 @@ export function MacroDashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  // Danh sách khung thời gian & kiểu giá trị thực tế có trong dataset
+  // Danh sách khung thời gian & kiểu giá trị thực tế có dữ liệu (loại bỏ dataset rỗng như yearly:qoq)
   const availableTimeFrames = useMemo(() => {
-    const datasetKeys = Object.keys(currentRecord.datasets || {});
-    const ordered = currentRecord.meta.supportedTimeFrames.filter((tf) => datasetKeys.includes(tf));
-    return ordered.length > 0 ? ordered : datasetKeys;
+    const validKeys = Object.keys(currentRecord.datasets || {}).filter((tf) =>
+      Object.values(currentRecord.datasets?.[tf] || {}).some((ds) => isValidDataset(ds))
+    );
+    const ordered = currentRecord.meta.supportedTimeFrames.filter((tf) => validKeys.includes(tf));
+    return ordered.length > 0 ? ordered : validKeys;
   }, [currentRecord]);
 
   const effectiveTimeFrame = useMemo(() => {
-    if (currentRecord.datasets?.[timeFrame]) return timeFrame;
+    if (availableTimeFrames.includes(timeFrame)) return timeFrame;
     return availableTimeFrames[0] || timeFrame;
-  }, [currentRecord, timeFrame, availableTimeFrames]);
+  }, [availableTimeFrames, timeFrame]);
 
   const availableValueTypes = useMemo(() => {
     const tfData = currentRecord.datasets?.[effectiveTimeFrame];
     if (!tfData) return [];
-    const keys = Object.keys(tfData);
-    const ordered = currentRecord.meta.supportedValueTypes.filter((vt) => keys.includes(vt));
-    return ordered.length > 0 ? ordered : keys;
+    const validKeys = Object.keys(tfData).filter((vt) => isValidDataset(tfData[vt]));
+    const ordered = currentRecord.meta.supportedValueTypes.filter((vt) => validKeys.includes(vt));
+    return ordered.length > 0 ? ordered : validKeys;
   }, [currentRecord, effectiveTimeFrame]);
 
   const effectiveValueType = useMemo(() => {
@@ -257,7 +293,8 @@ export function MacroDashboard({
 
   const handleTimeFrameChange = (tf: string) => {
     setTimeFrame(tf);
-    const nextVts = Object.keys(currentRecord.datasets?.[tf] || {});
+    const tfData = currentRecord.datasets?.[tf] || {};
+    const nextVts = Object.keys(tfData).filter((vt) => isValidDataset(tfData[vt]));
     if (nextVts.length > 0 && !nextVts.includes(valueType)) {
       setValueType(nextVts.includes('value') ? 'value' : nextVts[0]);
     }
@@ -325,12 +362,22 @@ export function MacroDashboard({
     return rows;
   }, [activeDataset, tableSearch]);
 
-  // Dữ liệu cho biểu đồ Recharts (lấy theo dòng được chọn hoặc dòng đầu tiên)
+  // Dữ liệu cho biểu đồ Recharts (tự động chọn dòng đầu tiên có dữ liệu gần nhất khác null, tránh dòng null như SBV-Bills)
   const chartData = useMemo(() => {
     if (!tableRows.length || !headers.length) return null;
+    const dataRows = tableRows.filter((r) => !r.isParentTitle && r.data.length > 0);
+    if (dataRows.length === 0) return null;
+
     const targetRow = selectedMetricId
-      ? tableRows.find((r) => r.id === selectedMetricId && !r.isParentTitle)
-      : tableRows.find((r) => !r.isParentTitle && r.data.length > 0);
+      ? dataRows.find((r) => r.id === selectedMetricId) || dataRows[0]
+      : dataRows.find(
+          (r) =>
+            (r.name.includes('Bơm/hút ròng') || r.name.toLowerCase() === currentRecord.meta.name.toLowerCase()) &&
+            r.data[0]?.[1] !== null
+        ) ||
+        dataRows.find((r) => r.data[0]?.[1] !== null) ||
+        dataRows.find((r) => r.data.some((pt) => pt[1] !== null)) ||
+        dataRows[0];
 
     if (!targetRow || !targetRow.data) return null;
 
@@ -345,14 +392,18 @@ export function MacroDashboard({
           value: item[1] !== null ? Number(item[1]) : null,
         };
       })
-      .filter((p) => p.value !== null)
+      .filter((p) => p.value !== null && Number.isFinite(p.value))
       .reverse(); // Đảo lại theo thứ tự thời gian từ quá khứ đến hiện tại
 
+    const hasNegative = points.some((p) => (p.value ?? 0) < 0);
+
     return {
+      metricId: targetRow.id,
       metricName: targetRow.name,
       points,
+      hasNegative,
     };
-  }, [tableRows, headers, selectedMetricId, effectiveTimeFrame]);
+  }, [tableRows, headers, selectedMetricId, effectiveTimeFrame, currentRecord.meta.name]);
 
   // Xuất file CSV (escape chuẩn RFC-4180)
   const handleExportCsv = () => {
@@ -652,55 +703,105 @@ export function MacroDashboard({
             <div className="relative h-64 sm:h-72 w-full">
               <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData.points} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="macroGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
-                  <XAxis
-                    dataKey="period"
-                    stroke="#64748b"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={{ stroke: '#ffffff15' }}
-                  />
-                  <YAxis
-                    stroke="#64748b"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={{ stroke: '#ffffff15' }}
-                    tickFormatter={(val) =>
-                      isGrowthMode
-                        ? `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(val)}%`
-                        : new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(val)
-                    }
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#14171f',
-                      borderColor: '#ffffff20',
-                      borderRadius: '8px',
-                      color: '#F0F3F6',
-                      fontSize: '12px',
-                    }}
-                    formatter={(val: any) => [
-                      formatMacroValue(Number(val), effectiveUnit),
-                      chartData.metricName,
-                    ]}
-                    labelFormatter={(label) => `Kỳ: ${label}`}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#10b981"
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#macroGradient)"
-                  />
-                </AreaChart>
+                {chartData.hasNegative ? (
+                  <BarChart data={chartData.points} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                    <XAxis
+                      dataKey="period"
+                      stroke="#64748b"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={{ stroke: '#ffffff15' }}
+                    />
+                    <YAxis
+                      stroke="#64748b"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={{ stroke: '#ffffff15' }}
+                      tickFormatter={(val) =>
+                        isGrowthMode
+                          ? `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(val)}%`
+                          : new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(val)
+                      }
+                    />
+                    <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="3 3" strokeOpacity={0.6} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#14171f',
+                        borderColor: '#ffffff20',
+                        borderRadius: '8px',
+                        color: '#F0F3F6',
+                        fontSize: '12px',
+                      }}
+                      formatter={(val: any) => [
+                        formatMacroValue(Number(val), effectiveUnit),
+                        chartData.metricName,
+                      ]}
+                      labelFormatter={(label) => `Kỳ: ${label}`}
+                    />
+                    <Bar dataKey="value" radius={[3, 3, 0, 0]} maxBarSize={28}>
+                      {chartData.points.map((pt, idx) => (
+                        <Cell key={idx} fill={(pt.value ?? 0) >= 0 ? '#10b981' : '#f43f5e'} fillOpacity={0.85} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                ) : (
+                  <AreaChart data={chartData.points} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="macroGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                    <XAxis
+                      dataKey="period"
+                      stroke="#64748b"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={{ stroke: '#ffffff15' }}
+                    />
+                    <YAxis
+                      stroke="#64748b"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={{ stroke: '#ffffff15' }}
+                      tickFormatter={(val) =>
+                        isGrowthMode
+                          ? `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(val)}%`
+                          : new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(val)
+                      }
+                    />
+                    {currentRecord.meta.slug === 'pmi-san-xuat' && (
+                      <ReferenceLine y={50} stroke="#f59e0b" strokeDasharray="4 4" strokeOpacity={0.75} />
+                    )}
+                    {isGrowthMode && (
+                      <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="3 3" strokeOpacity={0.5} />
+                    )}
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#14171f',
+                        borderColor: '#ffffff20',
+                        borderRadius: '8px',
+                        color: '#F0F3F6',
+                        fontSize: '12px',
+                      }}
+                      formatter={(val: any) => [
+                        formatMacroValue(Number(val), effectiveUnit),
+                        chartData.metricName,
+                      ]}
+                      labelFormatter={(label) => `Kỳ: ${label}`}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke="#10b981"
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#macroGradient)"
+                    />
+                  </AreaChart>
+                )}
               </ResponsiveContainer>
             </div>
           </div>

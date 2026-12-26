@@ -13,12 +13,16 @@ interface IndustryExclusionBarProps {
   excludedSymbols: string[]
   onChange: (symbols: string[]) => void
   allStocks?: StockSearchItem[]
+  onNeedMeta?: () => void
+  isLoadingMeta?: boolean
 }
 
 export function IndustryExclusionBar({
   excludedSymbols,
   onChange,
   allStocks = [],
+  onNeedMeta,
+  isLoadingMeta = false,
 }: IndustryExclusionBarProps) {
   const [inputValue, setInputValue] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -42,6 +46,7 @@ export function IndustryExclusionBar({
 
   // Thêm một mã vào danh sách loại trừ
   const addStock = (sym: string) => {
+    onNeedMeta?.()
     const s = sym.toUpperCase().trim()
     if (!s || excludedSymbols.includes(s)) return
     onChange([...excludedSymbols, s])
@@ -57,6 +62,7 @@ export function IndustryExclusionBar({
 
   // Bật/tắt nhanh toàn bộ nhóm Vin
   const toggleVinGroup = () => {
+    onNeedMeta?.()
     if (isVinFullyExcluded) {
       // Bỏ nhóm Vin
       onChange(excludedSymbols.filter((s) => !VIN_GROUP_SYMBOLS.includes(s)))
@@ -154,9 +160,12 @@ export function IndustryExclusionBar({
               setIsDropdownOpen(true)
               setHighlightIdx(-1)
             }}
-            onFocus={() => setIsDropdownOpen(true)}
+            onFocus={() => {
+              onNeedMeta?.()
+              setIsDropdownOpen(true)
+            }}
             onKeyDown={handleKeyDown}
-            placeholder="Tìm mã…"
+            placeholder={isLoadingMeta ? 'Đang nạp…' : 'Tìm mã…'}
             maxLength={8}
             className="h-7 w-24 rounded-lg border border-amber-500/30 bg-[#12151c]/80 px-2.5 text-xs font-semibold text-[#F0F3F6] placeholder-amber-200/40 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400 sm:w-28"
           />

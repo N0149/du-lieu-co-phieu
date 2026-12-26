@@ -240,7 +240,7 @@ const MACRO_INDICATORS = [
     defaultValueType: 'value',
     supportedTimeFrames: ['monthly', 'quarterly', 'yearly'],
     supportedValueTypes: ['value', 'yoy'],
-    unit: 'Nghìn tỷ VND',
+    unit: 'Tỷ VND',
     description: 'Tổng mức bán lẻ hàng hóa và doanh thu dịch vụ tiêu dùng.',
   },
 
@@ -367,8 +367,13 @@ async function syncAllMacro() {
     for (const tf of item.supportedTimeFrames) {
       datasets[tf] = {};
       for (const vt of item.supportedValueTypes) {
+        // Không gọi QoQ cho khung năm (theo năm không có tăng trưởng theo quý)
+        if (tf === 'yearly' && vt === 'qoq') continue;
         try {
           const data = await fetchIndicatorData(item.apiPath, tf, vt);
+          if (!data || !Array.isArray(data.headers) || data.headers.length === 0) {
+            continue;
+          }
           datasets[tf][vt] = data;
 
           // Lấy giá trị mới nhất cho bảng tổng quan (ở cấu hình mặc định)

@@ -5,13 +5,27 @@ import {
   fetchLiveDisclosuresForSymbol,
   getLiveDisclosuresLastUpdated,
 } from '@/lib/disclosures'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:api-disclosures:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { success: false, error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.', data: [] },
+      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } }
+    )
+  }
+
   try {
     const { searchParams } = new URL(request.url)
-    const symbol = searchParams.get('symbol') || searchParams.get('ticker') || ''
+    const rawSymbol = (searchParams.get('symbol') || searchParams.get('ticker') || '').trim().toUpperCase()
+    const symbol = /^[A-Z0-9]{2,6}$/.test(rawSymbol) ? rawSymbol : ''
     const exchange = searchParams.get('exchange') || 'ALL'
     const docType = searchParams.get('docType') || searchParams.get('type') || 'ALL'
     const importantOnly = searchParams.get('important') === 'true' || searchParams.get('important') === '1'
@@ -59,10 +73,10 @@ export async function GET(request: NextRequest) {
         },
       }
     )
-  } catch (err: any) {
+  } catch (err) {
     console.error('[API /api/disclosures] Error:', err)
     return NextResponse.json(
-      { success: false, error: err.message || 'Internal error' },
+      { success: false, error: 'Lỗi khi tải dữ liệu công bố thông tin', data: [] },
       { status: 500 }
     )
   }

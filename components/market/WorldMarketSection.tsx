@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import Link from 'next/link'
 import {
   Globe,
   Coins,
@@ -15,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   LineChart,
+  ArrowUpRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { MarketItem, WorldMarketData } from '@/lib/market-service'
@@ -152,9 +154,19 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-[#9EACB9]">
-              {items.length} mục
-            </span>
+            {isCommodity ? (
+              <Link
+                href="/hang-hoa"
+                className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-bold text-amber-300 hover:bg-amber-500/20 transition-colors"
+              >
+                <span>50+ Hàng hóa</span>
+                <ArrowUpRight className="size-3" />
+              </Link>
+            ) : (
+              <span className="text-[11px] font-medium text-[#9EACB9]">
+                {items.length} mục
+              </span>
+            )}
             {onClose && (
               <button
                 type="button"

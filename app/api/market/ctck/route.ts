@@ -30,14 +30,14 @@ export async function GET(request: Request) {
         headers: { 'Cache-Control': 'private, no-store' },
       }
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error('[CTCK API Error]:', error)
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Không thể tải dữ liệu thống kê CTCK',
+        error: 'Không thể tải dữ liệu thống kê CTCK lúc này.',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
     )
   }
 }

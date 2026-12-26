@@ -47,6 +47,7 @@ import type { AgmReportData } from '@/lib/agm-service'
 import type { BctcReportData } from '@/lib/bctc-service'
 import type { BctnReportData } from '@/lib/bctn-service'
 import { StockEvaluationHeader } from '@/components/stock/StockEvaluationHeader'
+import { QuickTickerSwitcher } from '@/components/stock/QuickTickerSwitcher'
 import { StockRedFlagScanner } from '@/components/stock/StockRedFlagScanner'
 import { StockNowcastCard } from '@/components/stock/StockNowcastCard'
 import { StockSmartMoneyRadar } from '@/components/stock/StockSmartMoneyRadar'
@@ -665,10 +666,12 @@ export function StockDetailView({
   const [gridScope, setGridScope] = useState<'l4' | 'l2'>('l4')
   // Danh sách các tab đã từng được mount (để giữ cache không phải render lại từ đầu)
   const [mountedTabs, setMountedTabs] = useState<Set<StockDetailTab>>(() => new Set([resolveValidTab(initialTab)]))
-  // Tab đang được nạp nội dung (nếu tab đó chưa từng được mount)
-  const [loadingTab, setLoadingTab] = useState<StockDetailTab | null>(null)
-  const switchTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const [loadedArticlesCount, setLoadedArticlesCount] = useState<number | null>(articlesData?.total ?? null)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    setLoadedArticlesCount(articlesData?.total ?? null)
+  }, [stockData.ticker, articlesData?.total])
 
 
   // Quản lý thanh điều hướng tab: hỗ trợ cuộn mượt và nút mũi tên trên mọi kích thước màn hình
@@ -790,7 +793,19 @@ export function StockDetailView({
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
+  // Chỉ nạp trước các tab nhẹ khi rê chuột; TUYỆT ĐỐI không hover-prefetch các tab có quota/nặng (BCTC chi tiết, ĐHĐCĐ, BCTN)
+  // để tránh trừ oan lượt xem hàng ngày và tránh gọi thừa API khi người dùng chỉ lướt chuột qua thanh tab.
   const prefetchTab = useCallback((tabId: StockDetailTab) => {
+    if (
+      tabId === 'bctc' ||
+      tabId === 'bctc-q3' ||
+      tabId === 'bctc-ban-nien' ||
+      tabId === 'bctc-2025' ||
+      tabId === 'agm' ||
+      tabId === 'bctn'
+    ) {
+      return
+    }
     setMountedTabs((prev) => {
       if (prev.has(tabId)) return prev
       return new Set(prev).add(tabId)
@@ -959,9 +974,13 @@ export function StockDetailView({
           ? market.price * 1000
           : null
   const epsVal = evaluationData?.metrics?.eps ?? valuation?.eps ?? null
+  const bvpsVal = evaluationData?.metrics?.bvps ?? valuation?.bvps ?? null
   const basePE = (currentPrice != null && currentPrice > 0 && epsVal != null && epsVal > 0)
     ? currentPrice / epsVal
     : (evaluationData?.metrics?.pe ?? valuation?.pe ?? null)
+  const basePB = (currentPrice != null && currentPrice > 0 && bvpsVal != null && bvpsVal > 0)
+    ? currentPrice / bvpsVal
+    : (evaluationData?.metrics?.pb ?? valuation?.pb ?? null)
 
   const adjustedPE = useMemo(() => {
     if (basePE == null || basePE <= 0 || bonusWelfareRate == null) return null
@@ -1274,13 +1293,14 @@ export function StockDetailView({
       })
     }
 
+    const articlesTotal = loadedArticlesCount ?? articlesData?.total ?? 0
     list.push({
       id: 'articles' as StockDetailTab,
       label: 'Bài Viết & Sự Kiện',
       shortLabel: 'Bài viết',
       icon: Newspaper,
       iconColor: 'text-amber-500',
-      badge: articlesData && articlesData.total > 0 ? `${articlesData.total}` : undefined,
+      badge: articlesTotal > 0 ? `${articlesTotal}` : undefined,
     })
 
     if (ENABLE_COMMUNITY_TAB) {
@@ -1340,7 +1360,7 @@ export function StockDetailView({
     )
 
     return list
-  }, [agmData, articlesData, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, reports.length, ticker])
+  }, [agmData, articlesData, loadedArticlesCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, reports.length, ticker])
 
   return (
     <div className="space-y-5 pb-12 w-full">
@@ -1436,10 +1456,11 @@ export function StockDetailView({
       {/* ── 1. HEADER CÔNG TY & 2. BẢNG TỔNG HỢP KPI (THU GỌN LIỀN MẠCH) ── */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1 className="font-mono text-2xl sm:text-3xl font-black tracking-tight text-foreground">
               {ticker}
             </h1>
+            <QuickTickerSwitcher currentTicker={ticker} />
             {company.exchange && (
               <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-[11px] font-bold text-secondary-foreground uppercase">
                 {company.exchange}
@@ -1473,26 +1494,6 @@ export function StockDetailView({
           sharedCandles={unifiedCandles}
           useSharedSource={true}
         />
-
-        {/* ── 2a. TÍN HIỆU SỚM TRƯỚC BCTC (NOWCAST 4 NGÀNH THỰC ĐỊA: CẢNG / ĐIỆN / THỦY SẢN / HẢI QUAN) ── */}
-        {nowcastSignal && (
-          <StockNowcastCard
-            signal={nowcastSignal}
-            companyName={company.name}
-          />
-        )}
-
-        {/* ── 2b. KIỂM TRA SỨC KHỎE & 6 CỜ RỦI RO CỔ ĐÔNG (100% TỰ ĐỘNG TỪ BCTC + TẢI THẺ ẢNH) ── */}
-        {redFlagScan && (
-          <StockRedFlagScanner
-            result={redFlagScan}
-            isVip={effectiveIsVip}
-            ktplRate={bonusWelfareRate}
-          />
-        )}
-
-        {/* ── 2c. RADAR DÒNG TIỀN THÔNG MINH 90 NGÀY (CTCK REVISION + 73 QUỸ MỞ + NỘI BỘ) ── */}
-        {smartMoneyRadar && <StockSmartMoneyRadar radar={smartMoneyRadar} />}
       </div>
 
       {/* ── 3. THANH ĐIỀU HƯỚNG TAB CHÍNH (TƯƠNG THÍCH MỌI KÍCH THƯỚC MÀN HÌNH TỪ LAPTOP ĐẾN DESKTOP) ── */}
@@ -1521,7 +1522,6 @@ export function StockDetailView({
           {TABS.map((tab) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
-            const isLoadingThisTab = loadingTab === tab.id
             return (
               <button
                 key={tab.id}
@@ -1548,9 +1548,7 @@ export function StockDetailView({
                 {/* Trên màn hình lớn (xl+) hiện tên đầy đủ, trên laptop/màn hình nhỏ hiện tên ngắn gọn để vừa vặn */}
                 <span className="hidden xl:inline">{tab.label}</span>
                 <span className="xl:hidden">{tab.shortLabel}</span>
-                {isLoadingThisTab ? (
-                  <Loader2 className="size-3 animate-spin text-primary-foreground" />
-                ) : tab.badge ? (
+                {tab.badge ? (
                   <span
                     className={cn(
                       'rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase leading-none',
@@ -1589,18 +1587,11 @@ export function StockDetailView({
 
       {/* ── 4. NỘI DUNG TỪNG TAB ── */}
 
-      {/* Khung chờ Skeleton mượt mà hiển thị ngay khi người dùng chuyển sang tab mới chưa từng mở */}
-      {loadingTab === activeTab && (
-        <TabLoadingSkeleton
-          tabLabel={TABS.find((t) => t.id === activeTab)?.label}
-        />
-      )}
-
       {/* ══════════════════════════════════════════════════════════ */}
       {/* TAB 0: TỔNG QUAN & HỒ SƠ DOANH NGHIỆP                      */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('overview') && (
-        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'overview' || loadingTab === 'overview') && "hidden")}>
+        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'overview' && "hidden")}>
           {/* HÀNG 1 (HERO): Đồ Thị Nến Kỹ Thuật (Trái 8/12) & Sổ Lệnh + Khớp Lệnh Đóng Cửa (Phải 4/12) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
             {/* Cột Trái (lg:col-span-8): Đồ Thị Kỹ Thuật Nến */}
@@ -1626,6 +1617,26 @@ export function StockDetailView({
             </div>
           </div>
 
+          {/* HÀNG 1B: TÍN HIỆU THÔNG MINH & SỨC KHỎE NHANH (NOWCAST THỰC ĐỊA + 6 CỜ RỦI RO + RADAR DÒNG TIỀN) */}
+          {(nowcastSignal || redFlagScan || smartMoneyRadar) && (
+            <div className="space-y-2.5">
+              {nowcastSignal && (
+                <StockNowcastCard
+                  signal={nowcastSignal}
+                  companyName={company.name}
+                />
+              )}
+              {redFlagScan && (
+                <StockRedFlagScanner
+                  result={redFlagScan}
+                  isVip={effectiveIsVip}
+                  ktplRate={bonusWelfareRate}
+                />
+              )}
+              {smartMoneyRadar && <StockSmartMoneyRadar radar={smartMoneyRadar} />}
+            </div>
+          )}
+
           {/* HÀNG 2: CẶP CARD TÓM TẮT TÀI CHÍNH NHANH (KẾT QUẢ KINH DOANH & TÀI SẢN/NGUỒN VỐN - CHUẨN FIREANT) */}
           <FinancialOverviewSummaryCards
             ticker={ticker}
@@ -1635,10 +1646,13 @@ export function StockDetailView({
             onViewFullReport={handleOpenFullFinancials}
           />
 
-          {/* HÀNG 3: CẶP BIỂU ĐỒ ĐỊNH GIÁ LỊCH SỬ P/E & P/B SO SÁNH VỚI TRUNG VỊ */}
+          {/* HÀNG 3: CẶP BIỂU ĐỒ ĐỊNH GIÁ LỊCH SỬ P/E & P/B SO SÁNH VỚI TRUNG VỊ (ĐỒNG BỘ GIÁ LIVE) */}
           <StockPePbValuationCharts
             symbol={ticker}
             initialData={valuationHistory}
+            livePe={basePE}
+            livePb={basePB}
+            liveDateIso={unifiedQuote?.tradingDate ?? evaluationData?.tradingDate ?? priceChanges.lastDate}
           />
 
           {/* HÀNG 4: CẶP BIỂU ĐỒ THỊ TRƯỜNG: GIÁ KHUYẾN NGHỊ CTCK & GIAO DỊCH NỘI BỘ */}
@@ -1963,7 +1977,7 @@ export function StockDetailView({
       {/* TAB 2: BIỂU ĐỒ TÀI CHÍNH                                 */}
       {/* ══════════════════════════════════════════════════════════ */}
       {ENABLE_FINANCIAL_CHARTS_TAB && mountedTabs.has('charts') && (
-        <div className={cn("space-y-6 animate-in fade-in-50 duration-200", (activeTab !== 'charts' || loadingTab === 'charts') && "hidden")}>
+        <div className={cn("space-y-6 animate-in fade-in-50 duration-200", activeTab !== 'charts' && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             variant="blur"
@@ -2405,7 +2419,7 @@ export function StockDetailView({
       {/* TAB: GIAO DỊCH NỘI BỘ VÀ CỔ TỨC (CHUẨN 100% LOCAL-FIRST)   */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('dividends') && (
-        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'dividends' || loadingTab === 'dividends') && "hidden")}>
+        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'dividends' && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             variant="blur"
@@ -2439,11 +2453,12 @@ export function StockDetailView({
       {/* TAB 2.5: BÀI VIẾT & SỰ KIỆN DOANH NGHIỆP                  */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('articles') && (
-        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'articles' || loadingTab === 'articles') && "hidden")}>
+        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'articles' && "hidden")}>
           <StockArticlesTab
             symbol={ticker}
             companyName={company.name}
             initialArticles={articlesData}
+            onArticlesLoaded={setLoadedArticlesCount}
           />
         </div>
       )}
@@ -2452,7 +2467,7 @@ export function StockDetailView({
       {/* TAB 2.6: CỘNG ĐỒNG THẢO LUẬN & PHÂN TÍCH (CHUẨN FIREANT)   */}
       {/* ══════════════════════════════════════════════════════════ */}
       {ENABLE_COMMUNITY_TAB && mountedTabs.has('community') && (
-        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'community' || loadingTab === 'community') && "hidden")}>
+        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'community' && "hidden")}>
           <StockCommunityTab
             symbol={ticker}
             companyName={company.name}
@@ -2465,7 +2480,7 @@ export function StockDetailView({
       {/* TAB 3: BÁO CÁO TÀI CHÍNH                                 */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('financials') && (
-        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'financials' || loadingTab === 'financials') && "hidden")}>
+        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'financials' && "hidden")}>
           {/* A. Kế Hoạch Kinh Doanh & Tỷ Lệ Hoàn Thành (1 năm / 3 năm / 5 năm / 10 năm) - YÊU CẦU ĐĂNG NHẬP */}
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
@@ -2505,7 +2520,7 @@ export function StockDetailView({
       {/* TAB 4: SO SÁNH TRONG NGÀNH                               */}
       {/* ══════════════════════════════════════════════════════════ */}
       {ENABLE_PEERS_TAB && mountedTabs.has('peers') && (
-        <div className={cn("space-y-6 animate-in fade-in-50 duration-200", (activeTab !== 'peers' || loadingTab === 'peers') && "hidden")}>
+        <div className={cn("space-y-6 animate-in fade-in-50 duration-200", activeTab !== 'peers' && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             variant="blur"
@@ -2673,7 +2688,7 @@ export function StockDetailView({
       {/* TAB: BÁO CÁO PHÂN TÍCH                                   */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('reports') && (
-        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", (activeTab !== 'reports' || loadingTab === 'reports') && "hidden")}>
+        <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'reports' && "hidden")}>
           {/* 1. Báo cáo phân tích chuyên sâu độc quyền kèm Audio Podcast (ĐƯA LÊN TRÊN ĐẦU) */}
           {hasReports && (
             <div className="rounded-2xl border-2 border-primary/50 bg-card p-5 sm:p-6 shadow-sm space-y-4">
@@ -2906,7 +2921,7 @@ export function StockDetailView({
       {/* TAB 7: ĐHĐCĐ (BÁO CÁO ĐẠI HỘI ĐỒNG CỔ ĐÔNG)               */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('agm') && (
-        <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'agm' || loadingTab === 'agm') && "hidden")}>
+        <div className={cn("animate-in fade-in-50 duration-200", activeTab !== 'agm' && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             requiredTier="member"
@@ -2935,7 +2950,7 @@ export function StockDetailView({
       {/* TAB: THUYẾT MINH BÁO CÁO TÀI CHÍNH (GỘP CÁC KỲ CON)      */}
       {/* ══════════════════════════════════════════════════════════ */}
       {(mountedTabs.has('bctc') || mountedTabs.has('bctc-q3') || mountedTabs.has('bctc-ban-nien')) && (
-        <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'bctc' && activeTab !== 'bctc-q3' && activeTab !== 'bctc-ban-nien' || loadingTab === 'bctc') && "hidden")}>
+        <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'bctc' && activeTab !== 'bctc-q3' && activeTab !== 'bctc-ban-nien') && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             requiredTier="member"
@@ -2967,7 +2982,7 @@ export function StockDetailView({
       {/* TAB: BÁO CÁO THƯỜNG NIÊN (BCTN 2025)                      */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('bctn') && (
-        <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'bctn' || loadingTab === 'bctn') && "hidden")}>
+        <div className={cn("animate-in fade-in-50 duration-200", activeTab !== 'bctn' && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             requiredTier="member"

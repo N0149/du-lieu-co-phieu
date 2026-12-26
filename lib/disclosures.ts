@@ -161,6 +161,21 @@ function makeDedupeKey(item: Pick<CorporateDisclosure, 'symbol' | 'published_at'
   return `${(item.symbol || '').toUpperCase()}_${(item.published_at || '').slice(0, 10)}_${cleanTitle}`
 }
 
+function dedupeDisclosures(items: CorporateDisclosure[]): CorporateDisclosure[] {
+  const map = new Map<string, CorporateDisclosure>()
+  for (const item of items) {
+    const key = makeDedupeKey(item)
+    const existing = map.get(key)
+    if (!existing) {
+      map.set(key, item)
+    } else if (!existing.file_url && item.file_url) {
+      // Ưu tiên bản ghi có file_url trực tiếp nếu bị trùng cùng mã + cùng ngày + cùng tiêu đề
+      map.set(key, item)
+    }
+  }
+  return Array.from(map.values())
+}
+
 function classifyDisclosure(title: string): { docType: string; label: string; isImportant: number } {
   const t = (title || '').toLowerCase()
   if (
@@ -552,7 +567,7 @@ export function getInternalDisclosuresForSymbols(
       `)
       const rows = stmt.all(...cleanSymbols, cutoffDate) as CorporateDisclosure[]
       if (rows && rows.length > 0) {
-        return rows.map((r) => ({ ...r }))
+        return dedupeDisclosures(rows.map((r) => ({ ...r })))
       }
     }
   } catch (err) {
@@ -563,12 +578,14 @@ export function getInternalDisclosuresForSymbols(
   const symbolSet = new Set(cleanSymbols)
   const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000
   const pool = loadSnapshot30d()
-  return pool.filter((item) => {
-    const sym = item.symbol?.toUpperCase()
-    if (!sym || !symbolSet.has(sym)) return false
-    const ts = toSortMs(item.published_at)
-    return ts === 0 || ts >= cutoffMs
-  })
+  return dedupeDisclosures(
+    pool.filter((item) => {
+      const sym = item.symbol?.toUpperCase()
+      if (!sym || !symbolSet.has(sym)) return false
+      const ts = toSortMs(item.published_at)
+      return ts === 0 || ts >= cutoffMs
+    })
+  )
 }
 
 /**
@@ -659,7 +676,14 @@ function filterDisclosures(
 }
 
 export function getLiveDisclosuresLastUpdated(): number {
-  return globalForDisclosures.__lastLiveFetchTime || 0
+  if (globalForDisclosures.__lastLiveFetchTime) {
+    return globalForDisclosures.__lastLiveFetchTime
+  }
+  try {
+    if (fs.existsSync(SNAPSHOT_PATH)) return fs.statSync(SNAPSHOT_PATH).mtimeMs
+    if (fs.existsSync(DB_PATH)) return fs.statSync(DB_PATH).mtimeMs
+  } catch {}
+  return 0
 }
 
 /**
@@ -789,12 +813,12 @@ export function getRecentMarketDisclosures(options?: {
       }
 
       query += ' ORDER BY published_at DESC LIMIT ?'
-      params.push(limit)
+      params.push(Math.min(limit * 2, limit + 200))
 
       const stmt = db.prepare(query)
       const rows = stmt.all(...params) as CorporateDisclosure[]
       if (rows && rows.length > 0) {
-        return rows.map((r) => ({ ...r }))
+        return dedupeDisclosures(rows.map((r) => ({ ...r }))).slice(0, limit)
       }
     }
   } catch (err) {
@@ -802,7 +826,7 @@ export function getRecentMarketDisclosures(options?: {
   }
 
   // 2. Fallback sang snapshot JSON
-  let list = loadSnapshot()
+  let list = dedupeDisclosures(loadSnapshot())
 
   if (exchange && exchange !== 'ALL') {
     list = list.filter((it) => it.exchange?.toUpperCase() === exchange.toUpperCase())

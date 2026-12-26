@@ -1,5 +1,22 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { readLiveJsonFile } from './live-json-cache'
+
+const INSIDER_SNAPSHOT_PATH = path.resolve(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'insider_actions_snapshot.json'
+)
+
+function readInsiderSnapshot(): InsiderActionRecord[] {
+  const raw = readLiveJsonFile<InsiderActionRecord[] | { items?: InsiderActionRecord[] }>(
+    INSIDER_SNAPSHOT_PATH,
+    []
+  )
+  if (Array.isArray(raw)) return raw
+  if (raw && Array.isArray(raw.items)) return raw.items
+  return []
+}
 
 export interface InsiderActionRecord {
   id: string
@@ -42,7 +59,15 @@ const MIN_FORCE_COOLDOWN_MS = 90 * 1000 // Chống spam: tối thiểu 90 giây 
 const SYMBOL_CACHE_TTL_MS = 5 * 60 * 1000 // 5 phút
 
 export function getInsiderActionsLastUpdated(): number {
-  return globalForInsider.__insiderLastFetchTime || 0
+  if (globalForInsider.__insiderLastFetchTime) {
+    return globalForInsider.__insiderLastFetchTime
+  }
+  try {
+    if (fs.existsSync(INSIDER_SNAPSHOT_PATH)) {
+      return fs.statSync(INSIDER_SNAPSHOT_PATH).mtimeMs
+    }
+  } catch {}
+  return 0
 }
 
 // Position dictionary translation
@@ -270,10 +295,13 @@ export async function getInsiderActions(options?: {
       const items = parseInsiderTableHtml(html)
       if (items.length > 0) {
         symbolActionsCache.set(symbol, { items, expiresAt: now + SYMBOL_CACHE_TTL_MS })
+        return options?.limit ? items.slice(0, options.limit) : items
       }
-      return options?.limit ? items.slice(0, options.limit) : items
+      const fallback = (cached?.items?.length ? cached.items : readInsiderSnapshot().filter((it) => it.symbol === symbol))
+      return options?.limit ? fallback.slice(0, options.limit) : fallback
     } catch {
-      return cached?.items || []
+      const fallback = (cached?.items?.length ? cached.items : readInsiderSnapshot().filter((it) => it.symbol === symbol))
+      return options?.limit ? fallback.slice(0, options.limit) : fallback
     }
   }
 
@@ -334,10 +362,20 @@ export async function getInsiderActions(options?: {
         return allItems
       }
 
-      return globalForInsider.__insiderActionsCache || []
+      if (globalForInsider.__insiderActionsCache && globalForInsider.__insiderActionsCache.length > 0) {
+        return globalForInsider.__insiderActionsCache
+      }
+      const diskFallback = readInsiderSnapshot()
+      if (diskFallback.length > 0) {
+        globalForInsider.__insiderActionsCache = diskFallback
+      }
+      return diskFallback
     } catch (err) {
       console.error('[InsiderActions] Error fetching all pages:', err)
-      return globalForInsider.__insiderActionsCache || []
+      if (globalForInsider.__insiderActionsCache && globalForInsider.__insiderActionsCache.length > 0) {
+        return globalForInsider.__insiderActionsCache
+      }
+      return readInsiderSnapshot()
     } finally {
       globalForInsider.__insiderInFlightPromise = null
     }

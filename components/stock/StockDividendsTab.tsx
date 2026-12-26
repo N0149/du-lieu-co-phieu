@@ -63,7 +63,10 @@ function formatEventTitle(text: string, cashVnd: number | null, stockPct: number
     else if (Math.abs(pct - 100) < 0.1) ratio = '1:1'
     else if (Math.abs(pct - 20) < 0.1) ratio = '5:1'
     else if (Math.abs(pct - 25) < 0.1) ratio = '4:1'
-    return `Phát hành CP cho CĐHH, tỷ lệ ${ratio}, giá 10000đ/CP`
+    const priceMatch = text.match(/giá\s*([\d.,]+)\s*(?:đ|vnd)/i)
+    return priceMatch
+      ? `Phát hành CP cho CĐHH, tỷ lệ ${ratio}, giá ${priceMatch[1]}đ/CP`
+      : `Phát hành CP cho CĐHH, tỷ lệ ${ratio}`
   }
 
   // Khớp mẫu: "Trả cổ tức bằng cổ phiếu - Tỷ lệ 10%"
@@ -155,18 +158,8 @@ export function StockDividendsTab({
         // Tiêu đề sự kiện chuẩn format như ảnh mẫu
         const displayTitle = e.eventTitle || formatEventTitle(rawText, e.cashVnd, e.stockPct)
 
-        // Ngày thực hiện chi trả / thanh toán
-        let displayExecDate = e.execDate || '—'
-        if (!e.execDate && hasCash) {
-          // Ước tính ~20 ngày sau ngày GDKHQ theo chuẩn thị trường VN
-          try {
-            const d = new Date(e.date)
-            if (!isNaN(d.getTime())) {
-              d.setDate(d.getDate() + 20)
-              displayExecDate = d.toISOString().slice(0, 10)
-            }
-          } catch {}
-        }
+        // Ngày thực hiện chi trả / thanh toán thực tế (không tự cộng giả lập nếu nguồn chưa công bố)
+        const displayExecDate = e.execDate || '—'
 
         return {
           id: `${e.date}-${idx}`,
@@ -248,14 +241,30 @@ export function StockDividendsTab({
     }
   }, [processedEvents, chartAnnualData])
 
-  // Tỷ suất cổ tức thực tế
+  // Tỷ suất cổ tức tiền mặt thực tế: ưu tiên tổng cổ tức tiền mặt 12 tháng gần nhất từ lịch sử sự kiện thực tế
   const effectiveDy = useMemo(() => {
-    if (dividendYield != null && dividendYield > 0) return dividendYield
+    if (currentPrice && currentPrice > 0 && processedEvents.length > 0) {
+      const oneYearAgo = new Date()
+      oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
+      const cutoff = oneYearAgo.toISOString().slice(0, 10)
+      let cashTtm = 0
+      for (const ev of processedEvents) {
+        if (ev.cashVnd > 0 && ev.date >= cutoff) {
+          cashTtm += ev.cashVnd
+        }
+      }
+      if (cashTtm > 0) {
+        const rawDy = (cashTtm / currentPrice) * 100
+        if (Number.isFinite(rawDy) && rawDy > 0 && rawDy <= 100) return rawDy
+      }
+    }
+    if (dividendYield != null && dividendYield > 0 && dividendYield <= 100) return dividendYield
     if (currentPrice && currentPrice > 0 && stats.latestCashYear > 0) {
-      return (stats.latestCashYear / currentPrice) * 100
+      const rawDy = (stats.latestCashYear / currentPrice) * 100
+      if (Number.isFinite(rawDy) && rawDy > 0 && rawDy <= 100) return rawDy
     }
     return null
-  }, [dividendYield, currentPrice, stats.latestCashYear])
+  }, [processedEvents, dividendYield, currentPrice, stats.latestCashYear])
 
   // Đánh giá chính sách phân phối
   const policyAssessment = useMemo(() => {

@@ -1,3 +1,4 @@
+import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import { readLiveJsonFile } from './live-json-cache'
@@ -49,27 +50,65 @@ export const RSS_SOURCES = [
   { name: 'Tin Nhanh CK', url: 'https://www.tinnhanhchungkhoan.vn/rss/home.rss', defaultCategory: 'thi-truong' },
 ]
 
-// Từ khóa loại trừ tin rác / giật gân / xã hội
+// Từ khóa loại trừ tin rác / giật gân / xã hội / thể thao giải trí
 const EXCLUDED_KEYWORDS = [
   'tai nạn', 'cháy lớn', 'bốc cháy', 'vụ cháy', 'tử vong', 'chết người', 'án mạng', 'cạo đầu',
   'đánh ghen', 'ma túy', 'công an bắt', 'bị bắt', 'khởi tố vụ án giết', 'bệnh viện ở pakistan',
   'nepal', 'vụ nổ', 'ngộ độc', 'đuối nước', 'sạt lở vùi lấp', 'hoa hậu', 'showbiz', 'ca sĩ',
   'diễn viên', 'người mẫu', 'phim truyền hình', 'đám cưới', 'ly hôn', 'bắt ghen', 'thế giới động vật',
+  'fifa', 'asean cup', 'world cup', 'v-league', 'bóng đá', 'bản quyền phát sóng', 'mytv', 'pickleball',
+  'giải trí', 'ca nhạc', 'điện ảnh', 'olympic', 'sea games',
 ]
 
-// Danh sách từ viết tắt 3 chữ cái phổ biến không phải mã chứng khoán
+// Danh sách từ viết tắt 3-4 chữ cái không bao giờ là mã chứng khoán khi xuất hiện tự do
 const IGNORED_TICKERS = new Set([
-  'CHO', 'CỦA', 'TẠI', 'NĂM', 'GẦN', 'TỶ', 'ĐỒNG', 'USD', 'VND', 'CPI', 'GDP', 'FED', 'SBV',
-  'HĐQT', 'BCTC', 'ĐHCĐ', 'ĐHĐCĐ', 'IPO', 'ETF', 'FDI', 'VN30', 'HNX', 'HOSE', 'UPCOM', 'TOP', 'BIG',
-  'CEO', 'CFO', 'CTCP', 'TNHH', 'NĐT', 'VAMC', 'IMF', 'WB', 'ADB', 'OPEC', 'ECB', 'SEC', 'BOT',
-  'BT', 'PPP', 'AI', 'EVN', 'PVN', 'VNMAC', 'KCN', 'BĐS', 'TTLK', 'UBCK', 'SGDCK', 'M&A',
-  'KHO', 'MUA', 'BÁN', 'GIÁ', 'TĂNG', 'GIẢM', 'VỐN', 'LÃI', 'LỖ', 'THU', 'CHI', 'XUẤT', 'NHẬP',
-  'VTC', 'VTV', 'HTV', 'VCCI',
+  'CHO', 'CỦA', 'TẠI', 'NĂM', 'GẦN', 'TỶ', 'ĐỒNG', 'USD', 'EUR', 'JPY', 'CNY', 'GBP', 'AUD', 'CAD', 'SGD',
+  'CPI', 'GDP', 'PMI', 'FED', 'SBV', 'NHNN', 'HĐQT', 'BCTC', 'ĐHCĐ', 'ĐHĐCĐ', 'IPO', 'ETF', 'FDI', 'ODA', 'ESG',
+  'VN30', 'VN100', 'HNX', 'HOSE', 'UPCOM', 'TOP', 'BIG', 'CFO', 'CTCP', 'TNHH', 'NĐT', 'VAMC', 'IMF', 'WB', 'ADB',
+  'OPEC', 'ECB', 'SEC', 'BOT', 'BT', 'PPP', 'AI', 'EVN', 'PVN', 'TKV', 'VNMAC', 'KCN', 'BĐS', 'TTLK', 'UBCK', 'SGDCK',
+  'M&A', 'KHO', 'MUA', 'BÁN', 'GIÁ', 'TĂNG', 'GIẢM', 'VỐN', 'LÃI', 'LỖ', 'THU', 'CHI', 'XUẤT', 'NHẬP',
+  'VTC', 'VTV', 'HTV', 'VOV', 'VCCI', 'BBC', 'CNN', 'WTO', 'WHO', 'BTC', 'ETH', 'SJC', 'VNPT', 'TTXVN',
+  'USA', 'CHN', 'JPN', 'KOR', 'SGP', 'THA', 'IND', 'AUS', 'GER', 'FRA', 'GBR', 'RUS', 'UKR', 'ISR', 'IRN', 'UAE', 'KSA',
+  'HOT', 'NEW', 'PRO', 'MAX', 'ONE', 'NET', 'WEB', 'APP', 'WIN', 'SUN', 'SEA', 'SKY', 'AIR', 'CAR', 'BUS',
+  'TAX', 'LAW', 'DOC', 'PDF', 'URL', 'RSS', 'XML', 'CXP', 'FIFA', 'UEFA', 'ĐTCK', 'TNCK',
 ])
 
-// Danh sách mã cổ phiếu thực tế cần giữ
+// Mã cổ phiếu thực tế NHƯNG dễ trùng từ viết tắt/địa danh/báo chí/tiền tệ -> KHÔNG bắt qua Rule 5 chung chung,
+// chỉ bắt khi có tên công ty trong COMPANY_NAME_MAP hoặc ngữ cảnh rõ ràng ("cổ phiếu VND", "(VND)" đã lọc báo chí).
+const AMBIGUOUS_TICKERS = new Set([
+  'VND', // tiền tệ USD/VND vs VNDirect
+  'HCM', // TP.HCM vs Chứng khoán HSC
+  'TCK', // (ĐTCK) Báo Đầu tư Chứng khoán vs Cơ điện Xây dựng
+  'VNF', // (VNF) VietnamFinance vs Vinafreight
+  'VNX', // Sở GDCK Việt Nam (VNX) vs VNX
+  'SGI', // Quỹ SGI Capital vs Sài Gòn 3 Group
+  'VIP', // khách VIP vs Vận tải Xăng dầu VIPCO
+  'API', // giao diện API vs Apec Investment
+  'CEO', // chức danh CEO vs Tập đoàn CEO
+  'FIT', // tiếng Anh fit vs Tập đoàn FIT
+  'GAS', // tiếng Anh gas vs PV GAS
+  'OIL', // tiếng Anh oil vs PVOIL
+  'VNA', // Vietnam Airlines / TTXVN vs Vinaship
+  'ABS', // nhựa ABS vs Nông nghiệp Bình Thuận
+  'AMD', // hãng chip AMD vs FLC Stone
+  'MAC', // máy tính Mac vs Masercorp
+  'CAT', // tiếng Anh cat vs Thủy sản Cà Mau
+  'SAV', // viết tắt vs Savimex
+  'EVE', // tiếng Anh vs Everpia
+  'NAV', // Giá trị tài sản ròng (NAV) vs Nam Việt
+  'TVN', // viết tắt vs Tổng Công ty Thép VN
+  'DIG', // đôi khi trùng từ viết tắt -> giữ rõ ngữ cảnh cổ phiếu/ngoặc/tên cty
+])
+
+// Danh sách mã cổ phiếu thực tế không mơ hồ cần giữ
 const REAL_TICKERS = [
-  'BID', 'ACB', 'MBB', 'TCB', 'SSI', 'VND', 'VIX', 'HPG', 'VIC', 'VHM', 'VRE', 'NVL', 'DXG', 'PDR', 'BSR', 'VTP', 'IPA', 'PHR', 'SMC', 'GCF', 'MPC', 'PET', 'CTD', 'HBC', 'PNJ', 'DAN', 'SNZ', 'LHG', 'DPR', 'PPC', 'HND', 'TIP', 'SZC', 'KBC', 'IDC', 'BCM', 'SAB', 'BHN', 'GAS', 'PLX', 'POW', 'BVH', 'MSN', 'MWG', 'DGC', 'KDH', 'NLG', 'GVR', 'GEX', 'HAG', 'HNG', 'QCG'
+  'BID', 'ACB', 'MBB', 'TCB', 'SSI', 'VIX', 'HPG', 'VIC', 'VHM', 'VRE', 'NVL', 'DXG', 'PDR', 'BSR', 'VTP', 'IPA',
+  'PHR', 'SMC', 'GCF', 'MPC', 'PET', 'CTD', 'HBC', 'PNJ', 'DAN', 'SNZ', 'LHG', 'DPR', 'PPC', 'HND', 'TIP', 'SZC',
+  'KBC', 'IDC', 'BCM', 'SAB', 'BHN', 'PLX', 'POW', 'BVH', 'MSN', 'MWG', 'DGC', 'KDH', 'NLG', 'GVR', 'GEX', 'HAG',
+  'HNG', 'QCG', 'FPT', 'VCB', 'CTG', 'STB', 'VPB', 'HDB', 'SHB', 'TPB', 'MSB', 'OCB', 'VIB', 'LPB', 'EIB', 'SSB',
+  'VCI', 'MBS', 'SHS', 'FTS', 'BSI', 'CTS', 'AGR', 'ORS', 'GMD', 'HAH', 'VSC', 'PHP', 'REE', 'VHC', 'ANV', 'IDI',
+  'DBC', 'BAF', 'BMP', 'NTP', 'DPM', 'DCM', 'DDV', 'LAS', 'PVD', 'PVS', 'PVT', 'FRT', 'DGW', 'CTR', 'VGI', 'ACV',
+  'HVN', 'VJC', 'HSG', 'NKG', 'VGC', 'TCH', 'HDG', 'PC1', 'GEG', 'NT2', 'QTP', 'VNM', 'MCH', 'VHC', 'IMP', 'DHG',
 ]
 REAL_TICKERS.forEach((t) => IGNORED_TICKERS.delete(t))
 
@@ -83,20 +122,42 @@ const COMPANY_NAME_MAP: Record<string, string> = {
   'vinamilk': 'VNM',
   'thế giới di động': 'MWG',
   'the gioi di dong': 'MWG',
+  'bách hóa xanh': 'MWG',
+  'điện máy xanh': 'MWG',
   'masan': 'MSN',
+  'masan consumer': 'MCH',
   'viettel post': 'VTP',
+  'viettel construction': 'CTR',
+  'công trình viettel': 'CTR',
+  'viettel global': 'VGI',
+  'fpt retail': 'FRT',
+  'nhà thuốc long châu': 'FRT',
+  'tập đoàn fpt': 'FPT',
+  'cổ phiếu fpt': 'FPT',
+  'digiworld': 'DGW',
   'lọc hóa dầu bình sơn': 'BSR',
   'lọc dầu bình sơn': 'BSR',
   'coteccons': 'CTD',
-  'hòa bình': 'HBC',
-  'hoa binh': 'HBC',
+  'xây dựng hòa bình': 'HBC',
   'đất xanh': 'DXG',
   'dat xanh': 'DXG',
   'novaland': 'NVL',
   'phát đạt': 'PDR',
   'phat dat': 'PDR',
+  'dic corp': 'DIG',
+  'tập đoàn ceo': 'CEO',
+  'ceo group': 'CEO',
   'vndirect': 'VND',
   'chứng khoán ssi': 'SSI',
+  'chứng khoán tp.hcm': 'HCM',
+  'chứng khoán hsc': 'HCM',
+  'chứng khoán vietcap': 'VCI',
+  'vietcap': 'VCI',
+  'chứng khoán mbs': 'MBS',
+  'chứng khoán vix': 'VIX',
+  'chứng khoán shs': 'SHS',
+  'chứng khoán fpts': 'FTS',
+  'chứng khoán bidv': 'BSI',
   'mbbank': 'MBB',
   'ngân hàng quân đội': 'MBB',
   'bidv': 'BID',
@@ -106,22 +167,36 @@ const COMPANY_NAME_MAP: Record<string, string> = {
   'hdbank': 'HDB',
   'shb': 'SHB',
   'tpbank': 'TPB',
-  'msb': 'MSB',
+  'ocb': 'OCB',
+  'lpbank': 'LPB',
+  'eximbank': 'EIB',
+  'seabank': 'SSB',
+  'kienlongbank': 'KLB',
   'vàng bạc đá quý phú nhuận': 'PNJ',
   'đức giang': 'DGC',
   'hóa chất đức giang': 'DGC',
   'tổng công ty khí': 'GAS',
   'petrovietnam gas': 'GAS',
+  'pv gas': 'GAS',
+  'pvoil': 'OIL',
+  'pv oil': 'OIL',
   'petrolimex': 'PLX',
   'pv power': 'POW',
+  'pv drilling': 'PVD',
+  'ptsc': 'PVS',
+  'pvtrans': 'PVT',
+  'đạm phú mỹ': 'DPM',
+  'đạm cà mau': 'DCM',
   'bảo việt': 'BVH',
   'sabeco': 'SAB',
+  'habeco': 'BHN',
   'khang điền': 'KDH',
   'nam long': 'NLG',
   'vincom retail': 'VRE',
   'cao su việt nam': 'GVR',
   'tập đoàn gelex': 'GEX',
   'gelex': 'GEX',
+  'viglacera': 'VGC',
   'hoàng anh gia lai': 'HAG',
   'quốc cường gia lai': 'QCG',
   'sonadezi': 'SNZ',
@@ -134,6 +209,28 @@ const COMPANY_NAME_MAP: Record<string, string> = {
   'cao su đồng phú': 'DPR',
   'nhiệt điện phả lại': 'PPC',
   'nhiệt điện hải phòng': 'HND',
+  'gemadept': 'GMD',
+  'vận tải và xếp dỡ hải an': 'HAH',
+  'xếp dỡ hải an': 'HAH',
+  'viconship': 'VSC',
+  'cảng hải phòng': 'PHP',
+  'cơ điện lạnh ree': 'REE',
+  'vĩnh hoàn': 'VHC',
+  'thủy sản nam việt': 'ANV',
+  'dabaco': 'DBC',
+  'baf việt nam': 'BAF',
+  'nhựa bình minh': 'BMP',
+  'nhựa tiền phong': 'NTP',
+  'tôn hoa sen': 'HSG',
+  'tập đoàn hoa sen': 'HSG',
+  'thép nam kim': 'NKG',
+  'vietnam airlines': 'HVN',
+  'vietjet': 'VJC',
+  'cảng hàng không việt nam': 'ACV',
+  'vinafreight': 'VNF',
+  'vipco': 'VIP',
+  'dược hậu giang': 'DHG',
+  'imexpharm': 'IMP',
 }
 
 const ROOT_DIR = /*turbopackIgnore: true*/ process.cwd()
@@ -159,52 +256,80 @@ function getValidStockSet(): Set<string> {
   return validStockSetCache
 }
 
+/**
+ * Làm sạch các cụm dễ gây gắn nhầm mã cổ phiếu (báo chí, địa danh, tỷ giá tiền tệ, quỹ/sở GDCK)
+ * trước khi quét regex mã CK 3 ký tự.
+ */
+function stripAmbiguousTickerNoise(text: string): string {
+  return text
+    // Tag tòa soạn ở đầu hoặc cuối bài: (ĐTCK), (TNCK), (VNF), (VNE), (VS), (TTXVN)...
+    .replace(/\(\s*(?:ĐTCK|TNCK|VNF|VNE|VS|BĐT|TTXVN|PLO|NLĐ|VOV|VTV|CAF|DNSE)\s*\)\s*[-–:]?/gi, ' ')
+    // Địa danh TP.HCM / TP HCM / TPHCM -> tránh gắn nhầm mã Chứng khoán HCM
+    .replace(/\b(?:TP\.?\s*HCM|TPHCM|thành phố\s+HCM|(?:tại|ở|khu vực|địa bàn|sân bay)\s+HCM)\b/gi, ' ')
+    // Tỷ giá / đơn vị tiền tệ VND -> tránh gắn nhầm mã VNDirect (VND)
+    .replace(/\b(?:USD|EUR|JPY|CNY|GBP|AUD|SGD|KRW)\s*\/\s*VND\b/gi, ' ')
+    .replace(/\bVND\s*\/\s*(?:USD|EUR|JPY|CNY|lượng|chỉ|kg|tấn|m2|cp)\b/gi, ' ')
+    .replace(/(?:tỷ giá|đồng|tiền|tiết kiệm|lãi suất|huy động|triệu|tỷ|nghìn|ngàn|tài khoản|thanh toán|chi trả|mức)\s+VND\b/gi, ' ')
+    .replace(/\b[\d.,]+\s*(?:nghìn|ngàn|triệu|tỷ)?\s*VND\b/gi, ' ')
+    // Quỹ SGI Capital -> tránh gắn nhầm mã SGI
+    .replace(/\bSGI\s+Capital\b/gi, ' ')
+    // Sở Giao dịch Chứng khoán Việt Nam (VNX) / chỉ số VNX -> tránh gắn nhầm mã VNX
+    .replace(/(?:Sở\s+(?:GDCK|Giao dịch\s+chứng\s+khoán)\s+Việt\s+Nam\s*\(VNX\)|(?:lãnh đạo|chỉ số|rổ|quy định)\s+VNX|VNX[-\s]*(?:Index|Allshare|50))/gi, ' ')
+}
+
 export function extractTickersFromText(text: string): string[] {
   if (!text) return []
   const found = new Set<string>()
   const lower = text.toLowerCase()
   const validStocks = getValidStockSet()
+  const cleaned = stripAmbiguousTickerNoise(text)
 
-  // 1. Khớp từ tên doanh nghiệp
+  const canAddExplicit = (t: string) =>
+    /^[A-Z0-9]{3}$/.test(t) &&
+    !IGNORED_TICKERS.has(t) &&
+    (validStocks.size === 0 || validStocks.has(t))
+
+  // 1. Khớp từ tên doanh nghiệp chuẩn (ưu tiên cao nhất)
   for (const [name, ticker] of Object.entries(COMPANY_NAME_MAP)) {
     if (lower.includes(name)) {
       found.add(ticker)
     }
   }
 
-  // 2. Khớp trong ngoặc: (HPG), [BSR], {VTP}
-  const bracketMatches = text.matchAll(/[\(\[\{]([A-Z0-9]{3,4})[\)\]\}]/g)
+  // 2. Khớp trong ngoặc sau khi đã loại bỏ tag tòa soạn/sở: (HPG), [BSR], (HOSE: FPT)
+  const bracketMatches = cleaned.matchAll(/[\(\[\{](?:(?:HOSE|HNX|UPCOM)\s*[:\-]\s*)?([A-Z0-9]{3})[\)\]\}]/g)
   for (const m of bracketMatches) {
     const t = m[1].toUpperCase()
-    if (!IGNORED_TICKERS.has(t) && (validStocks.size === 0 || validStocks.has(t))) {
+    if (canAddExplicit(t)) {
       found.add(t)
     }
   }
 
-  // 3. Khớp sau từ khóa
-  const keywordMatches = text.matchAll(/(?:cổ phiếu|mã|mã ck|mã cp|cp|cổ phần|ctcp)\s+([A-Z0-9]{3,4})\b/gi)
+  // 3. Khớp sau từ khóa ngữ cảnh chứng khoán: "cổ phiếu VND", "mã HCM", "CP DIG"
+  const keywordMatches = cleaned.matchAll(/(?:cổ phiếu|mã ck|mã cp|mã chứng khoán|mã|cp)\s*[:\-]?\s*([A-Z0-9]{3})(?![\p{L}\p{N}_])/giu)
   for (const m of keywordMatches) {
     const t = m[1].toUpperCase()
-    if (!IGNORED_TICKERS.has(t) && (validStocks.size === 0 || validStocks.has(t))) {
+    if (canAddExplicit(t)) {
       found.add(t)
     }
   }
 
-  // 4. Khớp dạng tiền tố
-  const prefixMatches = text.matchAll(/^([A-Z0-9]{3,4})\s*[:\-]/g)
+  // 4. Khớp dạng tiền tố đầu câu: "HPG: ...", "DIG - ..."
+  const prefixMatches = cleaned.matchAll(/^([A-Z0-9]{3})\s*[:\-–]/g)
   for (const m of prefixMatches) {
     const t = m[1].toUpperCase()
-    if (!IGNORED_TICKERS.has(t) && (validStocks.size === 0 || validStocks.has(t))) {
+    if (canAddExplicit(t) && !AMBIGUOUS_TICKERS.has(t)) {
       found.add(t)
     }
   }
 
-  // 5. Khớp các từ viết hoa 3 chữ cái trong danh mục
+  // 5. Khớp các từ viết hoa 3 ký tự độc lập (dùng biên Unicode để tránh cắt nhầm chữ có dấu như ĐTCK -> TCK)
+  // Bỏ qua AMBIGUOUS_TICKERS ở rule tự do để tránh false positive (VND, HCM, VNF, TCK, SGI, VNX, VIP, API, CEO...)
   if (validStocks.size > 0) {
-    const tokens = text.match(/\b[A-Z0-9]{3,4}\b/g) || []
-    for (const tok of tokens) {
-      const t = tok.toUpperCase()
-      if (validStocks.has(t) && !IGNORED_TICKERS.has(t)) {
+    const tokenMatches = cleaned.matchAll(/(?<![\p{L}\p{N}_])([A-Z0-9]{3})(?![\p{L}\p{N}_])/gu)
+    for (const m of tokenMatches) {
+      const t = m[1].toUpperCase()
+      if (validStocks.has(t) && !IGNORED_TICKERS.has(t) && !AMBIGUOUS_TICKERS.has(t)) {
         found.add(t)
       }
     }
@@ -333,14 +458,16 @@ export function decodeHtmlEntities(str: string): string {
 
 function cleanText(str: string): string {
   if (!str) return ''
+  // Decode HTML entities TRƯỚC rồi mới strip tag để loại bỏ thẻ bị mã hóa như &lt;img src=...&gt; của Vietstock
   const noCdata = str
     .replace(/<!\[CDATA\[/g, '')
     .replace(/\]\]>/g, '')
-    .replace(/<[^>]*>/g, ' ')
 
-  const decoded = decodeHtmlEntities(noCdata)
+  const decodedFirst = decodeHtmlEntities(noCdata)
+  const stripped = decodedFirst.replace(/<[^>]*>/g, ' ')
+  const decodedFinal = decodeHtmlEntities(stripped)
 
-  return decoded
+  return decodedFinal
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -702,6 +829,19 @@ export async function fetchAllRssFeeds(force = false): Promise<RawNewsItem[]> {
         }
       }
 
+      // Fallback sang HTML scraper Tin Nhanh CK nếu cả 3 kênh RSS của báo này bị chặn/lỗi
+      const hasTinNhanhCk = allItems.some((it) => it.source === 'Tin Nhanh CK')
+      if (!hasTinNhanhCk) {
+        try {
+          const fallbackItems = await fetchTinNhanhCKNews()
+          if (fallbackItems.length > 0) {
+            allItems.push(...fallbackItems)
+          }
+        } catch {
+          // Bỏ qua nếu fallback cũng lỗi
+        }
+      }
+
       if (allItems.length === 0) {
         if (globalForRss.__inMemoryNewsCache && globalForRss.__inMemoryNewsCache.length > 0) {
           return globalForRss.__inMemoryNewsCache
@@ -813,6 +953,7 @@ export function getCachedNews(): RawNewsItem[] {
         }
         return {
           ...it,
+          summary: it.summary && /<[^>]+>/.test(it.summary) ? cleanText(it.summary) : it.summary,
           ticker: primary,
           tickers: Array.from(new Set(tickers)),
         }
@@ -828,5 +969,13 @@ export function getCachedNews(): RawNewsItem[] {
 }
 
 export function getLastFetchedTime(): number {
-  return globalForRss.__lastFetchedTimestamp || 0
+  if (globalForRss.__lastFetchedTimestamp) {
+    return globalForRss.__lastFetchedTimestamp
+  }
+  try {
+    if (fs.existsSync(NEWS_SNAPSHOT_PATH)) {
+      return fs.statSync(NEWS_SNAPSHOT_PATH).mtimeMs
+    }
+  } catch {}
+  return 0
 }

@@ -13,18 +13,26 @@ export async function GET(request: NextRequest) {
     const rawData = await getPePbRawData()
     const result = filterValuationData(rawData, period, from, to)
 
-    return NextResponse.json({
-      success: true,
-      data: result,
-    })
-  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: true,
+        data: result,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, max-age=300, stale-while-revalidate=1800',
+          'X-Robots-Tag': 'noindex',
+        },
+      }
+    )
+  } catch (error) {
     console.error('[PE-PB API Error]:', error)
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Không thể tải dữ liệu P/E & P/B VN-Index',
+        error: 'Không thể tải dữ liệu P/E & P/B VN-Index lúc này.',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
     )
   }
 }

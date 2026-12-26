@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import {
   TrendingUp,
@@ -66,62 +66,103 @@ interface InsiderActionsViewProps {
 type ActionFilter = 'all' | 'reg_buy' | 'reg_sell' | 'done_buy' | 'done_sell'
 type VolumeFilter = 'all' | 'over_1m' | '500k_1m' | '100k_500k' | 'under_100k'
 
+function isVnMarketHours(): boolean {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date())
+    const wd = parts.find((p) => p.type === 'weekday')?.value || ''
+    const h = Number(parts.find((p) => p.type === 'hour')?.value || '12')
+    const m = Number(parts.find((p) => p.type === 'minute')?.value || '0')
+    if (wd === 'Sat' || wd === 'Sun') return false
+    const total = h * 60 + m
+    return total >= 7 * 60 + 30 && total <= 21 * 60 + 30
+  } catch {
+    return true
+  }
+}
+
 export function InsiderActionsView({
   initialActions = [],
   disclosures = [],
   userWatchlist = [],
   watchlistOnly = false,
   searchQuery = '',
-  onSearchChange,
   refreshTrigger,
 }: InsiderActionsViewProps) {
   const { isLoggedIn } = useAuth()
   const [actions, setActions] = useState<InsiderActionRecord[]>(initialActions)
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all')
   const [volumeFilter, setVolumeFilter] = useState<VolumeFilter>('all')
-  const [localSearch, setLocalSearch] = useState('')
   const [showLiveFilings, setShowLiveFilings] = useState(true)
   const todayVnKey = useMemo(() => getTodayVnKey(), [])
+  const hasFetchedFullRef = useRef(initialActions.length > 6)
+  const abortRef = useRef<AbortController | null>(null)
 
-  // Effective search query (ưu tiên header search nếu có, kết hợp localSearch)
-  const query = (searchQuery || localSearch).trim().toLowerCase()
+  const query = searchQuery.trim().toLowerCase()
 
   // Fetch or Refresh actions (chỉ gọi API xác thực khi đã đăng nhập, tuân thủ RAM cache 3p trên server)
   const fetchActions = useCallback(async (showSpinner = false) => {
     if (!isLoggedIn) return
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+
     if (showSpinner) setIsRefreshing(true)
-    else if (actions.length <= 6) setIsLoading(true)
+    else if (!hasFetchedFullRef.current) setIsLoading(true)
+    setFetchError(null)
 
     try {
-      const res = await fetch('/api/news/insider-actions?limit=100')
-      if (res.ok) {
-        const json = await res.json()
-        if (json.data && Array.isArray(json.data)) {
-          setActions(json.data)
+      const res = await fetch('/api/news/insider-actions?limit=100', { signal: controller.signal })
+      if (!res.ok) {
+        if (res.status !== 401) {
+          setFetchError('Không thể tải dữ liệu giao dịch nội bộ lúc này. Vui lòng thử lại.')
         }
+        return
       }
-    } catch (err) {
-      console.error('[InsiderActionsView] Error fetching actions:', err)
+      const json = await res.json()
+      if (json.data && Array.isArray(json.data)) {
+        setActions(json.data)
+        hasFetchedFullRef.current = true
+      }
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.error('[InsiderActionsView] Error fetching actions:', err)
+        setFetchError('Lỗi kết nối tới nguồn dữ liệu giao dịch nội bộ.')
+      }
     } finally {
       setIsLoading(false)
       setIsRefreshing(false)
     }
-  }, [isLoggedIn, actions.length])
+  }, [isLoggedIn])
 
-  // Nạp full 100 giao dịch ngay khi đã đăng nhập (SSR chỉ truyền tối đa 6 dòng preview cho Guest)
   useEffect(() => {
-    if (isLoggedIn && actions.length <= 6) {
+    return () => {
+      abortRef.current?.abort()
+    }
+  }, [])
+
+  // Nạp full 100 giao dịch đúng 1 lần ngay khi đã đăng nhập (SSR chỉ truyền tối đa 6 dòng preview cho Guest)
+  useEffect(() => {
+    if (isLoggedIn && !hasFetchedFullRef.current) {
+      hasFetchedFullRef.current = true
       fetchActions(false)
     }
-  }, [isLoggedIn, actions.length, fetchActions])
+  }, [isLoggedIn, fetchActions])
 
-  // Tự động cập nhật ngầm mỗi 3 phút (tạm dừng khi tab ẩn để nhẹ tải VPS)
+  // Tự động cập nhật ngầm mỗi 3 phút (tạm dừng khi tab ẩn hoặc ngoài giờ hành chính/cuối tuần để nhẹ tải VPS)
   useEffect(() => {
     if (!isLoggedIn) return
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return
+      if (!isVnMarketHours()) return
       fetchActions(false)
     }, 3 * 60 * 1000)
     return () => clearInterval(interval)
@@ -134,19 +175,31 @@ export function InsiderActionsView({
     }
   }, [isLoggedIn, refreshTrigger, fetchActions])
 
-  // Lọc văn bản công bố giao dịch nội bộ tức thì từ Sở (CafeF Live Disclosures)
+  // Lọc văn bản công bố giao dịch nội bộ tức thì từ Sở (đồng bộ Watchlist & từ khóa tìm kiếm)
   const latestInsiderFilings = useMemo(() => {
     return disclosures
       .filter((d) => {
-        if (d.doc_type === 'GIAO_DICH_NOI_BO') return true
-        const t = d.title.toLowerCase()
-        return (
-          t.includes('giao dịch') &&
-          (t.includes('nội bộ') || t.includes('cổ đông lớn') || t.includes('liên quan') || t.includes('đăng ký'))
-        )
+        const isInsiderDoc =
+          d.doc_type === 'GIAO_DICH_NOI_BO' ||
+          (d.title.toLowerCase().includes('giao dịch') &&
+            (d.title.toLowerCase().includes('nội bộ') ||
+              d.title.toLowerCase().includes('cổ đông lớn') ||
+              d.title.toLowerCase().includes('liên quan') ||
+              d.title.toLowerCase().includes('đăng ký')))
+        if (!isInsiderDoc) return false
+        if (watchlistOnly) {
+          if (userWatchlist.length === 0) return false
+          if (!userWatchlist.includes(d.symbol.toUpperCase())) return false
+        }
+        if (query) {
+          if (!d.symbol.toLowerCase().includes(query) && !d.title.toLowerCase().includes(query)) {
+            return false
+          }
+        }
+        return true
       })
       .slice(0, 5)
-  }, [disclosures])
+  }, [disclosures, watchlistOnly, userWatchlist, query])
 
   // Lọc dữ liệu giao dịch nội bộ theo các tiêu chí
   const filteredActions = useMemo(() => {
@@ -232,6 +285,22 @@ export function InsiderActionsView({
 
   return (
     <div className="w-full space-y-4 px-3 py-4 sm:px-4 lg:px-6">
+      {fetchError && (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-300">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-3.5 shrink-0 text-rose-400" />
+            <span>{fetchError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => fetchActions(true)}
+            className="rounded border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
+
       {/* 1. Thanh cảnh báo Live Stream: Văn bản công bố giao dịch nội bộ tức thì từ Sở */}
       {showLiveFilings && latestInsiderFilings.length > 0 && (
         <div className="rounded-xl border border-sky-500/20 bg-gradient-to-r from-sky-950/40 via-[#10192a]/50 to-[#0b0e14] p-3 shadow-md backdrop-blur">
@@ -290,7 +359,7 @@ export function InsiderActionsView({
                   <a
                     href={filing.file_url}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="shrink-0 p-1 rounded hover:bg-sky-500/20 text-sky-400 transition-colors"
                     title="Mở văn bản PDF gốc"
                   >

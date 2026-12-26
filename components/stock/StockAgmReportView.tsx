@@ -24,6 +24,7 @@ import {
 import { cn } from "@/lib/utils"
 import type { AgmReportData } from "@/lib/agm-service"
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
+import { useAuth } from "@/lib/use-auth"
 
 interface StockAgmReportViewProps {
   agmData: AgmReportData | null
@@ -38,6 +39,7 @@ export function StockAgmReportView({
   companyName,
   availableTickers = [],
 }: StockAgmReportViewProps) {
+  const { isLoggedIn } = useAuth()
   const [data, setData] = useState<AgmReportData | null>(agmData)
   const [tickers, setTickers] = useState<string[]>(availableTickers)
   const [isLoading, setIsLoading] = useState<boolean>(!agmData)
@@ -90,7 +92,7 @@ export function StockAgmReportView({
     return () => {
       isMounted = false
     }
-  }, [agmData, availableTickers, ticker, retryTick])
+  }, [agmData, availableTickers, ticker, retryTick, isLoggedIn])
 
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")

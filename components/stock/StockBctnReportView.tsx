@@ -26,6 +26,7 @@ import {
 import { cn } from "@/lib/utils"
 import type { BctnReportData, BctnSection, BctnSectionCategory } from "@/lib/bctn-service"
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
+import { useAuth } from "@/lib/use-auth"
 
 interface StockBctnReportViewProps {
   bctnData?: BctnReportData | null
@@ -40,6 +41,7 @@ export function StockBctnReportView({
   companyName,
   availableTickers = [],
 }: StockBctnReportViewProps) {
+  const { isLoggedIn } = useAuth()
   const [data, setData] = useState<BctnReportData | null>(bctnData || null)
   const [tickers, setTickers] = useState<string[]>(availableTickers)
   const [isLoading, setIsLoading] = useState<boolean>(!bctnData)
@@ -75,7 +77,7 @@ export function StockBctnReportView({
       })
       .then((res) => {
         if (!isMounted) return
-        if (res.bctnData) {
+        if (res.bctnData && !res.isLockedPreview) {
           yearCacheRef.current[`${ticker}:${res.bctnData.year}`] = res.bctnData
         }
         setData(res.bctnData || null)
@@ -98,7 +100,11 @@ export function StockBctnReportView({
     return () => {
       isMounted = false
     }
-  }, [bctnData, availableTickers, ticker, retryTick])
+  }, [bctnData, availableTickers, ticker, retryTick, isLoggedIn])
+
+  useEffect(() => {
+    yearCacheRef.current = {}
+  }, [isLoggedIn])
 
   const handleYearChange = (targetYear: number) => {
     if (data?.year === targetYear && !isLoading) return

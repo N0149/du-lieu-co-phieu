@@ -11010,16 +11010,6 @@
           }
         ]
       },
-      "qoq": {
-        "title": "GDP Thực",
-        "headers": [],
-        "parent": [
-          {
-            "title": "GDP THỰC",
-            "child": []
-          }
-        ]
-      },
       "yoy": {
         "title": "GDP Thực",
         "headers": [

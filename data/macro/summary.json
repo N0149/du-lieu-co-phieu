@@ -150,7 +150,7 @@
       "slug": "ban-le-hang-hoa-dich-vu",
       "group": "Tiêu dùng",
       "groupKey": "tieudung",
-      "unit": "Nghìn tỷ VND",
+      "unit": "Tỷ VND",
       "description": "Tổng mức bán lẻ hàng hóa và doanh thu dịch vụ tiêu dùng.",
       "defaultTimeFrame": "monthly",
       "defaultValueType": "value",

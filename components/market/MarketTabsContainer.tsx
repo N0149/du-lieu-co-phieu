@@ -8,7 +8,7 @@ import { ValuationChartsSection } from './ValuationChartsSection'
 import { MarketReportsSection } from './MarketReportsSection'
 import { CtckStatisticsSection } from './CtckStatisticsSection'
 import { AuthGate } from '@/components/auth/AuthGate'
-import { Activity, LineChart, FileText, BarChart3, Sparkles, Layers, Loader2 } from 'lucide-react'
+import { Activity, LineChart, FileText, BarChart3, Layers, Loader2, Flame } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { WorldMarketData } from '@/lib/market-service'
 import type { ValuationFilterResult } from '@/lib/pe-pb-service'
@@ -52,28 +52,6 @@ export function MarketTabsContainer({
       if (switchTimerRef.current) clearTimeout(switchTimerRef.current)
     }
   }, [])
-
-  // Tự động nạp trước các tab thị trường còn lại trong nền
-  useEffect(() => {
-    const remaining = (['dinhgia', 'reports', 'ctck'] as const).filter((t) => t !== initialTab)
-    let idx = 0
-    const timer = setInterval(() => {
-      if (idx >= remaining.length) {
-        clearInterval(timer)
-        return
-      }
-      const next = remaining[idx]
-      setMountedTabs((prev) => {
-        if (prev.has(next)) return prev
-        const updated = new Set(prev)
-        updated.add(next)
-        return updated
-      })
-      idx++
-    }, 250)
-
-    return () => clearInterval(timer)
-  }, [initialTab])
 
   const handleTabChange = (tab: 'dinhgia' | 'reports' | 'ctck') => {
     if (tab === activeTab) return
@@ -133,14 +111,14 @@ export function MarketTabsContainer({
             </h1>
           </div>
 
-          {/* 3 Main Feature Tabs */}
-          <div className="flex items-center rounded-xl border border-white/10 bg-[#161a23] p-1 shadow-sm">
+          {/* Main Feature Tabs (hỗ trợ cuộn ngang mượt trên mobile) */}
+          <div className="flex items-center gap-0.5 overflow-x-auto max-w-full rounded-xl border border-white/10 bg-[#161a23] p-1 shadow-sm scrollbar-none">
             {/* Tab 1: Định giá VNINDEX */}
             <button
               type="button"
               onClick={() => handleTabChange('dinhgia')}
               className={cn(
-                'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
+                'flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer',
                 activeTab === 'dinhgia'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'text-[#9EACB9] hover:text-[#F0F3F6]'
@@ -155,7 +133,7 @@ export function MarketTabsContainer({
               type="button"
               onClick={() => handleTabChange('reports')}
               className={cn(
-                'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer relative',
+                'flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer relative',
                 activeTab === 'reports'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'text-[#9EACB9] hover:text-[#F0F3F6]'
@@ -175,7 +153,7 @@ export function MarketTabsContainer({
               type="button"
               onClick={() => handleTabChange('ctck')}
               className={cn(
-                'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
+                'flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer',
                 activeTab === 'ctck'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'text-[#9EACB9] hover:text-[#F0F3F6]'
@@ -185,10 +163,19 @@ export function MarketTabsContainer({
               <span>Thống kê CTCK</span>
             </button>
 
-            {/* Tab 4: Đánh giá Ngành ICB */}
+            {/* Tab 4: Trung tâm Hàng hóa (Trang riêng) */}
+            <Link
+              href="/hang-hoa"
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold whitespace-nowrap text-amber-300 hover:text-amber-200 hover:bg-amber-500/10 transition-all cursor-pointer"
+            >
+              <Flame className="size-3.5 text-amber-400" />
+              <span>Hàng hóa (50+)</span>
+            </Link>
+
+            {/* Tab 5: Đánh giá Ngành ICB */}
             <Link
               href="/nganh"
-              className="flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold text-[#9EACB9] hover:text-[#F0F3F6] hover:bg-white/5 transition-all cursor-pointer"
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold whitespace-nowrap text-[#9EACB9] hover:text-[#F0F3F6] hover:bg-white/5 transition-all cursor-pointer"
             >
               <Layers className="size-3.5 text-emerald-400" />
               <span>Đánh giá Ngành ICB</span>

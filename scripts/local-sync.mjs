@@ -49,6 +49,8 @@ const TRACKED_DATA_TARGETS = [
   'data/disclosures_snapshot.json',
   'data/disclosures_30d.json',
   'data/corporate_disclosures.db',
+  'data/news_snapshot.json',
+  'data/insider_actions_snapshot.json',
   'data/r2_content_manifest.json',
   'data/nganh_dien/',
   'data/industry/',
@@ -59,6 +61,7 @@ const TRACKED_DATA_TARGETS = [
   'data/brokerage_share_hose.json',
   'data/nghien_cuu_ai_live_prices.json',
   'data/world_market_snapshot.json',
+  'data/commodities_snapshot.json',
   'lib/funds-data.ts',
 ];
 
@@ -258,11 +261,17 @@ async function main() {
   // Bước 9: Công bố thông tin 3 sàn (HOSE, HNX, UPCoM)
   runCommand('node', ['scripts/sync-disclosures.mjs'], 'Đồng bộ Công bố thông tin 3 sàn (HOSE, HNX, UPCoM)');
 
+  // Bước 9a: Snapshot Tin tức RSS & Giao dịch nội bộ (fallback tức thì cho VPS)
+  runCommand('node', ['scripts/sync-news-snapshots.mjs'], 'Đồng bộ Snapshot Tin tức RSS & Giao dịch nội bộ');
+
   // Bước 9b: Biên dịch lại Snapshot Bộ lọc Cổ phiếu (/bo-loc & MCP) khớp dữ liệu mới nhất
   runCommand('node', ['scripts/sync-screener-snapshot.mjs'], 'Biên dịch Snapshot Bộ lọc Cổ phiếu (screener_stocks_snapshot.json)');
 
   // Bước 9b2: Đồng bộ snapshot giá đóng cửa mới nhất cho Kho Nghiên cứu AI (/nghien-cuu-ai SSR)
   runCommand('node', ['scripts/sync-nghien-cuu-ai-prices.mjs'], 'Đồng bộ Snapshot giá Kho Nghiên cứu AI (nghien_cuu_ai_live_prices.json)');
+
+  // Bước 9b3: Đồng bộ bảng giá 35+ Hàng hóa hàng ngày (/hang-hoa & /thi-truong)
+  runCommand('node', ['scripts/sync-commodities.mjs'], 'Đồng bộ Bảng giá 35+ Hàng hóa & Cước Vận tải Biển (commodities_snapshot.json)');
 
   // Bước 9c: Dữ liệu Ngành Điện NSMO & Hồ chứa EAV (hàng ngày, chạy nhanh ~5s)
   const pyBin = process.platform === 'win32' ? 'python' : 'python3';

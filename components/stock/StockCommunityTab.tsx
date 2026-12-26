@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
+import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
 import type {
   CommunityPost,
@@ -61,6 +62,7 @@ export function StockCommunityTab({
   currentPrice,
 }: StockCommunityTabProps) {
   const ticker = symbol.toUpperCase().trim()
+  const { user: authUser } = useAuth()
 
   // Danh sách bài viết & trạng thái tải
   const [posts, setPosts] = useState<CommunityPost[]>([])
@@ -99,72 +101,25 @@ export function StockCommunityTab({
 
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
-  // 1. Khởi tạo phiên đăng nhập người dùng (Supabase / Cookie Session)
+  // 1. Đồng bộ phiên đăng nhập từ Singleton Auth Store (không tạo thêm listener Supabase thừa)
   useEffect(() => {
-    let cancelled = false
-    const supabase = createClient()
-
-    if (supabase) {
-      supabase.auth.getSession().then(async ({ data: { session } }) => {
-        if (cancelled) return
-        if (session?.user) {
-          setCurrentUser({
-            id: session.user.id,
-            email: session.user.email,
-            name:
-              session.user.user_metadata?.full_name ||
-              session.user.user_metadata?.name ||
-              session.user.email?.split('@')[0],
-            avatar:
-              session.user.user_metadata?.avatar_url ||
-              session.user.user_metadata?.picture,
-          })
-        } else {
-          try {
-            const res = await fetch('/api/auth/session')
-            if (res.ok) {
-              const data = await res.json()
-              if (data?.user) setCurrentUser(data.user)
-            }
-          } catch {}
-        }
+    if (authUser) {
+      setCurrentUser({
+        id: authUser.id,
+        email: authUser.email,
+        name:
+          authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
+          authUser.email?.split('@')[0],
+        avatar:
+          authUser.user_metadata?.avatar_url ||
+          authUser.user_metadata?.picture,
       })
-
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (cancelled) return
-        if (session?.user) {
-          setCurrentUser({
-            id: session.user.id,
-            email: session.user.email,
-            name:
-              session.user.user_metadata?.full_name ||
-              session.user.user_metadata?.name ||
-              session.user.email?.split('@')[0],
-            avatar:
-              session.user.user_metadata?.avatar_url ||
-              session.user.user_metadata?.picture,
-          })
-          setAuthModalOpen(false)
-        } else {
-          setCurrentUser(null)
-        }
-      })
-
-      return () => {
-        cancelled = true
-        subscription.unsubscribe()
-      }
+      setAuthModalOpen(false)
     } else {
-      fetch('/api/auth/session')
-        .then((res) => res.json())
-        .then((data) => {
-          if (!cancelled && data?.user) setCurrentUser(data.user)
-        })
-        .catch(() => {})
+      setCurrentUser(null)
     }
-  }, [])
+  }, [authUser])
 
   // 2. Tải danh sách bài đăng cộng đồng
   useEffect(() => {

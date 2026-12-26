@@ -24,6 +24,7 @@ import {
   Bot,
   Landmark,
   Crown,
+  Flame,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getRecentSearches, RECENT_SEARCHES_EVENT } from '@/lib/recent-searches'
@@ -64,6 +65,13 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/thi-truong',
         icon: TrendingUp,
         description: 'Định giá P/E, P/B, vĩ mô & margin CTCK',
+      },
+      {
+        label: 'Hàng Hóa',
+        href: '/hang-hoa',
+        icon: Flame,
+        badge: '50+',
+        description: 'Giá 50+ hàng hóa hàng ngày & tác động cổ phiếu VN',
       },
       {
         label: 'Dữ liệu Vĩ mô',

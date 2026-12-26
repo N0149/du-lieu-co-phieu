@@ -32,6 +32,7 @@ import type { BctcReportData, BctcPeriodOption } from "@/lib/bctc-service"
 import { BctcDocumentModal } from "./BctcDocumentModal"
 import type { BctcCompanyDocumentsPayload } from "@/lib/bctc-document-service"
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
+import { useAuth } from "@/lib/use-auth"
 
 interface StockBctcReportViewProps {
   bctcDataHopNhat?: BctcReportData | null
@@ -62,6 +63,7 @@ export function StockBctcReportView({
   targetPeriod = 'Quy_3_2026',
   onSwitchPeriod,
 }: StockBctcReportViewProps) {
+  const { isLoggedIn } = useAuth()
   const [dataHopNhat, setDataHopNhat] = useState<BctcReportData | null>(() => {
     if (bctcDataHopNhat && (!targetPeriod || bctcDataHopNhat.periodKey === targetPeriod)) return bctcDataHopNhat
     return null
@@ -146,10 +148,12 @@ export function StockBctcReportView({
           setAvailablePeriods(res.availablePeriods)
         }
         if (res.bctcDocuments) setDocs(res.bctcDocuments)
-        periodCache.current[`${ticker}:${targetPeriod}`] = {
-          hopNhat,
-          congTyMe,
-          docs: res.bctcDocuments || bctcDocuments,
+        if (!res.isLockedPreview) {
+          periodCache.current[`${ticker}:${targetPeriod}`] = {
+            hopNhat,
+            congTyMe,
+            docs: res.bctcDocuments || bctcDocuments,
+          }
         }
         setSelectedPeriod(targetPeriod)
       })
@@ -168,7 +172,12 @@ export function StockBctcReportView({
     return () => {
       isMounted = false
     }
-  }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, targetPeriod, retryTick])
+  }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, targetPeriod, retryTick, isLoggedIn])
+
+  // Xóa cache preview khi trạng thái đăng nhập thay đổi để luôn nạp bản đầy đủ ngay lập tức không cần F5
+  useEffect(() => {
+    periodCache.current = {}
+  }, [isLoggedIn])
 
   const hasHopNhat = Boolean(dataHopNhat?.hasReport && dataHopNhat.reportType === 'HopNhat')
   const hasCongTyMe = Boolean(dataCongTyMe?.hasReport && dataCongTyMe.reportType === 'CongTyMe')

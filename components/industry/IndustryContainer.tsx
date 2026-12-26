@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Layers, BarChart3, LineChart, FileText, Clock } from 'lucide-react'
@@ -20,8 +20,17 @@ import { IndustryExclusionBar } from './IndustryExclusionBar'
 import {
   calculateFilteredIndustryData,
   type IndustryFullData,
+  type CompactStockMetric,
+  type StockSearchItem,
+  type StockValuationDetail,
 } from '@/lib/industry-types'
 import { cn } from '@/lib/utils'
+
+interface IndustryMetaPayload {
+  allStocks: StockSearchItem[]
+  stockMetrics: Record<string, CompactStockMetric>
+  valuationStockDetails: Record<string, StockValuationDetail[]>
+}
 
 interface IndustryContainerProps {
   data: IndustryFullData
@@ -65,6 +74,60 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
 
   const [activeTab, setActiveTab] = useState<'co-cau' | 'dinh-gia'>(initialTab)
   const [excludedSymbols, setExcludedSymbols] = useState<string[]>(initialExcluded)
+  const [metaData, setMetaData] = useState<IndustryMetaPayload | null>(() =>
+    data.allStocks && data.stockMetrics
+      ? {
+          allStocks: data.allStocks,
+          stockMetrics: data.stockMetrics,
+          valuationStockDetails: {},
+        }
+      : null
+  )
+  const [isLoadingMeta, setIsLoadingMeta] = useState(false)
+  const metaLoadingRef = useRef(false)
+  const metaAbortRef = useRef<AbortController | null>(null)
+
+  const ensureIndustryMeta = useCallback(async () => {
+    if (metaData || metaLoadingRef.current) return
+    metaLoadingRef.current = true
+    setIsLoadingMeta(true)
+    metaAbortRef.current?.abort()
+    const controller = new AbortController()
+    metaAbortRef.current = controller
+    try {
+      const res = await fetch('/api/industry/meta', { signal: controller.signal })
+      if (res.ok) {
+        const json = await res.json()
+        if (json.success) {
+          setMetaData({
+            allStocks: Array.isArray(json.allStocks) ? json.allStocks : [],
+            stockMetrics: json.stockMetrics || {},
+            valuationStockDetails: json.valuationStockDetails || {},
+          })
+        }
+      }
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.warn('[IndustryContainer] Failed to load /api/industry/meta:', err)
+      }
+    } finally {
+      metaLoadingRef.current = false
+      setIsLoadingMeta(false)
+    }
+  }, [metaData])
+
+  useEffect(() => {
+    return () => {
+      metaAbortRef.current?.abort()
+    }
+  }, [])
+
+  // Tự động nạp meta khi URL có sẵn ?exclude=... hoặc đang ở tab Định giá
+  useEffect(() => {
+    if (excludedSymbols.length > 0 || activeTab === 'dinh-gia') {
+      ensureIndustryMeta()
+    }
+  }, [excludedSymbols.length, activeTab, ensureIndustryMeta])
 
   // Đồng bộ tab nếu query URL thay đổi từ bên ngoài
   useEffect(() => {
@@ -91,18 +154,34 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
   const handleTabChange = (tab: 'co-cau' | 'dinh-gia') => {
     if (tab === activeTab) return
     setActiveTab(tab)
+    if (tab === 'dinh-gia') ensureIndustryMeta()
     syncUrlParams(tab, excludedSymbols)
   }
 
   const handleExcludedChange = (symbols: string[]) => {
+    if (symbols.length > 0) ensureIndustryMeta()
     setExcludedSymbols(symbols)
     syncUrlParams(activeTab, symbols)
   }
 
+  // Gộp dữ liệu SSR + meta nạp lười (allStocks, stockMetrics, valuationStockDetails)
+  const enrichedData = useMemo<IndustryFullData>(() => {
+    if (!metaData) return data
+    return {
+      ...data,
+      allStocks: metaData.allStocks,
+      stockMetrics: metaData.stockMetrics,
+      valuationOverview: data.valuationOverview.map((sec) => {
+        const details = metaData.valuationStockDetails[sec.key]
+        return details ? { ...sec, stockDetails: details } : sec
+      }),
+    }
+  }, [data, metaData])
+
   // Tính toán lại dữ liệu thời gian thực khi có mã bị loại trừ
   const activeData = useMemo(() => {
-    return calculateFilteredIndustryData(data, excludedSymbols)
-  }, [data, excludedSymbols])
+    return calculateFilteredIndustryData(enrichedData, excludedSymbols)
+  }, [enrichedData, excludedSymbols])
 
   const isExcluded = excludedSymbols.length > 0
   const updatedDateStr = formatGeneratedDateVN(data.generatedAt)
@@ -186,7 +265,9 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
         <IndustryExclusionBar
           excludedSymbols={excludedSymbols}
           onChange={handleExcludedChange}
-          allStocks={data.allStocks}
+          allStocks={enrichedData.allStocks}
+          onNeedMeta={ensureIndustryMeta}
+          isLoadingMeta={isLoadingMeta}
         />
       </div>
 
@@ -214,7 +295,10 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
       </div>
 
       <div className={cn('space-y-6 animate-in fade-in duration-200', activeTab !== 'dinh-gia' && 'hidden')}>
-        <IndustryValuationTable valuationList={data.valuationOverview} />
+        <IndustryValuationTable
+          valuationList={enrichedData.valuationOverview}
+          isLoadingDetails={isLoadingMeta}
+        />
       </div>
     </div>
   )

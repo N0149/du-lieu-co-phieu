@@ -32,9 +32,31 @@ function safeMtime(filePath: string): number {
  */
 function loadLatestQuarterKqkdMap(
   dbPath: string,
-  targetQuarterIso: string
+  targetQuarterIso: string,
+  precompiledPath?: string
 ): Map<string, { rev: number; lnst: number }> {
   const result = new Map<string, { rev: number; lnst: number }>()
+
+  // Fast-path (< 2ms): đọc file biên dịch sẵn stock_kqkd_latest.json nếu mới hơn hoặc cùng kỳ DB
+  if (precompiledPath && fs.existsSync(precompiledPath)) {
+    try {
+      const dbMtime = safeMtime(dbPath)
+      const jsonMtime = safeMtime(precompiledPath)
+      if (!dbMtime || jsonMtime >= dbMtime) {
+        const parsed = JSON.parse(fs.readFileSync(precompiledPath, 'utf-8'))
+        const mapObj = parsed?.items && typeof parsed.items === 'object' ? parsed.items : parsed
+        if (mapObj && (!parsed?.quarter || !targetQuarterIso || parsed.quarter === targetQuarterIso)) {
+          for (const [sym, val] of Object.entries(mapObj)) {
+            if (Array.isArray(val) && val.length >= 2) {
+              result.set(sym.toUpperCase(), { rev: Number(val[0]) || 0, lnst: Number(val[1]) || 0 })
+            }
+          }
+          if (result.size > 0) return result
+        }
+      }
+    } catch {}
+  }
+
   if (!fs.existsSync(dbPath)) return result
 
   let db: DatabaseSync | null = null
@@ -153,6 +175,7 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
   const sectorStocksPath = path.join(dir, 'sector_stocks.json')
   const valPath = path.join(dir, 'sector_valuation_overview.json')
   const financialsDbPath = path.join(rootDir, 'data', 'financial_statements.db')
+  const precompiledKqkdPath = path.join(dir, 'stock_kqkd_latest.json')
 
   const now = Date.now()
   if (cachedIndustryFullData && now - lastStatCheckAt < INDUSTRY_STAT_CHECK_MS) {
@@ -167,6 +190,7 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
     safeMtime(manifestPath),
     safeMtime(sectorStocksPath),
     safeMtime(valPath),
+    safeMtime(precompiledKqkdPath),
     safeMtime(financialsDbPath),
   ].join(':')
 
@@ -182,32 +206,48 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
   const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf-8'))
   const marketKqkd = JSON.parse(fs.readFileSync(marketKqkdPath, 'utf-8'))
 
-  // 1. Thị trường tổng quan
-  const totalMarketCap = summary.market?.market_cap_bn ?? 0
+  // Đọc danh sách cổ phiếu đang niêm yết & vốn hóa/PE/PB ngày mới nhất từ manifest trước
+  // để đồng bộ 100% cùng ngày giao dịch giữa Cơ cấu ngành, Loại trừ mã và Bộ lọc
+  let allStocks: Array<{ symbol: string; name: string }> = []
+  const manifestMap = new Map<string, any>()
+  let manifestAsof: string | null = null
+  if (fs.existsSync(manifestPath)) {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+      if (typeof manifest.asof === 'string' && manifest.asof.trim()) {
+        manifestAsof = manifest.asof.trim()
+      }
+      if (Array.isArray(manifest.items)) {
+        for (const item of manifest.items) {
+          const sym = String(item.t || '').toUpperCase().trim()
+          if (sym) {
+            manifestMap.set(sym, item)
+            allStocks.push({ symbol: sym, name: item.n || '' })
+          }
+        }
+      }
+    } catch {}
+  }
+  if (!allStocks.length && hierarchy.all_symbols) {
+    allStocks = (hierarchy.all_symbols || []).map((s: string) => ({
+      symbol: s.toUpperCase(),
+      name: s,
+    }))
+  }
+
   const latestRev = marketKqkd.revenue?.at(-1) ?? 0
   const latestLnst = marketKqkd.lnst?.at(-1) ?? 0
   const latestQuarterIso = marketKqkd.quarters?.at(-1) ?? ''
 
-  const marketSummary: MarketSummary = {
-    marketCap: totalMarketCap,
-    pe: summary.market?.pe ?? 0,
-    pb: summary.market?.pb ?? 0,
-    revenue: latestRev,
-    lnst: latestLnst,
-    revenueYoy: marketKqkd.revenueYoy?.at(-1) ?? null,
-    lnstYoy: marketKqkd.lnstYoy?.at(-1) ?? null,
-    totalSymbols: hierarchy.total_symbols ?? 1932,
-    trackedSymbols: summary.market?.data_count ?? marketKqkd.tracked_count ?? 1477,
-    latestQuarter: formatQuarterLabel(latestQuarterIso),
-    roe: summary.market?.roe ?? null,
-    roa: summary.market?.roa ?? null,
-    grossMargin: summary.market?.gross_margin ?? null,
-    netMargin: summary.market?.net_margin ?? null,
-  }
-
-  // 2. Xử lý từng ngành L2 & lập bản đồ mã -> ngành L2
+  // 2. Xử lý từng ngành L2, đồng bộ vốn hóa & P/E, P/B Harmonic theo ngày mới nhất của manifest
   const sectors: SectorL2Item[] = []
   const symbolToL2Code = new Map<string, string>()
+  let liveMarketCapSum = 0
+  let liveMarketPeG = 0
+  let liveMarketPeQ = 0
+  let liveMarketPbD = 0
+  let liveMarketPbM = 0
+  let liveActiveTrackedCount = 0
 
   for (const l1 of hierarchy.level1 || []) {
     for (const l2 of l1.level2 || []) {
@@ -220,7 +260,6 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
         } catch {}
       }
 
-      const marketCap = sum.market_cap_bn ?? 0
       const rev = kqkd?.revenue?.at(-1) ?? 0
       const lnst = kqkd?.lnst?.at(-1) ?? 0
       const allSymbols: string[] = Array.from(
@@ -231,23 +270,73 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
         )
       )
 
+      let secCap = 0
+      let secPeG = 0
+      let secPeQ = 0
+      let secPbD = 0
+      let secPbM = 0
+      let secActiveCount = 0
+
       for (const sym of allSymbols) {
         symbolToL2Code.set(sym, l2.code)
+        const m = manifestMap.get(sym)
+        if (!m) continue
+        secActiveCount++
+        const cap = typeof m.cap === 'number' && Number.isFinite(m.cap) && m.cap > 0 ? m.cap : 0
+        if (cap > 0) {
+          secCap += cap
+          if (typeof m.pe === 'number' && Number.isFinite(m.pe) && m.pe > 0 && m.pe < 5000) {
+            secPeG += cap
+            secPeQ += cap / m.pe
+          }
+          if (typeof m.pb === 'number' && Number.isFinite(m.pb) && m.pb > 0 && m.pb < 500) {
+            secPbD += cap
+            secPbM += cap / m.pb
+          }
+        }
       }
+
+      // Ưu tiên số liệu live từ manifest cùng ngày giao dịch; fallback sang summary nếu sector không có mã trong manifest
+      const useLive = secCap > 0
+      const marketCap = useLive ? Math.round(secCap) : (sum.market_cap_bn ?? 0)
+      const pe = useLive && secPeQ > 0 ? parseFloat((secPeG / secPeQ).toFixed(2)) : (sum.pe ?? null)
+      const pb = useLive && secPbM > 0 ? parseFloat((secPbD / secPbM).toFixed(2)) : (sum.pb ?? null)
+
+      liveMarketCapSum += marketCap
+      if (useLive) {
+        liveMarketPeG += secPeG
+        liveMarketPeQ += secPeQ
+        liveMarketPbD += secPbD
+        liveMarketPbM += secPbM
+        liveActiveTrackedCount += secActiveCount
+      } else if (marketCap > 0) {
+        if (pe != null && pe > 0) {
+          liveMarketPeG += marketCap
+          liveMarketPeQ += marketCap / pe
+        }
+        if (pb != null && pb > 0) {
+          liveMarketPbD += marketCap
+          liveMarketPbM += marketCap / pb
+        }
+        liveActiveTrackedCount += sum.data_count || sum.symbol_count || allSymbols.length
+      }
+
+      const rawCount = secActiveCount > 0 ? secActiveCount : (sum.data_count || sum.symbol_count || allSymbols.length)
+      const symbolCount = Math.min(rawCount, allSymbols.length || rawCount)
 
       sectors.push({
         code: l2.code,
         name: l2.name_vi,
         l1Code: l1.code,
         l1Name: l1.name_vi,
-        symbolCount: sum.data_count || sum.symbol_count || allSymbols.length,
+        symbolCount,
         marketCap,
-        marketCapRatio: totalMarketCap > 0 ? (marketCap / totalMarketCap) * 100 : 0,
+        marketCapRatio: 0, // Sẽ tính lại sau khi có tổng vốn hóa live toàn thị trường
         revenue: rev,
         lnst,
         lnstRatio: latestLnst > 0 && lnst > 0 ? (lnst / latestLnst) * 100 : 0,
-        pe: sum.pe ?? null,
-        pb: sum.pb ?? null,
+        pe,
+        pb,
         revenueYoy: kqkd?.revenueYoy?.at(-1) ?? null,
         lnstYoy: kqkd?.lnstYoy?.at(-1) ?? null,
         allSymbols,
@@ -263,6 +352,37 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
         lnstHistory: kqkd?.lnst || [],
       })
     }
+  }
+
+  const totalMarketCap = liveMarketCapSum > 0 ? Math.round(liveMarketCapSum) : (summary.market?.market_cap_bn ?? 0)
+  const marketPe = liveMarketPeQ > 0 ? parseFloat((liveMarketPeG / liveMarketPeQ).toFixed(2)) : (summary.market?.pe ?? 0)
+  const marketPb = liveMarketPbM > 0 ? parseFloat((liveMarketPbD / liveMarketPbM).toFixed(2)) : (summary.market?.pb ?? 0)
+
+  for (const s of sectors) {
+    s.marketCapRatio = totalMarketCap > 0 ? (s.marketCap / totalMarketCap) * 100 : 0
+  }
+
+  const totalListedSymbols = manifestMap.size > 0 ? manifestMap.size : (hierarchy.total_symbols ?? 1567)
+  const trackedSymbols = Math.min(
+    liveActiveTrackedCount > 0 ? liveActiveTrackedCount : (summary.market?.data_count ?? 1477),
+    totalListedSymbols
+  )
+
+  const marketSummary: MarketSummary = {
+    marketCap: totalMarketCap,
+    pe: marketPe,
+    pb: marketPb,
+    revenue: latestRev,
+    lnst: latestLnst,
+    revenueYoy: marketKqkd.revenueYoy?.at(-1) ?? null,
+    lnstYoy: marketKqkd.lnstYoy?.at(-1) ?? null,
+    totalSymbols: totalListedSymbols,
+    trackedSymbols,
+    latestQuarter: formatQuarterLabel(latestQuarterIso),
+    roe: summary.market?.roe ?? null,
+    roa: summary.market?.roa ?? null,
+    grossMargin: summary.market?.gross_margin ?? null,
+    netMargin: summary.market?.net_margin ?? null,
   }
 
   // Sắp xếp mặc định theo vốn hóa giảm dần
@@ -315,31 +435,8 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
     })
   }
 
-  // 5. Danh sách tất cả cổ phiếu từ manifest + chỉ số thực tế phục vụ loại trừ động
-  let allStocks: Array<{ symbol: string; name: string }> = []
-  const manifestMap = new Map<string, any>()
-  if (fs.existsSync(manifestPath)) {
-    try {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
-      if (Array.isArray(manifest.items)) {
-        for (const item of manifest.items) {
-          const sym = String(item.t || '').toUpperCase().trim()
-          if (sym) {
-            manifestMap.set(sym, item)
-            allStocks.push({ symbol: sym, name: item.n || '' })
-          }
-        }
-      }
-    } catch {}
-  }
-  if (!allStocks.length && hierarchy.all_symbols) {
-    allStocks = (hierarchy.all_symbols || []).map((s: string) => ({
-      symbol: s.toUpperCase(),
-      name: s,
-    }))
-  }
-
-  const kqkdMap = loadLatestQuarterKqkdMap(financialsDbPath, latestQuarterIso)
+  // 5. Chỉ số thực tế từng mã phục vụ loại trừ động (tận dụng precompiledKqkdPath < 2ms)
+  const kqkdMap = loadLatestQuarterKqkdMap(financialsDbPath, latestQuarterIso, precompiledKqkdPath)
   const stockMetrics: Record<string, CompactStockMetric> = {}
 
   for (const [sym, m] of manifestMap.entries()) {
@@ -414,13 +511,21 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
     } catch {}
   }
 
+  // Chọn mốc ngày mới hơn giữa manifest (vốn hóa/PE/PB live) và summary.generated_at
+  const manifestIso = manifestAsof ? `${manifestAsof}T15:00:00+07:00` : null
+  const summaryIso = summary.generated_at || null
+  const generatedAt =
+    manifestIso && (!summaryIso || Date.parse(manifestIso) > Date.parse(summaryIso))
+      ? manifestIso
+      : summaryIso || new Date().toISOString()
+
   const result: IndustryFullData = {
     summary: marketSummary,
     sectors,
     marketCapPie,
     lnstPie,
     valuationOverview,
-    generatedAt: summary.generated_at || new Date().toISOString(),
+    generatedAt,
     allStocks,
     stockMetrics,
   }
@@ -428,4 +533,36 @@ export async function getIndustryFullData(): Promise<IndustryFullData> {
   cachedIndustryFullData = result
   cachedMtimeKey = mtimeKey
   return result
+}
+
+/**
+ * Phiên bản SSR tinh gọn cho /nganh: lược bỏ allStocks (~118KB), stockMetrics (~60KB)
+ * và valuationOverview[].stockDetails (~83KB) — nạp lười qua /api/industry/meta khi người dùng dùng Loại trừ hoặc Tab Định giá.
+ */
+export async function getIndustrySsrData(): Promise<IndustryFullData> {
+  const full = await getIndustryFullData()
+  return {
+    summary: full.summary,
+    sectors: full.sectors,
+    marketCapPie: full.marketCapPie,
+    lnstPie: full.lnstPie,
+    generatedAt: full.generatedAt,
+    valuationOverview: full.valuationOverview.map(({ stockDetails: _omit, ...rest }) => rest),
+  }
+}
+
+export async function getIndustryMetaData() {
+  const full = await getIndustryFullData()
+  const valuationStockDetails: Record<string, NonNullable<SectorValuationItem['stockDetails']>> = {}
+  for (const s of full.valuationOverview) {
+    if (s.stockDetails && s.stockDetails.length > 0) {
+      valuationStockDetails[s.key] = s.stockDetails
+    }
+  }
+  return {
+    allStocks: full.allStocks || [],
+    stockMetrics: full.stockMetrics || {},
+    valuationStockDetails,
+    generatedAt: full.generatedAt,
+  }
 }

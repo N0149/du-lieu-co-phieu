@@ -29,14 +29,14 @@ export async function GET() {
         },
       }
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error('[Market World API Error]:', error)
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Không thể tải dữ liệu thị trường thế giới',
+        error: 'Không thể tải dữ liệu thị trường thế giới lúc này.',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
     )
   }
 }

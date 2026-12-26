@@ -11123,16 +11123,6 @@
           }
         ]
       },
-      "qoq": {
-        "title": "GDP Danh Nghĩa",
-        "headers": [],
-        "parent": [
-          {
-            "title": "GDP DANH NGHĨA",
-            "child": []
-          }
-        ]
-      },
       "yoy": {
         "title": "GDP Danh Nghĩa",
         "headers": [

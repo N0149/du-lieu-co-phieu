@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 
 interface IndustryValuationTableProps {
   valuationList: SectorValuationItem[]
+  isLoadingDetails?: boolean
 }
 
 type MultipleType = 'pe' | 'pb' | 'ps'
@@ -97,7 +98,10 @@ function ValuationRangeBar({
   )
 }
 
-export function IndustryValuationTable({ valuationList }: IndustryValuationTableProps) {
+export function IndustryValuationTable({
+  valuationList,
+  isLoadingDetails = false,
+}: IndustryValuationTableProps) {
   const [metric, setMetric] = useState<MultipleType>('pe')
   const [timeframe, setTimeframe] = useState<TimeframeType>('5y')
   const [searchTerm, setSearchTerm] = useState('')
@@ -469,7 +473,13 @@ export function IndustryValuationTable({ valuationList }: IndustryValuationTable
                             </div>
 
                             {/* Bảng chi tiết từng cổ phiếu trong ngành */}
-                            {row.stockDetails.length > 0 ? (
+                            {isLoadingDetails && row.stockDetails.length === 0 ? (
+                              <div className="space-y-2 py-2">
+                                {[...Array(5)].map((_, idx) => (
+                                  <div key={idx} className="h-7 w-full animate-pulse rounded bg-white/5" />
+                                ))}
+                              </div>
+                            ) : row.stockDetails.length > 0 ? (
                               <div className="overflow-x-auto max-h-80 overflow-y-auto pr-1">
                                 <table className="w-full border-collapse text-left text-xs">
                                   <thead>

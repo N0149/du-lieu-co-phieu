@@ -9,6 +9,9 @@ import type { ValuationHistoryPayload } from '@/lib/valuation-history-service'
 interface StockPePbValuationChartsProps {
   symbol: string
   initialData?: ValuationHistoryPayload | null
+  livePe?: number | null
+  livePb?: number | null
+  liveDateIso?: string | null
 }
 
 type PresetPeriod = 'ytd' | '6m' | '1y' | '3y' | '5y' | '10y' | 'max'
@@ -30,6 +33,7 @@ interface MetricStats {
   std2Neg: number
   diffMedianPct: number | null
   diffMeanPct: number | null
+  cheaperThanPct: number | null
   current: number
 }
 
@@ -96,6 +100,8 @@ function computeMetricStats(points: MetricPoint[]): MetricStats | null {
   const current = values[n - 1]
   const diffMedianPct = median > 0 ? ((current - median) / median) * 100 : null
   const diffMeanPct = mean > 0 ? ((current - mean) / mean) * 100 : null
+  const higherCount = values.filter((v) => v > current).length
+  const cheaperThanPct = n >= 10 ? Math.round((higherCount / n) * 100) : null
 
   return {
     mean: Number(mean.toFixed(2)),
@@ -107,6 +113,7 @@ function computeMetricStats(points: MetricPoint[]): MetricStats | null {
     std2Neg: Number(Math.max(0, mean - 2 * std).toFixed(2)),
     diffMedianPct: diffMedianPct != null ? Number(diffMedianPct.toFixed(1)) : null,
     diffMeanPct: diffMeanPct != null ? Number(diffMeanPct.toFixed(1)) : null,
+    cheaperThanPct,
     current: Number(current.toFixed(2)),
   }
 }
@@ -122,16 +129,15 @@ function buildHeadlineSummary(stats: MetricStats | null): { text: string; isChea
         : `CAO HƠN TRUNG VỊ ${absMed}%`
     )
   }
-  if (stats.diffMeanPct != null) {
-    const absMean = Math.round(Math.abs(stats.diffMeanPct))
-    parts.push(
-      stats.diffMeanPct <= 0
-        ? `THẤP HƠN TRUNG BÌNH ${absMean}%`
-        : `CAO HƠN TRUNG BÌNH ${absMean}%`
-    )
+  if (stats.cheaperThanPct != null) {
+    if (stats.cheaperThanPct >= 55) {
+      parts.push(`RẺ HƠN ${stats.cheaperThanPct}% LỊCH SỬ`)
+    } else if (stats.cheaperThanPct <= 45) {
+      parts.push(`ĐẮT HƠN ${100 - stats.cheaperThanPct}% LỊCH SỬ`)
+    }
   }
   const isCheap = stats.diffMedianPct != null ? stats.diffMedianPct <= 0 : true
-  return { text: parts.join(' - '), isCheap }
+  return { text: parts.join(' · '), isCheap }
 }
 
 function exportChartWithHeader(
@@ -886,6 +892,9 @@ function SingleValuationBandCard({
 export function StockPePbValuationCharts({
   symbol,
   initialData = null,
+  livePe = null,
+  livePb = null,
+  liveDateIso = null,
 }: StockPePbValuationChartsProps) {
   const [data, setData] = useState<ValuationHistoryPayload | null>(initialData)
   const [loading, setLoading] = useState(!initialData)
@@ -954,8 +963,38 @@ export function StockPePbValuationCharts({
         pb: pbVal != null && !isNaN(pbVal) && pbVal > 0 ? Number(pbVal) : null,
       })
     }
+    // Đồng bộ điểm mới nhất với P/E & P/B live ở đầu trang để không bị lệch pha trong phiên
+    const validLivePe = livePe != null && Number.isFinite(livePe) && livePe > 0 && livePe <= 1000 ? Number(livePe.toFixed(2)) : null
+    const validLivePb = livePb != null && Number.isFinite(livePb) && livePb > 0 && livePb <= 100 ? Number(livePb.toFixed(2)) : null
+    if (rows.length > 0 && (validLivePe != null || validLivePb != null)) {
+      const last = rows[rows.length - 1]
+      const normalizedIso =
+        liveDateIso && /^\d{4}-\d{2}-\d{2}$/.test(liveDateIso)
+          ? liveDateIso
+          : liveDateIso && /^\d{2}\/\d{2}\/\d{4}$/.test(liveDateIso)
+            ? `${liveDateIso.slice(6, 10)}-${liveDateIso.slice(3, 5)}-${liveDateIso.slice(0, 2)}`
+            : last.ymd
+
+      if (normalizedIso > last.ymd) {
+        const parsedMs = Date.parse(`${normalizedIso}T08:00:00Z`)
+        rows.push({
+          ts: Number.isFinite(parsedMs) ? Math.floor(parsedMs / 1000) : last.ts + 86400,
+          ymd: normalizedIso,
+          dmy: ymdToDmy(normalizedIso),
+          pe: validLivePe ?? last.pe,
+          pb: validLivePb ?? last.pb,
+        })
+      } else if (normalizedIso === last.ymd) {
+        rows[rows.length - 1] = {
+          ...last,
+          pe: validLivePe ?? last.pe,
+          pb: validLivePb ?? last.pb,
+        }
+      }
+    }
+
     return rows
-  }, [data])
+  }, [data, livePe, livePb, liveDateIso])
 
   const earliestYmd = parsedRows.length > 0 ? parsedRows[0].ymd : ''
   const latestYmd = parsedRows.length > 0 ? parsedRows[parsedRows.length - 1].ymd : ''

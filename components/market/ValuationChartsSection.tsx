@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Maximize2, Download, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -28,6 +28,11 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
   const [toDate, setToDate] = useState<string>('')
   const [dateError, setDateError] = useState<string | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
+  const abortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    return () => abortRef.current?.abort()
+  }, [])
 
   const [modalChart, setModalChart] = useState<'PE' | 'PB' | null>(null)
   const [mounted, setMounted] = useState(false)
@@ -63,24 +68,35 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
   }, [modalChart])
 
   const handlePeriodChange = async (newPeriod: string) => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     setPeriod(newPeriod)
     setDateError(null)
     setLoading(true)
 
     try {
-      const res = await fetch(`/api/market/pe-pb?period=${newPeriod}`)
+      const res = await fetch(`/api/market/pe-pb?period=${encodeURIComponent(newPeriod)}`, {
+        signal: controller.signal,
+      })
       const json = await res.json()
+      if (controller.signal.aborted) return
       if (json.success && json.data) {
         setData(json.data)
         if (json.data.points?.length) {
           setFromDate(json.data.points[0]?.ymd || '')
           setToDate(json.data.current?.ymd || '')
         }
+      } else {
+        setDateError('Không thể tải dữ liệu cho khung thời gian này')
       }
-    } catch (err) {
-      console.error('[Valuation] Period change error:', err)
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.error('[Valuation] Period change error:', err)
+        setDateError('Lỗi kết nối khi tải dữ liệu định giá')
+      }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 
@@ -90,20 +106,32 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
       setDateError('Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc')
       return
     }
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     setDateError(null)
     setPeriod('')
     setLoading(true)
 
     try {
-      const res = await fetch(`/api/market/pe-pb?from=${fromDate}&to=${toDate}`)
+      const res = await fetch(
+        `/api/market/pe-pb?from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(toDate)}`,
+        { signal: controller.signal }
+      )
       const json = await res.json()
+      if (controller.signal.aborted) return
       if (json.success && json.data) {
         setData(json.data)
+      } else {
+        setDateError('Không có dữ liệu định giá trong khoảng ngày đã chọn')
       }
-    } catch (err) {
-      console.error('[Valuation] Date filter error:', err)
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.error('[Valuation] Date filter error:', err)
+        setDateError('Lỗi kết nối khi lọc theo khoảng ngày')
+      }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 

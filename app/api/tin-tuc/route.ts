@@ -1,60 +1,109 @@
 import { NextRequest, NextResponse } from 'next/server'
-import {
-  fetchAllFinancialNews,
-  filterNewsItems,
-  getTrendingTickers,
-  NewsFilterTab,
-} from '@/lib/news-service'
+import { fetchAllRssFeeds, getLastFetchedTime } from '@/lib/rss-news-service'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:api-tin-tuc:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { success: false, error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.', items: [] },
+      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } }
+    )
+  }
+
   try {
     const { searchParams } = new URL(request.url)
-    const tab = (searchParams.get('tab') as NewsFilterTab) || 'all'
-    const search = searchParams.get('q') || ''
-    const source = searchParams.get('source') || 'all'
-    const ticker = searchParams.get('ticker') || ''
+    const tab = (searchParams.get('tab') || 'all').toLowerCase()
+    const search = (searchParams.get('q') || '').trim().toLowerCase()
+    const source = (searchParams.get('source') || 'all').trim().toLowerCase()
+    const ticker = (searchParams.get('ticker') || '').trim().toUpperCase()
     const savedParam = searchParams.get('saved') || ''
-    const savedIds = savedParam ? savedParam.split(',') : []
+    const savedIds = savedParam ? new Set(savedParam.split(',').filter(Boolean)) : null
+    const rawLimit = parseInt(searchParams.get('limit') || '200', 10)
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 500) : 200
 
-    // Luôn tuân thủ RAM cache, không cho public GET ép cào lại gây chặn IP VPS
-    const allNews = await fetchAllFinancialNews(false)
+    // Dùng chung 1 luồng RAM cache RSS (lib/rss-news-service.ts) để tránh cào trùng nguồn báo
+    const allNews = await fetchAllRssFeeds(false)
 
-    // Filter items
-    const filteredNews = filterNewsItems(allNews, {
-      tab,
-      search,
-      source,
-      ticker,
-      savedIds,
-    })
-
-    // Get trending tickers
-    const trendingTickers = getTrendingTickers(allNews, 15)
-
-    // Count by tab
-    const tabCounts = {
-      all: allNews.length,
-      market: allNews.filter((i) => i.category === 'market').length,
-      stock: allNews.filter((i) => i.category === 'stock' || i.tickers.length > 0).length,
-      global: allNews.filter((i) => i.category === 'global').length,
+    let filtered = allNews
+    if (tab === 'saved' && savedIds) {
+      filtered = filtered.filter((i) => savedIds.has(i.id))
+    } else if (tab === 'stock' || tab === 'co-phieu' || tab === 'doanh-nghiep') {
+      filtered = filtered.filter((i) => i.category === 'doanh-nghiep' || i.ticker || (i.tickers && i.tickers.length > 0))
+    } else if (tab === 'market' || tab === 'thi-truong') {
+      filtered = filtered.filter(
+        (i) => i.category === 'thi-truong' || i.category === 'tai-chinh' || i.category === 'bat-dong-san' || i.category === 'quoc-te'
+      )
+    } else if (tab === 'global' || tab === 'quoc-te') {
+      filtered = filtered.filter((i) => i.category === 'quoc-te')
     }
 
-    return NextResponse.json({
-      success: true,
-      updatedAt: new Date().toISOString(),
-      total: filteredNews.length,
-      tabCounts,
-      trendingTickers,
-      items: filteredNews,
-    })
-  } catch (error: any) {
+    if (source && source !== 'all') {
+      filtered = filtered.filter((i) => i.source.toLowerCase() === source)
+    }
+    if (ticker) {
+      filtered = filtered.filter(
+        (i) =>
+          i.ticker?.toUpperCase() === ticker ||
+          (i.tickers && i.tickers.some((t) => t.toUpperCase() === ticker))
+      )
+    }
+    if (search) {
+      filtered = filtered.filter(
+        (i) =>
+          i.title.toLowerCase().includes(search) ||
+          (i.summary && i.summary.toLowerCase().includes(search)) ||
+          i.ticker?.toLowerCase() === search
+      )
+    }
+
+    const tickerCounts: Record<string, number> = {}
+    for (const item of allNews) {
+      for (const t of item.tickers || []) {
+        if (/^[A-Z0-9]{3}$/.test(t)) {
+          tickerCounts[t] = (tickerCounts[t] || 0) + 1
+        }
+      }
+    }
+    const trendingTickers = Object.entries(tickerCounts)
+      .map(([t, count]) => ({ ticker: t, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 15)
+
+    const tabCounts = {
+      all: allNews.length,
+      market: allNews.filter((i) => i.category === 'thi-truong' || i.category === 'tai-chinh').length,
+      stock: allNews.filter((i) => i.category === 'doanh-nghiep' || (i.tickers && i.tickers.length > 0)).length,
+      global: allNews.filter((i) => i.category === 'quoc-te').length,
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        updatedAt: new Date(getLastFetchedTime() || Date.now()).toISOString(),
+        total: filtered.length,
+        tabCounts,
+        trendingTickers,
+        items: filtered.slice(0, limit),
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, max-age=60, s-maxage=600, stale-while-revalidate=300',
+        },
+      }
+    )
+  } catch (error) {
     console.error('[API /api/tin-tuc] Error:', error)
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Không thể tải dữ liệu tin tức',
+        error: 'Không thể tải dữ liệu tin tức',
         items: [],
       },
       { status: 500 }

@@ -31,6 +31,11 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
   const [loading, setLoading] = useState<boolean>(false)
   const hasInitialReportsRef = useRef<boolean>(Boolean(initialReports))
   const isFirstSearchEffectRef = useRef<boolean>(true)
+  const abortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    return () => abortRef.current?.abort()
+  }, [])
 
   // Debounce ô tìm kiếm 350ms
   useEffect(() => {
@@ -47,6 +52,9 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
 
   const fetchReports = useCallback(
     async (targetPage: number, searchVal: string, sourceVal: string) => {
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
       setLoading(true)
       try {
         const params = new URLSearchParams({
@@ -56,15 +64,19 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
         if (searchVal.trim()) params.append('search', searchVal.trim())
         if (sourceVal && sourceVal !== 'ALL') params.append('source', sourceVal)
 
-        const res = await fetch(`/api/market/reports?${params.toString()}`)
+        const res = await fetch(`/api/market/reports?${params.toString()}`, {
+          signal: controller.signal,
+        })
         const json = await res.json()
-        if (json.success && json.data) {
+        if (!controller.signal.aborted && json.success && json.data) {
           setData(json.data)
         }
-      } catch (err) {
-        console.error('[MarketReports] Error loading reports:', err)
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.error('[MarketReports] Error loading reports:', err)
+        }
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     },
     []

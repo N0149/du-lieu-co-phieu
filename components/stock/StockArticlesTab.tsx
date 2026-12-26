@@ -26,12 +26,14 @@ import {
 import { cn } from '@/lib/utils'
 import type { CompanyArticleItem, StockArticlesPayload } from '@/lib/stock-articles-service'
 import { createClient } from '@/lib/supabase/client'
+import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
 
 interface StockArticlesTabProps {
   symbol: string
   companyName?: string
   initialArticles?: StockArticlesPayload | null
+  onArticlesLoaded?: (total: number) => void
 }
 
 interface ArticleCommentItem {
@@ -132,7 +134,9 @@ export function StockArticlesTab({
   symbol,
   companyName,
   initialArticles,
+  onArticlesLoaded,
 }: StockArticlesTabProps) {
+  const { user: authUser } = useAuth()
   const [filterType, setFilterType] = useState<'all' | 'disclosure' | 'news'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(15)
@@ -162,9 +166,10 @@ export function StockArticlesTab({
   useEffect(() => {
     if (initialArticles && initialArticles.items.length > 0) {
       setArticlesData(initialArticles)
+      onArticlesLoaded?.(initialArticles.total ?? initialArticles.items.length)
       setIsLoading(false)
     }
-  }, [initialArticles])
+  }, [initialArticles, onArticlesLoaded])
 
   // Client-side fallback: Nếu danh sách bài viết đang rỗng hoặc chưa có, tự động fetch từ /api/stock/[symbol]/articles
   useEffect(() => {
@@ -176,6 +181,7 @@ export function StockArticlesTab({
         .then((res) => {
           if (!isCancelled && res.success && res.data) {
             setArticlesData(res.data)
+            onArticlesLoaded?.(res.data.total ?? res.data.items?.length ?? 0)
           }
         })
         .catch(() => {})
@@ -186,79 +192,27 @@ export function StockArticlesTab({
     return () => {
       isCancelled = true
     }
-  }, [symbol, initialArticles])
+  }, [symbol, initialArticles, onArticlesLoaded])
 
-  // Khởi tạo trạng thái đăng nhập
+  // Đồng bộ trạng thái đăng nhập từ Singleton Auth Store (không tạo thêm listener Supabase thừa)
   useEffect(() => {
-    let cancelled = false
-    const supabase = createClient()
-
-    if (supabase) {
-      supabase.auth.getSession().then(async ({ data: { session } }) => {
-        if (cancelled) return
-        if (session?.user) {
-          setCurrentUser({
-            id: session.user.id,
-            email: session.user.email,
-            name:
-              session.user.user_metadata?.full_name ||
-              session.user.user_metadata?.name ||
-              session.user.email?.split('@')[0],
-            avatar:
-              session.user.user_metadata?.avatar_url ||
-              session.user.user_metadata?.picture,
-          })
-        } else {
-          // Fallback cookie session nếu có
-          try {
-            const res = await fetch('/api/auth/session')
-            if (res.ok) {
-              const data = await res.json()
-              if (data?.user) {
-                setCurrentUser(data.user)
-              }
-            }
-          } catch {}
-        }
+    if (authUser) {
+      setCurrentUser({
+        id: authUser.id,
+        email: authUser.email,
+        name:
+          authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
+          authUser.email?.split('@')[0],
+        avatar:
+          authUser.user_metadata?.avatar_url ||
+          authUser.user_metadata?.picture,
       })
-
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (cancelled) return
-        if (session?.user) {
-          setCurrentUser({
-            id: session.user.id,
-            email: session.user.email,
-            name:
-              session.user.user_metadata?.full_name ||
-              session.user.user_metadata?.name ||
-              session.user.email?.split('@')[0],
-            avatar:
-              session.user.user_metadata?.avatar_url ||
-              session.user.user_metadata?.picture,
-          })
-          setAuthModalOpen(false)
-        } else {
-          setCurrentUser(null)
-        }
-      })
-
-      return () => {
-        cancelled = true
-        subscription.unsubscribe()
-      }
+      setAuthModalOpen(false)
     } else {
-      fetch('/api/auth/session')
-        .then((res) => res.json())
-        .then((data) => {
-          if (!cancelled && data?.user) {
-            setCurrentUser(data.user)
-          }
-        })
-        .catch(() => {})
+      setCurrentUser(null)
     }
-  }, [])
+  }, [authUser])
 
   // Tải thông tin tương tác batch (số Like, số Comment, trạng thái Like của người dùng)
   useEffect(() => {
