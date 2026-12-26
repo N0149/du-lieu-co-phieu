@@ -129,6 +129,18 @@ export async function GET(request: NextRequest) {
     )
   }
 
+  const cronSecret = process.env.CRON_SECRET?.trim()
+  const authHeader = (request.headers.get('authorization') || '').trim()
+  const isCronRequest = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`)
+  const authUser = isCronRequest ? null : await getAuthenticatedUser(request)
+
+  if (!isCronRequest && !authUser) {
+    return NextResponse.json(
+      { success: false, error: 'Vui lòng đăng nhập tài khoản để xem dòng tin Danh mục theo dõi.' },
+      { status: 401, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
+    )
+  }
+
   try {
     const { searchParams } = new URL(request.url)
     const rawSymbols = searchParams.get('symbols') || searchParams.get('tickers') || ''
@@ -139,17 +151,7 @@ export async function GET(request: NextRequest) {
       searchParams.get('refresh') === '1' ||
       searchParams.get('refresh') === 'force'
 
-    let isAdminOrCron = false
-    if (wantsRefresh) {
-      const cronSecret = process.env.CRON_SECRET
-      const authHeader = request.headers.get('authorization') || ''
-      if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
-        isAdminOrCron = true
-      } else {
-        const authUser = await getAuthenticatedUser(request)
-        isAdminOrCron = isAdminEmail(authUser?.email)
-      }
-    }
+    const isAdminOrCron = Boolean(wantsRefresh && (isCronRequest || isAdminEmail(authUser?.email)))
 
     const symbols = Array.from(
       new Set(
@@ -393,8 +395,8 @@ export async function GET(request: NextRequest) {
   } catch (err: any) {
     console.error('[API /api/watchlist/feed] Error:', err)
     return NextResponse.json(
-      { success: false, error: err?.message || 'Lỗi tải dữ liệu Watchlist' },
-      { status: 500 }
+      { success: false, error: 'Lỗi máy chủ khi tải dữ liệu Danh mục theo dõi. Vui lòng thử lại.' },
+      { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
     )
   }
 }

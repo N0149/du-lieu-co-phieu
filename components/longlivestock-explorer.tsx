@@ -160,7 +160,7 @@ export function LongLiveStockExplorer({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm kiếm nhanh 1.530 mã cổ phiếu (VD: HPG, FPT, VNM, Thép, Ngân hàng, Cảng biển)..."
+            placeholder={`Tìm kiếm nhanh ${allStocks.length.toLocaleString('vi-VN')} mã cổ phiếu (VD: HPG, FPT, VNM, Thép, Ngân hàng, Cảng biển)...`}
             className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-10 text-sm text-foreground shadow-2xs placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
           />
           {searchQuery && (

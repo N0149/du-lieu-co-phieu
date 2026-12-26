@@ -10,6 +10,7 @@ import {
   LayoutList,
   LayoutGrid,
   RotateCcw,
+  AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,8 @@ const HOT_SECTORS = [
 export function IndustryReportsTab() {
   const [reports, setReports] = useState<IndustryReportItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedSector, setSelectedSector] = useState<string>("all");
@@ -87,6 +90,7 @@ export function IndustryReportsTab() {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setFetchError(null);
 
     const params = new URLSearchParams({
       type: "industry",
@@ -98,9 +102,14 @@ export function IndustryReportsTab() {
     if (selectedSource !== "all") params.set("source", selectedSource);
 
     fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
-        if (!data?.success) return;
+        if (!data?.success) {
+          throw new Error(data?.error || "Dữ liệu báo cáo ngành không hợp lệ");
+        }
         const list: IndustryReportItem[] = (data.reports || []).map((r: any) => ({
           id: String(r.id || ""),
           slug: r.slug || "",
@@ -131,6 +140,7 @@ export function IndustryReportsTab() {
       .catch((err) => {
         if (err?.name !== "AbortError") {
           console.error("Lỗi tải báo cáo ngành:", err);
+          setFetchError("Không thể tải kho báo cáo ngành. Vui lòng kiểm tra kết nối và thử lại.");
         }
       })
       .finally(() => {
@@ -138,7 +148,7 @@ export function IndustryReportsTab() {
       });
 
     return () => controller.abort();
-  }, [page, selectedSector, selectedSource, debouncedSearch]);
+  }, [page, selectedSector, selectedSource, debouncedSearch, retryTick]);
 
   const handleSectorChange = useCallback((sec: string) => {
     setSelectedSector(sec);
@@ -314,6 +324,23 @@ export function IndustryReportsTab() {
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/40 p-8 text-center">
           <div className="size-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Đang tải kho báo cáo ngành mới nhất...</p>
+        </div>
+      ) : fetchError ? (
+        <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-8 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
+            <AlertCircle className="size-6" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Tải báo cáo ngành thất bại</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{fetchError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRetryTick((t) => t + 1)}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-300 transition-all hover:bg-rose-500/25 cursor-pointer"
+          >
+            <RotateCcw className="size-3.5" /> Thử lại
+          </button>
         </div>
       ) : reports.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-12 text-center text-sm text-muted-foreground">

@@ -12,6 +12,7 @@ import { getUserWatchlist } from '@/lib/watchlist-service'
 const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
 const PRICE_CHANGES_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'stock_price_changes.json')
 const EXCHANGES_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'stock_exchanges.json')
+const AGM_KTPL_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'agm_ktpl_snapshot.json')
 
 export const dynamic = 'force-dynamic'
 
@@ -76,6 +77,8 @@ export default async function WatchlistPage() {
     px: number | null
     cap: number | null
     pe: number | null
+    peAdj: number | null
+    ktpl: number | null
     pb: number | null
     roe: number | null
     dy: number | null
@@ -95,9 +98,16 @@ export default async function WatchlistPage() {
     const allStocks = getAllStocks()
     const priceChangesMap = readLiveJsonFile<Record<string, any>>(PRICE_CHANGES_PATH, {}, 30_000)
     const exchangeMap = readLiveJsonFile<Record<string, string>>(EXCHANGES_PATH, {}, 60_000)
+    const ktplMap = readLiveJsonFile<Record<string, { ktplRate?: number }>>(AGM_KTPL_PATH, {}, 60_000)
 
     allManifestStocks = allStocks.map((s) => {
       const pc = priceChangesMap[s.t]
+      const ktplRaw = ktplMap[s.t]?.ktplRate
+      const ktpl = typeof ktplRaw === 'number' && Number.isFinite(ktplRaw) ? ktplRaw : null
+      const peAdj =
+        s.pe != null && s.pe > 0 && ktpl != null && ktpl > 0 && ktpl < 100
+          ? Math.round((s.pe / (1 - ktpl / 100)) * 10) / 10
+          : s.pe ?? null
       return {
         t: s.t,
         n: s.n,
@@ -105,6 +115,8 @@ export default async function WatchlistPage() {
         px: s.px,
         cap: s.cap ?? null,
         pe: s.pe,
+        peAdj,
+        ktpl,
         pb: s.pb,
         roe: s.roe,
         dy: s.dy ?? null,

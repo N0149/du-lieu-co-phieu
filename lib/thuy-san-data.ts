@@ -2,10 +2,14 @@ export interface SeafoodStockIntel {
   ticker: string;
   name: string;
   exchange: 'HOSE' | 'HNX' | 'UPCoM';
-  category: 'Cá tra' | 'Tôm' | 'Nghêu & Nhuyễn thể' | 'Surimi & Bột cá';
+  category: 'Cá tra' | 'Tôm' | 'Nghêu & Nhuyễn thể' | 'Surimi & Bột cá' | 'Thủy sản Đa ngành';
   avatarColor: string;
   marketCap: number; // Tỷ VNĐ
   pe: number;
+  peAdjusted?: number; // P/E thực tế trừ quỹ KTPL & thù lao HĐQT
+  ktplRate?: number | null; // % trích Quỹ KTPL
+  dividendYield?: number; // % cổ tức tiền mặt TTM
+  grossMarginPct?: number | null; // Biên lãi gộp quý gần nhất (%)
   pb: number;
   currentPrice: number; // 1,000 VNĐ
   mainProducts: string[];
@@ -561,6 +565,89 @@ export const SEAFOOD_STOCKS: SeafoodStockIntel[] = [
       ],
       headwinds: ['Chiến dịch kiểm soát thẻ vàng IUU gắt gao tại vùng biển Kiên Giang ảnh hưởng đến nguồn cung cá tạp nguyên liệu'],
       vasepSignal: 'KHS giữ LNST đi ngang (+1,2% YoY) trong Q3/2026 nhưng CFO 9T dương +142,7 tỷ và giảm 67% nợ ngắn hạn; mực & bạch tuộc 11T tăng +14,3%.',
+    },
+  },
+  // --- NHÓM THỦY SẢN ĐA NGÀNH & TỔNG CÔNG TY ---
+  {
+    ticker: 'SEA',
+    name: 'Tổng Công ty Thủy sản Việt Nam - CTCP (Seaprodex)',
+    exchange: 'UPCoM',
+    category: 'Thủy sản Đa ngành',
+    avatarColor: 'from-sky-600 to-teal-500',
+    marketCap: 5250,
+    pe: 22.9,
+    pb: 2.05,
+    currentPrice: 42.0,
+    mainProducts: [
+      'Chế biến & xuất khẩu tôm, mực, bạch tuộc, cá biển',
+      'Cảng cá, kho lạnh & dịch vụ hậu cần nghề cá',
+      'Sở hữu chi phối & liên kết nhiều doanh nghiệp thủy sản (CAT, Đồ hộp Hạ Long...)',
+    ],
+    keyMarkets: [
+      { market: 'Nhật Bản & Hàn Quốc', share: 42, growthYoY: 11, status: 'Tăng ổn định', note: 'Thị trường truyền thống cho hải sản chế biến và surimi' },
+      { market: 'Châu Âu (EU) & Mỹ', share: 33, growthYoY: 9, status: 'Tăng ổn định', note: 'Đóng góp lớn qua các công ty con và liên kết xuất khẩu' },
+      { market: 'Nội địa & Dịch vụ hậu cần', share: 25, growthYoY: 14, status: 'Tăng mạnh', note: 'Thu nhập ổn định từ hệ thống kho lạnh, mặt bằng & cổ tức liên kết' },
+    ],
+    farmingAutonomy: {
+      rate: 'Hệ sinh thái liên kết & kho lạnh',
+      description: 'Tổng công ty đầu ngành nắm hệ sinh thái công ty thành viên xuất khẩu thủy sản, cảng cá và quỹ bất động sản thương mại giá trị lớn.',
+      feedSelfSufficient: false,
+    },
+    q2Actual: { revenue: 247.9, netProfit: 50.5, growthYoY: 12.0 },
+    q3Forecast: {
+      rating: 'KHẢ QUAN',
+      ratingBadgeColor: 'cyan',
+      revenueEst: 151.8,
+      profitEst: 56.5,
+      revenueGrowthYoY: 5.0,
+      profitGrowthYoY: 10.0,
+      drivers: [
+        'BCTC Hợp nhất cập nhật trực tiếp từ DB: biên lãi gộp ~23,5%, lợi nhuận từ công ty liên doanh liên kết đóng góp trọng yếu vào LNST',
+        'Cơ cấu tài chính lành mạnh, nguồn thu đều từ dịch vụ kho lạnh hậu cần thủy sản và cổ tức các đơn vị thành viên',
+      ],
+      headwinds: ['Tỷ lệ trích Quỹ Khen thưởng Phúc lợi (~11,8%) làm P/E thực tế cao hơn P/E báo cáo; thanh khoản cổ phiếu UPCoM còn hạn chế'],
+      vasepSignal: 'Seaprodex (SEA) hưởng lợi gián tiếp từ đà tăng trưởng xuất khẩu toàn ngành thủy sản và nguồn thu liên kết ổn định.',
+    },
+  },
+  {
+    ticker: 'SJ1',
+    name: 'CTCP Nông nghiệp Hùng Hậu (Thủy sản Số 1)',
+    exchange: 'HNX',
+    category: 'Thủy sản Đa ngành',
+    avatarColor: 'from-indigo-600 to-cyan-500',
+    marketCap: 834,
+    pe: 25.3,
+    pb: 1.33,
+    currentPrice: 19.4,
+    mainProducts: [
+      'Tôm tẩm bột, tôm Nobashi & thủy sản giá trị gia tăng (VAP)',
+      'Cá tra, cá biển đông lạnh xuất khẩu',
+      'Nông sản & thực phẩm chế biến xuất khẩu',
+    ],
+    keyMarkets: [
+      { market: 'Nhật Bản', share: 45, growthYoY: 10, status: 'Tăng ổn định', note: 'Thế mạnh gia công thủy sản giá trị gia tăng (VAP) chuẩn Nhật' },
+      { market: 'Châu Âu (EU) & Mỹ', share: 35, growthYoY: 8, status: 'Tăng ổn định', note: 'Chuỗi siêu thị & kênh bán lẻ thực phẩm đông lạnh' },
+      { market: 'Hàn Quốc & Nội địa', share: 20, growthYoY: 12, status: 'Tăng ổn định', note: 'Mở rộng thực phẩm chế biến sẵn mang thương hiệu Hùng Hậu' },
+    ],
+    farmingAutonomy: {
+      rate: 'Chế biến sâu VAP & liên kết vùng nuôi',
+      description: 'Tập trung mạnh vào khâu chế biến sâu (tôm tẩm bột, sản phẩm tiện lợi) xuất khẩu sang Nhật Bản và EU giúp tối ưu giá trị gia tăng.',
+      feedSelfSufficient: false,
+    },
+    q2Actual: { revenue: 741.7, netProfit: 4.6, growthYoY: 0 },
+    q3Forecast: {
+      rating: 'KHẢ QUAN',
+      ratingBadgeColor: 'cyan',
+      revenueEst: 434.7,
+      profitEst: 26.3,
+      revenueGrowthYoY: 10.0,
+      profitGrowthYoY: 20.0,
+      drivers: [
+        'BCTC Hợp nhất cập nhật tự động từ DB: cải thiện biên lợi nhuận gộp ở mảng chế biến sâu VAP xuất khẩu Nhật Bản & EU',
+        'Cổ tức tiền mặt duy trì đều đặn (~3,4%/năm), trích lập Quỹ KTPL ở mức thấp (~3%)',
+      ],
+      headwinds: ['Chịu biến động giá nguyên liệu tôm/cá đầu vào và chi phí logistics container lạnh sang EU/Mỹ'],
+      vasepSignal: 'SJ1 hưởng lợi khi nhu cầu hàng thủy sản chế biến sâu (VAP) tại Nhật Bản và EU phục hồi ổn định.',
     },
   },
 ];

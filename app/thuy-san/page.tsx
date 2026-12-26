@@ -5,7 +5,10 @@ import nextDynamic from 'next/dynamic';
 import { ChevronRight, Fish, TrendingUp } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { AuthGate } from '@/components/auth/AuthGate';
-import { getLiveSeafoodBundle, type LiveSeafoodBundle } from '@/lib/thuy-san-server';
+import {
+  getSeafoodGuestPreviewBundle,
+  type SeafoodGuestPreviewBundle,
+} from '@/lib/thuy-san-server';
 
 export const revalidate = 600;
 
@@ -21,15 +24,15 @@ const ThuySanDashboard = nextDynamic(
 );
 
 export const metadata: Metadata = {
-  title: 'Ngành Thủy Sản VASEP & Kết Quả Kinh Doanh 12 Cổ Phiếu | Dữ Liệu Cổ Phiếu',
+  title: 'Ngành Thủy Sản VASEP & Hải Quan | Kết Quả Kinh Doanh 14 Cổ Phiếu | Dữ Liệu Cổ Phiếu',
   description:
-    'Hệ thống dữ liệu ngành Thủy sản kết nối VASEP: Bóc tách kim ngạch xuất khẩu 11 tháng đầu năm, diễn biến giá nguyên liệu hàng tuần, thị giá – định giá đồng bộ trực tiếp và BCTC hợp nhất 12 cổ phiếu niêm yết.',
+    'Hệ thống dữ liệu ngành Thủy sản kết nối Hải quan Việt Nam & VASEP: Biểu đồ xuất khẩu thủy sản 24 tháng, diễn biến giá cá tra - tôm hàng tuần, giá thức ăn thủy sản (đậu tương, ngô, lúa mì), cước container Drewry WCI live, P/E thực tế trừ KTPL và BCTC hợp nhất 14 cổ phiếu niêm yết (VHC, ANV, FMC, MPC, IDI, CAT, ABT, CMX, CCA, KHS, AAM, ACL, SEA, SJ1).',
   alternates: { canonical: '/thuy-san' },
 };
 
-function SeafoodGuestPreview({ bundle }: { bundle: LiveSeafoodBundle }) {
-  const { macroOverview, weeklyPrices, stocks, latestPeriodLabel } = bundle;
-  const latestWeek = weeklyPrices[0];
+function SeafoodGuestPreview({ preview }: { preview: SeafoodGuestPreviewBundle }) {
+  const { macroOverview, latestPeriodLabel, totalStocks, latestPangasiusPrice, latestPriceDate, previewStocks } =
+    preview;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -37,7 +40,8 @@ function SeafoodGuestPreview({ bundle }: { bundle: LiveSeafoodBundle }) {
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>Xuất Khẩu {macroOverview.periodLabel}</span>
             <span className="flex items-center text-emerald-400 font-semibold text-[11px]">
-              <TrendingUp className="size-3 mr-0.5" /> +{macroOverview.growthYtdYoY}%
+              <TrendingUp className="size-3 mr-0.5" /> {macroOverview.growthYtdYoY > 0 ? '+' : ''}
+              {macroOverview.growthYtdYoY}%
             </span>
           </div>
           <div className="mt-1.5 text-xl font-black text-white">
@@ -57,23 +61,25 @@ function SeafoodGuestPreview({ bundle }: { bundle: LiveSeafoodBundle }) {
           </div>
         </div>
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5">
-          <div className="text-xs text-slate-400">Giá Cá Tra Nguyên Liệu</div>
+          <div className="text-xs text-slate-400">Giá Cá Tra ({latestPriceDate})</div>
           <div className="mt-1.5 text-xl font-black text-amber-400">
-            {latestWeek ? `${(latestWeek.pangasius_white_meat / 1000).toFixed(1)}k đ/kg` : '—'}
+            {latestPangasiusPrice ? `${(latestPangasiusPrice / 1000).toFixed(1)}k đ/kg` : '—'}
           </div>
         </div>
         <div className="col-span-2 sm:col-span-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
           <div className="text-xs text-emerald-300">BCTC {latestPeriodLabel}</div>
-          <div className="mt-1.5 text-xl font-black text-emerald-400">{stocks.length} cổ phiếu</div>
+          <div className="mt-1.5 text-xl font-black text-emerald-400">{totalStocks} cổ phiếu</div>
         </div>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-[#141721] p-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {stocks.slice(0, 4).map((s) => (
+        {previewStocks.map((s) => (
           <div key={s.ticker} className="rounded-lg border border-white/5 bg-[#0e1118] p-3">
             <div className="font-black text-emerald-400 text-sm">{s.ticker}</div>
             <div className="text-[11px] text-slate-400 truncate">{s.name}</div>
-            <div className="mt-1 text-xs font-mono text-white">P/E: {s.pe}x</div>
+            <div className="mt-1 text-xs font-mono text-white">
+              P/E thực: {s.peAdjusted ?? s.pe}x
+            </div>
           </div>
         ))}
       </div>
@@ -82,9 +88,8 @@ function SeafoodGuestPreview({ bundle }: { bundle: LiveSeafoodBundle }) {
 }
 
 export default async function ThuySanPage() {
-  const bundle = await getLiveSeafoodBundle();
-  const { stocks, weeklyPrices, sectorStats, macroOverview, latestPeriodLabel, priceUpdatedLabel, bctcSourceLabel } =
-    bundle;
+  const preview = await getSeafoodGuestPreviewBundle();
+  const { totalStocks, macroOverview, latestPeriodLabel, priceUpdatedLabel, bctcSourceLabel } = preview;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-emerald-500 selection:text-slate-950">
@@ -119,18 +124,20 @@ export default async function ThuySanPage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-black text-emerald-400 shadow-sm shadow-emerald-500/10">
                 <Fish className="size-3.5" />
                 <span>
-                  VASEP {macroOverview.periodLabel} &amp; BCTC CHÍNH THỨC {latestPeriodLabel}
+                  HẢI QUAN VN &amp; VASEP {macroOverview.periodLabel} · BCTC CHÍNH THỨC {latestPeriodLabel}
                 </span>
               </div>
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
-                Dữ Liệu Thủy Sản &amp; Kết Quả Kinh Doanh {stocks.length} Cổ Phiếu Niêm Yết
+                Dữ Liệu Thủy Sản &amp; Kết Quả Kinh Doanh {totalStocks} Cổ Phiếu Niêm Yết
               </h1>
               <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-3xl">
-                Bóc tách số liệu kim ngạch xuất khẩu {macroOverview.periodLabel}, diễn biến giá nguyên liệu hàng tuần từ VASEP,
-                đồng bộ thị giá – P/E – vốn hóa trực tiếp cùng BCTC hợp nhất {latestPeriodLabel} của {stocks.length} cổ phiếu tiêu biểu:{' '}
+                Kết nối trực tiếp số liệu xuất khẩu thủy sản theo tháng từ <strong className="text-white">Tổng cục Hải quan Việt Nam</strong>,
+                giá nguyên liệu thức ăn (đậu tương, ngô, lúa mì), cước container <strong className="text-white">Drewry WCI</strong> live,
+                bảng giá nguyên liệu tuần VASEP và BCTC hợp nhất {latestPeriodLabel} + P/E thực tế trừ KTPL của {totalStocks} cổ phiếu:{' '}
                 <strong className="text-white">VHC</strong>, <strong className="text-white">ANV</strong>,{' '}
                 <strong className="text-white">FMC</strong>, <strong className="text-white">MPC</strong>,{' '}
-                <strong className="text-white">IDI</strong>, <strong className="text-emerald-400">CAT</strong>,{' '}
+                <strong className="text-white">IDI</strong>, <strong className="text-emerald-400">SEA</strong>,{' '}
+                <strong className="text-emerald-400">SJ1</strong>, <strong className="text-emerald-400">CAT</strong>,{' '}
                 <strong className="text-emerald-400">ABT</strong>, <strong className="text-emerald-400">CMX</strong>,{' '}
                 <strong className="text-emerald-400">CCA</strong>, <strong className="text-emerald-400">KHS</strong>,{' '}
                 <strong className="text-emerald-400">AAM</strong>, <strong className="text-emerald-400">ACL</strong>.
@@ -144,30 +151,22 @@ export default async function ThuySanPage() {
           <AuthGate
             variant="blur"
             blurHeight={380}
-            title="Mở khóa Dữ Liệu Thủy Sản VASEP & Giá Nguyên Liệu Tuần"
-            subtitle="Đăng nhập tài khoản miễn phí để xem biến động giá cá tra, tôm và so sánh kết quả kinh doanh 12 cổ phiếu thủy sản."
+            title="Mở khóa Dữ Liệu Thủy Sản Hải Quan, VASEP & 14 Cổ Phiếu"
+            subtitle="Đăng nhập tài khoản miễn phí để xem biểu đồ xuất khẩu 24 tháng, giá nguyên liệu thức ăn, cước Drewry WCI live và định giá P/E trừ KTPL của 14 cổ phiếu thủy sản."
             features={[
-              'Diễn biến giá nguyên liệu hàng tuần (cá tra, tôm, nghêu)',
-              'So sánh chi tiết biên lợi nhuận & xuất khẩu 12 cổ phiếu',
-              'Đăng nhập tức thì bằng tài khoản Google',
+              'Biểu đồ kim ngạch xuất khẩu thủy sản 24 tháng chính thức từ Hải quan VN',
+              'Giá thức ăn thủy sản live (Đậu tương, Khô đậu tương, Ngô) & Cước container Drewry WCI',
+              'So sánh BCTC, biên gộp, cổ tức & P/E thực tế trừ KTPL của 14 cổ phiếu thủy sản',
             ]}
             ctaText="Đăng nhập để xem dữ liệu thủy sản"
-            preview={<SeafoodGuestPreview bundle={bundle} />}
+            preview={<SeafoodGuestPreview preview={preview} />}
           >
             <Suspense
               fallback={
                 <div className="h-96 w-full rounded-2xl border border-white/5 bg-[#141822] animate-pulse" />
               }
             >
-              <ThuySanDashboard
-                stocks={stocks}
-                weeklyPrices={weeklyPrices}
-                sectorStats={sectorStats}
-                macroOverview={macroOverview}
-                latestPeriodLabel={latestPeriodLabel}
-                priceUpdatedLabel={priceUpdatedLabel}
-                bctcSourceLabel={bctcSourceLabel}
-              />
+              <ThuySanDashboard />
             </Suspense>
           </AuthGate>
         </div>

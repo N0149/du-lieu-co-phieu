@@ -2,7 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Search, Loader2, Inbox, LayoutGrid, ListFilter, Building2, RefreshCw } from 'lucide-react'
+import {
+  Search,
+  Loader2,
+  Inbox,
+  LayoutGrid,
+  ListFilter,
+  Building2,
+  RefreshCw,
+  Download,
+  RotateCcw,
+  AlertTriangle,
+} from 'lucide-react'
 import { fmtInt } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/use-auth'
@@ -49,12 +60,18 @@ function fmtNum(v: number | null): string {
   return v == null ? '—' : fmtInt(v)
 }
 
+function escapeCsvCell(value: unknown): string {
+  const s = value == null ? '' : String(value)
+  return `"${s.replace(/"/g, '""')}"`
+}
+
 // Module-level in-memory cache để chuyển tab trong SPA không bao giờ phải tải lại
 let cachedCustomsRows: CustomsTradeRow[] | null = null
+let cachedTradeBalance: TradeBalancePoint[] | null = null
 
 /** View dữ liệu thống kê XNK — fetch /api/customs-trade, hỗ trợ Ma trận so sánh, 57 mã Tier A & Danh sách chi tiết. */
 export function CustomsTradeViewer({
-  tradeBalanceData = [],
+  tradeBalanceData: initialTradeBalance = [],
   defaultViewMode = 'matrix',
   initialTicker = null,
   initialRows = null,
@@ -77,8 +94,17 @@ export function CustomsTradeViewer({
     }
     return cachedCustomsRows
   })
+  const [tradeBalance, setTradeBalance] = useState<TradeBalancePoint[]>(() => {
+    if (initialTradeBalance && initialTradeBalance.length > 0) {
+      cachedTradeBalance = initialTradeBalance
+      return initialTradeBalance
+    }
+    return cachedTradeBalance ?? []
+  })
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [fullLoadError, setFullLoadError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [loadingFull, setLoadingFull] = useState(false)
 
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
@@ -86,10 +112,10 @@ export function CustomsTradeViewer({
   )
   const [selectedCommodityFilter, setSelectedCommodityFilter] = useState<string | null>(null)
 
-  // State cho chế độ Flat List
+  // State cho chế độ Flat List — mặc định phân loại 'main' để tránh cộng đúp FDI/Tỉnh
   const [tradeType, setTradeType] = useState<'ALL' | 'EXPORT' | 'IMPORT'>('ALL')
-  const [category, setCategory] = useState('ALL')
-  const [period, setPeriod] = useState('ALL')
+  const [category, setCategory] = useState('main')
+  const [period, setPeriod] = useState('AUTO_LATEST')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
 
@@ -117,30 +143,47 @@ export function CustomsTradeViewer({
 
   useEffect(() => {
     if (!isLoggedIn) return
-    if (rows && rows.length > 0) {
+    if (rows && rows.length > 0 && tradeBalance.length > 0 && reloadToken === 0) {
       cachedCustomsRows = rows
+      cachedTradeBalance = tradeBalance
       return
     }
-    if (cachedCustomsRows && cachedCustomsRows.length > 0) {
+    if (cachedCustomsRows && cachedCustomsRows.length > 0 && reloadToken === 0) {
       setRows(cachedCustomsRows)
+      if (cachedTradeBalance && cachedTradeBalance.length > 0) {
+        setTradeBalance(cachedTradeBalance)
+      }
       return
     }
 
     let cancelled = false
     setLoadError(null)
-    fetch('/api/customs-trade')
+    if (reloadToken > 0) setIsRefreshing(true)
+
+    fetch('/api/customs-trade', { cache: reloadToken > 0 ? 'no-store' : 'default' })
       .then(async (res) => {
         if (!res.ok) {
           throw new Error(res.status === 401 ? 'AUTH_REQUIRED' : `HTTP_${res.status}`)
         }
         return res.json()
       })
-      .then((data: { rows?: CustomsTradeRow[] } | CustomsTradeRow[] | null) => {
-        if (cancelled) return
-        const list = Array.isArray(data) ? data : data?.rows ?? []
-        cachedCustomsRows = list
-        setRows(list)
-      })
+      .then(
+        (
+          data:
+            | { rows?: CustomsTradeRow[]; trade_balance?: TradeBalancePoint[] }
+            | CustomsTradeRow[]
+            | null,
+        ) => {
+          if (cancelled) return
+          const list = Array.isArray(data) ? data : data?.rows ?? []
+          cachedCustomsRows = list
+          setRows(list)
+          if (!Array.isArray(data) && Array.isArray(data?.trade_balance)) {
+            cachedTradeBalance = data.trade_balance
+            setTradeBalance(data.trade_balance)
+          }
+        },
+      )
       .catch((err) => {
         if (cancelled) return
         setLoadError(
@@ -148,41 +191,64 @@ export function CustomsTradeViewer({
             ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để xem dữ liệu hải quan.'
             : 'Không thể tải dữ liệu thống kê xuất nhập khẩu. Vui lòng thử lại.',
         )
-        setRows([])
+        setRows((prev) => prev ?? [])
+      })
+      .finally(() => {
+        if (!cancelled) setIsRefreshing(false)
       })
     return () => {
       cancelled = true
     }
-  }, [isLoggedIn, rows, reloadToken])
+  }, [isLoggedIn, reloadToken])
+
+  const loadFullSnapshot = useCallback(() => {
+    setFullLoadError(null)
+    setLoadingFull(true)
+    fetch('/api/customs-trade?full=1')
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP_${res.status}`)
+        }
+        return res.json()
+      })
+      .then(
+        (
+          data:
+            | { rows?: CustomsTradeRow[]; trade_balance?: TradeBalancePoint[] }
+            | CustomsTradeRow[]
+            | null,
+        ) => {
+          const list = Array.isArray(data) ? data : data?.rows ?? []
+          if (list.length > 0) {
+            cachedCustomsRows = list
+            setRows(list)
+          }
+          if (!Array.isArray(data) && Array.isArray(data?.trade_balance) && data.trade_balance.length > 0) {
+            cachedTradeBalance = data.trade_balance
+            setTradeBalance(data.trade_balance)
+          }
+        },
+      )
+      .catch(() => {
+        setFullLoadError(
+          'Không thể tải gói dữ liệu mở rộng (Tỉnh/Thành & Vận tải). Vui lòng bấm Thử lại.',
+        )
+      })
+      .finally(() => {
+        setLoadingFull(false)
+      })
+  }, [])
 
   // Lazy-load snapshot đầy đủ khi người dùng chủ động chọn danh mục Tỉnh/Thành hoặc Vận tải ở tab Danh sách
   useEffect(() => {
     if (!isLoggedIn) return
     if ((category === 'province' || category === 'transport') && rows) {
       const hasCategory = rows.some((r) => r.dataset_category === category)
-      if (!hasCategory) {
-        let cancelled = false
-        setLoadingFull(true)
-        fetch('/api/customs-trade?full=1')
-          .then((res) => (res.ok ? res.json() : null))
-          .then((data: { rows?: CustomsTradeRow[] } | CustomsTradeRow[] | null) => {
-            if (cancelled) return
-            const list = Array.isArray(data) ? data : data?.rows ?? []
-            if (list.length > 0) {
-              cachedCustomsRows = list
-              setRows(list)
-            }
-          })
-          .catch(() => {})
-          .finally(() => {
-            if (!cancelled) setLoadingFull(false)
-          })
-        return () => {
-          cancelled = true
-        }
+      if (!hasCategory && !loadingFull && !fullLoadError) {
+        loadFullSnapshot()
       }
     }
-  }, [isLoggedIn, category, rows])
+  }, [isLoggedIn, category, rows, loadingFull, fullLoadError, loadFullSnapshot])
 
   const periodOptions = useMemo(() => {
     if (!rows) return [] as string[]
@@ -190,21 +256,27 @@ export function CustomsTradeViewer({
     return keys.sort().reverse()
   }, [rows])
 
+  const latestMonthlyKey = useMemo(() => {
+    return periodOptions.find((k) => k.endsWith('|THANG')) ?? periodOptions[0] ?? 'ALL'
+  }, [periodOptions])
+
+  const resolvedPeriod = period === 'AUTO_LATEST' ? latestMonthlyKey : period
+
   const filtered = useMemo(() => {
     if (!rows) return []
     const q = search.trim().toLowerCase()
     return rows.filter((r) => {
       if (tradeType !== 'ALL' && r.trade_type !== tradeType) return false
       if (category !== 'ALL' && (r.dataset_category ?? 'main') !== category) return false
-      if (period !== 'ALL' && `${r.period_date.slice(0, 7)}|${r.period_type}` !== period) return false
+      if (resolvedPeriod !== 'ALL' && `${r.period_date.slice(0, 7)}|${r.period_type}` !== resolvedPeriod) return false
       if (q && !r.name.toLowerCase().includes(q)) return false
       return true
     })
-  }, [rows, tradeType, category, period, search])
+  }, [rows, tradeType, category, resolvedPeriod, search])
 
   useEffect(() => {
     setPage(1)
-  }, [rows, tradeType, category, period, search])
+  }, [rows, tradeType, category, resolvedPeriod, search])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, pageCount)
@@ -213,16 +285,86 @@ export function CustomsTradeViewer({
     [filtered, safePage],
   )
 
+  // Chỉ tính tổng XK / NK khi người dùng chọn đúng 1 kỳ báo cáo & 1 phân loại duy nhất (tránh cộng đúp KY_1 + KY_2 + THANG + FDI)
+  const canSumTotals = resolvedPeriod !== 'ALL' && category !== 'ALL'
+
   const totals = useMemo(() => {
+    if (!canSumTotals) {
+      return { xk: null as number | null, nk: null as number | null, count: filtered.length }
+    }
+    // Deduplicate trước khi cộng (xử lý các dòng trùng tên như Gỗ và sản phẩm gỗ)
+    const dedup = new Map<string, CustomsTradeRow>()
+    for (const r of filtered) {
+      const k = `${r.trade_type}|${r.name?.trim() ?? ''}`
+      const existing = dedup.get(k)
+      if (!existing) {
+        dedup.set(k, r)
+      } else {
+        const curOfficial = r.status === 'CHINH_THUC'
+        const prevOfficial = existing.status === 'CHINH_THUC'
+        if (curOfficial && !prevOfficial) {
+          dedup.set(k, r)
+        } else if (curOfficial === prevOfficial && (r.value_usd ?? 0) > (existing.value_usd ?? 0)) {
+          dedup.set(k, r)
+        }
+      }
+    }
     let xk = 0
     let nk = 0
-    for (const r of filtered) {
+    for (const r of dedup.values()) {
       if (!r.value_usd) continue
       if (r.trade_type === 'EXPORT') xk += r.value_usd
       else nk += r.value_usd
     }
     return { xk, nk, count: filtered.length }
+  }, [filtered, canSumTotals])
+
+  const exportFlatListCsv = useCallback(() => {
+    if (filtered.length === 0) return
+    const headers = [
+      'Kỳ báo cáo',
+      'Loại',
+      'Phân loại',
+      'Tên mặt hàng / Chỉ tiêu',
+      'ĐVT',
+      'Lượng kỳ',
+      'Trị giá kỳ (USD)',
+      'Trị giá lũy kế (USD)',
+      'Trạng thái',
+    ]
+    const csvRows = filtered.map((r) => [
+      fmtPeriod(r),
+      r.trade_type === 'EXPORT' ? 'Xuất khẩu' : 'Nhập khẩu',
+      CATEGORY_LABEL[r.dataset_category ?? 'main'] ?? (r.dataset_category ?? 'main'),
+      r.name,
+      r.unit ?? '',
+      r.quantity ?? '',
+      r.value_usd ?? '',
+      r.value_acc ?? '',
+      r.status === 'CHINH_THUC' ? 'Chính thức' : 'Sơ bộ',
+    ])
+    const lines = [
+      headers.map(escapeCsvCell).join(','),
+      ...csvRows.map((row) => row.map(escapeCsvCell).join(',')),
+    ]
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `hai-quan-xnk-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }, [filtered])
+
+  const handleResetFlatList = useCallback(() => {
+    setTradeType('ALL')
+    setCategory('main')
+    setPeriod('AUTO_LATEST')
+    setSearch('')
+    setFullLoadError(null)
+  }, [])
 
   const selectCls =
     'h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/40'
@@ -249,6 +391,7 @@ export function CustomsTradeViewer({
           type="button"
           onClick={() => {
             cachedCustomsRows = null
+            cachedTradeBalance = null
             setRows(null)
             setReloadToken((t) => t + 1)
           }}
@@ -312,16 +455,32 @@ export function CustomsTradeViewer({
           </button>
         </div>
 
-        <span className="text-xs text-muted-foreground">
-          Nguồn số liệu: Tổng cục Hải quan Việt Nam · Đối chiếu 2 đường độc lập
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-xs text-muted-foreground">
+            Nguồn: Tổng cục Hải quan Việt Nam
+          </span>
+          <button
+            type="button"
+            disabled={isRefreshing}
+            onClick={() => {
+              cachedCustomsRows = null
+              cachedTradeBalance = null
+              setReloadToken((t) => t + 1)
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors disabled:opacity-50 cursor-pointer"
+            title="Tải lại dữ liệu hải quan mới nhất từ máy chủ"
+          >
+            <RefreshCw className={cn('size-3.5 text-primary', isRefreshing && 'animate-spin')} />
+            <span>{isRefreshing ? 'Đang tải...' : 'Làm mới'}</span>
+          </button>
+        </div>
       </div>
 
       {/* ── CHẾ ĐỘ 1: MA TRẬN THEO THÁNG & BIỂU ĐỒ SO SÁNH (MẶC ĐỊNH) ────────── */}
       {viewMode === 'matrix' && (
         <CustomsCommodityMatrix
           rows={rows}
-          tradeBalanceData={tradeBalanceData}
+          tradeBalanceData={tradeBalance}
           initialSearch={selectedCommodityFilter ?? undefined}
           onSwitchToTierA={() => handleSwitchViewMode('tier_a')}
         />
@@ -338,8 +497,25 @@ export function CustomsTradeViewer({
       {/* ── CHẾ ĐỘ 3: BẢNG DỮ LIỆU CHI TIẾT (FLAT LIST) ───────────────────────── */}
       {viewMode === 'list' && (
         <div className="space-y-4">
+          {fullLoadError && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0 text-rose-400" />
+                <span>{fullLoadError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={loadFullSnapshot}
+                className="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2.5 py-1 font-semibold text-rose-100 hover:bg-rose-500/30 cursor-pointer"
+              >
+                <RefreshCw className="size-3" />
+                <span>Thử lại</span>
+              </button>
+            </div>
+          )}
+
           {/* Bộ lọc */}
-          <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-xs lg:flex-row lg:items-center lg:gap-2.5">
             <div className="flex flex-1 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5">
               <Search className="size-4 shrink-0 text-muted-foreground" />
               <input
@@ -349,58 +525,84 @@ export function CustomsTradeViewer({
                 className="h-9 w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
             </div>
-            <select
-              value={tradeType}
-              onChange={(e) => setTradeType(e.target.value as typeof tradeType)}
-              className={selectCls}
-            >
-              <option value="ALL">Tất cả loại</option>
-              <option value="EXPORT">Xuất khẩu</option>
-              <option value="IMPORT">Nhập khẩu</option>
-            </select>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={selectCls}
-            >
-              <option value="ALL">Tất cả phân loại</option>
-              {Object.entries(CATEGORY_LABEL).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-            <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              className={selectCls}
-            >
-              <option value="ALL">Tất cả kỳ</option>
-              {periodOptions.map((p) => {
-                const [ym, pt] = p.split('|')
-                const [y, m] = ym.split('-')
-                const lbl = `${PERIOD_LABEL[pt] ?? pt} ${m}/${y}`
-                return (
-                  <option key={p} value={p}>
-                    {lbl}
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={tradeType}
+                onChange={(e) => setTradeType(e.target.value as typeof tradeType)}
+                className={selectCls}
+              >
+                <option value="ALL">Tất cả loại</option>
+                <option value="EXPORT">Xuất khẩu</option>
+                <option value="IMPORT">Nhập khẩu</option>
+              </select>
+              <select
+                value={category}
+                onChange={(e) => {
+                  setFullLoadError(null)
+                  setCategory(e.target.value)
+                }}
+                className={selectCls}
+              >
+                <option value="ALL">Tất cả phân loại</option>
+                {Object.entries(CATEGORY_LABEL).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
                   </option>
-                )
-              })}
-            </select>
+                ))}
+              </select>
+              <select
+                value={resolvedPeriod}
+                onChange={(e) => setPeriod(e.target.value)}
+                className={selectCls}
+              >
+                <option value="ALL">Tất cả kỳ</option>
+                {periodOptions.map((p) => {
+                  const [ym, pt] = p.split('|')
+                  const [y, m] = ym.split('-')
+                  const lbl = `${PERIOD_LABEL[pt] ?? pt} ${m}/${y}`
+                  return (
+                    <option key={p} value={p}>
+                      {lbl}
+                    </option>
+                  )
+                })}
+              </select>
+
+              <button
+                type="button"
+                onClick={handleResetFlatList}
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                title="Đặt lại bộ lọc về kỳ tháng mới nhất"
+              >
+                <RotateCcw className="size-3.5" />
+                <span>Đặt lại</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={exportFlatListCsv}
+                disabled={filtered.length === 0}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted/40 transition-colors disabled:opacity-40 cursor-pointer"
+                title="Xuất dữ liệu đang lọc ra file CSV"
+              >
+                <Download className="size-3.5 text-emerald-500" />
+                <span>Xuất CSV</span>
+              </button>
+            </div>
           </div>
 
           {/* KPI tóm tắt */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-              <div className="text-xs text-muted-foreground">Tổng XK (bộ lọc)</div>
+              <div className="text-xs text-muted-foreground">Tổng XK (kỳ đang chọn)</div>
               <div className="mt-1 font-mono text-base font-semibold text-emerald-600 dark:text-emerald-400">
-                ${fmtNum(totals.xk)}
+                {totals.xk != null ? `$${fmtNum(totals.xk)}` : 'Chọn 1 kỳ & 1 phân loại'}
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-              <div className="text-xs text-muted-foreground">Tổng NK (bộ lọc)</div>
+              <div className="text-xs text-muted-foreground">Tổng NK (kỳ đang chọn)</div>
               <div className="mt-1 font-mono text-base font-semibold text-blue-600 dark:text-blue-400">
-                ${fmtNum(totals.nk)}
+                {totals.nk != null ? `$${fmtNum(totals.nk)}` : 'Chọn 1 kỳ & 1 phân loại'}
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-3 shadow-xs">

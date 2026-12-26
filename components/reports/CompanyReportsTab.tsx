@@ -12,6 +12,7 @@ import {
   LayoutGrid,
   RotateCcw,
   Crown,
+  AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/use-auth";
@@ -72,6 +73,8 @@ export function CompanyReportsTab({
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({});
   const [reports, setReports] = useState<CompanyReportItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   const isReportExclusive = (item: CompanyReportItem) => {
     const s = (item.source || "").toLowerCase();
@@ -119,6 +122,7 @@ export function CompanyReportsTab({
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setFetchError(null);
 
     const params = new URLSearchParams({
       type: "company",
@@ -142,9 +146,14 @@ export function CompanyReportsTab({
     if (selectedRec !== "all") params.set("recommendation", selectedRec);
 
     fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
-        if (!data?.success) return;
+        if (!data?.success) {
+          throw new Error(data?.error || "Dữ liệu báo cáo doanh nghiệp không hợp lệ");
+        }
         setReports(data.reports || []);
         setTotalPages(data.totalPages || 1);
         setTotalItems(data.total || 0);
@@ -158,6 +167,7 @@ export function CompanyReportsTab({
       .catch((e) => {
         if (e?.name !== "AbortError") {
           console.error("Lỗi tải báo cáo doanh nghiệp:", e);
+          setFetchError("Không thể tải kho báo cáo doanh nghiệp. Vui lòng kiểm tra kết nối và thử lại.");
         }
       })
       .finally(() => {
@@ -165,7 +175,7 @@ export function CompanyReportsTab({
       });
 
     return () => controller.abort();
-  }, [page, selectedSource, selectedRec, debouncedSearch, lockedSymbol]);
+  }, [page, selectedSource, selectedRec, debouncedSearch, lockedSymbol, retryTick]);
 
   const resetFilters = useCallback(() => {
     setSearch("");
@@ -316,11 +326,28 @@ export function CompanyReportsTab({
         </span>
       </div>
 
-      {/* Loading / Empty / Table / Grid */}
+      {/* Loading / Error / Empty / Table / Grid */}
       {loading ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/40 p-8 text-center">
           <div className="size-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Đang tải kho báo cáo doanh nghiệp...</p>
+        </div>
+      ) : fetchError ? (
+        <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-8 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
+            <AlertCircle className="size-6" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Tải báo cáo doanh nghiệp thất bại</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{fetchError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRetryTick((t) => t + 1)}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-300 transition-all hover:bg-rose-500/25 cursor-pointer"
+          >
+            <RotateCcw className="size-3.5" /> Thử lại
+          </button>
         </div>
       ) : reports.length === 0 ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/30 p-8 text-center">

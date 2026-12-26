@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Không thể tải dữ liệu quỹ mở',
+        error: 'Lỗi máy chủ khi tải dữ liệu quỹ mở. Vui lòng thử lại.',
       },
       { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } },
     )

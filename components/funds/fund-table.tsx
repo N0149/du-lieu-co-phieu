@@ -1,11 +1,19 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import Link from 'next/link'
 import { ArrowUpDown, ArrowUp, ArrowDown, Info, RotateCcw } from 'lucide-react'
 import type { Fund } from '@/lib/funds-types'
 import { fmtNum, fmtPct } from '@/lib/format'
 
-type SortField = 'nav' | 'ytdReturn' | 'return1Y' | 'return3Y' | 'returnInception' | 'name'
+type SortField =
+  | 'nav'
+  | 'ytdReturn'
+  | 'return1Y'
+  | 'return3Y'
+  | 'returnInception'
+  | 'managementFee'
+  | 'name'
 type SortOrder = 'asc' | 'desc'
 
 interface FundTableProps {
@@ -23,7 +31,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
     } else {
       setSortField(field)
-      setSortOrder(field === 'name' ? 'asc' : 'desc')
+      setSortOrder(field === 'name' || field === 'managementFee' ? 'asc' : 'desc')
     }
   }
 
@@ -36,8 +44,8 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
 
       const aVal = a[sortField]
       const bVal = b[sortField]
-      const aValid = typeof aVal === 'number' && Number.isFinite(aVal)
-      const bValid = typeof bVal === 'number' && Number.isFinite(bVal)
+      const aValid = typeof aVal === 'number' && Number.isFinite(aVal) && (sortField !== 'managementFee' || aVal > 0)
+      const bValid = typeof bVal === 'number' && Number.isFinite(bVal) && (sortField !== 'managementFee' || bVal > 0)
 
       // Luôn đẩy các quỹ chưa có dữ liệu (null) xuống cuối bảng bất kể asc hay desc
       if (aValid && !bValid) return -1
@@ -90,14 +98,16 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                 </div>
               </th>
 
-              <th className="py-3 px-3">Tổ chức phát hành</th>
+              <th className="py-3 px-3">Tổ chức</th>
+
+              <th className="py-3 px-3 min-w-[180px]">Top 3 Nắm Giữ</th>
 
               <th
                 onClick={() => handleSort('nav')}
                 className="cursor-pointer py-3 px-3 text-right transition-colors hover:text-white"
               >
                 <div className="flex items-center justify-end gap-1.5">
-                  <span>Giá gần nhất</span>
+                  <span>Giá NAV</span>
                   {getSortIcon('nav')}
                 </div>
               </th>
@@ -107,7 +117,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                 className="cursor-pointer py-3 px-3 text-right transition-colors hover:text-white"
               >
                 <div className="flex items-center justify-end gap-1.5">
-                  <span>Lợi nhuận YTD</span>
+                  <span>YTD</span>
                   {getSortIcon('ytdReturn')}
                 </div>
               </th>
@@ -117,7 +127,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                 className="cursor-pointer py-3 px-3 text-right transition-colors hover:text-white"
               >
                 <div className="flex items-center justify-end gap-1.5">
-                  <span>Lợi nhuận 1 năm</span>
+                  <span>1 Năm</span>
                   {getSortIcon('return1Y')}
                 </div>
               </th>
@@ -127,18 +137,29 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                 className="cursor-pointer py-3 px-3 text-right transition-colors hover:text-white"
               >
                 <div className="flex items-center justify-end gap-1.5">
-                  <span>Lợi nhuận 3 năm</span>
+                  <span>3 Năm</span>
                   {getSortIcon('return3Y')}
                 </div>
               </th>
 
               <th
                 onClick={() => handleSort('returnInception')}
-                className="cursor-pointer py-3 pl-3 pr-5 text-right transition-colors hover:text-white"
+                className="cursor-pointer py-3 px-3 text-right transition-colors hover:text-white"
               >
                 <div className="flex items-center justify-end gap-1.5">
                   <span>Từ khi lập</span>
                   {getSortIcon('returnInception')}
+                </div>
+              </th>
+
+              <th
+                onClick={() => handleSort('managementFee')}
+                className="cursor-pointer py-3 pl-3 pr-5 text-right transition-colors hover:text-white"
+                title="Phí quản lý thường niên (%/năm)"
+              >
+                <div className="flex items-center justify-end gap-1.5">
+                  <span>Phí QL</span>
+                  {getSortIcon('managementFee')}
                 </div>
               </th>
             </tr>
@@ -147,7 +168,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
           <tbody className="divide-y divide-white/6 text-[#D0D7DE]">
             {sortedFunds.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-[#8B949E]">
+                <td colSpan={9} className="py-10 text-center text-[#8B949E]">
                   <p>Không tìm thấy quỹ mở phù hợp với bộ lọc hiện tại.</p>
                   {onResetFilters && (
                     <button
@@ -192,12 +213,56 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                     </span>
                   </td>
 
-                  <td className="py-3 px-3 text-right">
-                    <div className="font-mono font-bold text-[#F0F3F6]">{fmtNum(fund.nav, 0)} đ</div>
-                    <div className="text-[10px] text-[#8B949E]">Theo NAV {fund.navDate}</div>
+                  <td className="py-3 px-3" onClick={(e) => e.stopPropagation()}>
+                    {fund.holdings.length === 0 ? (
+                      <span className="text-[11px] text-[#6E7681]">Chưa công bố</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1">
+                        {fund.holdings.slice(0, 3).map((h, idx) => {
+                          const sym = (h.symbol || '').trim().toUpperCase()
+                          const isStock = /^[A-Z]{3}$/.test(sym) && h.industry !== 'Trái phiếu'
+                          return isStock ? (
+                            <Link
+                              key={`${sym}-${idx}`}
+                              href={`/stock/${sym}`}
+                              prefetch={false}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/20 hover:text-white transition-colors"
+                              title={`${h.name} (${h.industry}) · Tỷ trọng ${h.weight.toFixed(1)}%`}
+                            >
+                              <span>{sym}</span>
+                              <span className="text-emerald-400/80 font-normal">{h.weight.toFixed(1)}%</span>
+                            </Link>
+                          ) : (
+                            <span
+                              key={`${sym}-${idx}`}
+                              className="inline-flex items-center gap-1 rounded bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300"
+                              title={`${h.name} · Tỷ trọng ${h.weight.toFixed(1)}%`}
+                            >
+                              <span>{sym.slice(0, 8)}</span>
+                              <span className="text-amber-400/80 font-normal">{h.weight.toFixed(1)}%</span>
+                            </span>
+                          )
+                        })}
+                        {fund.holdings.length > 3 && (
+                          <button
+                            type="button"
+                            onClick={() => onSelectFund(fund)}
+                            className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#8B949E] hover:text-white cursor-pointer"
+                            title={`Xem đủ ${fund.holdings.length} tài sản nắm giữ`}
+                          >
+                            +{fund.holdings.length - 3}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </td>
 
-                  <td className="py-3 px-3 text-right font-mono font-semibold">
+                  <td className="py-3 px-3 text-right whitespace-nowrap">
+                    <div className="font-mono font-bold text-[#F0F3F6]">{fmtNum(fund.nav, 0)} đ</div>
+                    <div className="text-[10px] text-[#8B949E]">NAV {fund.navDate}</div>
+                  </td>
+
+                  <td className="py-3 px-3 text-right font-mono font-semibold whitespace-nowrap">
                     <span
                       className={`inline-block px-1.5 py-0.5 rounded ${
                         fund.ytdReturn == null
@@ -211,7 +276,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                     </span>
                   </td>
 
-                  <td className="py-3 px-3 text-right font-mono font-semibold">
+                  <td className="py-3 px-3 text-right font-mono font-semibold whitespace-nowrap">
                     <span
                       className={
                         fund.return1Y == null
@@ -225,7 +290,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                     </span>
                   </td>
 
-                  <td className="py-3 px-3 text-right font-mono font-semibold">
+                  <td className="py-3 px-3 text-right font-mono font-semibold whitespace-nowrap">
                     <span
                       className={
                         fund.return3Y == null
@@ -239,7 +304,7 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                     </span>
                   </td>
 
-                  <td className="py-3 pl-3 pr-5 text-right font-mono font-semibold">
+                  <td className="py-3 px-3 text-right font-mono font-semibold whitespace-nowrap">
                     <span
                       className={
                         fund.returnInception == null
@@ -253,6 +318,12 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
                       {fmtPct(fund.returnInception, 2)}
                     </span>
                   </td>
+
+                  <td className="py-3 pl-3 pr-5 text-right font-mono text-[#9EACB9] whitespace-nowrap">
+                    {fund.managementFee != null && fund.managementFee > 0
+                      ? `${fund.managementFee.toFixed(2).replace(/\.00$/, '')}%`
+                      : '—'}
+                  </td>
                 </tr>
               ))
             )}
@@ -260,10 +331,10 @@ export function FundTable({ funds, onSelectFund, onResetFilters }: FundTableProp
         </table>
       </div>
 
-      <div className="border-t border-white/6 bg-white/[0.01] px-5 py-3 text-[11px] text-[#8B949E] flex items-center justify-between">
+      <div className="border-t border-white/6 bg-white/[0.01] px-5 py-3 text-[11px] text-[#8B949E] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <Info className="size-3.5" />
-          <span>Click vào dòng từng quỹ để xem chi tiết danh mục Top Holdings và tỷ trọng nắm giữ.</span>
+          <span>Click vào dòng từng quỹ để xem chi tiết toàn bộ danh mục Top Holdings, hoặc click trực tiếp vào mã cổ phiếu.</span>
         </div>
         <div>
           Hiển thị <span className="font-semibold text-white">{sortedFunds.length}</span> quỹ mở

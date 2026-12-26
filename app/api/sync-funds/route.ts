@@ -92,10 +92,10 @@ async function handleSyncFunds(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || 'Lỗi không xác định khi đồng bộ dữ liệu quỹ mở',
+        error: 'Lỗi máy chủ khi đồng bộ dữ liệu quỹ mở từ Fmarket. Vui lòng thử lại.',
         timestamp: new Date().toISOString(),
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
     )
   }
 }

@@ -389,9 +389,10 @@ export async function POST(req: NextRequest) {
     })
 
     if (updateErr) {
+      console.error('[VIP PAYMENT WEBHOOK] Lỗi cập nhật Supabase user:', updateErr)
       return NextResponse.json(
-        { error: 'Lỗi cập nhật quyền VIP cho người dùng', detail: updateErr },
-        { status: 500 }
+        { error: 'Lỗi cập nhật quyền VIP cho người dùng' },
+        { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
       )
     }
 
@@ -430,8 +431,8 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error('[VIP PAYMENT WEBHOOK] Lỗi xử lý:', error)
     return NextResponse.json(
-      { error: 'Lỗi máy chủ khi xử lý giao dịch Webhook', detail: error?.message },
-      { status: 500 }
+      { error: 'Lỗi máy chủ khi xử lý giao dịch Webhook' },
+      { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } }
     )
   }
 }

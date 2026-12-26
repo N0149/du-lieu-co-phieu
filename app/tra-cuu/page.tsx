@@ -16,8 +16,37 @@ export const metadata: Metadata = {
 }
 
 export default function TraCuuPage() {
-  const manifestData = getManifestData()
+  const rawManifest = getManifestData()
   const indicesData = getIndicesData()
+
+  // Loại bỏ trường nặng không dùng trong giao diện /tra-cuu (sparkline 12 điểm, dvy, ngày d từng dòng)
+  // giúp giảm mạnh dung lượng HTML & RSC payload khi SSR 1.560+ mã cổ phiếu
+  const manifestData = {
+    count: rawManifest.count,
+    asof: rawManifest.asof,
+    breadth: rawManifest.breadth,
+    groups: [],
+    items: rawManifest.items.map((item) => ({
+      t: item.t,
+      n: item.n,
+      s: item.s,
+      e: item.e,
+      et: item.et,
+      px: item.px,
+      cap: item.cap,
+      pe: item.pe,
+      pb: item.pb,
+      roe: item.roe,
+      port: item.port,
+      g: item.g,
+      s2: item.s2,
+      w1: item.w1,
+      d: '',
+      div: item.div,
+      dy: item.dy,
+      ...(item.st ? { st: item.st } : {}),
+    })),
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">

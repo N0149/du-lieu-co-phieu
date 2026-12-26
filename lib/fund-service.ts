@@ -18,6 +18,21 @@ import type {
 
 export type { FundSnapshotData }
 
+export interface FundsGuestPreviewData {
+  totalFunds: number
+  equityCount: number
+  bondCount: number
+  balancedCount: number
+  formattedDate: string
+  top1Industry: { industry: string; avgWeight: number }
+  topStocks: Array<{
+    symbol: string
+    industry: string
+    fundCount: number
+    avgWeight: number
+  }>
+}
+
 const STOCK_NAMES: Record<string, string> = {
   VIC: 'Tập đoàn Vingroup',
   VHM: 'CTCP Vinhomes',
@@ -135,6 +150,37 @@ export async function getFundsSnapshot(): Promise<FundSnapshotData> {
     return live
   }
   return buildFallbackSnapshot()
+}
+
+/**
+ * Payload xem trước nhẹ (< 2 KB) dành riêng cho SSR công khai của `/quy-mo`.
+ * Không gửi danh sách 73 quỹ và chi tiết holdings ra HTML công khai.
+ */
+export async function getFundsGuestPreview(): Promise<FundsGuestPreviewData> {
+  const snap = await getFundsSnapshot()
+  let equityCount = 0
+  let bondCount = 0
+  let balancedCount = 0
+  for (const f of snap.funds) {
+    if (f.category === 'equity') equityCount++
+    else if (f.category === 'bond') bondCount++
+    else if (f.category === 'balanced') balancedCount++
+  }
+  const top1 = snap.topIndustries[0] || { industry: 'Ngân hàng', avgWeight: 25 }
+  return {
+    totalFunds: snap.funds.length,
+    equityCount,
+    bondCount,
+    balancedCount,
+    formattedDate: snap.formattedDate || snap.funds[0]?.navDate || '',
+    top1Industry: { industry: top1.industry, avgWeight: top1.avgWeight },
+    topStocks: snap.topStocks.slice(0, 5).map((s) => ({
+      symbol: s.symbol,
+      industry: s.industry,
+      fundCount: s.fundCount,
+      avgWeight: s.avgWeight,
+    })),
+  }
 }
 
 /**

@@ -22,9 +22,17 @@ console.log('================================================================');
 console.log('🐠 BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU THỦY SẢN VASEP - ĐẦU THÁNG 12/2026');
 console.log('================================================================');
 
-// Dữ liệu thực tế Tháng 11 & 11 Tháng 2026 từ VASEP và BCTC Hợp nhất Q3/2026
+// Dữ liệu tham chiếu VASEP mốc Tháng 11 & 11 Tháng 2026 (bảng giá tuần đến 27/11/2026)
+// Lưu ý minh bạch: giữ nguyên dataAsOf cố định theo mốc công bố VASEP, không giả mạo thành ngày hiện tại.
 const thuySanSnapshot = {
-  lastUpdated: new Date().toISOString(),
+  isLive: false,
+  dataAsOf: '27/11/2026',
+  exportPeriodLabel: '11T/2026',
+  exportMonthLabel: 'Tháng 11',
+  sourceNote:
+    'VASEP công bố bảng giá nguyên liệu tuần & tổng hợp ngành dưới dạng bản tin thành viên (mốc tham chiếu gần nhất 27/11/2026). Số liệu kim ngạch xuất khẩu theo tháng được nối trực tiếp với Tổng cục Hải quan Việt Nam.',
+  lastUpdated: '2026-11-27T17:00:00+07:00',
+  syncedAt: new Date().toISOString(),
   period: '11M_2026',
   month: '11/2026',
   macroOverview: {

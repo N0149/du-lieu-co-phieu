@@ -22,6 +22,8 @@ import {
   Check,
   X,
   RotateCcw,
+  Download,
+  TrendingUp,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getGuestWatchlist, addGuestTicker, removeGuestTicker, addBulkGuestTickers } from '@/lib/guest-watchlist'
@@ -39,6 +41,8 @@ import { cn } from '@/lib/utils'
 export type CriteriaKey =
   | 'cap'
   | 'pe'
+  | 'peAdj'
+  | 'ktpl'
   | 'pb'
   | 'm1'
   | 'm3'
@@ -61,7 +65,9 @@ export interface CriteriaItem {
 export const ALL_CRITERIA: CriteriaItem[] = [
   // Định giá & Quy mô
   { key: 'cap', label: 'Vốn Hóa (tỷ)', shortLabel: 'Vốn Hóa', group: 'valuation', description: 'Vốn hóa thị trường (tỷ VNĐ)' },
-  { key: 'pe', label: 'P/E', shortLabel: 'P/E', group: 'valuation', description: 'Hệ số Giá / Lợi nhuận mỗi cổ phiếu' },
+  { key: 'pe', label: 'P/E', shortLabel: 'P/E', group: 'valuation', description: 'Hệ số Giá / Lợi nhuận mỗi cổ phiếu (báo cáo)' },
+  { key: 'peAdj', label: 'P/E Thực (KTPL)', shortLabel: 'P/E Thực', group: 'valuation', description: 'P/E thực tế sau khi trừ Quỹ Khen thưởng Phúc lợi' },
+  { key: 'ktpl', label: 'Quỹ KTPL (%)', shortLabel: 'KTPL %', group: 'valuation', description: 'Tỷ lệ trích Quỹ Khen thưởng Phúc lợi từ LNST (%)' },
   { key: 'pb', label: 'P/B', shortLabel: 'P/B', group: 'valuation', description: 'Hệ số Giá / Giá trị sổ sách' },
   // Biến động giá
   { key: 'm1', label: '1 Tháng', shortLabel: '1 Tháng', group: 'price', description: 'Hiệu suất biến động giá 1 tháng gần nhất (%)' },
@@ -76,7 +82,7 @@ export const ALL_CRITERIA: CriteriaItem[] = [
   { key: 'upside', label: 'Upside', shortLabel: 'Upside', group: 'performance', description: 'Biên định giá so với giá trị thực (%)' },
 ]
 
-export const DEFAULT_COLUMNS: CriteriaKey[] = ['cap', 'pe', 'pb', 'm1', 'm3', 'ytd']
+export const DEFAULT_COLUMNS: CriteriaKey[] = ['cap', 'peAdj', 'pb', 'm1', 'm3', 'ytd']
 
 function renderCriteriaCell(s: StockInfo, key: CriteriaKey) {
   switch (key) {
@@ -91,6 +97,27 @@ function renderCriteriaCell(s: StockInfo, key: CriteriaKey) {
         <span className="font-mono text-[#F0F3F6]">
           {s.pe != null ? fmtNum(s.pe, 1) : '—'}
         </span>
+      )
+    case 'peAdj':
+      return (
+        <span
+          className="font-mono font-semibold text-amber-300"
+          title={
+            s.ktpl != null && s.ktpl > 0
+              ? `P/E báo cáo: ${s.pe != null ? fmtNum(s.pe, 1) : '—'}x · Quỹ KTPL: ${fmtNum(s.ktpl, 1)}%`
+              : `P/E báo cáo: ${s.pe != null ? fmtNum(s.pe, 1) : '—'}x`
+          }
+        >
+          {s.peAdj != null ? fmtNum(s.peAdj, 1) : s.pe != null ? fmtNum(s.pe, 1) : '—'}
+        </span>
+      )
+    case 'ktpl':
+      return s.ktpl != null ? (
+        <span className={cn('font-mono text-xs font-semibold', s.ktpl >= 10 ? 'text-rose-400' : s.ktpl > 0 ? 'text-amber-300' : 'text-emerald-400')}>
+          {fmtNum(s.ktpl, 1)}%
+        </span>
+      ) : (
+        <span className="text-[#64748b]">—</span>
       )
     case 'pb':
       return (
@@ -154,6 +181,8 @@ export type StockInfo = {
   price: number | null
   cap?: number | null
   pe?: number | null
+  peAdj?: number | null
+  ktpl?: number | null
   pb?: number | null
   w1?: number | null
   m1?: number | null
@@ -178,6 +207,8 @@ type WatchlistManagerProps = {
     px: number | null
     cap?: number | null
     pe?: number | null
+    peAdj?: number | null
+    ktpl?: number | null
     pb?: number | null
     roe?: number | null
     dy?: number | null
@@ -450,7 +481,7 @@ export function WatchlistManager({
       setSortAsc(!sortAsc)
     } else {
       setSortField(field)
-      setSortAsc(field === 'ticker' || field === 'pe' || field === 'pb')
+      setSortAsc(field === 'ticker' || field === 'pe' || field === 'peAdj' || field === 'pb')
     }
   }
 
@@ -468,6 +499,8 @@ export function WatchlistManager({
         price,
         cap: manifest?.cap ?? null,
         pe: manifest?.pe ?? null,
+        peAdj: manifest?.peAdj ?? manifest?.pe ?? null,
+        ktpl: manifest?.ktpl ?? null,
         pb: manifest?.pb ?? null,
         w1: manifest?.w1 ?? null,
         m1: manifest?.m1 ?? null,
@@ -510,6 +543,55 @@ export function WatchlistManager({
     return list
   }, [tickers, stockMap, curatedStocks, filterQuery, sortField, sortAsc])
 
+  // Tổng quan định giá & hiệu suất danh mục theo dõi
+  const portfolioSummary = useMemo(() => {
+    if (watchlistDetails.length === 0) return null
+    const validPe = watchlistDetails
+      .map((s) => s.peAdj ?? s.pe)
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 150)
+    const validRoe = watchlistDetails
+      .map((s) => s.roe)
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    const upYtd = watchlistDetails.filter((s) => s.ytd != null && s.ytd > 0).length
+    const downYtd = watchlistDetails.filter((s) => s.ytd != null && s.ytd < 0).length
+    const topYtd = [...watchlistDetails]
+      .filter((s) => typeof s.ytd === 'number' && Number.isFinite(s.ytd))
+      .sort((a, b) => (b.ytd ?? -999) - (a.ytd ?? -999))[0] ?? null
+
+    return {
+      count: watchlistDetails.length,
+      avgPeAdj: validPe.length > 0 ? validPe.reduce((a, b) => a + b, 0) / validPe.length : null,
+      avgRoe: validRoe.length > 0 ? validRoe.reduce((a, b) => a + b, 0) / validRoe.length : null,
+      upYtd,
+      downYtd,
+      topYtd,
+    }
+  }, [watchlistDetails])
+
+  const handleExportCsv = () => {
+    if (watchlistDetails.length === 0) return
+    const escapeCell = (v: unknown) => `"${(v == null ? '' : String(v)).replace(/"/g, '""')}"`
+    const colDefs = visibleColumns.map((k) => ALL_CRITERIA.find((c) => c.key === k)).filter(Boolean) as CriteriaItem[]
+    const headers = ['Mã CP', 'Sàn', 'Tên doanh nghiệp', 'Thị giá (VNĐ)', ...colDefs.map((c) => c.label)]
+    const csvRows = watchlistDetails.map((s) => [
+      s.ticker,
+      s.exchange,
+      s.name,
+      s.price != null ? Math.round(s.price) : '',
+      ...colDefs.map((c) => (s[c.key] != null ? s[c.key] : '')),
+    ])
+    const lines = [headers.map(escapeCell).join(','), ...csvRows.map((r) => r.map(escapeCell).join(','))]
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `watchlist-danh-muc-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="space-y-4">
       {/* Banner trạng thái tài khoản - Thu gọn thanh mảnh */}
@@ -544,7 +626,70 @@ export function WatchlistManager({
         </div>
       )}
 
-      {/* Thanh công cụ: Tìm kiếm thêm mã + Lọc nội bộ + Chuyển chế độ xem */}
+      {/* Dải KPI Tổng Quan Danh Mục Theo Dõi */}
+      {portfolioSummary && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl border border-white/8 bg-[#14171f] p-3.5">
+            <div className="text-[11px] font-semibold text-[#9EACB9]">Quy mô Watchlist</div>
+            <div className="mt-1 font-mono text-xl font-black text-white">
+              {portfolioSummary.count} <span className="text-xs font-sans font-semibold text-emerald-400">mã</span>
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#8B949E]">
+              YTD: <span className="text-emerald-400 font-semibold">{portfolioSummary.upYtd} tăng</span> ·{' '}
+              <span className="text-rose-400 font-semibold">{portfolioSummary.downYtd} giảm</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/8 bg-[#14171f] p-3.5">
+            <div className="text-[11px] font-semibold text-[#9EACB9]">P/E Thực TB (trừ KTPL)</div>
+            <div className="mt-1 font-mono text-xl font-black text-amber-300">
+              {portfolioSummary.avgPeAdj != null ? `${fmtNum(portfolioSummary.avgPeAdj, 1)}x` : '—'}
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#8B949E]">Bình quân các mã P/E dương</div>
+          </div>
+
+          <div className="rounded-xl border border-white/8 bg-[#14171f] p-3.5">
+            <div className="text-[11px] font-semibold text-[#9EACB9]">ROE Bình Quân Danh Mục</div>
+            <div className="mt-1 font-mono text-xl font-black text-emerald-400">
+              {portfolioSummary.avgRoe != null ? `${fmtNum(portfolioSummary.avgRoe, 1)}%` : '—'}
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#8B949E]">Hiệu quả sinh lời vốn chủ</div>
+          </div>
+
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-3.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-300">
+              <span>Dẫn Đầu YTD</span>
+              <TrendingUp className="size-3.5 text-emerald-400" />
+            </div>
+            {portfolioSummary.topYtd ? (
+              <Link
+                href={`/stock/${portfolioSummary.topYtd.ticker}`}
+                className="mt-1 flex items-baseline gap-2 group"
+              >
+                <span className="font-mono text-xl font-black text-white group-hover:text-emerald-400">
+                  {portfolioSummary.topYtd.ticker}
+                </span>
+                <span
+                  className={cn(
+                    'font-mono text-sm font-bold',
+                    (portfolioSummary.topYtd.ytd ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                  )}
+                >
+                  {(portfolioSummary.topYtd.ytd ?? 0) > 0 ? '+' : ''}
+                  {fmtNum(portfolioSummary.topYtd.ytd ?? 0, 1)}%
+                </span>
+              </Link>
+            ) : (
+              <div className="mt-1 font-mono text-xl font-black text-[#64748b]">—</div>
+            )}
+            <div className="mt-0.5 text-[11px] text-[#8B949E] truncate">
+              {portfolioSummary.topYtd?.name || 'Hiệu suất tốt nhất từ đầu năm'}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Thanh công cụ: Tìm kiếm thêm mã + Lọc nội bộ + Xuất CSV + Tùy chỉnh cột */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#14171f] p-2.5">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
           {/* Ô tìm kiếm thêm mã mới */}
@@ -636,8 +781,19 @@ export function WatchlistManager({
           )}
         </div>
 
-        {/* Công cụ Tùy chỉnh cột & Số lượng mã */}
+        {/* Công cụ Xuất CSV & Tùy chỉnh cột */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={watchlistDetails.length === 0}
+            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0e1117] px-2.5 py-1.5 text-xs font-semibold text-[#9EACB9] hover:text-white hover:border-white/20 transition-all disabled:opacity-40 cursor-pointer"
+            title="Xuất danh mục theo dõi ra file CSV"
+          >
+            <Download className="size-3.5 text-emerald-400" />
+            <span>Xuất CSV</span>
+          </button>
+
           <div className="relative">
             <button
               type="button"

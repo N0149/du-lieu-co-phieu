@@ -106,13 +106,13 @@ export const PRESET_SEARCH_ITEMS: SearchPaletteItem[] = [
   },
   {
     id: 'layout-thuysan',
-    title: 'Tình Báo Thủy Sản VASEP & Giá Nguyên Liệu (12 Cổ Phiếu)',
-    subtitle: 'Kim ngạch xuất khẩu 8T, giá cá tra - tôm hàng tuần & dự phóng Q3 12 mã',
+    title: 'Dữ Liệu Thủy Sản Hải Quan & VASEP (14 Cổ Phiếu)',
+    subtitle: 'Xuất khẩu 24 tháng, giá cá tra - tôm, thức ăn thủy sản, Drewry WCI & 14 mã',
     icon: '🐟',
     category: 'layout',
     categoryLabel: 'Bố cục',
     href: '/thuy-san',
-    keywords: ['thuy san', 'vasep', 'ca tra', 'tom', 'vhc', 'anv', 'fmc', 'mpc', 'cmx', 'abt', 'khs', 'acl', 'cat', 'aam', 'cca'],
+    keywords: ['thuy san', 'vasep', 'ca tra', 'tom', 'vhc', 'anv', 'fmc', 'mpc', 'cmx', 'abt', 'khs', 'acl', 'cat', 'aam', 'cca', 'idi', 'sea', 'sj1'],
   },
   {
     id: 'layout-xnk',

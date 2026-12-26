@@ -1,5 +1,11 @@
 {
-  "lastUpdated": "2026-12-25T14:44:34.856Z",
+  "isLive": false,
+  "dataAsOf": "27/11/2026",
+  "exportPeriodLabel": "11T/2026",
+  "exportMonthLabel": "Tháng 11",
+  "sourceNote": "VASEP công bố bảng giá nguyên liệu tuần & tổng hợp ngành dưới dạng bản tin thành viên (mốc tham chiếu gần nhất 27/11/2026). Số liệu kim ngạch xuất khẩu theo tháng được nối trực tiếp với Tổng cục Hải quan Việt Nam.",
+  "lastUpdated": "2026-11-27T17:00:00+07:00",
+  "syncedAt": "2026-12-26T05:03:49.577Z",
   "period": "11M_2026",
   "month": "11/2026",
   "macroOverview": {

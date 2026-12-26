@@ -8,12 +8,14 @@ interface FundSummaryCardsProps {
   topStocks?: StockHoldingStats[]
   topIndustries?: IndustryHoldingStats[]
   onFilterSymbol?: (symbol: string) => void
+  onFilterIndustry?: (industry: string) => void
 }
 
 export function FundSummaryCards({
   topStocks = [],
   topIndustries = [],
   onFilterSymbol,
+  onFilterIndustry,
 }: FundSummaryCardsProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -101,7 +103,7 @@ export function FundSummaryCards({
                 Top 10 ngành được phân bổ nhiều nhất
               </h3>
               <p className="text-xs text-[#9EACB9]">
-                Tỷ trọng danh mục các nhóm ngành theo khẩu vị các tổ chức
+                Tỷ trọng danh mục theo khẩu vị các tổ chức · Bấm số quỹ để lọc nhanh bên dưới
               </p>
             </div>
           </div>
@@ -123,11 +125,36 @@ export function FundSummaryCards({
                   <td className="py-2.5 pl-5 pr-2 text-center text-xs font-semibold text-[#8B949E]">
                     {item.rank}
                   </td>
-                  <td className="py-2.5 px-3 font-semibold text-[#F0F3F6]">{item.industry}</td>
+                  <td className="py-2.5 px-3 font-semibold text-[#F0F3F6]">
+                    {onFilterIndustry ? (
+                      <button
+                        type="button"
+                        onClick={() => onFilterIndustry(item.industry)}
+                        className="text-left hover:text-blue-400 hover:underline transition-colors cursor-pointer"
+                        title={`Lọc các quỹ có danh mục thuộc ngành ${item.industry}`}
+                      >
+                        {item.industry}
+                      </button>
+                    ) : (
+                      item.industry
+                    )}
+                  </td>
                   <td className="py-2.5 px-3 text-right font-medium text-[#9EACB9]">
-                    <span className="inline-block rounded-full bg-white/5 px-2 py-0.5 font-mono text-[11px]">
-                      {item.fundCount} quỹ
-                    </span>
+                    {onFilterIndustry ? (
+                      <button
+                        type="button"
+                        onClick={() => onFilterIndustry(item.industry)}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/5 hover:bg-blue-500/20 hover:text-blue-300 px-2.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer"
+                        title={`Lọc danh sách quỹ đang phân bổ vào ngành ${item.industry}`}
+                      >
+                        <Filter className="size-2.5 opacity-70" />
+                        <span>{item.fundCount} quỹ</span>
+                      </button>
+                    ) : (
+                      <span className="inline-block rounded-full bg-white/5 px-2 py-0.5 font-mono text-[11px]">
+                        {item.fundCount} quỹ
+                      </span>
+                    )}
                   </td>
                   <td className="py-2.5 pl-3 pr-5 text-right">
                     <div className="inline-flex items-center gap-2">

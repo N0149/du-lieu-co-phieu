@@ -26,6 +26,7 @@ import {
   Sparkles,
   BarChart2,
   TrendingUp,
+  TrendingDown,
   Scale,
   Building2,
   ChevronLeft,
@@ -219,18 +220,37 @@ export function CustomsCommodityMatrix({
     return Array.from(cats).sort()
   }, [rows])
 
-  // Lọc raw rows theo Khung thời gian & Phân loại dữ liệu
-  // Lưu ý: Snapshot hải quan chỉ có THANG / KY_1 / KY_2 -> khi chọn QUY sẽ tự cộng dồn các tháng theo từng Quý
+  // Lọc và khử trùng lặp (deduplicate) raw rows theo Khung thời gian & Phân loại dữ liệu
+  // Xử lý triệt để: (1) kỳ trùng cả SO_BO và CHINH_THUC -> ưu tiên CHINH_THUC;
+  // (2) dòng con bị trùng tên dòng tổng (VD: "Gỗ và sản phẩm gỗ" có 2 dòng $1.597M & $1.106M) -> giữ dòng tổng lớn hơn, tránh ghi đè thiếu -31% ở chế độ Tháng và cộng đúp +70% ở chế độ Quý.
   const relevantRows = useMemo(() => {
-    const base = rows.filter((r) => {
-      // Chỉ lấy cấp mặt hàng (dim_kind == 'commodity' hoặc null/undefined), loại bỏ triệt để tỉnh/thành (province) & vận tải (transport)
-      if (r.dim_kind && r.dim_kind !== 'commodity') return false
+    const dedupMap = new Map<string, CustomsTradeRow>()
+    for (const r of rows) {
+      // Chỉ lấy cấp mặt hàng (dim_kind == 'commodity' hoặc null/undefined), loại bỏ tỉnh/thành & vận tải
+      if (r.dim_kind && r.dim_kind !== 'commodity') continue
 
-      // Phân loại FDI/Main (mặc định 'main' là bảng mặt hàng chính thức)
-      if (datasetCategory !== 'ALL' && (r.dataset_category ?? 'main') !== datasetCategory) return false
+      const dsCat = r.dataset_category ?? 'main'
+      if (datasetCategory !== 'ALL' && dsCat !== datasetCategory) continue
 
-      return true
-    })
+      const name = r.name?.trim()
+      if (!name) continue
+
+      const key = `${name}|${r.period_date}|${r.period_type}|${r.trade_type}|${dsCat}`
+      const prev = dedupMap.get(key)
+      if (!prev) {
+        dedupMap.set(key, r)
+      } else {
+        const curOfficial = r.status === 'CHINH_THUC'
+        const prevOfficial = prev.status === 'CHINH_THUC'
+        if (curOfficial && !prevOfficial) {
+          dedupMap.set(key, r)
+        } else if (curOfficial === prevOfficial && (r.value_usd ?? -1) > (prev.value_usd ?? -1)) {
+          dedupMap.set(key, r)
+        }
+      }
+    }
+
+    const base = Array.from(dedupMap.values())
 
     if (periodType === 'THANG') {
       return base.filter((r) => r.period_type === 'THANG')
@@ -894,8 +914,110 @@ export function CustomsCommodityMatrix({
     return `${typeStr} THEO MẶT HÀNG ${unitStr}`
   }, [tradeType, valueType])
 
+  // Top 5 Mặt hàng Xuất khẩu Bứt phá & Sụt giảm mạnh nhất theo YoY trong kỳ mới nhất (chỉ xét mặt hàng >= $50M USD để loại nhiễu)
+  const topMoversLatest = useMemo(() => {
+    const latestCol = periodColumns[periodColumns.length - 1]
+    if (!latestCol) return null
+    const minThresholdUsd = periodType === 'KY' ? 25_000_000 : periodType === 'QUY' ? 150_000_000 : 50_000_000
+
+    const candidates: Array<{ name: string; valueM: number; yoy: number }> = []
+    for (const item of pivotData) {
+      const cell = item.values[latestCol.key]
+      if (
+        cell &&
+        cell.exportValue != null &&
+        cell.exportValue >= minThresholdUsd &&
+        cell.exportYoY != null &&
+        Number.isFinite(cell.exportYoY)
+      ) {
+        candidates.push({
+          name: item.name,
+          valueM: Math.round(cell.exportValue / 1e6),
+          yoy: Number(cell.exportYoY.toFixed(1)),
+        })
+      }
+    }
+    if (candidates.length === 0) return null
+
+    const gainers = [...candidates]
+      .filter((c) => c.yoy > 0)
+      .sort((a, b) => b.yoy - a.yoy)
+      .slice(0, 5)
+    const decliners = [...candidates]
+      .filter((c) => c.yoy < 0)
+      .sort((a, b) => a.yoy - b.yoy)
+      .slice(0, 5)
+
+    return { periodLabel: latestCol.fullLabel, gainers, decliners }
+  }, [pivotData, periodColumns, periodType])
+
+  const handleFocusCommodityMover = useCallback((name: string) => {
+    setTradeType('EXPORT')
+    setChartView('commodity')
+    setIsChartVisible(true)
+    setSelectedCommodities([name])
+    setSearch(name)
+  }, [])
+
   return (
     <div className="space-y-4">
+      {/* ── TOP MẶT HÀNG XUẤT KHẨU BỨT PHÁ / ÁP LỰC GIẢM YOY KỲ MỚI NHẤT ── */}
+      {topMoversLatest && (topMoversLatest.gainers.length > 0 || topMoversLatest.decliners.length > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {topMoversLatest.gainers.length > 0 && (
+            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-500">
+                  <TrendingUp className="size-3.5" />
+                  <span>Top Mặt Hàng XK Bứt Phá YoY ({topMoversLatest.periodLabel})</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground">Bấm để vẽ biểu đồ</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {topMoversLatest.gainers.map((m) => (
+                  <button
+                    key={m.name}
+                    type="button"
+                    onClick={() => handleFocusCommodityMover(m.name)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-card px-2.5 py-1 text-[11px] hover:border-emerald-500/60 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                    title={`Trị giá ${topMoversLatest.periodLabel}: $${m.valueM.toLocaleString('vi-VN')} triệu USD`}
+                  >
+                    <span className="font-medium text-foreground max-w-[165px] truncate">{m.name}</span>
+                    <span className="font-mono font-bold text-emerald-500">+{m.yoy}%</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {topMoversLatest.decliners.length > 0 && (
+            <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.04] p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-bold text-rose-500">
+                  <TrendingDown className="size-3.5" />
+                  <span>Top Mặt Hàng XK Sụt Giảm YoY ({topMoversLatest.periodLabel})</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground">Bấm để vẽ biểu đồ</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {topMoversLatest.decliners.map((m) => (
+                  <button
+                    key={m.name}
+                    type="button"
+                    onClick={() => handleFocusCommodityMover(m.name)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-card px-2.5 py-1 text-[11px] hover:border-rose-500/60 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    title={`Trị giá ${topMoversLatest.periodLabel}: $${m.valueM.toLocaleString('vi-VN')} triệu USD`}
+                  >
+                    <span className="font-medium text-foreground max-w-[165px] truncate">{m.name}</span>
+                    <span className="font-mono font-bold text-rose-500">{m.yoy}%</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── DUY NHẤT 1 BIỂU ĐỒ TẠI MỘT THỜI ĐIỂM (CÁN CÂN HOẶC THEO MẶT HÀNG) ── */}
       {isChartVisible && (
         <div>
