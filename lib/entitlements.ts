@@ -113,7 +113,7 @@ export const MEMBER_PRIVILEGES = [
 ] as const
 
 export const VIP_PRIVILEGES = [
-  'Toàn bộ Báo cáo Nghiên cứu AI (122+ mã · 158 báo cáo), Định giá RNAV & Audio Podcast độc quyền',
+  'Toàn bộ Báo cáo Nghiên cứu AI (122+ mã · 158 báo cáo) & Định giá RNAV độc quyền',
   'Báo cáo Phân tích chuyên sâu độc quyền Admin & Điểm đánh giá 360°',
   'Tình báo Hàng hải chi tiết: sản lượng DWT, từng cầu bến & 100+ lượt tàu',
   'Chỉ số độc quyền: P/E thực tế sau Quỹ KTPL & Tỷ lệ trích ngoài cổ đông',
@@ -187,10 +187,10 @@ export const FREEMIUM_COMPARISON_MATRIX: FeatureMatrixRow[] = [
   },
   {
     category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',
-    feature: 'Báo cáo Nghiên cứu chuyên sâu AI (122+ mã · 158 báo cáo), Định giá RNAV & Audio Podcast',
+    feature: 'Báo cáo Nghiên cứu chuyên sâu AI (122+ mã · 158 báo cáo) & Định giá RNAV',
     guest: 'Tóm tắt',
     member: 'Tóm tắt',
-    vip: 'Toàn văn + Audio',
+    vip: 'Toàn văn đầy đủ',
   },
   {
     category: 'Đặc quyền Phân tích & Dữ liệu thực địa (VIP)',

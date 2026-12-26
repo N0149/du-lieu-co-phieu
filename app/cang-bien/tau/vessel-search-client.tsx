@@ -1,21 +1,35 @@
 'use client'
 
-import React, { useState, useMemo, useEffect } from 'react'
-import { Ship, Search, ExternalLink, Navigation, ChevronLeft, ChevronRight } from 'lucide-react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
+import { Ship, Search, ExternalLink, Navigation, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { formatAuthorityName, type VesselDirectoryItem } from '@/lib/maritime-types'
 
 interface Props {
   initialVessels: VesselDirectoryItem[]
   trackedTickers?: string[]
+  totalCount?: number
+  serverPaginated?: boolean
 }
 
 const PAGE_SIZE = 24
 
-export function VesselSearchClient({ initialVessels, trackedTickers = [] }: Props) {
+export function VesselSearchClient({
+  initialVessels,
+  trackedTickers = [],
+  totalCount,
+  serverPaginated = false,
+}: Props) {
   const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [minDwt, setMinDwt] = useState<number>(0)
   const [currentPage, setCurrentPage] = useState(1)
+
+  const [remoteVessels, setRemoteVessels] = useState<VesselDirectoryItem[]>(initialVessels)
+  const [remoteTotal, setRemoteTotal] = useState<number>(totalCount ?? initialVessels.length)
+  const [loadingRemote, setLoadingRemote] = useState(false)
+  const [remoteError, setRemoteError] = useState<string | null>(null)
+  const isFirstRender = useRef(true)
 
   const trackedSet = useMemo(
     () => new Set(trackedTickers.map((t) => t.toUpperCase())),
@@ -23,11 +37,69 @@ export function VesselSearchClient({ initialVessels, trackedTickers = [] }: Prop
   )
 
   useEffect(() => {
-    setCurrentPage(1)
-  }, [searchTerm, minDwt])
+    const t = setTimeout(() => setDebouncedSearch(searchTerm.trim()), serverPaginated ? 250 : 0)
+    return () => clearTimeout(t)
+  }, [searchTerm, serverPaginated])
 
-  const filtered = useMemo(() => {
-    const q = searchTerm.toLowerCase().trim()
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [debouncedSearch, minDwt])
+
+  useEffect(() => {
+    if (!serverPaginated) return
+    const isDefaultInitialState = currentPage === 1 && !debouncedSearch && minDwt === 0
+
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      if (isDefaultInitialState) return
+    }
+
+    if (isDefaultInitialState) {
+      setRemoteVessels(initialVessels)
+      setRemoteTotal(totalCount ?? initialVessels.length)
+      setRemoteError(null)
+      return
+    }
+
+    const controller = new AbortController()
+    setLoadingRemote(true)
+    setRemoteError(null)
+
+    const qs = new URLSearchParams({
+      page: String(currentPage),
+      pageSize: String(PAGE_SIZE),
+    })
+    if (debouncedSearch) qs.set('q', debouncedSearch)
+    if (minDwt > 0) qs.set('minDwt', String(minDwt))
+
+    fetch(`/api/maritime/vessels?${qs.toString()}`, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) {
+          const b = await res.json().catch(() => null)
+          throw new Error(b?.error || `HTTP ${res.status}`)
+        }
+        return res.json()
+      })
+      .then((data) => {
+        if (controller.signal.aborted) return
+        setRemoteVessels(Array.isArray(data.items) ? data.items : [])
+        setRemoteTotal(typeof data.total === 'number' ? data.total : 0)
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setRemoteError(err instanceof Error ? err.message : 'Lỗi tải danh sách tàu biển')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingRemote(false)
+      })
+
+    return () => controller.abort()
+  }, [serverPaginated, currentPage, debouncedSearch, minDwt, initialVessels, totalCount])
+
+  const localFiltered = useMemo(() => {
+    if (serverPaginated) return []
+    const q = debouncedSearch.toLowerCase()
     return initialVessels.filter((v) => {
       const matchSearch =
         !q ||
@@ -39,11 +111,14 @@ export function VesselSearchClient({ initialVessels, trackedTickers = [] }: Prop
       const matchDwt = minDwt === 0 || v.dwt >= minDwt
       return matchSearch && matchDwt
     })
-  }, [initialVessels, searchTerm, minDwt])
+  }, [serverPaginated, initialVessels, debouncedSearch, minDwt])
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const effectiveTotal = serverPaginated ? remoteTotal : localFiltered.length
+  const totalPages = Math.max(1, Math.ceil(effectiveTotal / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const pageItems = serverPaginated
+    ? remoteVessels
+    : localFiltered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   return (
     <div className="space-y-6">
@@ -71,14 +146,19 @@ export function VesselSearchClient({ initialVessels, trackedTickers = [] }: Prop
             <option value={20000}>Tàu &gt; 20.000 DWT</option>
             <option value={50000}>Siêu tàu &gt; 50.000 DWT</option>
           </select>
-          <span className="text-xs text-slate-400 font-semibold whitespace-nowrap">
-            Tìm thấy: <strong className="text-teal-400 font-black">{filtered.length.toLocaleString('vi-VN')}</strong> tàu
+          <span className="text-xs text-slate-400 font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
+            {loadingRemote && <Loader2 className="size-3.5 animate-spin text-teal-400" />}
+            Tìm thấy: <strong className="text-teal-400 font-black">{effectiveTotal.toLocaleString('vi-VN')}</strong> tàu
           </span>
         </div>
       </div>
 
       {/* Vessels Grid */}
-      {pageItems.length === 0 ? (
+      {remoteError ? (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6 text-center text-xs text-amber-200">
+          Lỗi tải danh sách tàu biển ({remoteError}). Vui lòng thử lại.
+        </div>
+      ) : pageItems.length === 0 ? (
         <div className="rounded-2xl border border-[#1e2430] bg-[#161a22] p-10 text-center text-sm text-slate-400">
           Không tìm thấy con tàu nào khớp với bộ lọc hiện tại.
         </div>
@@ -170,8 +250,8 @@ export function VesselSearchClient({ initialVessels, trackedTickers = [] }: Prop
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1e2430] bg-[#161a22] px-4 py-3 text-xs text-slate-400">
           <span>
             Hiển thị <strong className="text-slate-200">{(safePage - 1) * PAGE_SIZE + 1}</strong> –{' '}
-            <strong className="text-slate-200">{Math.min(safePage * PAGE_SIZE, filtered.length)}</strong> /{' '}
-            <strong className="text-teal-400">{filtered.length.toLocaleString('vi-VN')}</strong> tàu
+            <strong className="text-slate-200">{Math.min(safePage * PAGE_SIZE, effectiveTotal)}</strong> /{' '}
+            <strong className="text-teal-400">{effectiveTotal.toLocaleString('vi-VN')}</strong> tàu
           </span>
           <div className="flex items-center gap-1.5">
             <button

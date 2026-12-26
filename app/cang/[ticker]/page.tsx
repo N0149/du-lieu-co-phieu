@@ -44,15 +44,6 @@ interface Props {
 
 export const dynamic = 'force-dynamic'
 
-export async function generateStaticParams() {
-  const all = getAllStocksIntel()
-  const tickers = Object.keys(all)
-  return [
-    ...tickers.map((t) => ({ ticker: t.toLowerCase() })),
-    ...tickers.map((t) => ({ ticker: t.toUpperCase() })),
-  ]
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { ticker } = await params
   const intel = getStockIntel(ticker)
@@ -109,13 +100,20 @@ export default async function StockPortDetailPage({ params }: Props) {
   const prevDwt = (prevMonth?.dwt_in || 0) + (prevMonth?.dwt_out || 0)
 
   // Bảo vệ tầng Server: chỉ gửi toàn bộ chuỗi DWT lịch sử, tên cầu bến & 100+ chuyến tàu thật xuống HTML khi user là VIP
-  const safeMonthlyData = isVip
-    ? monthlyData
-    : [
-        { ym: '2026-07', in: 18, out: 18, dwt_in: 180000, dwt_out: 180000 },
-        { ym: '2026-08', in: 22, out: 21, dwt_in: 220000, dwt_out: 210000 },
-        { ym: '2026-09', in: 25, out: 24, dwt_in: 250000, dwt_out: 240000 },
-      ]
+  const vnNow = new Date(Date.now() + 7 * 3600 * 1000)
+  const todayIso = vnNow.toISOString().slice(0, 10)
+  const previewMonths = [2, 1, 0].map((offset, idx) => {
+    const d = new Date(Date.UTC(vnNow.getUTCFullYear(), vnNow.getUTCMonth() - offset, 1))
+    const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
+    return {
+      ym,
+      in: 18 + idx * 4,
+      out: 18 + idx * 3,
+      dwt_in: (18 + idx * 4) * 10000,
+      dwt_out: (18 + idx * 3) * 10000,
+    }
+  })
+  const safeMonthlyData = isVip ? monthlyData : previewMonths
   const safeBerths = isVip
     ? berths
     : berths.slice(0, 3).map((_, i) => `Cầu bến độc quyền #${i + 1} (Mở khóa VIP để xem chi tiết)`)
@@ -390,7 +388,7 @@ export default async function StockPortDetailPage({ params }: Props) {
 
           {/* Section 4: 100 Most Recent Vessel Calls (Paginated 10 calls/page) */}
           <section>
-            <StockVesselCallsTable calls={safeTickerCalls} ticker={intel.ticker} />
+            <StockVesselCallsTable calls={safeTickerCalls} ticker={intel.ticker} todayIso={todayIso} />
           </section>
         </AuthGate>
       </div>

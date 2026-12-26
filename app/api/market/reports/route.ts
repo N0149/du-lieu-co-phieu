@@ -1,9 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { fetchMarketReports } from '@/lib/reports-service'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:market-reports:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { success: false, error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.' },
+      { status: 429, headers: { 'Retry-After': '60', 'X-Robots-Tag': 'noindex' } }
+    )
+  }
+
   try {
     const { searchParams } = new URL(request.url)
     const rawPage = parseInt(searchParams.get('page') || '1', 10)

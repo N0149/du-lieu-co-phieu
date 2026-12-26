@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { NextResponse } from 'next/server'
 import {
   getEnrichedScreenerStocks,
@@ -8,6 +10,17 @@ import { isVipUser } from '@/lib/admin-auth'
 import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
+
+const SNAPSHOT_PATH = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'screener_stocks_snapshot.json')
+
+function getSnapshotStamp(): string {
+  try {
+    const st = fs.statSync(SNAPSHOT_PATH)
+    return `${Math.floor(st.mtimeMs)}-${st.size}`
+  } catch {
+    return 'mem'
+  }
+}
 
 export async function GET(request: Request) {
   const ip = getClientIp(request.headers)
@@ -27,6 +40,20 @@ export async function GET(request: Request) {
     const isVip = isVipUser(user)
     const stocks = prepareClientScreenerStocks(getEnrichedScreenerStocks(), isVip)
 
+    // ETag yếu theo trạng thái VIP + mtime snapshot giúp trình duyệt re-validate 304 (0 byte)
+    const etag = `W/"scr-${isVip ? 'vip' : 'pub'}-${stocks.length}-${getSnapshotStamp()}"`
+    const ifNoneMatch = request.headers.get('if-none-match')
+    const cacheHeaders: Record<string, string> = {
+      'Cache-Control': 'private, max-age=180, stale-while-revalidate=600',
+      Vary: 'Cookie, Authorization',
+      ETag: etag,
+      'X-Robots-Tag': 'noindex',
+    }
+
+    if (ifNoneMatch && ifNoneMatch.includes(etag)) {
+      return new NextResponse(null, { status: 304, headers: cacheHeaders })
+    }
+
     return NextResponse.json(
       {
         success: true,
@@ -35,13 +62,7 @@ export async function GET(request: Request) {
         data: stocks,
         updatedAt: new Date().toISOString(),
       },
-      {
-        headers: {
-          'Cache-Control': 'private, max-age=180, stale-while-revalidate=600',
-          Vary: 'Cookie, Authorization',
-          'X-Robots-Tag': 'noindex',
-        },
-      },
+      { headers: cacheHeaders },
     )
   } catch (err) {
     console.error('Lỗi API /api/screener/stocks:', err)

@@ -25,6 +25,7 @@ import {
   Landmark,
   Crown,
   Flame,
+  BarChart3,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getRecentSearches, RECENT_SEARCHES_EVENT } from '@/lib/recent-searches'
@@ -59,6 +60,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Building2,
         badge: 'MWG',
         description: 'Chi tiết tài chính, BCTC & phân tích doanh nghiệp',
+      },
+      {
+        label: 'Kết quả kinh doanh',
+        href: '/ket-qua-kinh-doanh',
+        icon: BarChart3,
+        badge: 'Q4',
+        description: 'Bảng KQKD & Radar mùa BCTC Quý 4/2026 toàn thị trường',
       },
       {
         label: 'Thị Trường',

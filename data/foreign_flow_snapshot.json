@@ -1,0 +1,2574 @@
+{
+  "asOf": "2026-12-25",
+  "updatedAt": "2026-12-26T02:19:49.782Z",
+  "source": "VNDIRECT Finfo / HOSE-HNX-UPCoM",
+  "history": {
+    "HOSE": [
+      {
+        "date": "2026-10-02",
+        "buyValBn": 1293.37,
+        "sellValBn": 4577.33,
+        "netValBn": -3283.97,
+        "buyVol": 39817477,
+        "sellVol": 165509312,
+        "netVol": -125691835
+      },
+      {
+        "date": "2026-10-05",
+        "buyValBn": 1171.35,
+        "sellValBn": 1453.93,
+        "netValBn": -282.58,
+        "buyVol": 44495787,
+        "sellVol": 53723341,
+        "netVol": -9227554
+      },
+      {
+        "date": "2026-10-06",
+        "buyValBn": 2141.94,
+        "sellValBn": 4755.32,
+        "netValBn": -2613.38,
+        "buyVol": 82474800,
+        "sellVol": 154090942,
+        "netVol": -71616142
+      },
+      {
+        "date": "2026-10-07",
+        "buyValBn": 1590.41,
+        "sellValBn": 2500.68,
+        "netValBn": -910.27,
+        "buyVol": 51232380,
+        "sellVol": 97264900,
+        "netVol": -46032520
+      },
+      {
+        "date": "2026-10-08",
+        "buyValBn": 1818.66,
+        "sellValBn": 2264.63,
+        "netValBn": -445.97,
+        "buyVol": 50841773,
+        "sellVol": 76797044,
+        "netVol": -25955271
+      },
+      {
+        "date": "2026-10-09",
+        "buyValBn": 3561.55,
+        "sellValBn": 13296.66,
+        "netValBn": -9735.11,
+        "buyVol": 116721608,
+        "sellVol": 176460811,
+        "netVol": -59739203
+      },
+      {
+        "date": "2026-10-12",
+        "buyValBn": 1251.44,
+        "sellValBn": 1834.83,
+        "netValBn": -583.39,
+        "buyVol": 55025397,
+        "sellVol": 71361345,
+        "netVol": -16335948
+      },
+      {
+        "date": "2026-10-13",
+        "buyValBn": 1648.67,
+        "sellValBn": 2082.82,
+        "netValBn": -434.15,
+        "buyVol": 49411714,
+        "sellVol": 63471609,
+        "netVol": -14059895
+      },
+      {
+        "date": "2026-10-14",
+        "buyValBn": 1395.1,
+        "sellValBn": 2167.78,
+        "netValBn": -772.68,
+        "buyVol": 47498749,
+        "sellVol": 70503590,
+        "netVol": -23004841
+      },
+      {
+        "date": "2026-10-15",
+        "buyValBn": 1591.94,
+        "sellValBn": 2279.83,
+        "netValBn": -687.89,
+        "buyVol": 72269452,
+        "sellVol": 88708785,
+        "netVol": -16439333
+      },
+      {
+        "date": "2026-10-16",
+        "buyValBn": 1306.53,
+        "sellValBn": 1840.97,
+        "netValBn": -534.43,
+        "buyVol": 43798722,
+        "sellVol": 71323371,
+        "netVol": -27524649
+      },
+      {
+        "date": "2026-10-19",
+        "buyValBn": 1404.13,
+        "sellValBn": 2203.66,
+        "netValBn": -799.52,
+        "buyVol": 43677660,
+        "sellVol": 81954057,
+        "netVol": -38276397
+      },
+      {
+        "date": "2026-10-20",
+        "buyValBn": 1998.38,
+        "sellValBn": 2219.02,
+        "netValBn": -220.64,
+        "buyVol": 68646999,
+        "sellVol": 77680549,
+        "netVol": -9033550
+      },
+      {
+        "date": "2026-10-21",
+        "buyValBn": 2528.76,
+        "sellValBn": 2338.98,
+        "netValBn": 189.78,
+        "buyVol": 95756189,
+        "sellVol": 84011325,
+        "netVol": 11744864
+      },
+      {
+        "date": "2026-10-22",
+        "buyValBn": 2291.57,
+        "sellValBn": 1949.95,
+        "netValBn": 341.62,
+        "buyVol": 68960862,
+        "sellVol": 63385532,
+        "netVol": 5575330
+      },
+      {
+        "date": "2026-10-23",
+        "buyValBn": 1896.84,
+        "sellValBn": 2374.56,
+        "netValBn": -477.72,
+        "buyVol": 70754422,
+        "sellVol": 90395166,
+        "netVol": -19640744
+      },
+      {
+        "date": "2026-10-26",
+        "buyValBn": 1195.63,
+        "sellValBn": 2087.97,
+        "netValBn": -892.34,
+        "buyVol": 34275100,
+        "sellVol": 71510660,
+        "netVol": -37235560
+      },
+      {
+        "date": "2026-10-27",
+        "buyValBn": 1196.54,
+        "sellValBn": 1637.56,
+        "netValBn": -441.02,
+        "buyVol": 46090035,
+        "sellVol": 63804708,
+        "netVol": -17714673
+      },
+      {
+        "date": "2026-10-28",
+        "buyValBn": 1904.04,
+        "sellValBn": 2171.44,
+        "netValBn": -267.4,
+        "buyVol": 61012478,
+        "sellVol": 66129724,
+        "netVol": -5117246
+      },
+      {
+        "date": "2026-10-29",
+        "buyValBn": 1710.92,
+        "sellValBn": 2169.78,
+        "netValBn": -458.86,
+        "buyVol": 68293314,
+        "sellVol": 78347921,
+        "netVol": -10054607
+      },
+      {
+        "date": "2026-10-30",
+        "buyValBn": 1276.9,
+        "sellValBn": 1910.32,
+        "netValBn": -633.42,
+        "buyVol": 45629148,
+        "sellVol": 60434234,
+        "netVol": -14805086
+      },
+      {
+        "date": "2026-11-02",
+        "buyValBn": 1876.6,
+        "sellValBn": 2401.01,
+        "netValBn": -524.41,
+        "buyVol": 77749176,
+        "sellVol": 92962727,
+        "netVol": -15213551
+      },
+      {
+        "date": "2026-11-03",
+        "buyValBn": 1921.06,
+        "sellValBn": 2423.24,
+        "netValBn": -502.18,
+        "buyVol": 83350946,
+        "sellVol": 95310978,
+        "netVol": -11960032
+      },
+      {
+        "date": "2026-11-04",
+        "buyValBn": 2141.49,
+        "sellValBn": 2206.96,
+        "netValBn": -65.48,
+        "buyVol": 91000225,
+        "sellVol": 100454727,
+        "netVol": -9454502
+      },
+      {
+        "date": "2026-11-05",
+        "buyValBn": 2318.78,
+        "sellValBn": 2489.34,
+        "netValBn": -170.56,
+        "buyVol": 107062639,
+        "sellVol": 93932010,
+        "netVol": 13130629
+      },
+      {
+        "date": "2026-11-06",
+        "buyValBn": 2392.22,
+        "sellValBn": 2024.96,
+        "netValBn": 367.26,
+        "buyVol": 111543114,
+        "sellVol": 75356706,
+        "netVol": 36186408
+      },
+      {
+        "date": "2026-11-09",
+        "buyValBn": 1154.78,
+        "sellValBn": 1961.19,
+        "netValBn": -806.41,
+        "buyVol": 49726583,
+        "sellVol": 77598362,
+        "netVol": -27871779
+      },
+      {
+        "date": "2026-11-10",
+        "buyValBn": 2169.9,
+        "sellValBn": 1692.61,
+        "netValBn": 477.29,
+        "buyVol": 99748788,
+        "sellVol": 67500931,
+        "netVol": 32247857
+      },
+      {
+        "date": "2026-11-11",
+        "buyValBn": 1683.35,
+        "sellValBn": 1609.17,
+        "netValBn": 74.18,
+        "buyVol": 67137830,
+        "sellVol": 68694905,
+        "netVol": -1557075
+      },
+      {
+        "date": "2026-11-12",
+        "buyValBn": 1415.69,
+        "sellValBn": 2292.17,
+        "netValBn": -876.48,
+        "buyVol": 53392920,
+        "sellVol": 83590128,
+        "netVol": -30197208
+      },
+      {
+        "date": "2026-11-13",
+        "buyValBn": 1758.25,
+        "sellValBn": 1437.65,
+        "netValBn": 320.6,
+        "buyVol": 80767378,
+        "sellVol": 55898287,
+        "netVol": 24869091
+      },
+      {
+        "date": "2026-11-16",
+        "buyValBn": 1416.55,
+        "sellValBn": 1395.88,
+        "netValBn": 20.67,
+        "buyVol": 46496906,
+        "sellVol": 52651570,
+        "netVol": -6154664
+      },
+      {
+        "date": "2026-11-17",
+        "buyValBn": 1087.86,
+        "sellValBn": 1447.22,
+        "netValBn": -359.36,
+        "buyVol": 42387459,
+        "sellVol": 49737765,
+        "netVol": -7350306
+      },
+      {
+        "date": "2026-11-18",
+        "buyValBn": 1129.74,
+        "sellValBn": 2244,
+        "netValBn": -1114.26,
+        "buyVol": 39770335,
+        "sellVol": 78511157,
+        "netVol": -38740822
+      },
+      {
+        "date": "2026-11-19",
+        "buyValBn": 1120.49,
+        "sellValBn": 2117.03,
+        "netValBn": -996.55,
+        "buyVol": 37757789,
+        "sellVol": 79010805,
+        "netVol": -41253016
+      },
+      {
+        "date": "2026-11-20",
+        "buyValBn": 1412.31,
+        "sellValBn": 2252.99,
+        "netValBn": -840.69,
+        "buyVol": 61825471,
+        "sellVol": 93849404,
+        "netVol": -32023933
+      },
+      {
+        "date": "2026-11-23",
+        "buyValBn": 1464.44,
+        "sellValBn": 1883.73,
+        "netValBn": -419.3,
+        "buyVol": 56409146,
+        "sellVol": 75511122,
+        "netVol": -19101976
+      },
+      {
+        "date": "2026-11-25",
+        "buyValBn": 1465.12,
+        "sellValBn": 7139.49,
+        "netValBn": -5674.37,
+        "buyVol": 49375647,
+        "sellVol": 108045198,
+        "netVol": -58669551
+      },
+      {
+        "date": "2026-11-26",
+        "buyValBn": 1996.77,
+        "sellValBn": 2183.66,
+        "netValBn": -186.89,
+        "buyVol": 76056379,
+        "sellVol": 75151408,
+        "netVol": 904971
+      },
+      {
+        "date": "2026-11-27",
+        "buyValBn": 1927.11,
+        "sellValBn": 1364.98,
+        "netValBn": 562.13,
+        "buyVol": 77779377,
+        "sellVol": 54154327,
+        "netVol": 23625050
+      },
+      {
+        "date": "2026-11-30",
+        "buyValBn": 1338.71,
+        "sellValBn": 1969.21,
+        "netValBn": -630.5,
+        "buyVol": 51375729,
+        "sellVol": 68535384,
+        "netVol": -17159655
+      },
+      {
+        "date": "2026-12-01",
+        "buyValBn": 1615.39,
+        "sellValBn": 1862.14,
+        "netValBn": -246.75,
+        "buyVol": 57892060,
+        "sellVol": 72229576,
+        "netVol": -14337516
+      },
+      {
+        "date": "2026-12-02",
+        "buyValBn": 1425.07,
+        "sellValBn": 2935.62,
+        "netValBn": -1510.55,
+        "buyVol": 45105620,
+        "sellVol": 115862766,
+        "netVol": -70757146
+      },
+      {
+        "date": "2026-12-03",
+        "buyValBn": 1416.59,
+        "sellValBn": 2390.13,
+        "netValBn": -973.54,
+        "buyVol": 48768002,
+        "sellVol": 66917382,
+        "netVol": -18149380
+      },
+      {
+        "date": "2026-12-04",
+        "buyValBn": 1653.09,
+        "sellValBn": 1488.33,
+        "netValBn": 164.75,
+        "buyVol": 61005676,
+        "sellVol": 59697574,
+        "netVol": 1308102
+      },
+      {
+        "date": "2026-12-07",
+        "buyValBn": 1341.75,
+        "sellValBn": 1291.06,
+        "netValBn": 50.69,
+        "buyVol": 44240210,
+        "sellVol": 41686379,
+        "netVol": 2553831
+      },
+      {
+        "date": "2026-12-08",
+        "buyValBn": 2823.9,
+        "sellValBn": 4813.95,
+        "netValBn": -1990.05,
+        "buyVol": 72099853,
+        "sellVol": 100913796,
+        "netVol": -28813943
+      },
+      {
+        "date": "2026-12-09",
+        "buyValBn": 2079.75,
+        "sellValBn": 1673.58,
+        "netValBn": 406.16,
+        "buyVol": 80181538,
+        "sellVol": 67857910,
+        "netVol": 12323628
+      },
+      {
+        "date": "2026-12-10",
+        "buyValBn": 1265.54,
+        "sellValBn": 1325.52,
+        "netValBn": -59.98,
+        "buyVol": 44717975,
+        "sellVol": 43149265,
+        "netVol": 1568710
+      },
+      {
+        "date": "2026-12-11",
+        "buyValBn": 1255.08,
+        "sellValBn": 1989.33,
+        "netValBn": -734.25,
+        "buyVol": 49946081,
+        "sellVol": 82266194,
+        "netVol": -32320113
+      },
+      {
+        "date": "2026-12-14",
+        "buyValBn": 1463.24,
+        "sellValBn": 1862.99,
+        "netValBn": -399.75,
+        "buyVol": 50742919,
+        "sellVol": 80786995,
+        "netVol": -30044076
+      },
+      {
+        "date": "2026-12-15",
+        "buyValBn": 1670.35,
+        "sellValBn": 1548.89,
+        "netValBn": 121.46,
+        "buyVol": 60598344,
+        "sellVol": 62080049,
+        "netVol": -1481705
+      },
+      {
+        "date": "2026-12-16",
+        "buyValBn": 1100.21,
+        "sellValBn": 1688.88,
+        "netValBn": -588.67,
+        "buyVol": 51280275,
+        "sellVol": 67398183,
+        "netVol": -16117908
+      },
+      {
+        "date": "2026-12-17",
+        "buyValBn": 1054.07,
+        "sellValBn": 1801.01,
+        "netValBn": -746.95,
+        "buyVol": 42094559,
+        "sellVol": 69378644,
+        "netVol": -27284085
+      },
+      {
+        "date": "2026-12-18",
+        "buyValBn": 2388.38,
+        "sellValBn": 2280.86,
+        "netValBn": 107.52,
+        "buyVol": 89147302,
+        "sellVol": 88110926,
+        "netVol": 1036376
+      },
+      {
+        "date": "2026-12-21",
+        "buyValBn": 1585.89,
+        "sellValBn": 2350.98,
+        "netValBn": -765.09,
+        "buyVol": 60362828,
+        "sellVol": 82071518,
+        "netVol": -21708690
+      },
+      {
+        "date": "2026-12-22",
+        "buyValBn": 1933.36,
+        "sellValBn": 1573.36,
+        "netValBn": 360,
+        "buyVol": 83476707,
+        "sellVol": 62918761,
+        "netVol": 20557946
+      },
+      {
+        "date": "2026-12-23",
+        "buyValBn": 1287.48,
+        "sellValBn": 1517.31,
+        "netValBn": -229.83,
+        "buyVol": 54644257,
+        "sellVol": 62307383,
+        "netVol": -7663126
+      },
+      {
+        "date": "2026-12-24",
+        "buyValBn": 1666.82,
+        "sellValBn": 1499.13,
+        "netValBn": 167.69,
+        "buyVol": 70420866,
+        "sellVol": 66773373,
+        "netVol": 3647493
+      },
+      {
+        "date": "2026-12-25",
+        "buyValBn": 1373.78,
+        "sellValBn": 1872.8,
+        "netValBn": -499.03,
+        "buyVol": 65145500,
+        "sellVol": 75960126,
+        "netVol": -10814626
+      }
+    ],
+    "HNX": [
+      {
+        "date": "2026-10-02",
+        "buyValBn": 30.22,
+        "sellValBn": 43.84,
+        "netValBn": -13.62,
+        "buyVol": 1243810,
+        "sellVol": 2256146,
+        "netVol": -1012336
+      },
+      {
+        "date": "2026-10-05",
+        "buyValBn": 15.27,
+        "sellValBn": 16.02,
+        "netValBn": -0.75,
+        "buyVol": 1044025,
+        "sellVol": 890000,
+        "netVol": 154025
+      },
+      {
+        "date": "2026-10-06",
+        "buyValBn": 112.71,
+        "sellValBn": 56.65,
+        "netValBn": 56.06,
+        "buyVol": 7677705,
+        "sellVol": 3732757,
+        "netVol": 3944948
+      },
+      {
+        "date": "2026-10-07",
+        "buyValBn": 39.34,
+        "sellValBn": 72.42,
+        "netValBn": -33.07,
+        "buyVol": 1632101,
+        "sellVol": 3421760,
+        "netVol": -1789659
+      },
+      {
+        "date": "2026-10-08",
+        "buyValBn": 30.85,
+        "sellValBn": 21.36,
+        "netValBn": 9.5,
+        "buyVol": 1495850,
+        "sellVol": 1688001,
+        "netVol": -192151
+      },
+      {
+        "date": "2026-10-09",
+        "buyValBn": 55.9,
+        "sellValBn": 65.07,
+        "netValBn": -9.17,
+        "buyVol": 3808214,
+        "sellVol": 4133577,
+        "netVol": -325363
+      },
+      {
+        "date": "2026-10-12",
+        "buyValBn": 11.55,
+        "sellValBn": 47.35,
+        "netValBn": -35.79,
+        "buyVol": 631800,
+        "sellVol": 2874982,
+        "netVol": -2243182
+      },
+      {
+        "date": "2026-10-13",
+        "buyValBn": 11.04,
+        "sellValBn": 35.09,
+        "netValBn": -24.05,
+        "buyVol": 733900,
+        "sellVol": 1359837,
+        "netVol": -625937
+      },
+      {
+        "date": "2026-10-14",
+        "buyValBn": 34.32,
+        "sellValBn": 39.24,
+        "netValBn": -4.92,
+        "buyVol": 2554200,
+        "sellVol": 1388917,
+        "netVol": 1165283
+      },
+      {
+        "date": "2026-10-15",
+        "buyValBn": 28.44,
+        "sellValBn": 53.72,
+        "netValBn": -25.28,
+        "buyVol": 2008560,
+        "sellVol": 3729477,
+        "netVol": -1720917
+      },
+      {
+        "date": "2026-10-16",
+        "buyValBn": 9.47,
+        "sellValBn": 26.72,
+        "netValBn": -17.25,
+        "buyVol": 423964,
+        "sellVol": 1999389,
+        "netVol": -1575425
+      },
+      {
+        "date": "2026-10-19",
+        "buyValBn": 31.13,
+        "sellValBn": 77.15,
+        "netValBn": -46.02,
+        "buyVol": 1392900,
+        "sellVol": 4791129,
+        "netVol": -3398229
+      },
+      {
+        "date": "2026-10-20",
+        "buyValBn": 32.45,
+        "sellValBn": 62.9,
+        "netValBn": -30.45,
+        "buyVol": 1169799,
+        "sellVol": 4713049,
+        "netVol": -3543250
+      },
+      {
+        "date": "2026-10-21",
+        "buyValBn": 25.47,
+        "sellValBn": 56.87,
+        "netValBn": -31.41,
+        "buyVol": 1559800,
+        "sellVol": 2928461,
+        "netVol": -1368661
+      },
+      {
+        "date": "2026-10-22",
+        "buyValBn": 27.68,
+        "sellValBn": 37.19,
+        "netValBn": -9.51,
+        "buyVol": 1036675,
+        "sellVol": 2565572,
+        "netVol": -1528897
+      },
+      {
+        "date": "2026-10-23",
+        "buyValBn": 32.11,
+        "sellValBn": 21.52,
+        "netValBn": 10.59,
+        "buyVol": 1325701,
+        "sellVol": 803002,
+        "netVol": 522699
+      },
+      {
+        "date": "2026-10-26",
+        "buyValBn": 34.16,
+        "sellValBn": 34.41,
+        "netValBn": -0.25,
+        "buyVol": 1305400,
+        "sellVol": 1694805,
+        "netVol": -389405
+      },
+      {
+        "date": "2026-10-27",
+        "buyValBn": 10.86,
+        "sellValBn": 19.23,
+        "netValBn": -8.37,
+        "buyVol": 498500,
+        "sellVol": 882126,
+        "netVol": -383626
+      },
+      {
+        "date": "2026-10-28",
+        "buyValBn": 25.93,
+        "sellValBn": 10.5,
+        "netValBn": 15.43,
+        "buyVol": 916535,
+        "sellVol": 649668,
+        "netVol": 266867
+      },
+      {
+        "date": "2026-10-29",
+        "buyValBn": 63.27,
+        "sellValBn": 36.3,
+        "netValBn": 26.97,
+        "buyVol": 2899395,
+        "sellVol": 1439518,
+        "netVol": 1459877
+      },
+      {
+        "date": "2026-10-30",
+        "buyValBn": 26.32,
+        "sellValBn": 20.72,
+        "netValBn": 5.61,
+        "buyVol": 1518216,
+        "sellVol": 921196,
+        "netVol": 597020
+      },
+      {
+        "date": "2026-11-02",
+        "buyValBn": 81.28,
+        "sellValBn": 10.28,
+        "netValBn": 71,
+        "buyVol": 5663400,
+        "sellVol": 669466,
+        "netVol": 4993934
+      },
+      {
+        "date": "2026-11-03",
+        "buyValBn": 21.2,
+        "sellValBn": 14.06,
+        "netValBn": 7.14,
+        "buyVol": 1150603,
+        "sellVol": 681743,
+        "netVol": 468860
+      },
+      {
+        "date": "2026-11-04",
+        "buyValBn": 36.61,
+        "sellValBn": 29.33,
+        "netValBn": 7.28,
+        "buyVol": 1893200,
+        "sellVol": 2049202,
+        "netVol": -156002
+      },
+      {
+        "date": "2026-11-05",
+        "buyValBn": 20.65,
+        "sellValBn": 86.05,
+        "netValBn": -65.4,
+        "buyVol": 1295516,
+        "sellVol": 5162247,
+        "netVol": -3866731
+      },
+      {
+        "date": "2026-11-06",
+        "buyValBn": 81.05,
+        "sellValBn": 34.95,
+        "netValBn": 46.1,
+        "buyVol": 5215810,
+        "sellVol": 1808495,
+        "netVol": 3407315
+      },
+      {
+        "date": "2026-11-09",
+        "buyValBn": 17.71,
+        "sellValBn": 29.94,
+        "netValBn": -12.23,
+        "buyVol": 1001250,
+        "sellVol": 1522412,
+        "netVol": -521162
+      },
+      {
+        "date": "2026-11-10",
+        "buyValBn": 37.58,
+        "sellValBn": 50.28,
+        "netValBn": -12.7,
+        "buyVol": 2104813,
+        "sellVol": 2432698,
+        "netVol": -327885
+      },
+      {
+        "date": "2026-11-11",
+        "buyValBn": 13.16,
+        "sellValBn": 24.01,
+        "netValBn": -10.85,
+        "buyVol": 631003,
+        "sellVol": 1259771,
+        "netVol": -628768
+      },
+      {
+        "date": "2026-11-12",
+        "buyValBn": 18.04,
+        "sellValBn": 41.02,
+        "netValBn": -22.98,
+        "buyVol": 1044952,
+        "sellVol": 2185577,
+        "netVol": -1140625
+      },
+      {
+        "date": "2026-11-13",
+        "buyValBn": 15.76,
+        "sellValBn": 28.38,
+        "netValBn": -12.62,
+        "buyVol": 1370212,
+        "sellVol": 1429226,
+        "netVol": -59014
+      },
+      {
+        "date": "2026-11-16",
+        "buyValBn": 16.61,
+        "sellValBn": 24.02,
+        "netValBn": -7.41,
+        "buyVol": 1486232,
+        "sellVol": 1071000,
+        "netVol": 415232
+      },
+      {
+        "date": "2026-11-17",
+        "buyValBn": 30.7,
+        "sellValBn": 43.79,
+        "netValBn": -13.09,
+        "buyVol": 2261713,
+        "sellVol": 1910166,
+        "netVol": 351547
+      },
+      {
+        "date": "2026-11-18",
+        "buyValBn": 26.64,
+        "sellValBn": 53.93,
+        "netValBn": -27.3,
+        "buyVol": 1750970,
+        "sellVol": 2887303,
+        "netVol": -1136333
+      },
+      {
+        "date": "2026-11-19",
+        "buyValBn": 53.39,
+        "sellValBn": 52.92,
+        "netValBn": 0.47,
+        "buyVol": 3568364,
+        "sellVol": 2699157,
+        "netVol": 869207
+      },
+      {
+        "date": "2026-11-20",
+        "buyValBn": 19.92,
+        "sellValBn": 66.41,
+        "netValBn": -46.49,
+        "buyVol": 949456,
+        "sellVol": 4648192,
+        "netVol": -3698736
+      },
+      {
+        "date": "2026-11-23",
+        "buyValBn": 22.52,
+        "sellValBn": 37.72,
+        "netValBn": -15.19,
+        "buyVol": 961705,
+        "sellVol": 2335526,
+        "netVol": -1373821
+      },
+      {
+        "date": "2026-11-25",
+        "buyValBn": 73.14,
+        "sellValBn": 66.64,
+        "netValBn": 6.5,
+        "buyVol": 4964401,
+        "sellVol": 3550711,
+        "netVol": 1413690
+      },
+      {
+        "date": "2026-11-26",
+        "buyValBn": 60.31,
+        "sellValBn": 14.84,
+        "netValBn": 45.47,
+        "buyVol": 4948121,
+        "sellVol": 1000745,
+        "netVol": 3947376
+      },
+      {
+        "date": "2026-11-27",
+        "buyValBn": 89.41,
+        "sellValBn": 26.7,
+        "netValBn": 62.71,
+        "buyVol": 4411354,
+        "sellVol": 1497854,
+        "netVol": 2913500
+      },
+      {
+        "date": "2026-11-30",
+        "buyValBn": 22.53,
+        "sellValBn": 29.32,
+        "netValBn": -6.79,
+        "buyVol": 1125753,
+        "sellVol": 1288675,
+        "netVol": -162922
+      },
+      {
+        "date": "2026-12-01",
+        "buyValBn": 33.81,
+        "sellValBn": 37.08,
+        "netValBn": -3.27,
+        "buyVol": 1745420,
+        "sellVol": 2202844,
+        "netVol": -457424
+      },
+      {
+        "date": "2026-12-02",
+        "buyValBn": 18.07,
+        "sellValBn": 39.76,
+        "netValBn": -21.68,
+        "buyVol": 995516,
+        "sellVol": 2583206,
+        "netVol": -1587690
+      },
+      {
+        "date": "2026-12-03",
+        "buyValBn": 19.08,
+        "sellValBn": 22.24,
+        "netValBn": -3.16,
+        "buyVol": 1057510,
+        "sellVol": 885975,
+        "netVol": 171535
+      },
+      {
+        "date": "2026-12-04",
+        "buyValBn": 69.81,
+        "sellValBn": 10.35,
+        "netValBn": 59.46,
+        "buyVol": 5600630,
+        "sellVol": 659401,
+        "netVol": 4941229
+      },
+      {
+        "date": "2026-12-07",
+        "buyValBn": 52.28,
+        "sellValBn": 10.23,
+        "netValBn": 42.05,
+        "buyVol": 3036100,
+        "sellVol": 664800,
+        "netVol": 2371300
+      },
+      {
+        "date": "2026-12-08",
+        "buyValBn": 48.38,
+        "sellValBn": 27.94,
+        "netValBn": 20.44,
+        "buyVol": 2005021,
+        "sellVol": 1281300,
+        "netVol": 723721
+      },
+      {
+        "date": "2026-12-09",
+        "buyValBn": 66.3,
+        "sellValBn": 36.16,
+        "netValBn": 30.14,
+        "buyVol": 3465080,
+        "sellVol": 2218448,
+        "netVol": 1246632
+      },
+      {
+        "date": "2026-12-10",
+        "buyValBn": 56.26,
+        "sellValBn": 27.38,
+        "netValBn": 28.88,
+        "buyVol": 2338800,
+        "sellVol": 1195906,
+        "netVol": 1142894
+      },
+      {
+        "date": "2026-12-11",
+        "buyValBn": 33.46,
+        "sellValBn": 42.88,
+        "netValBn": -9.42,
+        "buyVol": 1605091,
+        "sellVol": 1999344,
+        "netVol": -394253
+      },
+      {
+        "date": "2026-12-14",
+        "buyValBn": 27.7,
+        "sellValBn": 83.8,
+        "netValBn": -56.1,
+        "buyVol": 1043853,
+        "sellVol": 6021203,
+        "netVol": -4977350
+      },
+      {
+        "date": "2026-12-15",
+        "buyValBn": 45.54,
+        "sellValBn": 32.96,
+        "netValBn": 12.58,
+        "buyVol": 2983351,
+        "sellVol": 1625731,
+        "netVol": 1357620
+      },
+      {
+        "date": "2026-12-16",
+        "buyValBn": 52.75,
+        "sellValBn": 39.49,
+        "netValBn": 13.26,
+        "buyVol": 2167350,
+        "sellVol": 2295360,
+        "netVol": -128010
+      },
+      {
+        "date": "2026-12-17",
+        "buyValBn": 46.57,
+        "sellValBn": 16.99,
+        "netValBn": 29.58,
+        "buyVol": 2304800,
+        "sellVol": 1004300,
+        "netVol": 1300500
+      },
+      {
+        "date": "2026-12-18",
+        "buyValBn": 76.64,
+        "sellValBn": 51.91,
+        "netValBn": 24.74,
+        "buyVol": 3830334,
+        "sellVol": 3410420,
+        "netVol": 419914
+      },
+      {
+        "date": "2026-12-21",
+        "buyValBn": 39.58,
+        "sellValBn": 43.32,
+        "netValBn": -3.75,
+        "buyVol": 2753660,
+        "sellVol": 2684807,
+        "netVol": 68853
+      },
+      {
+        "date": "2026-12-22",
+        "buyValBn": 50.01,
+        "sellValBn": 25.04,
+        "netValBn": 24.97,
+        "buyVol": 3380604,
+        "sellVol": 1802300,
+        "netVol": 1578304
+      },
+      {
+        "date": "2026-12-23",
+        "buyValBn": 28.87,
+        "sellValBn": 49.07,
+        "netValBn": -20.2,
+        "buyVol": 1365701,
+        "sellVol": 3903874,
+        "netVol": -2538173
+      },
+      {
+        "date": "2026-12-24",
+        "buyValBn": 0,
+        "sellValBn": 0,
+        "netValBn": 0,
+        "buyVol": 0,
+        "sellVol": 0,
+        "netVol": 0
+      },
+      {
+        "date": "2026-12-25",
+        "buyValBn": 0,
+        "sellValBn": 0,
+        "netValBn": 0,
+        "buyVol": 0,
+        "sellVol": 0,
+        "netVol": 0
+      }
+    ],
+    "UPCOM": [
+      {
+        "date": "2026-10-02",
+        "buyValBn": 7.91,
+        "sellValBn": 7.58,
+        "netValBn": 0.33,
+        "buyVol": 241224,
+        "sellVol": 206140,
+        "netVol": 35084
+      },
+      {
+        "date": "2026-10-05",
+        "buyValBn": 4.6,
+        "sellValBn": 6,
+        "netValBn": -1.4,
+        "buyVol": 111656,
+        "sellVol": 149240,
+        "netVol": -37584
+      },
+      {
+        "date": "2026-10-06",
+        "buyValBn": 13.04,
+        "sellValBn": 7.87,
+        "netValBn": 5.17,
+        "buyVol": 299600,
+        "sellVol": 355600,
+        "netVol": -56000
+      },
+      {
+        "date": "2026-10-07",
+        "buyValBn": 17.28,
+        "sellValBn": 7.81,
+        "netValBn": 9.48,
+        "buyVol": 344852,
+        "sellVol": 262010,
+        "netVol": 82842
+      },
+      {
+        "date": "2026-10-08",
+        "buyValBn": 4.23,
+        "sellValBn": 15.68,
+        "netValBn": -11.46,
+        "buyVol": 88600,
+        "sellVol": 827920,
+        "netVol": -739320
+      },
+      {
+        "date": "2026-10-09",
+        "buyValBn": 14.32,
+        "sellValBn": 3.77,
+        "netValBn": 10.54,
+        "buyVol": 375296,
+        "sellVol": 250818,
+        "netVol": 124478
+      },
+      {
+        "date": "2026-10-12",
+        "buyValBn": 9.03,
+        "sellValBn": 4.74,
+        "netValBn": 4.3,
+        "buyVol": 364379,
+        "sellVol": 296973,
+        "netVol": 67406
+      },
+      {
+        "date": "2026-10-13",
+        "buyValBn": 3.39,
+        "sellValBn": 13.58,
+        "netValBn": -10.19,
+        "buyVol": 73441,
+        "sellVol": 430000,
+        "netVol": -356559
+      },
+      {
+        "date": "2026-10-14",
+        "buyValBn": 5.68,
+        "sellValBn": 12.17,
+        "netValBn": -6.49,
+        "buyVol": 141045,
+        "sellVol": 330370,
+        "netVol": -189325
+      },
+      {
+        "date": "2026-10-15",
+        "buyValBn": 6.7,
+        "sellValBn": 7.62,
+        "netValBn": -0.92,
+        "buyVol": 213702,
+        "sellVol": 163007,
+        "netVol": 50695
+      },
+      {
+        "date": "2026-10-16",
+        "buyValBn": 12.47,
+        "sellValBn": 19.75,
+        "netValBn": -7.28,
+        "buyVol": 288856,
+        "sellVol": 742400,
+        "netVol": -453544
+      },
+      {
+        "date": "2026-10-19",
+        "buyValBn": 2.26,
+        "sellValBn": 9.24,
+        "netValBn": -6.98,
+        "buyVol": 58379,
+        "sellVol": 232420,
+        "netVol": -174041
+      },
+      {
+        "date": "2026-10-20",
+        "buyValBn": 5.51,
+        "sellValBn": 29.62,
+        "netValBn": -24.11,
+        "buyVol": 111737,
+        "sellVol": 761468,
+        "netVol": -649731
+      },
+      {
+        "date": "2026-10-21",
+        "buyValBn": 20.58,
+        "sellValBn": 19.47,
+        "netValBn": 1.11,
+        "buyVol": 893708,
+        "sellVol": 1940500,
+        "netVol": -1046792
+      },
+      {
+        "date": "2026-10-22",
+        "buyValBn": 9.75,
+        "sellValBn": 4.36,
+        "netValBn": 5.39,
+        "buyVol": 310060,
+        "sellVol": 108605,
+        "netVol": 201455
+      },
+      {
+        "date": "2026-10-23",
+        "buyValBn": 5.18,
+        "sellValBn": 8.05,
+        "netValBn": -2.87,
+        "buyVol": 201218,
+        "sellVol": 189815,
+        "netVol": 11403
+      },
+      {
+        "date": "2026-10-26",
+        "buyValBn": 18.24,
+        "sellValBn": 17.81,
+        "netValBn": 0.43,
+        "buyVol": 348232,
+        "sellVol": 357700,
+        "netVol": -9468
+      },
+      {
+        "date": "2026-10-27",
+        "buyValBn": 175.97,
+        "sellValBn": 44.54,
+        "netValBn": 131.43,
+        "buyVol": 591765,
+        "sellVol": 996920,
+        "netVol": -405155
+      },
+      {
+        "date": "2026-10-28",
+        "buyValBn": 0.78,
+        "sellValBn": 0.52,
+        "netValBn": 0.25,
+        "buyVol": 20002,
+        "sellVol": 26326,
+        "netVol": -6324
+      },
+      {
+        "date": "2026-10-29",
+        "buyValBn": 8.82,
+        "sellValBn": 6.36,
+        "netValBn": 2.45,
+        "buyVol": 570921,
+        "sellVol": 290737,
+        "netVol": 280184
+      },
+      {
+        "date": "2026-10-30",
+        "buyValBn": 4.41,
+        "sellValBn": 17.62,
+        "netValBn": -13.22,
+        "buyVol": 221348,
+        "sellVol": 508624,
+        "netVol": -287276
+      },
+      {
+        "date": "2026-11-02",
+        "buyValBn": 7.22,
+        "sellValBn": 8.18,
+        "netValBn": -0.96,
+        "buyVol": 386761,
+        "sellVol": 269686,
+        "netVol": 117075
+      },
+      {
+        "date": "2026-11-03",
+        "buyValBn": 19.88,
+        "sellValBn": 22.4,
+        "netValBn": -2.52,
+        "buyVol": 585837,
+        "sellVol": 652858,
+        "netVol": -67021
+      },
+      {
+        "date": "2026-11-04",
+        "buyValBn": 4.27,
+        "sellValBn": 15.55,
+        "netValBn": -11.28,
+        "buyVol": 361292,
+        "sellVol": 915565,
+        "netVol": -554273
+      },
+      {
+        "date": "2026-11-05",
+        "buyValBn": 17.25,
+        "sellValBn": 5.77,
+        "netValBn": 11.48,
+        "buyVol": 842625,
+        "sellVol": 231311,
+        "netVol": 611314
+      },
+      {
+        "date": "2026-11-06",
+        "buyValBn": 8.96,
+        "sellValBn": 13.1,
+        "netValBn": -4.14,
+        "buyVol": 533320,
+        "sellVol": 348525,
+        "netVol": 184795
+      },
+      {
+        "date": "2026-11-09",
+        "buyValBn": 4.97,
+        "sellValBn": 9.54,
+        "netValBn": -4.56,
+        "buyVol": 170546,
+        "sellVol": 263100,
+        "netVol": -92554
+      },
+      {
+        "date": "2026-11-10",
+        "buyValBn": 7.57,
+        "sellValBn": 10.77,
+        "netValBn": -3.2,
+        "buyVol": 309961,
+        "sellVol": 266500,
+        "netVol": 43461
+      },
+      {
+        "date": "2026-11-11",
+        "buyValBn": 7.61,
+        "sellValBn": 19.81,
+        "netValBn": -12.2,
+        "buyVol": 453290,
+        "sellVol": 479628,
+        "netVol": -26338
+      },
+      {
+        "date": "2026-11-12",
+        "buyValBn": 6.57,
+        "sellValBn": 12.29,
+        "netValBn": -5.72,
+        "buyVol": 205360,
+        "sellVol": 300002,
+        "netVol": -94642
+      },
+      {
+        "date": "2026-11-13",
+        "buyValBn": 1.75,
+        "sellValBn": 9,
+        "netValBn": -7.24,
+        "buyVol": 101206,
+        "sellVol": 231525,
+        "netVol": -130319
+      },
+      {
+        "date": "2026-11-16",
+        "buyValBn": 7.59,
+        "sellValBn": 8.39,
+        "netValBn": -0.8,
+        "buyVol": 224703,
+        "sellVol": 210804,
+        "netVol": 13899
+      },
+      {
+        "date": "2026-11-17",
+        "buyValBn": 3.02,
+        "sellValBn": 13.43,
+        "netValBn": -10.42,
+        "buyVol": 128896,
+        "sellVol": 430747,
+        "netVol": -301851
+      },
+      {
+        "date": "2026-11-18",
+        "buyValBn": 4.18,
+        "sellValBn": 15.38,
+        "netValBn": -11.2,
+        "buyVol": 167066,
+        "sellVol": 413024,
+        "netVol": -245958
+      },
+      {
+        "date": "2026-11-19",
+        "buyValBn": 2.18,
+        "sellValBn": 7.39,
+        "netValBn": -5.2,
+        "buyVol": 167891,
+        "sellVol": 219680,
+        "netVol": -51789
+      },
+      {
+        "date": "2026-11-20",
+        "buyValBn": 12.97,
+        "sellValBn": 20.05,
+        "netValBn": -7.08,
+        "buyVol": 613616,
+        "sellVol": 470253,
+        "netVol": 143363
+      },
+      {
+        "date": "2026-11-23",
+        "buyValBn": 8.24,
+        "sellValBn": 14.81,
+        "netValBn": -6.57,
+        "buyVol": 464035,
+        "sellVol": 374301,
+        "netVol": 89734
+      },
+      {
+        "date": "2026-11-25",
+        "buyValBn": 3.57,
+        "sellValBn": 11.63,
+        "netValBn": -8.06,
+        "buyVol": 108100,
+        "sellVol": 270229,
+        "netVol": -162129
+      },
+      {
+        "date": "2026-11-26",
+        "buyValBn": 4.6,
+        "sellValBn": 5.28,
+        "netValBn": -0.68,
+        "buyVol": 198944,
+        "sellVol": 260145,
+        "netVol": -61201
+      },
+      {
+        "date": "2026-11-27",
+        "buyValBn": 1.4,
+        "sellValBn": 16.21,
+        "netValBn": -14.81,
+        "buyVol": 86402,
+        "sellVol": 2876172,
+        "netVol": -2789770
+      },
+      {
+        "date": "2026-11-30",
+        "buyValBn": 2.92,
+        "sellValBn": 12.04,
+        "netValBn": -9.12,
+        "buyVol": 227201,
+        "sellVol": 307242,
+        "netVol": -80041
+      },
+      {
+        "date": "2026-12-01",
+        "buyValBn": 11.53,
+        "sellValBn": 8.98,
+        "netValBn": 2.55,
+        "buyVol": 909485,
+        "sellVol": 197000,
+        "netVol": 712485
+      },
+      {
+        "date": "2026-12-02",
+        "buyValBn": 6.86,
+        "sellValBn": 6.69,
+        "netValBn": 0.17,
+        "buyVol": 213201,
+        "sellVol": 149637,
+        "netVol": 63564
+      },
+      {
+        "date": "2026-12-03",
+        "buyValBn": 11.01,
+        "sellValBn": 10.71,
+        "netValBn": 0.31,
+        "buyVol": 397807,
+        "sellVol": 259900,
+        "netVol": 137907
+      },
+      {
+        "date": "2026-12-04",
+        "buyValBn": 14.58,
+        "sellValBn": 20.45,
+        "netValBn": -5.87,
+        "buyVol": 417132,
+        "sellVol": 451604,
+        "netVol": -34472
+      },
+      {
+        "date": "2026-12-07",
+        "buyValBn": 5.7,
+        "sellValBn": 1.5,
+        "netValBn": 4.2,
+        "buyVol": 391000,
+        "sellVol": 93100,
+        "netVol": 297900
+      },
+      {
+        "date": "2026-12-08",
+        "buyValBn": 5.47,
+        "sellValBn": 9.9,
+        "netValBn": -4.43,
+        "buyVol": 337455,
+        "sellVol": 399800,
+        "netVol": -62345
+      },
+      {
+        "date": "2026-12-09",
+        "buyValBn": 3.07,
+        "sellValBn": 2.08,
+        "netValBn": 0.98,
+        "buyVol": 177361,
+        "sellVol": 120000,
+        "netVol": 57361
+      },
+      {
+        "date": "2026-12-10",
+        "buyValBn": 0.44,
+        "sellValBn": 0.9,
+        "netValBn": -0.46,
+        "buyVol": 11249,
+        "sellVol": 53000,
+        "netVol": -41751
+      },
+      {
+        "date": "2026-12-11",
+        "buyValBn": 3.44,
+        "sellValBn": 2.84,
+        "netValBn": 0.61,
+        "buyVol": 249068,
+        "sellVol": 100090,
+        "netVol": 148978
+      },
+      {
+        "date": "2026-12-14",
+        "buyValBn": 1.82,
+        "sellValBn": 2.19,
+        "netValBn": -0.37,
+        "buyVol": 126976,
+        "sellVol": 104000,
+        "netVol": 22976
+      },
+      {
+        "date": "2026-12-15",
+        "buyValBn": 5.18,
+        "sellValBn": 14.44,
+        "netValBn": -9.26,
+        "buyVol": 169336,
+        "sellVol": 792748,
+        "netVol": -623412
+      },
+      {
+        "date": "2026-12-16",
+        "buyValBn": 12.45,
+        "sellValBn": 5.92,
+        "netValBn": 6.53,
+        "buyVol": 781824,
+        "sellVol": 469650,
+        "netVol": 312174
+      },
+      {
+        "date": "2026-12-17",
+        "buyValBn": 1.74,
+        "sellValBn": 4.31,
+        "netValBn": -2.57,
+        "buyVol": 101604,
+        "sellVol": 334300,
+        "netVol": -232696
+      },
+      {
+        "date": "2026-12-18",
+        "buyValBn": 10.23,
+        "sellValBn": 1.11,
+        "netValBn": 9.12,
+        "buyVol": 486436,
+        "sellVol": 100095,
+        "netVol": 386341
+      },
+      {
+        "date": "2026-12-21",
+        "buyValBn": 11.43,
+        "sellValBn": 3.91,
+        "netValBn": 7.52,
+        "buyVol": 849187,
+        "sellVol": 122897,
+        "netVol": 726290
+      },
+      {
+        "date": "2026-12-22",
+        "buyValBn": 3.34,
+        "sellValBn": 3.4,
+        "netValBn": -0.05,
+        "buyVol": 226595,
+        "sellVol": 216000,
+        "netVol": 10595
+      },
+      {
+        "date": "2026-12-23",
+        "buyValBn": 35.78,
+        "sellValBn": 30.82,
+        "netValBn": 4.96,
+        "buyVol": 2938835,
+        "sellVol": 2767031,
+        "netVol": 171804
+      },
+      {
+        "date": "2026-12-24",
+        "buyValBn": 23.65,
+        "sellValBn": 1.66,
+        "netValBn": 21.99,
+        "buyVol": 552889,
+        "sellVol": 66737,
+        "netVol": 486152
+      },
+      {
+        "date": "2026-12-25",
+        "buyValBn": 19.78,
+        "sellValBn": 2.5,
+        "netValBn": 17.27,
+        "buyVol": 732364,
+        "sellVol": 114018,
+        "netVol": 618346
+      }
+    ]
+  },
+  "topBuy": [
+    {
+      "symbol": "FPT",
+      "floor": "HOSE",
+      "buyValBn": 125.06,
+      "sellValBn": 33.15,
+      "netValBn": 91.92,
+      "netVol": 1967170,
+      "currentRoom": 426158334,
+      "totalRoom": 924006547,
+      "roomRemainPct": 46.12
+    },
+    {
+      "symbol": "CTG",
+      "floor": "HOSE",
+      "buyValBn": 76.33,
+      "sellValBn": 8.08,
+      "netValBn": 68.25,
+      "netVol": 2442759,
+      "currentRoom": 415658159,
+      "totalRoom": 2330083391,
+      "roomRemainPct": 17.84
+    },
+    {
+      "symbol": "STB",
+      "floor": "HOSE",
+      "buyValBn": 74.78,
+      "sellValBn": 13.2,
+      "netValBn": 61.59,
+      "netVol": 909733,
+      "currentRoom": 385539864,
+      "totalRoom": 565564714,
+      "roomRemainPct": 68.17
+    },
+    {
+      "symbol": "HPG",
+      "floor": "HOSE",
+      "buyValBn": 76.39,
+      "sellValBn": 51.58,
+      "netValBn": 24.82,
+      "netVol": 1384698,
+      "currentRoom": 2273071756,
+      "totalRoom": 4137052614,
+      "roomRemainPct": 54.94
+    },
+    {
+      "symbol": "GEX",
+      "floor": "HOSE",
+      "buyValBn": 34.11,
+      "sellValBn": 10.4,
+      "netValBn": 23.71,
+      "netVol": 1450483,
+      "currentRoom": 589912226,
+      "totalRoom": 654235679,
+      "roomRemainPct": 90.17
+    },
+    {
+      "symbol": "POW",
+      "floor": "HOSE",
+      "buyValBn": 23.34,
+      "sellValBn": 2.93,
+      "netValBn": 20.41,
+      "netVol": 1656300,
+      "currentRoom": 1361654096,
+      "totalRoom": 1533922844,
+      "roomRemainPct": 88.77
+    },
+    {
+      "symbol": "BSR",
+      "floor": "HOSE",
+      "buyValBn": 31.42,
+      "sellValBn": 11.08,
+      "netValBn": 20.34,
+      "netVol": 1096600,
+      "currentRoom": 2403001403,
+      "totalRoom": 2453576846,
+      "roomRemainPct": 97.94
+    },
+    {
+      "symbol": "MSN",
+      "floor": "HOSE",
+      "buyValBn": 36.37,
+      "sellValBn": 17.09,
+      "netValBn": 19.28,
+      "netVol": 319958,
+      "currentRoom": 1147995999,
+      "totalRoom": 1534951081,
+      "roomRemainPct": 74.79
+    },
+    {
+      "symbol": "VNM",
+      "floor": "HOSE",
+      "buyValBn": 25.55,
+      "sellValBn": 6.83,
+      "netValBn": 18.73,
+      "netVol": 349900,
+      "currentRoom": 1043928669,
+      "totalRoom": 2089955445,
+      "roomRemainPct": 49.95
+    },
+    {
+      "symbol": "DHC",
+      "floor": "HOSE",
+      "buyValBn": 19.53,
+      "sellValBn": 1.04,
+      "netValBn": 18.49,
+      "netVol": 619000,
+      "currentRoom": 15682456,
+      "totalRoom": 53124810,
+      "roomRemainPct": 29.52
+    },
+    {
+      "symbol": "ACV",
+      "floor": "UPCOM",
+      "buyValBn": 16.61,
+      "sellValBn": 0,
+      "netValBn": 16.61,
+      "netVol": 500716,
+      "currentRoom": 1696107358,
+      "totalRoom": 1755595286,
+      "roomRemainPct": 96.61
+    },
+    {
+      "symbol": "NT2",
+      "floor": "HOSE",
+      "buyValBn": 18.03,
+      "sellValBn": 1.99,
+      "netValBn": 16.03,
+      "netVol": 719300,
+      "currentRoom": 105868347,
+      "totalRoom": 141059254,
+      "roomRemainPct": 75.05
+    }
+  ],
+  "topSell": [
+    {
+      "symbol": "VIC",
+      "floor": "HOSE",
+      "buyValBn": 10.4,
+      "sellValBn": 474.24,
+      "netValBn": -463.84,
+      "netVol": -1955446,
+      "currentRoom": 3513605786,
+      "totalRoom": 3727215320,
+      "roomRemainPct": 94.27
+    },
+    {
+      "symbol": "MBB",
+      "floor": "HOSE",
+      "buyValBn": 27.3,
+      "sellValBn": 94.68,
+      "netValBn": -67.38,
+      "netVol": -3963240,
+      "currentRoom": 175768472,
+      "totalRoom": 2385926588,
+      "roomRemainPct": 7.37
+    },
+    {
+      "symbol": "MSB",
+      "floor": "HOSE",
+      "buyValBn": 4.15,
+      "sellValBn": 61.18,
+      "netValBn": -57.03,
+      "netVol": -3524800,
+      "currentRoom": 927265586,
+      "totalRoom": 1123200000,
+      "roomRemainPct": 82.56
+    },
+    {
+      "symbol": "TCB",
+      "floor": "HOSE",
+      "buyValBn": 58.33,
+      "sellValBn": 114.11,
+      "netValBn": -55.79,
+      "netVol": -3071421,
+      "currentRoom": 185936016,
+      "totalRoom": 2395707927,
+      "roomRemainPct": 7.76
+    },
+    {
+      "symbol": "SHB",
+      "floor": "HOSE",
+      "buyValBn": 5.76,
+      "sellValBn": 60.81,
+      "netValBn": -55.05,
+      "netVol": -5409599,
+      "currentRoom": 1363703078,
+      "totalRoom": 1596840792,
+      "roomRemainPct": 85.4
+    },
+    {
+      "symbol": "VPB",
+      "floor": "HOSE",
+      "buyValBn": 40.06,
+      "sellValBn": 87.36,
+      "netValBn": -47.3,
+      "netVol": -2620841,
+      "currentRoom": 774866478,
+      "totalRoom": 3000000000,
+      "roomRemainPct": 25.83
+    },
+    {
+      "symbol": "TCX",
+      "floor": "HOSE",
+      "buyValBn": 25.32,
+      "sellValBn": 66.22,
+      "netValBn": -40.9,
+      "netVol": -1786110,
+      "currentRoom": 3058582607,
+      "totalRoom": 3329339823,
+      "roomRemainPct": 91.87
+    },
+    {
+      "symbol": "VCB",
+      "floor": "HOSE",
+      "buyValBn": 51.53,
+      "sellValBn": 79.38,
+      "netValBn": -27.85,
+      "netVol": -631708,
+      "currentRoom": 877013950,
+      "totalRoom": 2506702528,
+      "roomRemainPct": 34.99
+    },
+    {
+      "symbol": "GMD",
+      "floor": "HOSE",
+      "buyValBn": 6.43,
+      "sellValBn": 30.94,
+      "netValBn": -24.51,
+      "netVol": -527800,
+      "currentRoom": 75445658,
+      "totalRoom": 318175322,
+      "roomRemainPct": 23.71
+    },
+    {
+      "symbol": "VIX",
+      "floor": "HOSE",
+      "buyValBn": 19.45,
+      "sellValBn": 41.72,
+      "netValBn": -22.27,
+      "netVol": -2017625,
+      "currentRoom": 2411416948,
+      "totalRoom": 2572788533,
+      "roomRemainPct": 93.73
+    },
+    {
+      "symbol": "MCH",
+      "floor": "HOSE",
+      "buyValBn": 5.89,
+      "sellValBn": 22.66,
+      "netValBn": -16.77,
+      "netVol": -139600,
+      "currentRoom": 1178523324,
+      "totalRoom": 1307404949,
+      "roomRemainPct": 90.14
+    },
+    {
+      "symbol": "HDB",
+      "floor": "HOSE",
+      "buyValBn": 18.02,
+      "sellValBn": 33.29,
+      "netValBn": -15.27,
+      "netVol": -762719,
+      "currentRoom": 654659600,
+      "totalRoom": 1756851989,
+      "roomRemainPct": 37.26
+    }
+  ],
+  "liquidity": [
+    {
+      "date": "2026-10-02",
+      "close": 1737.71,
+      "change": -11.59,
+      "pctChange": -0.66,
+      "totalValBn": 19176.09,
+      "matchedValBn": 14447.31,
+      "putThroughValBn": 4750.87,
+      "totalVol": 829387968,
+      "ma20ValBn": 16430.39
+    },
+    {
+      "date": "2026-10-05",
+      "close": 1753.2,
+      "change": 15.49,
+      "pctChange": 0.89,
+      "totalValBn": 13501.08,
+      "matchedValBn": 10126.05,
+      "putThroughValBn": 3375.23,
+      "totalVol": 575753596,
+      "ma20ValBn": 16247.79
+    },
+    {
+      "date": "2026-10-06",
+      "close": 1759.08,
+      "change": 5.88,
+      "pctChange": 0.34,
+      "totalValBn": 19579.14,
+      "matchedValBn": 14489.25,
+      "putThroughValBn": 5118.27,
+      "totalVol": 824544350,
+      "ma20ValBn": 16517.5
+    },
+    {
+      "date": "2026-10-07",
+      "close": 1753.39,
+      "change": -5.69,
+      "pctChange": -0.32,
+      "totalValBn": 15226.19,
+      "matchedValBn": 12473.83,
+      "putThroughValBn": 2759.74,
+      "totalVol": 597341825,
+      "ma20ValBn": 16550.95
+    },
+    {
+      "date": "2026-10-08",
+      "close": 1738.97,
+      "change": -14.42,
+      "pctChange": -0.82,
+      "totalValBn": 15883.31,
+      "matchedValBn": 12740.77,
+      "putThroughValBn": 3218.33,
+      "totalVol": 676634772,
+      "ma20ValBn": 16666.82
+    },
+    {
+      "date": "2026-10-09",
+      "close": 1735.09,
+      "change": -3.88,
+      "pctChange": -0.22,
+      "totalValBn": 27542.82,
+      "matchedValBn": 14694.49,
+      "putThroughValBn": 12882.47,
+      "totalVol": 911324549,
+      "ma20ValBn": 17195.86
+    },
+    {
+      "date": "2026-10-12",
+      "close": 1720.98,
+      "change": -14.11,
+      "pctChange": -0.81,
+      "totalValBn": 12977.95,
+      "matchedValBn": 10645.09,
+      "putThroughValBn": 2365.14,
+      "totalVol": 578727890,
+      "ma20ValBn": 16867.85
+    },
+    {
+      "date": "2026-10-13",
+      "close": 1719.42,
+      "change": -1.56,
+      "pctChange": -0.09,
+      "totalValBn": 13162.2,
+      "matchedValBn": 10882.86,
+      "putThroughValBn": 2289.09,
+      "totalVol": 560876017,
+      "ma20ValBn": 16691.17
+    },
+    {
+      "date": "2026-10-14",
+      "close": 1704.87,
+      "change": -14.55,
+      "pctChange": -0.85,
+      "totalValBn": 13732.34,
+      "matchedValBn": 10479.47,
+      "putThroughValBn": 3320.09,
+      "totalVol": 584041036,
+      "ma20ValBn": 16635.52
+    },
+    {
+      "date": "2026-10-15",
+      "close": 1698.35,
+      "change": -6.52,
+      "pctChange": -0.38,
+      "totalValBn": 15043.47,
+      "matchedValBn": 14017.48,
+      "putThroughValBn": 1025.99,
+      "totalVol": 684777807,
+      "ma20ValBn": 16488.99
+    },
+    {
+      "date": "2026-10-16",
+      "close": 1705.91,
+      "change": 7.56,
+      "pctChange": 0.45,
+      "totalValBn": 10996.28,
+      "matchedValBn": 9918.05,
+      "putThroughValBn": 1078.24,
+      "totalVol": 509780773,
+      "ma20ValBn": 15742.5
+    },
+    {
+      "date": "2026-10-19",
+      "close": 1689.84,
+      "change": -16.07,
+      "pctChange": -0.94,
+      "totalValBn": 13354.74,
+      "matchedValBn": 11323.15,
+      "putThroughValBn": 2031.59,
+      "totalVol": 610366732,
+      "ma20ValBn": 15544.37
+    },
+    {
+      "date": "2026-10-20",
+      "close": 1691.97,
+      "change": 2.13,
+      "pctChange": 0.13,
+      "totalValBn": 13251.58,
+      "matchedValBn": 11161.45,
+      "putThroughValBn": 2095.32,
+      "totalVol": 574206746,
+      "ma20ValBn": 15557.54
+    },
+    {
+      "date": "2026-10-21",
+      "close": 1738.67,
+      "change": 46.7,
+      "pctChange": 2.76,
+      "totalValBn": 20290.59,
+      "matchedValBn": 17071.1,
+      "putThroughValBn": 3237.59,
+      "totalVol": 947789989,
+      "ma20ValBn": 15684.79
+    },
+    {
+      "date": "2026-10-22",
+      "close": 1760.63,
+      "change": 21.96,
+      "pctChange": 1.26,
+      "totalValBn": 15299.76,
+      "matchedValBn": 13300.62,
+      "putThroughValBn": 1999.14,
+      "totalVol": 672074209,
+      "ma20ValBn": 15615.75
+    },
+    {
+      "date": "2026-10-23",
+      "close": 1774.15,
+      "change": 13.52,
+      "pctChange": 0.77,
+      "totalValBn": 16942.03,
+      "matchedValBn": 14123.09,
+      "putThroughValBn": 2824.07,
+      "totalVol": 777197613,
+      "ma20ValBn": 15698.93
+    },
+    {
+      "date": "2026-10-26",
+      "close": 1763.55,
+      "change": -10.6,
+      "pctChange": -0.6,
+      "totalValBn": 13528.79,
+      "matchedValBn": 11874.73,
+      "putThroughValBn": 1660.01,
+      "totalVol": 605225925,
+      "ma20ValBn": 15620.58
+    },
+    {
+      "date": "2026-10-27",
+      "close": 1761.87,
+      "change": -1.68,
+      "pctChange": -0.1,
+      "totalValBn": 13922.25,
+      "matchedValBn": 10254.68,
+      "putThroughValBn": 3672.82,
+      "totalVol": 631689544,
+      "ma20ValBn": 15699.77
+    },
+    {
+      "date": "2026-10-28",
+      "close": 1766.65,
+      "change": 4.78,
+      "pctChange": 0.27,
+      "totalValBn": 15305.95,
+      "matchedValBn": 12186.47,
+      "putThroughValBn": 3120.48,
+      "totalVol": 659298240,
+      "ma20ValBn": 15703.54
+    },
+    {
+      "date": "2026-10-29",
+      "close": 1755.61,
+      "change": -11.04,
+      "pctChange": -0.62,
+      "totalValBn": 14505.31,
+      "matchedValBn": 12452.82,
+      "putThroughValBn": 2052.49,
+      "totalVol": 637062831,
+      "ma20ValBn": 15661.09
+    },
+    {
+      "date": "2026-10-30",
+      "close": 1741.62,
+      "change": -13.99,
+      "pctChange": -0.8,
+      "totalValBn": 14673.26,
+      "matchedValBn": 11950.47,
+      "putThroughValBn": 2722.8,
+      "totalVol": 692647474,
+      "ma20ValBn": 15435.95
+    },
+    {
+      "date": "2026-11-02",
+      "close": 1710.72,
+      "change": -30.9,
+      "pctChange": -1.77,
+      "totalValBn": 18577.22,
+      "matchedValBn": 15840.07,
+      "putThroughValBn": 2744.87,
+      "totalVol": 877465335,
+      "ma20ValBn": 15689.76
+    },
+    {
+      "date": "2026-11-03",
+      "close": 1699.62,
+      "change": -11.1,
+      "pctChange": -0.65,
+      "totalValBn": 12939.64,
+      "matchedValBn": 10474.1,
+      "putThroughValBn": 2566.57,
+      "totalVol": 624372259,
+      "ma20ValBn": 15357.78
+    },
+    {
+      "date": "2026-11-04",
+      "close": 1733.02,
+      "change": 33.4,
+      "pctChange": 1.97,
+      "totalValBn": 17954.95,
+      "matchedValBn": 15284.02,
+      "putThroughValBn": 2690.68,
+      "totalVol": 908590883,
+      "ma20ValBn": 15494.22
+    },
+    {
+      "date": "2026-11-05",
+      "close": 1740.73,
+      "change": 7.71,
+      "pctChange": 0.44,
+      "totalValBn": 15829.78,
+      "matchedValBn": 13892.04,
+      "putThroughValBn": 2003.91,
+      "totalVol": 747372416,
+      "ma20ValBn": 15491.55
+    },
+    {
+      "date": "2026-11-06",
+      "close": 1725.36,
+      "change": -15.37,
+      "pctChange": -0.88,
+      "totalValBn": 18799.44,
+      "matchedValBn": 15152.34,
+      "putThroughValBn": 3701.23,
+      "totalVol": 984184812,
+      "ma20ValBn": 15054.38
+    },
+    {
+      "date": "2026-11-09",
+      "close": 1714.32,
+      "change": -11.04,
+      "pctChange": -0.64,
+      "totalValBn": 13826.48,
+      "matchedValBn": 10152.84,
+      "putThroughValBn": 3673.64,
+      "totalVol": 678512401,
+      "ma20ValBn": 15096.8
+    },
+    {
+      "date": "2026-11-10",
+      "close": 1743.07,
+      "change": 28.75,
+      "pctChange": 1.68,
+      "totalValBn": 16901.28,
+      "matchedValBn": 13074.05,
+      "putThroughValBn": 3830.37,
+      "totalVol": 876999156,
+      "ma20ValBn": 15283.76
+    },
+    {
+      "date": "2026-11-11",
+      "close": 1746.9,
+      "change": 3.83,
+      "pctChange": 0.22,
+      "totalValBn": 13844.23,
+      "matchedValBn": 9946.45,
+      "putThroughValBn": 3897.79,
+      "totalVol": 680426042,
+      "ma20ValBn": 15289.35
+    },
+    {
+      "date": "2026-11-12",
+      "close": 1734.75,
+      "change": -12.15,
+      "pctChange": -0.7,
+      "totalValBn": 15138.35,
+      "matchedValBn": 10347.32,
+      "putThroughValBn": 4791.03,
+      "totalVol": 653554240,
+      "ma20ValBn": 15294.1
+    },
+    {
+      "date": "2026-11-13",
+      "close": 1734.93,
+      "change": 0.18,
+      "pctChange": 0.01,
+      "totalValBn": 15137.8,
+      "matchedValBn": 9772.51,
+      "putThroughValBn": 5365.31,
+      "totalVol": 656745411,
+      "ma20ValBn": 15501.17
+    },
+    {
+      "date": "2026-11-16",
+      "close": 1736.89,
+      "change": 1.96,
+      "pctChange": 0.11,
+      "totalValBn": 11877.39,
+      "matchedValBn": 8540.89,
+      "putThroughValBn": 3336.5,
+      "totalVol": 526138530,
+      "ma20ValBn": 15427.3
+    },
+    {
+      "date": "2026-11-17",
+      "close": 1726.72,
+      "change": -10.17,
+      "pctChange": -0.59,
+      "totalValBn": 14961.45,
+      "matchedValBn": 9596.85,
+      "putThroughValBn": 5364.61,
+      "totalVol": 636279717,
+      "ma20ValBn": 15512.8
+    },
+    {
+      "date": "2026-11-18",
+      "close": 1703.01,
+      "change": -23.71,
+      "pctChange": -1.37,
+      "totalValBn": 17453.84,
+      "matchedValBn": 11156.59,
+      "putThroughValBn": 6297.25,
+      "totalVol": 771780554,
+      "ma20ValBn": 15370.96
+    },
+    {
+      "date": "2026-11-19",
+      "close": 1689.62,
+      "change": -13.39,
+      "pctChange": -0.79,
+      "totalValBn": 15008.74,
+      "matchedValBn": 9327.88,
+      "putThroughValBn": 5684.53,
+      "totalVol": 652868677,
+      "ma20ValBn": 15356.41
+    },
+    {
+      "date": "2026-11-20",
+      "close": 1688.79,
+      "change": -0.83,
+      "pctChange": -0.05,
+      "totalValBn": 15932.99,
+      "matchedValBn": 10681.12,
+      "putThroughValBn": 5252.6,
+      "totalVol": 736616872,
+      "ma20ValBn": 15305.96
+    },
+    {
+      "date": "2026-11-23",
+      "close": 1697.14,
+      "change": 8.35,
+      "pctChange": 0.49,
+      "totalValBn": 12690.88,
+      "matchedValBn": 8651.17,
+      "putThroughValBn": 4039.71,
+      "totalVol": 605466810,
+      "ma20ValBn": 15264.06
+    },
+    {
+      "date": "2026-11-25",
+      "close": 1687.45,
+      "change": -9.69,
+      "pctChange": -0.57,
+      "totalValBn": 16091.2,
+      "matchedValBn": 8446.32,
+      "putThroughValBn": 7978.83,
+      "totalVol": 576283910,
+      "ma20ValBn": 15372.51
+    },
+    {
+      "date": "2026-11-26",
+      "close": 1629.68,
+      "change": -57.77,
+      "pctChange": -3.42,
+      "totalValBn": 16043.67,
+      "matchedValBn": 13479.04,
+      "putThroughValBn": 2858.03,
+      "totalVol": 809475639,
+      "ma20ValBn": 15409.4
+    },
+    {
+      "date": "2026-11-27",
+      "close": 1653.9,
+      "change": 24.22,
+      "pctChange": 1.49,
+      "totalValBn": 11269.14,
+      "matchedValBn": 9194.58,
+      "putThroughValBn": 2080.55,
+      "totalVol": 585794350,
+      "ma20ValBn": 15247.59
+    },
+    {
+      "date": "2026-11-30",
+      "close": 1652.64,
+      "change": -1.26,
+      "pctChange": -0.08,
+      "totalValBn": 10771.92,
+      "matchedValBn": 8113.37,
+      "putThroughValBn": 2937.31,
+      "totalVol": 484396231,
+      "ma20ValBn": 15052.52
+    },
+    {
+      "date": "2026-12-01",
+      "close": 1676.07,
+      "change": 23.43,
+      "pctChange": 1.42,
+      "totalValBn": 12753.39,
+      "matchedValBn": 9263.73,
+      "putThroughValBn": 3581.38,
+      "totalVol": 606429442,
+      "ma20ValBn": 14761.33
+    },
+    {
+      "date": "2026-12-02",
+      "close": 1669.74,
+      "change": -6.33,
+      "pctChange": -0.38,
+      "totalValBn": 13726.87,
+      "matchedValBn": 9214.87,
+      "putThroughValBn": 4595.39,
+      "totalVol": 616267473,
+      "ma20ValBn": 14800.69
+    },
+    {
+      "date": "2026-12-03",
+      "close": 1649.74,
+      "change": -20,
+      "pctChange": -1.2,
+      "totalValBn": 12874.93,
+      "matchedValBn": 9753.88,
+      "putThroughValBn": 3126.92,
+      "totalVol": 561056704,
+      "ma20ValBn": 14546.69
+    },
+    {
+      "date": "2026-12-04",
+      "close": 1659.55,
+      "change": 9.81,
+      "pctChange": 0.59,
+      "totalValBn": 13587.75,
+      "matchedValBn": 9094.19,
+      "putThroughValBn": 4499.38,
+      "totalVol": 653875218,
+      "ma20ValBn": 14434.59
+    },
+    {
+      "date": "2026-12-07",
+      "close": 1657.8,
+      "change": -1.75,
+      "pctChange": -0.11,
+      "totalValBn": 14069.23,
+      "matchedValBn": 8015.51,
+      "putThroughValBn": 6053.72,
+      "totalVol": 634935660,
+      "ma20ValBn": 14198.08
+    },
+    {
+      "date": "2026-12-08",
+      "close": 1642.96,
+      "change": -14.84,
+      "pctChange": -0.9,
+      "totalValBn": 20803.68,
+      "matchedValBn": 10720.23,
+      "putThroughValBn": 10091.23,
+      "totalVol": 802323061,
+      "ma20ValBn": 14546.94
+    },
+    {
+      "date": "2026-12-09",
+      "close": 1671.98,
+      "change": 29.02,
+      "pctChange": 1.77,
+      "totalValBn": 14371.56,
+      "matchedValBn": 10646.93,
+      "putThroughValBn": 3729.33,
+      "totalVol": 763754788,
+      "ma20ValBn": 14420.45
+    },
+    {
+      "date": "2026-12-10",
+      "close": 1672.03,
+      "change": 0.05,
+      "pctChange": 0,
+      "totalValBn": 9761.54,
+      "matchedValBn": 7005.48,
+      "putThroughValBn": 2756.06,
+      "totalVol": 488451998,
+      "ma20ValBn": 14216.32
+    },
+    {
+      "date": "2026-12-11",
+      "close": 1660.1,
+      "change": -11.93,
+      "pctChange": -0.71,
+      "totalValBn": 13915.13,
+      "matchedValBn": 7953.49,
+      "putThroughValBn": 5969.14,
+      "totalVol": 620170863,
+      "ma20ValBn": 14155.16
+    },
+    {
+      "date": "2026-12-14",
+      "close": 1662.02,
+      "change": 1.92,
+      "pctChange": 0.12,
+      "totalValBn": 12743.25,
+      "matchedValBn": 7799.71,
+      "putThroughValBn": 4943.53,
+      "totalVol": 559534683,
+      "ma20ValBn": 14035.43
+    },
+    {
+      "date": "2026-12-15",
+      "close": 1659.18,
+      "change": -2.84,
+      "pctChange": -0.17,
+      "totalValBn": 16302.22,
+      "matchedValBn": 7549.99,
+      "putThroughValBn": 8755.17,
+      "totalVol": 711505021,
+      "ma20ValBn": 14256.67
+    },
+    {
+      "date": "2026-12-16",
+      "close": 1657.6,
+      "change": -1.58,
+      "pctChange": -0.1,
+      "totalValBn": 12314.54,
+      "matchedValBn": 8093.16,
+      "putThroughValBn": 4223.67,
+      "totalVol": 576065380,
+      "ma20ValBn": 14124.32
+    },
+    {
+      "date": "2026-12-17",
+      "close": 1648.63,
+      "change": -8.97,
+      "pctChange": -0.54,
+      "totalValBn": 12697.14,
+      "matchedValBn": 7268.51,
+      "putThroughValBn": 5428.63,
+      "totalVol": 562929974,
+      "ma20ValBn": 13886.49
+    },
+    {
+      "date": "2026-12-18",
+      "close": 1643.33,
+      "change": -5.3,
+      "pctChange": -0.32,
+      "totalValBn": 13510.79,
+      "matchedValBn": 9424.43,
+      "putThroughValBn": 4091.13,
+      "totalVol": 646620489,
+      "ma20ValBn": 13811.59
+    },
+    {
+      "date": "2026-12-21",
+      "close": 1618.66,
+      "change": -24.67,
+      "pctChange": -1.5,
+      "totalValBn": 14722.36,
+      "matchedValBn": 9568.03,
+      "putThroughValBn": 5154.33,
+      "totalVol": 733373048,
+      "ma20ValBn": 13751.06
+    },
+    {
+      "date": "2026-12-22",
+      "close": 1619.59,
+      "change": 0.93,
+      "pctChange": 0.06,
+      "totalValBn": 14559.01,
+      "matchedValBn": 8800.78,
+      "putThroughValBn": 5763.99,
+      "totalVol": 673832565,
+      "ma20ValBn": 13844.47
+    },
+    {
+      "date": "2026-12-23",
+      "close": 1605.59,
+      "change": -14,
+      "pctChange": -0.86,
+      "totalValBn": 10845.82,
+      "matchedValBn": 6692,
+      "putThroughValBn": 4153.82,
+      "totalVol": 506009027,
+      "ma20ValBn": 13582.2
+    },
+    {
+      "date": "2026-12-24",
+      "close": 1571.11,
+      "change": -34.48,
+      "pctChange": -2.15,
+      "totalValBn": 13076.5,
+      "matchedValBn": 10426.43,
+      "putThroughValBn": 2650.07,
+      "totalVol": 685566418,
+      "ma20ValBn": 13433.84
+    },
+    {
+      "date": "2026-12-25",
+      "close": 1573.14,
+      "change": 2.03,
+      "pctChange": 0.13,
+      "totalValBn": 13030.51,
+      "matchedValBn": 9126.21,
+      "putThroughValBn": 3906.25,
+      "totalVol": 700359504,
+      "ma20ValBn": 13521.91
+    }
+  ],
+  "summary": {
+    "hoseBuy1d": 1373.78,
+    "hoseSell1d": 1872.8,
+    "hoseNet1d": -499.03,
+    "hoseNet5d": -966.26,
+    "hoseNet20d": -7996.67,
+    "hoseNet60d": -42654.82,
+    "hnxNet1d": 0,
+    "upcomNet1d": 17.27,
+    "total3FloorsNet1d": -481.76
+  }
+}

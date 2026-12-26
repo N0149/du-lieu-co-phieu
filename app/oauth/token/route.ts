@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
-  verifyAuthCode,
+  consumeAuthCode,
   verifyPkce,
   createAccessToken,
   createRefreshToken,
@@ -8,10 +8,23 @@ import {
   MCP_CORS_HEADERS,
 } from '@/lib/mcp/oauth'
 import { verifyLiveMcpVip } from '@/lib/mcp/vip-status'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req.headers)
+  const limiter = checkInMemoryRateLimit(`rl:oauth-token:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { error: 'slow_down', error_description: 'Quá nhiều yêu cầu cấp mã truy cập. Vui lòng thử lại sau 1 phút.' },
+      { status: 429, headers: { 'Retry-After': '60', ...MCP_CORS_HEADERS } }
+    )
+  }
+
   try {
     let grantType = ''
     let code = ''
@@ -44,10 +57,19 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      const authData = verifyAuthCode(code)
+      // Single-use verification (chống replay attack)
+      const authData = consumeAuthCode(code)
       if (!authData) {
         return NextResponse.json(
-          { error: 'invalid_grant', error_description: 'Mã code không hợp lệ hoặc đã hết hạn' },
+          { error: 'invalid_grant', error_description: 'Mã code không hợp lệ, đã sử dụng hoặc đã hết hạn' },
+          { status: 400, headers: MCP_CORS_HEADERS }
+        )
+      }
+
+      // RFC 6749 §4.1.3: redirect_uri gửi kèm phải khớp với redirect_uri lúc cấp code
+      if (redirectUri && authData.redirectUri && redirectUri !== authData.redirectUri) {
+        return NextResponse.json(
+          { error: 'invalid_grant', error_description: 'redirect_uri không khớp với phiên xác thực' },
           { status: 400, headers: MCP_CORS_HEADERS }
         )
       }
@@ -135,9 +157,9 @@ export async function POST(req: NextRequest) {
       { status: 400, headers: MCP_CORS_HEADERS }
     )
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err)
+    console.error('[OAuth Token] Lỗi xử lý cấp phát token:', err)
     return NextResponse.json(
-      { error: 'server_error', error_description: msg },
+      { error: 'server_error', error_description: 'Lỗi máy chủ khi cấp phát mã truy cập' },
       { status: 500, headers: MCP_CORS_HEADERS }
     )
   }

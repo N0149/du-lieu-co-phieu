@@ -4,7 +4,6 @@ import type { Metadata } from 'next'
 import DriveDocViewer from '@/components/DriveDocViewer'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
-import { ReportAudioPlayer } from '@/components/report-audio-player'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { isVipUser } from '@/lib/admin-auth'
 import { AuthGate } from '@/components/auth/AuthGate'
@@ -192,25 +191,23 @@ export default async function ReportDetailPage({
                 </div>
               )}
 
-              {/* CỔNG CHẶN VIP CHO PHẦN NỘI DUNG CHI TIẾT & AUDIO */}
+              {/* CỔNG CHẶN VIP CHO PHẦN NỘI DUNG CHI TIẾT */}
               <AuthGate
                 isLoggedIn={isLoggedIn}
                 isVip={isVip}
                 requiredTier="vip"
                 variant="blur"
                 blurHeight={300}
-                title="Mở khóa Báo Cáo Chuyên Sâu & Audio Podcast (VIP)"
-                subtitle="Gói Hội viên VIP mở khóa toàn bộ bài nghiên cứu định giá chuyên sâu cùng file nghe Audio Podcast tóm tắt."
+                title="Mở khóa Báo Cáo Chuyên Sâu (VIP)"
+                subtitle="Gói Hội viên VIP mở khóa toàn bộ bài nghiên cứu định giá chuyên sâu và dự phóng tài chính."
                 features={[
                   'Đọc trọn vẹn 100% luận điểm phân tích, rủi ro & dự phóng tài chính',
                   'Mở khóa bảng số liệu định giá RNAV & chiết khấu dòng tiền',
-                  'Nghe file Audio đọc báo cáo tóm tắt bằng giọng AI tự nhiên',
+                  'Cập nhật điểm định giá động theo thị giá từng phiên giao dịch',
                 ]}
                 ctaText="👑 Nâng cấp VIP để đọc tiếp"
               >
                 <div className="space-y-6">
-                  <ReportAudioPlayer docId={docId} />
-
                   <ProtectedReportContent documentLabel="báo cáo nghiên cứu chuyên sâu">
                     <div
                       className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
@@ -234,7 +231,7 @@ export default async function ReportDetailPage({
             variant="blur"
             blurHeight={260}
             title="Mở khóa Báo Cáo Nghiên Cứu Chi Tiết (VIP)"
-            subtitle="Gói Hội viên VIP mở khóa toàn bộ tài liệu nghiên cứu chuyên sâu và file Audio nghe đọc tóm tắt."
+            subtitle="Gói Hội viên VIP mở khóa toàn bộ tài liệu nghiên cứu định giá chuyên sâu."
             features={[
               'Xem toàn bộ tài liệu Google Docs gốc trực tiếp trên web',
               'Không cần chuyển hướng ra bên ngoài',
@@ -243,7 +240,6 @@ export default async function ReportDetailPage({
             ctaText="👑 Nâng cấp VIP để mở khóa"
           >
             <div className="space-y-4">
-              <ReportAudioPlayer docId={docId} />
               <DriveDocViewer docId={docId} title="Báo Cáo Nghiên Cứu Chi Tiết" />
             </div>
           </AuthGate>

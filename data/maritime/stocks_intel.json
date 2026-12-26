@@ -1141,28 +1141,30 @@
           "in": 141,
           "ym": "2026-09",
           "out": 0,
-          "dwt_in": 939214,
-          "dwt_out": 939213
+          "dwt_in": 235519,
+          "dwt_out": 8729282
         },
         {
           "in": 155,
           "ym": "2026-10",
           "out": 0,
-          "dwt_in": 1199334,
-          "dwt_out": 1199333
+          "dwt_in": 378717,
+          "dwt_out": 7741879
         },
         {
           "in": 163,
           "ym": "2026-11",
           "out": 0,
-          "dwt_in": 447464,
-          "dwt_out": 447463
+          "dwt_in": 452880,
+          "dwt_out": 6034181
         },
         {
           "in": 126,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 397477,
+          "dwt_out": 6525017
         }
       ],
       "carrier_teaser": {
@@ -2474,28 +2476,38 @@
         {
           "in": 150,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 568000,
+          "dwt_out": 716306
         },
         {
           "in": 142,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 6025353,
+          "dwt_out": 5163894
         },
         {
           "in": 156,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 4076600,
+          "dwt_out": 4351875
         },
         {
           "in": 153,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 3329802,
+          "dwt_out": 3575662
         },
         {
           "in": 113,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 2164555,
+          "dwt_out": 2366407
         }
       ],
       "carrier_teaser": null,
@@ -3636,28 +3648,38 @@
         {
           "in": 41,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 19655,
+          "dwt_out": 1424950
         },
         {
           "in": 35,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 174435,
+          "dwt_out": 5983660
         },
         {
           "in": 29,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 178933,
+          "dwt_out": 4459271
         },
         {
           "in": 34,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 144353,
+          "dwt_out": 3342602
         },
         {
           "in": 28,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 103416,
+          "dwt_out": 3109316
         }
       ],
       "carrier_teaser": {
@@ -4784,28 +4806,38 @@
         {
           "in": 14,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 60800,
+          "dwt_out": 78284
         },
         {
           "in": 11,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 599400,
+          "dwt_out": 876897
         },
         {
           "in": 11,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 382100,
+          "dwt_out": 561273
         },
         {
           "in": 6,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 336400,
+          "dwt_out": 418172
         },
         {
           "in": 13,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 226040,
+          "dwt_out": 495829
         }
       ],
       "carrier_teaser": null,
@@ -5452,28 +5484,38 @@
         {
           "in": 89,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 192376,
+          "dwt_out": 237670
         },
         {
           "in": 85,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 3429869,
+          "dwt_out": 3413648
         },
         {
           "in": 99,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 4143864,
+          "dwt_out": 4157595
         },
         {
           "in": 95,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 3045998,
+          "dwt_out": 3756385
         },
         {
           "in": 83,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 4559005,
+          "dwt_out": 3834686
         }
       ],
       "carrier_teaser": null,
@@ -5922,28 +5964,38 @@
         {
           "in": 91,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 61900,
+          "dwt_out": 43500
         },
         {
           "in": 74,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 642400,
+          "dwt_out": 532000
         },
         {
           "in": 116,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 389962,
+          "dwt_out": 386300
         },
         {
           "in": 98,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 338600,
+          "dwt_out": 332600
         },
         {
           "in": 75,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 247300,
+          "dwt_out": 258300
         }
       ],
       "carrier_teaser": null,
@@ -6367,28 +6419,38 @@
         {
           "in": 164,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 169000,
+          "dwt_out": 122000
         },
         {
           "in": 165,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 1857000,
+          "dwt_out": 1534000
         },
         {
           "in": 171,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 1108000,
+          "dwt_out": 1088000
         },
         {
           "in": 126,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 980000,
+          "dwt_out": 962000
         },
         {
           "in": 118,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 701000,
+          "dwt_out": 751000
         }
       ],
       "carrier_teaser": {
@@ -6419,7 +6481,9 @@
     "ticker": "HAH",
     "name": "Hải An (đội tàu container)",
     "region": "Đội tàu · HP·HCM·ĐN",
-    "berths": null,
+    "berths": [
+      "Cảng Hải An"
+    ],
     "category": "fleet",
     "position_note": "HAH (Vận tải và Xếp dỡ Hải An, HOSE) — hãng tàu container nội Á. Số liệu = hoạt động ĐỘI TÀU mang tên HAIAN cập các cảng VN (đo theo TÊN TÀU, không theo bến — khác mã cảng). Lượt cập = số chuyến tàu đội Hải An ghé cảng; DWT = sức chở triển khai (proxy sản lượng vận tải, KHÔNG phải throughput 1 bến). Gồm tàu sở hữu + thuê định hạn (đều mang thương hiệu HAIAN).",
     "pure_play": false,
@@ -7165,27 +7229,37 @@
         {
           "in": 91,
           "ym": "2026-08",
-          "out": 84
+          "out": 84,
+          "dwt_in": 0,
+          "dwt_out": 127651
         },
         {
           "in": 93,
           "ym": "2026-09",
-          "out": 76
+          "out": 76,
+          "dwt_in": 1369809,
+          "dwt_out": 1659730
         },
         {
           "in": 94,
           "ym": "2026-10",
-          "out": 85
+          "out": 85,
+          "dwt_in": 793529,
+          "dwt_out": 1169289
         },
         {
           "in": 82,
           "ym": "2026-11",
-          "out": 73
+          "out": 73,
+          "dwt_in": 676955,
+          "dwt_out": 997119
         },
         {
           "in": 61,
           "ym": "2026-12",
-          "out": 54
+          "out": 54,
+          "dwt_in": 456886,
+          "dwt_out": 671107
         }
       ],
       "carrier_teaser": null,
@@ -7859,28 +7933,38 @@
         {
           "in": 30,
           "ym": "2026-08",
-          "out": 0
+          "out": 0,
+          "dwt_in": 0,
+          "dwt_out": 168166
         },
         {
           "in": 27,
           "ym": "2026-09",
-          "out": 0
+          "out": 0,
+          "dwt_in": 1334527,
+          "dwt_out": 2192522
         },
         {
           "in": 34,
           "ym": "2026-10",
-          "out": 0
+          "out": 0,
+          "dwt_in": 831327,
+          "dwt_out": 1677709
         },
         {
           "in": 33,
           "ym": "2026-11",
-          "out": 0
+          "out": 0,
+          "dwt_in": 612258,
+          "dwt_out": 1304475
         },
         {
           "in": 24,
           "ym": "2026-12",
           "out": 0,
-          "partial": true
+          "partial": true,
+          "dwt_in": 469560,
+          "dwt_out": 1073318
         }
       ],
       "carrier_teaser": {
@@ -9683,32 +9767,40 @@
           "ym": "2026-08",
           "in": 10,
           "out": 10,
-          "dwt_in": 67218,
-          "dwt_out": 67218,
+          "dwt_in": 66000,
+          "dwt_out": 199793,
           "partial": false
         },
         {
           "ym": "2026-09",
           "in": 14,
           "out": 14,
-          "dwt_in": 99325,
-          "dwt_out": 99325,
+          "dwt_in": 762852,
+          "dwt_out": 863430,
           "partial": false
         },
         {
           "ym": "2026-10",
           "in": 11,
           "out": 11,
-          "dwt_in": 69250,
-          "dwt_out": 69250,
+          "dwt_in": 474000,
+          "dwt_out": 597240,
           "partial": false
         },
         {
           "ym": "2026-11",
           "in": 3,
           "out": 3,
-          "dwt_in": 21075,
-          "dwt_out": 21075,
+          "dwt_in": 435200,
+          "dwt_out": 567301,
+          "partial": true
+        },
+        {
+          "ym": "2026-12",
+          "in": 27,
+          "out": 37,
+          "dwt_in": 285000,
+          "dwt_out": 387344,
           "partial": true
         }
       ]

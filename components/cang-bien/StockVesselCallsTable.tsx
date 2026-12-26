@@ -17,12 +17,17 @@ import {
 interface Props {
   calls: LivePortCall[]
   ticker: string
+  todayIso?: string
 }
 
 const PAGE_SIZE = 10
 const MAX_TOTAL_CALLS = 100
 
-export function StockVesselCallsTable({ calls, ticker }: Props) {
+export function StockVesselCallsTable({ calls, ticker, todayIso }: Props) {
+  const effectiveTodayIso = useMemo(
+    () => todayIso || new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10),
+    [todayIso]
+  )
   // Cap at 100 most recent calls
   const initialCalls = useMemo(() => calls.slice(0, MAX_TOTAL_CALLS), [calls])
 
@@ -219,11 +224,19 @@ export function StockVesselCallsTable({ calls, ticker }: Props) {
                 const isIn = c.call_direction === 'in'
                 const isOut = c.call_direction === 'out'
                 const timeDisplay = c.scheduled_time || c.call_date
+                const isScheduledFuture = Boolean(c.call_date && String(c.call_date).slice(0, 10) > effectiveTodayIso)
 
                 return (
                   <tr key={c.id || idx} className="hover:bg-[#1a1f2c] transition-colors font-sans group">
                     <td className="py-3 px-3.5 text-slate-300 font-mono text-xs whitespace-nowrap font-medium">
-                      {timeDisplay}
+                      <div className="inline-flex items-center gap-1.5">
+                        <span>{timeDisplay}</span>
+                        {isScheduledFuture && (
+                          <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[9px] font-sans font-bold text-amber-300">
+                            Dự kiến
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-3.5 font-bold text-slate-100 whitespace-nowrap group-hover:text-teal-300 transition-colors">
                       <div className="flex items-center gap-2">

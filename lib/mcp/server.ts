@@ -280,10 +280,10 @@ export function createDulieudautuMcpServer(
     }
   )
 
-  // 3. Tool: Dữ liệu Toàn Ngành, Dòng Tiền, Hàng Hóa, Sự Kiện Thị Trường & Kinh Tế Vĩ Mô
+  // 3. Tool: Dữ liệu Toàn Ngành, Dòng Tiền, Hàng Hóa, Khối Ngoại, Định Giá Ngành, Sự Kiện & Vĩ Mô
   server.tool(
     'du_lieu_thi_truong_va_vi_mo',
-    'Tra cứu dữ liệu tổng quan toàn ngành, vĩ mô và thị trường (không phải phân tích 1 cổ phiếu): Cảng biển (sản lượng DWT, lượt tàu, cầu bến, giá cước), Xuất nhập khẩu Hải quan TCHQ (Cán cân XNK tách Tổng/FDI/Trong nước, 92 mặt hàng chính & 66 mặt hàng FDI gồm Trị giá USD/%YoY/Sản lượng/Đơn giá bình quân, 64 Tỉnh/Thành phố, 644 hồ sơ chuỗi giá trị DN + tự động gắn số liệu TCHQ thực tế cho mã Tier A), 69 Quỹ mở (khẩu vị & hiệu suất), Ngành Điện, Ngành Thủy sản, Kinh tế Vĩ mô Việt Nam (đầy đủ 17 chỉ tiêu chi tiết theo ngành/nhóm con: Tín dụng, Cung tiền M2, Huy động, OMO SBV, GDP thực/danh nghĩa, CPI & lạm phát cơ bản, PMI, IIP, Bán lẻ, Đầu tư công NSNN, Vốn đầu tư toàn XH/FDI, Đăng ký DN, XNK, Nợ Chính phủ — hỗ trợ chọn đúng khung Tháng/Quý/Năm, Giá trị/% YoY/% QoQ, lọc dòng subMetric & số kỳ periods để tiết kiệm token), Giá hàng hóa thế giới & Cước tàu BDI/WCI, và Công bố thông tin / Giao dịch nội bộ toàn thị trường.',
+    'Tra cứu dữ liệu tổng quan toàn ngành, vĩ mô và thị trường (không phải phân tích 1 cổ phiếu): Cảng biển (sản lượng DWT, lượt tàu, cầu bến, giá cước), Xuất nhập khẩu Hải quan TCHQ (Cán cân XNK tách Tổng/FDI/Trong nước, 92 mặt hàng chính & 66 mặt hàng FDI gồm Trị giá USD/%YoY/Sản lượng/Đơn giá bình quân, 64 Tỉnh/Thành phố, 644 hồ sơ chuỗi giá trị DN + tự động gắn số liệu TCHQ thực tế cho mã Tier A), 70+ Quỹ mở (khẩu vị & hiệu suất), Ngành Điện, Ngành Thủy sản, Kinh tế Vĩ mô Việt Nam (đầy đủ 17 chỉ tiêu chi tiết theo ngành/nhóm con: Tín dụng, Cung tiền M2, Huy động, OMO SBV, GDP thực/danh nghĩa, CPI & lạm phát cơ bản, PMI, IIP, Bán lẻ, Đầu tư công NSNN, Vốn đầu tư toàn XH/FDI, Đăng ký DN, XNK, Nợ Chính phủ — hỗ trợ chọn đúng khung Tháng/Quý/Năm, Giá trị/% YoY/% QoQ, lọc dòng subMetric & số kỳ periods), 52 Hàng hóa Thế giới & Trong nước (Năng lượng, Thép/HRC/Than cốc, Phân bón Urea/Hóa chất NaOH/Nhựa PVC, Kim loại, Nông sản/Đường/Cà phê/Sữa, Dệt may Sợi Cotton/Polyester/PTA/Heo hơi/Cao su, Cước tàu BDI/WCI — hỗ trợ lọc theo ngành/mặt hàng hoặc mã CP hưởng lợi), Dòng tiền Khối ngoại 3 sàn & Thanh khoản VN-Index (mua/bán ròng 1D/5D/20D/60D, Top 10 mã mua/bán ròng, room ngoại, GTGD so với MA20), Định giá & KQKD 19 Ngành ICB (P/E, P/B, P/S hiện tại vs trung vị 1Y/3Y/5Y/10Y, tăng trưởng DT/LNST toàn ngành), và Công bố thông tin / Giao dịch nội bộ toàn thị trường.',
     {
       linhVuc: z
         .enum([
@@ -294,22 +294,24 @@ export function createDulieudautuMcpServer(
           'THUY_SAN',
           'VI_MO',
           'HANG_HOA',
+          'KHOI_NGOAI',
+          'DINH_GIA_NGANH',
           'SU_KIEN_THI_TRUONG',
         ])
         .describe(
-          'Lĩnh vực cần tra cứu: CANG_BIEN, XUAT_NHAP_KHAU, QUY_MO, NGANH_DIEN, THUY_SAN, VI_MO, HANG_HOA, hoặc SU_KIEN_THI_TRUONG.'
+          'Lĩnh vực cần tra cứu: CANG_BIEN, XUAT_NHAP_KHAU, QUY_MO, NGANH_DIEN, THUY_SAN, VI_MO, HANG_HOA (52 hàng hóa), KHOI_NGOAI (khối ngoại 3 sàn & thanh khoản VN-Index), DINH_GIA_NGANH (P/E, P/B & KQKD 19 ngành ICB), hoặc SU_KIEN_THI_TRUONG.'
         ),
       symbol: z
         .string()
         .max(20)
         .optional()
-        .describe('Mã cổ phiếu hoặc mã quỹ tùy chọn (vd: GMD, HAH, VHC, HPG, DPM, REE, DCDS, VEOF). Với XUAT_NHAP_KHAU sẽ trả hồ sơ chuỗi giá trị DN kèm bảng số liệu Hải quan TCHQ thực tế của mặt hàng liên quan. Bỏ trống để xem tổng quan cả ngành/thị trường.'),
+        .describe('Mã cổ phiếu hoặc mã quỹ tùy chọn (vd: GMD, HAH, VHC, HPG, DPM, STK, FPT, REE, DCDS). Với HANG_HOA lọc các hàng hóa tác động trực tiếp tới mã; với KHOI_NGOAI kiểm tra dòng tiền ngoại; với DINH_GIA_NGANH xem định giá ngành chứa mã đó; với XUAT_NHAP_KHAU trả hồ sơ chuỗi giá trị DN + TCHQ.'),
       query: z
         .string()
         .max(120)
         .optional()
         .describe(
-          'Từ khóa lọc hoặc chỉ tiêu (hỗ trợ tối đa 3 mục cách nhau dấu phẩy). VD cho VI_MO: "tin-dung", "dư nợ tín dụng", "gdp-thuc", "cung-tien, huy-dong, tin-dung". VD cho XUAT_NHAP_KHAU: "thủy sản", "sắt thép, phôi thép", "phân bón", "fdi điện thoại", "Bắc Ninh", "top tỉnh", "top xuất khẩu". VD khác: "CO_TUC", "NOI_BO", "thủy điện".'
+          'Từ khóa lọc hoặc chỉ tiêu (hỗ trợ tối đa 3 mục cách nhau dấu phẩy). VD cho VI_MO: "tin-dung", "gdp-thuc", "cung-tien, huy-dong". VD cho HANG_HOA: "dệt may", "phân bón", "thép", "urea, sợi cotton", "brent, vàng". VD cho DINH_GIA_NGANH: "ngân hàng", "bất động sản", "chứng khoán", "thép". VD cho KHOI_NGOAI: "HOSE", "HNX", "UPCOM". VD khác: "CO_TUC", "NOI_BO", "thủy điện".'
         ),
       timeFrame: z
         .enum(['monthly', 'quarterly', 'yearly'])

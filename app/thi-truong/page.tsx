@@ -6,14 +6,16 @@ import { fetchWorldMarketData } from '@/lib/market-service'
 import { getPePbRawData, filterValuationData } from '@/lib/pe-pb-service'
 import { fetchMarketReports } from '@/lib/reports-service'
 import { getCtckPreviewData } from '@/lib/ctck-service'
+import { getForeignFlowData } from '@/lib/foreign-flow-service'
+import { getIndicesData, getManifestData } from '@/lib/longlivestock'
 
 // ISR 15 phút trên VPS: phục vụ tức thì từ bộ nhớ đệm, tự làm mới nền định kỳ
 export const revalidate = 900
 
 export const metadata: Metadata = {
-  title: 'Thị Trường Tài Chính, Định Giá & Dư Nợ Margin CTCK | Dữ Liệu Đầu Tư',
+  title: 'Thị Trường Tài Chính, Khối Ngoại, Định Giá & Dư Nợ Margin CTCK | Dữ Liệu Đầu Tư',
   description:
-    'Theo dõi biến động thị trường thế giới, hàng hóa, tỷ giá, biểu đồ định giá P/E, P/B VN-Index, báo cáo phân tích và thống kê dư nợ Margin 41 CTCK niêm yết.',
+    'Theo dõi diễn biến VN-Index, thanh khoản, mua bán ròng khối ngoại 3 sàn, thị trường thế giới, tỷ giá & giá vàng SJC, định giá P/E, P/B VN-Index, báo cáo phân tích và thống kê dư nợ Margin 41 CTCK.',
   alternates: {
     canonical: '/thi-truong',
   },
@@ -21,17 +23,16 @@ export const metadata: Metadata = {
 
 export default async function MarketPage() {
   // Chạy song song tất cả các nguồn dữ liệu bằng Promise.allSettled để đạt tốc độ tối đa
-  const [worldDataRes, rawPePbRes, reportsRes, ctckDataRes] = await Promise.allSettled([
+  const [worldDataRes, rawPePbRes, reportsRes, ctckDataRes, foreignRes] = await Promise.allSettled([
     fetchWorldMarketData(),
     getPePbRawData(),
     fetchMarketReports(1, 20),
     Promise.resolve().then(() => getCtckPreviewData()),
+    getForeignFlowData(false),
   ])
 
-  // 1. Dữ liệu Hàng 1: Thế giới, Hàng hóa, Tỷ giá, Vàng, Crypto (SSR)
   const initialWorldData = worldDataRes.status === 'fulfilled' ? worldDataRes.value : null
 
-  // 2. Dữ liệu Hàng 2: Định giá VN-Index P/E, P/B từ 2005 (SSR khung 10Y mặc định)
   let initialValuation = null
   if (rawPePbRes.status === 'fulfilled' && rawPePbRes.value) {
     try {
@@ -41,11 +42,13 @@ export default async function MarketPage() {
     }
   }
 
-  // 3. Dữ liệu Báo cáo thị trường (SSR Trang 1)
   const initialReports = reportsRes.status === 'fulfilled' ? reportsRes.value : null
-
-  // 4. Dữ liệu Thống kê CTCK (SSR)
   const initialCtckData = ctckDataRes.status === 'fulfilled' ? ctckDataRes.value : null
+  const initialForeignFlow = foreignRes.status === 'fulfilled' ? foreignRes.value : null
+
+  // Đọc chỉ số VN-Index/VN30/HNX/UPCoM & độ rộng 3 sàn từ RAM cache 0ms
+  const indicesData = getIndicesData()
+  const manifestMeta = getManifestData()
 
   return (
     <>
@@ -64,6 +67,10 @@ export default async function MarketPage() {
               initialValuation={initialValuation}
               initialReports={initialReports}
               initialCtckData={initialCtckData}
+              initialForeignFlow={initialForeignFlow}
+              initialIndices={indicesData?.items || []}
+              initialBreadth={manifestMeta?.breadth || null}
+              initialAsof={manifestMeta?.asof || null}
             />
           </Suspense>
         </div>

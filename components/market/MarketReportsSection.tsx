@@ -29,7 +29,8 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
   const [debouncedSearch, setDebouncedSearch] = useState<string>('')
   const [sourceFilter, setSourceFilter] = useState<string>('ALL')
   const [loading, setLoading] = useState<boolean>(false)
-  const hasInitialReportsRef = useRef<boolean>(Boolean(initialReports))
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const hasInitialReportsRef = useRef<boolean>(Boolean(initialReports && initialReports.reports?.length > 0))
   const isFirstSearchEffectRef = useRef<boolean>(true)
   const abortRef = useRef<AbortController | null>(null)
 
@@ -56,6 +57,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
       const controller = new AbortController()
       abortRef.current = controller
       setLoading(true)
+      setErrorMsg(null)
       try {
         const params = new URLSearchParams({
           page: String(targetPage),
@@ -67,13 +69,19 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
         const res = await fetch(`/api/market/reports?${params.toString()}`, {
           signal: controller.signal,
         })
+        if (!res.ok) {
+          throw new Error(`Không thể tải báo cáo thị trường (HTTP ${res.status})`)
+        }
         const json = await res.json()
         if (!controller.signal.aborted && json.success && json.data) {
           setData(json.data)
+        } else if (!controller.signal.aborted) {
+          setErrorMsg(json.error || 'Không thể tải danh sách báo cáo lúc này.')
         }
       } catch (err: any) {
         if (err?.name !== 'AbortError') {
           console.error('[MarketReports] Error loading reports:', err)
+          setErrorMsg(err?.message || 'Lỗi kết nối khi tải báo cáo thị trường.')
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false)
@@ -184,6 +192,19 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
           </button>
         </div>
       </div>
+
+      {errorMsg && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => fetchReports(page, debouncedSearch, sourceFilter)}
+            className="rounded border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
 
       {/* Main Table */}
       <div className="rounded-2xl border border-white/10 bg-[#161a23] shadow-lg overflow-hidden">

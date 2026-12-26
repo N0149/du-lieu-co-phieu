@@ -77,12 +77,12 @@ export const PRESET_SEARCH_ITEMS: SearchPaletteItem[] = [
   {
     id: 'layout-reports',
     title: 'Kho Báo Cáo Phân Tích Chuyên Sâu',
-    subtitle: '94+ báo cáo phân tích doanh nghiệp chi tiết kèm audio tóm tắt',
+    subtitle: '94+ báo cáo phân tích doanh nghiệp chuyên sâu & định giá',
     icon: '📑',
     category: 'layout',
     categoryLabel: 'Bố cục',
     href: '/bao-cao',
-    keywords: ['bao cao', 'kho bao cao', 'audio', 'phan tich'],
+    keywords: ['bao cao', 'kho bao cao', 'phan tich'],
   },
   {
     id: 'layout-cangbien',
@@ -96,13 +96,13 @@ export const PRESET_SEARCH_ITEMS: SearchPaletteItem[] = [
   },
   {
     id: 'layout-nganhdien',
-    title: 'Dữ Liệu Ngành Điện NSMO & EAV (36 Cổ Phiếu)',
-    subtitle: 'Giá cận biên thị trường SMP, quan trắc 16 hồ chứa & dự báo 36 mã điện',
+    title: 'Dữ Liệu Ngành Điện NSMO & EAV (40 Cổ Phiếu)',
+    subtitle: 'Giá cận biên SMP, xu hướng NSMO, giá nhiên liệu, 16 hồ chứa & 40 mã điện',
     icon: '⚡',
     category: 'layout',
     categoryLabel: 'Bố cục',
     href: '/nganh-dien',
-    keywords: ['nganh dien', 'dien', 'nsmo', 'eav', 'smp', 'thuy dien', 'nhiet dien', 'pow', 'ree', 'geg', 'hdg'],
+    keywords: ['nganh dien', 'dien', 'nsmo', 'eav', 'smp', 'thuy dien', 'nhiet dien', 'pow', 'ree', 'geg', 'hdg', 'dtk', 'chp', 'pc1', 'tv2'],
   },
   {
     id: 'layout-thuysan',

@@ -99,6 +99,8 @@ export interface FreightIndexItem {
     all_time_low: number
   }
   history: FreightIndexHistoryPoint[]
+  /** Chuỗi lịch sử dạng tuple nén [date, value] để giảm >55% dung lượng RSC/HTML trên /cang-bien/cuoc-van-tai */
+  compact_history?: Array<[string, number]>
 }
 
 export interface FreightRatesData {

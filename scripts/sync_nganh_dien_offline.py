@@ -220,7 +220,7 @@ def fetch_nsmo_fuel_distribution():
     }
 
 def fetch_nsmo_smp_48_cycles():
-    """Lấy dữ liệu giá cận biên SMP 48 chu kỳ từ API GetChartGiaBienVM của NSMO"""
+    """Lấy dữ liệu giá cận biên SMP 48 chu kỳ thực tế từ API GetChartGiaBienVM của NSMO (KHÔNG trộn baseline giả)"""
     res = fetch_json_from_nsmo('api/services/app/Pages/GetChartGiaBienVM')
     live_gia_biens = []
     if res and res.get('success'):
@@ -235,78 +235,111 @@ def fetch_nsmo_smp_48_cycles():
     ]
 
     live_map = {}
+    operating_date = ''
     for item in live_gia_biens:
         dt_str = item.get('thoiGian', '')
         if 'T' in dt_str:
-            t_part = dt_str.split('T')[1][:5]
-            live_map[t_part] = {
-                'mb': item.get('giaBienMB', 0),
-                'mt': item.get('giaBienMT', 0),
-                'mn': item.get('giaBienMN', 0),
-                'ht': item.get('giaBienHT', 0),
-            }
+            date_part, time_raw = dt_str.split('T', 1)
+            if not operating_date and len(date_part) == 10:
+                operating_date = date_part
+            t_part = time_raw[:5]
+            if t_part == '00:00' and len(live_map) >= 40:
+                t_part = '24:00'
+            mb = float(item.get('giaBienMB') or 0)
+            mt = float(item.get('giaBienMT') or 0)
+            mn = float(item.get('giaBienMN') or 0)
+            ht = float(item.get('giaBienHT') or 0)
+            if mb > 0 or mt > 0 or mn > 0 or ht > 0:
+                live_map[t_part] = {'mb': mb, 'mt': mt, 'mn': mn, 'ht': ht}
 
-    baseline_curve = [
-        (1450, 1420, 1480), (1420, 1400, 1460), (1390, 1380, 1440), (1380, 1360, 1430),
-        (1360, 1350, 1420), (1350, 1340, 1410), (1350, 1340, 1410), (1370, 1350, 1420),
-        (1400, 1380, 1450), (1450, 1420, 1490), (1520, 1480, 1550), (1590, 1540, 1620),
-        (1680, 1620, 1700), (1750, 1700, 1770), (1820, 1760, 1840), (1860, 1800, 1880),
-        (1910, 1840, 1920), (1940, 1870, 1950), (1890, 1820, 1900), (1820, 1750, 1830),
-        (1750, 1680, 1760), (1680, 1610, 1690), (1590, 1530, 1600), (1530, 1470, 1540),
-        (1520, 1460, 1530), (1570, 1500, 1580), (1650, 1580, 1660), (1740, 1670, 1750),
-        (1820, 1750, 1830), (1860, 1790, 1870), (1880, 1810, 1890), (1900, 1830, 1910),
-        (1930, 1850, 1930), (1970, 1890, 1980), (2020, 1940, 2040), (2090, 2010, 2110),
-        (2140, 2060, 2160), (2180, 2100, 2180), (2150, 2070, 2150), (2100, 2020, 2100),
-        (2030, 1960, 2040), (1950, 1880, 1960), (1860, 1790, 1870), (1760, 1700, 1770),
-        (1670, 1620, 1680), (1580, 1540, 1590), (1510, 1470, 1520), (1460, 1430, 1470)
-    ]
+    # Nếu API NSMO tạm thời không trả dữ liệu, giữ lại file thực cũ trên đĩa (nếu có) thay vì bịa đường cong
+    if not live_map:
+        existing_file = os.path.join(OUTPUT_DIR, 'nsmo_smp_48_chu_ky.json')
+        if os.path.exists(existing_file):
+            try:
+                with open(existing_file, 'r', encoding='utf-8') as f:
+                    prev = json.load(f)
+                if isinstance(prev, dict) and prev.get('cycles'):
+                    print("  [i] Giữ nguyên dữ liệu SMP thực gần nhất trên đĩa do NSMO tạm trống.")
+                    return prev
+            except Exception:
+                pass
+        return None
 
     cycles = []
+    live_cycles = []
     for idx, t in enumerate(full_times):
-        if t in live_map and live_map[t]['mb'] > 0:
-            p_mb = round(live_map[t]['mb'], 1)
-            p_mt = round(live_map[t]['mt'], 1)
-            p_mn = round(live_map[t]['mn'], 1)
-            p_ht = round(live_map[t]['ht'], 1) if live_map[t]['ht'] > 0 else round((p_mb + p_mn + p_mt)/3, 1)
+        is_peak = (idx + 1 in range(19, 23) or idx + 1 in range(34, 41))  # 09:30-11:30 & 17:00-20:00
+        is_solar_valley = (idx + 1 in range(23, 28))  # 11:30-13:30
+
+        if t in live_map:
+            raw = live_map[t]
+            p_mb = round(raw['mb'], 1) if raw['mb'] > 0 else None
+            p_mt = round(raw['mt'], 1) if raw['mt'] > 0 else None
+            p_mn = round(raw['mn'], 1) if raw['mn'] > 0 else None
+            valid_regions = [v for v in (p_mb, p_mt, p_mn) if v is not None]
+            p_ht = round(raw['ht'], 1) if raw['ht'] > 0 else (
+                round(sum(valid_regions) / len(valid_regions), 1) if valid_regions else None
+            )
+            entry = {
+                'cycle': idx + 1,
+                'time': t,
+                'smpMB': p_mb,
+                'smpMT': p_mt,
+                'smpMN': p_mn,
+                'smpHT': p_ht,
+                'smpNorth': p_mb,
+                'smpCentral': p_mt,
+                'smpSouth': p_mn,
+                'smpAvg': p_ht,
+                'isPeak': is_peak,
+                'isSolarValley': is_solar_valley,
+                'isLive': True,
+            }
+            cycles.append(entry)
+            if p_ht is not None:
+                live_cycles.append(entry)
         else:
-            p_mb, p_mt, p_mn = baseline_curve[idx]
-            p_ht = round((p_mb + p_mt + p_mn) / 3, 1)
+            # Chu kỳ chưa tới giờ công bố -> để null, tuyệt đối không nhét số giả baseline_curve
+            cycles.append({
+                'cycle': idx + 1,
+                'time': t,
+                'smpMB': None,
+                'smpMT': None,
+                'smpMN': None,
+                'smpHT': None,
+                'smpNorth': None,
+                'smpCentral': None,
+                'smpSouth': None,
+                'smpAvg': None,
+                'isPeak': is_peak,
+                'isSolarValley': is_solar_valley,
+                'isLive': False,
+            })
 
-        is_peak = (idx + 1 in range(16, 21) or idx + 1 in range(35, 41))
-        is_solar_valley = (idx + 1 in range(23, 27))
-
-        cycles.append({
-            'cycle': idx + 1,
-            'time': t,
-            'smpMB': p_mb,
-            'smpMT': p_mt,
-            'smpMN': p_mn,
-            'smpHT': p_ht,
-            'smpNorth': p_mb,
-            'smpCentral': p_mt,
-            'smpSouth': p_mn,
-            'smpAvg': p_ht,
-            'isPeak': is_peak,
-            'isSolarValley': is_solar_valley
-        })
-
-    max_cycle = max(cycles, key=lambda c: c['smpAvg'])
-    min_cycle = min(cycles, key=lambda c: c['smpAvg'])
+    max_cycle = max(live_cycles, key=lambda c: c['smpAvg']) if live_cycles else None
+    min_cycle = min(live_cycles, key=lambda c: c['smpAvg']) if live_cycles else None
+    solar_live = [c for c in live_cycles if c['isSolarValley']]
+    solar_min_cycle = min(solar_live, key=lambda c: c['smpAvg']) if solar_live else None
 
     return {
         'source': 'https://www.nsmo.vn/ (Thị trường điện CGMM - A0)',
+        'operatingDate': operating_date or datetime.now().strftime('%Y-%m-%d'),
         'updatedAt': datetime.now().isoformat(),
+        'isLive': True,
+        'liveCyclesCount': len(live_cycles),
+        'totalCycles': 48,
         'unit': 'VNĐ/kWh',
         'summary': {
-            'maxSmp': max_cycle['smpAvg'],
-            'maxTime': f"{max_cycle['time']} (Cao điểm phụ tải tối)",
-            'minSmp': min_cycle['smpAvg'],
-            'minTime': f"{min_cycle['time']} (Đêm thấp điểm)",
-            'solarValleyMin': min(c['smpAvg'] for c in cycles if c['isSolarValley']),
-            'solarValleyTime': '12:30 (Mặt trời phát đỉnh)',
-            'avgDaySmp': round(sum(c['smpAvg'] for c in cycles) / len(cycles), 1)
+            'maxSmp': max_cycle['smpAvg'] if max_cycle else None,
+            'maxTime': max_cycle['time'] if max_cycle else '—',
+            'minSmp': min_cycle['smpAvg'] if min_cycle else None,
+            'minTime': min_cycle['time'] if min_cycle else '—',
+            'solarValleyMin': solar_min_cycle['smpAvg'] if solar_min_cycle else None,
+            'solarValleyTime': solar_min_cycle['time'] if solar_min_cycle else 'Chưa tới khung trưa',
+            'avgDaySmp': round(sum(c['smpAvg'] for c in live_cycles) / len(live_cycles), 1) if live_cycles else None,
         },
-        'cycles': cycles
+        'cycles': cycles,
     }
 
 def fetch_nsmo_system_summary():
@@ -561,8 +594,11 @@ def build_eav_reservoirs():
     ]
 
     return {
-        'source': 'https://hochuathuydien.evn.com.vn/ & EAV (Tháng 11/2026)',
-        'updatedAt': datetime.now().isoformat(),
+        'source': 'EVN / EAV (Dữ liệu tham chiếu cuối mùa lũ 11/2026)',
+        'isLive': False,
+        'dataDate': '11/2026',
+        'sourceNote': 'Cổng quan trắc hồ chứa trực tuyến EVN hiện yêu cầu xác thực nội bộ — số liệu bên dưới là mốc tham chiếu cuối mùa tích nước (11/2026).',
+        'updatedAt': '2026-11-30T17:00:00',
         'totalReservoirs': len(reservoirs),
         'reservoirs': reservoirs
     }
@@ -597,6 +633,59 @@ def build_eav_avoided_cost_act():
         'keyInsight': 'Các nhà máy có hồ điều tiết ngày (HJS, DRL) tích nước ban ngày và ban đêm để dồn phát vào 5 tiếng cao điểm, kéo giá bán điện bình quân thực tế lên tới 1.180 - 1.250 đ/kWh.'
     }
 
+def update_nsmo_daily_history(sys_data, fuel_data, smp_data):
+    """Lưu nối chuỗi lịch sử vận hành NSMO & giá SMP bình quân theo ngày (tối đa 60 ngày gần nhất)"""
+    hist_file = os.path.join(OUTPUT_DIR, 'nsmo_daily_history.json')
+    existing_items = []
+    if os.path.exists(hist_file):
+        try:
+            with open(hist_file, 'r', encoding='utf-8') as f:
+                raw = json.load(f)
+            if isinstance(raw, dict) and isinstance(raw.get('items'), list):
+                existing_items = raw['items']
+        except Exception:
+            existing_items = []
+
+    op_date_raw = (sys_data or {}).get('operatingDate') or ''
+    date_iso = op_date_raw[:10] if len(op_date_raw) >= 10 else datetime.now().strftime('%Y-%m-%d')
+
+    fuel_list = (fuel_data or {}).get('data') or []
+    def pct_of(keywords):
+        total = 0.0
+        for item in fuel_list:
+            name = str(item.get('fuel') or item.get('rawCategory') or '').lower()
+            if any(kw in name for kw in keywords):
+                total += float(item.get('percentage') or 0)
+        return round(total, 2)
+
+    smp_summary = (smp_data or {}).get('summary') or {}
+    entry = {
+        'date': date_iso,
+        'pMaxMW': round(float((sys_data or {}).get('pMaxMW') or 0), 1),
+        'totalGenerationMillionKWh': round(float((sys_data or {}).get('totalGenerationMillionKWh') or 0), 1),
+        'hydroPct': pct_of(['thủy điện']),
+        'coalPct': pct_of(['than']),
+        'gasPct': pct_of(['khí', 'tbk']),
+        'renewablePct': pct_of(['gió', 'mặt trời', 'đmt', 'sinh khối']),
+        'avgSmp': smp_summary.get('avgDaySmp'),
+        'maxSmp': smp_summary.get('maxSmp'),
+        'liveSmpCycles': (smp_data or {}).get('liveCyclesCount', 0),
+    }
+
+    by_date = {str(it.get('date')): it for it in existing_items if it and it.get('date')}
+    by_date[date_iso] = entry
+    merged = sorted(by_date.values(), key=lambda x: x['date'])[-60:]
+
+    payload = {
+        'source': 'https://www.nsmo.vn/',
+        'updatedAt': datetime.now().isoformat(),
+        'count': len(merged),
+        'items': merged,
+    }
+    with open(hist_file, 'w', encoding='utf-8') as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    return hist_file, payload
+
 def main():
     print("=" * 60)
     print("BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU NSMO & EAV MỚI NHẤT VỀ OFFLINE")
@@ -604,7 +693,7 @@ def main():
     print("=" * 60)
 
     # 1. NSMO Owner Distribution
-    print("1/7. Đang đồng bộ Sản lượng phân bổ theo Chủ sở hữu từ NSMO...")
+    print("1/8. Đang đồng bộ Sản lượng phân bổ theo Chủ sở hữu từ NSMO...")
     owner_data = fetch_nsmo_owner_distribution()
     owner_file = os.path.join(OUTPUT_DIR, 'nsmo_chu_so_huu.json')
     with open(owner_file, 'w', encoding='utf-8') as f:
@@ -612,31 +701,34 @@ def main():
     print(f" -> Đã lưu: {owner_file}")
 
     # 2. NSMO Fuel Distribution
-    print("2/7. Đang đồng bộ Sản lượng theo Loại hình nguồn điện từ NSMO...")
+    print("2/8. Đang đồng bộ Sản lượng theo Loại hình nguồn điện từ NSMO...")
     fuel_data = fetch_nsmo_fuel_distribution()
     fuel_file = os.path.join(OUTPUT_DIR, 'nsmo_loai_hinh_nguon.json')
     with open(fuel_file, 'w', encoding='utf-8') as f:
         json.dump(fuel_data, f, ensure_ascii=False, indent=2)
     print(f" -> Đã lưu: {fuel_file}")
 
-    # 3. NSMO SMP 48 Cycles
-    print("3/7. Đang đồng bộ Giá cận biên thị trường SMP 48 chu kỳ từ NSMO...")
+    # 3. NSMO SMP 48 Cycles (100% live cycles, không trộn baseline giả)
+    print("3/8. Đang đồng bộ Giá cận biên thị trường SMP 48 chu kỳ từ NSMO...")
     smp_data = fetch_nsmo_smp_48_cycles()
     smp_file = os.path.join(OUTPUT_DIR, 'nsmo_smp_48_chu_ky.json')
-    with open(smp_file, 'w', encoding='utf-8') as f:
-        json.dump(smp_data, f, ensure_ascii=False, indent=2)
-    print(f" -> Đã lưu: {smp_file}")
+    if smp_data:
+        with open(smp_file, 'w', encoding='utf-8') as f:
+            json.dump(smp_data, f, ensure_ascii=False, indent=2)
+        print(f" -> Đã lưu: {smp_file} ({smp_data.get('liveCyclesCount', 0)}/48 chu kỳ thực)")
+    else:
+        print(" -> Bỏ qua ghi đè SMP (không nhận được chu kỳ live từ NSMO).")
 
     # 4. NSMO System Summary (Pmax, A ngày)
-    print("4/7. Đang đồng bộ Thông số vận hành hệ thống điện quốc gia...")
+    print("4/8. Đang đồng bộ Thông số vận hành hệ thống điện quốc gia...")
     sys_data = fetch_nsmo_system_summary()
     sys_file = os.path.join(OUTPUT_DIR, 'nsmo_tong_quan_he_thong.json')
     with open(sys_file, 'w', encoding='utf-8') as f:
         json.dump(sys_data, f, ensure_ascii=False, indent=2)
     print(f" -> Đã lưu: {sys_file}")
 
-    # 5. EAV Reservoirs
-    print("5/7. Đang đồng bộ Dữ liệu quan trắc 16 hồ chứa thủy điện EAV & EVN...")
+    # 5. EAV Reservoirs (minh bạch mốc tham chiếu, không giả updatedAt hôm nay)
+    print("5/8. Đang lưu Dữ liệu quan trắc 16 hồ chứa thủy điện...")
     res_data = build_eav_reservoirs()
     res_file = os.path.join(OUTPUT_DIR, 'eav_quan_trac_ho_chua.json')
     with open(res_file, 'w', encoding='utf-8') as f:
@@ -644,29 +736,39 @@ def main():
     print(f" -> Đã lưu: {res_file}")
 
     # 6. EAV Avoided Cost Tariff
-    print("6/7. Đang lưu Biểu giá Chi phí tránh được (ACT) của Cục ĐTĐL (EAV)...")
+    print("6/8. Đang lưu Biểu giá Chi phí tránh được (ACT) của Cục ĐTĐL (EAV)...")
     act_data = build_eav_avoided_cost_act()
     act_file = os.path.join(OUTPUT_DIR, 'eav_bieu_gia_act_tranh_duoc.json')
     with open(act_file, 'w', encoding='utf-8') as f:
         json.dump(act_data, f, ensure_ascii=False, indent=2)
     print(f" -> Đã lưu: {act_file}")
 
-    # 7. Metadata Log
-    print("7/7. Đang tạo tệp định danh Metadata & Trạng thái đồng bộ...")
+    # 7. NSMO Daily History (tích lũy chuỗi lịch sử 30-60 ngày)
+    print("7/8. Đang cập nhật Chuỗi lịch sử vận hành NSMO & SMP theo ngày...")
+    hist_file, hist_payload = update_nsmo_daily_history(sys_data, fuel_data, smp_data)
+    print(f" -> Đã lưu: {hist_file} ({hist_payload['count']} ngày lịch sử)")
+
+    # 8. Metadata Log
+    print("8/8. Đang tạo tệp định danh Metadata & Trạng thái đồng bộ...")
     meta_data = {
         'lastSyncTime': datetime.now().isoformat(),
+        'operatingDate': (sys_data or {}).get('operatingDate', ''),
+        'smpLiveCycles': (smp_data or {}).get('liveCyclesCount', 0),
+        'reservoirsIsLive': False,
+        'reservoirsDataDate': res_data.get('dataDate', '11/2026'),
         'status': 'SUCCESS_OFFLINE_SAVED',
         'directory': OUTPUT_DIR,
         'datasets': [
             { 'file': 'nsmo_chu_so_huu.json', 'desc': 'Sản lượng phát điện theo chủ sở hữu (GENCO 1-2-3, EVN, PVN, BOT, JSC, TKV...)', 'sizeBytes': os.path.getsize(owner_file) },
             { 'file': 'nsmo_loai_hinh_nguon.json', 'desc': 'Sản lượng theo loại hình nguồn (than, thủy điện, khí, gió, mặt trời...)', 'sizeBytes': os.path.getsize(fuel_file) },
-            { 'file': 'nsmo_smp_48_chu_ky.json', 'desc': 'Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO', 'sizeBytes': os.path.getsize(smp_file) },
+            { 'file': 'nsmo_smp_48_chu_ky.json', 'desc': 'Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO (100% chu kỳ thực)', 'sizeBytes': os.path.getsize(smp_file) if os.path.exists(smp_file) else 0 },
             { 'file': 'nsmo_tong_quan_he_thong.json', 'desc': 'Thông số phụ tải Pmax và sản lượng toàn quốc ngày từ NSMO', 'sizeBytes': os.path.getsize(sys_file) },
-            { 'file': 'eav_quan_trac_ho_chua.json', 'desc': 'Mực nước & lưu lượng xả 16 hồ chứa EAV gắn với 36 cổ phiếu', 'sizeBytes': os.path.getsize(res_file) },
+            { 'file': 'nsmo_daily_history.json', 'desc': 'Chuỗi lịch sử vận hành NSMO & giá SMP bình quân theo ngày (30-60 ngày)', 'sizeBytes': os.path.getsize(hist_file) },
+            { 'file': 'eav_quan_trac_ho_chua.json', 'desc': 'Mực nước & lưu lượng xả 16 hồ chứa EAV gắn với 40 cổ phiếu', 'sizeBytes': os.path.getsize(res_file) },
             { 'file': 'eav_bieu_gia_act_tranh_duoc.json', 'desc': 'Biểu giá Chi phí tránh được EAV cho thủy điện nhỏ <= 30MW', 'sizeBytes': os.path.getsize(act_file) }
         ],
-        'stocksCount': 36,
-        'plantsCount': 77
+        'stocksCount': 40,
+        'plantsCount': 92
     }
     meta_file = os.path.join(OUTPUT_DIR, 'sync_metadata.json')
     with open(meta_file, 'w', encoding='utf-8') as f:

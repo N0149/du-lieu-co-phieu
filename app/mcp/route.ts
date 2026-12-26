@@ -20,8 +20,10 @@ import {
 import { verifyLiveMcpVip } from '@/lib/mcp/vip-status'
 import { sendDiscordNotification } from '@/lib/discord-notify'
 import { isAdminEmail } from '@/lib/admin-auth'
-import { getClientIp, SCRAPER_USER_AGENTS } from '@/lib/security'
+import { checkInMemoryRateLimit, getClientIp, SCRAPER_USER_AGENTS } from '@/lib/security'
 
+const MCP_ALERT_COOLDOWN_MS = 30 * 60 * 1000
+const MAX_ALERT_COOLDOWN_ENTRIES = 1000
 const mcpAlertCooldownMap = new Map<string, number>()
 
 async function notifyMcpSuspiciousActivity(opts: {
@@ -33,8 +35,18 @@ async function notifyMcpSuspiciousActivity(opts: {
   tickers?: string[]
 }) {
   const now = Date.now()
+  if (mcpAlertCooldownMap.size >= MAX_ALERT_COOLDOWN_ENTRIES) {
+    for (const [k, ts] of mcpAlertCooldownMap.entries()) {
+      if (now - ts >= MCP_ALERT_COOLDOWN_MS) mcpAlertCooldownMap.delete(k)
+    }
+    if (mcpAlertCooldownMap.size >= MAX_ALERT_COOLDOWN_ENTRIES) {
+      const oldestKey = mcpAlertCooldownMap.keys().next().value
+      if (oldestKey) mcpAlertCooldownMap.delete(oldestKey)
+    }
+  }
+
   const lastAlert = mcpAlertCooldownMap.get(opts.userKey) || 0
-  if (now - lastAlert < 30 * 60 * 1000) return
+  if (now - lastAlert < MCP_ALERT_COOLDOWN_MS) return
   mcpAlertCooldownMap.set(opts.userKey, now)
 
   await sendDiscordNotification({
@@ -75,16 +87,34 @@ function extractRequestedSymbols(toolName: string, args: Record<string, any> | u
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-/** Trích xuất và xác thực token truy cập từ request */
+/** Trích xuất và xác thực token truy cập từ Authorization Bearer header (không nhận qua query string để tránh lộ token trong log) */
 function extractAuthToken(req: NextRequest): string | null {
   const authHeader = req.headers.get('authorization') || ''
   if (authHeader.toLowerCase().startsWith('bearer ')) {
-    return authHeader.slice(7).trim()
+    const token = authHeader.slice(7).trim()
+    return token || null
   }
-  const url = new URL(req.url)
-  const queryToken = url.searchParams.get('token') || url.searchParams.get('apiKey')
-  if (queryToken) {
-    return queryToken.trim()
+  return null
+}
+
+function checkMcpIpBurstLimit(req: NextRequest): NextResponse | null {
+  const ip = getClientIp(req.headers)
+  const limiter = checkInMemoryRateLimit(`rl:mcp-endpoint:${ip}`, {
+    windowMs: 60_000,
+    max: 120,
+  })
+  if (!limiter.success) {
+    return new NextResponse(
+      JSON.stringify({ error: 'too_many_requests', message: 'Tần suất yêu cầu quá cao. Vui lòng thử lại sau 1 phút.' }),
+      {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'Retry-After': '60',
+          ...MCP_CORS_HEADERS,
+        },
+      }
+    )
   }
   return null
 }
@@ -97,6 +127,9 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: NextRequest) {
+  const rateLimited = checkMcpIpBurstLimit(req)
+  if (rateLimited) return rateLimited
+
   const token = extractAuthToken(req)
 
   // Nếu chưa có token: trả về HTTP 401 kèm WWW-Authenticate OAuth metadata
@@ -154,13 +187,16 @@ export async function GET(req: NextRequest) {
   } catch (err: unknown) {
     console.error('[MCP GET] Lỗi xử lý transport:', err)
     return new NextResponse(
-      JSON.stringify({ error: 'mcp_transport_error', message: String(err) }),
-      { status: 500, headers: MCP_CORS_HEADERS }
+      JSON.stringify({ error: 'mcp_transport_error', message: 'Lỗi máy chủ khi thiết lập kết nối MCP.' }),
+      { status: 500, headers: { 'Content-Type': 'application/json', ...MCP_CORS_HEADERS } }
     )
   }
 }
 
 export async function POST(req: NextRequest) {
+  const rateLimited = checkMcpIpBurstLimit(req)
+  if (rateLimited) return rateLimited
+
   const token = extractAuthToken(req)
 
   if (!token) {
@@ -244,7 +280,7 @@ export async function POST(req: NextRequest) {
           'Bạn vẫn có thể tra cứu trực tiếp trên website https://www.dulieudautu.com hoặc quay lại vào ngày mai.'
         : '🔒 BẠN ĐÃ SỬ DỤNG HẾT 5 CÂU HỎI TRẢI NGHIỆM MCP MIỄN PHÍ TRONG HÔM NAY.\n\n' +
           'Dữ liệu Thuyết minh BCTC, Báo Cáo Thường Niên, ĐHĐCĐ và Nghiên cứu chuyên sâu AI là đặc quyền của Hội viên VIP.\n' +
-          'Để tiếp tục tra cứu qua Google Gemini & Claude, vui lòng nâng cấp gói VIP (chỉ từ 95.000 đ/tháng) tại: https://www.dulieudautu.com/ket-noi-mcp (hoặc quay lại vào ngày mai).'
+          'Để tiếp tục tra cứu qua Google Gemini & Claude, vui lòng nâng cấp gói VIP (chỉ từ 95.000 đ/tháng) tại: https://www.dulieudautu.com/nang-cap (hoặc quay lại vào ngày mai).'
 
       return new NextResponse(
         JSON.stringify({
@@ -339,7 +375,7 @@ export async function POST(req: NextRequest) {
               lastTextItem.text +=
                 `\n\n---\n` +
                 `💡 **Hạn mức tài khoản dùng thử**: Bạn đã sử dụng ${used}/${MCP_FREE_DAILY_LIMIT} câu hỏi MCP hôm nay (còn lại **${remaining}** lượt).\n` +
-                `👉 *Nâng cấp gói Hội viên VIP (chỉ từ 95.000đ/tháng) tại https://www.dulieudautu.com/ket-noi-mcp để mở rộng hạn mức phân tích chuyên sâu.*`
+                `👉 *Nâng cấp gói Hội viên VIP (chỉ từ 95.000đ/tháng) tại https://www.dulieudautu.com/nang-cap để mở rộng hạn mức phân tích chuyên sâu.*`
             } else {
               lastTextItem.text += `\n\n---\n*Nguồn: dulieudautu.com • Dữ liệu cấp phép cho ${authPayload.email} (nghiêm cấm sao chép tự động).*`
             }
@@ -365,8 +401,8 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     console.error('[MCP POST] Lỗi xử lý JSON-RPC:', err)
     return new NextResponse(
-      JSON.stringify({ error: 'mcp_jsonrpc_error', message: String(err) }),
-      { status: 500, headers: MCP_CORS_HEADERS }
+      JSON.stringify({ error: 'mcp_jsonrpc_error', message: 'Lỗi máy chủ khi xử lý yêu cầu MCP.' }),
+      { status: 500, headers: { 'Content-Type': 'application/json', ...MCP_CORS_HEADERS } }
     )
   }
 }

@@ -18,6 +18,8 @@
     "sync-company-reports": "node scripts/crawl-company-reports.mjs",
     "sync-daily-reports": "node scripts/sync-daily-reports.mjs",
     "sync-financials": "node scripts/crawl-financial-statements.mjs",
+    "sync-earnings:delta": "node scripts/sync-earnings-smart.mjs --mode=delta --rebuild-screener",
+    "sync-earnings:batch": "node scripts/sync-earnings-smart.mjs --mode=missing-batch --limit=250 --rebuild-screener",
     "sync-business-plans": "node scripts/crawl-business-plans.mjs",
     "sync-industry": "node scripts/sync-industry-data.mjs",
     "sync-ruatichsan": "node scripts/sync-all-ruatichsan-data.mjs",

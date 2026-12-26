@@ -39,7 +39,7 @@ const CONNECT_INFO = {
   name: 'dulieudautu.com',
   url: 'https://www.dulieudautu.com/mcp',
   auth: 'OAuth (RFC 7636 PKCE S256)',
-  scope: '16 năm BCTC, Thuyết minh CAPEX & Lãi vay, BCTN, Giá hàng hóa thế giới, XNK Hải quan, Kế hoạch ĐHĐCĐ, Định giá RNAV',
+  scope: '16 năm BCTC, Thuyết minh, BCTN, ĐHĐCĐ, 52 Hàng hóa, Khối ngoại 3 sàn, Định giá 19 ngành ICB, XNK Hải quan, Vĩ mô & RNAV',
 }
 
 const MCP_TOOLS = [
@@ -57,9 +57,9 @@ const MCP_TOOLS = [
   },
   {
     name: 'du_lieu_thi_truong_va_vi_mo',
-    title: 'Dữ liệu Toàn ngành, Vĩ mô & Hàng hóa Thế giới',
-    desc: 'Tra cứu dữ liệu tổng quan toàn ngành và vĩ mô: Cảng biển (DWT, lượt tàu, cầu bến, giá cước), XNK Hải quan TCHQ (92 mặt hàng, 64 tỉnh/thành, 644 hồ sơ chuỗi giá trị), 70+ Quỹ mở, Ngành Điện, Ngành Thủy sản, 17 chỉ tiêu Vĩ mô VN (GDP, CPI, M2, Tín dụng, OMO SBV, FDI...), Giá hàng hóa thế giới & Cước BDI/WCI.',
-    badge: 'Macro & Industries',
+    title: 'Dữ liệu Toàn ngành, Khối ngoại, Định giá ICB, Vĩ mô & 52 Hàng hóa',
+    desc: 'Tra cứu dữ liệu toàn cảnh thị trường & vĩ mô mới nhất: 52 Hàng hóa Thế giới & Trong nước (Năng lượng, Thép/HRC, Phân bón Urea/NaOH, Dệt may Sợi Cotton/Polyester/PTA, Nông sản, Cước tàu BDI/WCI — lọc theo mã CP hưởng lợi), Dòng tiền Khối ngoại 3 sàn & Thanh khoản VN-Index (1D/5D/20D/60D, Top 10 mua/bán ròng, room ngoại), Định giá & KQKD 19 Ngành ICB (P/E, P/B, P/S vs trung vị 1Y–10Y), Cảng biển, XNK Hải quan TCHQ, 70+ Quỹ mở, Ngành Điện, Thủy sản và 17 chỉ tiêu Vĩ mô VN.',
+    badge: 'Macro, Foreign Flow & 52 Commodities',
   },
   {
     name: 'cham_diem_co_phieu',
@@ -68,10 +68,10 @@ const MCP_TOOLS = [
     badge: 'VIP · Dynamic Scoring',
   },
   {
-    name: 'tinh_diem_dinh_gia_v3',
-    title: 'Hộp đen Chấm điểm Định giá Độc quyền V3',
+    name: 'tinh_diem_dinh_gia',
+    title: 'Hộp đen Chấm điểm Định giá Độc quyền (3 Động cơ Lãi kép)',
     desc: 'Động cơ tính điểm định giá độc quyền chạy trên máy chủ cho các mã chưa có trong kho chấm sẵn hoặc khi cần giả định lại: AI bóc tách LNST lõi sau Quỹ KTPL, cổ tức tiền mặt 5 năm, tiền mặt ròng, tài sản ngoài lõi và giá sàn kịch bản xấu để máy chủ trả về Điểm Xếp Hạng & Giá mục tiêu 5 năm.',
-    badge: 'VIP · Black-Box V3',
+    badge: 'VIP · Black-Box Engine',
   },
 ]
 
@@ -81,8 +81,8 @@ const SAMPLE_PROMPTS = [
     prompt: 'Bóc tách chiến lược dài hạn, kế hoạch đầu tư dự án mới và định hướng phát triển bền vững ESG trong Báo Cáo Thường Niên của VHC.',
   },
   {
-    title: 'Tra cứu giá hàng hóa thế giới & cước tàu',
-    prompt: 'Cập nhật giá cả hàng hóa thế giới mới nhất: Giá dầu Brent, thép, cao su, phân bón Urea và chỉ số cước vận tải biển BDI.',
+    title: 'Tra cứu 52 hàng hóa, khối ngoại & định giá ngành ICB',
+    prompt: 'Cập nhật dòng tiền khối ngoại 3 sàn hôm nay, giá các hàng hóa tác động trực tiếp đến nhóm Dệt may & Thép (Sợi Cotton, PTA, HRC, Than cốc) và định giá P/E, P/B ngành Ngân hàng so với trung vị 5 năm.',
   },
   {
     title: 'Bóc tách số liệu XNK Hải quan',

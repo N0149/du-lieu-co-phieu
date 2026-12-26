@@ -20,11 +20,21 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
   const params = await searchParams
   const user = await resolveCurrentMcpUser()
 
-  const clientId = params.client_id || 'Gemini/Claude'
+  const clientId = params.client_id || ''
   const redirectUri = params.redirect_uri || ''
   const state = params.state || ''
   const codeChallenge = params.code_challenge || ''
   const codeChallengeMethod = params.code_challenge_method || 'S256'
+
+  const returnParams = new URLSearchParams()
+  if (clientId) returnParams.set('client_id', clientId)
+  if (redirectUri) returnParams.set('redirect_uri', redirectUri)
+  if (state) returnParams.set('state', state)
+  if (codeChallenge) returnParams.set('code_challenge', codeChallenge)
+  if (codeChallengeMethod) returnParams.set('code_challenge_method', codeChallengeMethod)
+  if (params.scope) returnParams.set('scope', params.scope)
+  const currentAuthorizeUrl = `/oauth/authorize?${returnParams.toString()}`
+  const googleLoginHref = `/auth/google?next=${encodeURIComponent(currentAuthorizeUrl)}`
 
   // Nhận diện ứng dụng AI đang kết nối
   let clientDisplay = 'Trợ lý AI'
@@ -70,20 +80,30 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
         </div>
 
         {/* User Status Card */}
-        <div className="rounded-xl border border-white/10 bg-white/5 p-3.5 space-y-1.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[#9eacb9]">Tài khoản kết nối:</span>
-            <span className="font-semibold text-emerald-400">
-              {user ? user.email : 'Tài khoản Thành viên'}
-            </span>
+        {user ? (
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[#9eacb9]">Tài khoản kết nối:</span>
+              <span className="font-semibold text-emerald-400">{user.email}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#9eacb9]">Gói dịch vụ:</span>
+              <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
+                {user.isVip ? 'Hội viên VIP (45 lượt/ngày)' : 'Thành viên Miễn phí (5 lượt/ngày)'}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#9eacb9]">Gói dịch vụ:</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
-              {user?.isVip ? 'Thành viên VIP' : 'Thành viên'}
-            </span>
+        ) : (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-1.5 text-xs">
+            <div className="flex items-center gap-2 font-semibold text-amber-300">
+              <Lock className="size-4 shrink-0" />
+              <span>Bạn chưa đăng nhập Dữ Liệu Đầu Tư</span>
+            </div>
+            <p className="text-[11px] text-amber-100/80 leading-relaxed">
+              Vui lòng đăng nhập tài khoản của bạn để liên kết đúng hạn mức (và tự động mở khóa quyền lợi Hội viên VIP nếu có).
+            </p>
           </div>
-        </div>
+        )}
 
         {/* Permissions list */}
         <div className="space-y-2.5">
@@ -93,7 +113,7 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
           <ul className="space-y-2 text-xs text-[#ced7e0]">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-400 mt-0.5" />
-              <span>Tra cứu 16 năm BCTC (KQKD, CĐKT, LCTT) 1.530+ mã cổ phiếu</span>
+              <span>Tra cứu 16 năm BCTC (KQKD, CĐKT, LCTT) 1.560+ mã cổ phiếu</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-400 mt-0.5" />
@@ -109,11 +129,11 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-400 mt-0.5" />
-              <span>Dữ liệu giá cả hàng hóa thế giới & trong nước (Thép, Cao su, Dầu khí, Hóa chất, Cước tàu...)</span>
+              <span>52 mặt hàng hóa thế giới & trong nước (Thép, Dệt may, Phân bón, Dầu khí, Hóa chất, Cước tàu...)</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-400 mt-0.5" />
-              <span>Dữ liệu thống kê ngành & vĩ mô từ tổ chức uy tín (Tổng cục Hải quan XNK, GSO, VPA, VAMA...)</span>
+              <span>Khối ngoại 3 sàn, Định giá 19 ngành ICB & Vĩ mô (TCHQ, GSO, SBV, VPA, VASEP...)</span>
             </li>
           </ul>
         </div>
@@ -131,23 +151,35 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
 
         {/* Action Form */}
         <div className="space-y-2 pt-2">
-          <form action={approveOAuthAction}>
-            <input type="hidden" name="client_id" value={clientId} />
-            <input type="hidden" name="redirect_uri" value={redirectUri} />
-            <input type="hidden" name="state" value={state} />
-            <input type="hidden" name="code_challenge" value={codeChallenge} />
-            <input type="hidden" name="code_challenge_method" value={codeChallengeMethod} />
+          {user ? (
+            <form action={approveOAuthAction}>
+              <input type="hidden" name="client_id" value={clientId} />
+              <input type="hidden" name="redirect_uri" value={redirectUri} />
+              <input type="hidden" name="state" value={state} />
+              <input type="hidden" name="code_challenge" value={codeChallenge} />
+              <input type="hidden" name="code_challenge_method" value={codeChallengeMethod} />
 
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 hover:bg-emerald-500 transition-colors cursor-pointer"
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 hover:bg-emerald-500 transition-colors cursor-pointer"
+              >
+                <span>Đồng ý và Tiếp tục</span>
+                <ArrowRight className="size-4" />
+              </button>
+            </form>
+          ) : (
+            <a
+              href={googleLoginHref}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 hover:bg-emerald-500 transition-colors"
             >
-              <span>Đồng ý và Tiếp tục</span>
+              <Lock className="size-4" />
+              <span>Đăng nhập Google để tiếp tục</span>
               <ArrowRight className="size-4" />
-            </button>
-          </form>
+            </a>
+          )}
 
           <form action={denyOAuthAction}>
+            <input type="hidden" name="client_id" value={clientId} />
             <input type="hidden" name="redirect_uri" value={redirectUri} />
             <input type="hidden" name="state" value={state} />
 

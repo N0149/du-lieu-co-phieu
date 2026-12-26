@@ -51,8 +51,31 @@ export default async function CangBienPage() {
   const ports = trafficData?.ports || summary?.port_authorities || []
   const stocks = summary?.stocks || []
   const allLiveCalls = summary?.recent_port_calls || []
-  // Bảo vệ payload tầng server: khách chưa đăng nhập chỉ nhận 8 dòng preview thay vì toàn bộ 1.393 chuyến (~648KB)
-  const safeLiveCalls = isLoggedIn ? allLiveCalls : allLiveCalls.slice(0, 8)
+  // Chỉ nhúng 25 dòng trang 1 (hoặc 8 dòng preview cho khách) vào SSR HTML thay vì 1.400 chuyến (~652KB);
+  // tìm kiếm/lọc/phân trang 1.400 chuyến nạp tức thì (<5ms) qua /api/maritime/port-calls
+  const safeLiveCalls = isLoggedIn ? allLiveCalls.slice(0, 25) : allLiveCalls.slice(0, 8)
+  const uniqueCallTickers = Array.from(
+    new Set(
+      allLiveCalls
+        .map((c: any) => (c?.stock_ticker ? String(c.stock_ticker).toUpperCase() : ''))
+        .filter(Boolean)
+    )
+  ).sort() as string[]
+
+  const vnNow = new Date(Date.now() + 7 * 3600 * 1000)
+  const todayIso = vnNow.toISOString().slice(0, 10)
+  let updatedLabel: string | null = null
+  if (summary?.generated_at) {
+    const dt = new Date(summary.generated_at)
+    if (!isNaN(dt.getTime())) {
+      const dd = String(dt.getDate()).padStart(2, '0')
+      const mm = String(dt.getMonth() + 1).padStart(2, '0')
+      const yyyy = dt.getFullYear()
+      const hh = String(dt.getHours()).padStart(2, '0')
+      const mi = String(dt.getMinutes()).padStart(2, '0')
+      updatedLabel = `${dd}/${mm}/${yyyy} ${hh}:${mi}`
+    }
+  }
   const kpis = summary?.kpis || {
     total_port_authorities: ports.length || 16,
     total_calls_30d: 15635,
@@ -92,9 +115,16 @@ export default async function CangBienPage() {
 
           {/* Hero Titles */}
           <div className="max-w-3xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-black text-teal-300 shadow-sm shadow-teal-500/10">
-              <Activity className="size-3.5 text-teal-400" />
-              <span>DỮ LIỆU VẬN HÀNH THỜI GIAN THỰC</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-black text-teal-300 shadow-sm shadow-teal-500/10">
+                <Activity className="size-3.5 text-teal-400" />
+                <span>DỮ LIỆU VẬN HÀNH THỜI GIAN THỰC</span>
+              </div>
+              {updatedLabel && (
+                <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-mono text-slate-300">
+                  Cập nhật: {updatedLabel}
+                </span>
+              )}
             </div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
               Cảng Biển &amp; Vận Tải Biển Việt Nam
@@ -225,7 +255,14 @@ export default async function CangBienPage() {
 
             {/* Section 2: Live Port Calls Table (Full Width) */}
             <section className="space-y-4">
-              <LivePortCallsTable calls={safeLiveCalls} trackedTickers={trackedTickers} />
+              <LivePortCallsTable
+                calls={safeLiveCalls}
+                trackedTickers={trackedTickers}
+                totalCount={isLoggedIn ? allLiveCalls.length : safeLiveCalls.length}
+                availableTickers={uniqueCallTickers}
+                serverPaginated={isLoggedIn}
+                todayIso={todayIso}
+              />
             </section>
 
             {/* Section 3: Port Authorities Summary (Collapsible) */}

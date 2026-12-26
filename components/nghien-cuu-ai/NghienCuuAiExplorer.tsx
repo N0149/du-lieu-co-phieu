@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { sanitizeHtml } from '@/lib/sanitize-html'
@@ -30,13 +31,25 @@ import {
 import type { NghienCuuAiReport, NghienCuuAiDetail, NghienCuuAiKpis } from '@/lib/nghien-cuu-ai-service'
 import { computeThreeEngineScore } from '@/lib/nghien-cuu-ai-scoring'
 import { ScoreSparkline } from './ScoreSparkline'
-import { DailyScoreComparePanel } from './DailyScoreComparePanel'
 import { ScoreUpdateTimeline } from './ScoreUpdateTimeline'
 import { useAuth } from '@/lib/use-auth'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 import { ProtectedReportContent } from '@/components/security/ProtectedReportContent'
 import { cn } from '@/lib/utils'
+
+// Lazy-load bảng so sánh đa mã (1.078 dòng) — chỉ tải JS khi hội viên VIP mở chế độ So sánh
+const DailyScoreComparePanel = dynamic(
+  () => import('./DailyScoreComparePanel').then((m) => m.DailyScoreComparePanel),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded-2xl border border-white/10 bg-[#1a1f2c] p-12 text-center text-xs text-[#9EACB9]">
+        Đang tải Biểu đồ so sánh điểm đa mã...
+      </div>
+    ),
+  }
+)
 
 interface Props {
   initialReports: NghienCuuAiReport[]
@@ -98,6 +111,9 @@ export function NghienCuuAiExplorer({
     () => initialReports.some((r) => r.currentScore != null || r.score != null)
   )
   const [loadingVipData, setLoadingVipData] = useState(false)
+  const [vipLoadError, setVipLoadError] = useState<string | null>(null)
+  const [vipRetryTick, setVipRetryTick] = useState(0)
+  const [refreshError, setRefreshError] = useState<string | null>(null)
   const [tradingDate, setTradingDate] = useState<string | null>(
     initialTradingDate ?? initialKpis.latestTradingDate ?? null
   )
@@ -147,32 +163,50 @@ export function NghienCuuAiExplorer({
     if (!isVip || hasVipPayload) return
     const controller = new AbortController()
     setLoadingVipData(true)
+    setVipLoadError(null)
     fetch('/api/nghien-cuu-ai?includeHistory=1', {
       signal: controller.signal,
       cache: 'no-store',
     })
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => null)
+          throw new Error(errBody?.error || `Máy chủ phản hồi lỗi HTTP ${res.status}`)
+        }
+        return res.json()
+      })
       .then((data) => {
-        if (!data || !Array.isArray(data.reports)) return
+        if (controller.signal.aborted) return
+        if (!data || !Array.isArray(data.reports)) {
+          throw new Error('Dữ liệu Nghiên cứu AI không hợp lệ')
+        }
         setReports(data.reports)
         if (data.kpis) setServerKpis(data.kpis)
         if (data.latestTradingDate) setTradingDate(data.latestTradingDate)
         if (data.fetchedAt) setFetchedAt(data.fetchedAt)
         if (data.isVipPayload) {
           setHasVipPayload(true)
+          setVipLoadError(null)
           setSortMode((prev) => (prev === 'date_desc' ? 'score_desc' : prev))
+        } else {
+          setVipLoadError('Phiên đăng nhập chưa đồng bộ quyền VIP. Vui lòng thử tải lại.')
         }
       })
       .catch((err) => {
         if (err?.name !== 'AbortError') {
           console.error('Lỗi nạp dữ liệu VIP Nghiên cứu AI:', err)
+          setVipLoadError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể nạp bảng điểm VIP lúc này. Vui lòng thử lại.'
+          )
         }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingVipData(false)
       })
     return () => controller.abort()
-  }, [isVip, hasVipPayload])
+  }, [isVip, hasVipPayload, vipRetryTick])
 
   // Nếu user không phải VIP nhưng URL có ?tier=super hoặc ?view=compare -> đưa về trạng thái an toàn
   useEffect(() => {
@@ -213,6 +247,7 @@ export function NghienCuuAiExplorer({
   const handleRefreshLivePrices = async () => {
     if (refreshing) return
     setRefreshing(true)
+    setRefreshError(null)
     try {
       const qs = new URLSearchParams()
       qs.set('includeHistory', isVip ? '1' : '0')
@@ -220,18 +255,26 @@ export function NghienCuuAiExplorer({
       const res = await fetch(`/api/nghien-cuu-ai?${qs.toString()}`, {
         cache: 'no-store',
       })
-      if (res.ok) {
-        const data = await res.json()
-        if (Array.isArray(data.reports)) {
-          setReports(data.reports)
-        }
-        if (data.kpis) setServerKpis(data.kpis)
-        if (data.latestTradingDate) setTradingDate(data.latestTradingDate)
-        if (data.fetchedAt) setFetchedAt(data.fetchedAt)
-        if (data.isVipPayload) setHasVipPayload(true)
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null)
+        throw new Error(errBody?.error || `Cập nhật giá thất bại (HTTP ${res.status})`)
+      }
+      const data = await res.json()
+      if (Array.isArray(data.reports)) {
+        setReports(data.reports)
+      }
+      if (data.kpis) setServerKpis(data.kpis)
+      if (data.latestTradingDate) setTradingDate(data.latestTradingDate)
+      if (data.fetchedAt) setFetchedAt(data.fetchedAt)
+      if (data.isVipPayload) {
+        setHasVipPayload(true)
+        setVipLoadError(null)
       }
     } catch (e) {
       console.error('Lỗi cập nhật giá theo ngày:', e)
+      setRefreshError(
+        e instanceof Error ? e.message : 'Không thể làm mới giá theo ngày. Vui lòng thử lại.'
+      )
     } finally {
       setRefreshing(false)
     }
@@ -1152,6 +1195,49 @@ export function NghienCuuAiExplorer({
           </div>
         )}
       </section>
+
+      {/* Thông báo lỗi nạp dữ liệu VIP / làm mới giá kèm nút Thử lại */}
+      {(vipLoadError || refreshError) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          <div className="flex items-center gap-2 min-w-0">
+            <ShieldAlert className="size-4 shrink-0 text-amber-400" />
+            <span className="truncate">
+              {vipLoadError
+                ? `Chưa nạp được bảng điểm VIP (${vipLoadError})`
+                : refreshError}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (vipLoadError) {
+                  setVipLoadError(null)
+                  setVipRetryTick((t) => t + 1)
+                } else {
+                  handleRefreshLivePrices()
+                }
+              }}
+              disabled={loadingVipData || refreshing}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-500/30 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={cn('size-3.5', (loadingVipData || refreshing) && 'animate-spin')} />
+              <span>Thử tải lại</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setVipLoadError(null)
+                setRefreshError(null)
+              }}
+              aria-label="Đóng thông báo lỗi"
+              className="rounded-lg p-1 text-amber-300/80 hover:bg-amber-500/20 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ═══ 3. NỘI DUNG CHÍNH: BIỂU ĐỒ SO SÁNH / THẺ / BẢNG XẾP HẠNG ═══ */}
       {viewMode === 'compare' && isVip ? (

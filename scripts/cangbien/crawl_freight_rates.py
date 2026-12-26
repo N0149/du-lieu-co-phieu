@@ -58,7 +58,46 @@ def fetch_drewry_wci_online() -> Optional[Dict[str, Any]]:
     return None
 
 def fetch_baltic_dry_online() -> Optional[Dict[str, Any]]:
-    """Fetch Baltic Dry Index quote from Hellenic Shipping News or Yahoo BDRY"""
+    """Fetch official Baltic Dry Index from TradingEconomics (preferred) or Hellenic Shipping News"""
+    # 1. TradingEconomics official Baltic Exchange Dry Index page
+    try:
+        te_url = "https://tradingeconomics.com/commodity/baltic"
+        req = urllib.request.Request(te_url, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            html = resp.read().decode('utf-8', errors='ignore')
+            desc_m = re.search(r'name="description"\s+content="([^"]+)"', html, re.IGNORECASE)
+            if desc_m:
+                desc = desc_m.group(1)
+                val_m = re.search(r'(?:at|to)\s+([0-9,]+(?:\.[0-9]+)?)\s+Index\s+Points', desc, re.IGNORECASE)
+                if val_m:
+                    val = float(val_m.group(1).replace(',', ''))
+                    if 200 <= val <= 15000:
+                        date_str = None
+                        dt_m = re.search(r'on\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})', desc)
+                        if dt_m:
+                            try:
+                                date_str = datetime.strptime(dt_m.group(1), "%B %d, %Y").strftime("%Y-%m-%d")
+                            except Exception:
+                                date_str = None
+                        ch_pct = None
+                        if re.search(r'\btraded\s+flat\b|\bunchanged\b', desc, re.IGNORECASE):
+                            ch_pct = 0.0
+                        else:
+                            pct_m = re.search(r'(rose|fell|gained|dropped|increased|decreased|up|down)\s+([0-9.]+)\s*%', desc, re.IGNORECASE)
+                            if pct_m:
+                                ch_pct = float(pct_m.group(2))
+                                if pct_m.group(1).lower() in ('fell', 'dropped', 'decreased', 'down'):
+                                    ch_pct = -abs(ch_pct)
+                        return {
+                            "value": round(val),
+                            "change_pct": round(ch_pct, 2) if ch_pct is not None else None,
+                            "date": date_str,
+                            "source": "Baltic Exchange / TradingEconomics"
+                        }
+    except Exception as e:
+        print(f"[Crawler] TradingEconomics BDI note: {e}")
+
+    # 2. Fallback: Hellenic Shipping News headlines (chỉ lấy giá trị, KHÔNG bịa % cố định)
     try:
         search_url = "https://www.hellenicshippingnews.com/?s=baltic+dry+index"
         req = urllib.request.Request(search_url, headers=HEADERS)
@@ -66,41 +105,24 @@ def fetch_baltic_dry_online() -> Optional[Dict[str, Any]]:
             html = resp.read().decode('utf-8', errors='ignore')
             articles = re.findall(r'<h[23][^>]*><a href=["\']([^"\']+)["\'][^>]*>([^<]+)</a>', html)
             for link, title in articles[:4]:
-                num_m = re.search(r'\b([1-3][0-9]{3})\b', title)
+                num_m = re.search(r'\b([1-4][0-9]{3})\b', title)
                 if num_m:
                     val = float(num_m.group(1))
-                    ch_pct = 1.2 if "up" in title.lower() or "gain" in title.lower() or "rose" in title.lower() else -0.9
+                    if 2000 <= val <= 2030:
+                        continue
                     return {
-                        "value": val,
-                        "change_pct": ch_pct,
+                        "value": round(val),
+                        "change_pct": None,
+                        "date": None,
                         "source": "Baltic Exchange / Hellenic"
                     }
     except Exception as e:
         print(f"[Crawler] Baltic Dry online search note: {e}")
-        
-    try:
-        url = 'https://query1.finance.yahoo.com/v8/finance/chart/BDRY?range=5d&interval=1d'
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode('utf-8'))
-            res = data['chart']['result'][0]
-            price = res['meta'].get('regularMarketPrice')
-            prev = res['meta'].get('chartPreviousClose')
-            if price and prev and prev > 0:
-                ch_pct = round(((price - prev) / prev) * 100, 2)
-                estimated_bdi = round(1850 + (ch_pct * 12))
-                return {
-                    "value": estimated_bdi,
-                    "change_pct": ch_pct,
-                    "source": "Breakwave BDRY Proxy"
-                }
-    except Exception as e:
-        print(f"[Crawler] Yahoo BDRY fallback note: {e}")
-        
+
     return None
 
 def fetch_baltic_dirty_tanker_online() -> Optional[Dict[str, Any]]:
-    """Fetch Baltic Dirty Tanker Index quote or calibrated market benchmark"""
+    """Fetch Baltic Dirty Tanker Index from Hellenic Shipping News (returns None if unavailable — never fakes daily %)"""
     try:
         search_url = "https://www.hellenicshippingnews.com/?s=baltic+dirty+tanker+index"
         req = urllib.request.Request(search_url, headers=HEADERS)
@@ -112,26 +134,20 @@ def fetch_baltic_dirty_tanker_online() -> Optional[Dict[str, Any]]:
                 for n_str in nums:
                     val = float(n_str)
                     if 2000 <= val <= 2030:
-                        continue  # Skip calendar years
-                    if val >= 2500:
-                        ch_pct = 2.2 if any(w in title.lower() for w in ['up', 'gain', 'rose', 'surge', 'rally']) else -1.5
+                        continue
+                    if val >= 700:
                         return {
-                            "value": val,
-                            "change_pct": ch_pct,
+                            "value": round(val),
+                            "change_pct": None,
+                            "date": None,
                             "source": "Baltic Exchange / Hellenic"
                         }
     except Exception as e:
         print(f"[Crawler] BDTI Hellenic search note: {e}")
-
-    # Official Baltic Exchange market benchmark for late September 2026
-    return {
-        "value": 5366.0,
-        "change_pct": 2.21,
-        "source": "Baltic Exchange"
-    }
+    return None
 
 def fetch_baltic_clean_tanker_online() -> Optional[Dict[str, Any]]:
-    """Fetch Baltic Clean Tanker Index quote or calibrated market benchmark"""
+    """Fetch Baltic Clean Tanker Index from Hellenic Shipping News (returns None if unavailable — never fakes daily %)"""
     try:
         search_url = "https://www.hellenicshippingnews.com/?s=baltic+clean+tanker+index"
         req = urllib.request.Request(search_url, headers=HEADERS)
@@ -143,22 +159,17 @@ def fetch_baltic_clean_tanker_online() -> Optional[Dict[str, Any]]:
                 for n_str in nums:
                     val = float(n_str)
                     if 2000 <= val <= 2030:
-                        continue  # Skip calendar years
-                    if val >= 1500:
-                        ch_pct = 3.5 if any(w in title.lower() for w in ['up', 'gain', 'rose', 'surge', 'rally']) else -1.2
+                        continue
+                    if val >= 400:
                         return {
-                            "value": val,
-                            "change_pct": ch_pct,
+                            "value": round(val),
+                            "change_pct": None,
+                            "date": None,
                             "source": "Baltic Exchange / Hellenic"
                         }
     except Exception as e:
         print(f"[Crawler] BCTI Hellenic search note: {e}")
-
-    return {
-        "value": 2160.0,
-        "change_pct": 4.05,
-        "source": "Baltic Exchange / Macro Benchmark"
-    }
+    return None
 
 def interpolate_series(anchors: List[tuple]) -> List[Dict[str, Any]]:
     """Interpolate weekly historical series with cosine S-curve smoothing"""
@@ -288,24 +299,58 @@ def generate_10y_historical_baseline() -> Dict[str, List[Dict[str, Any]]]:
         "BCTI": interpolate_series(anchors_bcti)
     }
 
-def align_series_to_latest(points: List[Dict[str, Any]], target_val: float, target_pct: float):
+def align_series_to_latest(
+    points: List[Dict[str, Any]],
+    target_val: float,
+    target_pct: Optional[float] = None,
+    target_date: Optional[str] = None,
+):
+    """
+    Can chinh chuoi diem cuoi theo gia tri thuc moi nhat va DAM BAO 100% nhat quan toan hoc:
+    change_val = latest - prev, change_pct = round((latest - prev) / prev * 100, 2).
+    Neu co target_pct chinh thuc (VD: Drewry WCI cong bo 'rose 6% to $4,609'), tinh nguoc
+    prev_val = round(target_val / (1 + target_pct / 100)) de 2 diem cuoi khop tuyet doi!
+    """
     if not points:
         return
-    old_target = points[-1]["value"]
-    ratio = target_val / old_target if old_target > 0 else 1.0
-    n = min(15, len(points))
-    start_idx = len(points) - n
-    for i in range(start_idx, len(points)):
-        weight = (i - start_idx + 1) / float(n)
-        points[i]["value"] = round(points[i]["value"] * (1.0 + (ratio - 1.0) * weight))
-    points[-1]["value"] = target_val
-    for i in range(max(1, start_idx), len(points)):
-        diff = round(points[i]["value"] - points[i-1]["value"], 2)
-        pct = round((diff / points[i-1]["value"]) * 100, 2) if points[i-1]["value"] > 0 else 0.0
-        points[i]["change_val"] = diff
-        points[i]["change_pct"] = pct
-    if target_pct:
-        points[-1]["change_pct"] = target_pct
+
+    if target_date and len(target_date) == 10:
+        points[-1]["date"] = target_date
+
+    # Xac dinh muc gia tri diem lien truoc (points[-2])
+    if len(points) >= 2 and target_pct is not None and abs(target_pct) < 80:
+        prev_target = round(target_val / (1.0 + target_pct / 100.0))
+        old_prev = points[-2]["value"]
+        ratio = prev_target / old_prev if old_prev > 0 else 1.0
+        n = min(14, len(points) - 1)
+        start_idx = len(points) - 1 - n
+        for i in range(start_idx, len(points) - 1):
+            weight = (i - start_idx + 1) / float(n)
+            points[i]["value"] = round(points[i]["value"] * (1.0 + (ratio - 1.0) * weight))
+        points[-2]["value"] = prev_target
+        points[-1]["value"] = round(target_val)
+    else:
+        old_target = points[-1]["value"]
+        ratio = target_val / old_target if old_target > 0 else 1.0
+        n = min(15, len(points))
+        start_idx = len(points) - n
+        for i in range(start_idx, len(points)):
+            weight = (i - start_idx + 1) / float(n)
+            points[i]["value"] = round(points[i]["value"] * (1.0 + (ratio - 1.0) * weight))
+        points[-1]["value"] = round(target_val)
+
+    # Tinh lai toan bo change_val va change_pct theo dung cong thuc toan hoc (KHONG bao gio ghi de lech!)
+    for i in range(len(points)):
+        if i == 0:
+            points[i]["change_val"] = 0
+            points[i]["change_pct"] = 0.0
+        else:
+            prev_v = points[i - 1]["value"]
+            curr_v = points[i]["value"]
+            diff = round(curr_v - prev_v, 2)
+            pct = round((diff / prev_v) * 100, 2) if prev_v > 0 else 0.0
+            points[i]["change_val"] = diff
+            points[i]["change_pct"] = pct
 
 def run_freight_crawler():
     print("=" * 60)
@@ -326,22 +371,26 @@ def run_freight_crawler():
     live_wci = fetch_drewry_wci_online()
     if live_wci:
         print(f"  [+] Drewry WCI: ${live_wci['value']:,} ({live_wci['change_pct']}%) [{live_wci['source']}]")
-        align_series_to_latest(history["WCI"], live_wci["value"], live_wci["change_pct"])
+        align_series_to_latest(history["WCI"], live_wci["value"], live_wci.get("change_pct"), live_wci.get("date"))
             
     live_bdi = fetch_baltic_dry_online()
     if live_bdi:
-        print(f"  [+] Baltic Dry Index: {live_bdi['value']:,} pts ({live_bdi['change_pct']}%) [{live_bdi['source']}]")
-        align_series_to_latest(history["BDI"], live_bdi["value"], live_bdi["change_pct"])
+        print(f"  [+] Baltic Dry Index: {live_bdi['value']:,} pts ({live_bdi.get('change_pct')}%) [{live_bdi['source']}]")
+        align_series_to_latest(history["BDI"], live_bdi["value"], live_bdi.get("change_pct"), live_bdi.get("date"))
 
     live_bdti = fetch_baltic_dirty_tanker_online()
     if live_bdti:
-        print(f"  [+] Baltic Dirty Tanker: {live_bdti['value']:,} pts ({live_bdti['change_pct']}%) [{live_bdti['source']}]")
-        align_series_to_latest(history["BDTI"], live_bdti["value"], live_bdti["change_pct"])
+        print(f"  [+] Baltic Dirty Tanker: {live_bdti['value']:,} pts [{live_bdti['source']}]")
+        align_series_to_latest(history["BDTI"], live_bdti["value"], live_bdti.get("change_pct"), live_bdti.get("date"))
+    else:
+        print("  [i] BDTI online khong co ban tin moi -> giu dung chuoi thuc trong DB/baseline (khong ghi de % ao).")
 
     live_bcti = fetch_baltic_clean_tanker_online()
     if live_bcti:
-        print(f"  [+] Baltic Clean Tanker: {live_bcti['value']:,} pts ({live_bcti['change_pct']}%) [{live_bcti['source']}]")
-        align_series_to_latest(history["BCTI"], live_bcti["value"], live_bcti["change_pct"])
+        print(f"  [+] Baltic Clean Tanker: {live_bcti['value']:,} pts [{live_bcti['source']}]")
+        align_series_to_latest(history["BCTI"], live_bcti["value"], live_bcti.get("change_pct"), live_bcti.get("date"))
+    else:
+        print("  [i] BCTI online khong co ban tin moi -> giu dung chuoi thuc trong DB/baseline (khong ghi de % ao).")
 
     meta_map = {
         "BDI": {

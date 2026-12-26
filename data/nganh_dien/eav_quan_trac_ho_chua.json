@@ -1,6 +1,9 @@
 {
-  "source": "https://hochuathuydien.evn.com.vn/ & EAV (Tháng 11/2026)",
-  "updatedAt": "2026-12-25T21:49:12.814364",
+  "source": "EVN / EAV (Dữ liệu tham chiếu cuối mùa lũ 11/2026)",
+  "isLive": false,
+  "dataDate": "11/2026",
+  "sourceNote": "Cổng quan trắc hồ chứa trực tuyến EVN hiện yêu cầu xác thực nội bộ — số liệu bên dưới là mốc tham chiếu cuối mùa tích nước (11/2026).",
+  "updatedAt": "2026-11-30T17:00:00",
   "totalReservoirs": 16,
   "reservoirs": [
     {

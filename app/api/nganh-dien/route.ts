@@ -197,21 +197,26 @@ export async function GET(request: NextRequest) {
         stocks: bundle.stocks,
         reservoirs: bundle.reservoirs,
         reservoirsUpdatedAt: bundle.reservoirsUpdatedAt,
+        reservoirsMeta: bundle.reservoirsMeta,
         smp: bundle.smp,
         smpUpdatedAt: bundle.smpUpdatedAt,
+        smpMeta: bundle.smpMeta,
         fuelDistribution: bundle.fuelDistribution,
         ownerDistribution: bundle.ownerDistribution,
         systemSummary: bundle.systemSummary,
+        dailyHistory: bundle.dailyHistory,
+        inputCommodities: bundle.inputCommodities,
         avoidedCostAct: bundle.avoidedCostAct,
         regulations: bundle.regulations,
       },
       { headers: PRIVATE_CACHE_HEADERS },
     );
   } catch (error) {
+    console.error('[api/nganh-dien] GET error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: 'Lỗi máy chủ khi tải dữ liệu ngành điện. Vui lòng thử lại.',
       },
       { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } },
     );
@@ -254,21 +259,26 @@ export async function POST(request: NextRequest) {
         stocks: bundle.stocks,
         reservoirs: bundle.reservoirs,
         reservoirsUpdatedAt: bundle.reservoirsUpdatedAt,
+        reservoirsMeta: bundle.reservoirsMeta,
         smp: bundle.smp,
         smpUpdatedAt: bundle.smpUpdatedAt,
+        smpMeta: bundle.smpMeta,
         fuelDistribution: bundle.fuelDistribution,
         ownerDistribution: bundle.ownerDistribution,
         systemSummary: bundle.systemSummary,
+        dailyHistory: bundle.dailyHistory,
+        inputCommodities: bundle.inputCommodities,
         avoidedCostAct: bundle.avoidedCostAct,
         regulations: bundle.regulations,
       },
       { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } },
     );
   } catch (error) {
+    console.error('[api/nganh-dien] POST error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: 'Lỗi máy chủ khi đồng bộ dữ liệu ngành điện. Vui lòng thử lại.',
       },
       { status: 500, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } },
     );

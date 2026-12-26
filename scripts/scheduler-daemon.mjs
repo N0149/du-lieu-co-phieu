@@ -30,9 +30,15 @@ let lastRunPriceChangesDate = "";
 let lastRunScreenerDate = "";
 let lastRunInsiderDate1206 = "";
 let lastRunInsiderDate1836 = "";
+let lastRunDisclosures0930 = "";
 let lastRunDisclosures1200 = "";
+let lastRunDisclosures1430 = "";
+let lastRunDisclosures1645 = "";
 let lastRunDisclosures1800 = "";
 let lastRunDisclosures2030 = "";
+let lastRunEarningsDeltaKey = "";
+let lastRunEarningsNightBatch = "";
+let lastRunBusinessPlansWeek = "";
 let lastRunReports2000 = "";
 let lastRunFunds2100 = "";
 let lastRunShareholdersMonth = "";
@@ -83,6 +89,75 @@ function runCommand(cmd, taskName) {
 
 function checkAndRunSchedule() {
   const { dateStr, monthStr, monthNum, dayOfMonth, dayOfWeek, hours, minutes } = getVnNowParts();
+
+  // Nhận diện mùa cao điểm BCTC: Tháng 1–2 (Q4 & Kiểm toán), 4–5 (Q1), 7–8 (Q2), 10–11 (Q3), và từ 26/12 (đón sớm Q4)
+  const isEarningsSeason =
+    monthNum === 1 ||
+    monthNum === 2 ||
+    monthNum === 4 ||
+    monthNum === 5 ||
+    monthNum === 7 ||
+    monthNum === 8 ||
+    monthNum === 10 ||
+    monthNum === 11 ||
+    (monthNum === 12 && dayOfMonth >= 26);
+
+  // 0a. MÙA BCTC — Quét vét theo lô nhỏ (tối đa 250 mã chưa có số) lúc 01:30 sáng thấp điểm (concurrency=2, không nghẽn mạng)
+  if (isEarningsSeason && hours === 1 && minutes === 30 && lastRunEarningsNightBatch !== dateStr) {
+    lastRunEarningsNightBatch = dateStr;
+    runCommand(
+      "node scripts/sync-earnings-smart.mjs --mode=missing-batch --limit=250 --concurrency=2 --delay=220 --rebuild-screener",
+      "QUÉT VÉT BCTC MÙA BÁO CÁO (01:30 SÁNG · LÔ 250 MÃ AN TOÀN)"
+    );
+  }
+
+  // 0b. MÙA BCTC — Tăng cường quét CBTT 3 Sàn thêm 3 khung giờ vàng nộp BCTC: 09:30, 14:30, 16:45
+  if (isEarningsSeason && hours === 9 && minutes === 30 && lastRunDisclosures0930 !== dateStr) {
+    lastRunDisclosures0930 = dateStr;
+    runCommand("node scripts/sync-disclosures.mjs", "CÔNG BỐ THÔNG TIN 3 SÀN MÙA BCTC (09:30 SÁNG)");
+  }
+  if (isEarningsSeason && hours === 14 && minutes === 30 && lastRunDisclosures1430 !== dateStr) {
+    lastRunDisclosures1430 = dateStr;
+    runCommand("node scripts/sync-disclosures.mjs", "CÔNG BỐ THÔNG TIN 3 SÀN MÙA BCTC (14:30 CHIỀU)");
+  }
+  if (isEarningsSeason && hours === 16 && minutes === 45 && lastRunDisclosures1645 !== dateStr) {
+    lastRunDisclosures1645 = dateStr;
+    runCommand("node scripts/sync-disclosures.mjs", "CÔNG BỐ THÔNG TIN 3 SÀN MÙA BCTC (16:45 SAU PHIÊN)");
+  }
+
+  // 0c. MÙA BCTC — Đánh tỉa DELTA thông minh (chỉ cào đúng mã vừa ra CBTT/PDF, ~10-25s/lượt, không bao giờ nghẽn mạng)
+  // Chạy sau các khung CBTT đúng 8 phút: 09:38, 12:08, 14:38, 16:53, 18:08, 20:38 (ngoài mùa chỉ chạy 1 lần lúc 20:38)
+  const deltaSlots = isEarningsSeason
+    ? [
+        { h: 9, m: 38, rebuild: false },
+        { h: 12, m: 8, rebuild: false },
+        { h: 14, m: 38, rebuild: false },
+        { h: 16, m: 53, rebuild: true },
+        { h: 18, m: 8, rebuild: false },
+        { h: 20, m: 38, rebuild: true },
+      ]
+    : [{ h: 20, m: 38, rebuild: true }];
+
+  for (const slot of deltaSlots) {
+    const slotKey = `${dateStr}-${slot.h}:${slot.m}`;
+    if (hours === slot.h && minutes === slot.m && lastRunEarningsDeltaKey !== slotKey) {
+      lastRunEarningsDeltaKey = slotKey;
+      const rebuildFlag = slot.rebuild ? " --rebuild-screener" : "";
+      runCommand(
+        `node scripts/sync-earnings-smart.mjs --mode=delta --concurrency=2 --delay=200${rebuildFlag}`,
+        `ĐỒNG BỘ DELTA BCTC MÃ MỚI RA (${String(slot.h).padStart(2, "0")}:${String(slot.m).padStart(2, "0")})`
+      );
+    }
+  }
+
+  // 0d. Kế hoạch Kinh doanh (ĐHĐCĐ): Thứ 7 hàng tuần lúc 03:00 sáng (thấp điểm)
+  if (dayOfWeek === 6 && hours === 3 && minutes === 0 && lastRunBusinessPlansWeek !== dateStr) {
+    lastRunBusinessPlansWeek = dateStr;
+    runCommand(
+      "node scripts/crawl-business-plans.mjs",
+      "KẾ HOẠCH KINH DOANH ĐHĐCĐ TOÀN THỊ TRƯỜNG (THỨ 7 · 03:00)"
+    );
+  }
 
   // 0. Dữ liệu Ngành Điện NSMO & Hồ chứa EAV: 07:30 sáng hàng ngày
   if (hours === 7 && minutes === 30 && lastRunPowerDataDate0730 !== dateStr) {
@@ -218,7 +293,11 @@ console.log("   🚀 MARKET DATA SCHEDULER DAEMON ĐANG HOẠT ĐỘNG (GMT+7)")
 console.log("===================================================================");
 console.log(" Lịch trình đã thiết lập:");
 console.log("   • 07:30 hàng ngày           : Đồng bộ Ngành Điện NSMO & 16 Hồ chứa EAV");
-console.log("   • 12:00 / 18:00 / 20:30     : Cập nhật Công bố thông tin 3 Sàn");
+console.log("   • MÙA BCTC (T1-2/4-5/7-8/10-11): CBTT 6 lần/ngày (09:30/12:00/14:30/16:45/18:00/20:30)");
+console.log("   • MÙA BCTC (Đánh tỉa Delta) : +8 phút sau CBTT chỉ cào mã mới ra (0 nghẽn mạng)");
+console.log("   • MÙA BCTC (01:30 sáng)     : Quét vét tối đa 250 mã chưa có số (thấp điểm)");
+console.log("   • Thứ 7 03:00 sáng          : Cập nhật Kế hoạch Kinh doanh ĐHĐCĐ");
+console.log("   • 12:00 / 18:00 / 20:30     : Cập nhật Công bố thông tin 3 Sàn (ngày thường)");
 console.log("   • 12:06 / 18:36 hàng ngày   : Cập nhật Giao dịch nội bộ");
 console.log("   • 15:15 T2-T6               : Chốt Sổ lệnh đóng cửa & Khớp lệnh 3 Sàn (EOD)");
 console.log("   • 15:35 hàng ngày           : Đồng bộ Nến kỹ thuật EOD");

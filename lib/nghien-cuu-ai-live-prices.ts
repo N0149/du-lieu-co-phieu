@@ -260,7 +260,8 @@ async function fetchSingle24hMoneyQuote(symbol: string): Promise<DailyQuoteSnaps
 }
 
 /**
- * Lấy chuỗi giá đóng cửa 1D từ Entrade (với fallback VNDirect -> Local JSON)
+ * Lấy chuỗi giá đóng cửa 1D từ RAM cache -> Disk snapshot (0ms, làm mới nền) -> Entrade / VNDirect.
+ * Không bao giờ chặn request HTTP của người dùng khi ổ đĩa đã có dữ liệu lịch sử (trừ khi forceRefresh=true).
  */
 export async function fetchDailyCloseHistory(
   symbol: string,
@@ -272,18 +273,30 @@ export async function fetchDailyCloseHistory(
 
   const now = Date.now()
   const vnNow = getVnTimeInfo(now)
+  const bgKey = `${sym}:${calendarDays}`
   const cached = historyCache.get(sym)
-  if (!forceRefresh && cached) {
-    if (cached.expiresAt > now) {
-      return cached.points
-    }
-    if (!isHistoryHardExpired(cached, now, vnNow)) {
-      // Stale-While-Revalidate trong RAM: chỉ dùng khi dữ liệu chưa quá ngưỡng hard-expiry
-      const bgKey = `${sym}:${calendarDays}`
+  if (!forceRefresh && cached && cached.points.length > 0) {
+    if (cached.expiresAt <= now || isHistoryHardExpired(cached, now, vnNow)) {
       if (!inFlightHistoryByKey.has(bgKey)) {
         void fetchDailyCloseHistory(sym, calendarDays, true).catch(() => {})
       }
-      return cached.points
+    }
+    return cached.points
+  }
+
+  // Fast-path 0ms cho VPS khi cold start RAM: trả ngay lịch sử từ data/price_history/{SYM}.json và làm mới nền từ Entrade
+  if (!forceRefresh) {
+    const localPts = readLocalDailyHistory(sym, 65)
+    if (localPts.length > 0) {
+      historyCache.set(sym, {
+        points: localPts,
+        fetchedAtMs: 0,
+        expiresAt: now + 30_000, // Cache ngắn 30s trong lúc chờ background fetch ghi đè
+      })
+      if (!inFlightHistoryByKey.has(bgKey)) {
+        void fetchDailyCloseHistory(sym, calendarDays, true).catch(() => {})
+      }
+      return localPts
     }
   }
 
@@ -483,17 +496,34 @@ export async function fetchAllResearchQuotes(
 
   for (const sym of unique) {
     const cached = quoteBatchCache.get(sym)
-    if (!forceRefresh && cached && !isQuoteHardExpired(cached, now, vnNow)) {
+    if (!forceRefresh && cached) {
       result.set(sym, cached.data)
-      if (cached.expiresAt <= now) {
+      if (cached.expiresAt <= now || isQuoteHardExpired(cached, now, vnNow)) {
         staleToRevalidate.push(sym)
       }
-    } else {
-      toFetch.push(sym)
+      continue
     }
+
+    // Fast-path 0ms cho VPS khi cold start RAM: trả ngay snapshot giá đĩa (nghien_cuu_ai_live_prices.json)
+    // và xếp lịch làm mới nền từ 24hMoney thay vì chặn HTTP request chờ 121 cuộc gọi mạng!
+    if (!forceRefresh) {
+      const diskFallback = fallbackMap.get(sym)
+      if (diskFallback) {
+        result.set(sym, diskFallback)
+        quoteBatchCache.set(sym, {
+          data: diskFallback,
+          fetchedAtMs: 0,
+          expiresAt: now + 30_000,
+        })
+        staleToRevalidate.push(sym)
+        continue
+      }
+    }
+
+    toFetch.push(sym)
   }
 
-  // Stale-While-Revalidate trong RAM: trả ngay giá đang có trong 1ms khi chưa chạm ngưỡng hard-expiry và làm mới ngầm ở background
+  // Stale-While-Revalidate trong nền: trả ngay dữ liệu RAM/Disk trong <10ms và cập nhật 24hMoney ở background
   if (staleToRevalidate.length > 0) {
     const unqueued = staleToRevalidate.filter((sym) => !inFlightQuoteBySymbol.has(sym))
     if (unqueued.length > 0) {
@@ -580,7 +610,8 @@ export async function fetchAllResearchQuotes(
 }
 
 /**
- * Tải chuỗi lịch sử giá đóng cửa theo ngày cho nhiều mã cùng lúc (kèm ghép phiên live mới nhất nếu chưa có trong nến ngày)
+ * Tải chuỗi lịch sử giá đóng cửa theo ngày cho nhiều mã cùng lúc (kèm ghép phiên live mới nhất nếu chưa có trong nến ngày).
+ * Tối ưu VPS: khi forceRefresh=false, trả ngay RAM/Disk snapshot (<10ms) và xếp lịch làm mới nền có giới hạn concurrency (8 luồng).
  */
 export async function fetchBatchDailyCloseHistories(
   tickers: string[],
@@ -592,11 +623,14 @@ export async function fetchBatchDailyCloseHistories(
     new Set(tickers.map((t) => t.toUpperCase().trim()).filter((t) => t && t !== 'MACRO'))
   )
 
-  const histories = await runWithConcurrency(unique, LIVE_FETCH_CONCURRENCY, async (sym) => {
-    const pts = await fetchDailyCloseHistory(sym, calendarDays, forceRefresh)
-    const cloned = pts.map((p) => ({ ...p }))
+  const now = Date.now()
+  const vnNow = getVnTimeInfo(now)
+  const result = new Map<string, DailyClosePoint[]>()
+  const toFetchNow: string[] = []
+  const toRefreshBg: string[] = []
 
-    // Nếu 24hMoney đã có giá phiên hôm nay (hoặc mới hơn điểm cuối của nến), cập nhật / nối thêm vào cuối chuỗi
+  const appendLiveQuote = (sym: string, pts: DailyClosePoint[]): DailyClosePoint[] => {
+    const cloned = pts.map((p) => ({ ...p }))
     const q = liveQuotes?.get(sym)
     if (q && q.price > 0 && q.tradingDateIso) {
       const last = cloned[cloned.length - 1]
@@ -606,8 +640,54 @@ export async function fetchBatchDailyCloseHistories(
         last.close = q.price
       }
     }
-    return [sym, cloned] as const
-  })
+    return cloned
+  }
 
-  return new Map(histories)
+  for (const sym of unique) {
+    if (!forceRefresh) {
+      const cached = historyCache.get(sym)
+      if (cached && cached.points.length > 0) {
+        result.set(sym, appendLiveQuote(sym, cached.points))
+        if (cached.expiresAt <= now || isHistoryHardExpired(cached, now, vnNow)) {
+          toRefreshBg.push(sym)
+        }
+        continue
+      }
+
+      const localPts = readLocalDailyHistory(sym, 65)
+      if (localPts.length > 0) {
+        historyCache.set(sym, {
+          points: localPts,
+          fetchedAtMs: 0,
+          expiresAt: now + 30_000,
+        })
+        result.set(sym, appendLiveQuote(sym, localPts))
+        toRefreshBg.push(sym)
+        continue
+      }
+    }
+    toFetchNow.push(sym)
+  }
+
+  // Làm mới nền có kiểm soát concurrency (tối đa 8 luồng) để không nghẽn socket VPS
+  if (toRefreshBg.length > 0) {
+    const unqueued = toRefreshBg.filter((sym) => !inFlightHistoryByKey.has(`${sym}:${calendarDays}`))
+    if (unqueued.length > 0) {
+      void runWithConcurrency(unqueued, 8, (sym) =>
+        fetchDailyCloseHistory(sym, calendarDays, true).catch(() => [])
+      ).catch(() => {})
+    }
+  }
+
+  if (toFetchNow.length > 0) {
+    const fetched = await runWithConcurrency(toFetchNow, LIVE_FETCH_CONCURRENCY, async (sym) => {
+      const pts = await fetchDailyCloseHistory(sym, calendarDays, forceRefresh)
+      return [sym, appendLiveQuote(sym, pts)] as const
+    })
+    for (const [sym, pts] of fetched) {
+      result.set(sym, pts)
+    }
+  }
+
+  return result
 }

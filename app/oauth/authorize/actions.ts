@@ -1,62 +1,40 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { createAuthCode, getClient } from '@/lib/mcp/oauth'
+import { createAuthCode, isTrustedOAuthRedirectUri } from '@/lib/mcp/oauth'
 import { resolveCurrentMcpUser } from '@/lib/mcp/vip-status'
 
-function isValidRedirectUri(redirectUri: string, clientId: string): boolean {
-  if (!redirectUri) return false
-  try {
-    const target = new URL(redirectUri)
-    // Chỉ cho phép giao thức http(s)
-    if (target.protocol !== 'https:' && target.protocol !== 'http:') {
-      return false
-    }
-    // Chỉ cho phép http trên localhost
-    if (target.protocol === 'http:' && target.hostname !== 'localhost' && target.hostname !== '127.0.0.1') {
-      return false
-    }
-
-    const client = getClient(clientId)
-    // Nếu client có danh sách redirect_uris đăng ký sẵn -> Phải khớp domain/origin
-    if (client && client.redirect_uris && client.redirect_uris.length > 0) {
-      return client.redirect_uris.some((allowed) => {
-        try {
-          const allowedUrl = new URL(allowed)
-          return target.origin === allowedUrl.origin
-        } catch {
-          return false
-        }
-      })
-    }
-    return true
-  } catch {
-    return false
-  }
-}
-
 export async function approveOAuthAction(formData: FormData) {
-  const clientId = (formData.get('client_id') as string) || 'gemini'
+  const clientId = (formData.get('client_id') as string) || ''
   const redirectUri = (formData.get('redirect_uri') as string) || ''
   const state = (formData.get('state') as string) || ''
   const codeChallenge = (formData.get('code_challenge') as string) || ''
   const codeChallengeMethod = (formData.get('code_challenge_method') as string) || 'S256'
 
-  if (!isValidRedirectUri(redirectUri, clientId)) {
-    console.warn(`[OAuth Security] Chặn redirect_uri không hợp lệ hoặc không thuộc client: "${redirectUri}"`)
+  if (!isTrustedOAuthRedirectUri(redirectUri, clientId)) {
+    console.warn(`[OAuth Security] Chặn redirect_uri không hợp lệ hoặc không thuộc whitelist: "${redirectUri}"`)
     redirect('/')
   }
 
+  // BẮT BUỘC đăng nhập trước khi cấp quyền OAuth (chặn tuyệt đối cấp token guest vô hạn)
   const user = await resolveCurrentMcpUser()
-  const userId = user?.userId || `mcp_user_${Date.now()}`
-  const email = user?.email || 'guest@dulieudautu.com'
+  if (!user || !user.userId || !user.email) {
+    const returnParams = new URLSearchParams()
+    if (clientId) returnParams.set('client_id', clientId)
+    if (redirectUri) returnParams.set('redirect_uri', redirectUri)
+    if (state) returnParams.set('state', state)
+    if (codeChallenge) returnParams.set('code_challenge', codeChallenge)
+    if (codeChallengeMethod) returnParams.set('code_challenge_method', codeChallengeMethod)
+    const nextPath = `/oauth/authorize?${returnParams.toString()}`
+    redirect(`/auth/google?next=${encodeURIComponent(nextPath)}`)
+  }
 
-  const isVip = Boolean(user?.isVip)
+  const isVip = Boolean(user.isVip)
   const scope = isVip ? 'mcp mcp:vip' : 'mcp'
 
   const code = createAuthCode({
-    userId,
-    email,
+    userId: user.userId,
+    email: user.email,
     clientId,
     redirectUri,
     codeChallenge,
@@ -74,11 +52,11 @@ export async function approveOAuthAction(formData: FormData) {
 }
 
 export async function denyOAuthAction(formData: FormData) {
-  const clientId = (formData.get('client_id') as string) || 'gemini'
+  const clientId = (formData.get('client_id') as string) || ''
   const redirectUri = (formData.get('redirect_uri') as string) || ''
   const state = (formData.get('state') as string) || ''
 
-  if (!isValidRedirectUri(redirectUri, clientId)) {
+  if (!isTrustedOAuthRedirectUri(redirectUri, clientId)) {
     redirect('/')
   }
 

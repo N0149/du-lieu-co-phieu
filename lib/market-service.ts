@@ -232,12 +232,13 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
           }
         })
 
-      // Bổ sung 4 mặt hàng chu kỳ quan trọng có dữ liệu live thật từ Yahoo Finance (HRC, Quặng sắt, Ngô, Đậu tương)
-      const [hrcQuote, ironQuote, cornQuote, soyQuote] = await Promise.all([
+      // Bổ sung 4 mặt hàng chu kỳ quan trọng + Lợi suất TPCP Mỹ 10Y (^TNX) từ Yahoo Finance
+      const [hrcQuote, ironQuote, cornQuote, soyQuote, us10yQuote] = await Promise.all([
         fetchYahooFuturesQuote('HRC=F'),
         fetchYahooFuturesQuote('TIO=F'),
         fetchYahooFuturesQuote('ZC=F'),
         fetchYahooFuturesQuote('ZS=F'),
+        fetchYahooFuturesQuote('^TNX'),
       ])
 
       const extraLiveSpecs: Array<{
@@ -304,8 +305,8 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
         }
       }
 
-      // 3. Change Rate (Tỷ giá)
-      const changeRate = (d.change_rate || []).slice(0, 14).map((item: any, idx: number) => {
+      // 3. Change Rate (Tỷ giá & Lợi suất TPCP Mỹ 10Y)
+      const changeRate: MarketItem[] = (d.change_rate || []).slice(0, 14).map((item: any, idx: number) => {
         const changeNum = Number(item.change_price ?? item.change ?? 0)
         const rawPrice = item.Last ?? item.last_price
         const numPrice = typeof rawPrice === 'string' ? parseFloat(rawPrice.replace(/,/g, '')) : Number(rawPrice)
@@ -326,6 +327,24 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
           direction: changeNum > 0 ? 'up' : changeNum < 0 ? 'down' : 'flat',
         }
       })
+
+      if (us10yQuote && !changeRate.some((r) => r.id === 'us10y')) {
+        const us10yItem: MarketItem = {
+          id: 'us10y',
+          symbol: '^TNX',
+          market: 'US10Y',
+          name: 'Lợi suất TPCP Mỹ 10Y',
+          fullName: 'US 10-Year Treasury Yield (%)',
+          price: `${us10yQuote.price.toFixed(2)}%`,
+          change: formatChange(us10yQuote.change),
+          percent: formatPercent(us10yQuote.changePercent),
+          date: us10yQuote.tradeDate ? formatDate(us10yQuote.tradeDate) : '—',
+          direction: us10yQuote.change > 0 ? 'up' : us10yQuote.change < 0 ? 'down' : 'flat',
+        }
+        // Đặt ngay sau DXY (US Dollar Index) để dễ theo dõi cùng USD/VND
+        const insertAt = changeRate.length > 0 ? 1 : 0
+        changeRate.splice(insertAt, 0, us10yItem)
+      }
 
       // 4. Gold Price (Giá vàng)
       const goldPrice = (d.gold_price || [])

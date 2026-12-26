@@ -1,0 +1,1170 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { getEnrichedScreenerStocks, type ScreenerStockItem } from './screener-data-service'
+import {
+  fetchLiveBctcAlertsForQuarter,
+  getLocalBctcAlertsForQuarter,
+  type BctcAlertItem,
+} from './bctc-alerts-service'
+
+export type ProfitTrendTag =
+  | 'turnaround'   // Lỗ -> Lãi
+  | 'to_loss'      // Lãi -> Lỗ
+  | 'narrow_loss'  // Giảm lỗ
+  | 'widen_loss'   // Tăng lỗ
+  | 'normal'
+
+export interface EarningsPeriodOption {
+  id: string         // e.g. '2026-Q4'
+  year: number
+  quarter: number
+  label: string      // e.g. 'Quý 4/2026'
+  shortLabel: string // e.g. 'Q4/2026'
+  isFullYear: boolean
+}
+
+export interface EarningsStockRow {
+  ticker: string
+  companyName: string
+  exchange: 'HOSE' | 'HNX' | 'UPCOM' | 'OTHER'
+  icbL2: string
+  icbL4: string
+  isVN30: boolean
+
+  status: 'reported' | 'radar_only'
+  reportDate: string | null         // 'YYYY-MM-DD' or 'YYYY-MM-DD HH:mm:ss'
+  reportDateSource: 'disclosure' | 'alert' | 'db' | null
+  fiscalDate: string | null
+
+  smg: number | null                // 1..99 Relative Strength percentile
+  marketCap: number | null          // Tỷ VND
+  price: number | null              // VND
+  avgVol20dK: number | null         // Nghìn cổ phiếu / phiên
+  pe: number | null                 // Lần
+  peAdjusted: number | null         // P/E sau KTPL
+  score360: number | null           // Điểm AI 360°
+
+  // Doanh thu (Tỷ VND)
+  revQ: number | null
+  revYoY: number | null
+  revQoQ: number | null
+  revYtd: number | null
+  revYtdYoY: number | null
+  revPlan: number | null
+  revPlanPct: number | null
+
+  // Lãi ròng / LNST (Tỷ VND)
+  npQ: number | null
+  npYoY: number | null
+  npTrend: ProfitTrendTag
+  npQoQ: number | null
+  npYtd: number | null
+  npYtdYoY: number | null
+  npYtdTrend: ProfitTrendTag
+  npPlan: number | null
+  npPlanBasis: 'lnst' | 'lntt' | null
+  npPlanPct: number | null
+
+  // Chất lượng lợi nhuận bổ sung
+  grossMarginQ: number | null
+  grossMarginDeltaPct: number | null // Thay đổi biên LN gộp YoY (điểm %)
+  cfoToNpTtm: number | null          // Chỉ tính cho phi tài chính
+
+  // Radar & Tài liệu gốc
+  bctcDocUrl: string | null
+  bctcDocTitle: string | null
+  explanationUrl: string | null
+  explanationTitle: string | null
+  alertNetProfitText: string | null
+  alertGrowthText: string | null
+  alertSource: string | null
+}
+
+export interface EarningsSeasonSummary {
+  reportedCount: number
+  radarOnlyCount: number
+  totalMarketCount: number
+  reportedMarketCapPct: number
+  totalRevQ: number
+  totalRevYoY: number | null
+  totalNpQ: number
+  totalNpYoY: number | null
+  turnaroundCount: number
+  beatPlanCount: number
+  strongGrowthCount: number
+  latestFilingDate: string | null
+}
+
+export interface EarningsSeasonPayload {
+  period: EarningsPeriodOption
+  availablePeriods: EarningsPeriodOption[]
+  q4RadarStatus: {
+    reportedCount: number
+    radarOnlyCount: number
+    latestFilingDate: string | null
+    recentDisclosures: Array<{
+      ticker: string
+      companyName: string
+      exchange: string
+      publishedAt: string
+      title: string
+      docType: string
+      fileUrl: string | null
+      source: string
+      netProfitText?: string | null
+      growthText?: string | null
+    }>
+  }
+  summary: EarningsSeasonSummary
+  rows: EarningsStockRow[]
+  sectors: string[]
+  generatedAt: string
+}
+
+export const AVAILABLE_EARNINGS_PERIODS: EarningsPeriodOption[] = [
+  { id: '2026-Q4', year: 2026, quarter: 4, label: 'Quý 4/2026 (Cả năm 2026)', shortLabel: 'Q4/2026', isFullYear: true },
+  { id: '2026-Q3', year: 2026, quarter: 3, label: 'Quý 3/2026', shortLabel: 'Q3/2026', isFullYear: false },
+  { id: '2026-Q2', year: 2026, quarter: 2, label: 'Quý 2/2026', shortLabel: 'Q2/2026', isFullYear: false },
+  { id: '2026-Q1', year: 2026, quarter: 1, label: 'Quý 1/2026', shortLabel: 'Q1/2026', isFullYear: false },
+  { id: '2025-Q4', year: 2025, quarter: 4, label: 'Quý 4/2025 (Cả năm 2025)', shortLabel: 'Q4/2025', isFullYear: true },
+]
+
+const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'data')
+const FS_DB_PATH = path.join(DATA_DIR, 'financial_statements.db')
+const BP_DB_PATH = path.join(DATA_DIR, 'business_plans.db')
+const DISC_DB_PATH = path.join(DATA_DIR, 'corporate_disclosures.db')
+const ICB_PATH = path.join(DATA_DIR, 'industry', 'icb_hierarchy.json')
+
+const FINANCIAL_SECTORS = new Set(['Ngân hàng', 'Dịch vụ tài chính', 'Bảo hiểm'])
+
+const globalCache = globalThis as unknown as {
+  __earningsSeasonCache?: Map<string, { payload: EarningsSeasonPayload; expiresAt: number }>
+  __icbL4Map?: Map<string, { l2: string; l4: string }>
+}
+
+if (!globalCache.__earningsSeasonCache) {
+  globalCache.__earningsSeasonCache = new Map()
+}
+
+function getIcbL4Map(): Map<string, { l2: string; l4: string }> {
+  if (globalCache.__icbL4Map) return globalCache.__icbL4Map
+  const map = new Map<string, { l2: string; l4: string }>()
+  try {
+    if (fs.existsSync(ICB_PATH)) {
+      const raw = JSON.parse(fs.readFileSync(ICB_PATH, 'utf-8'))
+      for (const l1 of raw?.level1 || []) {
+        for (const l2 of l1?.level2 || []) {
+          const l2Name = String(l2?.name_vi || '').trim()
+          for (const l4 of l2?.level4 || []) {
+            const l4Name = String(l4?.name_vi || '').trim()
+            for (const sym of l4?.symbols || []) {
+              map.set(String(sym).toUpperCase().trim(), { l2: l2Name, l4: l4Name })
+            }
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.error('[earnings-season] Failed to load icb_hierarchy.json:', err)
+  }
+  globalCache.__icbL4Map = map
+  return map
+}
+
+function parseFiscalQuarter(dateStr: string): { year: number; quarter: number } | null {
+  if (!dateStr || typeof dateStr !== 'string') return null
+  const m = dateStr.match(/^(\d{4})-(\d{2})/)
+  if (!m) return null
+  const year = Number(m[1])
+  const month = Number(m[2])
+  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) return null
+  const quarter = Math.ceil(month / 3)
+  return { year, quarter }
+}
+
+function normalizeVi(s: string): string {
+  return (s || '')
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+type FsRow = [string, number, number, ...Array<number | null>]
+
+function findRowByPriority(rows: FsRow[], patterns: string[], excludePatterns?: string[]): FsRow | null {
+  const normalized = rows.map((r) => ({ row: r, label: normalizeVi(String(r[0] || '')) }))
+  for (const pat of patterns) {
+    const p = normalizeVi(pat)
+    // Exact match first
+    const exact = normalized.find((item) => {
+      if (item.label !== p) return false
+      if (excludePatterns?.some((ex) => item.label.includes(normalizeVi(ex)))) return false
+      return true
+    })
+    if (exact) return exact.row
+
+    // Substring match second
+    const partial = normalized.find((item) => {
+      if (!item.label.includes(p)) return false
+      if (excludePatterns?.some((ex) => item.label.includes(normalizeVi(ex)))) return false
+      return true
+    })
+    if (partial) return partial.row
+  }
+  return null
+}
+
+function getValAt(row: FsRow | null, idx: number): number | null {
+  if (!row || idx < 0) return null
+  const v = row[idx + 3]
+  if (typeof v !== 'number' || !Number.isFinite(v)) return null
+  return v / 1e9 // Tỷ VND
+}
+
+function round1(v: number | null): number | null {
+  if (v == null || !Number.isFinite(v)) return null
+  return Math.round(v * 10) / 10
+}
+
+function round2(v: number | null): number | null {
+  if (v == null || !Number.isFinite(v)) return null
+  return Math.round(v * 100) / 100
+}
+
+function calcRevGrowth(cur: number | null, prev: number | null): number | null {
+  if (cur == null || prev == null || prev <= 0.01) return null
+  return round1(((cur - prev) / prev) * 100)
+}
+
+function calcProfitGrowth(
+  cur: number | null,
+  prev: number | null
+): { pct: number | null; trend: ProfitTrendTag } {
+  if (cur == null || prev == null) return { pct: null, trend: 'normal' }
+  if (prev <= 0 && cur > 0) return { pct: null, trend: 'turnaround' }
+  if (prev > 0 && cur < 0) return { pct: null, trend: 'to_loss' }
+  if (prev < 0 && cur < 0) {
+    return { pct: null, trend: cur > prev ? 'narrow_loss' : 'widen_loss' }
+  }
+  if (prev === 0) return { pct: cur === 0 ? 0 : null, trend: 'normal' }
+  return { pct: round1(((cur - prev) / prev) * 100), trend: 'normal' }
+}
+
+/**
+ * Tính điểm SMG (Sức mạnh giá 1..99 kiểu IBD/WiData) cho toàn bộ thị trường
+ * dựa trên trọng số momentum 1M (20%), 3M (40%), 6M (20%), 1Y (20%).
+ */
+function computeSmgMap(stocks: ScreenerStockItem[]): Map<string, number> {
+  const scored: Array<{ ticker: string; score: number }> = []
+  for (const s of stocks) {
+    const parts: Array<[number | null | undefined, number]> = [
+      [s.change1m, 0.2],
+      [s.change3m, 0.4],
+      [s.change6m, 0.2],
+      [s.change1y, 0.2],
+    ]
+    let wSum = 0
+    let valSum = 0
+    for (const [val, w] of parts) {
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        valSum += val * w
+        wSum += w
+      }
+    }
+    if (wSum > 0) {
+      scored.push({ ticker: s.ticker.toUpperCase(), score: valSum / wSum })
+    }
+  }
+  scored.sort((a, b) => a.score - b.score)
+  const map = new Map<string, number>()
+  const n = scored.length
+  if (n === 0) return map
+  for (let i = 0; i < n; i++) {
+    const pct = Math.max(1, Math.min(99, Math.round(((i + 0.5) / n) * 99)))
+    map.set(scored[i].ticker, pct)
+  }
+  return map
+}
+
+interface PlanMapEntry {
+  revPlan: number | null
+  lnstPlan: number | null
+  lnttPlan: number | null
+}
+
+function loadBusinessPlanMap(targetYear: number): Map<string, PlanMapEntry> {
+  const map = new Map<string, PlanMapEntry>()
+  if (!fs.existsSync(BP_DB_PATH)) return map
+  let db: DatabaseSync | null = null
+  try {
+    db = new DatabaseSync(BP_DB_PATH, { readOnly: true })
+    try {
+      db.exec('PRAGMA busy_timeout = 3000;')
+    } catch {}
+    const rows = db.prepare('SELECT symbol, plan_data FROM business_plans').all() as Array<{
+      symbol: string
+      plan_data: string
+    }>
+    for (const r of rows) {
+      try {
+        const parsed = JSON.parse(r.plan_data)
+        const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.data) ? parsed.data : []
+        const yr = list.find((item: { year?: number }) => Number(item?.year) === targetYear)
+        if (!yr) continue
+        const revPlan = typeof yr.isa3 === 'number' && yr.isa3 > 0 ? yr.isa3 : null
+        const lnstPlan = typeof yr.isa22 === 'number' && yr.isa22 > 0 ? yr.isa22 : null
+        const lnttPlan = typeof yr.isa16 === 'number' && yr.isa16 > 0 ? yr.isa16 : null
+        if (revPlan || lnstPlan || lnttPlan) {
+          map.set(r.symbol.toUpperCase().trim(), { revPlan, lnstPlan, lnttPlan })
+        }
+      } catch {}
+    }
+  } catch (err) {
+    console.error('[earnings-season] Error reading business_plans.db:', err)
+  } finally {
+    try {
+      db?.close()
+    } catch {}
+  }
+  return map
+}
+
+interface MatchedDisclosure {
+  bctcUrl: string | null
+  bctcTitle: string | null
+  bctcDate: string | null
+  bctcSource: string | null
+  explanationUrl: string | null
+  explanationTitle: string | null
+  explanationDate: string | null
+}
+
+const NOISE_DISCLOSURE_REGEX =
+  /tăng trần|giảm sàn|nhân sự|bổ nhiệm|miễn nhiệm|kiểm toán nội bộ|hợp đồng kiểm toán|chọn đơn vị kiểm toán|lựa chọn công ty kiểm toán|lựa chọn đơn vị kiểm toán|gia hạn (thời gian )?nộp|kế hoạch kinh doanh quý|ước tính/i
+
+function getDisclosureDateWindow(year: number, quarter: number): { from: string; to: string } {
+  if (quarter === 1) return { from: `${year}-04-01`, to: `${year}-06-30` }
+  if (quarter === 2) return { from: `${year}-07-01`, to: `${year}-09-30` }
+  if (quarter === 3) return { from: `${year}-10-01`, to: `${year}-12-31` }
+  // Q4: từ cuối tháng 12 năm đó tới hết tháng 4 năm sau (bao gồm cả BCTC kiểm toán năm)
+  return { from: `${year}-12-20`, to: `${year + 1}-04-30` }
+}
+
+function titleMatchesQuarter(title: string, year: number, quarter: number): boolean {
+  const t = normalizeVi(title)
+  if (!t || NOISE_DISCLOSURE_REGEX.test(t)) return false
+
+  // Kiểm tra có đề cập đúng năm
+  const hasYear = t.includes(String(year))
+  // Loại trừ nhầm lẫn quý khác
+  const otherQuarters: Record<number, RegExp> = {
+    1: /quý\s*(2|ii|3|iii|4|iv)\b|\bq[234]\b|bán niên|6 tháng/i,
+    2: /quý\s*(1|i|3|iii|4|iv)\b|\bq[134]\b/i,
+    3: /quý\s*(1|i|2|ii|4|iv)\b|\bq[124]\b|bán niên|6 tháng/i,
+    4: /quý\s*(1|i|2|ii|3|iii)\b|\bq[123]\b|bán niên|6 tháng|9 tháng/i,
+  }
+
+  const targetQuarterRegex: Record<number, RegExp> = {
+    1: /quý\s*(1|i)\b|\bq1\b/i,
+    2: /quý\s*(2|ii)\b|\bq2\b|bán niên|6 tháng/i,
+    3: /quý\s*(3|iii)\b|\bq3\b|9 tháng/i,
+    4: /quý\s*(4|iv)\b|\bq4\b|(bctc|báo cáo tài chính|kết quả kinh doanh|kqkd).{0,30}(năm|cả năm|niên độ)\s*20\d{2}/i,
+  }
+
+  if (targetQuarterRegex[quarter].test(t)) {
+    if (!hasYear) {
+      // Nếu không ghi năm nhưng không ghi năm khác -> chấp nhận trong date window
+      if (/20\d{2}/.test(t)) return false
+    }
+    // Tránh trường hợp tiêu đề nhắc cả Q3 và Q4 như "KQKD Q3 và KH Q4" (đã chặn ở NOISE_DISCLOSURE_REGEX)
+    if (quarter === 4 && /quý\s*(1|2|3|i|ii|iii)\b/i.test(t) && !/quý\s*(4|iv)\b/i.test(t)) {
+      return false
+    }
+    return true
+  }
+
+  // Fallback nhẹ cho Q4: văn bản công bố trong tháng 1-2 năm sau ghi rõ BCTC 2026 hoặc Giải trình KQKD 2026
+  if (
+    quarter === 4 &&
+    hasYear &&
+    !otherQuarters[4].test(t) &&
+    /(bctc|báo cáo tài chính|giải trình.*(kqkd|kết quả kinh doanh|lợi nhuận))/i.test(t)
+  ) {
+    return true
+  }
+
+  return false
+}
+
+function isBctcFilingTitle(title: string): boolean {
+  const t = normalizeVi(title)
+  return /(báo cáo tài chính|bctc)/i.test(t) && !/giải trình/i.test(t)
+}
+
+function isExplanationTitle(title: string): boolean {
+  const t = normalizeVi(title)
+  return /(giải trình|chênh lệch.*lợi nhuận|biến động.*lợi nhuận)/i.test(t)
+}
+
+function loadQuarterDisclosuresMap(
+  year: number,
+  quarter: number
+): {
+  map: Map<string, MatchedDisclosure>
+  recentList: Array<{
+    ticker: string
+    companyName: string
+    exchange: string
+    publishedAt: string
+    title: string
+    docType: string
+    fileUrl: string | null
+    source: string
+  }>
+} {
+  const map = new Map<string, MatchedDisclosure>()
+  const recentList: Array<{
+    ticker: string
+    companyName: string
+    exchange: string
+    publishedAt: string
+    title: string
+    docType: string
+    fileUrl: string | null
+    source: string
+  }> = []
+
+  if (!fs.existsSync(DISC_DB_PATH)) return { map, recentList }
+  let db: DatabaseSync | null = null
+  try {
+    db = new DatabaseSync(DISC_DB_PATH, { readOnly: true })
+    try {
+      db.exec('PRAGMA busy_timeout = 3000;')
+    } catch {}
+    const { from, to } = getDisclosureDateWindow(year, quarter)
+    const rows = db
+      .prepare(
+        `SELECT symbol, company_name, exchange, title, doc_type, published_at, file_url, source
+         FROM disclosures
+         WHERE doc_type IN ('BCTC_SOAT_XET', 'GIAI_TRINH_KQKD')
+           AND published_at >= ?
+           AND published_at <= ?
+         ORDER BY published_at DESC`
+      )
+      .all(from, `${to} 23:59:59`) as Array<{
+      symbol: string
+      company_name: string
+      exchange: string
+      title: string
+      doc_type: string
+      published_at: string
+      file_url: string | null
+      source: string
+    }>
+
+    for (const r of rows) {
+      const sym = String(r.symbol || '').toUpperCase().trim()
+      if (!sym || sym.length > 5) continue // loại mã trái phiếu như BAB126029
+      if (!titleMatchesQuarter(r.title, year, quarter)) continue
+
+      const isExp = r.doc_type === 'GIAI_TRINH_KQKD' || isExplanationTitle(r.title)
+      const isBctc = !isExp && (r.doc_type === 'BCTC_SOAT_XET' || isBctcFilingTitle(r.title))
+      if (!isBctc && !isExp) continue
+
+      const existing = map.get(sym) || {
+        bctcUrl: null,
+        bctcTitle: null,
+        bctcDate: null,
+        bctcSource: null,
+        explanationUrl: null,
+        explanationTitle: null,
+        explanationDate: null,
+      }
+
+      // Ưu tiên bản hợp nhất nếu cùng mã có nhiều văn bản (mẹ + hợp nhất), giữ ngày mới nhất
+      if (isBctc) {
+        const isConsolidated = /hợp nhất|\bhn\b/i.test(r.title)
+        const existingIsConsolidated = existing.bctcTitle ? /hợp nhất|\bhn\b/i.test(existing.bctcTitle) : false
+        if (!existing.bctcUrl || (isConsolidated && !existingIsConsolidated)) {
+          existing.bctcUrl = r.file_url || null
+          existing.bctcTitle = r.title
+          existing.bctcSource = r.source || null
+        }
+        if (!existing.bctcDate || r.published_at > existing.bctcDate) {
+          existing.bctcDate = r.published_at
+        }
+      } else if (isExp) {
+        if (!existing.explanationUrl) {
+          existing.explanationUrl = r.file_url || null
+          existing.explanationTitle = r.title
+          existing.explanationDate = r.published_at
+        }
+      }
+
+      map.set(sym, existing)
+      if (recentList.length < 40) {
+        recentList.push({
+          ticker: sym,
+          companyName: r.company_name || sym,
+          exchange: r.exchange || 'HOSE',
+          publishedAt: r.published_at,
+          title: r.title,
+          docType: isExp ? 'GIAI_TRINH_KQKD' : 'BCTC_SOAT_XET',
+          fileUrl: r.file_url || null,
+          source: r.source || 'CBTT',
+        })
+      }
+    }
+  } catch (err) {
+    console.error('[earnings-season] Error reading corporate_disclosures.db:', err)
+  } finally {
+    try {
+      db?.close()
+    } catch {}
+  }
+
+  return { map, recentList }
+}
+
+function normalizeAlertDate(raw?: string): string | null {
+  if (!raw) return null
+  const trimmed = raw.trim()
+  // '05/11/2026' or '04/11/2026 13:49'
+  const m = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}:\d{2}))?/)
+  if (m) {
+    return `${m[3]}-${m[2]}-${m[1]}${m[4] ? ` ${m[4]}:00` : ''}`
+  }
+  // ISO string '2026-11-05T20:12:17'
+  const iso = trimmed.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}:\d{2}))?/)
+  if (iso) {
+    return iso[2] ? `${iso[1]} ${iso[2]}` : iso[1]
+  }
+  return null
+}
+
+function getPeriodOption(periodId?: string | null): EarningsPeriodOption {
+  if (periodId) {
+    const found = AVAILABLE_EARNINGS_PERIODS.find((p) => p.id.toUpperCase() === periodId.toUpperCase())
+    if (found) return found
+  }
+  return AVAILABLE_EARNINGS_PERIODS[0]
+}
+
+function buildEarningsSeasonSync(
+  period: EarningsPeriodOption,
+  alerts: BctcAlertItem[],
+  q4Alerts: BctcAlertItem[]
+): EarningsSeasonPayload {
+  const screenerStocks = getEnrichedScreenerStocks()
+  const screenerMap = new Map<string, ScreenerStockItem>()
+  let totalMarketCapAll = 0
+  for (const s of screenerStocks) {
+    const sym = s.ticker.toUpperCase().trim()
+    screenerMap.set(sym, s)
+    if (typeof s.marketCap === 'number' && s.marketCap > 0) {
+      totalMarketCapAll += s.marketCap
+    }
+  }
+
+  const smgMap = computeSmgMap(screenerStocks)
+  const icbL4Map = getIcbL4Map()
+  const planMap = loadBusinessPlanMap(period.year)
+  const { map: discMap, recentList: periodRecentDiscs } = loadQuarterDisclosuresMap(
+    period.year,
+    period.quarter
+  )
+
+  // Map alerts theo mã cổ phiếu
+  const alertMap = new Map<string, BctcAlertItem>()
+  for (const a of alerts) {
+    const sym = String(a?.ticker || '').toUpperCase().trim()
+    if (!sym) continue
+    if (!alertMap.has(sym)) {
+      alertMap.set(sym, a)
+    }
+  }
+
+  const rows: EarningsStockRow[] = []
+  const seenTickers = new Set<string>()
+  const sectorSet = new Set<string>()
+  let aggRevCur = 0
+  let aggRevPrev = 0
+  let aggNpCur = 0
+  let aggNpPrev = 0
+
+  // 1. Đọc toàn bộ BCTC quý từ financial_statements.db
+  if (fs.existsSync(FS_DB_PATH)) {
+    let db: DatabaseSync | null = null
+    try {
+      db = new DatabaseSync(FS_DB_PATH, { readOnly: true })
+      try {
+        db.exec('PRAGMA busy_timeout = 5000;')
+      } catch {}
+
+      const fsRows = db
+        .prepare("SELECT symbol, fiscal_dates, kqkd, updated_at FROM financial_statements WHERE period_type = 'quarter'")
+        .all() as Array<{
+        symbol: string
+        fiscal_dates: string
+        kqkd: string
+        updated_at: string | null
+      }>
+
+      for (const r of fsRows) {
+        const sym = String(r.symbol || '').toUpperCase().trim()
+        if (!sym) continue
+
+        let fiscalDates: string[] = []
+        let kqkd: FsRow[] = []
+        try {
+          fiscalDates = JSON.parse(r.fiscal_dates || '[]')
+          kqkd = JSON.parse(r.kqkd || '[]')
+        } catch {
+          continue
+        }
+        if (!Array.isArray(fiscalDates) || fiscalDates.length === 0 || !Array.isArray(kqkd) || kqkd.length === 0) {
+          continue
+        }
+
+        // Map (year, quarter) -> index trong fiscalDates
+        const qIndex = new Map<string, { idx: number; date: string }>()
+        for (let i = 0; i < fiscalDates.length; i++) {
+          const parsed = parseFiscalQuarter(fiscalDates[i])
+          if (!parsed) continue
+          qIndex.set(`${parsed.year}-Q${parsed.quarter}`, { idx: i, date: fiscalDates[i] })
+        }
+
+        const curKey = `${period.year}-Q${period.quarter}`
+        const curSlot = qIndex.get(curKey)
+        if (!curSlot) continue // Mã này chưa có BCTC của kỳ đang chọn
+
+        const prevYearSlot = qIndex.get(`${period.year - 1}-Q${period.quarter}`)
+        const prevQYear = period.quarter === 1 ? period.year - 1 : period.year
+        const prevQNum = period.quarter === 1 ? 4 : period.quarter - 1
+        const prevQSlot = qIndex.get(`${prevQYear}-Q${prevQNum}`)
+
+        // Trích xuất dòng Doanh thu (hỗ trợ chuẩn cả Phi tài chính, Ngân hàng, Bảo hiểm, Chứng khoán)
+        // Lưu ý quan trọng: đặt Bảo hiểm LÊN TRÊN Chứng khoán và loại trừ 'tài chính' khi bắt 'doanh thu hoạt động'
+        // để tránh Bảo hiểm (BVH, BMI, PVI...) bị khớp nhầm sang 'DOANH THU HOẠT ĐỘNG TÀI CHÍNH'.
+        const revRow =
+          findRowByPriority(kqkd, [
+            'doanh thu thuần về bán hàng và cung cấp dịch vụ',
+            'tổng thu nhập hoạt động',
+            'doanh thu thuần từ hoạt động kinh doanh bảo hiểm',
+            'doanh thu phí bảo hiểm thuần',
+            'doanh thu thuần về hoạt động kinh doanh',
+          ]) ||
+          findRowByPriority(
+            kqkd,
+            ['doanh thu hoạt động'],
+            ['tài chính', 'khác', 'bất động sản', 'môi giới', 'tư vấn', 'lưu ký', 'ủy thác', 'bảo lãnh', 'đầu tư']
+          ) ||
+          findRowByPriority(
+            kqkd,
+            ['doanh thu thuần', 'doanh thu bán hàng và cung cấp dịch vụ'],
+            ['tài chính']
+          )
+
+        // Lãi ròng = LNST cổ đông công ty mẹ, fallback LNST tổng
+        const npParentRow = findRowByPriority(kqkd, [
+          'lợi nhuận sau thuế của cổ đông công ty mẹ',
+          'lợi nhuận của cổ đông của công ty mẹ',
+          'lợi nhuận sau thuế phân bổ cho chủ sở hữu',
+        ])
+        const npTotalRow = findRowByPriority(
+          kqkd,
+          ['lợi nhuận sau thuế thu nhập doanh nghiệp', 'lợi nhuận sau thuế'],
+          ['cổ đông', 'toàn diện', 'không kiểm soát']
+        )
+        const npRow = npParentRow || npTotalRow
+
+        const ebtRow = findRowByPriority(kqkd, [
+          'tổng lợi nhuận kế toán trước thuế',
+          'lợi nhuận trước thuế',
+        ])
+
+        const grossProfitRow = findRowByPriority(kqkd, [
+          'lợi nhuận gộp về bán hàng và cung cấp dịch vụ',
+          'lợi nhuận gộp',
+        ])
+
+        const revQ = getValAt(revRow, curSlot.idx)
+        const revPrevY = prevYearSlot ? getValAt(revRow, prevYearSlot.idx) : null
+        const revPrevQ = prevQSlot ? getValAt(revRow, prevQSlot.idx) : null
+
+        const npQ = getValAt(npRow, curSlot.idx)
+        const npPrevY = prevYearSlot ? getValAt(npRow, prevYearSlot.idx) : null
+        const npPrevQ = prevQSlot ? getValAt(npRow, prevQSlot.idx) : null
+
+        // Bỏ qua các bản ghi placeholder có ngày quý trong fiscal_dates nhưng toàn bộ số liệu đều null (VD: HGM)
+        if (revQ == null && npQ == null) {
+          continue
+        }
+
+        seenTickers.add(sym)
+
+        if (revQ != null && revPrevY != null) {
+          aggRevCur += revQ
+          aggRevPrev += revPrevY
+        }
+        if (npQ != null && npPrevY != null) {
+          aggNpCur += npQ
+          aggNpPrev += npPrevY
+        }
+
+        // Tính Lũy kế từ đầu năm (YTD) cho năm hiện tại & năm trước
+        let revYtdSum = 0
+        let revYtdCount = 0
+        let npYtdSum = 0
+        let npYtdCount = 0
+        let npTotalYtdSum = 0
+        let npTotalYtdCount = 0
+        let ebtYtdSum = 0
+        let ebtYtdCount = 0
+
+        let revPrevYtdSum = 0
+        let revPrevYtdCount = 0
+        let npPrevYtdSum = 0
+        let npPrevYtdCount = 0
+
+        for (let q = 1; q <= period.quarter; q++) {
+          const slot = qIndex.get(`${period.year}-Q${q}`)
+          if (slot) {
+            const rv = getValAt(revRow, slot.idx)
+            if (rv != null) { revYtdSum += rv; revYtdCount++ }
+            const nv = getValAt(npRow, slot.idx)
+            if (nv != null) { npYtdSum += nv; npYtdCount++ }
+            const ntv = getValAt(npTotalRow || npRow, slot.idx)
+            if (ntv != null) { npTotalYtdSum += ntv; npTotalYtdCount++ }
+            const ev = getValAt(ebtRow, slot.idx)
+            if (ev != null) { ebtYtdSum += ev; ebtYtdCount++ }
+          }
+          const pSlot = qIndex.get(`${period.year - 1}-Q${q}`)
+          if (pSlot) {
+            const prv = getValAt(revRow, pSlot.idx)
+            if (prv != null) { revPrevYtdSum += prv; revPrevYtdCount++ }
+            const pnv = getValAt(npRow, pSlot.idx)
+            if (pnv != null) { npPrevYtdSum += pnv; npPrevYtdCount++ }
+          }
+        }
+
+        const revYtd = revYtdCount === period.quarter ? revYtdSum : null
+        const revPrevYtd = revPrevYtdCount === period.quarter ? revPrevYtdSum : null
+        const npYtd = npYtdCount === period.quarter ? npYtdSum : null
+        const npPrevYtd = npPrevYtdCount === period.quarter ? npPrevYtdSum : null
+        const npTotalYtd = npTotalYtdCount === period.quarter ? npTotalYtdSum : null
+        const ebtYtd = ebtYtdCount === period.quarter ? ebtYtdSum : null
+
+        const npGrowthQ = calcProfitGrowth(npQ, npPrevY)
+        const npGrowthQoQ = calcProfitGrowth(npQ, npPrevQ)
+        const npGrowthYtd = calcProfitGrowth(npYtd, npPrevYtd)
+
+        // Thông tin thị trường từ screener
+        const sc = screenerMap.get(sym)
+        const icbInfo = icbL4Map.get(sym)
+        const icbL2 = icbInfo?.l2 || sc?.icbL2 || sc?.industry || 'Khác'
+        const icbL4 = icbInfo?.l4 || sc?.sector || icbL2
+        if (icbL2) sectorSet.add(icbL2)
+
+        const isFinancial = FINANCIAL_SECTORS.has(icbL2)
+
+        // Biên LN gộp & thay đổi YoY (chỉ tính cho phi tài chính với DT >= 1 tỷ và trong ngưỡng hợp lý [-100%, 100%])
+        const gpQ = getValAt(grossProfitRow, curSlot.idx)
+        const gpPrevY = prevYearSlot ? getValAt(grossProfitRow, prevYearSlot.idx) : null
+        const rawGmQ = !isFinancial && revQ != null && revQ >= 1 && gpQ != null ? (gpQ / revQ) * 100 : null
+        const grossMarginQ =
+          rawGmQ != null && rawGmQ >= -100 && rawGmQ <= 100 ? round1(rawGmQ) : null
+        const rawGmPrevY =
+          !isFinancial && revPrevY != null && revPrevY >= 1 && gpPrevY != null
+            ? (gpPrevY / revPrevY) * 100
+            : null
+        const grossMarginPrevY =
+          rawGmPrevY != null && rawGmPrevY >= -100 && rawGmPrevY <= 100 ? rawGmPrevY : null
+        const grossMarginDeltaPct =
+          grossMarginQ != null && grossMarginPrevY != null ? round1(grossMarginQ - grossMarginPrevY) : null
+
+        // Kế hoạch kinh doanh năm
+        const plan = planMap.get(sym)
+        const revPlan = plan?.revPlan ?? null
+        const revPlanPct =
+          revPlan && revYtd != null && revYtd >= 0 ? round1((revYtd / revPlan) * 100) : null
+
+        let npPlan: number | null = null
+        let npPlanBasis: 'lnst' | 'lntt' | null = null
+        let npPlanPct: number | null = null
+        if (plan?.lnstPlan && (npTotalYtd != null || npYtd != null)) {
+          npPlan = plan.lnstPlan
+          npPlanBasis = 'lnst'
+          const actualNp = npTotalYtd ?? npYtd!
+          npPlanPct = actualNp >= 0 ? round1((actualNp / plan.lnstPlan) * 100) : -1 // -1 đánh dấu lỗ khi kế hoạch lãi
+        } else if (plan?.lnttPlan && ebtYtd != null) {
+          npPlan = plan.lnttPlan
+          npPlanBasis = 'lntt'
+          npPlanPct = ebtYtd >= 0 ? round1((ebtYtd / plan.lnttPlan) * 100) : -1
+        }
+
+        const cfoToNpTtm =
+          !isFinancial && sc?.cfoOpTtm != null && sc?.npTtm != null && sc.npTtm > 1
+            ? round2(sc.cfoOpTtm / sc.npTtm)
+            : null
+
+        // Ngày công bố & link tài liệu
+        const disc = discMap.get(sym)
+        const alert = alertMap.get(sym)
+        const alertDate = normalizeAlertDate(alert?.release_date || alert?.detected_at)
+
+        let reportDate: string | null = null
+        let reportDateSource: 'disclosure' | 'alert' | 'db' | null = null
+        if (disc?.bctcDate) {
+          reportDate = disc.bctcDate
+          reportDateSource = 'disclosure'
+        } else if (alertDate) {
+          reportDate = alertDate
+          reportDateSource = 'alert'
+        } else if (disc?.explanationDate) {
+          reportDate = disc.explanationDate
+          reportDateSource = 'disclosure'
+        } else if (r.updated_at) {
+          reportDate = r.updated_at
+          reportDateSource = 'db'
+        }
+
+        rows.push({
+          ticker: sym,
+          companyName: sc?.name || alert?.company_name || sym,
+          exchange: (sc?.exchange || (alert?.exchange as EarningsStockRow['exchange']) || 'UPCOM'),
+          icbL2,
+          icbL4,
+          isVN30: Boolean(sc?.isVN30),
+
+          status: 'reported',
+          reportDate,
+          reportDateSource,
+          fiscalDate: curSlot.date,
+
+          smg: smgMap.get(sym) ?? null,
+          marketCap: sc?.marketCap != null ? round1(sc.marketCap) : null,
+          price: sc?.price != null ? Math.round(sc.price * 1000) : null,
+          avgVol20dK: sc?.volume20d != null ? round1(sc.volume20d / 1000) : null,
+          pe: sc?.pe != null ? round2(sc.pe) : null,
+          peAdjusted: sc?.peAdjusted != null ? round2(sc.peAdjusted) : null,
+          score360: sc?.score360 != null ? round1(sc.score360) : null,
+
+          revQ: round1(revQ),
+          revYoY: calcRevGrowth(revQ, revPrevY),
+          revQoQ: calcRevGrowth(revQ, revPrevQ),
+          revYtd: round1(revYtd),
+          revYtdYoY: calcRevGrowth(revYtd, revPrevYtd),
+          revPlan: round1(revPlan),
+          revPlanPct,
+
+          npQ: round1(npQ),
+          npYoY: npGrowthQ.pct,
+          npTrend: npGrowthQ.trend,
+          npQoQ: npGrowthQoQ.pct,
+          npYtd: round1(npYtd),
+          npYtdYoY: npGrowthYtd.pct,
+          npYtdTrend: npGrowthYtd.trend,
+          npPlan: round1(npPlan),
+          npPlanBasis,
+          npPlanPct,
+
+          grossMarginQ,
+          grossMarginDeltaPct,
+          cfoToNpTtm,
+
+          bctcDocUrl: disc?.bctcUrl || alert?.doc_url || null,
+          bctcDocTitle: (disc?.bctcTitle || alert?.title || '').slice(0, 140) || null,
+          explanationUrl: disc?.explanationUrl || alert?.explanation_doc_url || null,
+          explanationTitle: (disc?.explanationTitle || '').slice(0, 140) || null,
+          alertNetProfitText: alert?.net_profit || null,
+          alertGrowthText: alert?.growth_rate || null,
+          alertSource: disc?.bctcSource || alert?.source || null,
+        })
+      }
+    } catch (err) {
+      console.error('[earnings-season] Error reading financial_statements.db:', err)
+    } finally {
+      try {
+        db?.close()
+      } catch {}
+    }
+  }
+
+  // 2. Ghép tầng Radar sớm (những mã vừa ra PDF/CBTT hoặc alert nhưng CHƯA vào financial_statements.db)
+  const radarCandidates = new Set<string>()
+  for (const sym of discMap.keys()) {
+    if (!seenTickers.has(sym)) radarCandidates.add(sym)
+  }
+  for (const sym of alertMap.keys()) {
+    if (!seenTickers.has(sym)) radarCandidates.add(sym)
+  }
+
+  for (const sym of radarCandidates) {
+    const disc = discMap.get(sym)
+    const alert = alertMap.get(sym)
+    const sc = screenerMap.get(sym)
+    if (!sc && !alert && !disc) continue
+
+    const icbInfo = icbL4Map.get(sym)
+    const icbL2 = icbInfo?.l2 || sc?.icbL2 || sc?.industry || 'Khác'
+    const icbL4 = icbInfo?.l4 || sc?.sector || icbL2
+    if (icbL2) sectorSet.add(icbL2)
+
+    const alertDate = normalizeAlertDate(alert?.release_date || alert?.detected_at)
+    const reportDate = disc?.bctcDate || alertDate || disc?.explanationDate || null
+    const reportDateSource: 'disclosure' | 'alert' | null = disc?.bctcDate || disc?.explanationDate
+      ? 'disclosure'
+      : alertDate
+        ? 'alert'
+        : null
+
+    const plan = planMap.get(sym)
+
+    rows.push({
+      ticker: sym,
+      companyName: sc?.name || alert?.company_name || sym,
+      exchange: (sc?.exchange || (alert?.exchange as EarningsStockRow['exchange']) || 'UPCOM'),
+      icbL2,
+      icbL4,
+      isVN30: Boolean(sc?.isVN30),
+
+      status: 'radar_only',
+      reportDate,
+      reportDateSource,
+      fiscalDate: null,
+
+      smg: smgMap.get(sym) ?? null,
+      marketCap: sc?.marketCap != null ? round1(sc.marketCap) : null,
+      price: sc?.price != null ? Math.round(sc.price * 1000) : null,
+      avgVol20dK: sc?.volume20d != null ? round1(sc.volume20d / 1000) : null,
+      pe: sc?.pe != null ? round2(sc.pe) : null,
+      peAdjusted: sc?.peAdjusted != null ? round2(sc.peAdjusted) : null,
+      score360: sc?.score360 != null ? round1(sc.score360) : null,
+
+      revQ: null,
+      revYoY: null,
+      revQoQ: null,
+      revYtd: null,
+      revYtdYoY: null,
+      revPlan: round1(plan?.revPlan ?? null),
+      revPlanPct: null,
+
+      npQ: alert?.net_profit_raw != null ? round1(alert.net_profit_raw) : null,
+      npYoY: null,
+      npTrend: 'normal',
+      npQoQ: null,
+      npYtd: null,
+      npYtdYoY: null,
+      npYtdTrend: 'normal',
+      npPlan: round1(plan?.lnstPlan ?? plan?.lnttPlan ?? null),
+      npPlanBasis: plan?.lnstPlan ? 'lnst' : plan?.lnttPlan ? 'lntt' : null,
+      npPlanPct: null,
+
+      grossMarginQ: null,
+      grossMarginDeltaPct: null,
+      cfoToNpTtm: null,
+
+      bctcDocUrl: disc?.bctcUrl || alert?.doc_url || null,
+      bctcDocTitle: disc?.bctcTitle || alert?.title || null,
+      explanationUrl: disc?.explanationUrl || alert?.explanation_doc_url || null,
+      explanationTitle: disc?.explanationTitle || null,
+      alertNetProfitText: alert?.net_profit || null,
+      alertGrowthText: alert?.growth_rate || null,
+      alertSource: disc?.bctcSource || alert?.source || null,
+    })
+  }
+
+  // Sắp xếp mặc định giống WiData: Ngày công bố mới nhất lên đầu (ưu tiên radar/disclosure có ngày thật, sau đó vốn hóa)
+  rows.sort((a, b) => {
+    const aHasReal = a.reportDateSource === 'disclosure' || a.reportDateSource === 'alert' ? 1 : 0
+    const bHasReal = b.reportDateSource === 'disclosure' || b.reportDateSource === 'alert' ? 1 : 0
+    if (aHasReal !== bHasReal) return bHasReal - aHasReal
+    const dA = a.reportDate || ''
+    const dB = b.reportDate || ''
+    if (dA !== dB) return dB.localeCompare(dA)
+    return (b.marketCap ?? -1) - (a.marketCap ?? -1)
+  })
+
+  // Tính Summary KPI
+  let reportedCount = 0
+  let radarOnlyCount = 0
+  let reportedMarketCap = 0
+  let turnaroundCount = 0
+  let beatPlanCount = 0
+  let strongGrowthCount = 0
+  let latestFilingDate: string | null = null
+
+  for (const row of rows) {
+    if (row.reportDate && (!latestFilingDate || row.reportDate > latestFilingDate)) {
+      if (row.reportDateSource !== 'db') {
+        latestFilingDate = row.reportDate
+      }
+    }
+    if (row.status === 'radar_only') {
+      radarOnlyCount++
+      continue
+    }
+    reportedCount++
+    if (row.marketCap && row.marketCap > 0) reportedMarketCap += row.marketCap
+
+    if (row.npTrend === 'turnaround') turnaroundCount++
+    if (row.npPlanPct != null && row.npPlanPct >= 100) beatPlanCount++
+    if (row.revYoY != null && row.revYoY >= 15 && row.npYoY != null && row.npYoY >= 25) {
+      strongGrowthCount++
+    }
+  }
+
+  // Luôn đính kèm trạng thái Radar Q4/2026 để banner đầu trang hiển thị realtime dù đang xem Q3/2026
+  const q4Discs = period.id === '2026-Q4' ? { map: discMap, recentList: periodRecentDiscs } : loadQuarterDisclosuresMap(2026, 4)
+  let q4ReportedCount = 0
+  if (period.id === '2026-Q4') {
+    q4ReportedCount = reportedCount
+  } else if (fs.existsSync(FS_DB_PATH)) {
+    let db: DatabaseSync | null = null
+    try {
+      db = new DatabaseSync(FS_DB_PATH, { readOnly: true })
+      const q4Row = db
+        .prepare("SELECT count(*) as cnt FROM financial_statements WHERE period_type='quarter' AND fiscal_dates LIKE '%\"2026-12-%'")
+        .get() as { cnt?: number } | undefined
+      q4ReportedCount = Number(q4Row?.cnt || 0)
+    } catch {} finally {
+      try { db?.close() } catch {}
+    }
+  }
+
+  const q4RecentMerged: EarningsSeasonPayload['q4RadarStatus']['recentDisclosures'] = []
+  const seenQ4Feed = new Set<string>()
+  for (const a of q4Alerts) {
+    const sym = String(a.ticker || '').toUpperCase().trim()
+    if (!sym || seenQ4Feed.has(sym)) continue
+    seenQ4Feed.add(sym)
+    q4RecentMerged.push({
+      ticker: sym,
+      companyName: a.company_name || screenerMap.get(sym)?.name || sym,
+      exchange: a.exchange || screenerMap.get(sym)?.exchange || 'HOSE',
+      publishedAt: normalizeAlertDate(a.release_date || a.detected_at) || '',
+      title: a.title || `BCTC Quý 4/2026`,
+      docType: 'BCTC_SOAT_XET',
+      fileUrl: a.doc_url || null,
+      source: a.source || 'Radar BCTC',
+      netProfitText: a.net_profit || null,
+      growthText: a.growth_rate || null,
+    })
+  }
+  for (const d of q4Discs.recentList) {
+    if (seenQ4Feed.has(d.ticker)) continue
+    seenQ4Feed.add(d.ticker)
+    q4RecentMerged.push({
+      ...d,
+      netProfitText: null,
+      growthText: null,
+    })
+  }
+  q4RecentMerged.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
+
+  const summary: EarningsSeasonSummary = {
+    reportedCount,
+    radarOnlyCount,
+    totalMarketCount: screenerStocks.length,
+    reportedMarketCapPct:
+      totalMarketCapAll > 0 ? round1((reportedMarketCap / totalMarketCapAll) * 100) ?? 0 : 0,
+    totalRevQ: Math.round(aggRevCur),
+    totalRevYoY: aggRevPrev > 1 ? round1(((aggRevCur - aggRevPrev) / aggRevPrev) * 100) : null,
+    totalNpQ: Math.round(aggNpCur),
+    totalNpYoY: aggNpPrev > 1 ? round1(((aggNpCur - aggNpPrev) / aggNpPrev) * 100) : null,
+    turnaroundCount,
+    beatPlanCount,
+    strongGrowthCount,
+    latestFilingDate,
+  }
+
+  return {
+    period,
+    availablePeriods: AVAILABLE_EARNINGS_PERIODS,
+    q4RadarStatus: {
+      reportedCount: q4ReportedCount,
+      radarOnlyCount: q4RecentMerged.length,
+      latestFilingDate: q4RecentMerged[0]?.publishedAt || null,
+      recentDisclosures: q4RecentMerged.slice(0, 15),
+    },
+    summary,
+    rows,
+    sectors: Array.from(sectorSet).sort((a, b) => a.localeCompare(b, 'vi')),
+    generatedAt: new Date().toISOString(),
+  }
+}
+
+function getDataVersionStamp(): string {
+  const files = [
+    FS_DB_PATH,
+    `${FS_DB_PATH}-wal`,
+    DISC_DB_PATH,
+    `${DISC_DB_PATH}-wal`,
+    BP_DB_PATH,
+  ]
+  const parts: string[] = []
+  for (const f of files) {
+    try {
+      if (fs.existsSync(f)) {
+        const st = fs.statSync(f)
+        parts.push(`${Math.floor(st.mtimeMs)}:${st.size}`)
+      }
+    } catch {}
+  }
+  return parts.join('|')
+}
+
+export async function getEarningsSeasonData(
+  periodId?: string | null,
+  options?: { liveAlerts?: boolean; forceRefresh?: boolean }
+): Promise<EarningsSeasonPayload> {
+  const period = getPeriodOption(periodId)
+  const stamp = getDataVersionStamp()
+  const cacheKey = `${period.id}:${options?.liveAlerts ? 'live' : 'local'}:${stamp}`
+  const now = Date.now()
+  const ttlMs = period.id === '2026-Q4' ? 3 * 60 * 1000 : 5 * 60 * 1000
+
+  if (!options?.forceRefresh) {
+    const cached = globalCache.__earningsSeasonCache?.get(cacheKey)
+    if (cached && cached.expiresAt > now) {
+      return cached.payload
+    }
+  }
+
+  // Giữ kích thước RAM cache gọn khi stamp DB thay đổi liên tục trong mùa BCTC
+  if (globalCache.__earningsSeasonCache && globalCache.__earningsSeasonCache.size > 16) {
+    globalCache.__earningsSeasonCache.clear()
+  }
+
+  const alerts = options?.liveAlerts
+    ? await fetchLiveBctcAlertsForQuarter(period.year, period.quarter)
+    : getLocalBctcAlertsForQuarter(period.year, period.quarter)
+
+  const q4Alerts =
+    period.id === '2026-Q4'
+      ? alerts
+      : options?.liveAlerts
+        ? await fetchLiveBctcAlertsForQuarter(2026, 4)
+        : getLocalBctcAlertsForQuarter(2026, 4)
+
+  const payload = buildEarningsSeasonSync(period, alerts, q4Alerts)
+  globalCache.__earningsSeasonCache?.set(cacheKey, { payload, expiresAt: now + ttlMs })
+  return payload
+}
+
+/**
+ * Chọn kỳ mặc định thông minh:
+ * - Khi Q4/2026 đã có >= 10 doanh nghiệp công bố (vào mùa chính thức), tự động mở thẳng Q4/2026.
+ * - Trước mùa (như cuối tháng 12/2026 khi Q4 chưa đóng sổ), mặc định mở Q3/2026 đầy đủ dữ liệu
+ *   nhưng vẫn gắn dải Radar Q4/2026 ngay đầu trang để chuyển 1-click.
+ */
+export async function getDefaultEarningsPeriodId(): Promise<string> {
+  const q4 = await getEarningsSeasonData('2026-Q4', { liveAlerts: false })
+  if (q4.summary.reportedCount + q4.summary.radarOnlyCount >= 10) {
+    return '2026-Q4'
+  }
+  return '2026-Q3'
+}

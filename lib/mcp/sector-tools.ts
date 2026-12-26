@@ -15,6 +15,8 @@ export type MarketDomain =
   | 'THUY_SAN'
   | 'VI_MO'
   | 'HANG_HOA'
+  | 'KHOI_NGOAI'
+  | 'DINH_GIA_NGANH'
   | 'SU_KIEN_THI_TRUONG'
 
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
@@ -94,7 +96,7 @@ export async function buildStockAutoEnrichment(tickerSymbol: string): Promise<st
       `- **Thị giá hiện tại**: ${priceVal != null ? `${priceVal.toLocaleString('vi-VN')} nghìn VNĐ${chgStr}` : '—'}${sc?.marketCap != null ? ` | **Vốn hóa**: ${Math.round(sc.marketCap).toLocaleString('vi-VN')} tỷ VNĐ` : ''}`,
       `- **Định giá**: P/E ${sc?.pe != null ? `${sc.pe.toFixed(1)}x` : '—'} | **P/E thực tế (sau KTPL)**: ${sc?.peAdjusted != null ? `${sc.peAdjusted.toFixed(1)}x` : '—'} | P/B ${sc?.pb != null ? `${sc.pb.toFixed(2)}x` : '—'} | Cổ tức tiền mặt ${sc?.dy != null ? `${sc.dy.toFixed(1)}%` : '—'}`,
       `- **Hiệu quả & An toàn**: ROE ${sc?.roe != null ? `${sc.roe.toFixed(1)}%` : '—'} | ROA ${sc?.roa != null ? `${sc.roa.toFixed(1)}%` : '—'} | Biên LN gộp ${sc?.grossMargin != null ? `${sc.grossMargin.toFixed(1)}%` : '—'} | Biên LN ròng ${sc?.netMargin != null ? `${sc.netMargin.toFixed(1)}%` : '—'}`,
-      `- **Quản trị & Điểm số**: Tỷ lệ trích Quỹ KTPL ${sc?.ktplRate != null ? `${sc.ktplRate.toFixed(1)}%` : '—'} | Điểm đánh giá 360: ${sc?.score360 != null ? `${sc.score360}/100` : '—'}${sc?.upside != null ? ` | Dư địa tăng ước tính: ${sc.upside >= 0 ? '+' : ''}${sc.upside.toFixed(1)}%` : ''}`,
+      `- **Quản trị & Điểm số**: Tỷ lệ trích Quỹ KTPL ${sc?.ktplRate != null ? `${sc.ktplRate.toFixed(1)}%` : '—'} | Điểm đánh giá 360: ${sc?.score360 != null ? `${sc.score360}/10${sc.score360Rating ? ` (${sc.score360Rating})` : ''}` : '—'}${sc?.upside != null ? ` | Dư địa tăng ước tính: ${sc.upside >= 0 ? '+' : ''}${sc.upside.toFixed(1)}%` : ''}`,
     ]
     sections.push(parts.join('\n'))
   }
@@ -374,11 +376,15 @@ export async function handleMarketDomainQuery(params: {
       })
     }
     case 'HANG_HOA':
-      return handleHangHoa()
+      return handleHangHoa(sym, q)
+    case 'KHOI_NGOAI':
+      return handleKhoiNgoai(sym, q, params.periods)
+    case 'DINH_GIA_NGANH':
+      return handleDinhGiaNganh(sym, q)
     case 'SU_KIEN_THI_TRUONG':
       return handleSuKienThiTruong(sym, q)
     default:
-      return 'Lĩnh vực không hợp lệ. Vui lòng chọn một trong: CANG_BIEN, XUAT_NHAP_KHAU, QUY_MO, NGANH_DIEN, THUY_SAN, VI_MO, HANG_HOA, SU_KIEN_THI_TRUONG.'
+      return 'Lĩnh vực không hợp lệ. Vui lòng chọn một trong: CANG_BIEN, XUAT_NHAP_KHAU, QUY_MO, NGANH_DIEN, THUY_SAN, VI_MO, HANG_HOA, KHOI_NGOAI, DINH_GIA_NGANH, SU_KIEN_THI_TRUONG.'
   }
 }
 
@@ -711,35 +717,342 @@ async function handleThuySan(sym: string, query: string): Promise<string> {
 
 // 6. KINH TẾ VĨ MÔ VIỆT NAM -> Đã tách sang lib/mcp/macro-tools.ts (đầy đủ 17 chỉ tiêu & tối ưu token)
 
-// 7. GIÁ HÀNG HÓA THẾ GIỚI & CƯỚC VẬN TẢI BIỂN
-async function handleHangHoa(): Promise<string> {
-  const p = path.join(process.cwd(), 'data', 'world_market_snapshot.json')
-  const data = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf-8')) : {}
-  const coms = data.commodity || []
-  const rows = coms.map(
-    (c: any) =>
-      `| **${c.name || c.code}** | ${c.price} ${c.market || ''} | ${c.change || ''} (${c.percent || ''}) | ${c.date || ''} |`
-  )
+// 7. GIÁ 52 HÀNG HÓA THẾ GIỚI & TRONG NƯỚC + CƯỚC VẬN TẢI BIỂN (đồng bộ data/commodities_snapshot.json)
+function fmtPct(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return '—'
+  return `${v > 0 ? '+' : ''}${v.toFixed(1)}%`
+}
 
-  const fp = path.join(process.cwd(), 'data', 'maritime', 'freight_rates.json')
-  let freightRows: string[] = []
-  if (fs.existsSync(fp)) {
-    const fdata = JSON.parse(fs.readFileSync(fp, 'utf-8'))
-    const indices = fdata.indices || {}
-    freightRows = Object.values(indices).map((ind: any) => {
-      const chg = ind.change_val > 0 ? `+${ind.change_val}` : String(ind.change_val)
-      return `| **${ind.name} (${ind.symbol})** | ${ind.latest_value} ${ind.unit || 'pts'} | ${chg} (${ind.change_pct}%) | ${ind.latest_date} |`
-    })
+function fmtPriceNum(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return '—'
+  if (Math.abs(v) >= 1000) return Math.round(v).toLocaleString('en-US')
+  if (Math.abs(v) >= 10) return v.toFixed(2)
+  return v.toFixed(3)
+}
+
+function normalizeSearchText(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .trim()
+}
+
+async function handleHangHoa(sym: string, query: string): Promise<string> {
+  const [{ getCommoditiesSnapshot }, { COMMODITY_CATEGORIES }] = await Promise.all([
+    import('@/lib/commodities-service'),
+    import('@/lib/commodities-config'),
+  ])
+
+  const snap = getCommoditiesSnapshot()
+  const items = snap.items || []
+  if (items.length === 0) {
+    return 'Chưa có dữ liệu bảng giá hàng hóa (data/commodities_snapshot.json trống).'
   }
 
-  return [
-    `# 🌐 GIÁ HÀNG HÓA THẾ GIỚI & CƯỚC VẬN TẢI BIỂN`,
-    `| Mặt hàng / Chỉ số | Giá thị trường | Biến động | Cập nhật |`,
-    `|:---|:---:|:---:|:---:|`,
-    ...rows,
-    ...freightRows,
-    `\n*Nguồn: WiData, Bloomberg, Baltic Exchange, TradingEconomics.*`,
-  ].join('\n')
+  const catLabelMap = new Map(COMMODITY_CATEGORIES.map((c) => [c.id, c]))
+  const updatedStr = snap.updatedAt ? snap.updatedAt.slice(0, 16).replace('T', ' ') : '—'
+
+  // Lọc theo mã cổ phiếu hưởng lợi / chịu áp lực chi phí (hoặc mã hàng hóa)
+  if (sym) {
+    const matched = items.filter(
+      (it) =>
+        it.beneficiaryStocks.includes(sym) ||
+        it.costPressureStocks.includes(sym) ||
+        it.symbol.toUpperCase() === sym ||
+        it.id.toUpperCase() === sym
+    )
+    if (matched.length > 0) {
+      const rows = matched.map((it) => {
+        const role = it.beneficiaryStocks.includes(sym)
+          ? 'Hưởng lợi (đầu ra)'
+          : it.costPressureStocks.includes(sym)
+            ? 'Áp lực chi phí (đầu vào)'
+            : 'Chỉ số trực tiếp'
+        return `| **${it.nameVi}** (${it.exchange}) | ${fmtPriceNum(it.price)} ${it.unit} | ${fmtPct(it.pct1d)} | ${fmtPct(it.pct1w)} | ${fmtPct(it.pct1m)} | ${fmtPct(it.pctYtd)} | ${fmtPct(it.pct1y)} | ${role} |`
+      })
+      const notes = matched
+        .slice(0, 6)
+        .map((it) => `- **${it.nameVi}**: ${it.impactNote}`)
+      return [
+        `# 🌐 HÀNG HÓA TÁC ĐỘNG TRỰC TIẾP TỚI MÃ ${sym} (${matched.length} mặt hàng • cập nhật ${updatedStr})`,
+        `| Mặt hàng | Giá mới nhất | 1D | 1W | 1M | YTD | 1Y | Chiều tác động |`,
+        `|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|`,
+        ...rows,
+        `\n### Ghi chú cơ chế tác động:`,
+        ...notes,
+        `\n*Nguồn: dulieudautu.com/hang-hoa (Yahoo Finance, SHFE/DCE/ZCE/INE EastMoney, Baltic Exchange, Drewry WCI).*`,
+      ].join('\n')
+    }
+  }
+
+  // Lọc theo từ khóa nhóm hàng / mặt hàng (hỗ trợ nhiều từ khóa phân tách bởi dấu phẩy)
+  if (query) {
+    const tokens = query
+      .split(',')
+      .map((t) => normalizeSearchText(t))
+      .filter(Boolean)
+      .slice(0, 3)
+
+    const matched = items.filter((it) => {
+      const catMeta = catLabelMap.get(it.category)
+      const haystack = normalizeSearchText(
+        `${it.id} ${it.symbol} ${it.nameVi} ${it.nameEn} ${it.exchange} ${catMeta?.label || ''} ${catMeta?.shortLabel || ''} ${it.beneficiaryStocks.join(' ')} ${it.costPressureStocks.join(' ')}`
+      )
+      return tokens.some((tok) => haystack.includes(tok))
+    })
+
+    if (matched.length > 0) {
+      const rows = matched.slice(0, 25).map((it) => {
+        const stocks = it.beneficiaryStocks.slice(0, 4).join(', ') || '—'
+        return `| **${it.nameVi}** | ${fmtPriceNum(it.price)} ${it.unit} | ${fmtPct(it.pct1d)} | ${fmtPct(it.pct1w)} | ${fmtPct(it.pct1m)} | ${fmtPct(it.pctYtd)} | ${fmtPct(it.pct1y)} | ${stocks} | ${it.latestDate || '—'} |`
+      })
+      const notes = matched
+        .slice(0, 5)
+        .map((it) => `- **${it.nameVi}** (${it.exchange}): ${it.impactNote}`)
+      return [
+        `# 🌐 BẢNG GIÁ HÀNG HÓA LỌC THEO "${query}" (${matched.length}/${items.length} mặt hàng • cập nhật ${updatedStr})`,
+        `| Mặt hàng | Giá hiện tại | 1D | 1W | 1M | YTD | 1Y | CP hưởng lợi | Ngày |`,
+        `|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|:---:|`,
+        ...rows,
+        `\n### Tác động lên doanh nghiệp niêm yết VN:`,
+        ...notes,
+        `\n*Nguồn: dulieudautu.com/hang-hoa.*`,
+      ].join('\n')
+    }
+  }
+
+  // Tổng quan toàn bộ 52 mặt hàng chia theo 7 nhóm ngành hàng hóa
+  const sections: string[] = [
+    `# 🌐 BẢNG GIÁ ${items.length} HÀNG HÓA THẾ GIỚI & CƯỚC VẬN TẢI BIỂN (Cập nhật ${updatedStr})`,
+  ]
+  for (const cat of COMMODITY_CATEGORIES) {
+    const groupItems = items.filter((it) => it.category === cat.id && it.price != null)
+    if (groupItems.length === 0) continue
+    sections.push(`\n## ${cat.label} (${groupItems.length} mặt hàng)`)
+    sections.push(`| Mặt hàng | Giá | 1D | 1M | YTD | 1Y | CP VN liên quan |`)
+    sections.push(`|:---|:---:|:---:|:---:|:---:|:---:|:---|`)
+    for (const it of groupItems) {
+      const stocks = it.beneficiaryStocks.slice(0, 4).join(', ') || '—'
+      sections.push(
+        `| **${it.nameVi}** | ${fmtPriceNum(it.price)} ${it.unit} | ${fmtPct(it.pct1d)} | ${fmtPct(it.pct1m)} | ${fmtPct(it.pctYtd)} | ${fmtPct(it.pct1y)} | ${stocks} |`
+      )
+    }
+  }
+  sections.push(
+    `\n> **Mẹo tra cứu sâu**: Truyền \`symbol\` (vd: \`"HPG"\`, \`"STK"\`, \`"DPM"\`, \`"GVR"\`, \`"GAS"\`) để xem đúng các hàng hóa tác động lên mã đó, hoặc \`query\` (vd: \`"dệt may"\`, \`"phân bón"\`, \`"thép"\`, \`"cước"\`).`,
+    `*Nguồn: dulieudautu.com/hang-hoa (Yahoo Finance, SHFE/DCE/ZCE/INE, Baltic Exchange, Drewry WCI).*`
+  )
+  return sections.join('\n')
+}
+
+// 7b. DÒNG TIỀN KHỐI NGOẠI 3 SÀN & THANH KHOẢN VN-INDEX
+async function handleKhoiNgoai(sym: string, query: string, periods?: number): Promise<string> {
+  const { getForeignFlowData } = await import('@/lib/foreign-flow-service')
+  const snap = await withTimeout(getForeignFlowData(), 4000, null)
+  if (!snap) {
+    return 'Chưa có dữ liệu dòng tiền khối ngoại (snapshot chưa được khởi tạo).'
+  }
+
+  const fmtBn = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`
+  const s = snap.summary
+  const qUpper = query.toUpperCase()
+  const floorKey: 'HOSE' | 'HNX' | 'UPCOM' = qUpper.includes('HNX')
+    ? 'HNX'
+    : qUpper.includes('UPCOM')
+      ? 'UPCOM'
+      : 'HOSE'
+
+  const nDays = Math.max(5, Math.min(30, periods || 10))
+  const floorHist = (snap.history?.[floorKey] || []).slice(-nDays).reverse()
+  const liqHist = (snap.liquidity || []).slice(-nDays).reverse()
+  const latestLiq = liqHist[0]
+
+  const lines: string[] = [
+    `# 🌍 DÒNG TIỀN KHỐI NGOẠI 3 SÀN & THANH KHOẢN VN-INDEX (Ngày ${snap.asOf})`,
+    `### 1. Tổng hợp Giao dịch Khối ngoại (đơn vị: Tỷ VNĐ)`,
+    `- **HOSE phiên ${snap.asOf}**: Mua **${s.hoseBuy1d.toFixed(1)}** tỷ | Bán **${s.hoseSell1d.toFixed(1)}** tỷ | **Ròng: ${fmtBn(s.hoseNet1d)} tỷ**`,
+    `- **Lũy kế ròng HOSE**: 5 phiên **${fmtBn(s.hoseNet5d)} tỷ** | 20 phiên **${fmtBn(s.hoseNet20d)} tỷ** | 60 phiên **${fmtBn(s.hoseNet60d)} tỷ**`,
+    `- **HNX 1D**: ${fmtBn(s.hnxNet1d)} tỷ | **UPCOM 1D**: ${fmtBn(s.upcomNet1d)} tỷ | **Tổng ròng 3 sàn 1D: ${fmtBn(s.total3FloorsNet1d)} tỷ**`,
+  ]
+
+  if (latestLiq) {
+    const vsMa20 =
+      latestLiq.ma20ValBn && latestLiq.ma20ValBn > 0
+        ? `${(((latestLiq.totalValBn - latestLiq.ma20ValBn) / latestLiq.ma20ValBn) * 100 >= 0 ? '+' : '')}${(((latestLiq.totalValBn - latestLiq.ma20ValBn) / latestLiq.ma20ValBn) * 100).toFixed(1)}% so với MA20`
+        : '—'
+    lines.push(
+      `\n### 2. Thanh khoản & VN-Index mới nhất (${latestLiq.date})`,
+      `- **VN-Index**: **${latestLiq.close.toFixed(2)}** điểm (${latestLiq.pctChange >= 0 ? '+' : ''}${latestLiq.pctChange.toFixed(2)}%)`,
+      `- **Tổng GTGD HOSE**: **${Math.round(latestLiq.totalValBn).toLocaleString('vi-VN')} tỷ** (Khớp lệnh ${Math.round(latestLiq.matchedValBn).toLocaleString('vi-VN')} tỷ • Thỏa thuận ${Math.round(latestLiq.putThroughValBn).toLocaleString('vi-VN')} tỷ • ${vsMa20})`
+    )
+  }
+
+  // Kiểm tra mã cổ phiếu cụ thể nếu người dùng truyền symbol
+  if (sym) {
+    const foundBuy = (snap.topBuy || []).find((x) => x.symbol.toUpperCase() === sym)
+    const foundSell = (snap.topSell || []).find((x) => x.symbol.toUpperCase() === sym)
+    const hit = foundBuy || foundSell
+    if (hit) {
+      lines.push(
+        `\n### 🎯 Trạng thái Khối ngoại mã ${sym} (${hit.floor}):`,
+        `- **Mua**: ${hit.buyValBn.toFixed(2)} tỷ | **Bán**: ${hit.sellValBn.toFixed(2)} tỷ | **Ròng**: **${fmtBn(hit.netValBn)} tỷ** (${hit.netVol >= 0 ? '+' : ''}${hit.netVol.toLocaleString('vi-VN')} cp)${hit.roomRemainPct != null ? ` | **Room ngoại còn lại**: ${hit.roomRemainPct.toFixed(2)}%` : ''}`
+      )
+    } else {
+      lines.push(`\n> Mã **${sym}** không nằm trong Top Mua/Bán ròng lớn nhất phiên ${snap.asOf}.`)
+    }
+  }
+
+  // Top 10 Mua ròng & Bán ròng
+  const topBuyRows = (snap.topBuy || []).slice(0, 10).map(
+    (x, i) =>
+      `| ${i + 1} | **${x.symbol}** (${x.floor}) | **+${x.netValBn.toFixed(1)}** | ${x.buyValBn.toFixed(1)} / ${x.sellValBn.toFixed(1)} | ${x.roomRemainPct != null ? `${x.roomRemainPct.toFixed(1)}%` : '—'} |`
+  )
+  const topSellRows = (snap.topSell || []).slice(0, 10).map(
+    (x, i) =>
+      `| ${i + 1} | **${x.symbol}** (${x.floor}) | **${x.netValBn.toFixed(1)}** | ${x.buyValBn.toFixed(1)} / ${x.sellValBn.toFixed(1)} | ${x.roomRemainPct != null ? `${x.roomRemainPct.toFixed(1)}%` : '—'} |`
+  )
+
+  if (topBuyRows.length > 0) {
+    lines.push(
+      `\n### 3. Top 10 Cổ phiếu Khối ngoại MUA RÒNG (${snap.asOf})`,
+      `| # | Mã | Ròng (tỷ) | Mua / Bán (tỷ) | Room ngoại còn |`,
+      `|:---:|:---|:---:|:---:|:---:|`,
+      ...topBuyRows
+    )
+  }
+  if (topSellRows.length > 0) {
+    lines.push(
+      `\n### 4. Top 10 Cổ phiếu Khối ngoại BÁN RÒNG (${snap.asOf})`,
+      `| # | Mã | Ròng (tỷ) | Mua / Bán (tỷ) | Room ngoại còn |`,
+      `|:---:|:---|:---:|:---:|:---:|`,
+      ...topSellRows
+    )
+  }
+
+  if (floorHist.length > 0) {
+    const liqMap = new Map(liqHist.map((l) => [l.date, l]))
+    const histRows = floorHist.map((d) => {
+      const l = liqMap.get(d.date)
+      const vniCol = l ? `${l.close.toFixed(1)} (${l.pctChange >= 0 ? '+' : ''}${l.pctChange.toFixed(2)}%)` : '—'
+      const valCol = l ? `${Math.round(l.totalValBn).toLocaleString('vi-VN')} tỷ` : '—'
+      return `| ${d.date} | ${d.buyValBn.toFixed(1)} | ${d.sellValBn.toFixed(1)} | **${fmtBn(d.netValBn)}** | ${vniCol} | ${valCol} |`
+    })
+    lines.push(
+      `\n### 5. Diễn biến Khối ngoại sàn ${floorKey} & Thanh khoản (${floorHist.length} phiên gần nhất)`,
+      `| Ngày | Mua (tỷ) | Bán (tỷ) | Ròng (tỷ) | VN-Index | GTGD HOSE |`,
+      `|:---|:---:|:---:|:---:|:---:|:---:|`,
+      ...histRows
+    )
+  }
+
+  lines.push(`\n*Nguồn: dulieudautu.com/thi-truong?tab=foreign (${snap.source}).*`)
+  return lines.join('\n')
+}
+
+// 7c. ĐỊNH GIÁ & KQKD TOÀN THỊ TRƯỜNG + 19 NGÀNH ICB
+async function handleDinhGiaNganh(sym: string, query: string): Promise<string> {
+  const { getIndustryFullData } = await import('@/lib/industry-service')
+  const data = await getIndustryFullData()
+  const ms = data.summary
+
+  const lines: string[] = [
+    `# 📊 ĐỊNH GIÁ & KQKD TOÀN THỊ TRƯỜNG VÀ 19 NGÀNH ICB (Kỳ ${ms.latestQuarter})`,
+    `- **Toàn thị trường (${ms.trackedSymbols}/${ms.totalSymbols} mã)**: Vốn hóa **${Math.round(ms.marketCap).toLocaleString('vi-VN')} tỷ VNĐ** | **P/E: ${ms.pe.toFixed(2)}x** | **P/B: ${ms.pb.toFixed(2)}x**`,
+    `- **KQKD quý ${ms.latestQuarter}**: Doanh thu **${Math.round(ms.revenue).toLocaleString('vi-VN')} tỷ** (${fmtPct(ms.revenueYoy)} YoY) | LNST **${Math.round(ms.lnst).toLocaleString('vi-VN')} tỷ** (${fmtPct(ms.lnstYoy)} YoY)${ms.roe != null ? ` | ROE ${ms.roe.toFixed(1)}%` : ''}`,
+  ]
+
+  // Tìm ngành cụ thể nếu truyền symbol hoặc query
+  let targetSectors = data.sectors
+  if (sym) {
+    const bySym = data.sectors.filter((sec) => sec.allSymbols.includes(sym))
+    if (bySym.length > 0) targetSectors = bySym
+  } else if (query) {
+    const tokens = query
+      .split(',')
+      .map((t) => normalizeSearchText(t))
+      .filter(Boolean)
+      .slice(0, 3)
+    const byQuery = data.sectors.filter((sec) => {
+      const hay = normalizeSearchText(`${sec.name} ${sec.l1Name} ${sec.code} ${sec.level4.map((l) => l.name_vi).join(' ')}`)
+      return tokens.some((tok) => hay.includes(tok))
+    })
+    if (byQuery.length > 0) targetSectors = byQuery
+  }
+
+  // Nếu khớp 1–3 ngành cụ thể -> trả chi tiết sâu kèm lịch sử P/E, P/B 1Y/3Y/5Y/10Y + Top cổ phiếu
+  if ((sym || query) && targetSectors.length > 0 && targetSectors.length <= 3) {
+    for (const sec of targetSectors) {
+      const valMatch = data.valuationOverview.find(
+        (v) =>
+          normalizeSearchText(v.name_vi) === normalizeSearchText(sec.name) ||
+          normalizeSearchText(v.name_vi).includes(normalizeSearchText(sec.name)) ||
+          normalizeSearchText(sec.name).includes(normalizeSearchText(v.name_vi))
+      )
+
+      lines.push(
+        `\n## 🏭 Ngành ${sec.name} (ICB ${sec.code} • ${sec.symbolCount} mã)`,
+        `- **Quy mô**: Vốn hóa **${Math.round(sec.marketCap).toLocaleString('vi-VN')} tỷ** (${sec.marketCapRatio.toFixed(1)}% thị trường) | **P/E**: ${sec.pe != null ? `${sec.pe.toFixed(2)}x` : '—'} | **P/B**: ${sec.pb != null ? `${sec.pb.toFixed(2)}x` : '—'}`,
+        `- **KQKD ${ms.latestQuarter}**: Doanh thu **${Math.round(sec.revenue).toLocaleString('vi-VN')} tỷ** (${fmtPct(sec.revenueYoy)} YoY) | LNST **${Math.round(sec.lnst).toLocaleString('vi-VN')} tỷ** (${fmtPct(sec.lnstYoy)} YoY)`
+      )
+
+      if (valMatch) {
+        const h1 = valMatch.history?.['1y']
+        const h3 = valMatch.history?.['3y']
+        const h5 = valMatch.history?.['5y']
+        const h10 = valMatch.history?.['10y']
+        lines.push(
+          `\n### So sánh định giá ${valMatch.name_vi} với lịch sử (Trung vị / Median):`,
+          `| Chỉ số | Hiện tại | TV 1 năm | TV 3 năm | TV 5 năm | TV 10 năm |`,
+          `|:---|:---:|:---:|:---:|:---:|:---:|`,
+          `| **P/E** | **${valMatch.current.pe.median.toFixed(2)}x** | ${h1 ? `${h1.pe.median.toFixed(2)}x` : '—'} | ${h3 ? `${h3.pe.median.toFixed(2)}x` : '—'} | ${h5 ? `${h5.pe.median.toFixed(2)}x` : '—'} | ${h10 ? `${h10.pe.median.toFixed(2)}x` : '—'} |`,
+          `| **P/B** | **${valMatch.current.pb.median.toFixed(2)}x** | ${h1 ? `${h1.pb.median.toFixed(2)}x` : '—'} | ${h3 ? `${h3.pb.median.toFixed(2)}x` : '—'} | ${h5 ? `${h5.pb.median.toFixed(2)}x` : '—'} | ${h10 ? `${h10.pb.median.toFixed(2)}x` : '—'} |`,
+          `| **P/S** | **${valMatch.current.ps.median.toFixed(2)}x** | ${h1 ? `${h1.ps.median.toFixed(2)}x` : '—'} | ${h3 ? `${h3.ps.median.toFixed(2)}x` : '—'} | ${h5 ? `${h5.ps.median.toFixed(2)}x` : '—'} | ${h10 ? `${h10.ps.median.toFixed(2)}x` : '—'} |`
+        )
+
+        const topStocks = (valMatch.stockDetails || [])
+          .slice()
+          .sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0))
+          .slice(0, 10)
+        if (topStocks.length > 0) {
+          lines.push(
+            `\n### Top ${topStocks.length} Cổ phiếu vốn hóa lớn nhất ngành ${sec.name}:`,
+            `| Mã | Vốn hóa (tỷ) | Thị giá | P/E | P/B | ROE |`,
+            `|:---|:---:|:---:|:---:|:---:|:---:|`,
+            ...topStocks.map(
+              (st) =>
+                `| **${st.symbol}** | ${st.marketCap != null ? Math.round(st.marketCap).toLocaleString('vi-VN') : '—'} | ${st.price != null ? st.price.toLocaleString('vi-VN') : '—'} | ${st.pe != null ? `${st.pe.toFixed(1)}x` : '—'} | ${st.pb != null ? `${st.pb.toFixed(2)}x` : '—'} | ${st.roe != null ? `${st.roe.toFixed(1)}%` : '—'} |`
+            )
+          )
+        }
+      }
+    }
+    lines.push(`\n*Nguồn: dulieudautu.com/nganh (dữ liệu định giá cập nhật đồng bộ theo thị giá live).*`)
+    return lines.join('\n')
+  }
+
+  // Bảng tổng quan toàn bộ 19 ngành ICB L2
+  const secRows = data.sectors.map((sec) => {
+    const valMatch = data.valuationOverview.find(
+      (v) =>
+        normalizeSearchText(v.name_vi) === normalizeSearchText(sec.name) ||
+        normalizeSearchText(v.name_vi).includes(normalizeSearchText(sec.name))
+    )
+    const pe5y = valMatch?.history?.['5y']?.pe?.median
+    const pb5y = valMatch?.history?.['5y']?.pb?.median
+    return `| **${sec.name}** (${sec.symbolCount}) | ${Math.round(sec.marketCap).toLocaleString('vi-VN')} (${sec.marketCapRatio.toFixed(1)}%) | ${sec.pe != null ? `${sec.pe.toFixed(1)}x` : '—'}${pe5y ? ` / ${pe5y.toFixed(1)}x` : ''} | ${sec.pb != null ? `${sec.pb.toFixed(2)}x` : '—'}${pb5y ? ` / ${pb5y.toFixed(2)}x` : ''} | ${fmtPct(sec.revenueYoy)} | ${fmtPct(sec.lnstYoy)} |`
+  })
+
+  lines.push(
+    `\n### Bảng xếp hạng 19 Ngành ICB Cấp 2 (Định giá hiện tại / Trung vị 5 năm):`,
+    `| Ngành (số mã) | Vốn hóa tỷ (% TT) | P/E (Nay / TV 5Y) | P/B (Nay / TV 5Y) | DT YoY | LNST YoY |`,
+    `|:---|:---:|:---:|:---:|:---:|:---:|`,
+    ...secRows,
+    `\n> **Mẹo tra cứu sâu**: Truyền \`query\` (vd: \`"ngân hàng"\`, \`"bất động sản"\`, \`"chứng khoán"\`, \`"bán lẻ"\`) hoặc \`symbol\` (vd: \`"HPG"\`, \`"FPT"\`) để xem lịch sử P/E-P/B 1Y/3Y/5Y/10Y và Top 10 cổ phiếu đầu ngành.`,
+    `*Nguồn: dulieudautu.com/nganh.*`
+  )
+  return lines.join('\n')
 }
 
 // 8. SỰ KIỆN, CÔNG BỐ THÔNG TIN & GIAO DỊCH NỘI BỘ TOÀN THỊ TRƯỜNG

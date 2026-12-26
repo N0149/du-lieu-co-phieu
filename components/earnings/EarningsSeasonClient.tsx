@@ -1,0 +1,1859 @@
+'use client'
+
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import {
+  Search,
+  Download,
+  RefreshCw,
+  RotateCcw,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  FileText,
+  FileCheck2,
+  Radio,
+  Trophy,
+  TrendingUp,
+  Flame,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  ExternalLink,
+  CalendarClock,
+  Sparkles,
+  CheckCircle2,
+} from 'lucide-react'
+import { StockLink } from '@/components/stock-link'
+import { useAuth } from '@/lib/use-auth'
+import { addGuestTicker, getGuestWatchlist, removeGuestTicker } from '@/lib/guest-watchlist'
+import {
+  addTickerToWatchlist,
+  getUserWatchlist,
+  removeTickerFromWatchlist,
+} from '@/lib/watchlist-service'
+import { cn } from '@/lib/utils'
+import type {
+  EarningsSeasonPayload,
+  EarningsStockRow,
+  ProfitTrendTag,
+} from '@/lib/earnings-season-service'
+
+interface EarningsSeasonClientProps {
+  initialData: EarningsSeasonPayload
+  initialIsPartial?: boolean
+}
+
+type SortKey =
+  | 'reportDate'
+  | 'ticker'
+  | 'icbL4'
+  | 'smg'
+  | 'marketCap'
+  | 'price'
+  | 'avgVol20dK'
+  | 'pe'
+  | 'revQ'
+  | 'revYoY'
+  | 'revYtd'
+  | 'revYtdYoY'
+  | 'revPlanPct'
+  | 'npQ'
+  | 'npYoY'
+  | 'npYtd'
+  | 'npYtdYoY'
+  | 'npPlanPct'
+  | 'npQoQ'
+  | 'grossMarginQ'
+  | 'cfoToNpTtm'
+  | 'score360'
+
+type QuickFilter =
+  | 'all'
+  | 'watchlist'
+  | 'strong_growth'
+  | 'beat_plan'
+  | 'turnaround'
+  | 'high_smg'
+  | 'large_cap'
+  | 'vn30'
+  | 'has_doc'
+
+function formatShortDate(raw: string | null): string {
+  if (!raw) return '—'
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!m) return raw.slice(0, 10)
+  return `${m[3]}/${m[2]}/${m[1].slice(2)}`
+}
+
+function formatNum(val: number | null | undefined, digits = 1): string {
+  if (val == null || !Number.isFinite(val)) return '—'
+  return val.toLocaleString('vi-VN', {
+    minimumFractionDigits: digits === 0 ? 0 : 0,
+    maximumFractionDigits: digits,
+  })
+}
+
+function formatPct(val: number | null | undefined, showPlus = false): string {
+  if (val == null || !Number.isFinite(val)) return '—'
+  const sign = showPlus && val > 0 ? '+' : ''
+  return `${sign}${val.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`
+}
+
+function formatCompactPct(val: number | null | undefined, showPlus = false): { text: string; full: string } {
+  if (val == null || !Number.isFinite(val)) return { text: '—', full: '' }
+  const full = formatPct(val, showPlus)
+  if (val >= 1000) return { text: '>999%', full }
+  if (val <= -1000) return { text: '<-999%', full }
+  return { text: full, full }
+}
+
+function getExchangeDotClass(exchange: string): string {
+  if (exchange === 'HOSE') return 'bg-rose-500'
+  if (exchange === 'HNX') return 'bg-sky-400'
+  return 'bg-purple-400'
+}
+
+function getSmgRingClass(smg: number | null): string {
+  if (smg == null) return 'border-white/15 text-muted-foreground'
+  if (smg >= 80) return 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
+  if (smg >= 55) return 'border-sky-400/80 text-sky-300 bg-sky-500/10'
+  if (smg >= 35) return 'border-amber-400/80 text-amber-300 bg-amber-500/10'
+  return 'border-rose-400/80 text-rose-300 bg-rose-500/10'
+}
+
+function renderProfitYoYCell(pct: number | null, trend: ProfitTrendTag) {
+  if (trend === 'turnaround') {
+    return (
+      <span className="inline-flex items-center rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 whitespace-nowrap">
+        Lỗ → Lãi
+      </span>
+    )
+  }
+  if (trend === 'to_loss') {
+    return (
+      <span className="inline-flex items-center rounded bg-rose-500/15 border border-rose-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300 whitespace-nowrap">
+        Lãi → Lỗ
+      </span>
+    )
+  }
+  if (trend === 'narrow_loss') {
+    return (
+      <span className="inline-flex items-center rounded bg-amber-500/12 border border-amber-500/25 px-1.5 py-0.5 text-[10px] font-medium text-amber-300 whitespace-nowrap">
+        Giảm lỗ
+      </span>
+    )
+  }
+  if (trend === 'widen_loss') {
+    return (
+      <span className="inline-flex items-center rounded bg-rose-500/10 border border-rose-500/25 px-1.5 py-0.5 text-[10px] font-medium text-rose-400 whitespace-nowrap">
+        Tăng lỗ
+      </span>
+    )
+  }
+  if (pct == null) return <span className="text-muted-foreground/60">—</span>
+  const color =
+    pct > 0 ? 'text-emerald-400 font-semibold' : pct < 0 ? 'text-rose-400 font-medium' : 'text-muted-foreground'
+  const { text, full } = formatCompactPct(pct, false)
+  return (
+    <span className={color} title={text !== full ? `Chính xác: ${full}` : undefined}>
+      {text}
+    </span>
+  )
+}
+
+function renderPlanPctCell(
+  pct: number | null,
+  basis?: 'lnst' | 'lntt' | null,
+  actualYtd?: number | null,
+  planVal?: number | null
+) {
+  if (pct == null) return <span className="text-muted-foreground/60">—</span>
+  const basisLabel = basis === 'lntt' ? 'KH LNTT' : 'KH năm'
+  const detailSuffix =
+    actualYtd != null && planVal != null
+      ? ` (Thực hiện ${formatNum(actualYtd, 1)} / ${basisLabel} ${formatNum(planVal, 1)} tỷ)`
+      : ` (${basisLabel})`
+
+  if (pct < 0) {
+    return (
+      <span
+        title={`Chưa đạt kế hoạch do lỗ lũy kế${detailSuffix}`}
+        className="text-[10px] font-medium text-rose-400/85"
+      >
+        Lỗ
+      </span>
+    )
+  }
+
+  const isBeat = pct >= 100
+  const isNear = pct >= 75 && pct < 100
+  const { text, full } = formatCompactPct(pct, false)
+  return (
+    <span
+      title={`${full}${detailSuffix}`}
+      className={cn(
+        'inline-flex items-center gap-0.5 tabular-nums',
+        isBeat
+          ? 'text-emerald-300 font-bold'
+          : isNear
+            ? 'text-sky-300 font-medium'
+            : 'text-muted-foreground'
+      )}
+    >
+      {isBeat && <Trophy className="size-3 text-amber-400 shrink-0" />}
+      {text}
+    </span>
+  )
+}
+
+export function EarningsSeasonClient({
+  initialData,
+  initialIsPartial = false,
+}: EarningsSeasonClientProps) {
+  const { user } = useAuth()
+  const [data, setData] = useState<EarningsSeasonPayload>(initialData)
+  const [selectedPeriod, setSelectedPeriod] = useState<string>(initialData.period.id)
+  const [isLoadingPeriod, setIsLoadingPeriod] = useState(false)
+  const [isHydratingFull, setIsHydratingFull] = useState(initialIsPartial)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const requestSeqRef = useRef(0)
+  const [showRadarFeed, setShowRadarFeed] = useState(
+    initialData.period.id === '2026-Q4' || initialData.q4RadarStatus.radarOnlyCount > 0
+  )
+
+  // Filters & controls
+  const [searchQuery, setSearchQuery] = useState('')
+  const [exchangeFilter, setExchangeFilter] = useState<string>('ALL')
+  const [sectorFilter, setSectorFilter] = useState<string>('ALL')
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>('all')
+  const [onlyLiquid, setOnlyLiquid] = useState(false)
+  const [showExtraCols, setShowExtraCols] = useState(false)
+
+  // Sort & Pagination
+  const [sortKey, setSortKey] = useState<SortKey>('reportDate')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(100)
+
+  // Watchlist
+  const [watchlistSet, setWatchlistSet] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadWl() {
+      try {
+        if (user?.id) {
+          const wl = await getUserWatchlist()
+          if (!cancelled && wl?.items) {
+            setWatchlistSet(new Set(wl.items.map((item) => item.ticker.toUpperCase())))
+          }
+        } else {
+          const gwl = getGuestWatchlist()
+          if (!cancelled) setWatchlistSet(new Set(gwl.map((s) => s.toUpperCase())))
+        }
+      } catch {}
+    }
+    loadWl()
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  const fetchPeriod = useCallback(
+    async (periodId: string, opts?: { forceRefresh?: boolean; silent?: boolean }) => {
+      const seq = ++requestSeqRef.current
+      if (opts?.forceRefresh) setIsRefreshing(true)
+      else if (!opts?.silent) setIsLoadingPeriod(true)
+
+      try {
+        const url = `/api/ket-qua-kinh-doanh?period=${encodeURIComponent(periodId)}${opts?.forceRefresh ? '&refresh=1' : ''}`
+        const res = await fetch(url)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const json = await res.json()
+        if (seq !== requestSeqRef.current) return // Bỏ qua response cũ nếu user đã bấm đổi kỳ khác
+        if (json?.success) {
+          setData(json)
+          setSelectedPeriod(json.period.id)
+          setIsHydratingFull(false)
+          if (!opts?.silent) {
+            setPage(1)
+            try {
+              const nextUrl = new URL(window.location.href)
+              nextUrl.searchParams.set('period', json.period.id)
+              window.history.replaceState(null, '', nextUrl.toString())
+            } catch {}
+          }
+        }
+      } catch (err) {
+        console.error('[EarningsSeason] Fetch error:', err)
+      } finally {
+        if (seq === requestSeqRef.current) {
+          setIsLoadingPeriod(false)
+          setIsRefreshing(false)
+          setIsHydratingFull(false)
+        }
+      }
+    },
+    []
+  )
+
+  // Tự động hydrate đầy đủ toàn bộ mã + live alerts ở background ngay sau khi mount (không chặn render SSR 0ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchPeriod(initialData.period.id, { silent: true })
+    }, initialIsPartial ? 50 : 600)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const toggleWatchlist = useCallback(
+    async (ticker: string) => {
+      const sym = ticker.toUpperCase()
+      const wasWatched = watchlistSet.has(sym)
+      setWatchlistSet((prev) => {
+        const next = new Set(prev)
+        if (wasWatched) next.delete(sym)
+        else next.add(sym)
+        return next
+      })
+      try {
+        if (user?.id) {
+          if (wasWatched) await removeTickerFromWatchlist(sym)
+          else await addTickerToWatchlist(sym)
+        } else {
+          if (wasWatched) removeGuestTicker(sym)
+          else addGuestTicker(sym)
+        }
+      } catch (err) {
+        console.error('[EarningsSeason] Watchlist toggle failed:', err)
+      }
+    },
+    [user?.id, watchlistSet]
+  )
+
+  const handleSort = useCallback(
+    (key: SortKey) => {
+      if (sortKey === key) {
+        setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))
+      } else {
+        setSortKey(key)
+        setSortDir(key === 'ticker' || key === 'icbL4' ? 'asc' : 'desc')
+      }
+      setPage(1)
+    },
+    [sortKey]
+  )
+
+  const resetFilters = useCallback(() => {
+    setSearchQuery('')
+    setExchangeFilter('ALL')
+    setSectorFilter('ALL')
+    setQuickFilter('all')
+    setOnlyLiquid(false)
+    setSortKey('reportDate')
+    setSortDir('desc')
+    setPage(1)
+  }, [])
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    exchangeFilter !== 'ALL' ||
+    sectorFilter !== 'ALL' ||
+    quickFilter !== 'all' ||
+    onlyLiquid
+
+  const watchlistMatchCount = useMemo(() => {
+    if (watchlistSet.size === 0) return 0
+    return data.rows.filter((r) => watchlistSet.has(r.ticker)).length
+  }, [data.rows, watchlistSet])
+
+  const filteredAndSortedRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    const list = data.rows.filter((row) => {
+      if (exchangeFilter !== 'ALL' && row.exchange !== exchangeFilter) return false
+      if (sectorFilter !== 'ALL' && row.icbL2 !== sectorFilter) return false
+      if (onlyLiquid && (row.avgVol20dK == null || row.avgVol20dK < 50)) return false
+
+      if (quickFilter === 'watchlist' && !watchlistSet.has(row.ticker)) return false
+      if (
+        quickFilter === 'strong_growth' &&
+        !(row.revYoY != null && row.revYoY >= 15 && row.npYoY != null && row.npYoY >= 25)
+      ) {
+        return false
+      }
+      if (quickFilter === 'beat_plan' && !(row.npPlanPct != null && row.npPlanPct >= 100)) return false
+      if (quickFilter === 'turnaround' && row.npTrend !== 'turnaround') return false
+      if (quickFilter === 'high_smg' && !(row.smg != null && row.smg >= 80)) return false
+      if (quickFilter === 'large_cap' && !(row.marketCap != null && row.marketCap >= 1000)) return false
+      if (quickFilter === 'vn30' && !row.isVN30) return false
+      if (quickFilter === 'has_doc' && !(row.bctcDocUrl || row.explanationUrl || row.status === 'radar_only')) {
+        return false
+      }
+
+      if (q) {
+        const match =
+          row.ticker.toLowerCase().includes(q) ||
+          row.companyName.toLowerCase().includes(q) ||
+          row.exchange.toLowerCase().includes(q) ||
+          row.icbL4.toLowerCase().includes(q) ||
+          row.icbL2.toLowerCase().includes(q)
+        if (!match) return false
+      }
+
+      return true
+    })
+
+    const dirMul = sortDir === 'asc' ? 1 : -1
+    return [...list].sort((a, b) => {
+      if (sortKey === 'reportDate') {
+        const aReal = a.reportDateSource === 'disclosure' || a.reportDateSource === 'alert' ? 1 : 0
+        const bReal = b.reportDateSource === 'disclosure' || b.reportDateSource === 'alert' ? 1 : 0
+        if (sortDir === 'desc' && aReal !== bReal) return bReal - aReal
+        const dA = a.reportDate || ''
+        const dB = b.reportDate || ''
+        if (dA !== dB) return dA.localeCompare(dB) * dirMul
+        return (b.marketCap ?? -1) - (a.marketCap ?? -1)
+      }
+      if (sortKey === 'ticker') return a.ticker.localeCompare(b.ticker) * dirMul
+      if (sortKey === 'icbL4') return a.icbL4.localeCompare(b.icbL4, 'vi') * dirMul
+
+      // Cho cột npYoY: đẩy Turnaround lên top khi sort giảm dần
+      if (sortKey === 'npYoY' || sortKey === 'npYtdYoY') {
+        const trendA = sortKey === 'npYoY' ? a.npTrend : a.npYtdTrend
+        const trendB = sortKey === 'npYoY' ? b.npTrend : b.npYtdTrend
+        const vA = sortKey === 'npYoY' ? a.npYoY : a.npYtdYoY
+        const vB = sortKey === 'npYoY' ? b.npYoY : b.npYtdYoY
+        const scoreA = vA ?? (trendA === 'turnaround' ? 999999 : trendA === 'to_loss' ? -999999 : null)
+        const scoreB = vB ?? (trendB === 'turnaround' ? 999999 : trendB === 'to_loss' ? -999999 : null)
+        if (scoreA == null && scoreB == null) return 0
+        if (scoreA == null) return 1
+        if (scoreB == null) return -1
+        return (scoreA - scoreB) * dirMul
+      }
+
+      const valA = a[sortKey]
+      const valB = b[sortKey]
+      if (valA == null && valB == null) return 0
+      if (valA == null) return 1
+      if (valB == null) return -1
+      return (Number(valA) - Number(valB)) * dirMul
+    })
+  }, [data.rows, searchQuery, exchangeFilter, sectorFilter, onlyLiquid, quickFilter, watchlistSet, sortKey, sortDir])
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSortedRows.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const paginatedRows = useMemo(() => {
+    const start = (safePage - 1) * pageSize
+    return filteredAndSortedRows.slice(start, start + pageSize)
+  }, [filteredAndSortedRows, safePage, pageSize])
+
+  const handleExportCsv = useCallback(() => {
+    const isFY = data.period.isFullYear
+    const ytdLabel = isFY ? 'Ca nam' : 'Luy ke YTD'
+    const headers = [
+      'Ngay',
+      'Ma CK',
+      'San',
+      'Ten doanh nghiep',
+      'Nganh ICB cap 2',
+      'Nganh cap 4',
+      'SMG',
+      'Von hoa (Ty VND)',
+      'Gia (VND)',
+      'KLGD TB 20p (Nghin cp)',
+      'PE (Lan)',
+      'Doanh thu quy (Ty)',
+      'DT YoY (%)',
+      `Doanh thu ${ytdLabel} (Ty)`,
+      `DT ${ytdLabel} YoY (%)`,
+      'DT % Ke hoach',
+      'Lai rong quy (Ty)',
+      'LN YoY (%)',
+      `Lai rong ${ytdLabel} (Ty)`,
+      `LN ${ytdLabel} YoY (%)`,
+      'LN % Ke hoach',
+      'Bien LN gop (%)',
+      'CFO/LNST TTM',
+      'Diem AI 360',
+      'Link BCTC',
+    ]
+
+    const escapeCsv = (v: unknown) => {
+      const str = v == null ? '' : String(v)
+      if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`
+      return str
+    }
+
+    const lines = [headers.join(',')]
+    for (const r of filteredAndSortedRows) {
+      const npYoYText =
+        r.npTrend === 'turnaround'
+          ? 'Lo -> Lai'
+          : r.npTrend === 'to_loss'
+            ? 'Lai -> Lo'
+            : r.npTrend === 'narrow_loss'
+              ? 'Giam lo'
+              : r.npTrend === 'widen_loss'
+                ? 'Tang lo'
+                : r.npYoY ?? ''
+      const npYtdYoYText =
+        r.npYtdTrend === 'turnaround'
+          ? 'Lo -> Lai'
+          : r.npYtdTrend === 'to_loss'
+            ? 'Lai -> Lo'
+            : r.npYtdYoY ?? ''
+
+      lines.push(
+        [
+          formatShortDate(r.reportDate),
+          r.ticker,
+          r.exchange,
+          r.companyName,
+          r.icbL2,
+          r.icbL4,
+          r.smg ?? '',
+          r.marketCap ?? '',
+          r.price ?? '',
+          r.avgVol20dK ?? '',
+          r.pe ?? '',
+          r.revQ ?? '',
+          r.revYoY ?? '',
+          r.revYtd ?? '',
+          r.revYtdYoY ?? '',
+          r.revPlanPct ?? '',
+          r.npQ ?? '',
+          npYoYText,
+          r.npYtd ?? '',
+          npYtdYoYText,
+          r.npPlanPct != null ? (r.npPlanPct < 0 ? 'Lo' : r.npPlanPct) : '',
+          r.grossMarginQ ?? '',
+          r.cfoToNpTtm ?? '',
+          r.score360 ?? '',
+          r.bctcDocUrl ?? '',
+        ]
+          .map(escapeCsv)
+          .join(',')
+      )
+    }
+
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `KQKD_${data.period.id}_${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }, [data.period, filteredAndSortedRows])
+
+  const SortHeader = ({
+    label,
+    colKey,
+    align = 'right',
+    className,
+    title,
+  }: {
+    label: React.ReactNode
+    colKey: SortKey
+    align?: 'left' | 'center' | 'right'
+    className?: string
+    title?: string
+  }) => {
+    const active = sortKey === colKey
+    return (
+      <th
+        title={title}
+        onClick={() => handleSort(colKey)}
+        className={cn(
+          'px-1.5 py-2 text-[11px] leading-tight font-semibold select-none cursor-pointer transition-colors hover:brightness-125 align-bottom',
+          align === 'right' && 'text-right',
+          align === 'center' && 'text-center',
+          align === 'left' && 'text-left',
+          className
+        )}
+      >
+        <span
+          className={cn(
+            'inline-flex items-center gap-0.5',
+            align === 'right' && 'justify-end',
+            align === 'center' && 'justify-center'
+          )}
+        >
+          <span>{label}</span>
+          {active ? (
+            sortDir === 'desc' ? (
+              <ArrowDown className="size-2.5 text-emerald-400 shrink-0" />
+            ) : (
+              <ArrowUp className="size-2.5 text-emerald-400 shrink-0" />
+            )
+          ) : (
+            <ArrowUpDown className="size-2.5 opacity-30 shrink-0" />
+          )}
+        </span>
+      </th>
+    )
+  }
+
+  const isFullYear = data.period.isFullYear
+  const ytdColLabel = isFullYear ? (
+    <>
+      Cả năm
+      <br />
+      {data.period.year} (Tỷ)
+    </>
+  ) : (
+    <>
+      Lũy kế
+      <br />
+      YTD (Tỷ)
+    </>
+  )
+
+  return (
+    <div className="w-full px-3 sm:px-4 py-3.5 space-y-3">
+      {/* Top Header + Period Switcher */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#F0F3F6]">
+              Cập nhật kết quả kinh doanh {data.period.label}
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Radar BCTC Live
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-[#8B98A5]">
+            Theo dõi realtime doanh thu, lãi ròng, tiến độ kế hoạch năm, sức mạnh giá (SMG) &amp; văn bản BCTC gốc toàn thị trường.
+          </p>
+        </div>
+
+        {/* Period Switcher */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#161a23] p-1">
+            {data.availablePeriods.map((p) => {
+              const active = selectedPeriod === p.id
+              const isQ4 = p.id === '2026-Q4'
+              const q4Total = data.q4RadarStatus.reportedCount + data.q4RadarStatus.radarOnlyCount
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={isLoadingPeriod}
+                  onClick={() => fetchPeriod(p.id)}
+                  className={cn(
+                    'relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+                    active
+                      ? isQ4
+                        ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25'
+                        : 'bg-white/12 text-[#F0F3F6]'
+                      : 'text-[#8B98A5] hover:text-[#F0F3F6] hover:bg-white/5'
+                  )}
+                >
+                  {isQ4 && (
+                    <span
+                      className={cn(
+                        'size-1.5 rounded-full',
+                        active ? 'bg-white animate-pulse' : 'bg-emerald-400 animate-pulse'
+                      )}
+                    />
+                  )}
+                  <span>{p.shortLabel}</span>
+                  {isQ4 && (
+                    <span
+                      className={cn(
+                        'rounded px-1 py-0.2 text-[10px] font-bold',
+                        active ? 'bg-black/20 text-white' : 'bg-emerald-500/15 text-emerald-300'
+                      )}
+                    >
+                      {q4Total > 0 ? `${q4Total}` : 'Mùa mới'}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => fetchPeriod(selectedPeriod, { forceRefresh: true })}
+            disabled={isRefreshing || isLoadingPeriod}
+            title="Quét lại Radar BCTC mới nhất"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#161a23] px-3 py-2 text-xs font-medium text-[#D5DDE5] hover:border-emerald-500/40 hover:text-emerald-300 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={cn('size-3.5', (isRefreshing || isLoadingPeriod) && 'animate-spin')} />
+            <span className="hidden sm:inline">Cập nhật</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Radar Q4/2026 Live Strip */}
+      <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-500/[0.08] via-[#161a23] to-sky-500/[0.06] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2 py-1 font-bold text-emerald-300">
+              <Radio className="size-3.5 animate-pulse" />
+              Radar Mùa BCTC Quý 4/2026
+            </span>
+            <span className="text-[#D5DDE5]">
+              Đã chuẩn hóa:{' '}
+              <strong className="text-emerald-300 tabular-nums">{data.q4RadarStatus.reportedCount}</strong> mã
+              <span className="mx-1.5 text-white/20">·</span>
+              Công bố sớm / CBTT:{' '}
+              <strong className="text-sky-300 tabular-nums">{data.q4RadarStatus.radarOnlyCount}</strong> mã
+            </span>
+            {data.q4RadarStatus.reportedCount + data.q4RadarStatus.radarOnlyCount < 10 && (
+              <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-amber-300/90">
+                <CalendarClock className="size-3.5" />
+                Cao điểm Q4/2026 dự kiến từ 10/01 – 30/01/2027 (Tự động bắt tin &amp; đẩy lên đầu bảng)
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {data.q4RadarStatus.recentDisclosures.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowRadarFeed((v) => !v)}
+                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#D5DDE5] hover:bg-white/10 cursor-pointer"
+              >
+                {showRadarFeed ? 'Ẩn luồng CBTT Q4' : `Xem ${data.q4RadarStatus.recentDisclosures.length} tin Q4 mới`}
+              </button>
+            )}
+            {selectedPeriod !== '2026-Q4' ? (
+              <button
+                type="button"
+                onClick={() => fetchPeriod('2026-Q4')}
+                className="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30 transition-colors cursor-pointer"
+              >
+                Mở bảng Q4/2026 →
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fetchPeriod('2026-Q3')}
+                className="rounded-lg bg-white/8 border border-white/15 px-2.5 py-1 text-[11px] font-medium text-[#D5DDE5] hover:bg-white/12 transition-colors cursor-pointer"
+              >
+                Xem dữ liệu đầy đủ Q3/2026
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Luồng Radar Q4 mới nhất */}
+        {showRadarFeed && data.q4RadarStatus.recentDisclosures.length > 0 && (
+          <div className="mt-2.5 pt-2.5 border-t border-white/8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {data.q4RadarStatus.recentDisclosures.slice(0, 6).map((item, idx) => (
+              <div
+                key={`${item.ticker}-${idx}`}
+                className="flex items-start justify-between gap-2 rounded-lg border border-white/8 bg-[#121620]/80 px-2.5 py-2 text-[11px]"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <StockLink
+                      href={`/stock/${item.ticker}`}
+                      ticker={item.ticker}
+                      className="font-bold text-emerald-300 hover:underline"
+                    >
+                      {item.ticker}
+                    </StockLink>
+                    <span className="rounded bg-white/8 px-1 py-0.2 text-[9px] text-[#9EACB9]">
+                      {item.exchange}
+                    </span>
+                    <span className="text-[10px] text-[#8B98A5] tabular-nums">
+                      {formatShortDate(item.publishedAt)}
+                    </span>
+                    {item.netProfitText && (
+                      <span className="rounded bg-sky-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-sky-300">
+                        LN: {item.netProfitText}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-[#D5DDE5]" title={item.title}>
+                    {item.title}
+                  </p>
+                </div>
+                {item.fileUrl && (
+                  <a
+                    href={item.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Mở tài liệu gốc"
+                    className="shrink-0 rounded-md border border-white/10 bg-white/5 p-1 text-[#9EACB9] hover:text-emerald-300 hover:border-emerald-500/40"
+                  >
+                    <ExternalLink className="size-3" />
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 4 KPI Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {/* Card 1: Tiến độ công bố */}
+        <div className="rounded-xl border border-white/8 bg-[#161a23] p-3">
+          <div className="flex items-center justify-between text-[11px] text-[#8B98A5]">
+            <span>Tiến độ công bố {data.period.shortLabel}</span>
+            <CheckCircle2 className="size-3.5 text-emerald-400" />
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-lg font-bold text-[#F0F3F6] tabular-nums">
+              {data.summary.reportedCount.toLocaleString('vi-VN')}
+            </span>
+            <span className="text-xs text-[#8B98A5]">
+              / {data.summary.totalMarketCount.toLocaleString('vi-VN')} mã
+            </span>
+            {data.summary.radarOnlyCount > 0 && (
+              <span className="ml-auto rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                +{data.summary.radarOnlyCount} radar
+              </span>
+            )}
+          </div>
+          <div className="mt-2">
+            <div className="flex items-center justify-between text-[10px] text-[#8B98A5] mb-1">
+              <span>Tỷ trọng vốn hóa đã công bố</span>
+              <span className="font-semibold text-emerald-300 tabular-nums">
+                {data.summary.reportedMarketCapPct}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
+                style={{ width: `${Math.min(100, Math.max(0, data.summary.reportedMarketCapPct))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Tổng Doanh thu */}
+        <div
+          className="rounded-xl border border-amber-500/15 bg-[#161a23] p-3"
+          title="Tổng cộng doanh thu từ nhóm doanh nghiệp có đủ 2 kỳ so sánh trong DB (bao gồm BCTC hợp nhất)"
+        >
+          <div className="flex items-center justify-between text-[11px] text-amber-200/80">
+            <span>Tổng Doanh thu {data.period.shortLabel}</span>
+            <TrendingUp className="size-3.5 text-amber-400" />
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-lg font-bold text-[#F0F3F6] tabular-nums">
+              {data.summary.totalRevQ > 0
+                ? `${(data.summary.totalRevQ / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nghìn tỷ`
+                : '—'}
+            </span>
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-1.5 text-[11px]">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#8B98A5]">Cùng kỳ YoY:</span>
+              <span
+                className={cn(
+                  'font-bold tabular-nums',
+                  data.summary.totalRevYoY == null
+                    ? 'text-[#8B98A5]'
+                    : data.summary.totalRevYoY >= 0
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
+                )}
+              >
+                {formatPct(data.summary.totalRevYoY, true)}
+              </span>
+            </div>
+            <span className="text-[10px] text-[#6E7C8A]">Cộng dồn BCTC</span>
+          </div>
+        </div>
+
+        {/* Card 3: Tổng Lãi ròng */}
+        <div
+          className="rounded-xl border border-sky-500/15 bg-[#161a23] p-3"
+          title="Tổng cộng lãi ròng từ nhóm doanh nghiệp có đủ 2 kỳ so sánh trong DB (bao gồm BCTC hợp nhất)"
+        >
+          <div className="flex items-center justify-between text-[11px] text-sky-200/80">
+            <span>Tổng Lãi ròng {data.period.shortLabel}</span>
+            <Sparkles className="size-3.5 text-sky-400" />
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-lg font-bold text-[#F0F3F6] tabular-nums">
+              {data.summary.reportedCount > 0
+                ? `${(data.summary.totalNpQ / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nghìn tỷ`
+                : '—'}
+            </span>
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-1.5 text-[11px]">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#8B98A5]">Cùng kỳ YoY:</span>
+              <span
+                className={cn(
+                  'font-bold tabular-nums',
+                  data.summary.totalNpYoY == null
+                    ? 'text-[#8B98A5]'
+                    : data.summary.totalNpYoY >= 0
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
+                )}
+              >
+                {formatPct(data.summary.totalNpYoY, true)}
+              </span>
+            </div>
+            <span className="text-[10px] text-[#6E7C8A]">Cộng dồn BCTC</span>
+          </div>
+        </div>
+
+        {/* Card 4: Điểm nóng mùa BCTC (click lọc nhanh!) */}
+        <div className="rounded-xl border border-white/8 bg-[#161a23] p-3">
+          <div className="flex items-center justify-between text-[11px] text-[#8B98A5] mb-1.5">
+            <span>Điểm nóng (bấm để lọc)</span>
+            <Flame className="size-3.5 text-amber-400" />
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setQuickFilter(quickFilter === 'strong_growth' ? 'all' : 'strong_growth')
+                setPage(1)
+              }}
+              className={cn(
+                'rounded-lg border px-1.5 py-1.5 transition-colors cursor-pointer',
+                quickFilter === 'strong_growth'
+                  ? 'border-emerald-400 bg-emerald-500/20'
+                  : 'border-white/8 bg-white/[0.03] hover:bg-white/[0.07]'
+              )}
+            >
+              <div className="text-sm font-bold text-emerald-400 tabular-nums">
+                {data.summary.strongGrowthCount}
+              </div>
+              <div className="text-[10px] text-[#9EACB9] truncate">TT kép</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setQuickFilter(quickFilter === 'beat_plan' ? 'all' : 'beat_plan')
+                setPage(1)
+              }}
+              className={cn(
+                'rounded-lg border px-1.5 py-1.5 transition-colors cursor-pointer',
+                quickFilter === 'beat_plan'
+                  ? 'border-amber-400 bg-amber-500/20'
+                  : 'border-white/8 bg-white/[0.03] hover:bg-white/[0.07]'
+              )}
+            >
+              <div className="text-sm font-bold text-amber-300 tabular-nums">
+                {data.summary.beatPlanCount}
+              </div>
+              <div className="text-[10px] text-[#9EACB9] truncate">Vượt KH</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setQuickFilter(quickFilter === 'turnaround' ? 'all' : 'turnaround')
+                setPage(1)
+              }}
+              className={cn(
+                'rounded-lg border px-1.5 py-1.5 transition-colors cursor-pointer',
+                quickFilter === 'turnaround'
+                  ? 'border-sky-400 bg-sky-500/20'
+                  : 'border-white/8 bg-white/[0.03] hover:bg-white/[0.07]'
+              )}
+            >
+              <div className="text-sm font-bold text-sky-300 tabular-nums">
+                {data.summary.turnaroundCount}
+              </div>
+              <div className="text-[10px] text-[#9EACB9] truncate">Lỗ → Lãi</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Toolbar */}
+      <div className="rounded-xl border border-white/8 bg-[#161a23] p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Search Input */}
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[#8B98A5]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setPage(1)
+              }}
+              placeholder="Tìm kiếm (Mã CK, Tên DN, Sàn, Ngành cấp 4)..."
+              className="w-full rounded-lg border border-white/10 bg-[#10141c] pl-8 pr-3 py-1.5 text-xs text-[#F0F3F6] placeholder:text-[#6E7C8A] focus:border-emerald-500/50 focus:outline-none"
+            />
+          </div>
+
+          {/* Exchange Select */}
+          <select
+            value={exchangeFilter}
+            onChange={(e) => {
+              setExchangeFilter(e.target.value)
+              setPage(1)
+            }}
+            className="rounded-lg border border-white/10 bg-[#10141c] px-2.5 py-1.5 text-xs text-[#D5DDE5] focus:border-emerald-500/50 focus:outline-none"
+          >
+            <option value="ALL">Tất cả sàn</option>
+            <option value="HOSE">HOSE</option>
+            <option value="HNX">HNX</option>
+            <option value="UPCOM">UPCOM</option>
+          </select>
+
+          {/* Sector Select */}
+          <select
+            value={sectorFilter}
+            onChange={(e) => {
+              setSectorFilter(e.target.value)
+              setPage(1)
+            }}
+            className="max-w-[200px] rounded-lg border border-white/10 bg-[#10141c] px-2.5 py-1.5 text-xs text-[#D5DDE5] focus:border-emerald-500/50 focus:outline-none"
+          >
+            <option value="ALL">Tất cả ngành ({data.sectors.length})</option>
+            {data.sectors.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+
+          {/* Toggle thanh khoản nhanh */}
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyLiquid((v) => !v)
+              setPage(1)
+            }}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+              onlyLiquid
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                : 'border-white/10 bg-[#10141c] text-[#9EACB9] hover:text-[#F0F3F6]'
+            )}
+          >
+            Lọc rác thanh khoản (KLGD ≥ 50k)
+          </button>
+
+          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+            {/* Toggle cột chuyên sâu */}
+            <button
+              type="button"
+              onClick={() => setShowExtraCols((v) => !v)}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                showExtraCols
+                  ? 'border-sky-500/50 bg-sky-500/15 text-sky-300'
+                  : 'border-white/10 bg-[#10141c] text-[#9EACB9] hover:text-[#F0F3F6]'
+              )}
+            >
+              <SlidersHorizontal className="size-3.5" />
+              <span>{showExtraCols ? 'Ẩn cột chuyên sâu' : '+ QoQ, Biên gộp & AI'}</span>
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-[#D5DDE5] hover:bg-white/10 cursor-pointer"
+              >
+                <RotateCcw className="size-3" />
+                Xóa bộ lọc
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={filteredAndSortedRows.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F0F3F6] px-3 py-1.5 text-xs font-bold text-[#10141c] hover:bg-white transition-colors cursor-pointer disabled:opacity-40"
+            >
+              <Download className="size-3.5" />
+              Xuất Excel
+            </button>
+          </div>
+        </div>
+
+        {/* Quick Filter Chips */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {(
+            [
+              {
+                id: 'all',
+                label: `Tất cả (${(data.summary.reportedCount + data.summary.radarOnlyCount).toLocaleString('vi-VN')})`,
+              },
+              {
+                id: 'watchlist',
+                label: `Watchlist${watchlistMatchCount > 0 ? ` (${watchlistMatchCount})` : ''}`,
+                icon: Star,
+              },
+              { id: 'strong_growth', label: 'Tăng trưởng kép (DT≥15% & LN≥25%)' },
+              { id: 'beat_plan', label: `Vượt KH ${data.period.year} (≥100%)` },
+              { id: 'turnaround', label: 'Lỗ → Lãi (Turnaround)' },
+              { id: 'high_smg', label: 'SMG mạnh (≥80)' },
+              { id: 'large_cap', label: 'Vốn hóa ≥ 1.000 tỷ' },
+              { id: 'vn30', label: 'VN30' },
+              { id: 'has_doc', label: 'Có PDF BCTC / Giải trình' },
+            ] as Array<{ id: QuickFilter; label: string; icon?: React.ComponentType<{ className?: string }> }>
+          ).map((chip) => {
+            const active = quickFilter === chip.id
+            const Icon = chip.icon
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => {
+                  setQuickFilter(chip.id)
+                  setPage(1)
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer',
+                  active
+                    ? 'border-emerald-500/60 bg-emerald-500/18 text-emerald-300 font-semibold'
+                    : 'border-white/8 bg-white/[0.03] text-[#9EACB9] hover:border-white/20 hover:text-[#F0F3F6]'
+                )}
+              >
+                {Icon && <Icon className={cn('size-3', active ? 'text-amber-400 fill-amber-400' : 'text-amber-400/70')} />}
+                {chip.label}
+              </button>
+            )
+          })}
+
+          <span className="ml-auto text-[11px] text-[#8B98A5] tabular-nums">
+            {isHydratingFull ? (
+              <span className="text-emerald-300/80">Đang nạp đủ {(data.summary.reportedCount + data.summary.radarOnlyCount).toLocaleString('vi-VN')} mã...</span>
+            ) : (
+              <>
+                Hiển thị <strong className="text-[#F0F3F6]">{filteredAndSortedRows.length.toLocaleString('vi-VN')}</strong> mã
+              </>
+            )}
+          </span>
+        </div>
+      </div>
+
+      {/* Main Data Table */}
+      <div className="relative rounded-xl border border-white/10 bg-[#141821] overflow-hidden shadow-xl">
+        {isLoadingPeriod && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0f1218]/70 backdrop-blur-[1px]">
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#161a23] px-4 py-2.5 text-xs font-semibold text-emerald-300 shadow-lg">
+              <RefreshCw className="size-4 animate-spin" />
+              Đang tải dữ liệu {selectedPeriod}...
+            </div>
+          </div>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-xs">
+            <thead>
+              {/* Group Banner Row (3 nhóm màu chuẩn WiData) */}
+              <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider font-bold">
+                <th
+                  colSpan={8}
+                  className="bg-[#181d27] px-3 py-1.5 text-left text-[#9EACB9] border-r border-white/10"
+                >
+                  Thông tin doanh nghiệp &amp; Định giá thị trường
+                </th>
+                <th
+                  colSpan={5}
+                  className="bg-amber-500/15 px-3 py-1.5 text-center text-amber-300 border-r border-white/10"
+                >
+                  Doanh thu ({data.period.shortLabel} &amp; {isFullYear ? `Cả năm ${data.period.year}` : 'Lũy kế YTD'})
+                </th>
+                <th
+                  colSpan={5}
+                  className="bg-sky-500/15 px-3 py-1.5 text-center text-sky-300 border-r border-white/10"
+                >
+                  Lãi ròng / LNST ({data.period.shortLabel} &amp; {isFullYear ? `Cả năm ${data.period.year}` : 'Lũy kế YTD'})
+                </th>
+                {showExtraCols && (
+                  <th
+                    colSpan={4}
+                    className="bg-emerald-500/15 px-3 py-1.5 text-center text-emerald-300 border-r border-white/10"
+                  >
+                    Chất lượng &amp; AI
+                  </th>
+                )}
+                <th className="bg-[#181d27] px-2.5 py-1.5 text-center text-[#9EACB9]">
+                  Tài liệu
+                </th>
+              </tr>
+
+              {/* Column Headers */}
+              <tr className="border-b border-white/10">
+                <SortHeader
+                  label="Ngày"
+                  colKey="reportDate"
+                  align="left"
+                  className="sticky left-0 z-20 bg-[#181d27] text-[#C5CFD9] w-[66px] min-w-[66px]"
+                  title="Ngày công bố BCTC / cập nhật mới nhất"
+                />
+                <SortHeader
+                  label="Mã CK"
+                  colKey="ticker"
+                  align="left"
+                  className="sticky left-[66px] z-20 bg-[#181d27] text-[#F0F3F6] w-[82px] min-w-[82px] border-r border-white/8"
+                />
+                <SortHeader
+                  label="Ngành cấp 4"
+                  colKey="icbL4"
+                  align="left"
+                  className="bg-[#181d27] text-[#C5CFD9] min-w-[120px] max-w-[148px]"
+                />
+                <SortHeader
+                  label="SMG"
+                  colKey="smg"
+                  align="center"
+                  className="bg-[#181d27] text-[#C5CFD9] w-[44px]"
+                  title="Sức mạnh giá tương đối (1–99) so với toàn thị trường"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      Vốn hóa
+                      <br />
+                      (Tỷ)
+                    </>
+                  }
+                  colKey="marketCap"
+                  className="bg-[#181d27] text-[#C5CFD9] min-w-[66px]"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      Giá
+                      <br />
+                      (VND)
+                    </>
+                  }
+                  colKey="price"
+                  className="bg-[#181d27] text-[#C5CFD9] min-w-[62px]"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      KLGD TB
+                      <br />
+                      (Nghìn)
+                    </>
+                  }
+                  colKey="avgVol20dK"
+                  className="bg-[#181d27] text-[#C5CFD9] min-w-[66px]"
+                  title="Khối lượng giao dịch trung bình 20 phiên (Nghìn cổ phiếu)"
+                />
+                <SortHeader
+                  label="P/E"
+                  colKey="pe"
+                  className="bg-[#181d27] text-[#C5CFD9] min-w-[48px] border-r border-white/10"
+                />
+
+                {/* Cụm Doanh thu (Amber tint) */}
+                <SortHeader
+                  label={
+                    <>
+                      Doanh thu
+                      <br />
+                      (Tỷ)
+                    </>
+                  }
+                  colKey="revQ"
+                  className="bg-amber-500/[0.09] text-amber-100 min-w-[70px]"
+                />
+                <SortHeader
+                  label="% YoY"
+                  colKey="revYoY"
+                  className="bg-amber-500/[0.09] text-amber-100 min-w-[58px]"
+                />
+                <SortHeader
+                  label={ytdColLabel}
+                  colKey="revYtd"
+                  className="bg-amber-500/[0.09] text-amber-100 min-w-[74px]"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      % YoY
+                      <br />
+                      LK
+                    </>
+                  }
+                  colKey="revYtdYoY"
+                  className="bg-amber-500/[0.09] text-amber-100 min-w-[58px]"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      % Kế
+                      <br />
+                      hoạch
+                    </>
+                  }
+                  colKey="revPlanPct"
+                  className="bg-amber-500/[0.09] text-amber-100 min-w-[60px] border-r border-white/10"
+                />
+
+                {/* Cụm Lãi ròng (Sky tint) */}
+                <SortHeader
+                  label={
+                    <>
+                      Lãi ròng
+                      <br />
+                      (Tỷ)
+                    </>
+                  }
+                  colKey="npQ"
+                  className="bg-sky-500/[0.09] text-sky-100 min-w-[68px]"
+                />
+                <SortHeader
+                  label="% YoY"
+                  colKey="npYoY"
+                  className="bg-sky-500/[0.09] text-sky-100 min-w-[68px]"
+                />
+                <SortHeader
+                  label={ytdColLabel}
+                  colKey="npYtd"
+                  className="bg-sky-500/[0.09] text-sky-100 min-w-[72px]"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      % YoY
+                      <br />
+                      LK
+                    </>
+                  }
+                  colKey="npYtdYoY"
+                  className="bg-sky-500/[0.09] text-sky-100 min-w-[68px]"
+                />
+                <SortHeader
+                  label={
+                    <>
+                      % Kế
+                      <br />
+                      hoạch
+                    </>
+                  }
+                  colKey="npPlanPct"
+                  className="bg-sky-500/[0.09] text-sky-100 min-w-[66px] border-r border-white/10"
+                />
+
+                {/* Cụm Mở rộng chuyên sâu */}
+                {showExtraCols && (
+                  <>
+                    <SortHeader
+                      label={
+                        <>
+                          LN %
+                          <br />
+                          QoQ
+                        </>
+                      }
+                      colKey="npQoQ"
+                      className="bg-emerald-500/[0.08] text-emerald-100 min-w-[62px]"
+                    />
+                    <SortHeader
+                      label={
+                        <>
+                          Biên gộp
+                          <br />
+                          (ΔYoY)
+                        </>
+                      }
+                      colKey="grossMarginQ"
+                      className="bg-emerald-500/[0.08] text-emerald-100 min-w-[82px]"
+                    />
+                    <SortHeader
+                      label={
+                        <>
+                          CFO /
+                          <br />
+                          LNST
+                        </>
+                      }
+                      colKey="cfoToNpTtm"
+                      className="bg-emerald-500/[0.08] text-emerald-100 min-w-[62px]"
+                      title="Dòng tiền kinh doanh / LNST 4 quý gần nhất (Phi tài chính)"
+                    />
+                    <SortHeader
+                      label="AI 360°"
+                      colKey="score360"
+                      className="bg-emerald-500/[0.08] text-emerald-100 min-w-[54px] border-r border-white/10"
+                    />
+                  </>
+                )}
+
+                <th className="bg-[#181d27] px-1.5 py-2 text-center text-[11px] leading-tight font-semibold text-[#C5CFD9] min-w-[68px] align-bottom">
+                  BCTC /
+                  <br />
+                  GT
+                </th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-white/[0.05]">
+              {paginatedRows.length === 0 ? (
+                <tr>
+                  <td colSpan={showExtraCols ? 23 : 19} className="px-6 py-14 text-center">
+                    <div className="mx-auto max-w-md space-y-2.5">
+                      <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-white/5 text-[#8B98A5]">
+                        <CalendarClock className="size-5" />
+                      </div>
+                      {selectedPeriod === '2026-Q4' && data.rows.length === 0 ? (
+                        <>
+                          <p className="text-sm font-semibold text-[#F0F3F6]">
+                            Mùa BCTC Quý 4/2026 sắp khởi động!
+                          </p>
+                          <p className="text-xs text-[#8B98A5] leading-relaxed">
+                            Chưa có doanh nghiệp nào công bố BCTC Quý 4/2026 chính thức. Ngay khi doanh nghiệp đầu tiên nộp báo cáo (dự kiến từ giữa tháng 01/2027), hệ thống Radar sẽ tự động đẩy lên đầu bảng kèm file PDF gốc.
+                          </p>
+                          <div className="pt-2 flex flex-wrap justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => fetchPeriod('2026-Q3')}
+                              className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 cursor-pointer"
+                            >
+                              Xem đầy đủ Quý 3/2026
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => fetchPeriod('2025-Q4')}
+                              className="rounded-lg border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[#D5DDE5] hover:bg-white/10 cursor-pointer"
+                            >
+                              Xem nền cùng kỳ Q4/2025
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm font-semibold text-[#F0F3F6]">
+                            Không có cổ phiếu nào khớp bộ lọc hiện tại
+                          </p>
+                          <p className="text-xs text-[#8B98A5]">
+                            Thử nới lỏng điều kiện lọc hoặc bấm Xóa bộ lọc để xem toàn bộ danh sách.
+                          </p>
+                          {hasActiveFilters && (
+                            <button
+                              type="button"
+                              onClick={resetFilters}
+                              className="mt-1 inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#F0F3F6] hover:bg-white/15 cursor-pointer"
+                            >
+                              <RotateCcw className="size-3" />
+                              Xóa toàn bộ bộ lọc
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                paginatedRows.map((row) => {
+                  const isRadarOnly = row.status === 'radar_only'
+                  const rowBg = isRadarOnly
+                    ? 'bg-emerald-500/[0.06] hover:bg-emerald-500/[0.11]'
+                    : 'hover:bg-white/[0.035]'
+                  const stickyBg = isRadarOnly ? 'bg-[#142221]' : 'bg-[#141821]'
+
+                  return (
+                    <tr key={row.ticker} className={cn('transition-colors group', rowBg)}>
+                      {/* Ngày */}
+                      <td
+                        className={cn(
+                          'sticky left-0 z-10 px-1.5 py-1.5 text-[11px] tabular-nums whitespace-nowrap group-hover:bg-[#1c222e]',
+                          stickyBg
+                        )}
+                        title={
+                          row.reportDateSource === 'disclosure'
+                            ? `Ngày công bố CBTT: ${row.reportDate}`
+                            : row.reportDateSource === 'alert'
+                              ? `Phát hiện bởi Radar BCTC: ${row.reportDate}`
+                              : `Ngày đồng bộ BCTC: ${row.reportDate || '—'}`
+                        }
+                      >
+                        <div className="flex items-center gap-1">
+                          <span
+                            className={cn(
+                              'size-1.5 rounded-full shrink-0',
+                              isRadarOnly
+                                ? 'bg-emerald-400 animate-pulse'
+                                : row.reportDateSource === 'disclosure' || row.reportDateSource === 'alert'
+                                  ? 'bg-emerald-400'
+                                  : 'bg-white/20'
+                            )}
+                          />
+                          <span
+                            className={
+                              row.reportDateSource === 'db' ? 'text-[#7F8C99]' : 'text-[#D5DDE5] font-medium'
+                            }
+                          >
+                            {formatShortDate(row.reportDate)}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Mã CK + chấm sàn + sao watchlist */}
+                      <td
+                        className={cn(
+                          'sticky left-[66px] z-10 px-1.5 py-1.5 border-r border-white/8 whitespace-nowrap group-hover:bg-[#1c222e]',
+                          stickyBg
+                        )}
+                      >
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleWatchlist(row.ticker)}
+                            title={watchlistSet.has(row.ticker) ? 'Bỏ khỏi Watchlist' : 'Thêm vào Watchlist'}
+                            className="p-0.5 text-[#6E7C8A] hover:text-amber-400 transition-colors cursor-pointer shrink-0"
+                          >
+                            <Star
+                              className={cn(
+                                'size-3',
+                                watchlistSet.has(row.ticker)
+                                  ? 'text-amber-400 fill-amber-400'
+                                  : 'text-[#6E7C8A]'
+                              )}
+                            />
+                          </button>
+                          <StockLink
+                            href={`/stock/${row.ticker}`}
+                            ticker={row.ticker}
+                            className="font-bold text-[#F0F3F6] hover:text-emerald-400 transition-colors"
+                            title={`${row.ticker} - ${row.companyName} (${row.exchange})`}
+                          >
+                            {row.ticker}
+                          </StockLink>
+                          <span
+                            className={cn('size-1.5 rounded-full shrink-0', getExchangeDotClass(row.exchange))}
+                            title={`Sàn ${row.exchange}`}
+                          />
+                        </div>
+                      </td>
+
+                      {/* Ngành cấp 4 */}
+                      <td className="px-1.5 py-1.5 text-[11px] text-[#B8C4D0] max-w-[145px] truncate" title={`${row.icbL4} (${row.icbL2})`}>
+                        {row.icbL4}
+                      </td>
+
+                      {/* SMG */}
+                      <td className="px-1 py-1 text-center">
+                        <span
+                          className={cn(
+                            'inline-flex size-6 items-center justify-center rounded-full border text-[10px] font-bold tabular-nums',
+                            getSmgRingClass(row.smg)
+                          )}
+                          title={row.smg != null ? `Sức mạnh giá: ${row.smg}/99` : 'Chưa đủ dữ liệu giá'}
+                        >
+                          {row.smg ?? '—'}
+                        </span>
+                      </td>
+
+                      {/* Vốn hóa */}
+                      <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] text-[#D5DDE5] whitespace-nowrap">
+                        {formatNum(row.marketCap, 1)}
+                      </td>
+
+                      {/* Giá */}
+                      <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] text-[#D5DDE5] whitespace-nowrap">
+                        {row.price != null ? row.price.toLocaleString('vi-VN') : '—'}
+                      </td>
+
+                      {/* KLGD TB */}
+                      <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] text-[#9EACB9] whitespace-nowrap">
+                        {formatNum(row.avgVol20dK, 1)}
+                      </td>
+
+                      {/* P/E */}
+                      <td
+                        className="px-1.5 py-1.5 text-right tabular-nums text-[11px] text-[#D5DDE5] border-r border-white/8 whitespace-nowrap"
+                        title={
+                          row.peAdjusted != null && row.pe != null && Math.abs(row.peAdjusted - row.pe) >= 0.2
+                            ? `P/E sau Quỹ KTPL: ${row.peAdjusted.toFixed(1)} lần`
+                            : undefined
+                        }
+                      >
+                        {formatNum(row.pe, 1)}
+                      </td>
+
+                      {/* Cụm Doanh thu + Lãi ròng */}
+                      {isRadarOnly ? (
+                        <td
+                          colSpan={10}
+                          className="px-3 py-1.5 text-[11px] bg-emerald-500/[0.03] border-r border-white/8"
+                        >
+                          <div className="flex items-center justify-between gap-3 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/35 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 shrink-0">
+                                <Radio className="size-2.5" />
+                                Radar CBTT
+                              </span>
+                              <span
+                                className="text-[#D5DDE5] truncate"
+                                title={row.bctcDocTitle || row.explanationTitle || ''}
+                              >
+                                {row.bctcDocTitle || row.explanationTitle || 'Vừa công bố BCTC · Chờ đồng bộ số liệu vào DB'}
+                              </span>
+                            </div>
+                            {row.alertNetProfitText ? (
+                              <span className="shrink-0 rounded bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                                LNST sơ bộ: {row.alertNetProfitText}
+                                {row.alertGrowthText ? ` (${row.alertGrowthText})` : ''}
+                              </span>
+                            ) : (
+                              <span className="shrink-0 text-[10px] text-[#8B98A5]">
+                                Chờ đồng bộ số vào DB
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      ) : (
+                        <>
+                          {/* Doanh thu */}
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] font-medium text-[#F0F3F6] bg-amber-500/[0.02] whitespace-nowrap">
+                            {formatNum(row.revQ, 1)}
+                          </td>
+                          {(() => {
+                            const rv = formatCompactPct(row.revYoY, false)
+                            return (
+                              <td
+                                title={rv.text !== rv.full ? `Chính xác: ${rv.full}` : undefined}
+                                className={cn(
+                                  'px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-amber-500/[0.02] whitespace-nowrap',
+                                  row.revYoY == null
+                                    ? 'text-muted-foreground/60'
+                                    : row.revYoY > 0
+                                      ? 'text-emerald-400 font-semibold'
+                                      : row.revYoY < 0
+                                        ? 'text-rose-400 font-medium'
+                                        : 'text-[#9EACB9]'
+                                )}
+                              >
+                                {rv.text}
+                              </td>
+                            )
+                          })()}
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] text-[#D5DDE5] bg-amber-500/[0.02] whitespace-nowrap">
+                            {formatNum(row.revYtd, 1)}
+                          </td>
+                          {(() => {
+                            const rvy = formatCompactPct(row.revYtdYoY, false)
+                            return (
+                              <td
+                                title={rvy.text !== rvy.full ? `Chính xác: ${rvy.full}` : undefined}
+                                className={cn(
+                                  'px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-amber-500/[0.02] whitespace-nowrap',
+                                  row.revYtdYoY == null
+                                    ? 'text-muted-foreground/60'
+                                    : row.revYtdYoY > 0
+                                      ? 'text-emerald-400 font-semibold'
+                                      : row.revYtdYoY < 0
+                                        ? 'text-rose-400 font-medium'
+                                        : 'text-[#9EACB9]'
+                                )}
+                              >
+                                {rvy.text}
+                              </td>
+                            )
+                          })()}
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-amber-500/[0.02] border-r border-white/8 whitespace-nowrap">
+                            {renderPlanPctCell(row.revPlanPct, null, row.revYtd, row.revPlan)}
+                          </td>
+
+                          {/* Lãi ròng */}
+                          <td
+                            className={cn(
+                              'px-1.5 py-1.5 text-right tabular-nums text-[11px] font-semibold bg-sky-500/[0.02] whitespace-nowrap',
+                              row.npQ != null && row.npQ < 0 ? 'text-rose-400' : 'text-[#F0F3F6]'
+                            )}
+                          >
+                            {formatNum(row.npQ, 1)}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-sky-500/[0.02] whitespace-nowrap">
+                            {renderProfitYoYCell(row.npYoY, row.npTrend)}
+                          </td>
+                          <td
+                            className={cn(
+                              'px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-sky-500/[0.02] whitespace-nowrap',
+                              row.npYtd != null && row.npYtd < 0 ? 'text-rose-400' : 'text-[#D5DDE5]'
+                            )}
+                          >
+                            {formatNum(row.npYtd, 1)}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-sky-500/[0.02] whitespace-nowrap">
+                            {renderProfitYoYCell(row.npYtdYoY, row.npYtdTrend)}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-sky-500/[0.02] border-r border-white/8 whitespace-nowrap">
+                            {renderPlanPctCell(row.npPlanPct, row.npPlanBasis, row.npYtd, row.npPlan)}
+                          </td>
+                        </>
+                      )}
+
+                      {/* Cụm Chuyên sâu */}
+                      {showExtraCols && (
+                        <>
+                          {(() => {
+                            const qoq = formatCompactPct(row.npQoQ, true)
+                            return (
+                              <td
+                                title={qoq.text !== qoq.full ? `Chính xác: ${qoq.full}` : undefined}
+                                className={cn(
+                                  'px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-emerald-500/[0.02] whitespace-nowrap',
+                                  row.npQoQ == null
+                                    ? 'text-muted-foreground/60'
+                                    : row.npQoQ > 0
+                                      ? 'text-emerald-400'
+                                      : 'text-rose-400'
+                                )}
+                              >
+                                {qoq.text}
+                              </td>
+                            )
+                          })()}
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-emerald-500/[0.02] whitespace-nowrap">
+                            {row.grossMarginQ != null ? (
+                              <span>
+                                <span className="text-[#D5DDE5]">{row.grossMarginQ.toFixed(1)}%</span>
+                                {row.grossMarginDeltaPct != null && (
+                                  <span
+                                    className={cn(
+                                      'ml-1 text-[10px]',
+                                      row.grossMarginDeltaPct > 0
+                                        ? 'text-emerald-400'
+                                        : row.grossMarginDeltaPct < 0
+                                          ? 'text-rose-400'
+                                          : 'text-[#8B98A5]'
+                                    )}
+                                  >
+                                    ({row.grossMarginDeltaPct > 0 ? '+' : ''}
+                                    {row.grossMarginDeltaPct.toFixed(1)})
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground/60">—</span>
+                            )}
+                          </td>
+                          <td
+                            className={cn(
+                              'px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-emerald-500/[0.02] whitespace-nowrap',
+                              row.cfoToNpTtm == null
+                                ? 'text-muted-foreground/60'
+                                : row.cfoToNpTtm >= 1
+                                  ? 'text-emerald-400 font-semibold'
+                                  : row.cfoToNpTtm < 0
+                                    ? 'text-rose-400'
+                                    : 'text-amber-300'
+                            )}
+                          >
+                            {row.cfoToNpTtm != null ? `${row.cfoToNpTtm.toFixed(2)}x` : '—'}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right tabular-nums text-[11px] bg-emerald-500/[0.02] border-r border-white/8 whitespace-nowrap">
+                            {row.score360 != null ? (
+                              <span
+                                className={cn(
+                                  'font-bold',
+                                  row.score360 >= 7.5
+                                    ? 'text-emerald-400'
+                                    : row.score360 >= 6
+                                      ? 'text-sky-300'
+                                      : 'text-amber-300'
+                                )}
+                              >
+                                {row.score360.toFixed(1)}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground/60">—</span>
+                            )}
+                          </td>
+                        </>
+                      )}
+
+                      {/* Tài liệu gốc (BCTC & Giải trình) */}
+                      <td className="px-1.5 py-1.5 text-center whitespace-nowrap">
+                        <div className="inline-flex items-center justify-center gap-1">
+                          {row.bctcDocUrl ? (
+                            <a
+                              href={row.bctcDocUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={row.bctcDocTitle || 'Mở file BCTC'}
+                              className="inline-flex items-center gap-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                            >
+                              <FileText className="size-3" />
+                              BCTC
+                            </a>
+                          ) : null}
+                          {row.explanationUrl ? (
+                            <a
+                              href={row.explanationUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={row.explanationTitle || 'Mở công văn giải trình KQKD'}
+                              className="inline-flex items-center gap-0.5 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/20"
+                            >
+                              <FileCheck2 className="size-3" />
+                              GT
+                            </a>
+                          ) : null}
+                          {!row.bctcDocUrl && !row.explanationUrl && (
+                            <span className="text-muted-foreground/40 text-[11px]">—</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Footer Pagination giống WiData */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#161a23] px-3.5 py-2.5 text-xs text-[#9EACB9]">
+          <div className="flex items-center gap-2">
+            <span>Số dòng / trang:</span>
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value))
+                setPage(1)
+              }}
+              className="rounded-md border border-white/10 bg-[#10141c] px-2 py-1 text-xs text-[#F0F3F6] focus:outline-none"
+            >
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={200}>200</option>
+            </select>
+            <span className="hidden sm:inline text-[#6E7C8A]">
+              · Chú thích sàn: <span className="text-rose-400">●</span> HOSE{' '}
+              <span className="text-sky-400">●</span> HNX{' '}
+              <span className="text-purple-400">●</span> UPCoM
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="tabular-nums">
+              Trang <strong className="text-[#F0F3F6]">{safePage}</strong> / {totalPages}
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="rounded-md border border-white/10 bg-[#10141c] p-1 text-[#D5DDE5] hover:bg-white/10 disabled:opacity-35 cursor-pointer"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded-md border border-white/10 bg-[#10141c] p-1 text-[#D5DDE5] hover:bg-white/10 disabled:opacity-35 cursor-pointer"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

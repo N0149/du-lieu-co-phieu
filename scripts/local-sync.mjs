@@ -62,6 +62,7 @@ const TRACKED_DATA_TARGETS = [
   'data/nghien_cuu_ai_live_prices.json',
   'data/world_market_snapshot.json',
   'data/commodities_snapshot.json',
+  'data/foreign_flow_snapshot.json',
   'lib/funds-data.ts',
 ];
 
@@ -270,8 +271,11 @@ async function main() {
   // Bước 9b2: Đồng bộ snapshot giá đóng cửa mới nhất cho Kho Nghiên cứu AI (/nghien-cuu-ai SSR)
   runCommand('node', ['scripts/sync-nghien-cuu-ai-prices.mjs'], 'Đồng bộ Snapshot giá Kho Nghiên cứu AI (nghien_cuu_ai_live_prices.json)');
 
-  // Bước 9b3: Đồng bộ bảng giá 35+ Hàng hóa hàng ngày (/hang-hoa & /thi-truong)
-  runCommand('node', ['scripts/sync-commodities.mjs'], 'Đồng bộ Bảng giá 35+ Hàng hóa & Cước Vận tải Biển (commodities_snapshot.json)');
+  // Bước 9b3: Đồng bộ bảng giá 52 Hàng hóa hàng ngày (/hang-hoa & /thi-truong)
+  runCommand('node', ['scripts/sync-commodities.mjs'], 'Đồng bộ Bảng giá 52 Hàng hóa & Cước Vận tải Biển (commodities_snapshot.json)');
+
+  // Bước 9b4: Đồng bộ Giao dịch Khối ngoại 3 sàn & Thanh khoản VN-Index (/thi-truong)
+  runCommand('node', ['scripts/sync-foreign-flow.mjs'], 'Đồng bộ Giao dịch Khối ngoại & Thanh khoản VN-Index (foreign_flow_snapshot.json)');
 
   // Bước 9c: Dữ liệu Ngành Điện NSMO & Hồ chứa EAV (hàng ngày, chạy nhanh ~5s)
   const pyBin = process.platform === 'win32' ? 'python' : 'python3';

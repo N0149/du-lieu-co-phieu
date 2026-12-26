@@ -23,6 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${siteUrl}/ket-qua-kinh-doanh`,
+      lastModified: now,
+      changeFrequency: 'hourly',
+      priority: 0.95,
+    },
+    {
       url: `${siteUrl}/thi-truong`,
       lastModified: now,
       changeFrequency: 'daily',

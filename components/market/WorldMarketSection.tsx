@@ -5,22 +5,18 @@ import Link from 'next/link'
 import {
   Globe,
   Coins,
-  TrendingUp,
-  TrendingDown,
   RefreshCw,
   Clock,
-  Layers,
   DollarSign,
   AlertCircle,
   Bitcoin,
   ChevronDown,
   ChevronUp,
-  LineChart,
   ArrowUpRight,
+  Flame,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { MarketItem, WorldMarketData } from '@/lib/market-service'
-import { CommodityChartModal } from './CommodityChartModal'
 
 interface WorldMarketSectionProps {
   initialData?: WorldMarketData | null
@@ -49,28 +45,21 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
   const [loading, setLoading] = useState<boolean>(!initialData)
   const [refreshing, setRefreshing] = useState<boolean>(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-
-  // Trạng thái mở modal biểu đồ hàng hóa
-  const [selectedCommodity, setSelectedCommodity] = useState<{
-    symbol: string
-    name: string
-    unit: string
-  } | null>(null)
-
-  // Trạng thái thu gọn/mở rộng cho các bảng phụ
-  const [showGold, setShowGold] = useState<boolean>(false)
   const [showCrypto, setShowCrypto] = useState<boolean>(false)
 
-  // Lấy trực tiếp timestamp cập nhật thật từ server để tránh đồng hồ giả & Hydration Mismatch
   const [lastUpdated, setLastUpdated] = useState<string>(() =>
     formatUpdatedTimeVN(initialData?.updatedAt)
   )
 
   const isFetchingRef = useRef(false)
+  const abortRef = useRef<AbortController | null>(null)
 
   const fetchData = useCallback(async (isRefresh = false) => {
     if (isFetchingRef.current) return
     isFetchingRef.current = true
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     if (isRefresh) {
       setRefreshing(true)
@@ -80,7 +69,10 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
     setErrorMsg(null)
 
     try {
-      const res = await fetch('/api/market/world', { cache: 'no-store' })
+      const res = await fetch('/api/market/world', {
+        cache: 'no-store',
+        signal: controller.signal,
+      })
       if (!res.ok) {
         if (res.status === 429) {
           throw new Error('Yêu cầu quá nhanh, vui lòng đợi giây lát')
@@ -88,19 +80,23 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
         throw new Error(`Mã lỗi: ${res.status}`)
       }
       const json = await res.json()
-      if (json.success && json.data) {
+      if (!controller.signal.aborted && json.success && json.data) {
         setData(json.data)
         setLastUpdated(formatUpdatedTimeVN(json.data.updatedAt || json.timestamp))
-      } else {
+      } else if (!controller.signal.aborted) {
         setErrorMsg(json.error || 'Không thể cập nhật dữ liệu thị trường')
       }
     } catch (err: any) {
-      console.error('[WorldMarket Fetch Error]:', err)
-      setErrorMsg(err?.message || 'Lỗi kết nối máy chủ dữ liệu thị trường')
+      if (err?.name !== 'AbortError') {
+        console.error('[WorldMarket Fetch Error]:', err)
+        setErrorMsg(err?.message || 'Lỗi kết nối máy chủ dữ liệu thị trường')
+      }
     } finally {
-      setLoading(false)
-      setRefreshing(false)
       isFetchingRef.current = false
+      if (!controller.signal.aborted) {
+        setLoading(false)
+        setRefreshing(false)
+      }
     }
   }, [])
 
@@ -109,12 +105,16 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
       fetchData()
     }
 
-    // Tự động làm mới mỗi 30 phút (1.800.000 ms)
+    // Tự động làm mới mỗi 30 phút (tạm dừng khi tab ẩn để nhẹ tải VPS)
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return
       fetchData(true)
     }, 30 * 60 * 1000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      abortRef.current?.abort()
+    }
   }, [fetchData, initialData])
 
   const renderTable = (
@@ -122,51 +122,38 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
     items: MarketItem[] = [],
     marketHeader = 'Thị trường',
     icon: any,
+    accent: 'emerald' | 'amber' | 'sky' | 'orange' = 'emerald',
     onClose?: () => void
   ) => {
     const Icon = icon
-    const isCommodity = title === 'Hàng hóa'
+    const accentClasses = {
+      emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+      sky: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+      orange: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
+    }[accent]
 
     return (
       <div className="flex flex-col h-full rounded-xl border border-white/10 bg-[#161a23] shadow-md overflow-hidden transition-all duration-200 hover:border-white/20">
         {/* Table Header */}
         <div className="flex items-center justify-between border-b border-white/8 bg-[#1c222e] px-4 py-2.5">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <span
               className={cn(
-                'flex size-6 items-center justify-center rounded-md border',
-                isCommodity
-                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                  : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                'flex size-6 shrink-0 items-center justify-center rounded-md border',
+                accentClasses
               )}
             >
               <Icon className="size-3.5" />
             </span>
-            <div className="flex items-baseline gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#F0F3F6]">
-                {title}
-              </h3>
-              {isCommodity && (
-                <span className="hidden sm:inline text-[10px] text-amber-400/80 font-normal">
-                  (Click xem biểu đồ lịch sử)
-                </span>
-              )}
-            </div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#F0F3F6] truncate">
+              {title}
+            </h3>
           </div>
-          <div className="flex items-center gap-2">
-            {isCommodity ? (
-              <Link
-                href="/hang-hoa"
-                className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-bold text-amber-300 hover:bg-amber-500/20 transition-colors"
-              >
-                <span>50+ Hàng hóa</span>
-                <ArrowUpRight className="size-3" />
-              </Link>
-            ) : (
-              <span className="text-[11px] font-medium text-[#9EACB9]">
-                {items.length} mục
-              </span>
-            )}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[11px] font-medium text-[#9EACB9]">
+              {items.length} mục
+            </span>
             {onClose && (
               <button
                 type="button"
@@ -182,10 +169,10 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
         </div>
 
         {/* Table Content */}
-        <div className="flex-1 overflow-x-auto">
+        <div className="flex-1 overflow-x-auto max-h-[420px] overflow-y-auto">
           <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-white/5 bg-[#12151c]/60 text-[11px] font-semibold text-[#8B98A5]">
+            <thead className="sticky top-0 z-10 bg-[#12151c]">
+              <tr className="border-b border-white/5 text-[11px] font-semibold text-[#8B98A5]">
                 <th className="py-2.5 pl-3 pr-2 w-[18%]">{marketHeader}</th>
                 <th className="py-2.5 px-2 w-[32%]">Tên</th>
                 <th className="py-2.5 px-2 text-right w-[20%]">Giá</th>
@@ -223,22 +210,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
                   return (
                     <tr
                       key={row.id}
-                      onClick={() => {
-                        if (isCommodity) {
-                          setSelectedCommodity({
-                            symbol: row.symbol || row.code || row.name,
-                            name: row.fullName || row.name,
-                            unit: row.market,
-                          })
-                        }
-                      }}
-                      className={cn(
-                        'group transition-colors',
-                        isCommodity
-                          ? 'cursor-pointer hover:bg-amber-500/10'
-                          : 'hover:bg-white/[0.03]'
-                      )}
-                      title={isCommodity ? 'Bấm để xem biểu đồ giá lịch sử' : undefined}
+                      className="group transition-colors hover:bg-white/[0.03]"
                     >
                       <td
                         className="py-2.5 pl-3 pr-2 font-medium text-[#8B98A5] truncate max-w-[80px]"
@@ -247,20 +219,10 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
                         {row.market}
                       </td>
                       <td
-                        className={cn(
-                          'py-2.5 px-2 font-semibold truncate max-w-[130px]',
-                          isCommodity
-                            ? 'text-[#F0F3F6] group-hover:text-amber-300'
-                            : 'text-[#F0F3F6]'
-                        )}
+                        className="py-2.5 px-2 font-semibold text-[#F0F3F6] truncate max-w-[130px]"
                         title={row.fullName || row.name}
                       >
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate">{row.name}</span>
-                          {isCommodity && (
-                            <LineChart className="size-3 text-amber-400/50 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-                          )}
-                        </div>
+                        <span className="truncate">{row.name}</span>
                       </td>
                       <td className="py-2.5 px-2 text-right font-semibold font-mono text-[#F0F3F6]">
                         {row.price}
@@ -306,7 +268,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#F0F3F6]">
-              Biến Động Thị Trường Thế Giới
+              Thị Trường Thế Giới, Tỷ Giá &amp; Giá Vàng
             </h2>
             <div className="flex items-center gap-2 text-xs text-[#9EACB9]">
               <Clock className="size-3.5 text-[#8B98A5]" />
@@ -338,49 +300,25 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
         </div>
       </div>
 
-      {/* 3 BẢNG CHÍNH: CHỨNG KHOÁN THẾ GIỚI - HÀNG HÓA - TỶ GIÁ */}
+      {/* 3 BẢNG CHÍNH CÂN ĐỐI: CHỨNG KHOÁN THẾ GIỚI - TỶ GIÁ & LÃI SUẤT MỸ - GIÁ VÀNG SJC & THẾ GIỚI */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Bảng 1: Chứng khoán thế giới */}
         <div className="min-w-0">
-          {renderTable('Chứng khoán thế giới', data?.worldStock, 'Thị trường', Globe)}
+          {renderTable('Chứng khoán thế giới', data?.worldStock, 'Thị trường', Globe, 'emerald')}
         </div>
 
-        {/* Bảng 2: Hàng hóa (Có thể click xem biểu đồ) */}
         <div className="min-w-0">
-          {renderTable('Hàng hóa', data?.commodity, 'Đơn vị', Layers)}
+          {renderTable('Tỷ giá & Lợi suất Mỹ', data?.changeRate, 'Cặp tiền', DollarSign, 'sky')}
         </div>
 
-        {/* Bảng 3: Tỷ giá ngoại tệ */}
         <div className="min-w-0">
-          {renderTable('Tỷ giá ngoại tệ', data?.changeRate, 'Cặp tiền', DollarSign)}
+          {renderTable('Giá vàng SJC & Thế giới', data?.goldPrice, 'Thị trường', Coins, 'amber')}
         </div>
       </div>
 
-      {/* KHU VỰC CÁC BẢNG BỔ SUNG THU GỌN (GIÁ VÀNG & CRYPTO) */}
+      {/* THANH MỞ RỘNG CRYPTO & CHUYỂN NHANH SANG TRUNG TÂM 52 HÀNG HÓA */}
       <div className="rounded-xl border border-white/8 bg-[#161a23]/60 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-[#9EACB9]">
-            <span>Xem thêm thị trường khác:</span>
-          </div>
-
           <div className="flex flex-wrap items-center gap-2">
-            {/* Nút bật/tắt Giá vàng */}
-            <button
-              type="button"
-              onClick={() => setShowGold((prev) => !prev)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm',
-                showGold
-                  ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shadow-emerald-500/10'
-                  : 'border-white/10 bg-[#212631] text-[#9EACB9] hover:bg-white/10 hover:text-[#F0F3F6]'
-              )}
-            >
-              <Coins className="size-3.5 text-amber-400" />
-              <span>Giá vàng {data?.goldPrice ? `(${data.goldPrice.length})` : ''}</span>
-              {showGold ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-            </button>
-
-            {/* Nút bật/tắt Tiền mã hóa Crypto */}
             <button
               type="button"
               onClick={() => setShowCrypto((prev) => !prev)}
@@ -396,32 +334,25 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
               {showCrypto ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
             </button>
           </div>
+
+          <Link
+            href="/hang-hoa"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition-all"
+          >
+            <Flame className="size-3.5 text-amber-400" />
+            <span>Theo dõi 52 Hàng hóa, Sợi, Thép, Dầu &amp; Cước vận tải biển</span>
+            <ArrowUpRight className="size-3.5" />
+          </Link>
         </div>
 
-        {/* CÁC BẢNG MỞ RỘNG (KHI NGƯỜI DÙNG BẤM MỞ) */}
-        {(showGold || showCrypto) && (
-          <div className="mt-4 grid grid-cols-1 gap-4 pt-4 border-t border-white/8 md:grid-cols-2">
-            {showGold &&
-              renderTable('Giá vàng trong nước & thế giới', data?.goldPrice, 'Thị trường', Coins, () =>
-                setShowGold(false)
-              )}
-            {showCrypto &&
-              renderTable('Tiền mã hóa (Crypto)', data?.crypto, 'Mã', Bitcoin, () =>
-                setShowCrypto(false)
-              )}
+        {showCrypto && (
+          <div className="mt-4 pt-4 border-t border-white/8">
+            {renderTable('Tiền mã hóa (Crypto)', data?.crypto, 'Mã', Bitcoin, 'orange', () =>
+              setShowCrypto(false)
+            )}
           </div>
         )}
       </div>
-
-      {/* MODAL BIỂU ĐỒ GIÁ HÀNG HÓA 1 NĂM QUA */}
-      {selectedCommodity && (
-        <CommodityChartModal
-          symbol={selectedCommodity.symbol}
-          initialName={selectedCommodity.name}
-          unit={selectedCommodity.unit}
-          onClose={() => setSelectedCommodity(null)}
-        />
-      )}
     </div>
   )
 }

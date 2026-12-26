@@ -56,10 +56,35 @@ export default function NghienCuuAiPage() {
     fetchedAt,
   })
 
-  // Bản SSR công khai đã làm sạch hoàn toàn dữ liệu VIP và sắp xếp theo ngày mới nhất
-  const publicReports = reports
+  // Bản SSR công khai đã làm sạch hoàn toàn dữ liệu VIP, sắp xếp theo ngày mới nhất
+  // và tinh gọn các trường null/thừa để giữ HTML < 160KB (khách Free chỉ hiển thị 6 bài preview,
+  // VIP tự động nạp đầy đủ điểm & lịch sử 60 phiên qua /api/nghien-cuu-ai)
+  const sortedPublic = reports
     .map((r) => sanitizeNghienCuuAiReportForPublic(r))
     .sort((a, b) => parseDateMs(b.date) - parseDateMs(a.date))
+
+  const publicReports = sortedPublic.map((r, idx) => {
+    const compact: Record<string, unknown> = {
+      slug: r.slug,
+      ticker: r.ticker,
+      title: r.title,
+      displayTitle: r.displayTitle,
+      date: r.date,
+      price: r.price,
+      summary: idx < 12 ? r.summary : r.summary ? r.summary.slice(0, 90) : '',
+      currentPrice: r.currentPrice,
+      isPrimaryForTicker: r.isPrimaryForTicker,
+      hasScore: r.hasScore,
+      modelVersion: r.modelVersion,
+    }
+    if (r.reportPeriod) compact.reportPeriod = r.reportPeriod
+    if (r.priceChangePct1D != null) compact.priceChangePct1D = r.priceChangePct1D
+    if (r.priceTradingDate) compact.priceTradingDate = r.priceTradingDate
+    if (r.priceChangePctFromResearch != null) {
+      compact.priceChangePctFromResearch = r.priceChangePctFromResearch
+    }
+    return compact as unknown as typeof r
+  })
   const publicKpis = sanitizeNghienCuuAiKpisForPublic(rawKpis)
 
   return (

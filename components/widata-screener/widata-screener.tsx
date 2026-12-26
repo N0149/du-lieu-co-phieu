@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue } from 'react'
 import Link from 'next/link'
-import { Crown, X, Loader2 } from 'lucide-react'
+import { Crown, X, Loader2, AlertTriangle, RefreshCw } from 'lucide-react'
 import type { ScreenerStockItem } from '@/lib/screener-data-service'
 import { useAuth } from '@/lib/use-auth'
 import { ScreenerTopBar } from './screener-top-bar'
@@ -76,6 +76,8 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
       (!initialTotalCount || (initialStocks?.length ?? 0) >= initialTotalCount),
   )
   const [hydratingPool, setHydratingPool] = useState<boolean>(false)
+  const [poolError, setPoolError] = useState<string | null>(null)
+  const [poolRetryCount, setPoolRetryCount] = useState<number>(0)
   const [vipHydrated, setVipHydrated] = useState(false)
   const [vipPromptLabel, setVipPromptLabel] = useState<string | null>(null)
 
@@ -148,6 +150,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
     if (!needsFullPool && !needsVipUpgrade) return
 
     const controller = new AbortController()
+    setPoolError(null)
     if (needsFullPool) {
       setHydratingPool(true)
     }
@@ -156,13 +159,21 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
       credentials: 'include',
       signal: controller.signal,
     })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (controller.signal.aborted || !d?.success || !Array.isArray(d.data)) return
-        if (d.data.length > 0) {
-          setStocks(d.data)
-          setFullPoolLoaded(true)
+      .then(async (r) => {
+        if (!r.ok) {
+          const errBody = await r.json().catch(() => null)
+          throw new Error(errBody?.error || `Máy chủ phản hồi lỗi HTTP ${r.status}`)
         }
+        return r.json()
+      })
+      .then((d) => {
+        if (controller.signal.aborted) return
+        if (!d?.success || !Array.isArray(d.data) || d.data.length === 0) {
+          throw new Error(d?.error || 'Không nhận được dữ liệu bộ lọc đầy đủ')
+        }
+        setStocks(d.data)
+        setFullPoolLoaded(true)
+        setPoolError(null)
         if (d.isVip || needsVipUpgrade) {
           setVipHydrated(true)
         }
@@ -170,6 +181,11 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
       .catch((err) => {
         if (err?.name !== 'AbortError') {
           console.error('Lỗi tải dữ liệu cổ phiếu:', err)
+          setPoolError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải đầy đủ danh sách 1.560+ mã cổ phiếu. Vui lòng thử lại.',
+          )
         }
       })
       .finally(() => {
@@ -182,7 +198,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
     return () => {
       controller.abort()
     }
-  }, [authLoading, isVip, fullPoolLoaded, vipHydrated])
+  }, [authLoading, isVip, fullPoolLoaded, vipHydrated, poolRetryCount])
 
   // Nếu user không phải VIP nhưng mở link chia sẻ có chứa tiêu chí VIP -> lọc bỏ tiêu chí VIP để tránh 0 kết quả
   useEffect(() => {
@@ -550,7 +566,25 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
       )}
 
       {/* 3. BẢNG KẾT QUẢ LỌC CỔ PHIẾU (RỘNG TOÀN MÀN HÌNH - FULL WIDTH) */}
-      <div ref={tableRef} className="w-full p-4 bg-[#0f1218] flex-1">
+      <div ref={tableRef} className="w-full p-4 bg-[#0f1218] flex-1 space-y-3">
+        {poolError && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="size-4 shrink-0 text-amber-400" />
+              <span className="truncate">
+                Chưa tải đủ toàn bộ danh sách cổ phiếu ({poolError}). Đang hiển thị tạm {stocks.length} mã.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPoolRetryCount((c) => c + 1)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0"
+            >
+              <RefreshCw className="size-3.5" />
+              <span>Thử tải lại</span>
+            </button>
+          </div>
+        )}
         {loading ? (
           <div className="flex h-64 items-center justify-center gap-2.5 rounded-xl border border-white/10 bg-[#161a23] text-xs text-muted-foreground">
             <Loader2 className="size-4 animate-spin text-primary" />

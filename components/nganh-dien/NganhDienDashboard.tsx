@@ -13,7 +13,14 @@ import {
   PowerStockIntel,
   ReservoirHydroData,
 } from '@/lib/nganh-dien-data';
-import type { PowerDashboardBundle, AvoidedCostActData } from '@/lib/nganh-dien-live-service';
+import type {
+  PowerDashboardBundle,
+  AvoidedCostActData,
+  PowerSmpMeta,
+  PowerReservoirsMeta,
+  NsmoDailyHistoryPoint,
+  PowerInputCommodity,
+} from '@/lib/nganh-dien-live-service';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/use-auth';
 import { ChartWatermark } from '@/components/ChartWatermark';
@@ -22,6 +29,7 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  ComposedChart,
   LineChart,
   Line,
   XAxis,
@@ -99,6 +107,26 @@ function formatPMaxTime(raw: string): string {
   const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
   if (m) return `${m[4]} • ${m[3]}/${m[2]}/${m[1]}`;
   return raw;
+}
+
+function formatOperatingDateVN(raw?: string): string {
+  if (!raw) return '';
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return raw;
+}
+
+function formatCommodityPrice(val: number | null): string {
+  if (val == null || !Number.isFinite(val)) return '—';
+  return val.toLocaleString('en-US', {
+    minimumFractionDigits: val < 10 ? 2 : 1,
+    maximumFractionDigits: val < 10 ? 3 : 2,
+  });
+}
+
+function formatPctBadge(val: number | null): string {
+  if (val == null || !Number.isFinite(val)) return '—';
+  return `${val > 0 ? '+' : ''}${val.toFixed(2)}%`;
 }
 
 function formatSyncTimeVN(raw: string): string {
@@ -196,6 +224,7 @@ export function NganhDienDashboard({
 
   // Chart Export Refs
   const smpChartRef = useRef<HTMLDivElement>(null);
+  const historyChartRef = useRef<HTMLDivElement>(null);
   const fuelChartRef = useRef<HTMLDivElement>(null);
   const ownerChartRef = useRef<HTMLDivElement>(null);
 
@@ -228,7 +257,7 @@ export function NganhDienDashboard({
   const [simSmpPrice, setSimSmpPrice] = useState<number>(1850); // đ/kWh
   const [simAlpha, setSimAlpha] = useState<number>(75); // %
 
-  // Dynamic Live / Offline Data States (hydrated immediately from SSR bundle)
+  // Dynamic Live / Offline Data States (hydrated from SSR bundle or authenticated /api/nganh-dien)
   const [fuelData, setFuelData] = useState<any[]>(
     initialBundle?.fuelDistribution?.length ? initialBundle.fuelDistribution : DAILY_GENERATION_BY_FUEL,
   );
@@ -238,17 +267,34 @@ export function NganhDienDashboard({
   const [smpData, setSmpData] = useState<any[]>(
     initialBundle?.smp?.length ? initialBundle.smp : HOURLY_SMP_PRICES,
   );
+  const [smpMeta, setSmpMeta] = useState<PowerSmpMeta | null>(initialBundle?.smpMeta ?? null);
   const [reservoirsData, setReservoirsData] = useState<ReservoirHydroData[]>(
     initialBundle?.reservoirs?.length ? initialBundle.reservoirs : RESERVOIRS_HYDRO_DATA,
   );
-  const [systemInfo, setSystemInfo] = useState<{ pMaxMW: number; pMaxTime: string; totalGenerationMillionKWh: number }>(
+  const [reservoirsMeta, setReservoirsMeta] = useState<PowerReservoirsMeta | null>(
+    initialBundle?.reservoirsMeta ?? null,
+  );
+  const [dailyHistory, setDailyHistory] = useState<NsmoDailyHistoryPoint[]>(
+    initialBundle?.dailyHistory ?? [],
+  );
+  const [inputCommodities, setInputCommodities] = useState<PowerInputCommodity[]>(
+    initialBundle?.inputCommodities ?? [],
+  );
+  const [systemInfo, setSystemInfo] = useState<{
+    operatingDate: string;
+    pMaxMW: number;
+    pMaxTime: string;
+    totalGenerationMillionKWh: number;
+  }>(
     initialBundle?.systemSummary
       ? {
+          operatingDate: initialBundle.systemSummary.operatingDate || '',
           pMaxMW: initialBundle.systemSummary.pMaxMW || 51207.4,
           pMaxTime: initialBundle.systemSummary.pMaxTime || '17:50',
           totalGenerationMillionKWh: initialBundle.systemSummary.totalGenerationMillionKWh || 1051.9,
         }
       : {
+          operatingDate: '',
           pMaxMW: 51207.4,
           pMaxTime: '17:50',
           totalGenerationMillionKWh: 1051.9,
@@ -259,82 +305,94 @@ export function NganhDienDashboard({
   );
   const [lastSyncTime, setLastSyncTime] = useState<string>(initialBundle?.updatedAt || '');
 
-  // Offline Sync State
+  // Loading & Sync States
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(!initialBundle);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
-  const [syncStatus, setSyncStatus] = useState<string>(
-    isAdmin ? 'Đồng bộ NSMO & EAV' : 'Làm mới dữ liệu',
-  );
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
-  // Chỉ fetch /api/nganh-dien khi mount nếu không được SSR truyền initialBundle
+  const applyBundlePayload = useCallback((json: any) => {
+    if (Array.isArray(json.stocks) && json.stocks.length > 0) setStocksData(json.stocks);
+    if (Array.isArray(json.fuelDistribution) && json.fuelDistribution.length > 0) {
+      setFuelData(json.fuelDistribution);
+    }
+    if (Array.isArray(json.ownerDistribution) && json.ownerDistribution.length > 0) {
+      setOwnerData(json.ownerDistribution);
+    }
+    if (Array.isArray(json.smp) && json.smp.length > 0) setSmpData(json.smp);
+    if (json.smpMeta) setSmpMeta(json.smpMeta);
+    if (Array.isArray(json.reservoirs) && json.reservoirs.length > 0) {
+      setReservoirsData(json.reservoirs);
+    }
+    if (json.reservoirsMeta) setReservoirsMeta(json.reservoirsMeta);
+    if (Array.isArray(json.dailyHistory)) setDailyHistory(json.dailyHistory);
+    if (Array.isArray(json.inputCommodities)) setInputCommodities(json.inputCommodities);
+    if (json.systemSummary) {
+      setSystemInfo({
+        operatingDate: json.systemSummary.operatingDate || '',
+        pMaxMW: json.systemSummary.pMaxMW || 51207.4,
+        pMaxTime: json.systemSummary.pMaxTime || '17:50',
+        totalGenerationMillionKWh: json.systemSummary.totalGenerationMillionKWh || 1051.9,
+      });
+    }
+    if (json.avoidedCostAct) setAvoidedCostAct(json.avoidedCostAct);
+    if (json.updatedAt) setLastSyncTime(json.updatedAt);
+  }, []);
+
+  const loadLatestData = useCallback(async () => {
+    setLoadError(null);
+    setIsInitialLoading(true);
+    try {
+      const res = await fetch('/api/nganh-dien', { cache: 'no-store' });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody?.error || `Máy chủ trả về mã lỗi ${res.status}`);
+      }
+      const json = await res.json();
+      if (!json?.success) {
+        throw new Error(json?.error || 'Không thể tải dữ liệu ngành điện.');
+      }
+      applyBundlePayload(json);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Lỗi kết nối máy chủ.';
+      setLoadError(msg);
+      console.warn('Lỗi đọc dữ liệu /api/nganh-dien:', e);
+    } finally {
+      setIsInitialLoading(false);
+    }
+  }, [applyBundlePayload]);
+
+  // Fetch /api/nganh-dien khi mount nếu không được SSR truyền initialBundle
   useEffect(() => {
     if (initialBundle) return;
-    let isMounted = true;
-    async function loadLatestData() {
-      try {
-        const res = await fetch('/api/nganh-dien');
-        if (res.ok) {
-          const json = await res.json();
-          if (isMounted && json.success) {
-            if (Array.isArray(json.stocks) && json.stocks.length > 0) setStocksData(json.stocks);
-            if (Array.isArray(json.fuelDistribution) && json.fuelDistribution.length > 0) setFuelData(json.fuelDistribution);
-            if (Array.isArray(json.ownerDistribution) && json.ownerDistribution.length > 0) setOwnerData(json.ownerDistribution);
-            if (Array.isArray(json.smp) && json.smp.length > 0) setSmpData(json.smp);
-            if (Array.isArray(json.reservoirs) && json.reservoirs.length > 0) setReservoirsData(json.reservoirs);
-            if (json.systemSummary) {
-              setSystemInfo({
-                pMaxMW: json.systemSummary.pMaxMW || 51207.4,
-                pMaxTime: json.systemSummary.pMaxTime || '17:50',
-                totalGenerationMillionKWh: json.systemSummary.totalGenerationMillionKWh || 1051.9,
-              });
-            }
-            if (json.avoidedCostAct) setAvoidedCostAct(json.avoidedCostAct);
-            if (json.updatedAt) setLastSyncTime(json.updatedAt);
-          }
-        }
-      } catch (e) {
-        console.warn('Lỗi đọc dữ liệu /api/nganh-dien:', e);
-      }
-    }
     loadLatestData();
-    return () => {
-      isMounted = false;
-    };
-  }, [initialBundle]);
+  }, [initialBundle, loadLatestData]);
 
   const handleManualSync = async () => {
     try {
       setIsSyncing(true);
+      setSyncError(null);
       setSyncStatus(isAdmin ? 'Đang đồng bộ NSMO & EAV...' : 'Đang tải dữ liệu mới nhất...');
       const res = await fetch('/api/nganh-dien', {
         method: isAdmin ? 'POST' : 'GET',
+        cache: 'no-store',
       });
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success) {
-          if (Array.isArray(json.stocks) && json.stocks.length > 0) setStocksData(json.stocks);
-          if (Array.isArray(json.fuelDistribution) && json.fuelDistribution.length > 0) setFuelData(json.fuelDistribution);
-          if (Array.isArray(json.ownerDistribution) && json.ownerDistribution.length > 0) setOwnerData(json.ownerDistribution);
-          if (Array.isArray(json.smp) && json.smp.length > 0) setSmpData(json.smp);
-          if (Array.isArray(json.reservoirs) && json.reservoirs.length > 0) setReservoirsData(json.reservoirs);
-          if (json.systemSummary) {
-            setSystemInfo({
-              pMaxMW: json.systemSummary.pMaxMW || 51207.4,
-              pMaxTime: json.systemSummary.pMaxTime || '17:50',
-              totalGenerationMillionKWh: json.systemSummary.totalGenerationMillionKWh || 1051.9,
-            });
-          }
-          if (json.avoidedCostAct) setAvoidedCostAct(json.avoidedCostAct);
-          if (json.updatedAt) setLastSyncTime(json.updatedAt);
-        }
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.success) {
+        applyBundlePayload(json);
+        setLoadError(null);
         setSyncStatus('Đã cập nhật mới nhất');
-        setTimeout(() => setSyncStatus(isAdmin ? 'Đồng bộ NSMO & EAV' : 'Làm mới dữ liệu'), 3500);
       } else {
+        setSyncError(json?.error || `Không thể làm mới dữ liệu (mã ${res.status}).`);
         setSyncStatus('Lỗi đồng bộ');
       }
     } catch {
+      setSyncError('Mất kết nối tới máy chủ. Vui lòng thử lại sau vài giây.');
       setSyncStatus('Lỗi kết nối');
     } finally {
       setIsSyncing(false);
+      setTimeout(() => setSyncStatus(null), 4000);
     }
   };
 
@@ -420,7 +478,7 @@ export function NganhDienDashboard({
   const exportStocksCsv = useCallback(() => {
     if (filteredStocks.length === 0) return;
     downloadCsvFile(
-      `nganh-dien-36-co-phieu-${new Date().toISOString().slice(0, 10)}.csv`,
+      `nganh-dien-${stocksData.length}-co-phieu-${new Date().toISOString().slice(0, 10)}.csv`,
       [
         'Mã CP',
         'Sàn',
@@ -460,7 +518,7 @@ export function NganhDienDashboard({
         s.q3Forecast.rating,
       ]),
     );
-  }, [filteredStocks]);
+  }, [filteredStocks, stocksData.length]);
 
   const exportReservoirsCsv = useCallback(() => {
     if (filteredReservoirs.length === 0) return;
@@ -517,12 +575,20 @@ export function NganhDienDashboard({
   const displaySmpData = useMemo(() => {
     return smpData.map((item: any) => ({
       time: item.time,
-      smpMB: item.smpMB ?? item.smpNorth ?? 0,
-      smpMT: item.smpMT ?? item.smpCentral ?? 0,
-      smpMN: item.smpMN ?? item.smpSouth ?? 0,
-      smpHT: item.smpHT ?? item.smpAvg ?? 0,
+      smpMB: item.smpMB ?? item.smpNorth ?? null,
+      smpMT: item.smpMT ?? item.smpCentral ?? null,
+      smpMN: item.smpMN ?? item.smpSouth ?? null,
+      smpHT: item.smpHT ?? item.smpAvg ?? null,
+      isLive: item.isLive ?? (item.smpHT != null || item.smpAvg != null),
     }));
   }, [smpData]);
+
+  const displayDailyHistory = useMemo(() => {
+    return dailyHistory.map((pt) => ({
+      ...pt,
+      label: formatOperatingDateVN(pt.date).slice(0, 5), // DD/MM
+    }));
+  }, [dailyHistory]);
 
   const smpYDomain = useMemo<[number, number]>(() => {
     const allVals: number[] = [];
@@ -550,9 +616,23 @@ export function NganhDienDashboard({
   }, [displayFuelData]);
 
   const peakSmpItem = useMemo(() => {
-    if (displaySmpData.length === 0) return { smpHT: 2180, time: '19:00' };
-    return [...displaySmpData].sort((a, b) => b.smpHT - a.smpHT)[0];
-  }, [displaySmpData]);
+    const liveOnly = displaySmpData.filter(
+      (d) => typeof d.smpHT === 'number' && Number.isFinite(d.smpHT),
+    );
+    if (liveOnly.length === 0) {
+      return {
+        smpHT: smpMeta?.maxSmp ?? null,
+        time: smpMeta?.maxTime || 'N/A',
+        liveCount: smpMeta?.liveCyclesCount ?? 0,
+      };
+    }
+    const peak = [...liveOnly].sort((a, b) => (b.smpHT as number) - (a.smpHT as number))[0];
+    return {
+      smpHT: peak.smpHT as number,
+      time: peak.time,
+      liveCount: smpMeta?.liveCyclesCount ?? liveOnly.length,
+    };
+  }, [displaySmpData, smpMeta]);
 
   // Compare Objects
   const comp1 = useMemo(() => stocksData.find((s) => s.ticker === compareStock1) || stocksData[0], [stocksData, compareStock1]);
@@ -610,8 +690,58 @@ export function NganhDienDashboard({
     };
   }, [simStockObj, simHydrologyScenario, simSmpPrice, simAlpha]);
 
+  const syncButtonLabel =
+    isSyncing
+      ? 'Đang tải...'
+      : syncStatus || (isAdmin ? 'Đồng bộ NSMO & EAV' : 'Làm mới dữ liệu');
+
+  if (isInitialLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-28 rounded-xl border border-white/10 bg-[#161a23] animate-pulse" />
+          ))}
+        </div>
+        <div className="h-12 rounded-xl border border-white/10 bg-[#161a23] animate-pulse" />
+        <div className="h-[460px] rounded-xl border border-white/10 bg-[#161a23] animate-pulse" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {(loadError || syncError) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="size-4 shrink-0 text-rose-400" />
+            <span>
+              <strong>Không thể cập nhật dữ liệu mới nhất:</strong> {loadError || syncError}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={loadError ? loadLatestData : handleManualSync}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 px-3 py-1 font-bold text-rose-100 hover:bg-rose-500/30 transition-colors cursor-pointer"
+            >
+              <RefreshCw className="size-3" />
+              <span>Thử lại</span>
+            </button>
+            {syncError && !loadError && (
+              <button
+                type="button"
+                onClick={() => setSyncError(null)}
+                className="rounded px-2 py-1 text-rose-300 hover:text-white cursor-pointer"
+                aria-label="Đóng thông báo lỗi"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* KPI Stats Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="rounded-xl border border-white/10 bg-[#161a23] p-4 shadow-sm relative overflow-hidden">
@@ -620,7 +750,7 @@ export function NganhDienDashboard({
           </div>
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Danh mục theo dõi</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-white">36</span>
+            <span className="text-2xl font-black text-white">{stocksData.length}</span>
             <span className="text-xs text-amber-400 font-bold">Cổ phiếu</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1 block">Bao phủ HOSE, HNX &amp; UPCoM</span>
@@ -632,10 +762,14 @@ export function NganhDienDashboard({
           </div>
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Hồ chứa thủy điện EAV</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-cyan-400">16</span>
+            <span className="text-2xl font-black text-cyan-400">{reservoirsData.length}</span>
             <span className="text-xs text-cyan-300 font-bold">Hồ lớn &amp; bậc thang</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Tích nước 95-99% trước mùa khô</span>
+          <span className="text-[10px] text-slate-500 mt-1 block">
+            {reservoirsMeta?.isLive
+              ? 'Đồng bộ trực tiếp EAV'
+              : `Mốc tham chiếu ${reservoirsMeta?.dataDate || '11/2026'}`}
+          </span>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#161a23] p-4 shadow-sm relative overflow-hidden">
@@ -654,12 +788,16 @@ export function NganhDienDashboard({
           <div className="absolute top-0 right-0 p-3 opacity-15">
             <Gauge className="size-10 text-purple-400" />
           </div>
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Giá SMP Đỉnh Tối</span>
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Giá SMP Đỉnh Ngày</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-purple-400">{peakSmpItem.smpHT.toLocaleString('vi-VN')}</span>
+            <span className="text-2xl font-black text-purple-400">
+              {peakSmpItem.smpHT != null ? peakSmpItem.smpHT.toLocaleString('vi-VN') : '—'}
+            </span>
             <span className="text-xs text-purple-300 font-bold">đ/kWh</span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">Khung {peakSmpItem.time} (Cao điểm tối)</span>
+          <span className="text-[10px] text-slate-500 mt-1 block">
+            Khung {peakSmpItem.time} ({peakSmpItem.liveCount}/{smpMeta?.totalCycles || 48} chu kỳ thực)
+          </span>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#161a23] p-4 shadow-sm relative overflow-hidden col-span-2 sm:col-span-1">
@@ -674,7 +812,8 @@ export function NganhDienDashboard({
             <span className="text-xs text-amber-300 font-bold">MW</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-1 block">
-            A ngày: {systemInfo.totalGenerationMillionKWh.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu kWh ({formatPMaxTime(systemInfo.pMaxTime)})
+            A ngày: {systemInfo.totalGenerationMillionKWh.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr kWh
+            {systemInfo.operatingDate ? ` · ${formatOperatingDateVN(systemInfo.operatingDate)}` : ` (${formatPMaxTime(systemInfo.pMaxTime)})`}
           </span>
         </div>
       </div>
@@ -777,10 +916,14 @@ export function NganhDienDashboard({
         </div>
 
         {/* Sync Status & Refresh Button */}
-        <div className="flex items-center gap-2.5 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-400">
           <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-400">
             <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Cập nhật NSMO: {formatSyncTimeVN(lastSyncTime)}</span>
+            <span>
+              {systemInfo.operatingDate
+                ? `NSMO ${formatOperatingDateVN(systemInfo.operatingDate)} · Sync ${formatSyncTimeVN(lastSyncTime)}`
+                : `Cập nhật NSMO: ${formatSyncTimeVN(lastSyncTime)}`}
+            </span>
           </div>
           <button
             type="button"
@@ -790,13 +933,13 @@ export function NganhDienDashboard({
             title={isAdmin ? 'Đồng bộ dữ liệu mới nhất từ NSMO & EAV' : 'Tải lại dữ liệu mới nhất từ máy chủ'}
           >
             <RefreshCw className={cn("size-3 text-amber-400", isSyncing && "animate-spin")} />
-            <span>{isSyncing ? 'Đang tải...' : syncStatus}</span>
+            <span>{syncButtonLabel}</span>
           </button>
         </div>
       </div>
 
       {/* ============================================================== */}
-      {/* TAB 1: 36 CỔ PHIẾU ĐIỆN & DỰ BÁO KẾT QUẢ KINH DOANH              */}
+      {/* TAB 1: CỔ PHIẾU ĐIỆN & KẾT QUẢ KINH DOANH                       */}
       {/* ============================================================== */}
       {activeTab === 'STOCKS' && (
         <div className="space-y-6">
@@ -808,7 +951,7 @@ export function NganhDienDashboard({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Tìm mã cổ phiếu (POW, VSH, QTP...), tên công ty, tên nhà máy..."
+                  placeholder="Tìm mã cổ phiếu (POW, VSH, QTP, DTK, PC1...), tên công ty, tên nhà máy..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full rounded-lg border border-white/10 bg-[#0f1218] pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
@@ -822,7 +965,7 @@ export function NganhDienDashboard({
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="w-full rounded-lg border border-white/10 bg-[#0f1218] px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                 >
-                  <option value="ALL">Tất cả loại hình (36 mã)</option>
+                  <option value="ALL">Tất cả loại hình ({stocksData.length} mã)</option>
                   <option value="Thủy điện lớn">Thủy điện lớn</option>
                   <option value="Thủy điện vừa & nhỏ">Thủy điện vừa &amp; nhỏ</option>
                   <option value="Nhiệt điện Than">Nhiệt điện Than</option>
@@ -992,10 +1135,10 @@ export function NganhDienDashboard({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-white">
-                Bảng 36 Cổ Phiếu Ngành Điện
+                Bảng {stocksData.length} Cổ Phiếu Ngành Điện
               </span>
               <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-amber-400 font-mono font-bold">
-                {filteredStocks.length} / 36 mã
+                {filteredStocks.length} / {stocksData.length} mã
               </span>
             </div>
 
@@ -1607,12 +1750,25 @@ export function NganhDienDashboard({
           <div className="rounded-xl border border-cyan-500/30 bg-gradient-to-r from-[#101b2b] via-[#161f2e] to-[#101b2b] p-5 shadow-lg space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-400">
-                  <Waves className="size-3.5" />
-                  <span>DỮ LIỆU ĐỒNG BỘ TRỰC TIẾP TỪ EAV (hochuathuydien.evn.com.vn)</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className={cn(
+                      'inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold',
+                      reservoirsMeta?.isLive
+                        ? 'bg-cyan-500/20 text-cyan-400'
+                        : 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+                    )}
+                  >
+                    <Waves className="size-3.5" />
+                    <span>
+                      {reservoirsMeta?.isLive
+                        ? 'DỮ LIỆU ĐỒNG BỘ TRỰC TIẾP TỪ EAV / EVN'
+                        : `DỮ LIỆU THAM CHIẾU EAV / EVN · MỐC ${reservoirsMeta?.dataDate || '11/2026'}`}
+                    </span>
+                  </div>
                 </div>
                 <h2 className="text-lg sm:text-xl font-black text-white">
-                  Quan Trắc 16 Hồ Chứa Trọng Điểm &amp; Nguyên Lý Bậc Thang Thủy Điện
+                  Quan Trắc {reservoirsData.length} Hồ Chứa Trọng Điểm &amp; Nguyên Lý Bậc Thang Thủy Điện
                 </h2>
                 <p className="text-xs text-slate-300 max-w-4xl leading-relaxed">
                   Lưu lượng xả qua máy (<strong className="text-white">Qxm</strong>) nhân với cột nước hữu dụng (<strong className="text-white">Htl</strong>)
@@ -1649,6 +1805,16 @@ export function NganhDienDashboard({
                 </button>
               </div>
             </div>
+
+            {reservoirsMeta && !reservoirsMeta.isLive && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200/95">
+                <AlertTriangle className="size-4 shrink-0 text-amber-400 mt-0.5" />
+                <p className="leading-relaxed">
+                  <strong className="text-amber-300">Lưu ý minh bạch nguồn dữ liệu ({reservoirsMeta.dataDate}):</strong>{' '}
+                  {reservoirsMeta.sourceNote}
+                </p>
+              </div>
+            )}
 
             {/* Cascade Architecture Diagram (Infographic Bar) */}
             <div className="rounded-lg bg-[#0b0e14] p-3 border border-white/5 space-y-2">
@@ -1811,13 +1977,27 @@ export function NganhDienDashboard({
           {/* SMP 48-Cycle Chart */}
           <div className="rounded-xl border border-white/10 bg-[#161a23] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
                   <BarChart3 className="size-4 text-purple-400" />
                   <span>Biểu Đồ Giá Cận Biên SMP 48 Chu Kỳ Trong Ngày (VNĐ/kWh)</span>
+                  {smpMeta && (
+                    <span className="rounded-full border border-purple-400/30 bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-bold text-purple-300">
+                      {smpMeta.liveCyclesCount}/{smpMeta.totalCycles} chu kỳ thực
+                      {smpMeta.operatingDate ? ` · ${formatOperatingDateVN(smpMeta.operatingDate)}` : ''}
+                    </span>
+                  )}
                 </h3>
-                <span className="text-xs text-slate-400">
-                  Phân tách Hệ thống vs Miền Bắc (QTP, HND, PPC, NBP) vs Miền Trung (VSH, SBH) vs Miền Nam (NT2, BTP, Phú Mỹ)
+                <span className="text-xs text-slate-400 block">
+                  Phân tách Hệ thống vs Miền Bắc (QTP, HND, PPC, DTK, NBP) vs Miền Trung (VSH, SBH, CHP) vs Miền Nam (NT2, BTP, Phú Mỹ)
+                  {smpMeta?.avgDaySmp != null && (
+                    <>
+                      {' · '}
+                      <strong className="text-purple-300">
+                        TB thực tế: {smpMeta.avgDaySmp.toLocaleString('vi-VN')} đ/kWh
+                      </strong>
+                    </>
+                  )}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
@@ -1843,6 +2023,12 @@ export function NganhDienDashboard({
               </div>
             </div>
 
+            {smpMeta && smpMeta.liveCyclesCount < smpMeta.totalCycles && (
+              <div className="rounded-lg border border-purple-500/20 bg-purple-500/5 px-3 py-2 text-[11px] text-slate-300">
+                NSMO công bố giá SMP cuốn chiếu từng chu kỳ 30 phút trong ngày. Các khung giờ chưa tới thời điểm vận hành được để trống (không điền số ước tính) để đảm bảo 100% độ chính xác dữ liệu thực.
+              </div>
+            )}
+
             <div ref={smpChartRef} className="relative h-72 w-full">
               <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="sm" />
               <ResponsiveContainer width="100%" height="100%">
@@ -1853,16 +2039,244 @@ export function NganhDienDashboard({
                   <Tooltip
                     contentStyle={{ backgroundColor: '#0f1218', borderColor: '#334155', borderRadius: '8px' }}
                     labelStyle={{ color: '#fff', fontWeight: 'bold' }}
-                    formatter={(val: any) => [`${Number(val).toLocaleString('vi-VN')} đ/kWh`]}
+                    formatter={(val: any) =>
+                      val == null || !Number.isFinite(Number(val))
+                        ? ['Chưa công bố']
+                        : [`${Number(val).toLocaleString('vi-VN')} đ/kWh`]
+                    }
                   />
-                  <Line type="monotone" dataKey="smpHT" name="Hệ Thống" stroke="#a855f7" strokeWidth={3} dot={false} />
-                  <Line type="monotone" dataKey="smpMB" name="Miền Bắc" stroke="#06b6d4" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="smpMT" name="Miền Trung" stroke="#10b981" strokeWidth={2} dot={false} strokeDasharray="2 2" />
-                  <Line type="monotone" dataKey="smpMN" name="Miền Nam" stroke="#f59e0b" strokeWidth={2} dot={false} strokeDasharray="4 4" />
+                  <Line type="monotone" dataKey="smpHT" name="Hệ Thống" stroke="#a855f7" strokeWidth={3} dot={false} connectNulls={false} />
+                  <Line type="monotone" dataKey="smpMB" name="Miền Bắc" stroke="#06b6d4" strokeWidth={2} dot={false} connectNulls={false} />
+                  <Line type="monotone" dataKey="smpMT" name="Miền Trung" stroke="#10b981" strokeWidth={2} dot={false} strokeDasharray="2 2" connectNulls={false} />
+                  <Line type="monotone" dataKey="smpMN" name="Miền Nam" stroke="#f59e0b" strokeWidth={2} dot={false} strokeDasharray="4 4" connectNulls={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
+
+          {/* 30-Day Rolling NSMO Operating History & SMP Trend */}
+          <div className="rounded-xl border border-white/10 bg-[#161a23] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                  <TrendingUp className="size-4 text-cyan-400" />
+                  <span>Xu Hướng Vận Hành NSMO &amp; Giá SMP Bình Quân (Tích Lũy 30–60 Ngày)</span>
+                  <span className="rounded-full bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 text-[10px] font-bold text-cyan-300">
+                    {displayDailyHistory.length} ngày dữ liệu thực
+                  </span>
+                </h3>
+                <span className="text-xs text-slate-400">
+                  Theo dõi diễn biến Sản lượng quốc gia A ngày (triệu kWh), Phụ tải đỉnh Pmax (MW), tỷ trọng Thủy điện và Giá SMP bình quân theo ngày
+                </span>
+              </div>
+              {displayDailyHistory.length >= 2 && (
+                <ChartDownloadButton
+                  targetRef={historyChartRef}
+                  title="Xu Hướng Vận Hành NSMO & Giá SMP Bình Quân"
+                  subtitle={`Nguồn: NSMO · ${displayDailyHistory.length} ngày dữ liệu thực`}
+                  fileName={`nsmo-xu-huong-van-hanh-${new Date().toISOString().slice(0, 10)}`}
+                  size="xs"
+                />
+              )}
+            </div>
+
+            {displayDailyHistory.length >= 2 ? (
+              <div ref={historyChartRef} className="relative h-64 w-full">
+                <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="sm" />
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={displayDailyHistory} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#2a324b" vertical={false} />
+                    <XAxis dataKey="label" stroke="#64748b" tick={{ fontSize: 11 }} />
+                    <YAxis
+                      yAxisId="left"
+                      stroke="#06b6d4"
+                      tick={{ fontSize: 11 }}
+                      tickFormatter={(v) => `${v}`}
+                    />
+                    <YAxis
+                      yAxisId="right"
+                      orientation="right"
+                      stroke="#a855f7"
+                      tick={{ fontSize: 11 }}
+                      tickFormatter={(v) => `${v}`}
+                    />
+                    <Tooltip
+                      contentStyle={{ backgroundColor: '#0f1218', borderColor: '#334155', borderRadius: '8px' }}
+                      labelStyle={{ color: '#fff', fontWeight: 'bold' }}
+                      formatter={(val: any, name: any) => {
+                        if (val == null) return ['—', name];
+                        if (String(name).includes('Sản lượng')) return [`${Number(val).toLocaleString('vi-VN')} tr kWh`, name];
+                        if (String(name).includes('SMP')) return [`${Number(val).toLocaleString('vi-VN')} đ/kWh`, name];
+                        return [`${Number(val).toLocaleString('vi-VN')}%`, name];
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Bar
+                      yAxisId="left"
+                      dataKey="totalGenerationMillionKWh"
+                      name="Sản lượng A ngày (tr kWh)"
+                      fill="#06b6d4"
+                      fillOpacity={0.75}
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={36}
+                    />
+                    <Line
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="avgSmp"
+                      name="Giá SMP TB (đ/kWh)"
+                      stroke="#a855f7"
+                      strokeWidth={2.5}
+                      dot={{ r: 3 }}
+                      connectNulls={false}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-white/10 bg-[#0f1218] p-4 space-y-3">
+                {displayDailyHistory.length === 1 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs font-mono">
+                    <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-sans block">Ngày ghi nhận</span>
+                      <strong className="text-white">{formatOperatingDateVN(displayDailyHistory[0].date)}</strong>
+                    </div>
+                    <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-sans block">Phụ tải Pmax</span>
+                      <strong className="text-amber-400">{displayDailyHistory[0].pMaxMW.toLocaleString('vi-VN')} MW</strong>
+                    </div>
+                    <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-sans block">Sản lượng A ngày</span>
+                      <strong className="text-cyan-400">{displayDailyHistory[0].totalGenerationMillionKWh.toLocaleString('vi-VN')} tr kWh</strong>
+                    </div>
+                    <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-sans block">Thủy điện / Than</span>
+                      <strong className="text-emerald-400">
+                        {displayDailyHistory[0].hydroPct}% / {displayDailyHistory[0].coalPct}%
+                      </strong>
+                    </div>
+                    <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-sans block">SMP Bình Quân</span>
+                      <strong className="text-purple-300">
+                        {displayDailyHistory[0].avgSmp != null
+                          ? `${displayDailyHistory[0].avgSmp.toLocaleString('vi-VN')} đ`
+                          : '—'}
+                      </strong>
+                    </div>
+                  </div>
+                )}
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Hệ thống tự động lưu ảnh chụp vận hành NSMO mỗi ngày (tối đa 60 ngày gần nhất). Biểu đồ đường xu hướng sẽ tự động hiển thị đầy đủ khi chuỗi tích lũy đạt từ 2 ngày vận hành trở lên — không tạo dữ liệu giả lập quá khứ.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Power Input Fuel Commodities (Than, Khí, Dầu) */}
+          {inputCommodities.length > 0 && (
+            <div className="rounded-xl border border-white/10 bg-[#161a23] p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Flame className="size-4 text-orange-400" />
+                    <span>Giá Nguyên Liệu Đầu Vào Ngành Điện (Than · Khí · Dầu)</span>
+                  </h3>
+                  <span className="text-xs text-slate-400">
+                    Đọc trực tiếp từ kho dữ liệu Hàng Hóa toàn cầu — đánh giá nhanh áp lực chi phí biên nhóm Nhiệt điện Than &amp; Điện Khí
+                  </span>
+                </div>
+                <Link
+                  href="/hang-hoa"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 text-xs font-bold text-orange-300 hover:bg-orange-500/20 hover:text-white transition-colors"
+                >
+                  <span>Xem biểu đồ lịch sử tại Tab Hàng Hóa</span>
+                  <ArrowUpRight className="size-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                {inputCommodities.map((item) => {
+                  const isUp1d = (item.pct1d ?? 0) > 0;
+                  const isDown1d = (item.pct1d ?? 0) < 0;
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/hang-hoa?commodity=${item.id}`}
+                      className="rounded-xl border border-white/10 bg-[#0f1218] p-3.5 hover:border-orange-500/40 transition-all flex flex-col justify-between gap-2.5 group"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-white group-hover:text-orange-300 transition-colors line-clamp-1">
+                            {item.nameVi}
+                          </span>
+                          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-mono text-slate-400 shrink-0">
+                            {item.exchange}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-lg font-black font-mono text-amber-300">
+                            {formatCommodityPrice(item.price)}
+                          </span>
+                          <span className="text-[10px] text-slate-400">{item.unit}</span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1 border-y border-white/5 py-1.5 text-[10px] font-mono">
+                        <div>
+                          <span className="text-slate-500 block font-sans">1D</span>
+                          <span
+                            className={cn(
+                              'font-bold',
+                              isUp1d ? 'text-rose-400' : isDown1d ? 'text-emerald-400' : 'text-slate-300',
+                            )}
+                          >
+                            {formatPctBadge(item.pct1d)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block font-sans">1M</span>
+                          <span
+                            className={cn(
+                              'font-bold',
+                              (item.pct1m ?? 0) > 0
+                                ? 'text-rose-400'
+                                : (item.pct1m ?? 0) < 0
+                                  ? 'text-emerald-400'
+                                  : 'text-slate-300',
+                            )}
+                          >
+                            {formatPctBadge(item.pct1m)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block font-sans">YTD</span>
+                          <span
+                            className={cn(
+                              'font-bold',
+                              (item.pctYtd ?? 0) > 0
+                                ? 'text-rose-400'
+                                : (item.pctYtd ?? 0) < 0
+                                  ? 'text-emerald-400'
+                                  : 'text-slate-300',
+                            )}
+                          >
+                            {formatPctBadge(item.pctYtd)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-2">
+                        {item.impactNote}
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-slate-500">
+                * Quy ước màu theo góc nhìn chi phí phát điện: Giá nhiên liệu <span className="text-emerald-400 font-semibold">giảm (xanh)</span> giúp hạ giá vốn nhiệt điện; giá nhiên liệu <span className="text-rose-400 font-semibold">tăng (đỏ)</span> tạo áp lực chi phí biến đổi.
+              </p>
+            </div>
+          )}
 
           {/* 2-Column: Fuel Distribution & Owner Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1981,11 +2395,46 @@ export function NganhDienDashboard({
               Mô Phỏng Doanh Thu Quý Theo Kịch Bản Thủy Văn &amp; Giá Thị Trường SMP
             </h2>
             <p className="text-xs text-slate-300 max-w-4xl leading-relaxed">
-              Chọn bất kỳ mã cổ phiếu nào trong 36 mã để điều chỉnh giả định về hiện tượng thời tiết (La Niña / El Niño),
+              Chọn bất kỳ mã cổ phiếu nào trong {stocksData.length} mã để điều chỉnh giả định về hiện tượng thời tiết (La Niña / El Niño),
               tỷ lệ sản lượng hợp đồng (<strong className="text-white">α - Alpha</strong>) và giá cận biên thị trường (<strong className="text-white">SMP</strong>).
               Mô hình sẽ tự động tính toán Doanh thu Hợp đồng PPA, Doanh thu Thị trường giao ngay và Lợi nhuận sau thuế dự phóng.
             </p>
           </div>
+
+          {/* Compact Input Fuel Reference Strip */}
+          {inputCommodities.length > 0 && (
+            <div className="rounded-xl border border-white/10 bg-[#161a23] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-orange-300 shrink-0">
+                <Flame className="size-3.5 text-orange-400" />
+                <span>Giá nhiên liệu đầu vào tham chiếu:</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                {inputCommodities.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/hang-hoa?commodity=${c.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0f1218] px-2.5 py-1 hover:border-orange-400/40 transition-colors"
+                    title={c.impactNote}
+                  >
+                    <span className="font-sans text-slate-300 font-semibold">{c.nameVi}:</span>
+                    <strong className="text-amber-300">{formatCommodityPrice(c.price)}</strong>
+                    <span
+                      className={cn(
+                        'text-[10px] font-bold',
+                        (c.pct1m ?? 0) > 0
+                          ? 'text-rose-400'
+                          : (c.pct1m ?? 0) < 0
+                            ? 'text-emerald-400'
+                            : 'text-slate-400',
+                      )}
+                    >
+                      (1M: {formatPctBadge(c.pct1m)})
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Simulator Control Panel */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

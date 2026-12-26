@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { getReadOnlyDb } from './sqlite-cache';
 import { readLiveJsonFile, invalidateLiveJsonFile } from './live-json-cache';
+import { getCommoditiesSnapshot } from './commodities-service';
 import {
   POWER_STOCKS,
   RESERVOIRS_HYDRO_DATA,
@@ -26,11 +27,77 @@ export const NGANH_DIEN_OFFLINE_FILES = [
   'nsmo_chu_so_huu.json',
   'nsmo_loai_hinh_nguon.json',
   'nsmo_smp_48_chu_ky.json',
-  'eav_quan_trac_ho_chua.json',
   'nsmo_tong_quan_he_thong.json',
+  'nsmo_daily_history.json',
+  'eav_quan_trac_ho_chua.json',
   'eav_bieu_gia_act_tranh_duoc.json',
   'sync_metadata.json',
 ] as const;
+
+export interface NsmoDailyHistoryPoint {
+  date: string;
+  pMaxMW: number;
+  totalGenerationMillionKWh: number;
+  hydroPct: number;
+  coalPct: number;
+  gasPct: number;
+  renewablePct: number;
+  avgSmp: number | null;
+  maxSmp: number | null;
+  liveSmpCycles: number;
+}
+
+export interface PowerInputCommodity {
+  id: string;
+  nameVi: string;
+  unit: string;
+  exchange: string;
+  price: number | null;
+  pct1d: number | null;
+  pct1m: number | null;
+  pctYtd: number | null;
+  latestDate: string | null;
+  impactNote: string;
+}
+
+export interface PowerSmpMeta {
+  operatingDate: string;
+  isLive: boolean;
+  liveCyclesCount: number;
+  totalCycles: number;
+  maxSmp: number | null;
+  maxTime: string;
+  minSmp: number | null;
+  minTime: string;
+  avgDaySmp: number | null;
+  solarValleyMin: number | null;
+  solarValleyTime: string;
+}
+
+export interface PowerReservoirsMeta {
+  isLive: boolean;
+  dataDate: string;
+  source: string;
+  sourceNote: string;
+}
+
+export interface PowerGuestPreviewBundle {
+  totalStocks: number;
+  totalReservoirs: number;
+  hydroPct: number;
+  coalPct: number;
+  peakSmp: number;
+  peakSmpTime: string;
+  liveSmpCycles: number;
+  pMaxMW: number;
+  totalGenerationMillionKWh: number;
+  operatingDate: string;
+  previewStocks: Array<{
+    ticker: string;
+    category: string;
+    totalCapacityMW: number;
+  }>;
+}
 
 export interface AvoidedCostActTariffSlot {
   CaoDiem: number;
@@ -60,6 +127,7 @@ export interface AvoidedCostActData {
 
 export interface PowerSystemSummary {
   source?: string;
+  operatingDate?: string;
   pMaxMW: number;
   pMaxTime: string;
   totalGenerationMillionKWh: number;
@@ -72,11 +140,15 @@ export interface PowerDashboardBundle {
   stocks: PowerStockIntel[];
   reservoirs: ReservoirHydroData[];
   reservoirsUpdatedAt: string;
+  reservoirsMeta: PowerReservoirsMeta;
   smp: any[];
   smpUpdatedAt: string;
+  smpMeta: PowerSmpMeta;
   fuelDistribution: any[];
   ownerDistribution: any[];
   systemSummary: PowerSystemSummary;
+  dailyHistory: NsmoDailyHistoryPoint[];
+  inputCommodities: PowerInputCommodity[];
   avoidedCostAct: AvoidedCostActData | null;
   regulations: typeof EAV_REGULATION_DOCS;
 }
@@ -449,9 +521,65 @@ function readOfflineJson<T>(filename: string, fallback: T): T {
   );
 }
 
+const POWER_COMMODITY_CONFIG: Array<{ id: string; impactNote: string }> = [
+  {
+    id: 'coking_coal',
+    impactNote: 'Tín hiệu xu hướng giá than nhập khẩu — tác động chi phí biến đổi QTP, HND, PPC, PGV, DTK',
+  },
+  {
+    id: 'natgas',
+    impactNote: 'Chuẩn khí Henry Hub (tham chiếu LNG) — ảnh hưởng trực tiếp NT2, POW (Nhơn Trạch 3&4), PGV',
+  },
+  {
+    id: 'brent',
+    impactNote: 'Giá dầu Brent tham chiếu công thức giá khí nội địa (46% FO) của POW, NT2, PGV',
+  },
+  {
+    id: 'wti',
+    impactNote: 'Dầu chuẩn WTI — phản ánh nhanh chu kỳ năng lượng toàn cầu',
+  },
+  {
+    id: 'heating_oil',
+    impactNote: 'Nhiên liệu dầu Diesel (DO) — chi phí chạy dầu giờ cao điểm mùa khô & dự phòng',
+  },
+];
+
+function loadPowerInputCommodities(): PowerInputCommodity[] {
+  try {
+    const snap = getCommoditiesSnapshot();
+    const byId = new Map(snap.items.map((item) => [item.id, item]));
+    const list: PowerInputCommodity[] = [];
+    for (const cfg of POWER_COMMODITY_CONFIG) {
+      const it = byId.get(cfg.id);
+      if (!it) continue;
+      list.push({
+        id: it.id,
+        nameVi: it.nameVi,
+        unit: it.unit,
+        exchange: it.exchange,
+        price: it.price ?? null,
+        pct1d: it.pct1d ?? null,
+        pct1m: it.pct1m ?? null,
+        pctYtd: it.pctYtd ?? null,
+        latestDate: it.latestDate ?? null,
+        impactNote: cfg.impactNote,
+      });
+    }
+    return list;
+  } catch {
+    return [];
+  }
+}
+
+function normalizeOperatingDate(raw: unknown): string {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  return s.length >= 10 ? s.slice(0, 10) : s;
+}
+
 /**
- * Tổng hợp đầy đủ bundle dữ liệu Ngành Điện (36 mã + NSMO + 16 Hồ chứa EAV + Biểu giá ACT)
- * từ RAM cache (mtimeMs), dùng chung cho SSR (ISR) và API route để tránh double-fetch khi mount.
+ * Tổng hợp đầy đủ bundle dữ liệu Ngành Điện (40 mã + NSMO + 16 Hồ chứa EAV + Biểu giá ACT + Hàng hóa đầu vào)
+ * từ RAM cache (mtimeMs), phục vụ API route xác thực 0ms.
  */
 export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
   const liveStocks = await getEnrichedPowerStocks();
@@ -473,6 +601,9 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
 
   const offlineReservoirs = readOfflineJson<any>('eav_quan_trac_ho_chua.json', {
     source: 'https://hochuathuydien.evn.com.vn/',
+    isLive: false,
+    dataDate: '11/2026',
+    sourceNote: 'Mốc tham chiếu cuối mùa tích nước.',
     reservoirs: RESERVOIRS_HYDRO_DATA,
   });
 
@@ -482,6 +613,11 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
     pMaxTime: '17:50',
     totalGenerationMillionKWh: 1051.9,
   });
+
+  const offlineDailyHistory = readOfflineJson<{ items?: NsmoDailyHistoryPoint[] }>(
+    'nsmo_daily_history.json',
+    { items: [] },
+  );
 
   const offlineAct = readOfflineJson<AvoidedCostActData | null>(
     'eav_bieu_gia_act_tranh_duoc.json',
@@ -499,6 +635,67 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
     offlineFuel?.updatedAt ||
     '';
 
+  const smpCycles: any[] = Array.isArray(offlineSmp?.cycles)
+    ? offlineSmp.cycles
+    : HOURLY_SMP_PRICES;
+  const liveCycles = smpCycles.filter(
+    (c: any) => typeof (c?.smpHT ?? c?.smpAvg) === 'number' && Number.isFinite(c?.smpHT ?? c?.smpAvg),
+  );
+  const smpSummary = offlineSmp?.summary || {};
+  const fallbackMax = liveCycles.reduce(
+    (best: any, cur: any) => ((cur.smpHT ?? cur.smpAvg) > (best?.smpHT ?? best?.smpAvg ?? -Infinity) ? cur : best),
+    null,
+  );
+  const fallbackMin = liveCycles.reduce(
+    (best: any, cur: any) => ((cur.smpHT ?? cur.smpAvg) < (best?.smpHT ?? best?.smpAvg ?? Infinity) ? cur : best),
+    null,
+  );
+  const fallbackAvg =
+    liveCycles.length > 0
+      ? Math.round(
+          (liveCycles.reduce((acc: number, c: any) => acc + Number(c.smpHT ?? c.smpAvg), 0) / liveCycles.length) * 10,
+        ) / 10
+      : null;
+
+  const smpMeta: PowerSmpMeta = {
+    operatingDate: normalizeOperatingDate(offlineSmp?.operatingDate || offlineSystem?.operatingDate),
+    isLive: Boolean(offlineSmp?.isLive ?? liveCycles.length > 0),
+    liveCyclesCount:
+      typeof offlineSmp?.liveCyclesCount === 'number' ? offlineSmp.liveCyclesCount : liveCycles.length,
+    totalCycles: typeof offlineSmp?.totalCycles === 'number' ? offlineSmp.totalCycles : 48,
+    maxSmp:
+      typeof smpSummary.maxSmp === 'number'
+        ? smpSummary.maxSmp
+        : fallbackMax
+          ? Number(fallbackMax.smpHT ?? fallbackMax.smpAvg)
+          : null,
+    maxTime: String(smpSummary.maxTime || fallbackMax?.time || 'N/A'),
+    minSmp:
+      typeof smpSummary.minSmp === 'number'
+        ? smpSummary.minSmp
+        : fallbackMin
+          ? Number(fallbackMin.smpHT ?? fallbackMin.smpAvg)
+          : null,
+    minTime: String(smpSummary.minTime || fallbackMin?.time || 'N/A'),
+    avgDaySmp: typeof smpSummary.avgDaySmp === 'number' ? smpSummary.avgDaySmp : fallbackAvg,
+    solarValleyMin: typeof smpSummary.solarValleyMin === 'number' ? smpSummary.solarValleyMin : null,
+    solarValleyTime: String(smpSummary.solarValleyTime || 'Chưa có dữ liệu trưa'),
+  };
+
+  const reservoirsMeta: PowerReservoirsMeta = {
+    isLive: Boolean(offlineReservoirs?.isLive ?? false),
+    dataDate: String(offlineReservoirs?.dataDate || '11/2026'),
+    source: String(offlineReservoirs?.source || 'EVN / EAV'),
+    sourceNote: String(
+      offlineReservoirs?.sourceNote ||
+        'Cổng quan trắc hồ chứa trực tuyến EVN hiện yêu cầu xác thực nội bộ — số liệu là mốc tham chiếu gần nhất.',
+    ),
+  };
+
+  const systemOperatingDate = normalizeOperatingDate(
+    offlineSystem?.operatingDate || offlineMeta?.operatingDate || offlineSmp?.operatingDate,
+  );
+
   return {
     updatedAt,
     metadata: offlineMeta,
@@ -506,9 +703,11 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
     reservoirs: Array.isArray(offlineReservoirs?.reservoirs)
       ? offlineReservoirs.reservoirs
       : RESERVOIRS_HYDRO_DATA,
-    reservoirsUpdatedAt: offlineReservoirs?.updatedAt || updatedAt,
-    smp: Array.isArray(offlineSmp?.cycles) ? offlineSmp.cycles : HOURLY_SMP_PRICES,
+    reservoirsUpdatedAt: offlineReservoirs?.updatedAt || '2026-11-30T17:00:00',
+    reservoirsMeta,
+    smp: smpCycles,
     smpUpdatedAt: offlineSmp?.updatedAt || updatedAt,
+    smpMeta,
     fuelDistribution: Array.isArray(offlineFuel?.data)
       ? offlineFuel.data
       : DAILY_GENERATION_BY_FUEL,
@@ -517,12 +716,49 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
       : DAILY_GENERATION_BY_OWNER,
     systemSummary: {
       source: offlineSystem?.source,
+      operatingDate: systemOperatingDate,
       pMaxMW: offlineSystem?.pMaxMW || 51207.4,
       pMaxTime: offlineSystem?.pMaxTime || '17:50',
       totalGenerationMillionKWh: offlineSystem?.totalGenerationMillionKWh || 1051.9,
       updatedAt: offlineSystem?.updatedAt,
     },
+    dailyHistory: Array.isArray(offlineDailyHistory?.items) ? offlineDailyHistory.items : [],
+    inputCommodities: loadPowerInputCommodities(),
     avoidedCostAct: offlineAct,
     regulations: EAV_REGULATION_DOCS,
+  };
+}
+
+/**
+ * Payload nhẹ (< 2 KB) dành riêng cho SSR public preview của `/nganh-dien`.
+ * Không gửi toàn bộ danh sách 40 cổ phiếu, 16 hồ chứa hay 48 chu kỳ SMP ra HTML công khai.
+ */
+export async function getPowerGuestPreviewBundle(): Promise<PowerGuestPreviewBundle> {
+  const bundle = await getPowerDashboardBundle();
+  const hydroFuel = bundle.fuelDistribution.find((f: any) =>
+    String(f.fuel || f.category || '').includes('Thủy điện'),
+  );
+  const coalFuel = bundle.fuelDistribution.find((f: any) =>
+    String(f.fuel || f.category || '')
+      .toLowerCase()
+      .includes('than'),
+  );
+
+  return {
+    totalStocks: bundle.stocks.length,
+    totalReservoirs: bundle.reservoirs.length,
+    hydroPct: Number(hydroFuel?.percentage ?? hydroFuel?.sharePercent ?? 0),
+    coalPct: Number(coalFuel?.percentage ?? coalFuel?.sharePercent ?? 0),
+    peakSmp: bundle.smpMeta.maxSmp ?? 0,
+    peakSmpTime: bundle.smpMeta.maxTime || 'N/A',
+    liveSmpCycles: bundle.smpMeta.liveCyclesCount,
+    pMaxMW: bundle.systemSummary.pMaxMW,
+    totalGenerationMillionKWh: bundle.systemSummary.totalGenerationMillionKWh,
+    operatingDate: bundle.systemSummary.operatingDate || bundle.smpMeta.operatingDate || '',
+    previewStocks: bundle.stocks.slice(0, 6).map((s) => ({
+      ticker: s.ticker,
+      category: s.category,
+      totalCapacityMW: s.totalCapacityMW,
+    })),
   };
 }

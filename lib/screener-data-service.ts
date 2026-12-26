@@ -874,7 +874,13 @@ export function getEnrichedScreenerStocks(options?: {
           const dtt = findRowValue(cdkt, ['đầu tư tài chính ngắn hạn']) || 0
           const dodang = findRowValue(cdkt, ['chi phí xây dựng cơ bản dở dang', 'chi phí sản xuất, kinh doanh dở dang dài hạn']) || 0
 
-          const dt = findRowValue(kqkd, ['doanh thu thuần', 'doanh thu bán hàng và cung cấp dịch vụ', 'thu nhập lãi thuần'])
+          const dt = findRowValue(kqkd, [
+            'doanh thu thuần',
+            'doanh thu bán hàng và cung cấp dịch vụ',
+            'tổng thu nhập hoạt động',
+            'doanh thu thuần hoạt động kinh doanh bảo hiểm',
+            'thu nhập lãi thuần',
+          ])
           const ln = findRowValue(kqkd, ['lợi nhuận sau thuế', 'lợi nhuận sau thuế thu nhập doanh nghiệp', 'lợi nhuận sau thuế của cổ đông công ty mẹ'])
           const lngop = findRowValue(kqkd, ['lợi nhuận gộp', 'lợi nhuận gộp về bán hàng và cung cấp dịch vụ'])
 
@@ -1494,20 +1500,64 @@ export function getEnrichedScreenerStocks(options?: {
     }
   }
 
-  // 6b. Snapshot KTPL từ Nghị quyết ĐHĐCĐ mới nhất (2026)
-  const agmKtplMap = new Map<string, { ktplRate: number; ktplVnd: number | null }>()
+  // 6b. Snapshot KTPL từ Nghị quyết ĐHĐCĐ mới nhất (2026) — chuẩn hóa đồng nhất về đơn vị VND
+  const agmKtplMap = new Map<string, { ktplRate: number; ktplVnd: number | null; lnstVnd: number | null }>()
   const agmKtplPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'agm_ktpl_snapshot.json')
   if (fs.existsSync(agmKtplPath)) {
     try {
       const agmKtplData = JSON.parse(fs.readFileSync(agmKtplPath, 'utf-8'))
       for (const [sym, info] of Object.entries(agmKtplData as Record<string, any>)) {
         if (info && typeof info.ktplRate === 'number') {
-          agmKtplMap.set(sym.toUpperCase(), { ktplRate: info.ktplRate, ktplVnd: info.ktplVnd ?? null })
+          agmKtplMap.set(sym.toUpperCase(), {
+            ktplRate: info.ktplRate,
+            ktplVnd: typeof info.ktplVnd === 'number' ? info.ktplVnd : null,
+            lnstVnd: typeof info.lnstVnd === 'number' ? info.lnstVnd : null,
+          })
         }
       }
     } catch (err) {
       console.warn('Lỗi đọc agm_ktpl_snapshot.json:', err)
     }
+  }
+
+  // Chuẩn hóa giá trị KTPL về duy nhất đơn vị VND (khắc phục bảng nghị quyết ghi bằng Triệu / Tỷ VND)
+  const normalizeKtplVnd = (
+    rawKtpl: number | null | undefined,
+    rawLnst: number | null | undefined,
+    ktplRate: number | null | undefined,
+    npYTy: number | null | undefined,
+  ): number | null => {
+    if (typeof rawKtpl !== 'number' || !Number.isFinite(rawKtpl) || rawKtpl <= 0) return null
+    if (rawKtpl >= 1e7) return Math.round(rawKtpl)
+    if (ktplRate === 0 && rawKtpl < 1e6) return null
+    if (rawLnst === 100 && typeof ktplRate === 'number' && ktplRate > 0 && Math.abs(rawKtpl - ktplRate) < 0.05) {
+      return npYTy && npYTy > 0 ? Math.round(npYTy * 1e9 * (ktplRate / 100)) : null
+    }
+    if (typeof rawLnst === 'number' && rawLnst > 0 && npYTy && npYTy > 0) {
+      const ratio = rawLnst / npYTy
+      if (ratio >= 0.1 && ratio <= 15) return Math.round(rawKtpl * 1e9) // Tỷ VND
+      if (ratio > 15 && ratio <= 15000) return Math.round(rawKtpl * 1e6) // Triệu VND
+      if (ratio > 15000 && ratio <= 1.5e7) return Math.round(rawKtpl * 1e3) // Nghìn VND
+    }
+    if (typeof rawLnst === 'number' && rawLnst > 0) {
+      if (rawLnst < 5000) return Math.round(rawKtpl * 1e9)
+      if (rawLnst < 5e8) return Math.round(rawKtpl * 1e6)
+    }
+    if (npYTy && npYTy > 0 && typeof ktplRate === 'number' && ktplRate > 0) {
+      const expectedVnd = npYTy * 1e9 * (ktplRate / 100)
+      const candidates = [rawKtpl, rawKtpl * 1e3, rawKtpl * 1e6, rawKtpl * 1e9]
+      let best = candidates[0]
+      let bestDiff = Infinity
+      for (const c of candidates) {
+        const diff = Math.abs(Math.log10(c / expectedVnd))
+        if (diff < bestDiff) {
+          bestDiff = diff
+          best = c
+        }
+      }
+      if (bestDiff < 0.7) return Math.round(best)
+    }
+    return Math.round(rawKtpl * 1e6)
   }
 
   // 7. Cơ cấu sở hữu từ company_profiles.db (sanitize về [0, 100]%)
@@ -1678,20 +1728,32 @@ export function getEnrichedScreenerStocks(options?: {
 
     // Định giá & sinh lời thực tế (sanitize các giá trị vô nghĩa do VCSH ~ 0 hoặc LN ~ 0)
     const rawRoe = s.roe != null ? Number(s.roe) : null
-    const roe = rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 500 ? rawRoe : null
+    const roe = rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 200 ? rawRoe : null
 
     const rawPe = s.pe != null ? Number(s.pe) : null
-    const pe = rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 1000 ? rawPe : null
+    const pe = rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 500 ? rawPe : null
 
     const rawPb = s.pb != null ? Number(s.pb) : null
     const pb = rawPb != null && Number.isFinite(rawPb) && rawPb > 0 && rawPb <= 100 ? rawPb : null
+
+    // Phân loại nhóm Tài chính (Ngân hàng / Bảo hiểm) — EV/EBITDA vô nghĩa với Ngân hàng & Bảo hiểm
+    const sectorStr = `${s.s || ''} ${s.s2 || ''} ${s.g || ''}`.toLowerCase()
+    const isBankOrIns =
+      sectorStr.includes('ngân hàng') ||
+      sectorStr.includes('bảo hiểm') ||
+      fMetrics?.toiQ != null ||
+      fMetrics?.niiQ != null ||
+      fMetrics?.netPremiumQ != null
 
     // Số liệu chuẩn xác 100% từ BCTC thực tế (KHÔNG fallback giả lập)
     const roa = fMetrics?.roa ?? null
     const debtToEquity = fMetrics?.debtToEquity ?? null
     const cashRatio = fMetrics?.cashRatio ?? null
     const capexGrowth = fMetrics?.capexGrowth ?? null
-    const netMargin = fMetrics?.netMargin ?? null
+    const netMargin =
+      fMetrics?.toiQ != null && fMetrics.toiQ > 0 && fMetrics?.npQ != null
+        ? Math.round((fMetrics.npQ / fMetrics.toiQ) * 1000) / 10
+        : (fMetrics?.netMargin ?? null)
     const grossMargin = fMetrics?.grossMargin ?? null
     const revGrowthYoY = fMetrics?.revGrowthYoY ?? null
     const profitGrowthYoY = fMetrics?.profitGrowthYoY ?? null
@@ -1707,14 +1769,16 @@ export function getEnrichedScreenerStocks(options?: {
 
     const agmKtpl = agmKtplMap.get(sym)
     const finalKtplRate = agmKtpl?.ktplRate ?? rep?.bonusWelfareRate ?? null
-    const finalKtplVnd = agmKtpl?.ktplVnd ?? null
+    const finalKtplVnd = agmKtpl
+      ? normalizeKtplVnd(agmKtpl.ktplVnd, agmKtpl.lnstVnd, finalKtplRate, fMetrics?.npY ?? null)
+      : null
 
     const peAdjusted =
       pe != null && pe > 0 && finalKtplRate != null && finalKtplRate >= 0 && finalKtplRate < 100
         ? Math.round((pe / (1 - finalKtplRate / 100)) * 10) / 10
         : pe ?? null
 
-    // Định giá mở rộng: Doanh thu / cổ phiếu, EV, EV/EBIT, EV/EBITDA
+    // Định giá mở rộng: Doanh thu / cổ phiếu, EV, EV/EBIT, EV/EBITDA (loại trừ EV cho Ngân hàng & Bảo hiểm)
     const shares = px && px > 0 && cap && cap > 0 ? (cap * 1_000_000_000) / (px * 1000) : null
 
     const spsQ = shares && fMetrics?.revQ ? Math.round((fMetrics.revQ * 1_000_000_000) / shares) : null
@@ -1723,23 +1787,23 @@ export function getEnrichedScreenerStocks(options?: {
 
     const netDebtQ = fMetrics?.netDebtQ ?? 0
     const netDebtA = fMetrics?.netDebtA ?? netDebtQ
-    const evD = cap != null ? Math.round(cap + netDebtQ) : null
+    const evD = !isBankOrIns && cap != null ? Math.round(cap + netDebtQ) : null
     const evQ = evD
     const evTtm = evD
-    const evY = cap != null ? Math.round(cap + netDebtA) : null
+    const evY = !isBankOrIns && cap != null ? Math.round(cap + netDebtA) : null
 
     const ebitTtm = fMetrics?.ebitTtm
     const ebitY = fMetrics?.ebitY
     const ebitdaTtm = fMetrics?.ebitdaTtm
     const ebitdaY = fMetrics?.ebitdaY
 
-    const evEbitD = evD != null && ebitTtm && ebitTtm > 0 ? Math.round((evD / ebitTtm) * 10) / 10 : null
+    const evEbitD = !isBankOrIns && evD != null && ebitTtm && ebitTtm > 0 ? Math.round((evD / ebitTtm) * 10) / 10 : null
     const evEbitTtm = evEbitD
-    const evEbitY = evY != null && ebitY && ebitY > 0 ? Math.round((evY / ebitY) * 10) / 10 : null
+    const evEbitY = !isBankOrIns && evY != null && ebitY && ebitY > 0 ? Math.round((evY / ebitY) * 10) / 10 : null
 
-    const evEbitdaD = evD != null && ebitdaTtm && ebitdaTtm > 0 ? Math.round((evD / ebitdaTtm) * 10) / 10 : null
+    const evEbitdaD = !isBankOrIns && evD != null && ebitdaTtm && ebitdaTtm > 0 ? Math.round((evD / ebitdaTtm) * 10) / 10 : null
     const evEbitdaTtm = evEbitdaD
-    const evEbitdaY = evY != null && ebitdaY && ebitdaY > 0 ? Math.round((evY / ebitdaY) * 10) / 10 : null
+    const evEbitdaY = !isBankOrIns && evY != null && ebitdaY && ebitdaY > 0 ? Math.round((evY / ebitdaY) * 10) / 10 : null
 
     return {
       ticker: sym,

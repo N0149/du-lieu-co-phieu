@@ -46,10 +46,19 @@ export function FreightRatesChart({
 
   const activeIndex: FreightIndexItem | undefined = indices[selectedSymbol]
 
-  // Filter history based on timeRange
+  // Filter history based on timeRange (hỗ trợ cả dạng tuple nén compact_history lẫn history đầy đủ)
   const historyData = useMemo(() => {
-    if (!activeIndex || !activeIndex.history) return []
-    const all = activeIndex.history
+    if (!activeIndex) return []
+    const all =
+      activeIndex.compact_history && activeIndex.compact_history.length > 0
+        ? activeIndex.compact_history.map(([date, value], i, arr) => {
+            const prevVal = i > 0 ? arr[i - 1][1] : value
+            const diff = Math.round((value - prevVal) * 100) / 100
+            const pct = i > 0 && prevVal > 0 ? Math.round((diff / prevVal) * 10000) / 100 : 0
+            return { date, value, change_val: diff, change_pct: pct }
+          })
+        : activeIndex.history || []
+    if (!all.length) return []
     const count =
       timeRange === '1M'
         ? 5

@@ -23,7 +23,47 @@ export interface BctcAlertItem {
 }
 
 const ALERTS_FILE = path.join(process.cwd(), 'data', 'bctc_q3_live_alerts.json')
-const GITHUB_RAW_URL = 'https://raw.githubusercontent.com/N0149/du-lieu-co-phieu/main/data/bctc_q3_live_alerts.json'
+
+function parseAlertsPayload(data: unknown): BctcAlertItem[] {
+  if (Array.isArray(data)) return data as BctcAlertItem[]
+  if (data && typeof data === 'object') return Object.values(data) as BctcAlertItem[]
+  return []
+}
+
+function getAlertCandidateFiles(year: number, quarter: number): string[] {
+  const files = [`bctc_q${quarter}_${year}_live_alerts.json`]
+  if (year === 2026) {
+    files.push(`bctc_q${quarter}_live_alerts.json`)
+  }
+  return files
+}
+
+export function getLocalBctcAlertsForQuarter(year: number, quarter: number): BctcAlertItem[] {
+  for (const filename of getAlertCandidateFiles(year, quarter)) {
+    const filePath = path.join(process.cwd(), 'data', filename)
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, 'utf-8')
+        const parsed = parseAlertsPayload(JSON.parse(raw))
+        if (parsed.length > 0) return parsed
+      }
+    } catch (err) {
+      console.error(`[BctcAlertsService] Failed to read ${filename}:`, err)
+    }
+  }
+  return []
+}
+
+/**
+ * VPS Local-First: Đọc trực tiếp từ thư mục data/ cục bộ trên VPS (<1ms),
+ * không gọi sang GitHub Raw để tránh nghẽn mạng / timeout.
+ */
+export async function fetchLiveBctcAlertsForQuarter(
+  year: number,
+  quarter: number
+): Promise<BctcAlertItem[]> {
+  return getLocalBctcAlertsForQuarter(year, quarter)
+}
 
 export function getBctcAlerts(): BctcAlertItem[] {
   try {
@@ -43,20 +83,5 @@ export function getBctcAlerts(): BctcAlertItem[] {
 }
 
 export async function fetchLiveBctcAlerts(): Promise<BctcAlertItem[]> {
-  try {
-    // Luôn ưu tiên tải bản mới nhất trực tiếp từ GitHub repository nếu có mạng
-    const res = await fetch(GITHUB_RAW_URL, {
-      cache: 'no-store',
-      headers: { 'User-Agent': 'Dulieudautu-BCTC-Radar/1.0' }
-    })
-    if (res.ok) {
-      const data = await res.json()
-      if (Array.isArray(data) && data.length > 0) {
-        return data
-      }
-    }
-  } catch (err) {
-    // Fallback sang file cục bộ nếu mạng ngoài không truy cập được
-  }
   return getBctcAlerts()
 }

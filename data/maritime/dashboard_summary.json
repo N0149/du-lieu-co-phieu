@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "generated_at": "2026-12-26T08:02:27.741797",
+  "generated_at": "2026-12-26T10:37:44.611910",
   "kpis": {
     "total_port_authorities": 16,
     "total_calls_30d": 15635,
@@ -227,7 +227,7 @@
       "pure_play": 1,
       "scope_note": null,
       "total_calls": 37188,
-      "total_dwt": 0
+      "total_dwt": 3232862
     },
     {
       "ticker": "PHP",
@@ -237,7 +237,7 @@
       "pure_play": 1,
       "scope_note": null,
       "total_calls": 32996,
-      "total_dwt": 24232783
+      "total_dwt": 49555714
     },
     {
       "ticker": "GMD",
@@ -247,7 +247,7 @@
       "pure_play": 0,
       "scope_note": "Doanh thu BCTC là HỢP NHẤT nhiều cảng/ngành — KHÔNG quy riêng về bến theo dõi. Chỉ dùng số liệu trọng tải tàu (DWT) làm tham chiếu quy mô.",
       "total_calls": 27350,
-      "total_dwt": 0
+      "total_dwt": 32338454
     },
     {
       "ticker": "HAH",
@@ -257,7 +257,7 @@
       "pure_play": 0,
       "scope_note": "Mã hãng tàu — doanh thu vận tải biển không gắn 1 bến cảng. DWT đội tàu = tham chiếu sức chở, không phải throughput cảng.",
       "total_calls": 12873,
-      "total_dwt": 0
+      "total_dwt": 7922075
     },
     {
       "ticker": "CDN",
@@ -267,7 +267,7 @@
       "pure_play": 1,
       "scope_note": null,
       "total_calls": 12832,
-      "total_dwt": 0
+      "total_dwt": 9272000
     },
     {
       "ticker": "SGP",
@@ -277,7 +277,7 @@
       "pure_play": 0,
       "scope_note": "Doanh thu BCTC là HỢP NHẤT nhiều cảng/ngành — KHÔNG quy riêng về bến theo dõi. Chỉ dùng số liệu trọng tải tàu (DWT) làm tham chiếu quy mô.",
       "total_calls": 9404,
-      "total_dwt": 0
+      "total_dwt": 30771096
     },
     {
       "ticker": "DVP",
@@ -287,7 +287,7 @@
       "pure_play": 1,
       "scope_note": null,
       "total_calls": 8790,
-      "total_dwt": 0
+      "total_dwt": 18940591
     },
     {
       "ticker": "PSP",
@@ -317,7 +317,7 @@
       "pure_play": 1,
       "scope_note": null,
       "total_calls": 4419,
-      "total_dwt": 0
+      "total_dwt": 9663862
     },
     {
       "ticker": "DXP",
@@ -327,7 +327,7 @@
       "pure_play": 1,
       "scope_note": null,
       "total_calls": 3787,
-      "total_dwt": 0
+      "total_dwt": 4035195
     },
     {
       "ticker": "CQN",
@@ -346,8 +346,8 @@
       "category": "port",
       "pure_play": 1,
       "scope_note": "Cảng chuyên dụng và tổng hợp tại khu vực Đình Vũ, Hải Phòng (thuộc Công ty Cổ phần Hóa dầu Quân đội). Tiếp nhận tàu hàng tổng hợp, xăng dầu và container.",
-      "total_calls": 762,
-      "total_dwt": 5074664
+      "total_calls": 914,
+      "total_dwt": 9337388
     }
   ],
   "recent_port_calls": [

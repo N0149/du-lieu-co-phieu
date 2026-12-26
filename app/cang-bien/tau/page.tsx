@@ -25,8 +25,9 @@ export default async function VesselSearchPage() {
     Promise.resolve(getTrackedMaritimeTickers()),
   ])
   const isLoggedIn = Boolean(authUser)
-  // Bảo vệ payload tầng server: khách chưa đăng nhập chỉ nhận 6 thẻ preview thay vì toàn bộ 1.900+ tàu
-  const safeVessels = isLoggedIn ? allVessels : allVessels.slice(0, 6)
+  // Chỉ nhúng 24 tàu trang 1 (hoặc 6 thẻ preview cho khách) vào SSR HTML thay vì toàn bộ 1.900+ tàu (~450KB);
+  // tìm kiếm/lọc/phân trang 1.900+ tàu tải tức thì (<5ms) qua /api/maritime/vessels
+  const safeVessels = isLoggedIn ? allVessels.slice(0, 24) : allVessels.slice(0, 6)
   const vesselCountLabel = allVessels.length.toLocaleString('vi-VN')
 
   return (
@@ -91,7 +92,12 @@ export default async function VesselSearchPage() {
           ]}
           ctaText="Đăng nhập để tra cứu tàu"
         >
-          <VesselSearchClient initialVessels={safeVessels} trackedTickers={trackedTickers} />
+          <VesselSearchClient
+            initialVessels={safeVessels}
+            trackedTickers={trackedTickers}
+            totalCount={isLoggedIn ? allVessels.length : safeVessels.length}
+            serverPaginated={isLoggedIn}
+          />
         </AuthGate>
       </div>
     </main>

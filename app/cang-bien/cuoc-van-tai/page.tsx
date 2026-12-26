@@ -30,7 +30,23 @@ export const metadata: Metadata = {
 export const revalidate = 900 // Revalidate mỗi 15 phút trên VPS khớp nhịp cập nhật cước biển hằng ngày
 
 export default function CuocVanTaiPage() {
-  const freightData = getFreightRates()
+  const rawFreight = getFreightRates()
+  // Nén chuỗi lịch sử 10 năm (2.296 điểm) thành tuple [date, value] để giảm >55% dung lượng RSC/HTML
+  const freightData = rawFreight
+    ? {
+        ...rawFreight,
+        indices: Object.fromEntries(
+          Object.entries(rawFreight.indices || {}).map(([sym, item]) => [
+            sym,
+            {
+              ...item,
+              history: [],
+              compact_history: (item.history || []).map((p): [string, number] => [p.date, p.value]),
+            },
+          ])
+        ),
+      }
+    : null
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1218] text-[#F0F3F6] selection:bg-teal-500 selection:text-slate-950">

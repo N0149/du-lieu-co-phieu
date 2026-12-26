@@ -27,7 +27,7 @@
     "ticker": "ABB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 5,
+    "ktplVnd": null,
     "lnstVnd": 2797716983392,
     "method": "table_vnd_sum"
   },
@@ -35,7 +35,7 @@
     "ticker": "ABC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 98672412687,
     "method": "table_zero"
   },
@@ -51,7 +51,7 @@
     "ticker": "ABR",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -139,7 +139,7 @@
     "ticker": "AIC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 32898652621,
     "method": "table_zero"
   },
@@ -147,7 +147,7 @@
     "ticker": "AIG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 877703271139,
     "method": "table_zero"
   },
@@ -179,7 +179,7 @@
     "ticker": "AMS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 54898739749,
     "method": "table_zero"
   },
@@ -187,7 +187,7 @@
     "ticker": "ANV",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 999478,
     "method": "table_zero"
   },
@@ -203,7 +203,7 @@
     "ticker": "APH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -211,7 +211,7 @@
     "ticker": "ASP",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 13954822077,
     "method": "table_zero"
   },
@@ -235,7 +235,7 @@
     "ticker": "BAB",
     "year": 2026,
     "ktplRate": 11.96,
-    "ktplVnd": 142263,
+    "ktplVnd": 142263000000,
     "lnstVnd": 1189601,
     "method": "table_vnd_sum"
   },
@@ -243,7 +243,7 @@
     "ticker": "BAF",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 98276927156,
     "method": "table_zero"
   },
@@ -307,7 +307,7 @@
     "ticker": "BDT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 6972701687,
     "method": "table_zero"
   },
@@ -355,7 +355,7 @@
     "ticker": "BID",
     "year": 2026,
     "ktplRate": 11.85,
-    "ktplVnd": 3369374,
+    "ktplVnd": 3369374000000,
     "lnstVnd": 28445518,
     "method": "table_vnd_sum"
   },
@@ -363,7 +363,7 @@
     "ticker": "BIG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 36563474286,
     "method": "table_zero"
   },
@@ -379,7 +379,7 @@
     "ticker": "BKC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 67772494635,
     "method": "table_zero"
   },
@@ -507,7 +507,7 @@
     "ticker": "BSQ",
     "year": 2026,
     "ktplRate": 9.19,
-    "ktplVnd": 7368,
+    "ktplVnd": 7368000000,
     "lnstVnd": 80162,
     "method": "table_vnd_sum"
   },
@@ -547,7 +547,7 @@
     "ticker": "BTS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 31599166003,
     "method": "table_zero"
   },
@@ -563,7 +563,7 @@
     "ticker": "BTV",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 33092949594,
     "method": "table_zero"
   },
@@ -571,7 +571,7 @@
     "ticker": "BVB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 416673307375,
     "method": "table_zero"
   },
@@ -603,7 +603,7 @@
     "ticker": "BWS",
     "year": 2026,
     "ktplRate": 12.58,
-    "ktplVnd": 32880,
+    "ktplVnd": 32880000000,
     "lnstVnd": 261291,
     "method": "table_vnd_sum"
   },
@@ -635,7 +635,7 @@
     "ticker": "CAG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 774811300,
     "method": "table_zero"
   },
@@ -715,7 +715,7 @@
     "ticker": "CHP",
     "year": 2026,
     "ktplRate": 4.35,
-    "ktplVnd": 19940,
+    "ktplVnd": 19940000000,
     "lnstVnd": 458324.07,
     "method": "table_vnd_sum"
   },
@@ -731,7 +731,7 @@
     "ticker": "CID",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1568458120,
     "method": "table_zero"
   },
@@ -771,7 +771,7 @@
     "ticker": "CLX",
     "year": 2026,
     "ktplRate": 6,
-    "ktplVnd": 6270,
+    "ktplVnd": 6270000000,
     "lnstVnd": 104477,
     "method": "table_vnd_sum"
   },
@@ -811,7 +811,7 @@
     "ticker": "CMS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 31513034840,
     "method": "table_zero"
   },
@@ -819,7 +819,7 @@
     "ticker": "CMT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 16881900787,
     "method": "table_zero"
   },
@@ -835,7 +835,7 @@
     "ticker": "CMW",
     "year": 2026,
     "ktplRate": 23,
-    "ktplVnd": 4322,
+    "ktplVnd": 4322000000,
     "lnstVnd": 18790,
     "method": "table_vnd_sum"
   },
@@ -843,7 +843,7 @@
     "ticker": "CMX",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 89542000000,
     "method": "table_zero"
   },
@@ -859,7 +859,7 @@
     "ticker": "CNN",
     "year": 2026,
     "ktplRate": 30,
-    "ktplVnd": 11190,
+    "ktplVnd": 11190000000,
     "lnstVnd": 37300,
     "method": "table_vnd_sum"
   },
@@ -907,7 +907,7 @@
     "ticker": "CRC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 47431558281,
     "method": "table_zero"
   },
@@ -939,7 +939,7 @@
     "ticker": "CT6",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -955,7 +955,7 @@
     "ticker": "CTG",
     "year": 2026,
     "ktplRate": 9.26,
-    "ktplVnd": 3050316,
+    "ktplVnd": 3050316000000,
     "lnstVnd": 32928505,
     "method": "table_vnd_sum"
   },
@@ -995,7 +995,7 @@
     "ticker": "CTX",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 196800000000,
     "method": "table_zero"
   },
@@ -1027,7 +1027,7 @@
     "ticker": "DAH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 70726440728,
     "method": "table_zero"
   },
@@ -1035,7 +1035,7 @@
     "ticker": "DAT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 71850941419,
     "method": "table_zero"
   },
@@ -1051,7 +1051,7 @@
     "ticker": "DBD",
     "year": 2026,
     "ktplRate": 7,
-    "ktplVnd": 7,
+    "ktplVnd": 20433000000,
     "lnstVnd": 100,
     "method": "table_vnd_sum"
   },
@@ -1115,7 +1115,7 @@
     "ticker": "DDN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 4085916083,
     "method": "table_zero"
   },
@@ -1147,7 +1147,7 @@
     "ticker": "DGW",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 554897159618,
     "method": "table_zero"
   },
@@ -1155,7 +1155,7 @@
     "ticker": "DHB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 10857822428,
     "method": "table_zero"
   },
@@ -1171,7 +1171,7 @@
     "ticker": "DHD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 55703190202,
     "method": "table_zero"
   },
@@ -1203,7 +1203,7 @@
     "ticker": "DHT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 52445587221,
     "method": "table_zero"
   },
@@ -1211,7 +1211,7 @@
     "ticker": "DID",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -1235,7 +1235,7 @@
     "ticker": "DL1",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1,
     "method": "table_zero"
   },
@@ -1259,7 +1259,7 @@
     "ticker": "DMN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 44025851429,
     "method": "table_zero"
   },
@@ -1291,7 +1291,7 @@
     "ticker": "DNP",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 101129745595,
     "method": "table_zero"
   },
@@ -1323,7 +1323,7 @@
     "ticker": "DP3",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 156073370907,
     "method": "table_zero"
   },
@@ -1331,7 +1331,7 @@
     "ticker": "DPC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 4207936920,
     "method": "table_zero"
   },
@@ -1347,7 +1347,7 @@
     "ticker": "DPH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 25928408995,
     "method": "table_zero"
   },
@@ -1395,7 +1395,7 @@
     "ticker": "DS3",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8636896235,
     "method": "table_zero"
   },
@@ -1411,7 +1411,7 @@
     "ticker": "DSE",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 272529626638,
     "method": "table_zero"
   },
@@ -1427,7 +1427,7 @@
     "ticker": "DTD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 369751655663,
     "method": "table_zero"
   },
@@ -1435,7 +1435,7 @@
     "ticker": "DTG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 12816242702,
     "method": "table_zero"
   },
@@ -1467,7 +1467,7 @@
     "ticker": "DVM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 39955753119,
     "method": "table_zero"
   },
@@ -1475,7 +1475,7 @@
     "ticker": "DVN",
     "year": 2026,
     "ktplRate": 2.47,
-    "ktplVnd": 6770.800000000001,
+    "ktplVnd": 6770800000,
     "lnstVnd": 274574.4,
     "method": "table_vnd_sum"
   },
@@ -1531,7 +1531,7 @@
     "ticker": "EIB",
     "year": 2026,
     "ktplRate": 3.16,
-    "ktplVnd": 37500,
+    "ktplVnd": 37500000000,
     "lnstVnd": 1187001,
     "method": "table_vnd_sum"
   },
@@ -1539,7 +1539,7 @@
     "ticker": "EID",
     "year": 2026,
     "ktplRate": 19.01,
-    "ktplVnd": 11.08,
+    "ktplVnd": 11080000000,
     "lnstVnd": 58.3,
     "method": "table_vnd_sum"
   },
@@ -1547,7 +1547,7 @@
     "ticker": "ELC",
     "year": 2026,
     "ktplRate": 4.67,
-    "ktplVnd": 6,
+    "ktplVnd": 6000000000,
     "lnstVnd": 128.495,
     "method": "table_vnd_sum"
   },
@@ -1563,7 +1563,7 @@
     "ticker": "EVE",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -1587,7 +1587,7 @@
     "ticker": "EVS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 12088031629,
     "method": "table_zero"
   },
@@ -1595,7 +1595,7 @@
     "ticker": "F88",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 719375089836,
     "method": "table_zero"
   },
@@ -1635,7 +1635,7 @@
     "ticker": "FIT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -1699,7 +1699,7 @@
     "ticker": "GAS",
     "year": 2026,
     "ktplRate": 3.38,
-    "ktplVnd": 379.579,
+    "ktplVnd": 379579000000,
     "lnstVnd": 11234,
     "method": "table_vnd_sum"
   },
@@ -1731,7 +1731,7 @@
     "ticker": "GEG",
     "year": 2026,
     "ktplRate": 4.47,
-    "ktplVnd": 25.6,
+    "ktplVnd": 25600000000,
     "lnstVnd": 573,
     "method": "table_vnd_sum"
   },
@@ -1739,7 +1739,7 @@
     "ticker": "GEL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -1755,7 +1755,7 @@
     "ticker": "GIL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 31392539.477,
     "method": "table_zero"
   },
@@ -1771,7 +1771,7 @@
     "ticker": "GMH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 18003995654,
     "method": "table_zero"
   },
@@ -1827,7 +1827,7 @@
     "ticker": "GVR",
     "year": 2026,
     "ktplRate": 1.2,
-    "ktplVnd": 30.13,
+    "ktplVnd": 30130000000,
     "lnstVnd": 2503.36,
     "method": "table_vnd_sum"
   },
@@ -1843,7 +1843,7 @@
     "ticker": "HAC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8594626367,
     "method": "table_zero"
   },
@@ -1859,7 +1859,7 @@
     "ticker": "HAG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2240000000000,
     "method": "table_zero"
   },
@@ -1867,7 +1867,7 @@
     "ticker": "HAH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 962100062427,
     "method": "table_zero"
   },
@@ -1883,7 +1883,7 @@
     "ticker": "HAN",
     "year": 2026,
     "ktplRate": 5.36,
-    "ktplVnd": 2500,
+    "ktplVnd": 2500000000,
     "lnstVnd": 46621,
     "method": "table_vnd_sum"
   },
@@ -1891,7 +1891,7 @@
     "ticker": "HAR",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 16893838564,
     "method": "table_zero"
   },
@@ -1907,7 +1907,7 @@
     "ticker": "HAX",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 25212954658,
     "method": "table_zero"
   },
@@ -1939,7 +1939,7 @@
     "ticker": "HCD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 20034619648,
     "method": "table_zero"
   },
@@ -1979,7 +1979,7 @@
     "ticker": "HDB",
     "year": 2026,
     "ktplRate": 0.15,
-    "ktplVnd": 25000,
+    "ktplVnd": 25000000000,
     "lnstVnd": 17073622,
     "method": "table_vnd_sum"
   },
@@ -2099,7 +2099,7 @@
     "ticker": "HLD",
     "year": 2026,
     "ktplRate": 10.02,
-    "ktplVnd": 1900,
+    "ktplVnd": 1900000000,
     "lnstVnd": 18970,
     "method": "table_vnd_sum"
   },
@@ -2115,7 +2115,7 @@
     "ticker": "HMH",
     "year": 2026,
     "ktplRate": 10,
-    "ktplVnd": 2246418,
+    "ktplVnd": 2246418000,
     "lnstVnd": null,
     "method": "table_pct_sum"
   },
@@ -2155,7 +2155,7 @@
     "ticker": "HNG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -2171,7 +2171,7 @@
     "ticker": "HNM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 17451165549,
     "method": "table_zero"
   },
@@ -2179,7 +2179,7 @@
     "ticker": "HOM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 71937947676,
     "method": "table_zero"
   },
@@ -2243,7 +2243,7 @@
     "ticker": "HPX",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 83314475297,
     "method": "table_zero"
   },
@@ -2267,7 +2267,7 @@
     "ticker": "HRC",
     "year": 2026,
     "ktplRate": 63.14,
-    "ktplVnd": 22180,
+    "ktplVnd": 22180000000,
     "lnstVnd": 35130,
     "method": "table_vnd_sum"
   },
@@ -2283,7 +2283,7 @@
     "ticker": "HT1",
     "year": 2026,
     "ktplRate": 55.36,
-    "ktplVnd": 151625,
+    "ktplVnd": 151625000000,
     "lnstVnd": 273903,
     "method": "table_vnd_sum"
   },
@@ -2315,7 +2315,7 @@
     "ticker": "HTL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 24867755422,
     "method": "table_zero"
   },
@@ -2355,7 +2355,7 @@
     "ticker": "HU6",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2452583291,
     "method": "table_zero"
   },
@@ -2403,7 +2403,7 @@
     "ticker": "HVN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 5427115611134,
     "method": "table_zero"
   },
@@ -2419,7 +2419,7 @@
     "ticker": "HWS",
     "year": 2026,
     "ktplRate": 4.72,
-    "ktplVnd": 1.08,
+    "ktplVnd": 1080000000,
     "lnstVnd": 1.06,
     "method": "table_pct_sum"
   },
@@ -2451,7 +2451,7 @@
     "ticker": "IDC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1591982945084,
     "method": "table_zero"
   },
@@ -2459,7 +2459,7 @@
     "ticker": "IDI",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 269051447929,
     "method": "table_zero"
   },
@@ -2483,7 +2483,7 @@
     "ticker": "IFS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 140787524000,
     "method": "table_zero"
   },
@@ -2515,7 +2515,7 @@
     "ticker": "IPA",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 322430820276,
     "method": "table_zero"
   },
@@ -2555,7 +2555,7 @@
     "ticker": "IVS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 13061685687,
     "method": "no_fund_text"
   },
@@ -2563,7 +2563,7 @@
     "ticker": "JVC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 49945279764,
     "method": "table_zero"
   },
@@ -2571,7 +2571,7 @@
     "ticker": "KBC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2208140955280,
     "method": "table_zero"
   },
@@ -2603,7 +2603,7 @@
     "ticker": "KHG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 68708602345,
     "method": "table_zero"
   },
@@ -2635,7 +2635,7 @@
     "ticker": "KKC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8073696735,
     "method": "table_zero"
   },
@@ -2643,7 +2643,7 @@
     "ticker": "KLB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1847375869723,
     "method": "no_fund_text"
   },
@@ -2707,7 +2707,7 @@
     "ticker": "L10",
     "year": 2026,
     "ktplRate": 35,
-    "ktplVnd": 12391785.807,
+    "ktplVnd": 12391786,
     "lnstVnd": null,
     "method": "table_pct_sum"
   },
@@ -2771,7 +2771,7 @@
     "ticker": "LBE",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 24401741497,
     "method": "table_zero"
   },
@@ -2779,7 +2779,7 @@
     "ticker": "LBM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 143479551391,
     "method": "table_zero"
   },
@@ -2851,7 +2851,7 @@
     "ticker": "M10",
     "year": 2026,
     "ktplRate": 20,
-    "ktplVnd": 35972.75,
+    "ktplVnd": 35972750000,
     "lnstVnd": 179863.71,
     "method": "table_vnd_sum"
   },
@@ -2867,7 +2867,7 @@
     "ticker": "MBB",
     "year": 2026,
     "ktplRate": 11,
-    "ktplVnd": 3006.29,
+    "ktplVnd": 3006290000000,
     "lnstVnd": 27329.89,
     "method": "table_vnd_sum"
   },
@@ -2875,7 +2875,7 @@
     "ticker": "MBG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 20267776737,
     "method": "table_zero"
   },
@@ -2883,7 +2883,7 @@
     "ticker": "MBS",
     "year": 2026,
     "ktplRate": 6,
-    "ktplVnd": 67.86,
+    "ktplVnd": 67860000000,
     "lnstVnd": 1130.87,
     "method": "table_vnd_sum"
   },
@@ -2899,7 +2899,7 @@
     "ticker": "MCH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -2907,7 +2907,7 @@
     "ticker": "MCM",
     "year": 2026,
     "ktplRate": 10.01,
-    "ktplVnd": 21.6,
+    "ktplVnd": 21600000000,
     "lnstVnd": 215.7,
     "method": "table_vnd_sum"
   },
@@ -2915,7 +2915,7 @@
     "ticker": "MCO",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -2923,7 +2923,7 @@
     "ticker": "MDC",
     "year": 2026,
     "ktplRate": 28.89,
-    "ktplVnd": 27424,
+    "ktplVnd": 27424000000,
     "lnstVnd": 94915,
     "method": "table_vnd_sum"
   },
@@ -2931,7 +2931,7 @@
     "ticker": "MDF",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8150256379,
     "method": "table_zero"
   },
@@ -2939,7 +2939,7 @@
     "ticker": "MDG",
     "year": 2026,
     "ktplRate": 5.44,
-    "ktplVnd": 2342,
+    "ktplVnd": 2342000000,
     "lnstVnd": 43077,
     "method": "table_vnd_sum"
   },
@@ -2987,7 +2987,7 @@
     "ticker": "MHC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 172856249661,
     "method": "table_zero"
   },
@@ -2995,7 +2995,7 @@
     "ticker": "MIG",
     "year": 2026,
     "ktplRate": 6,
-    "ktplVnd": 19.5,
+    "ktplVnd": 19500000000,
     "lnstVnd": 324.88,
     "method": "table_vnd_sum"
   },
@@ -3011,7 +3011,7 @@
     "ticker": "MKV",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 16890263479,
     "method": "table_zero"
   },
@@ -3019,7 +3019,7 @@
     "ticker": "MML",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -3059,7 +3059,7 @@
     "ticker": "MSN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -3067,7 +3067,7 @@
     "ticker": "MSR",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -3075,7 +3075,7 @@
     "ticker": "MST",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 22788172293,
     "method": "table_zero"
   },
@@ -3099,7 +3099,7 @@
     "ticker": "MTL",
     "year": 2026,
     "ktplRate": 50,
-    "ktplVnd": 516.5,
+    "ktplVnd": 516500000000,
     "lnstVnd": 1033,
     "method": "table_vnd_sum"
   },
@@ -3147,7 +3147,7 @@
     "ticker": "MWG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -3179,7 +3179,7 @@
     "ticker": "NAG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 32880565282,
     "method": "no_fund_text"
   },
@@ -3195,7 +3195,7 @@
     "ticker": "NAS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 27303960489,
     "method": "table_zero"
   },
@@ -3227,7 +3227,7 @@
     "ticker": "NBC",
     "year": 2026,
     "ktplRate": 26.77,
-    "ktplVnd": 21358,
+    "ktplVnd": 21358000000,
     "lnstVnd": 79787,
     "method": "table_vnd_sum"
   },
@@ -3259,7 +3259,7 @@
     "ticker": "NCG",
     "year": 2026,
     "ktplRate": 5,
-    "ktplVnd": 7746,
+    "ktplVnd": 7746000000,
     "lnstVnd": 154923,
     "method": "table_vnd_sum"
   },
@@ -3283,7 +3283,7 @@
     "ticker": "ND2",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 214643250291,
     "method": "table_zero"
   },
@@ -3291,7 +3291,7 @@
     "ticker": "NDN",
     "year": 2026,
     "ktplRate": 5,
-    "ktplVnd": 8487,
+    "ktplVnd": 8487000000,
     "lnstVnd": 169749,
     "method": "table_vnd_sum"
   },
@@ -3307,7 +3307,7 @@
     "ticker": "NDT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 246227169,
     "method": "table_zero"
   },
@@ -3331,7 +3331,7 @@
     "ticker": "NET",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 158682736144,
     "method": "table_zero"
   },
@@ -3347,7 +3347,7 @@
     "ticker": "NHA",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 78940102487,
     "method": "table_zero"
   },
@@ -3363,7 +3363,7 @@
     "ticker": "NHT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 48253463965,
     "method": "table_zero"
   },
@@ -3387,7 +3387,7 @@
     "ticker": "NLG",
     "year": 2026,
     "ktplRate": 2.14,
-    "ktplVnd": 15,
+    "ktplVnd": 15000000000,
     "lnstVnd": 701.37,
     "method": "table_vnd_sum"
   },
@@ -3411,7 +3411,7 @@
     "ticker": "NO1",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 6914231242,
     "method": "table_zero"
   },
@@ -3435,7 +3435,7 @@
     "ticker": "NSH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 3486974695,
     "method": "table_zero"
   },
@@ -3467,7 +3467,7 @@
     "ticker": "NTH",
     "year": 2026,
     "ktplRate": 9.31,
-    "ktplVnd": 6417.7,
+    "ktplVnd": 6417700000,
     "lnstVnd": 68912.03,
     "method": "table_vnd_sum"
   },
@@ -3515,7 +3515,7 @@
     "ticker": "NVB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -3523,7 +3523,7 @@
     "ticker": "NVL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -3555,7 +3555,7 @@
     "ticker": "OCH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 29721678185,
     "method": "table_zero"
   },
@@ -3587,7 +3587,7 @@
     "ticker": "ORS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 118498637900,
     "method": "table_zero"
   },
@@ -3619,7 +3619,7 @@
     "ticker": "PAP",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 504690828103,
     "method": "table_zero"
   },
@@ -3675,7 +3675,7 @@
     "ticker": "PCH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 20343331424,
     "method": "table_zero"
   },
@@ -3691,7 +3691,7 @@
     "ticker": "PDB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 52038914943,
     "method": "table_zero"
   },
@@ -3747,7 +3747,7 @@
     "ticker": "PFL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 7354034569,
     "method": "table_zero"
   },
@@ -3779,7 +3779,7 @@
     "ticker": "PGN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1886273838,
     "method": "table_zero"
   },
@@ -3811,7 +3811,7 @@
     "ticker": "PHR",
     "year": 2026,
     "ktplRate": 11.34,
-    "ktplVnd": 38899,
+    "ktplVnd": 38899000000,
     "lnstVnd": 342917,
     "method": "table_vnd_sum"
   },
@@ -3819,7 +3819,7 @@
     "ticker": "PIA",
     "year": 2026,
     "ktplRate": 47.48,
-    "ktplVnd": 6422.599999999999,
+    "ktplVnd": 6422600000,
     "lnstVnd": 13527.2,
     "method": "table_vnd_sum"
   },
@@ -3867,7 +3867,7 @@
     "ticker": "PLC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 3,
     "method": "table_zero"
   },
@@ -3883,7 +3883,7 @@
     "ticker": "PMC",
     "year": 2026,
     "ktplRate": 27.73,
-    "ktplVnd": 22.822,
+    "ktplVnd": 22822000000,
     "lnstVnd": 82.305,
     "method": "table_vnd_sum"
   },
@@ -3907,7 +3907,7 @@
     "ticker": "PMW",
     "year": 2026,
     "ktplRate": 10.01,
-    "ktplVnd": 11920,
+    "ktplVnd": 11920000000,
     "lnstVnd": 119120,
     "method": "table_vnd_sum"
   },
@@ -3923,7 +3923,7 @@
     "ticker": "PNT",
     "year": 2026,
     "ktplRate": 10,
-    "ktplVnd": 694381311.8,
+    "ktplVnd": 694381312,
     "lnstVnd": 6943813118,
     "method": "table_vnd_sum"
   },
@@ -3931,7 +3931,7 @@
     "ticker": "POS",
     "year": 2026,
     "ktplRate": 13.7,
-    "ktplVnd": 24.64,
+    "ktplVnd": 24640000000,
     "lnstVnd": 179.9,
     "method": "table_vnd_sum"
   },
@@ -3987,7 +3987,7 @@
     "ticker": "PPT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 4628607576,
     "method": "table_zero"
   },
@@ -4003,7 +4003,7 @@
     "ticker": "PRC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2937321879,
     "method": "table_zero"
   },
@@ -4043,7 +4043,7 @@
     "ticker": "PSN",
     "year": 2026,
     "ktplRate": 20.11,
-    "ktplVnd": 6940,
+    "ktplVnd": 6940000000,
     "lnstVnd": 34517,
     "method": "table_vnd_sum"
   },
@@ -4131,7 +4131,7 @@
     "ticker": "PVD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1052,
     "method": "table_zero"
   },
@@ -4139,7 +4139,7 @@
     "ticker": "PVG",
     "year": 2026,
     "ktplRate": 36.05,
-    "ktplVnd": 5.3,
+    "ktplVnd": 5300000000,
     "lnstVnd": 14.7,
     "method": "table_vnd_sum"
   },
@@ -4195,7 +4195,7 @@
     "ticker": "PWA",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 3856415170,
     "method": "table_zero"
   },
@@ -4211,7 +4211,7 @@
     "ticker": "PXS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 14776127599,
     "method": "table_zero"
   },
@@ -4219,7 +4219,7 @@
     "ticker": "QHW",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 192545568581,
     "method": "table_zero"
   },
@@ -4227,7 +4227,7 @@
     "ticker": "QNC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 98258728684,
     "method": "table_zero"
   },
@@ -4323,7 +4323,7 @@
     "ticker": "S55",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 47944835467,
     "method": "table_zero"
   },
@@ -4331,7 +4331,7 @@
     "ticker": "S72",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8025019193,
     "method": "table_zero"
   },
@@ -4339,7 +4339,7 @@
     "ticker": "S99",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 49007997995,
     "method": "table_zero"
   },
@@ -4347,7 +4347,7 @@
     "ticker": "SAB",
     "year": 2026,
     "ktplRate": 1.65,
-    "ktplVnd": 152,
+    "ktplVnd": 152000000000,
     "lnstVnd": 9218,
     "method": "table_vnd_sum"
   },
@@ -4371,7 +4371,7 @@
     "ticker": "SB1",
     "year": 2026,
     "ktplRate": 20.01,
-    "ktplVnd": 3511,
+    "ktplVnd": 3511000000,
     "lnstVnd": 17543,
     "method": "table_vnd_sum"
   },
@@ -4403,7 +4403,7 @@
     "ticker": "SBG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 120792011610,
     "method": "table_zero"
   },
@@ -4419,7 +4419,7 @@
     "ticker": "SBL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 646.89,
     "method": "table_zero"
   },
@@ -4443,7 +4443,7 @@
     "ticker": "SCG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 496.47,
     "method": "table_zero"
   },
@@ -4451,7 +4451,7 @@
     "ticker": "SCI",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1064334654,
     "method": "table_zero"
   },
@@ -4467,7 +4467,7 @@
     "ticker": "SCR",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 76330105485,
     "method": "table_zero"
   },
@@ -4483,7 +4483,7 @@
     "ticker": "SD2",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 7572788081,
     "method": "table_zero"
   },
@@ -4491,7 +4491,7 @@
     "ticker": "SD3",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2941379262,
     "method": "table_zero"
   },
@@ -4595,7 +4595,7 @@
     "ticker": "SFI",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 6971734439,
     "method": "table_zero"
   },
@@ -4619,7 +4619,7 @@
     "ticker": "SGD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 577000000,
     "method": "table_zero"
   },
@@ -4635,7 +4635,7 @@
     "ticker": "SGI",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8797234597,
     "method": "table_zero"
   },
@@ -4675,7 +4675,7 @@
     "ticker": "SGT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 327165138939,
     "method": "table_zero"
   },
@@ -4691,7 +4691,7 @@
     "ticker": "SHB",
     "year": 2026,
     "ktplRate": 2,
-    "ktplVnd": 236990,
+    "ktplVnd": 236990000000,
     "lnstVnd": null,
     "method": "table_pct_sum"
   },
@@ -4707,7 +4707,7 @@
     "ticker": "SHE",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 12531431580,
     "method": "table_zero"
   },
@@ -4731,7 +4731,7 @@
     "ticker": "SHP",
     "year": 2026,
     "ktplRate": 4.89,
-    "ktplVnd": 14591,
+    "ktplVnd": 14591000000,
     "lnstVnd": 298289,
     "method": "table_vnd_sum"
   },
@@ -4763,7 +4763,7 @@
     "ticker": "SIV",
     "year": 2026,
     "ktplRate": 6.48,
-    "ktplVnd": 1972,
+    "ktplVnd": 1972000000,
     "lnstVnd": 30426,
     "method": "table_vnd_sum"
   },
@@ -4795,7 +4795,7 @@
     "ticker": "SJS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 365392059263,
     "method": "table_zero"
   },
@@ -4843,7 +4843,7 @@
     "ticker": "SMC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -4851,7 +4851,7 @@
     "ticker": "SMN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 12,
+    "ktplVnd": null,
     "lnstVnd": 2000000000,
     "method": "table_vnd_sum"
   },
@@ -4859,7 +4859,7 @@
     "ticker": "SMT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 6072001925,
     "method": "table_zero"
   },
@@ -4875,7 +4875,7 @@
     "ticker": "SPB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 21934879740,
     "method": "table_zero"
   },
@@ -4883,7 +4883,7 @@
     "ticker": "SPC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 5928880888,
     "method": "table_zero"
   },
@@ -4923,7 +4923,7 @@
     "ticker": "SSB",
     "year": 2026,
     "ktplRate": 5.1,
-    "ktplVnd": 275000,
+    "ktplVnd": 275000000000,
     "lnstVnd": 5396356,
     "method": "table_vnd_sum"
   },
@@ -4955,7 +4955,7 @@
     "ticker": "STD",
     "year": 2026,
     "ktplRate": 12.02,
-    "ktplVnd": 327,
+    "ktplVnd": 327000000,
     "lnstVnd": 2720,
     "method": "table_vnd_sum"
   },
@@ -4971,7 +4971,7 @@
     "ticker": "STK",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 290423679707,
     "method": "table_zero"
   },
@@ -4995,7 +4995,7 @@
     "ticker": "SVC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 498543,
     "method": "table_zero"
   },
@@ -5003,7 +5003,7 @@
     "ticker": "SVD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1282737514,
     "method": "table_zero"
   },
@@ -5091,7 +5091,7 @@
     "ticker": "TCB",
     "year": 2026,
     "ktplRate": 0.17,
-    "ktplVnd": 35379,
+    "ktplVnd": 35379000000,
     "lnstVnd": 20305056,
     "method": "table_vnd_sum"
   },
@@ -5099,7 +5099,7 @@
     "ticker": "TCH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 423623463802,
     "method": "no_fund_text"
   },
@@ -5107,7 +5107,7 @@
     "ticker": "TCI",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 12041804967,
     "method": "table_zero"
   },
@@ -5123,7 +5123,7 @@
     "ticker": "TCR",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2008825998,
     "method": "table_zero"
   },
@@ -5131,7 +5131,7 @@
     "ticker": "TCT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 175454439338,
     "method": "table_zero"
   },
@@ -5155,7 +5155,7 @@
     "ticker": "TD6",
     "year": 2026,
     "ktplRate": 74.27,
-    "ktplVnd": 42850,
+    "ktplVnd": 42850000000,
     "lnstVnd": 57693,
     "method": "table_vnd_sum"
   },
@@ -5179,7 +5179,7 @@
     "ticker": "TDF",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 5167278660,
     "method": "table_zero"
   },
@@ -5187,7 +5187,7 @@
     "ticker": "TDH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 4,
     "method": "table_zero"
   },
@@ -5283,7 +5283,7 @@
     "ticker": "TIG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 74384894383,
     "method": "table_zero"
   },
@@ -5307,7 +5307,7 @@
     "ticker": "TIS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1108860321,
     "method": "table_zero"
   },
@@ -5315,7 +5315,7 @@
     "ticker": "TJC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 4310799019,
     "method": "table_zero"
   },
@@ -5331,7 +5331,7 @@
     "ticker": "TLD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 66093957249,
     "method": "table_zero"
   },
@@ -5347,7 +5347,7 @@
     "ticker": "TLH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -5355,7 +5355,7 @@
     "ticker": "TLP",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 93081436042,
     "method": "table_zero"
   },
@@ -5403,7 +5403,7 @@
     "ticker": "TMT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 62870133820,
     "method": "table_zero"
   },
@@ -5419,7 +5419,7 @@
     "ticker": "TN1",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 266914386785,
     "method": "table_zero"
   },
@@ -5451,7 +5451,7 @@
     "ticker": "TNH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 93224288751,
     "method": "table_zero"
   },
@@ -5467,7 +5467,7 @@
     "ticker": "TNS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 14014770454,
     "method": "table_zero"
   },
@@ -5475,7 +5475,7 @@
     "ticker": "TNT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 26832000000,
     "method": "table_zero"
   },
@@ -5507,7 +5507,7 @@
     "ticker": "TPB",
     "year": 2026,
     "ktplRate": 0.07,
-    "ktplVnd": 5000,
+    "ktplVnd": 5000000000,
     "lnstVnd": 7273419,
     "method": "table_vnd_sum"
   },
@@ -5515,7 +5515,7 @@
     "ticker": "TPP",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 229650868127,
     "method": "table_zero"
   },
@@ -5547,7 +5547,7 @@
     "ticker": "TRC",
     "year": 2026,
     "ktplRate": 12.68,
-    "ktplVnd": 26478,
+    "ktplVnd": 26478000000,
     "lnstVnd": 208898,
     "method": "table_vnd_sum"
   },
@@ -5555,7 +5555,7 @@
     "ticker": "TRS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -5563,7 +5563,7 @@
     "ticker": "TSA",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 27484014579,
     "method": "table_zero"
   },
@@ -5611,7 +5611,7 @@
     "ticker": "TTG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 8585762583,
     "method": "table_zero"
   },
@@ -5619,7 +5619,7 @@
     "ticker": "TTH",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 17587066855,
     "method": "table_zero"
   },
@@ -5627,7 +5627,7 @@
     "ticker": "TTL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 36474916635,
     "method": "table_zero"
   },
@@ -5635,7 +5635,7 @@
     "ticker": "TTN",
     "year": 2026,
     "ktplRate": 0.02,
-    "ktplVnd": 12,
+    "ktplVnd": 12000000,
     "lnstVnd": 72589,
     "method": "table_vnd_sum"
   },
@@ -5643,7 +5643,7 @@
     "ticker": "TTT",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 20644739441,
     "method": "table_zero"
   },
@@ -5659,7 +5659,7 @@
     "ticker": "TV1",
     "year": 2026,
     "ktplRate": 20.2,
-    "ktplVnd": 30.1,
+    "ktplVnd": 30100000000,
     "lnstVnd": 149,
     "method": "table_vnd_sum"
   },
@@ -5691,7 +5691,7 @@
     "ticker": "TVB",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 20874942518,
     "method": "table_zero"
   },
@@ -5699,7 +5699,7 @@
     "ticker": "TVC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 7405483670,
     "method": "table_zero"
   },
@@ -5715,7 +5715,7 @@
     "ticker": "TVN",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 135154064533,
     "method": "table_zero"
   },
@@ -5723,7 +5723,7 @@
     "ticker": "TVS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 868292534842,
     "method": "table_zero"
   },
@@ -5739,7 +5739,7 @@
     "ticker": "TXM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1,
     "method": "table_zero"
   },
@@ -5755,7 +5755,7 @@
     "ticker": "UDL",
     "year": 2026,
     "ktplRate": 10,
-    "ktplVnd": 3131,
+    "ktplVnd": 3131000000,
     "lnstVnd": 31309,
     "method": "table_vnd_sum"
   },
@@ -5771,7 +5771,7 @@
     "ticker": "UPC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 49.86,
+    "ktplVnd": null,
     "lnstVnd": 10171519373,
     "method": "table_vnd_sum"
   },
@@ -5835,7 +5835,7 @@
     "ticker": "VC1",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 6062500961,
     "method": "table_zero"
   },
@@ -5859,7 +5859,7 @@
     "ticker": "VC7",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 23049030488,
     "method": "table_zero"
   },
@@ -5867,7 +5867,7 @@
     "ticker": "VC9",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 810539604,
     "method": "table_zero"
   },
@@ -5875,7 +5875,7 @@
     "ticker": "VCA",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 22255833865,
     "method": "table_zero"
   },
@@ -5883,7 +5883,7 @@
     "ticker": "VCB",
     "year": 2026,
     "ktplRate": 8.62,
-    "ktplVnd": 2974260,
+    "ktplVnd": 2974260000000,
     "lnstVnd": 34506669,
     "method": "table_vnd_sum"
   },
@@ -5891,7 +5891,7 @@
     "ticker": "VCF",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 517819424945,
     "method": "table_zero"
   },
@@ -5899,7 +5899,7 @@
     "ticker": "VCG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 3492958991953,
     "method": "table_zero"
   },
@@ -5915,7 +5915,7 @@
     "ticker": "VCK",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 3578662786915,
     "method": "table_zero"
   },
@@ -5939,7 +5939,7 @@
     "ticker": "VDL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 7389586171,
     "method": "table_zero"
   },
@@ -5971,7 +5971,7 @@
     "ticker": "VE1",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 3785897886,
     "method": "table_zero"
   },
@@ -5979,7 +5979,7 @@
     "ticker": "VEC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -5987,7 +5987,7 @@
     "ticker": "VEF",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 5004439,
     "method": "table_zero"
   },
@@ -6003,7 +6003,7 @@
     "ticker": "VFR",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 21.32,
     "method": "table_zero"
   },
@@ -6083,7 +6083,7 @@
     "ticker": "VHE",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 17592428170,
     "method": "table_zero"
   },
@@ -6091,7 +6091,7 @@
     "ticker": "VHL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -6099,7 +6099,7 @@
     "ticker": "VHM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 202644.241,
     "method": "table_zero"
   },
@@ -6107,7 +6107,7 @@
     "ticker": "VIB",
     "year": 2026,
     "ktplRate": 2.06,
-    "ktplVnd": 150000,
+    "ktplVnd": 150000000000,
     "lnstVnd": 7285430,
     "method": "table_vnd_sum"
   },
@@ -6115,7 +6115,7 @@
     "ticker": "VIC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -6123,7 +6123,7 @@
     "ticker": "VID",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 15315313502,
     "method": "table_zero"
   },
@@ -6139,7 +6139,7 @@
     "ticker": "VIG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 112.51,
     "method": "table_zero"
   },
@@ -6187,7 +6187,7 @@
     "ticker": "VLB",
     "year": 2026,
     "ktplRate": 13,
-    "ktplVnd": 39187,
+    "ktplVnd": 39187000000,
     "lnstVnd": 301437,
     "method": "table_vnd_sum"
   },
@@ -6195,7 +6195,7 @@
     "ticker": "VLC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 23.2,
     "method": "table_zero"
   },
@@ -6203,7 +6203,7 @@
     "ticker": "VMC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 14614528796,
     "method": "table_zero"
   },
@@ -6211,7 +6211,7 @@
     "ticker": "VMD",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 42427202375,
     "method": "table_zero"
   },
@@ -6235,7 +6235,7 @@
     "ticker": "VND",
     "year": 2026,
     "ktplRate": 6.82,
-    "ktplVnd": 138,
+    "ktplVnd": 138000000000,
     "lnstVnd": 2022,
     "method": "table_vnd_sum"
   },
@@ -6243,7 +6243,7 @@
     "ticker": "VNF",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 68311182673,
     "method": "table_zero"
   },
@@ -6251,7 +6251,7 @@
     "ticker": "VNG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 2,
     "method": "table_zero"
   },
@@ -6259,7 +6259,7 @@
     "ticker": "VNL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 55100055126,
     "method": "table_zero"
   },
@@ -6275,7 +6275,7 @@
     "ticker": "VNS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 38367575834,
     "method": "table_zero"
   },
@@ -6283,7 +6283,7 @@
     "ticker": "VNZ",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -6299,7 +6299,7 @@
     "ticker": "VPB",
     "year": 2026,
     "ktplRate": 0.82,
-    "ktplVnd": 200000,
+    "ktplVnd": 200000000000,
     "lnstVnd": 24354596,
     "method": "table_vnd_sum"
   },
@@ -6307,7 +6307,7 @@
     "ticker": "VPL",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1214,
     "method": "table_zero"
   },
@@ -6315,7 +6315,7 @@
     "ticker": "VPR",
     "year": 2026,
     "ktplRate": 5,
-    "ktplVnd": 481,
+    "ktplVnd": 481000000,
     "lnstVnd": 9617,
     "method": "table_vnd_sum"
   },
@@ -6331,7 +6331,7 @@
     "ticker": "VPX",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": null,
     "method": "table_zero"
   },
@@ -6347,7 +6347,7 @@
     "ticker": "VRC",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 1111052429,
     "method": "table_zero"
   },
@@ -6355,7 +6355,7 @@
     "ticker": "VRE",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 27040000000000,
     "method": "table_zero"
   },
@@ -6371,7 +6371,7 @@
     "ticker": "VSA",
     "year": 2026,
     "ktplRate": 21.52,
-    "ktplVnd": 5108,
+    "ktplVnd": 5108000000,
     "lnstVnd": 23736,
     "method": "table_vnd_sum"
   },
@@ -6419,7 +6419,7 @@
     "ticker": "VST",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 247,
     "method": "table_zero"
   },
@@ -6483,7 +6483,7 @@
     "ticker": "VVS",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 321140047893,
     "method": "table_zero"
   },
@@ -6539,7 +6539,7 @@
     "ticker": "YBM",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 28678353948,
     "method": "table_zero"
   },
@@ -6547,7 +6547,7 @@
     "ticker": "YEG",
     "year": 2026,
     "ktplRate": 0,
-    "ktplVnd": 0,
+    "ktplVnd": null,
     "lnstVnd": 148680047310,
     "method": "table_zero"
   }

@@ -2689,7 +2689,7 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('reports') && (
         <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'reports' && "hidden")}>
-          {/* 1. Báo cáo phân tích chuyên sâu độc quyền kèm Audio Podcast (ĐƯA LÊN TRÊN ĐẦU) */}
+          {/* 1. Báo cáo phân tích chuyên sâu độc quyền (ĐƯA LÊN TRÊN ĐẦU) */}
           {hasReports && (
             <div className="rounded-2xl border-2 border-primary/50 bg-card p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
@@ -2708,7 +2708,7 @@ export function StockDetailView({
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Tài liệu nghiên cứu kèm mô hình định giá mục tiêu, luận điểm chuyên sâu và audio podcast
+                      Tài liệu nghiên cứu kèm mô hình định giá mục tiêu và luận điểm phân tích chuyên sâu
                     </p>
                   </div>
                 </div>
@@ -2805,7 +2805,7 @@ export function StockDetailView({
                                   onClick={() => {
                                     setVipModalConfig({
                                       title: `Mở Khóa Báo Cáo Phân Tích Chuyên Sâu ${ticker} (VIP)`,
-                                      subtitle: `Khám phá toàn bộ luận điểm phân tích, mô hình định giá mục tiêu và Audio Podcast của ${ticker}.`,
+                                      subtitle: `Khám phá toàn bộ luận điểm phân tích và mô hình định giá mục tiêu của ${ticker}.`,
                                     })
                                     setVipModalOpen(true)
                                   }}
