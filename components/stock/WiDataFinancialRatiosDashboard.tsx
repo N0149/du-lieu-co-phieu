@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { Copy, Check, Info, Loader2, BarChart2, FileSpreadsheet } from 'lucide-react'
+import { Copy, Check, Info, Loader2, BarChart2, FileSpreadsheet, RotateCcw } from 'lucide-react'
 import type { WiDataFinancialRatiosPayload, RatioCardGroup, RatioItem } from '@/lib/financial-ratios-service'
 
 interface WiDataFinancialRatiosDashboardProps {
@@ -41,16 +41,19 @@ function DashboardCard({ card }: { card: RatioCardGroup }) {
   }
 
   const handleExportCsv = () => {
+    const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`
     const headers = ['Chỉ tiêu', 'Giá trị']
-    const rows = card.items.map((it) => [`"${it.label}"`, `"${it.value}"`])
-    const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
-    const encodedUri = encodeURI(csvContent)
+    const rows = card.items.map((it) => [esc(it.label), esc(it.value)])
+    const csvBody = '\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
+    const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
-    link.setAttribute('href', encodedUri)
-    link.setAttribute('download', `${card.title.replace(/\s+/g, '_')}.csv`)
+    link.href = url
+    link.download = `${card.title.replace(/\s+/g, '_')}.csv`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -98,34 +101,32 @@ export function WiDataFinancialRatiosDashboard({ ticker }: WiDataFinancialRatios
   const [data, setData] = useState<WiDataFinancialRatiosPayload | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [retryTick, setRetryTick] = useState(0)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
-    fetch(`/api/stock/${encodeURIComponent(ticker)}/ratios`)
+    fetch(`/api/stock/${encodeURIComponent(ticker)}/ratios`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error('Chưa thể tải chỉ số tài chính')
         return res.json()
       })
       .then((d) => {
-        if (!cancelled) {
-          setData(d)
-          setLoading(false)
-        }
+        setData(d)
+        setLoading(false)
       })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err.message || 'Lỗi không xác định')
-          setLoading(false)
-        }
+        if (err?.name === 'AbortError') return
+        setError(err?.message || 'Lỗi không xác định khi tải chỉ số tài chính')
+        setLoading(false)
       })
 
     return () => {
-      cancelled = true
+      controller.abort()
     }
-  }, [ticker])
+  }, [ticker, retryTick])
 
   if (loading) {
     return (
@@ -140,8 +141,20 @@ export function WiDataFinancialRatiosDashboard({ ticker }: WiDataFinancialRatios
     return (
       <div className="rounded-xl border border-border bg-background p-10 text-center text-sm text-muted-foreground">
         <Info className="mx-auto mb-2 size-8 text-muted-foreground/40" />
-        <p className="font-semibold text-foreground">Không có dữ liệu chỉ số tài chính cho {ticker}</p>
-        <p className="text-xs mt-1">Dữ liệu BCTC đang được cập nhật hoặc mã cổ phiếu chưa công bố.</p>
+        <p className="font-semibold text-foreground">
+          {error ? `Không thể tải chỉ số tài chính cho ${ticker}` : `Không có dữ liệu chỉ số tài chính cho ${ticker}`}
+        </p>
+        <p className="text-xs mt-1">
+          {error || 'Dữ liệu BCTC đang được cập nhật hoặc mã cổ phiếu chưa công bố.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => setRetryTick((t) => t + 1)}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+        >
+          <RotateCcw className="size-3.5" />
+          Thử lại
+        </button>
       </div>
     )
   }

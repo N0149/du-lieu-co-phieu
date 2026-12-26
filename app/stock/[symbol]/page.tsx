@@ -8,6 +8,7 @@ import {
 } from '@/lib/longlivestock'
 import { fetchStockDetailData } from '@/lib/longlivestock-server'
 import { getReportsForTicker } from '@/lib/report-stocks-server'
+import { getCompanyReportCountForSymbol } from '@/lib/company-reports-service'
 import { getLocalFinancialSnapshot } from '@/lib/local-financials'
 import { getStockEvaluation } from '@/lib/stock-evaluation-service'
 import { getCompanyFullProfile } from '@/lib/company-profile-service'
@@ -173,6 +174,7 @@ export default async function StockDetailPage({
   // Lấy các bài báo cáo phân tích thực tế của mã từ kho dữ liệu và làm sạch dữ liệu VIP khỏi HTML ISR công khai
   // (Hội viên VIP sẽ tự động nạp điểm số, giá mục tiêu & ktplRate qua /api/stock/[symbol]/vip-meta trong ~1ms)
   const rawReports = getReportsForTicker(ticker)
+  const companyReportsCount = getCompanyReportCountForSymbol(ticker)
   const publicReports = rawReports.map((r) => ({
     ...r,
     title: sanitizeReportTitleForPublic(r.title),
@@ -331,6 +333,7 @@ export default async function StockDetailPage({
             redFlagScan={redFlagScan}
             nowcastSignal={nowcastSignal}
             smartMoneyRadar={smartMoneyRadar}
+            initialCompanyReportsCount={companyReportsCount}
           />
         </div>
       </main>

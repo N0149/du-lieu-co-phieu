@@ -34,6 +34,9 @@ import {
   Coins,
   Crown,
   Lock,
+  GitCompareArrows,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import type { StockDetailData, StockManifestItem } from '@/lib/longlivestock'
 import type { Report } from '@/lib/use-reports'
@@ -152,6 +155,7 @@ interface StockDetailViewProps {
   redFlagScan?: RedFlagScanResult | null
   nowcastSignal?: StockNowcastSignal | null
   smartMoneyRadar?: SmartMoneyRadarResult | null
+  initialCompanyReportsCount?: number
   isLoggedIn?: boolean
 }
 
@@ -365,7 +369,7 @@ const FinancialOverviewSummaryCards = dynamic(
 // - Khi nào cần triển khai lại tab nào: chỉ cần đổi cờ tương ứng thành `true`.
 // ════════════════════════════════════════════════════════════════════════════
 const ENABLE_FINANCIAL_CHARTS_TAB = false;
-const ENABLE_COMMUNITY_TAB = true; // Mở lại tab Cộng đồng
+const ENABLE_COMMUNITY_TAB = false; // Tạm ẩn tab Cộng đồng (thảo luận đã có sẵn trong Tab Bài Viết & Sự Kiện)
 const ENABLE_PEERS_TAB = false;     // Tạm cất tab So sánh trong ngành
 
 function resolveValidTab(tab: StockDetailTab | string | null | undefined): StockDetailTab {
@@ -493,6 +497,7 @@ export function StockDetailView({
   redFlagScan = null,
   nowcastSignal = null,
   smartMoneyRadar = null,
+  initialCompanyReportsCount = 0,
   isLoggedIn = false,
 }: StockDetailViewProps) {
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
@@ -667,11 +672,25 @@ export function StockDetailView({
   // Danh sách các tab đã từng được mount (để giữ cache không phải render lại từ đầu)
   const [mountedTabs, setMountedTabs] = useState<Set<StockDetailTab>>(() => new Set([resolveValidTab(initialTab)]))
   const [loadedArticlesCount, setLoadedArticlesCount] = useState<number | null>(articlesData?.total ?? null)
+  const [loadedCompanyReportsCount, setLoadedCompanyReportsCount] = useState<number>(initialCompanyReportsCount)
   const [copied, setCopied] = useState(false)
+  const [showAllBusinessLines, setShowAllBusinessLines] = useState(false)
+
+  useEffect(() => {
+    setShowAllBusinessLines(false)
+  }, [stockData.ticker])
 
   useEffect(() => {
     setLoadedArticlesCount(articlesData?.total ?? null)
   }, [stockData.ticker, articlesData?.total])
+
+  useEffect(() => {
+    setLoadedCompanyReportsCount(initialCompanyReportsCount)
+  }, [stockData.ticker, initialCompanyReportsCount])
+
+  const handleCompanyReportsTotalLoaded = useCallback((total: number) => {
+    setLoadedCompanyReportsCount((prev) => (prev === total ? prev : total))
+  }, [])
 
 
   // Quản lý thanh điều hướng tab: hỗ trợ cuộn mượt và nút mũi tên trên mọi kích thước màn hình
@@ -797,6 +816,7 @@ export function StockDetailView({
   // để tránh trừ oan lượt xem hàng ngày và tránh gọi thừa API khi người dùng chỉ lướt chuột qua thanh tab.
   const prefetchTab = useCallback((tabId: StockDetailTab) => {
     if (
+      tabId === 'financials' ||
       tabId === 'bctc' ||
       tabId === 'bctc-q3' ||
       tabId === 'bctc-ban-nien' ||
@@ -1324,6 +1344,7 @@ export function StockDetailView({
       })
     }
 
+    const totalReportsBadgeCount = effectiveReports.length + loadedCompanyReportsCount
     list.push(
       {
         id: 'reports' as StockDetailTab,
@@ -1331,7 +1352,7 @@ export function StockDetailView({
         shortLabel: 'Báo cáo',
         icon: FileText,
         iconColor: 'text-sky-500',
-        badge: reports.length > 0 ? `${reports.length}` : undefined,
+        badge: totalReportsBadgeCount > 0 ? `${totalReportsBadgeCount}` : undefined,
       },
       {
         id: 'agm' as StockDetailTab,
@@ -1360,7 +1381,7 @@ export function StockDetailView({
     )
 
     return list
-  }, [agmData, articlesData, loadedArticlesCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, reports.length, ticker])
+  }, [agmData, articlesData, loadedArticlesCount, loadedCompanyReportsCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, effectiveReports.length, ticker])
 
   return (
     <div className="space-y-5 pb-12 w-full">
@@ -1397,7 +1418,7 @@ export function StockDetailView({
           <span className="font-mono font-bold text-foreground">{ticker}</span>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {websiteUrl && (
             <a
               href={websiteUrl}
@@ -1411,6 +1432,30 @@ export function StockDetailView({
               <ArrowUpRight className="size-3 text-muted-foreground group-hover:text-emerald-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
           )}
+
+          {(() => {
+            const peerTickers = relatedStocks
+              .filter((s) => s.t && s.t.toUpperCase() !== ticker.toUpperCase())
+              .sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0))
+              .slice(0, 2)
+              .map((s) => s.t.toUpperCase())
+            const compareUrl = `/so-sanh?ma=${encodeURIComponent([ticker.toUpperCase(), ...peerTickers].join(','))}`
+            return (
+              <Link
+                href={compareUrl}
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 shadow-2xs transition-all hover:bg-emerald-500/20 hover:border-emerald-500/60"
+                title={
+                  peerTickers.length > 0
+                    ? `So sánh ${ticker} với ${peerTickers.join(', ')} cùng ngành`
+                    : `So sánh ${ticker} với các cổ phiếu khác`
+                }
+              >
+                <GitCompareArrows className="size-3.5" />
+                <span className="hidden sm:inline">So sánh</span>
+              </Link>
+            )
+          })()}
 
           <WatchlistStarButton ticker={ticker} showLabel size="sm" />
           <AiExportButton ticker={ticker} companyName={company.name} />
@@ -1592,8 +1637,33 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('overview') && (
         <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'overview' && "hidden")}>
+          {/* DẢI NHẢY MỤC NHANH (QUICK SECTION JUMP PILLS) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 text-[11.5px]">
+            <span className="shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+              Đi nhanh:
+            </span>
+            {[
+              { id: 'overview-chart', label: 'Đồ thị & Sổ lệnh' },
+              ...(nowcastSignal || redFlagScan || smartMoneyRadar
+                ? [{ id: 'overview-signals', label: 'Tín hiệu & Rủi ro' }]
+                : []),
+              { id: 'overview-financials', label: 'Tài chính nhanh' },
+              { id: 'overview-valuation', label: 'Định giá P/E · P/B' },
+              { id: 'overview-market', label: 'Khuyến nghị & Nội bộ' },
+              { id: 'overview-profile', label: 'Hồ sơ & Cổ đông' },
+            ].map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="shrink-0 rounded-full border border-border/80 bg-card/80 px-2.5 py-1 font-semibold text-muted-foreground hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors"
+              >
+                {sec.label}
+              </a>
+            ))}
+          </div>
+
           {/* HÀNG 1 (HERO): Đồ Thị Nến Kỹ Thuật (Trái 8/12) & Sổ Lệnh + Khớp Lệnh Đóng Cửa (Phải 4/12) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          <div id="overview-chart" className="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
             {/* Cột Trái (lg:col-span-8): Đồ Thị Kỹ Thuật Nến */}
             <div className="lg:col-span-8 flex flex-col min-w-0">
               <TradingViewCandleChart
@@ -1619,7 +1689,7 @@ export function StockDetailView({
 
           {/* HÀNG 1B: TÍN HIỆU THÔNG MINH & SỨC KHỎE NHANH (NOWCAST THỰC ĐỊA + 6 CỜ RỦI RO + RADAR DÒNG TIỀN) */}
           {(nowcastSignal || redFlagScan || smartMoneyRadar) && (
-            <div className="space-y-2.5">
+            <div id="overview-signals" className="scroll-mt-28 space-y-2.5">
               {nowcastSignal && (
                 <StockNowcastCard
                   signal={nowcastSignal}
@@ -1637,26 +1707,30 @@ export function StockDetailView({
             </div>
           )}
 
-          {/* HÀNG 2: CẶP CARD TÓM TẮT TÀI CHÍNH NHANH (KẾT QUẢ KINH DOANH & TÀI SẢN/NGUỒN VỐN - CHUẨN FIREANT) */}
-          <FinancialOverviewSummaryCards
-            ticker={ticker}
-            quarterData={initialFinancialStatements}
-            annualData={initialFinancialStatementsAnnual}
-            precomputedOverview={precomputedOverview}
-            onViewFullReport={handleOpenFullFinancials}
-          />
+          {/* HÀNG 2: CẶP CARD TÓM TẮT TÀI CHÍNH NHANH (KẾT QUẢ KINH DOANH & TÀI SẢN/NGUỒN VỐN) */}
+          <div id="overview-financials" className="scroll-mt-28">
+            <FinancialOverviewSummaryCards
+              ticker={ticker}
+              quarterData={initialFinancialStatements}
+              annualData={initialFinancialStatementsAnnual}
+              precomputedOverview={precomputedOverview}
+              onViewFullReport={handleOpenFullFinancials}
+            />
+          </div>
 
           {/* HÀNG 3: CẶP BIỂU ĐỒ ĐỊNH GIÁ LỊCH SỬ P/E & P/B SO SÁNH VỚI TRUNG VỊ (ĐỒNG BỘ GIÁ LIVE) */}
-          <StockPePbValuationCharts
-            symbol={ticker}
-            initialData={valuationHistory}
-            livePe={basePE}
-            livePb={basePB}
-            liveDateIso={unifiedQuote?.tradingDate ?? evaluationData?.tradingDate ?? priceChanges.lastDate}
-          />
+          <div id="overview-valuation" className="scroll-mt-28">
+            <StockPePbValuationCharts
+              symbol={ticker}
+              initialData={valuationHistory}
+              livePe={basePE}
+              livePb={basePB}
+              liveDateIso={unifiedQuote?.tradingDate ?? evaluationData?.tradingDate ?? priceChanges.lastDate}
+            />
+          </div>
 
           {/* HÀNG 4: CẶP BIỂU ĐỒ THỊ TRƯỜNG: GIÁ KHUYẾN NGHỊ CTCK & GIAO DỊCH NỘI BỘ */}
-          <div className="space-y-3 pt-1 fast-section">
+          <div id="overview-market" className="scroll-mt-28 space-y-3 pt-1 fast-section">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <span className="size-2 rounded-full bg-cyan-400" />
@@ -1666,12 +1740,17 @@ export function StockDetailView({
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
               <WiDataConsensusCard symbol={ticker} />
-              <WiDataInsiderCard symbol={ticker} trades={effectiveProfileData?.insiderTrades} />
+              <WiDataInsiderCard
+                symbol={ticker}
+                trades={effectiveProfileData?.insiderTrades}
+                sharedCandles={unifiedCandles}
+                onOpenInsiderTab={() => handleTabChange('dividends')}
+              />
             </div>
           </div>
 
-          {/* HÀNG 5: TÓM TẮT DOANH NGHIỆP & HỒ SƠ HOẠT ĐỘNG (Full-width thoáng đãng, dễ đọc) */}
-          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden fast-section">
+          {/* HÀNG 5: TÓM TẮT DOANH NGHIỆP & HỒ SƠ HOẠT ĐỘNG */}
+          <div id="overview-profile" className="scroll-mt-28 rounded-2xl border border-border bg-card shadow-xs overflow-hidden fast-section">
             {/* Header Doanh Nghiệp */}
             <div className="flex flex-col gap-3 border-b border-border bg-muted/40 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -1883,14 +1962,38 @@ export function StockDetailView({
             </div>
           )}
 
-          {/* Ngành Nghề Kinh Doanh Đăng Ký */}
+          {/* Ngành Nghề Kinh Doanh Đăng Ký (Mặc định thu gọn 8 ngành đầu để giữ trang gọn gàng) */}
           {company.business_lines && company.business_lines.length > 0 && (
             <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3 fast-section">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Ngành nghề kinh doanh đăng ký ({company.business_lines.length} ngành nghề)
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Ngành nghề kinh doanh đăng ký ({company.business_lines.length} ngành nghề)
+                </div>
+                {company.business_lines.length > 8 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllBusinessLines((prev) => !prev)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  >
+                    {showAllBusinessLines ? (
+                      <>
+                        <span>Thu gọn</span>
+                        <ChevronUp className="size-3" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Xem tất cả ({company.business_lines.length})</span>
+                        <ChevronDown className="size-3" />
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {company.business_lines.map((line, i) => (
+                {(showAllBusinessLines
+                  ? company.business_lines
+                  : company.business_lines.slice(0, 8)
+                ).map((line, i) => (
                   <span
                     key={i}
                     className="rounded-md border border-border bg-secondary/40 px-2.5 py-1 text-[11px] text-foreground/80 font-medium"
@@ -1902,26 +2005,26 @@ export function StockDetailView({
             </div>
           )}
 
-          {/* Nâng Cấp Hồ Sơ Doanh Nghiệp (Cơ Cấu Cổ Đông, Công Ty Con & Liên Kết, Ban Lãnh Đạo) (GATED 50% VIEW) */}
+          {/* Nâng Cấp Hồ Sơ Doanh Nghiệp (Cơ Cấu Cổ Đông, Công Ty Con & Liên Kết) (GATED 50% VIEW) */}
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             variant="blur"
             blurHeight={260}
-            title="Mở khóa Toàn Bộ Hồ Sơ Doanh Nghiệp & Ban Lãnh Đạo"
-            subtitle="Đăng nhập tài khoản miễn phí để tra cứu đầy đủ cơ cấu cổ đông lớn, mạng lưới công ty con và lý lịch ban lãnh đạo."
+            title="Mở khóa Cơ Cấu Cổ Đông & Mạng Lưới Công Ty Con"
+            subtitle="Đăng nhập tài khoản miễn phí để tra cứu đầy đủ cơ cấu cổ đông lớn, sở hữu nước ngoài/nhà nước và danh sách công ty con & liên kết."
             features={[
               'Toàn bộ danh sách cổ đông lớn & tỷ lệ sở hữu chi tiết',
+              'Tỷ lệ sở hữu Nước ngoài, Nhà nước & Cổ đông khác',
               'Danh sách mạng lưới công ty con & liên kết trực thuộc',
-              'Lý lịch ban lãnh đạo HĐQT & Ban Giám đốc điều hành',
             ]}
             ctaText="Đăng nhập để xem toàn bộ hồ sơ"
           >
             {effectiveProfileData ? (
               <CompanyProfileEnhancement symbol={ticker} data={effectiveProfileData} />
             ) : shareholderData.items.length > 0 ? (
-              <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4 fast-section">
+              <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4 fast-section">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                  Cơ Cấu Cổ Đông Lớn & Sở Hữu
+                  Cơ Cấu Cổ Đông Lớn &amp; Sở Hữu
                 </h3>
                 <div className="space-y-3 pt-1">
                   {shareholderData.items.map((sh, idx) => {
@@ -1932,7 +2035,7 @@ export function StockDetailView({
                         key={idx}
                         className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4"
                       >
-                        <div className="w-72 truncate text-xs font-semibold text-foreground" title={sh.name}>
+                        <div className="w-full sm:w-64 truncate text-xs font-semibold text-foreground" title={sh.name}>
                           {sh.name}
                         </div>
                         <div className="flex-1 rounded-full bg-secondary h-3 overflow-hidden">
@@ -1950,7 +2053,7 @@ export function StockDetailView({
 
                   {shareholderData.otherPct > 0 && (
                     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4 pt-1">
-                      <div className="w-72 truncate text-xs font-medium text-muted-foreground">
+                      <div className="w-full sm:w-64 truncate text-xs font-medium text-muted-foreground">
                         Cổ đông khác (Trôi nổi tự do)
                       </div>
                       <div className="flex-1 rounded-full bg-secondary h-3 overflow-hidden">
@@ -2724,14 +2827,26 @@ export function StockDetailView({
                 {effectiveReports.map((r, idx) => {
                   const hasTarget = r.targetPrice != null && r.targetPrice > 0
                   const hasUpside = r.upside != null
+                  const recUpper = (r.recommendation || '').trim().toUpperCase()
                   const isBuy =
-                    r.recommendation?.toUpperCase() === 'MUA' ||
-                    r.recommendation?.toUpperCase() === 'KHẢ QUAN'
+                    recUpper === 'MUA' ||
+                    recUpper === 'MUA MẠNH' ||
+                    recUpper === 'KHẢ QUAN' ||
+                    recUpper === 'TÍCH CỰC' ||
+                    recUpper === 'BUY' ||
+                    recUpper === 'OUTPERFORM'
+                  const isSell =
+                    recUpper === 'BÁN' ||
+                    recUpper === 'GIẢM TỶ TRỌNG' ||
+                    recUpper === 'KÉM KHẢ QUAN' ||
+                    recUpper === 'KÉM HẤP DẪN' ||
+                    recUpper === 'SELL' ||
+                    recUpper === 'UNDERPERFORM'
                   const targetUrl = r.localSlug ? `/nghien-cuu-ai/${r.localSlug}` : `/bao-cao/${r.driveDocId}`
 
                   return (
                     <div
-                      key={r.driveDocId || idx}
+                      key={r.localSlug || r.driveDocId || idx}
                       className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center shadow-2xs hover:border-amber-500/50 transition-colors"
                     >
                       <div className="space-y-2 flex-1 min-w-0">
@@ -2768,7 +2883,9 @@ export function StockDetailView({
                                   'rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
                                   isBuy
                                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                                    : isSell
+                                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
                                 )}
                               >
                                 Khuyến nghị: {r.recommendation}
@@ -2789,7 +2906,7 @@ export function StockDetailView({
                         <h4 className="text-sm font-bold text-foreground hover:text-primary">
                           {effectiveIsVip
                             ? r.title
-                            : r.title.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, '· Định giá độc quyền: 🔒 ??? Điểm')}
+                            : r.title.replace(/(?:điểm\s*)?[-–:]\s*(?!20\d{2}\b)(\d{2,3}(?:\.\d+)?)(?!\d)(?:\s*điểm)?/gi, '· Định giá độc quyền: 🔒 ??? Điểm')}
                         </h4>
 
                         {/* Mô tả tóm tắt phần đầu gây sự tò mò */}
@@ -2912,7 +3029,15 @@ export function StockDetailView({
               </div>
             </div>
 
-            <CompanyReportsTab symbol={ticker} />
+            <CompanyReportsTab
+              symbol={ticker}
+              currentPriceVnd={
+                unifiedQuote?.price ??
+                evaluationData?.price ??
+                (market?.price != null ? market.price * 1000 : null)
+              }
+              onTotalLoaded={handleCompanyReportsTotalLoaded}
+            />
           </section>
         </div>
       )}

@@ -183,27 +183,59 @@ export async function getSingleStockPeerMetrics(
     const grossProfitVal = grossProfitSeries ? grossProfitSeries[lastIdx] : null;
     const netProfitVal = netProfitSeries ? netProfitSeries[lastIdx] : null;
 
-    // TTM profit cho ROE / ROA
-    let netProfitTTM = 0;
-    if (period === "quarter" && netProfitSeries) {
+    // TTM profit cho ROE / ROA (xử lý chính xác giá trị 0 và số âm, tránh falsy bug)
+    let netProfitTTM: number | null = null;
+    if (period === "quarter" && netProfitSeries && netProfitSeries.length >= 4) {
       const last4 = netProfitSeries.slice(-4);
-      netProfitTTM = last4.reduce((sum, v) => sum + (v || 0), 0);
-    } else {
-      netProfitTTM = netProfitVal || 0;
+      if (last4.some((v) => v != null && Number.isFinite(v))) {
+        netProfitTTM = last4.reduce((sum, v) => sum + (v || 0), 0);
+      }
+    } else if (netProfitVal != null && Number.isFinite(netProfitVal)) {
+      netProfitTTM = netProfitVal;
     }
 
+    const prevEqForRoe =
+      equitySeries && lastIdx >= (period === "quarter" ? 4 : 1)
+        ? equitySeries[lastIdx - (period === "quarter" ? 4 : 1)]
+        : null;
+    const avgEquityLatest =
+      equityVal != null && equityVal > 0
+        ? prevEqForRoe != null && prevEqForRoe > 0
+          ? (equityVal + prevEqForRoe) / 2
+          : equityVal
+        : null;
+
+    const prevAssForRoa =
+      assetsSeries && lastIdx >= (period === "quarter" ? 4 : 1)
+        ? assetsSeries[lastIdx - (period === "quarter" ? 4 : 1)]
+        : null;
+    const avgAssetsLatest =
+      assetsVal != null && assetsVal > 0
+        ? prevAssForRoa != null && prevAssForRoa > 0
+          ? (assetsVal + prevAssForRoa) / 2
+          : assetsVal
+        : null;
+
     const grossMargin =
-      revenueVal && grossProfitVal && revenueVal > 0 ? (grossProfitVal / revenueVal) * 100 : null;
+      revenueVal != null && grossProfitVal != null && revenueVal > 0
+        ? Number(((grossProfitVal / revenueVal) * 100).toFixed(2))
+        : null;
     const netMargin =
-      revenueVal && netProfitVal && revenueVal > 0 ? (netProfitVal / revenueVal) * 100 : null;
+      revenueVal != null && netProfitVal != null && revenueVal > 0
+        ? Number(((netProfitVal / revenueVal) * 100).toFixed(2))
+        : null;
     const roe =
-      equityVal && netProfitTTM && equityVal > 0
-        ? (netProfitTTM / equityVal) * 100
-        : manifestItem?.roe || null;
+      avgEquityLatest != null && avgEquityLatest > 0 && netProfitTTM != null
+        ? Number(((netProfitTTM / avgEquityLatest) * 100).toFixed(2))
+        : manifestItem?.roe ?? null;
     const roa =
-      assetsVal && netProfitTTM && assetsVal > 0 ? (netProfitTTM / assetsVal) * 100 : null;
+      avgAssetsLatest != null && avgAssetsLatest > 0 && netProfitTTM != null
+        ? Number(((netProfitTTM / avgAssetsLatest) * 100).toFixed(2))
+        : null;
 
     // Xây dựng chuỗi lịch sử lên tới 16 kỳ gần nhất cho biểu đồ xu hướng
+    // LƯU Ý: period === 'annual' dùng LNST năm trực tiếp (KHÔNG nhân 4!);
+    // period === 'quarter' dùng TTM 4 quý cộng dồn để tránh nhiễu mùa vụ.
     const historyCount = Math.min(16, dates.length);
     const startHIdx = dates.length - historyCount;
     const history: PeerMetricItem["history"] = [];
@@ -218,6 +250,29 @@ export async function getSingleStockPeerMetrics(
       const rec = receivablesSeries ? receivablesSeries[i] : null;
       const ass = assetsSeries ? assetsSeries[i] : null;
 
+      let annualizedNp: number | null = null;
+      if (period === "annual") {
+        annualizedNp = np != null && Number.isFinite(np) ? np : null;
+      } else if (netProfitSeries) {
+        if (i >= 3) {
+          const slice4 = netProfitSeries.slice(i - 3, i + 1);
+          if (slice4.every((v) => v != null && Number.isFinite(v))) {
+            annualizedNp = slice4.reduce((s, v) => s + v, 0);
+          }
+        } else if (np != null && Number.isFinite(np)) {
+          annualizedNp = np * 4;
+        }
+      }
+
+      const prevIdx = i - (period === "annual" ? 1 : 4);
+      const prevEq = equitySeries && prevIdx >= 0 ? equitySeries[prevIdx] : null;
+      const denomEq =
+        eq != null && eq > 0 ? (prevEq != null && prevEq > 0 ? (eq + prevEq) / 2 : eq) : null;
+
+      const prevAss = assetsSeries && prevIdx >= 0 ? assetsSeries[prevIdx] : null;
+      const denomAss =
+        ass != null && ass > 0 ? (prevAss != null && prevAss > 0 ? (ass + prevAss) / 2 : ass) : null;
+
       history.push({
         date: d,
         label: formatPeriodLabel(d, period),
@@ -227,10 +282,18 @@ export async function getSingleStockPeerMetrics(
         inventory: inv != null ? inv / 1e9 : null,
         receivables: rec != null ? rec / 1e9 : null,
         assets: ass != null ? ass / 1e9 : null,
-        grossMargin: r && gp && r > 0 ? (gp / r) * 100 : null,
-        netMargin: r && np && r > 0 ? (np / r) * 100 : null,
-        roe: eq && np && eq > 0 ? ((np * 4) / eq) * 100 : null,
-        roa: ass && np && ass > 0 ? ((np * 4) / ass) * 100 : null,
+        grossMargin:
+          r != null && gp != null && r > 0 ? Number(((gp / r) * 100).toFixed(2)) : null,
+        netMargin:
+          r != null && np != null && r > 0 ? Number(((np / r) * 100).toFixed(2)) : null,
+        roe:
+          denomEq != null && denomEq > 0 && annualizedNp != null
+            ? Number(((annualizedNp / denomEq) * 100).toFixed(2))
+            : null,
+        roa:
+          denomAss != null && denomAss > 0 && annualizedNp != null
+            ? Number(((annualizedNp / denomAss) * 100).toFixed(2))
+            : null,
       });
     }
 

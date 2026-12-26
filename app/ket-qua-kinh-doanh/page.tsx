@@ -25,7 +25,7 @@ export default async function KetQuaKinhDoanhPage({
   const sp = searchParams ? await searchParams : {}
   const requestedPeriod = typeof sp?.period === 'string' && sp.period.trim() ? sp.period.trim() : null
   const defaultPeriod = requestedPeriod || (await getDefaultEarningsPeriodId())
-  const fullData = await getEarningsSeasonData(defaultPeriod, { liveAlerts: false })
+  const fullData = await getEarningsSeasonData(defaultPeriod, { liveAlerts: false, isVip: false })
 
   // Tối ưu SSR HTML (giảm từ ~1MB xuống ~95KB giống /bo-loc):
   // Nhúng đúng 100 dòng trang đầu vào SSR để render tức thì 0ms, sau đó client tự hydrate toàn bộ danh sách qua API.
@@ -35,14 +35,14 @@ export default async function KetQuaKinhDoanhPage({
     : fullData
 
   return (
-    <div className="min-h-screen bg-[#0f1218] text-foreground flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0f1218] text-foreground flex flex-col">
       <SiteHeader />
 
       <main className="flex-1">
         <EarningsSeasonClient initialData={initialData} initialIsPartial={isPartial} />
       </main>
 
-      <div className="border-t border-white/10 bg-[#121620] px-4 py-3 text-center text-[11px] text-muted-foreground">
+      <div className="border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#121620] px-4 py-3 text-center text-[11px] text-muted-foreground">
         Trung tâm Kết Quả Kinh Doanh &amp; Radar Mùa BCTC · Dữ liệu tổng hợp từ BCTC doanh nghiệp niêm yết (HOSE, HNX, UPCOM), kế hoạch ĐHĐCĐ và luồng công bố thông tin sở giao dịch.
       </div>
     </div>

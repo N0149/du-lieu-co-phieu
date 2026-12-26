@@ -179,10 +179,7 @@ export function stripBctcRawMarkdown(report: BctcReportData | null): BctcReportD
       ...sec,
       rawMarkdown: '',
     })),
-    notes: (report.notes || []).map((note) => ({
-      ...note,
-      rawMarkdown: '',
-    })),
+    notes: undefined,
   }
 }
 
@@ -213,6 +210,9 @@ export function sanitizeAgmPreview(report: AgmReportData | null): AgmReportData 
   if (!report) return null
   return {
     ...report,
+    hasKtplInfo: report.hasKtplInfo ?? report.ktplRate != null,
+    ktplRate: null,
+    ktplVnd: null,
     sections: (report.sections || []).map((sec) => ({
       ...sec,
       rawMarkdown: '',
@@ -221,10 +221,13 @@ export function sanitizeAgmPreview(report: AgmReportData | null): AgmReportData 
   }
 }
 
-export function stripAgmRawMarkdown(report: AgmReportData | null): AgmReportData | null {
+export function stripAgmRawMarkdown(report: AgmReportData | null, isVip = true): AgmReportData | null {
   if (!report) return null
   return {
     ...report,
+    hasKtplInfo: report.hasKtplInfo ?? report.ktplRate != null,
+    ktplRate: isVip ? report.ktplRate : null,
+    ktplVnd: isVip ? report.ktplVnd : null,
     sections: (report.sections || []).map((sec) => ({
       ...sec,
       rawMarkdown: '',

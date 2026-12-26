@@ -2,6 +2,13 @@ import path from 'node:path'
 import { getReadOnlyDb } from '@/lib/sqlite-cache'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
 import { getAnalystReportStats, readWidataReportJson } from '@/lib/analyst-reports-stats'
+import {
+  computeAnalystConsensus,
+  deduplicateCompanyReports,
+  normalizeCompanyReportSource,
+  type AnalystConsensusSummary,
+  type CompanyReportItem,
+} from '@/lib/company-reports-service'
 import { getClientIp, checkInMemoryRateLimit } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -83,27 +90,114 @@ export async function GET(request: Request) {
 
   // 2. Tab Báo cáo Doanh nghiệp (company_reports.db pooled)
   if (type === 'company') {
-    let rows: any[] = []
+    let rows: CompanyReportItem[] = []
     let total = 0
+    let unfilteredTotal: number | undefined = undefined
     let availableSources: string[] = []
+    let consensus: AnalystConsensusSummary | null = null
     const availableRecommendations: string[] = [...CANONICAL_RECOMMENDATIONS]
 
     const targetTicker =
       symbol || (search && search.length <= 4 && !search.includes(' ') ? search.toUpperCase() : '')
 
-    let queriedFromDb = false
     const db = getReadOnlyDb(COMPANY_DB_PATH)
+
+    // 2A. Nhánh lọc theo 1 mã cụ thể (từ /stock/[symbol] hoặc gõ đúng mã 3 ký tự):
+    // Khử trùng lặp chính xác (Ruatichsan + WiGroup), lọc danh sách CTCK đúng theo mã, tính Đồng thuận CTCK 180 ngày.
+    if (symbol) {
+      let rawSymbolRows: CompanyReportItem[] = []
+      if (db) {
+        try {
+          rawSymbolRows = db
+            .prepare(
+              `
+              SELECT id, symbol, title, slug, source, date, display_date as displayDate,
+                     recommendation, target_price as targetPrice, page_count as pageCount,
+                     description, download_url as downloadUrl, thumbnail_url as thumbnailUrl
+              FROM company_reports
+              WHERE symbol = ?
+              ORDER BY date DESC, id DESC
+            `,
+            )
+            .all(symbol) as unknown as CompanyReportItem[]
+        } catch (err) {
+          console.warn('[AnalystReports] SQLite symbol query error, falling back to JSON snapshot:', err)
+        }
+      }
+
+      if (rawSymbolRows.length === 0) {
+        const allItems = readLiveJsonFile<CompanyReportItem[]>(
+          path.join(/*turbopackIgnore: true*/ DATA_DIR, 'company_reports_snapshot.json'),
+          [],
+          60_000,
+        )
+        rawSymbolRows = allItems.filter((r) => (r.symbol || '').toUpperCase() === symbol)
+      }
+
+      if (rawSymbolRows.length === 0) {
+        try {
+          const { fetchAndCacheCompanyReports } = await import('@/lib/company-reports-service')
+          const liveReports = await fetchAndCacheCompanyReports(symbol)
+          if (liveReports && liveReports.length > 0) {
+            rawSymbolRows = liveReports
+          }
+        } catch (err) {
+          console.warn(`[AnalystReports] Live fallback failed for ${symbol}:`, err)
+        }
+      }
+
+      const dedupedAll = deduplicateCompanyReports(rawSymbolRows)
+      unfilteredTotal = dedupedAll.length
+      consensus = computeAnalystConsensus(dedupedAll)
+      availableSources = Array.from(
+        new Set(dedupedAll.map((r) => normalizeCompanyReportSource(r.source)).filter(Boolean)),
+      ).sort((a, b) => a.localeCompare(b, 'vi'))
+
+      let filtered = dedupedAll
+      if (source && source !== 'all') {
+        const targetSrc = normalizeCompanyReportSource(source).toUpperCase()
+        filtered = filtered.filter((r) => normalizeCompanyReportSource(r.source).toUpperCase() === targetSrc)
+      }
+      if (recommendation && recommendation !== 'all') {
+        filtered = filtered.filter((r) => matchesRecommendationGroup(r.recommendation, recommendation))
+      }
+      if (search) {
+        filtered = filtered.filter((r) =>
+          `${r.symbol || ''} ${r.title || ''} ${r.description || ''} ${r.source || ''}`
+            .toLowerCase()
+            .includes(search),
+        )
+      }
+
+      total = filtered.length
+      rows = filtered.slice(offset, offset + limit)
+
+      return Response.json(
+        {
+          success: true,
+          total,
+          unfilteredTotal,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit) || 1,
+          reports: rows,
+          availableSources,
+          availableRecommendations,
+          consensus,
+        },
+        { headers: PUBLIC_CACHE_HEADERS },
+      )
+    }
+
+    // 2B. Nhánh tra cứu toàn thị trường (/bao-cao)
+    let queriedFromDb = false
     if (db) {
       try {
         const conditions: string[] = []
         const params: any[] = []
 
-        if (symbol) {
-          conditions.push('symbol = ?')
-          params.push(symbol)
-        }
         if (source && source !== 'all') {
-          conditions.push('source = ?')
+          conditions.push('LOWER(TRIM(source)) = LOWER(?)')
           params.push(source)
         }
         if (recommendation && recommendation !== 'all') {
@@ -133,7 +227,7 @@ export async function GET(request: Request) {
           .get(...params) as any
         total = totalRow?.count || 0
 
-        rows = db
+        const rawPageRows = db
           .prepare(
             `
           SELECT id, symbol, title, slug, source, date, display_date as displayDate,
@@ -145,12 +239,19 @@ export async function GET(request: Request) {
           LIMIT ? OFFSET ?
         `,
           )
-          .all(...params, limit, offset) as any[]
+          .all(...params, limit, offset) as unknown as CompanyReportItem[]
+
+        rows = rawPageRows.map((r) => ({
+          ...r,
+          source: normalizeCompanyReportSource(r.source),
+        }))
 
         const sourcesRows = db
           .prepare('SELECT DISTINCT source FROM company_reports WHERE source IS NOT NULL AND source != "" ORDER BY source ASC')
           .all() as any[]
-        availableSources = sourcesRows.map((r) => r.source).filter(Boolean)
+        availableSources = Array.from(
+          new Set(sourcesRows.map((r) => normalizeCompanyReportSource(r.source)).filter(Boolean)),
+        ).sort((a, b) => a.localeCompare(b, 'vi'))
         queriedFromDb = true
       } catch (err) {
         console.warn('[AnalystReports] SQLite error, falling back to JSON snapshot:', err)
@@ -158,17 +259,15 @@ export async function GET(request: Request) {
     }
 
     if (!queriedFromDb) {
-      const allItems = readLiveJsonFile<any[]>(
+      const allItems = readLiveJsonFile<CompanyReportItem[]>(
         path.join(/*turbopackIgnore: true*/ DATA_DIR, 'company_reports_snapshot.json'),
         [],
         60_000,
       )
       let pool = allItems
-      if (symbol) {
-        pool = pool.filter((r) => (r.symbol || '').toUpperCase() === symbol)
-      }
       if (source && source !== 'all') {
-        pool = pool.filter((r) => r.source === source)
+        const targetSrc = normalizeCompanyReportSource(source).toUpperCase()
+        pool = pool.filter((r) => normalizeCompanyReportSource(r.source).toUpperCase() === targetSrc)
       }
       if (recommendation && recommendation !== 'all') {
         pool = pool.filter((r) => matchesRecommendationGroup(r.recommendation, recommendation))
@@ -180,24 +279,27 @@ export async function GET(request: Request) {
       }
 
       total = pool.length
-      rows = pool.slice(offset, offset + limit)
+      rows = pool.slice(offset, offset + limit).map((r) => ({
+        ...r,
+        source: normalizeCompanyReportSource(r.source),
+      }))
       availableSources = Array.from(
-        new Set(allItems.map((r) => r.source).filter((s): s is string => Boolean(s))),
-      ).sort()
+        new Set(allItems.map((r) => normalizeCompanyReportSource(r.source)).filter(Boolean)),
+      ).sort((a, b) => a.localeCompare(b, 'vi'))
     }
 
     // Fallback Online tức thì nếu tra cứu theo mã cổ phiếu cụ thể mà DB chưa có
     if (total === 0 && targetTicker && !source && !recommendation) {
       try {
         const { fetchAndCacheCompanyReports } = await import('@/lib/company-reports-service')
-        const liveReports = await fetchAndCacheCompanyReports(targetTicker)
+        const liveReports = deduplicateCompanyReports(await fetchAndCacheCompanyReports(targetTicker))
         if (liveReports && liveReports.length > 0) {
           total = liveReports.length
           rows = liveReports.slice(offset, offset + limit)
           if (availableSources.length === 0) {
             availableSources = Array.from(
-              new Set(liveReports.map((r) => r.source).filter((s): s is string => Boolean(s))),
-            ).sort()
+              new Set(liveReports.map((r) => normalizeCompanyReportSource(r.source)).filter(Boolean)),
+            ).sort((a, b) => a.localeCompare(b, 'vi'))
           }
         }
       } catch (err) {
@@ -209,12 +311,14 @@ export async function GET(request: Request) {
       {
         success: true,
         total,
+        unfilteredTotal,
         page,
         limit,
         totalPages: Math.ceil(total / limit) || 1,
         reports: rows,
         availableSources,
         availableRecommendations,
+        consensus,
       },
       { headers: PUBLIC_CACHE_HEADERS },
     )

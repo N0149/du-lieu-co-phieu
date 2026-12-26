@@ -4,6 +4,8 @@ import {
   type ComparePeriod,
   type CompareRange,
 } from '@/lib/stock-compare-service'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+import { isVipUser } from '@/lib/admin-auth'
 import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -44,12 +46,25 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const payload = await getStockComparePayload(symbols, period, range)
+    const authUser = await getAuthenticatedUser(request)
+    const isVip = Boolean(authUser?.isVip) || isVipUser(authUser)
+
+    const payload = await getStockComparePayload(symbols, period, range, { isVip })
+    if (payload.stocks.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Không tìm thấy mã cổ phiếu hợp lệ trong hệ thống.' },
+        { status: 400 }
+      )
+    }
+
     return NextResponse.json(
       { success: true, ...payload },
       {
         headers: {
-          'Cache-Control': 'public, max-age=180, s-maxage=300, stale-while-revalidate=600',
+          'Cache-Control': isVip
+            ? 'private, no-store'
+            : 'private, max-age=120, stale-while-revalidate=300',
+          Vary: 'Cookie, Authorization',
         },
       }
     )

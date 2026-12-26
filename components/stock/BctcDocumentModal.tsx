@@ -26,6 +26,15 @@ interface BctcDocumentModalProps {
   companyName?: string
 }
 
+function normalizeSearchText(input: string): string {
+  return String(input || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .trim()
+}
+
 export function BctcDocumentModal({
   isOpen,
   onClose,
@@ -40,6 +49,12 @@ export function BctcDocumentModal({
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Reset bộ lọc khi chuyển sang mã cổ phiếu khác
+  useEffect(() => {
+    setSelectedYear('all')
+    setSearchQuery('')
+  }, [documents?.ticker])
 
   // Phím tắt ESC để đóng modal & khóa cuộn body khi modal mở
   useEffect(() => {
@@ -77,12 +92,12 @@ export function BctcDocumentModal({
       })
       .map((g) => {
         if (!searchQuery.trim()) return g
-        const q = searchQuery.toLowerCase().trim()
+        const q = normalizeSearchText(searchQuery)
         const matchingFiles = g.files.filter(
           (f) =>
-            f.tenbaocao.toLowerCase().includes(q) ||
-            f.tenfile.toLowerCase().includes(q) ||
-            g.periodLabel.toLowerCase().includes(q)
+            normalizeSearchText(f.tenbaocao).includes(q) ||
+            normalizeSearchText(f.tenfile).includes(q) ||
+            normalizeSearchText(g.periodLabel).includes(q)
         )
         return { ...g, files: matchingFiles }
       })

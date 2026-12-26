@@ -123,11 +123,11 @@ const mdHtmlCache = new Map<string, { mtimeMs: number; markdown: string; content
  */
 export function sanitizeReportTitleForPublic(title: string | null | undefined): string {
   const clean = String(title || '')
-    .replace(/\.docx$/i, '')
+    .replace(/\.(docx|pdf|doc)$/i, '')
     .trim()
   if (!clean) return 'Báo cáo nghiên cứu chuyên sâu AI'
   return clean
-    .replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:[.,]\d+)?)/gi, '· Định giá chuyên sâu (VIP)')
+    .replace(/(?:điểm\s*)?[-–:]\s*(?!20\d{2}\b)(\d{2,3}(?:[.,]\d+)?)(?!\d)/gi, '· Định giá chuyên sâu (VIP)')
     .replace(/\b(\d{2,3}(?:[.,]\d+)?)\s*điểm\b/gi, '🔒 ??? điểm')
 }
 

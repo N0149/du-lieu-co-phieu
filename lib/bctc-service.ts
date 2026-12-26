@@ -41,6 +41,7 @@ export interface BctcReportData {
   ticker: string
   reportType: 'HopNhat' | 'CongTyMe'
   reportTypeLabel: string
+  isStandalone?: boolean
   periodKey?: string
   periodLabel?: string
   availablePeriods?: BctcPeriodOption[]
@@ -54,31 +55,37 @@ export interface BctcReportData {
 
 export function getSectionShortTitle(num: number, fullTitle: string): string {
   const t = (fullTitle || '').toUpperCase()
-  if (t.includes('GIẢI TRÌNH')) return '0. Giải trình KQKD'
+  if (t.includes('GIẢI TRÌNH')) return `${num}. Giải trình KQKD`
   if (t.includes('BAN GIÁM ĐỐC') || t.includes('BAN TỔNG GIÁM ĐỐC') || t.includes('BAN ĐIỀU HÀNH') || t.includes('BAN LÃNH ĐẠO')) {
     return `${num}. Báo cáo BĐH`
   }
   if (t.includes('KIỂM TOÁN')) return `${num}. Báo cáo kiểm toán`
-  if (t.includes('THÔNG TIN DOANH NGHIỆP') || t.includes('THÔNG TIN CHUNG') || t.includes('THÔNG TIN KHÁI QUÁT')) return '1. Thông tin chung'
+  if (t.includes('THÔNG TIN DOANH NGHIỆP') || t.includes('THÔNG TIN CHUNG') || t.includes('THÔNG TIN KHÁI QUÁT')) {
+    return `${num}. Thông tin chung`
+  }
   if (t.includes('CÂN ĐỐI KẾ TOÁN') || t.includes('CĐKT') || t.includes('TÌNH HÌNH TÀI CHÍNH')) {
-    if (t.includes('THUYẾT MINH')) return '2. Thuyết minh CĐKT'
-    return '2. Bảng CĐKT'
+    if (t.includes('THUYẾT MINH')) return `${num}. Thuyết minh CĐKT`
+    return `${num}. Bảng CĐKT`
   }
   if (t.includes('KẾT QUẢ') && (t.includes('KINH DOANH') || t.includes('HOẠT ĐỘNG'))) {
-    if (t.includes('THUYẾT MINH')) return '3. Thuyết minh KQKD'
-    return '3. Báo cáo KQKD'
+    if (t.includes('THUYẾT MINH')) return `${num}. Thuyết minh KQKD`
+    return `${num}. Báo cáo KQKD`
   }
   if (t.includes('LƯU CHUYỂN TIỀN TỆ') || t.includes('LCTT')) {
-    return '4. Báo cáo LCTT'
+    return `${num}. Báo cáo LCTT`
   }
   if (t.includes('BÊN LIÊN QUAN') || t.includes('GIAO DỊCH VỚI')) {
-    return '4. Bên liên quan & Khác'
+    return `${num}. Bên liên quan & Khác`
   }
   if (t.includes('CHỌN LỌC') || t.includes('TRỌNG YẾU')) {
-    return '5. TM chọn lọc'
+    return `${num}. TM chọn lọc`
   }
-  if (num === 5 || t.includes('THUYẾT MINH CHI TIẾT') || t.includes('THUYẾT MINH TÀI CHÍNH') || t.includes('TOÀN BỘ CÁC BẢNG') || t.includes('THUYẾT MINH BÁO CÁO TÀI CHÍNH')) {
+  if (t.includes('THUYẾT MINH CHI TIẾT') || t.includes('THUYẾT MINH TÀI CHÍNH') || t.includes('TOÀN BỘ CÁC BẢNG') || t.includes('THUYẾT MINH BÁO CÁO TÀI CHÍNH') || t.includes('BẢN THUYẾT MINH')) {
     return `${num}. Thuyết minh chi tiết`
+  }
+  const cleaned = (fullTitle || '').replace(/\*\*/g, '').trim()
+  if (cleaned) {
+    return `${num}. ${cleaned.length > 24 ? `${cleaned.slice(0, 22).trim()}…` : cleaned}`
   }
   return `Phần ${num}`
 }
@@ -615,11 +622,16 @@ function buildBctcCandidateFiles(
   return { scanSubDirs, candidateFiles }
 }
 
+export interface BctcParseOptions {
+  includeNotes?: boolean
+}
+
 export function getBctcReport(
   ticker: string,
   preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
   preferredPeriod?: string,
-  strictType = false
+  strictType = false,
+  options?: BctcParseOptions
 ): BctcReportData | null {
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
@@ -677,16 +689,17 @@ export function getBctcReport(
   }
 
   const raw = fs.readFileSync(activeFilePath, 'utf-8')
-  return parseBctcMarkdown(sym, selectedType, availableTypes, activeFilePath, raw)
+  return parseBctcMarkdown(sym, selectedType, availableTypes, activeFilePath, raw, options)
 }
 
 export async function getBctcReportAsync(
   ticker: string,
   preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
   preferredPeriod?: string,
-  strictType = false
+  strictType = false,
+  options?: BctcParseOptions
 ): Promise<BctcReportData | null> {
-  const local = getBctcReport(ticker, preferredType, preferredPeriod, strictType)
+  const local = getBctcReport(ticker, preferredType, preferredPeriod, strictType, options)
   if (local) return local
 
   if (!ticker) return null
@@ -727,7 +740,7 @@ export async function getBctcReportAsync(
   const raw = await fetchR2Text(activeKey)
   if (!raw) return null
 
-  return parseBctcMarkdown(sym, selectedType, availableTypes, activeKey, raw)
+  return parseBctcMarkdown(sym, selectedType, availableTypes, activeKey, raw, options)
 }
 
 export function parseBctcMarkdown(
@@ -735,7 +748,8 @@ export function parseBctcMarkdown(
   selectedType: 'HopNhat' | 'CongTyMe',
   availableTypes: ('HopNhat' | 'CongTyMe')[],
   activeFilePath: string,
-  raw: string
+  raw: string,
+  options?: BctcParseOptions
 ): BctcReportData {
   // Xác định kỳ báo cáo thực tế
   let periodKey = 'Quy_3_2026'
@@ -768,7 +782,7 @@ export function parseBctcMarkdown(
   for (let i = 0; i < Math.min(lines.length, 10); i++) {
     const l = lines[i].trim()
     if (l.startsWith('# ')) {
-      let rawH1 = l.replace(/^#\s+/, '')
+      let rawH1 = l.replace(/^#\s+/, '').replace(/\*\*/g, '').trim()
       // Chuẩn hóa tiêu đề: loại bỏ văn bản OCR nhầm lẫn như "(Báo cáo tài chính Giữa niên độ)" cho file Quý 3
       if (periodKey === 'Quy_3_2026' && /giữa niên độ/i.test(rawH1)) {
         rawH1 = rawH1.replace(/\(Báo cáo tài chính Giữa niên độ\)/i, '(Báo cáo Quý 3/2026)')
@@ -779,38 +793,44 @@ export function parseBctcMarkdown(
     }
   }
 
+  // Phát hiện công ty độc lập không có công ty con (VD: AAM_Q3_2026.md) để không gắn nhầm nhãn "BCTC Hợp nhất"
+  const fileBase = path.basename(activeFilePath)
+  const fileIndicatesConsolidated = /_HN\.md$|HopNhat/i.test(fileBase)
+  const titleIndicatesConsolidated = /HỢP\s*NHẤT/i.test(title) || /HỢP\s*NHẤT/i.test(raw.slice(0, 600))
+  const isStandalone =
+    selectedType === 'HopNhat' &&
+    availableTypes.length === 1 &&
+    !fileIndicatesConsolidated &&
+    !titleIndicatesConsolidated
+
   // 1. Kiểm tra xem tài liệu có PHẦN 5 riêng biệt không để tự động tích hợp Thuyết minh vào Phần 2, 3, 4
   const p5Match = raw.match(/^(?:#{1,4}\s*(?:##)?\s*PHẦN\s+5[:\s]+[^\n]*)/im)
   const subNotes = p5Match ? extractSubNotesFromPhan5(raw.slice(p5Match.index)) : null
   const hasExternalPhan5 = !!p5Match
 
   // Tách các Phần: # PHẦN, ## PHẦN, ### PHẦN 0, 1, 2, 3, 4...
-  const sectionRegex = /^#{1,4}\s*(?:##)?\s*PHẦN\s+(\d+)[:\s]+([^\n]+)/gim
+  const sectionRegex = /^#{1,4}\s*(?:##)?\s*(?:\*\*)?PHẦN\s+(\d+)[:.\s]+([^\n]+)/gim
   const matches: { number: number; title: string; index: number }[] = []
   let match: RegExpExecArray | null
 
   while ((match = sectionRegex.exec(raw)) !== null) {
     matches.push({
       number: Number(match[1]),
-      title: match[2].trim(),
+      title: match[2].replace(/\*\*/g, '').trim(),
       index: match.index,
     })
   }
 
-  // Fallback cho BCTC kiểm toán không ghi chữ "PHẦN X:" mà dùng heading cấp 2 (## I. BẢNG CÂN ĐỐI..., ## 1. BÁO CÁO...)
+  // Fallback cho BCTC không ghi chữ "PHẦN X:" mà dùng heading cấp 2 (## BÁO CÁO TÌNH HÌNH TÀI CHÍNH, ## BẢNG CÂN ĐỐI...)
   if (matches.length === 0) {
     const h2Regex = /^##\s+([^\n]+)/gm
     let h2Match: RegExpExecArray | null
     while ((h2Match = h2Regex.exec(raw)) !== null) {
-      const headingTitle = h2Match[1].trim()
+      const headingTitle = h2Match[1].replace(/\*\*/g, '').trim()
       const upper = headingTitle.toUpperCase()
       if (upper === 'MỤC LỤC' || upper.startsWith('CÔNG BỐ THÔNG TIN')) continue
-      let secNum = matches.length + 1
-      if (upper.includes('CÂN ĐỐI KẾ TOÁN') || upper.includes('CĐKT')) secNum = 2
-      else if (upper.includes('KẾT QUẢ') && (upper.includes('KINH DOANH') || upper.includes('HOẠT ĐỘNG'))) secNum = 3
-      else if (upper.includes('LƯU CHUYỂN TIỀN TỆ')) secNum = 4
-      else if (upper.includes('THUYẾT MINH')) secNum = 5
-      else if (upper.includes('BAN GIÁM ĐỐC') || upper.includes('BAN TỔNG GIÁM ĐỐC') || upper.includes('BAN LÃNH ĐẠO') || upper.includes('KIỂM TOÁN')) secNum = 1
+      // Đánh số tuần tự 1, 2, 3... khớp hoàn toàn giữa tiêu đề và nút tab
+      const secNum = matches.length + 1
       matches.push({
         number: secNum,
         title: headingTitle,
@@ -967,15 +987,20 @@ export function parseBctcMarkdown(
     })
   }
 
-  // Tính tổng số bảng biểu gốc chính xác từ tài liệu BCTC
-  const originalHtml = formatMarkdownToHtml(raw)
-  const totalTableCount = (originalHtml.match(/<table/gi) || []).length
-  const notes = extractNotesFromRaw(raw)
+  // Tính tổng số bảng biểu gốc chính xác KHÔNG cần parse lại toàn bộ markdown lần 2
+  const markdownSepCount = (raw.match(/^\s*\|[\s-:|]+\|\s*$/gm) || []).filter((l) => l.includes('-')).length
+  const sectionSumTables = sections.reduce((sum, s) => sum + s.tableCount, 0)
+  const totalTableCount = hasExternalPhan5
+    ? markdownSepCount || sectionSumTables
+    : sectionSumTables
+
+  const notes = options?.includeNotes === false ? undefined : extractNotesFromRaw(raw)
 
   return {
     ticker: sym,
     reportType: selectedType,
-    reportTypeLabel: selectedType === 'HopNhat' ? 'Hợp nhất' : 'Công ty mẹ',
+    reportTypeLabel: isStandalone ? 'BCTC Riêng' : selectedType === 'HopNhat' ? 'Hợp nhất' : 'Công ty mẹ',
+    isStandalone,
     periodKey,
     periodLabel,
     availablePeriods: getAvailableBctcPeriods(sym),

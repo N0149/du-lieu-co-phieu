@@ -257,6 +257,12 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!currentUser || !isAdminEmail(currentUser.email)) return
+
+    // Đánh dấu trình duyệt này là thiết bị Admin để PageViewTracker không đếm traffic (kể cả khi đăng xuất test web)
+    try {
+      window.localStorage.setItem('dld_admin_device', '1')
+    } catch {}
+
     fetchAdminData()
 
     // Tự động làm mới mỗi 60 giây khi tab đang mở

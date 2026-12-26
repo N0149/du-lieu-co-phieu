@@ -17,13 +17,15 @@ import {
   Maximize2,
   Settings,
   ChevronDown,
+  RotateCcw,
+  ArrowRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ChartModal } from './ChartModal'
 import type { InsiderTradeItem } from '@/lib/company-profile-types'
 import type { ValuationEpsPayload, ValuationEpsPoint } from '@/lib/valuation-eps-service'
 import type { ConsensusTargetPayload, TargetPriceTimelinePoint } from '@/lib/consensus-target-price-service'
-import type { StockPriceHistoryPayload, DailyPricePoint } from '@/lib/stock-price-history-service'
+import type { StockPriceHistoryPayload, DailyPricePoint, CandleDataPoint } from '@/lib/stock-price-history-service'
 
 interface WiDataStandardRowProps {
   symbol: string
@@ -231,7 +233,7 @@ function WiDataValuationCard({ symbol }: { symbol: string }) {
           isOpen={isExpanded}
           onClose={() => setIsExpanded(false)}
           title="ĐỊNH GIÁ DOANH NGHIỆP"
-          subtitle={`${symbol} · Chuẩn WiData`}
+          subtitle={`${symbol} · Dữ Liệu Đầu Tư`}
           badge={
             <span className="text-[11px] font-mono text-slate-400">
               {chartPoints.length} điểm dữ liệu
@@ -265,27 +267,37 @@ function WiDataValuationCard({ symbol }: { symbol: string }) {
 export function WiDataConsensusCard({ symbol }: { symbol: string }) {
   const [data, setData] = useState<ConsensusTargetPayload | null>(null)
   const [loading, setLoading] = useState(true)
+  const [fetchError, setFetchError] = useState<string | null>(null)
+  const [retryTick, setRetryTick] = useState(0)
   const [mounted, setMounted] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
 
   useEffect(() => {
     setMounted(true)
-    let cancelled = false
-    fetch(`/api/stock/${encodeURIComponent(symbol)}/consensus`)
-      .then((res) => res.json())
+    const controller = new AbortController()
+    setData(null)
+    setLoading(true)
+    setFetchError(null)
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/consensus`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
       .then((d) => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setData(d)
           setLoading(false)
         }
       })
-      .catch(() => {
-        if (!cancelled) setLoading(false)
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
+        setFetchError('Không tải được dữ liệu khuyến nghị CTCK')
+        setLoading(false)
       })
     return () => {
-      cancelled = true
+      controller.abort()
     }
-  }, [symbol])
+  }, [symbol, retryTick])
 
   const chartPoints = useMemo(() => {
     if (!data?.timeline || data.timeline.length === 0) return []
@@ -300,6 +312,23 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
       return (
         <div className="h-full flex items-center justify-center text-xs text-slate-500 animate-pulse">
           Đang tải giá mục tiêu CTCK...
+        </div>
+      )
+    }
+    if (fetchError) {
+      return (
+        <div className="h-full flex flex-col items-center justify-center gap-2 text-xs text-rose-300">
+          <span>{fetchError}</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setRetryTick((t) => t + 1)
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer"
+          >
+            <RotateCcw className="size-3" /> Thử lại
+          </button>
         </div>
       )
     }
@@ -408,9 +437,6 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
             >
               <Maximize2 className="size-3.5" />
             </button>
-            <button type="button" className="hover:text-slate-200 cursor-pointer p-0.5" title="Cài đặt">
-              <Settings className="size-3.5" />
-            </button>
           </div>
         </div>
 
@@ -445,7 +471,7 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
           isOpen={isExpanded}
           onClose={() => setIsExpanded(false)}
           title="GIÁ KHUYẾN NGHỊ MỤC TIÊU CTCK"
-          subtitle={`${symbol} · Chuẩn WiData`}
+          subtitle={`${symbol} · Dữ Liệu Đầu Tư`}
           badge={
             data?.upsidePercent != null ? (
               <span
@@ -487,57 +513,89 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
    ════════════════════════════════════════════════════════════════ */
 export function WiDataInsiderCard({
   symbol,
-  trades: propsTrades = [],
+  trades: propsTrades,
+  sharedCandles,
+  onOpenInsiderTab,
 }: {
   symbol: string
   trades?: InsiderTradeItem[]
+  sharedCandles?: CandleDataPoint[]
+  onOpenInsiderTab?: () => void
 }) {
-  const [tradeList, setTradeList] = useState<InsiderTradeItem[]>(propsTrades)
+  const [tradeList, setTradeList] = useState<InsiderTradeItem[]>(propsTrades || [])
   const [pricePayload, setPricePayload] = useState<StockPriceHistoryPayload | null>(null)
   const [loading, setLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
 
+  // Đồng bộ danh sách giao dịch nội bộ khi prop từ parent về (tránh gọi trùng API)
   useEffect(() => {
     setMounted(true)
-    let cancelled = false
-    if (propsTrades && propsTrades.length > 0) {
+    if (Array.isArray(propsTrades) && propsTrades.length > 0) {
       setTradeList(propsTrades)
-    } else {
-      fetch(`/api/stock/${encodeURIComponent(symbol)}/insider`)
-        .then((res) => res.json())
-        .then((d) => {
-          if (!cancelled && Array.isArray(d?.trades)) {
-            setTradeList(d.trades)
-          }
-        })
-        .catch(() => {})
+      return
     }
-
-    fetch(`/api/stock/${encodeURIComponent(symbol)}/prices?years=3`)
-      .then((res) => res.json())
+    const controller = new AbortController()
+    setTradeList([])
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/insider`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
       .then((d) => {
-        if (!cancelled) {
+        if (!controller.signal.aborted && Array.isArray(d?.trades)) {
+          setTradeList(d.trades)
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [symbol, propsTrades])
+
+  // Tái sử dụng sharedCandles từ StockDetailView (cắt bỏ hoàn toàn 1-2 request /prices?years=3 thừa!)
+  const sharedPoints = useMemo<DailyPricePoint[]>(() => {
+    if (!sharedCandles || sharedCandles.length === 0) return []
+    const cutoffSec = Math.floor(Date.now() / 1000) - 3 * 365 * 86400
+    const pts: DailyPricePoint[] = []
+    for (const c of sharedCandles) {
+      if (!c || !c.dateStr || !Number.isFinite(c.close)) continue
+      const sec = c.timestamp > 1e12 ? Math.floor(c.timestamp / 1000) : Math.floor(c.timestamp || 0)
+      if (sec > 0 && sec < cutoffSec) continue
+      pts.push({
+        time: sec,
+        date: c.dateStr,
+        close: Math.round(c.close * 1000),
+        volume: c.volume,
+      })
+    }
+    return pts
+  }, [sharedCandles])
+
+  useEffect(() => {
+    if (sharedPoints.length > 0) {
+      setLoading(false)
+      return
+    }
+    const controller = new AbortController()
+    setPricePayload(null)
+    setLoading(true)
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/prices?years=3`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (!controller.signal.aborted) {
           setPricePayload(d)
           setLoading(false)
         }
       })
       .catch(() => {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       })
-
-    return () => {
-      cancelled = true
-    }
-  }, [symbol, propsTrades])
+    return () => controller.abort()
+  }, [symbol, sharedPoints.length])
 
   const filteredPrices = useMemo(() => {
-    if (!pricePayload?.points || pricePayload.points.length === 0) return []
-    const pts = pricePayload.points
+    const pts = sharedPoints.length > 0 ? sharedPoints : pricePayload?.points || []
+    if (pts.length === 0) return []
     if (pts.length <= 120) return pts
     const step = Math.ceil(pts.length / 120)
     return pts.filter((_, idx) => idx % step === 0 || idx === pts.length - 1)
-  }, [pricePayload])
+  }, [sharedPoints, pricePayload])
 
   // Map điểm giao dịch
   const tradesWithPoints = useMemo(() => {
@@ -673,6 +731,17 @@ export function WiDataInsiderCard({
             )}
           </div>
           <div className="flex items-center gap-2 text-slate-400">
+            {onOpenInsiderTab && (
+              <button
+                type="button"
+                onClick={onOpenInsiderTab}
+                className="inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-cyan-300 hover:bg-cyan-500/20 transition-colors cursor-pointer"
+                title="Mở tab Giao dịch nội bộ & Cổ tức chi tiết"
+              >
+                <span>Chi tiết</span>
+                <ArrowRight className="size-3" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setIsExpanded(true)}
@@ -680,9 +749,6 @@ export function WiDataInsiderCard({
               title="Phóng to / Mở rộng"
             >
               <Maximize2 className="size-3.5" />
-            </button>
-            <button type="button" className="hover:text-slate-200 cursor-pointer p-0.5" title="Cài đặt">
-              <Settings className="size-3.5" />
             </button>
           </div>
         </div>
@@ -722,7 +788,7 @@ export function WiDataInsiderCard({
           isOpen={isExpanded}
           onClose={() => setIsExpanded(false)}
           title="GIAO DỊCH NỘI BỘ QUA THỜI GIAN"
-          subtitle={`${symbol} · Chuẩn WiData`}
+          subtitle={`${symbol} · Dữ Liệu Đầu Tư`}
           badge={
             <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
               {tradesWithPoints.length} giao dịch khớp mốc thời gian

@@ -15,6 +15,8 @@ import {
   Filter,
   CheckCircle2,
   Globe2,
+  AlertCircle,
+  RotateCcw,
 } from 'lucide-react'
 import type {
   CompanyFullProfileData,
@@ -85,6 +87,8 @@ export function StockShareholdersAndInsidersCard({
 }: StockShareholdersAndInsidersCardProps) {
   const [profileData, setProfileData] = useState<CompanyFullProfileData | null>(initialData || null)
   const [loading, setLoading] = useState<boolean>(!initialData)
+  const [fetchError, setFetchError] = useState<string | null>(null)
+  const [retryTick, setRetryTick] = useState<number>(0)
   
   // Tab chính: Mặc định ưu tiên Giao dịch nội bộ ('trades') trước Cổ đông lớn ('shareholders')
   const [activeTab, setActiveTab] = useState<'shareholders' | 'trades'>('trades')
@@ -95,32 +99,44 @@ export function StockShareholdersAndInsidersCard({
   // Bộ lọc giao dịch nội bộ: Tất cả | Mua | Bán | Đăng ký
   const [tradeFilter, setTradeFilter] = useState<'all' | 'buy' | 'sell' | 'plan'>('all')
 
-  // Tự động nạp dữ liệu từ API nếu chưa có qua props
+  // Tự động nạp dữ liệu từ API nếu chưa có qua props (có AbortController + reset sạch khi đổi mã)
   useEffect(() => {
+    setShFilter('all')
+    setTradeFilter('all')
     if (initialData) {
       setProfileData(initialData)
       setLoading(false)
+      setFetchError(null)
       return
     }
 
-    let isMounted = true
+    const controller = new AbortController()
+    setProfileData(null)
     setLoading(true)
-    fetch(`/api/stock/${encodeURIComponent(symbol)}/profile`)
-      .then((r) => r.json())
+    setFetchError(null)
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/profile`, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
       .then((res) => {
-        if (isMounted && res?.data) {
+        if (!controller.signal.aborted && res?.data) {
           setProfileData(res.data)
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
+        console.error('[StockShareholdersAndInsidersCard] Lỗi tải dữ liệu:', err)
+        setFetchError('Không thể tải dữ liệu cổ đông & giao dịch nội bộ.')
+      })
       .finally(() => {
-        if (isMounted) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       })
 
     return () => {
-      isMounted = false
+      controller.abort()
     }
-  }, [symbol, initialData])
+  }, [symbol, initialData, retryTick])
 
   // 1. Phân loại danh sách cổ đông
   const rawShareholders = profileData?.ownership?.shareholders || []
@@ -134,10 +150,11 @@ export function StockShareholdersAndInsidersCard({
     })
   }, [rawShareholders, shFilter])
 
-  // Tính toán tỷ trọng các nhóm cổ đông quan trọng
+  // Tính toán tỷ trọng các nhóm cổ đông quan trọng (tránh trừ đúp tổ chức nước ngoài 2 lần)
   const ownershipGroups = useMemo(() => {
     const foreign = profileData?.ownership?.foreign ?? 0
     const state = profileData?.ownership?.state ?? 0
+    const reportedOther = profileData?.ownership?.other
 
     let leadershipRate = 0
     let orgRate = 0
@@ -150,11 +167,15 @@ export function StockShareholdersAndInsidersCard({
       }
     }
 
-    // Làm tròn 2 chữ số
     const roundedLead = Math.min(100, Math.round(leadershipRate * 100) / 100)
     const roundedOrg = Math.min(100, Math.round(orgRate * 100) / 100)
-    const roundedForeign = Math.round(foreign * 100) / 100
-    const otherRate = Math.max(0, Math.round((100 - (roundedLead + roundedOrg + roundedForeign)) * 100) / 100)
+    const roundedForeign = Math.min(100, Math.round(foreign * 100) / 100)
+    // Không trừ đúp foreign vào (lead + org) vì quỹ ngoại đã nằm trong orgRate
+    const totalMajor = Math.min(100, roundedLead + roundedOrg)
+    const otherRate =
+      reportedOther != null && reportedOther >= 0 && reportedOther <= 100
+        ? Math.round(reportedOther * 100) / 100
+        : Math.max(0, Math.round((100 - totalMajor) * 100) / 100)
 
     return {
       leadershipRate: roundedLead > 0 ? roundedLead : (state > 0 ? state : 0),
@@ -358,6 +379,19 @@ export function StockShareholdersAndInsidersCard({
         <div className="flex-1 flex flex-col items-center justify-center p-8 space-y-3">
           <div className="size-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           <p className="text-xs text-muted-foreground">Đang tải danh sách cổ đông & giao dịch {symbol}...</p>
+        </div>
+      ) : fetchError ? (
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2.5">
+          <AlertCircle className="size-8 text-rose-400" />
+          <p className="text-xs font-semibold text-foreground">{fetchError}</p>
+          <button
+            type="button"
+            onClick={() => setRetryTick((t) => t + 1)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="size-3.5" />
+            Thử lại
+          </button>
         </div>
       ) : activeTab === 'shareholders' ? (
         /* ══════════════════════════════════════════════════════════ */
@@ -609,8 +643,15 @@ export function StockShareholdersAndInsidersCard({
                         {/* Loại giao dịch */}
                         <td className="py-2 px-1.5 text-center align-middle whitespace-nowrap">
                           {isPlan ? (
-                            <span className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-amber-400">
-                              Đăng ký
+                            <span
+                              className={cn(
+                                'inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase',
+                                isBuy
+                                  ? 'border-amber-500/40 bg-emerald-500/12 text-emerald-300'
+                                  : 'border-amber-500/40 bg-rose-500/12 text-rose-300'
+                              )}
+                            >
+                              {isBuy ? 'ĐK MUA' : 'ĐK BÁN'}
                             </span>
                           ) : isBuy ? (
                             <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-emerald-400">
@@ -630,10 +671,12 @@ export function StockShareholdersAndInsidersCard({
                           </span>
                         </td>
 
-                        {/* Tỷ lệ sau GD */}
+                        {/* Tỷ lệ sau GD (ownershipRate đã ở đơn vị %, không nhân 100) */}
                         <td className="py-2 px-2.5 font-mono text-[11.5px] text-muted-foreground whitespace-nowrap text-right align-middle">
                           {t.ownershipRate != null && t.ownershipRate > 0 ? (
-                            <span>{t.ownershipRate < 1 ? (t.ownershipRate * 100).toFixed(2) : t.ownershipRate.toFixed(2)}%</span>
+                            <span title={t.volumeAfter ? `${fmtNum(t.volumeAfter)} CP` : undefined}>
+                              {t.ownershipRate < 0.01 ? t.ownershipRate.toFixed(3) : t.ownershipRate.toFixed(2)}%
+                            </span>
                           ) : t.volumeAfter != null && t.volumeAfter > 0 ? (
                             <span title={`${fmtNum(t.volumeAfter)} CP`}>{fmtNum(t.volumeAfter)}</span>
                           ) : t.volumeAfter === 0 || t.ownershipRate === 0 ? (

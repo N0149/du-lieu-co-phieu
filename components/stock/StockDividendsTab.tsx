@@ -103,6 +103,15 @@ function normalizeStockPct(val: number | null | undefined): number {
   return val <= 1 ? Math.round(val * 100) : Math.round(val)
 }
 
+function formatDateVn(dStr: string | null | undefined): string {
+  if (!dStr || dStr === '—') return '—'
+  const clean = dStr.trim()
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(clean)) return clean
+  const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`
+  return clean
+}
+
 export function StockDividendsTab({
   symbol,
   companyName,
@@ -280,7 +289,7 @@ export function StockDividendsTab({
       return {
         badge: 'Cổ tức Tiền mặt Hấp dẫn',
         badgeColor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        desc: `Tỷ suất cổ tức ${dy.toFixed(1)}% vượt trội so với lãi suất tiết kiệm ngân hàng (~5.0%/năm). Dòng tiền chi trả dồi dào, phù hợp trường phái phòng thủ tích sản.`,
+        desc: `Tỷ suất cổ tức ${dy.toFixed(1)}% vượt trội so với lãi suất tiết kiệm ngân hàng (~5.2%/năm). Dòng tiền chi trả dồi dào, phù hợp trường phái phòng thủ tích sản.`,
       }
     }
     return {
@@ -561,7 +570,7 @@ export function StockDividendsTab({
                       >
                         {/* Ngày GD KHQ */}
                         <td className="py-2.5 px-3 font-mono text-[11.5px] font-medium text-foreground/85 whitespace-nowrap align-middle">
-                          {evt.date}
+                          {formatDateVn(evt.date)}
                         </td>
 
                         {/* Sự kiện (Tự xuống dòng nếu quá dài, không đẩy mất cột Thực hiện) */}
@@ -587,7 +596,7 @@ export function StockDividendsTab({
                         {/* Ngày thực hiện (luôn hiển thị trọn vẹn bên phải) */}
                         <td className="py-2.5 px-3 font-mono text-[11.5px] font-medium text-muted-foreground whitespace-nowrap text-right align-middle">
                           {evt.execDate !== '—' ? (
-                            <span className="text-foreground/85">{evt.execDate}</span>
+                            <span className="text-foreground/85">{formatDateVn(evt.execDate)}</span>
                           ) : (
                             <span className="text-muted-foreground/40">—</span>
                           )}

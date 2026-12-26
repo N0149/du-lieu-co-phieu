@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { createLiveJsonReader } from '@/lib/live-json-cache'
 import { getAllStocks } from '@/lib/longlivestock'
 import { getPeersComparisonData, type PeerMetricItem } from '@/lib/peers-service'
@@ -87,8 +89,9 @@ export interface CompareStockItem {
   price: number | null // k VND
   marketCap: number | null // Tỷ VND
   pe: number | null
-  peAdjusted: number | null // P/E Thực (sau Quỹ KTPL)
-  ktplRate: number | null // % Quỹ KTPL
+  peAdjusted: number | null // P/E Thực (sau Quỹ KTPL - VIP only)
+  ktplRate: number | null // % Quỹ KTPL (VIP only)
+  hasKtplInfo: boolean // true nếu doanh nghiệp có dữ liệu KTPL (để UI hiện khóa VIP chuẩn)
   pb: number | null
   eps: number | null // VND
   bvps: number | null // VND
@@ -138,17 +141,8 @@ export interface CompareStockItem {
 export interface ComparePriceSeriesPoint {
   date: string // DD/MM/YYYY
   ymd: string // YYYY-MM-DD
-  values: Record<string, number | null> // % change rebased to 0
-  rawPrices: Record<string, number | null> // k VND
-}
-
-export interface StockComparePayload {
-  symbols: string[]
-  period: ComparePeriod
-  range: CompareRange
-  generatedAt: string
-  stocks: CompareStockItem[]
-  priceSeries: ComparePriceSeriesPoint[]
+  values: Record<string, number | null> // % change rebased to 0 (includes VNINDEX if available)
+  rawPrices: Record<string, number | null> // k VND for stocks, index points for VNINDEX
 }
 
 export interface CompareSearchOption {
@@ -156,6 +150,112 @@ export interface CompareSearchOption {
   n: string
   e: string
   s2: string
+}
+
+export interface StockComparePayload {
+  symbols: string[]
+  period: ComparePeriod
+  range: CompareRange
+  isVip: boolean
+  hasVnIndex: boolean
+  generatedAt: string
+  stocks: CompareStockItem[]
+  priceSeries: ComparePriceSeriesPoint[]
+  suggestedPeers: CompareSearchOption[]
+}
+
+const VNINDEX_CACHE_PATH = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'price_history',
+  '_VNINDEX.json'
+)
+let vnIndexRamCache: { points: DailyPricePoint[]; expiresAt: number } | null = null
+let vnIndexFailCooldownUntil = 0
+
+async function getVnIndexDailyPoints(): Promise<DailyPricePoint[]> {
+  const now = Date.now()
+  if (vnIndexRamCache && vnIndexRamCache.expiresAt > now) {
+    return vnIndexRamCache.points
+  }
+
+  let diskPoints: DailyPricePoint[] = []
+  let diskUpdatedMs = 0
+  if (fs.existsSync(VNINDEX_CACHE_PATH)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(VNINDEX_CACHE_PATH, 'utf-8'))
+      if (Array.isArray(parsed?.points) && parsed.points.length > 0) {
+        diskPoints = parsed.points
+        diskUpdatedMs = parsed.updatedAt ? Date.parse(parsed.updatedAt) || 0 : 0
+      }
+    } catch {
+      // ignore corrupted disk cache
+    }
+  }
+
+  // Nếu đĩa mới cập nhật trong 6 giờ gần nhất, dùng luôn 0ms
+  if (diskPoints.length > 100 && now - diskUpdatedMs < 6 * 3600 * 1000) {
+    vnIndexRamCache = { points: diskPoints, expiresAt: now + 30 * 60 * 1000 }
+    return diskPoints
+  }
+
+  if (now < vnIndexFailCooldownUntil && diskPoints.length > 0) {
+    return diskPoints
+  }
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 2500)
+  try {
+    const to = Math.floor(now / 1000)
+    const from = to - 365 * 6 * 86400
+    const url = `https://services.entrade.com.vn/chart-api/v2/ohlcs/index?symbol=VNINDEX&resolution=1D&from=${from}&to=${to}`
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+    if (res.ok) {
+      const d = await res.json()
+      const ts: number[] = Array.isArray(d?.t) ? d.t : []
+      const cs: number[] = Array.isArray(d?.c) ? d.c : []
+      if (ts.length > 50 && ts.length === cs.length) {
+        const pts: DailyPricePoint[] = []
+        for (let i = 0; i < ts.length; i++) {
+          const t = Number(ts[i])
+          const c = Number(cs[i])
+          if (!Number.isFinite(t) || !Number.isFinite(c) || c <= 0) continue
+          const dt = new Date(t * 1000)
+          const dd = String(dt.getUTCDate()).padStart(2, '0')
+          const mm = String(dt.getUTCMonth() + 1).padStart(2, '0')
+          const yy = dt.getUTCFullYear()
+          pts.push({ time: t, date: `${dd}/${mm}/${yy}`, close: Number(c.toFixed(2)) })
+        }
+        if (pts.length > 50) {
+          vnIndexRamCache = { points: pts, expiresAt: now + 30 * 60 * 1000 }
+          try {
+            fs.mkdirSync(path.dirname(VNINDEX_CACHE_PATH), { recursive: true })
+            fs.writeFileSync(
+              VNINDEX_CACHE_PATH,
+              JSON.stringify({ symbol: 'VNINDEX', updatedAt: new Date(now).toISOString(), points: pts })
+            )
+          } catch {
+            // ignore read-only disk
+          }
+          return pts
+        }
+      }
+    }
+    vnIndexFailCooldownUntil = now + 5 * 60 * 1000
+  } catch {
+    vnIndexFailCooldownUntil = now + 5 * 60 * 1000
+  } finally {
+    clearTimeout(timer)
+  }
+
+  if (diskPoints.length > 0) {
+    vnIndexRamCache = { points: diskPoints, expiresAt: now + 10 * 60 * 1000 }
+  }
+  return diskPoints
 }
 
 function getScreenerMap(): Map<string, ScreenerSnapshotRow> {
@@ -181,6 +281,18 @@ export function getCompareSearchOptions(): CompareSearchOption[] {
 
 function clamp(v: number, min = 0, max = 100): number {
   return Math.max(min, Math.min(max, Math.round(v)))
+}
+
+function weightedAverage(entries: Array<[number | null, number]>, fallback: number): number {
+  let sum = 0
+  let weight = 0
+  for (const [val, w] of entries) {
+    if (val != null && Number.isFinite(val)) {
+      sum += val * w
+      weight += w
+    }
+  }
+  return weight > 0 ? clamp(sum / weight) : fallback
 }
 
 function parseDmyToYmd(dmy: string): string | null {
@@ -214,7 +326,6 @@ function computeYoY(
   period: ComparePeriod
 ): number | null {
   if (!history || history.length < 2) return null
-  // history in peers-service is chronological (oldest -> newest)
   const latestIdx = history.length - 1
   const prevIdx = period === 'annual' ? latestIdx - 1 : latestIdx - 4
   if (prevIdx < 0) return null
@@ -225,10 +336,10 @@ function computeYoY(
   return Number((((cur - prev) / Math.abs(prev)) * 100).toFixed(1))
 }
 
-function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadarScores {
-  // 1. Valuation (lower P/E thực & P/B = higher score)
-  const peUse = item.peAdjusted != null && item.peAdjusted > 0 ? item.peAdjusted : item.pe
-  let peScore = 45
+function computeRadarScores(item: Omit<CompareStockItem, 'radar'>, isVip: boolean): CompareRadarScores {
+  // 1. Valuation: chỉ dùng peAdjusted khi isVip=true (không rò rỉ dữ liệu VIP qua điểm số)
+  const peUse = isVip && item.peAdjusted != null && item.peAdjusted > 0 ? item.peAdjusted : item.pe
+  let peScore: number | null = null
   if (peUse != null && peUse > 0) {
     if (peUse <= 8) peScore = 95
     else if (peUse <= 12) peScore = 82
@@ -237,9 +348,10 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     else if (peUse <= 30) peScore = 35
     else peScore = 20
   } else if (peUse != null && peUse < 0) {
-    peScore = 12
+    peScore = 10
   }
-  let pbScore = 45
+
+  let pbScore: number | null = null
   if (item.pb != null && item.pb > 0) {
     if (item.pb <= 1.0) pbScore = 92
     else if (item.pb <= 1.6) pbScore = 78
@@ -247,10 +359,16 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     else if (item.pb <= 4.0) pbScore = 42
     else pbScore = 22
   }
-  const valuation = clamp(peScore * 0.65 + pbScore * 0.35)
+  const valuation = weightedAverage(
+    [
+      [peScore, 0.65],
+      [pbScore, 0.35],
+    ],
+    28
+  )
 
-  // 2. Profitability (ROE + Net Margin)
-  let roeScore = 40
+  // 2. Profitability (ROE + Net Margin — không thưởng điểm cao khi null)
+  let roeScore: number | null = null
   if (item.roe != null) {
     if (item.roe >= 22) roeScore = 95
     else if (item.roe >= 16) roeScore = 82
@@ -259,7 +377,7 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     else if (item.roe >= 0) roeScore = 30
     else roeScore = 10
   }
-  let nmScore = 45
+  let nmScore: number | null = null
   if (item.netMargin != null) {
     if (item.netMargin >= 20) nmScore = 92
     else if (item.netMargin >= 12) nmScore = 76
@@ -267,11 +385,17 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     else if (item.netMargin >= 0) nmScore = 36
     else nmScore = 10
   }
-  const profitability = clamp(roeScore * 0.65 + nmScore * 0.35)
+  const profitability = weightedAverage(
+    [
+      [roeScore, 0.65],
+      [nmScore, 0.35],
+    ],
+    28
+  )
 
   // 3. Growth (Revenue YoY + Net Profit YoY)
-  const scoreGrowthVal = (g: number | null) => {
-    if (g == null) return 45
+  const scoreGrowthVal = (g: number | null): number | null => {
+    if (g == null) return null
     if (g >= 35) return 95
     if (g >= 20) return 82
     if (g >= 10) return 68
@@ -279,15 +403,17 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     if (g >= -15) return 32
     return 15
   }
-  const growth = clamp(
-    scoreGrowthVal(item.revenueGrowthYoY) * 0.45 + scoreGrowthVal(item.netProfitGrowthYoY) * 0.55
+  const growth = weightedAverage(
+    [
+      [scoreGrowthVal(item.revenueGrowthYoY), 0.45],
+      [scoreGrowthVal(item.netProfitGrowthYoY), 0.55],
+    ],
+    30
   )
 
-  // 4. Financial Health (Equity/Assets & Debt/Equity; banks naturally have higher leverage)
-  const isFinancial = /ngân hàng|bảo hiểm|tài chính|chứng khoán/i.test(
-    `${item.sector} ${item.icbL2}`
-  )
-  let health = 55
+  // 4. Financial Health (Ngân hàng/Tài chính đo bằng VCSH/Tổng tài sản; Phi tài chính đo bằng Nợ/VCSH)
+  const isFinancial = /ngân hàng|bảo hiểm|tài chính|chứng khoán/i.test(`${item.sector} ${item.icbL2}`)
+  let health = 32
   if (isFinancial) {
     if (item.equityToAssets != null) {
       if (item.equityToAssets >= 12) health = 88
@@ -305,7 +431,7 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
 
   // 5. Dividend & Price Momentum
   const dyVal = item.dy3yAvg ?? item.dy
-  let dyScore = 35
+  let dyScore: number | null = null
   if (dyVal != null) {
     if (dyVal >= 7) dyScore = 95
     else if (dyVal >= 5) dyScore = 82
@@ -313,7 +439,7 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     else if (dyVal > 0) dyScore = 48
     else dyScore = 25
   }
-  let momScore = 50
+  let momScore: number | null = null
   if (item.change1y != null) {
     if (item.change1y >= 40) momScore = 92
     else if (item.change1y >= 15) momScore = 76
@@ -321,7 +447,13 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
     else if (item.change1y >= -15) momScore = 38
     else momScore = 20
   }
-  const dividend = clamp(dyScore * 0.6 + momScore * 0.4)
+  const dividend = weightedAverage(
+    [
+      [dyScore, 0.6],
+      [momScore, 0.4],
+    ],
+    30
+  )
 
   const overall = clamp(
     valuation * 0.25 + profitability * 0.25 + growth * 0.2 + health * 0.15 + dividend * 0.15
@@ -333,33 +465,45 @@ function computeRadarScores(item: Omit<CompareStockItem, 'radar'>): CompareRadar
 function buildRebasedPriceSeries(
   symbols: string[],
   historiesBySymbol: Map<string, DailyPricePoint[]>,
+  vnIndexPoints: DailyPricePoint[],
   range: CompareRange
-): ComparePriceSeriesPoint[] {
+): { series: ComparePriceSeriesPoint[]; hasVnIndex: boolean } {
   const { days } = rangeToYearsAndDays(range)
   const cutoffMs = Date.now() - days * 86400 * 1000
   const cutoffYmd = new Date(cutoffMs).toISOString().slice(0, 10)
 
-  // Map each symbol's points by YYYY-MM-DD (price in k VND)
-  const mapBySymbol = new Map<string, Map<string, { date: string; closeK: number }>>()
+  const mapBySymbol = new Map<string, Map<string, { date: string; closeVal: number }>>()
   const allDates = new Set<string>()
 
   for (const sym of symbols) {
     const pts = historiesBySymbol.get(sym) || []
-    const m = new Map<string, { date: string; closeK: number }>()
+    const m = new Map<string, { date: string; closeVal: number }>()
     for (const pt of pts) {
       const ymd = parseDmyToYmd(pt.date)
       if (!ymd || ymd < cutoffYmd || !Number.isFinite(pt.close) || pt.close <= 0) continue
       const closeK = pt.close > 1000 ? Number((pt.close / 1000).toFixed(2)) : Number(pt.close.toFixed(2))
-      m.set(ymd, { date: pt.date, closeK })
+      m.set(ymd, { date: pt.date, closeVal: closeK })
       allDates.add(ymd)
     }
     mapBySymbol.set(sym, m)
   }
 
-  const sortedYmds = Array.from(allDates).sort()
-  if (sortedYmds.length === 0) return []
+  // Nạp chuỗi VN-Index (điểm số thực, KHÔNG chia 1000!)
+  const vniMap = new Map<string, { date: string; closeVal: number }>()
+  for (const pt of vnIndexPoints) {
+    const ymd = parseDmyToYmd(pt.date)
+    if (!ymd || ymd < cutoffYmd || !Number.isFinite(pt.close) || pt.close <= 0) continue
+    vniMap.set(ymd, { date: pt.date, closeVal: Number(pt.close.toFixed(2)) })
+  }
+  const hasVnIndex = vniMap.size > 10
+  if (hasVnIndex) {
+    mapBySymbol.set('VNINDEX', vniMap)
+  }
 
-  // Forward-fill missing trading days & rebase each ticker to its first available price in range
+  const sortedYmds = Array.from(allDates).sort()
+  if (sortedYmds.length === 0) return { series: [], hasVnIndex: false }
+
+  const trackKeys = hasVnIndex ? [...symbols, 'VNINDEX'] : [...symbols]
   const basePrice = new Map<string, number>()
   const lastKnown = new Map<string, number>()
   const series: ComparePriceSeriesPoint[] = []
@@ -370,48 +514,54 @@ function buildRebasedPriceSeries(
     const values: Record<string, number | null> = {}
     const rawPrices: Record<string, number | null> = {}
 
-    for (const sym of symbols) {
-      const found = mapBySymbol.get(sym)?.get(ymd)
+    for (const key of trackKeys) {
+      const found = mapBySymbol.get(key)?.get(ymd)
       if (found) {
-        lastKnown.set(sym, found.closeK)
-        if (!basePrice.has(sym)) {
-          basePrice.set(sym, found.closeK)
+        lastKnown.set(key, found.closeVal)
+        if (!basePrice.has(key)) {
+          basePrice.set(key, found.closeVal)
         }
       }
-      const cur = lastKnown.get(sym) ?? null
-      const base = basePrice.get(sym) ?? null
-      rawPrices[sym] = cur
+      const cur = lastKnown.get(key) ?? null
+      const base = basePrice.get(key) ?? null
+      rawPrices[key] = cur
       if (cur != null && base != null && base > 0) {
-        values[sym] = Number((((cur - base) / base) * 100).toFixed(2))
+        values[key] = Number((((cur - base) / base) * 100).toFixed(2))
       } else {
-        values[sym] = null
+        values[key] = null
       }
     }
 
     series.push({ date: dmy, ymd, values, rawPrices })
   }
 
-  // Downsample to max ~140 points for crisp SVG rendering and fast payload
   const maxPts = 140
-  if (series.length <= maxPts) return series
+  if (series.length <= maxPts) return { series, hasVnIndex }
   const sampled: ComparePriceSeriesPoint[] = []
   const step = (series.length - 1) / (maxPts - 1)
   for (let i = 0; i < maxPts; i++) {
     sampled.push(series[Math.round(i * step)])
   }
-  return sampled
+  return { series: sampled, hasVnIndex }
 }
 
 export async function getStockComparePayload(
   rawSymbols: string[],
   period: ComparePeriod = 'annual',
-  range: CompareRange = '1y'
+  range: CompareRange = '1y',
+  options?: { isVip?: boolean }
 ): Promise<StockComparePayload> {
+  const isVip = Boolean(options?.isVip)
+  const screenerMap = getScreenerMap()
+  const allManifest = getAllStocks()
+  const manifestMap = new Map(allManifest.map((s) => [s.t.toUpperCase(), s]))
+
+  // Lọc chỉ giữ các mã cổ phiếu THỰC TẾ có trong hệ thống (tránh tạo cột rỗng ảo như ABCXYZ)
   const symbols = Array.from(
     new Set(
       rawSymbols
         .map((s) => s.trim().toUpperCase())
-        .filter((s) => /^[A-Z0-9]{2,6}$/.test(s))
+        .filter((s) => /^[A-Z0-9]{2,6}$/.test(s) && (manifestMap.has(s) || screenerMap.has(s)))
     )
   ).slice(0, 4)
 
@@ -420,18 +570,18 @@ export async function getStockComparePayload(
       symbols: [],
       period,
       range,
+      isVip,
+      hasVnIndex: false,
       generatedAt: new Date().toISOString(),
       stocks: [],
       priceSeries: [],
+      suggestedPeers: [],
     }
   }
 
-  const screenerMap = getScreenerMap()
-  const allManifest = getAllStocks()
-  const manifestMap = new Map(allManifest.map((s) => [s.t.toUpperCase(), s]))
   const { years } = rangeToYearsAndDays(range)
 
-  const [peersList, priceHistories] = await Promise.all([
+  const [peersList, priceHistories, vnIndexPoints] = await Promise.all([
     getPeersComparisonData(symbols, period),
     Promise.all(
       symbols.map(async (sym) => {
@@ -443,6 +593,7 @@ export async function getStockComparePayload(
         }
       })
     ),
+    getVnIndexDailyPoints(),
   ])
 
   const peerBySym = new Map<string, PeerMetricItem>(
@@ -471,6 +622,10 @@ export async function getStockComparePayload(
     const revenueGrowthYoY = computeYoY(peerHistory, 'revenue', period)
     const netProfitGrowthYoY = computeYoY(peerHistory, 'netProfit', period)
 
+    const rawKtpl = scr?.ktplRate ?? null
+    const rawPeAdj = scr?.peAdjusted ?? null
+    const hasKtplInfo = rawKtpl != null
+
     const baseItem: Omit<CompareStockItem, 'radar'> = {
       ticker: sym,
       name: scr?.name || peer?.name || man?.n || sym,
@@ -484,8 +639,9 @@ export async function getStockComparePayload(
       price: scr?.price ?? man?.px ?? peer?.price ?? null,
       marketCap: scr?.marketCap ?? man?.cap ?? peer?.marketCap ?? null,
       pe: scr?.pe ?? man?.pe ?? peer?.pe ?? null,
-      peAdjusted: scr?.peAdjusted ?? null,
-      ktplRate: scr?.ktplRate ?? null,
+      peAdjusted: isVip ? rawPeAdj : null,
+      ktplRate: isVip ? rawKtpl : null,
+      hasKtplInfo,
       pb: scr?.pb ?? man?.pb ?? peer?.pb ?? null,
       eps: scr?.eps ?? null,
       bvps: scr?.bvps ?? null,
@@ -539,18 +695,47 @@ export async function getStockComparePayload(
 
     return {
       ...baseItem,
-      radar: computeRadarScores(baseItem),
+      radar: computeRadarScores(baseItem, isVip),
     }
   })
 
-  const priceSeries = buildRebasedPriceSeries(symbols, historiesBySymbol, range)
+  // Gợi ý nhanh tối đa 6 đối thủ cùng ngành ICB L2 (xếp theo vốn hóa giảm dần)
+  const selectedSet = new Set(symbols)
+  const primaryIcb = stocks[0]?.icbL2 || ''
+  const primarySector = stocks[0]?.sector || ''
+  const suggestedPeers: CompareSearchOption[] = allManifest
+    .filter((m) => {
+      const sym = m.t.toUpperCase()
+      if (selectedSet.has(sym)) return false
+      if (primaryIcb && primaryIcb !== 'Khác' && (m.s2 || m.g) === primaryIcb) return true
+      if (primarySector && primarySector !== 'Khác' && m.s === primarySector) return true
+      return false
+    })
+    .sort((a, b) => (b.cap || 0) - (a.cap || 0))
+    .slice(0, 6)
+    .map((m) => ({
+      t: m.t,
+      n: m.n,
+      e: m.e,
+      s2: m.s2 || m.s || 'Khác',
+    }))
+
+  const { series: priceSeries, hasVnIndex } = buildRebasedPriceSeries(
+    symbols,
+    historiesBySymbol,
+    vnIndexPoints,
+    range
+  )
 
   return {
     symbols,
     period,
     range,
+    isVip,
+    hasVnIndex,
     generatedAt: new Date().toISOString(),
     stocks,
     priceSeries,
+    suggestedPeers,
   }
 }

@@ -45,11 +45,18 @@ function classifySectionCategory(title: string): BctnSectionCategory {
   if (
     t.includes('THÔNG ĐIỆP') ||
     t.includes('THƯ GỬI') ||
+    t.includes('THƯ NGỎ') ||
     t.includes('THÔNG TIN CHUNG') ||
+    t.includes('THÔNG TIN DOANH NGHIỆP') ||
     t.includes('GIỚI THIỆU') ||
     t.includes('TỔNG QUAN') ||
     t.includes('PHẦN MỞ ĐẦU') ||
-    t.includes('KHÁT VỌNG')
+    t.includes('KHÁT VỌNG') ||
+    t.includes('CÂU CHUYỆN') ||
+    t.includes('CHAIRMAN') ||
+    t.includes('GENERAL INFORMATION') ||
+    t.includes('OVERVIEW') ||
+    t.includes('HIGHLIGHT')
   ) {
     return 'intro'
   }
@@ -58,7 +65,9 @@ function classifySectionCategory(title: string): BctnSectionCategory {
     t.includes('SẢN XUẤT KINH DOANH') ||
     t.includes('KẾT QUẢ KINH DOANH') ||
     t.includes('DỰ ÁN') ||
-    t.includes('ĐẦU TƯ')
+    t.includes('ĐẦU TƯ') ||
+    t.includes('OPERATION') ||
+    t.includes('BUSINESS PERFORMANCE')
   ) {
     return 'operations'
   }
@@ -67,11 +76,13 @@ function classifySectionCategory(title: string): BctnSectionCategory {
     t.includes('BAN GIÁM ĐỐC') ||
     t.includes('BAN ĐIỀU HÀNH') ||
     t.includes('TỔNG GIÁM ĐỐC') ||
-    t.includes('KẾ HOẠCH PHÁT TRIỂN')
+    t.includes('KẾ HOẠCH PHÁT TRIỂN') ||
+    t.includes('MANAGEMENT') ||
+    t.includes('CEO')
   ) {
     return 'management'
   }
-  if (t.includes('HỘI ĐỒNG QUẢN TRỊ') || t.includes('HĐQT')) {
+  if (t.includes('HỘI ĐỒNG QUẢN TRỊ') || t.includes('HĐQT') || t.includes('BOARD OF DIRECTORS')) {
     return 'bod'
   }
   if (
@@ -80,7 +91,8 @@ function classifySectionCategory(title: string): BctnSectionCategory {
     t.includes('BAN KIỂM SOÁT') ||
     t.includes('ỦY BAN KIỂM TOÁN') ||
     t.includes('THÙ LAO') ||
-    t.includes('CƠ CẤU CỔ ĐÔNG')
+    t.includes('CƠ CẤU CỔ ĐÔNG') ||
+    t.includes('GOVERNANCE')
   ) {
     return 'governance'
   }
@@ -89,19 +101,34 @@ function classifySectionCategory(title: string): BctnSectionCategory {
     t.includes('MÔI TRƯỜNG') ||
     t.includes('XÃ HỘI') ||
     t.includes('ESG') ||
-    t.includes('NGƯỜI LAO ĐỘNG')
+    t.includes('NGƯỜI LAO ĐỘNG') ||
+    t.includes('SUSTAINAB')
   ) {
     return 'esg'
   }
-  if (t.includes('BÁO CÁO TÀI CHÍNH') || t.includes('TÀI CHÍNH')) {
+  if (t.includes('BÁO CÁO TÀI CHÍNH') || t.includes('TÀI CHÍNH') || t.includes('FINANCIAL')) {
     return 'financials'
   }
   return 'other'
 }
 
+function cleanBctnHeading(text: string): string {
+  return String(text || '')
+    .replace(/\*\*/g, '')
+    .replace(/\\([\-*_#])/g, '$1')
+    .replace(/\r/g, '')
+    .trim()
+}
+
 function getBctnShortTitle(title: string, index: number, category: BctnSectionCategory): string {
-  const t = title.toUpperCase()
-  if (t.includes('THÔNG ĐIỆP') || t.includes('THƯ GỬI')) return 'Thông điệp Chủ tịch'
+  const clean = cleanBctnHeading(title)
+  const t = clean.toUpperCase()
+  if (t.includes('THÔNG ĐIỆP') || t.includes('THƯ GỬI') || t.includes('THƯ NGỎ CHỦ TỊCH') || t.includes('CHAIRMAN')) {
+    return `${index}. Thông điệp Chủ tịch`
+  }
+  if (t.includes('THƯ NGỎ TỔNG GIÁM ĐỐC') || t.includes('CEO')) {
+    return `${index}. Thông điệp TGĐ`
+  }
   if (t.includes('MỤC LỤC')) return 'Mục lục'
 
   switch (category) {
@@ -120,12 +147,13 @@ function getBctnShortTitle(title: string, index: number, category: BctnSectionCa
     case 'financials':
       return `${index}. Báo cáo tài chính`
     default: {
-      const cleaned = title
+      const stripped = clean
         .replace(/^[#\s]+/, '')
-        .replace(/^(?:CHƯƠNG|PHẦN|MỤC)\s+[0-9IVXLCDM]+[.:\s]*/i, '')
-        .replace(/^[IVXLCDM0-9]+\.\s*/i, '')
+        .replace(/^(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\s+[0-9A-Z]+[.:\-–\s]*/i, '')
+        .replace(/^[IVXLCDM0-9A-F]+[.:\-–]\s*/i, '')
         .trim()
-      return `${index}. ${cleaned.slice(0, 18).trim()}`
+      const label = stripped || clean
+      return `${index}. ${label.length > 22 ? `${label.slice(0, 20).trim()}…` : label}`
     }
   }
 }
@@ -346,23 +374,34 @@ export function parseBctnMarkdown(
 ): BctnReportData {
   const lines = raw.split('\n')
 
-  // Trích xuất tiêu đề chính và phụ
+  // Trích xuất tiêu đề chính và phụ (làm sạch Markdown thô **, \-)
   let title = `${sym} - Báo Cáo Thường Niên Năm ${selectedYear}`
   let subtitle: string | undefined
 
   for (let i = 0; i < Math.min(lines.length, 12); i++) {
     const l = lines[i].trim()
     if (l.startsWith('# ') && !title.includes('BÁO CÁO THƯỜNG NIÊN')) {
-      const cleaned = l.replace(/^#\s+/, '')
+      const cleaned = cleanBctnHeading(l.replace(/^#\s+/, ''))
       if (cleaned.length > 5) title = cleaned
     } else if (l.startsWith('*(') && l.endsWith(')*')) {
-      subtitle = l.slice(2, -2).trim()
+      subtitle = cleanBctnHeading(l.slice(2, -2))
     } else if (l.startsWith('*') && l.endsWith('*') && l.length > 6 && !subtitle) {
-      subtitle = l.slice(1, -1).trim()
+      subtitle = cleanBctnHeading(l.slice(1, -1))
     }
   }
 
-  // Bóc tách phân cấp thông minh (Tier 1: `#` -> Tier 2: `##` -> Tier 3: `###`)
+  const isMetaBoilerplateHeading = (headingText: string): boolean => {
+    const up = cleanBctnHeading(headingText).toUpperCase()
+    return (
+      up === 'MỤC LỤC' ||
+      up.startsWith('MỤC LỤC ') ||
+      up === 'TABLE OF CONTENTS' ||
+      up === 'ABBREVIATIONS' ||
+      up.startsWith('CÔNG BỐ THÔNG TIN')
+    )
+  }
+
+  // Bóc tách phân cấp thông minh (Tier 1: `#` -> Tier 2: `##` -> Fallback `##` tự do -> Tier 3: `###`)
   function findTierMatches(regex: RegExp) {
     const list: { lineIndex: number; title: string }[] = []
     for (let i = 0; i < lines.length; i++) {
@@ -371,37 +410,54 @@ export function parseBctnMarkdown(
         i < 8 &&
         (l.includes('BÁO CÁO THƯỜNG NIÊN') ||
           l.includes('CÔNG TY CỔ PHẦN') ||
-          l.includes('CÔNG BỐ THÔNG TIN'))
+          l.includes('CÔNG BỐ THÔNG TIN') ||
+          l.includes('ANNUAL REPORT'))
       ) {
         continue
       }
       const m = l.match(regex)
       if (m) {
-        list.push({ lineIndex: i, title: m[1].trim() })
+        const cleanedTitle = cleanBctnHeading(m[1])
+        if (isMetaBoilerplateHeading(cleanedTitle)) continue
+        list.push({ lineIndex: i, title: cleanedTitle })
       }
     }
     return list
   }
 
-  const h1Regex =
-    /^#\s+((?:(?:CHƯƠNG|PHẦN)\s+[0-9IVXLCDM]+[.:\s]+|[IVXLCDM]+\.\s+|\d{1,2}[.:\s]+\s*[A-ZÀ-Ỹ])\s*[^\n]+|THÔNG ĐIỆP[^\n]+|THƯ GỬI[^\n]+|KHÁT VỌNG[^\n]+)/i
-  let tierMatches = findTierMatches(h1Regex)
+  const chapterPattern =
+    '(?:(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\\s+[0-9A-Z]+[.:\-–\\s]+|[IVXLCDM]+[.:\-–]\\s+|[A-F][.:\-–]\\s+|\\d{1,2}[.:\-–\\s]+\\s*[A-ZÀ-Ỹ])\\s*[^\\n]+|THÔNG ĐIỆP[^\\n]+|THƯ GỬI[^\\n]+|THƯ NGỎ[^\\n]+|KHÁT VỌNG[^\\n]+|CHAIRMAN[\x27’]S\\s+MESSAGE[^\\n]*|CEO[\x27’]S\\s+MESSAGE[^\\n]*|20\\d{2}\\s+HIGHLIGHT[^\\n]*'
 
-  if (tierMatches.length < 3) {
-    const h2Regex =
-      /^##\s+((?:(?:CHƯƠNG|PHẦN)\s+[0-9IVXLCDM]+[.:\s]+|[IVXLCDM]+\.\s+|[A-F]\.\s+|\d{1,2}[.:\s]+\s*[A-ZÀ-Ỹ])\s*[^\n]+|THÔNG ĐIỆP[^\n]+|THƯ GỬI[^\n]+|KHÁT VỌNG[^\n]+)/i
-    const h2Matches = findTierMatches(h2Regex)
-    if (h2Matches.length >= 3) {
-      tierMatches = h2Matches
-    }
-  }
+  const h1Regex = new RegExp(`^#\\s+(?:\\*\\*)?(${chapterPattern})`, 'i')
+  const h2Regex = new RegExp(`^##\\s+(?:\\*\\*)?(${chapterPattern})`, 'i')
+  const h3Regex = new RegExp(`^###\\s+(?:\\*\\*)?((?:(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\\s+[0-9A-Z]+[.:\-–\\s]+|[IVXLCDM]+[.:\-–]\\s+|[A-F][.:\-–]\\s+|\\d{1,2}[.:\-–\\s]+\\s*[A-ZÀ-Ỹ])\\s*[^\\n]+)`, 'i')
 
-  if (tierMatches.length < 3) {
-    const h3Regex =
-      /^###\s+((?:(?:CHƯƠNG|PHẦN)\s+[0-9IVXLCDM]+[.:\s]+|[IVXLCDM]+\.\s+|[A-F]\.\s+|\d{1,2}[.:\s]+\s*[A-ZÀ-Ỹ])\s*[^\n]+)/i
-    const h3Matches = findTierMatches(h3Regex)
-    if (h3Matches.length >= 3) {
-      tierMatches = h3Matches
+  const h1Matches = findTierMatches(h1Regex)
+  const h2Matches = findTierMatches(h2Regex)
+
+  let tierMatches: { lineIndex: number; title: string }[] = []
+
+  // Ưu tiên tier có số chương đẹp (3..14), tránh tụt xuống h3 gây xé vụn 20-30 tab (ADS, BIC, MSR...)
+  if (h1Matches.length >= 3 && h1Matches.length <= 15) {
+    tierMatches = h1Matches
+  } else if (h2Matches.length >= 3 && h2Matches.length <= 15) {
+    tierMatches = h2Matches
+  } else if (h1Matches.length >= 2) {
+    tierMatches = h1Matches
+  } else if (h2Matches.length >= 2) {
+    tierMatches = h2Matches
+  } else {
+    // Fallback cho các BCTN dùng tiêu đề `## ` không đánh số (VD: MCH)
+    const genericH2 = findTierMatches(/^##\s+(?:\*\*)?([^\n]+)/)
+    if (genericH2.length >= 2 && genericH2.length <= 16) {
+      tierMatches = genericH2
+    } else {
+      const h3Matches = findTierMatches(h3Regex)
+      if (h3Matches.length >= 2 && h3Matches.length <= 18) {
+        tierMatches = h3Matches
+      } else if (genericH2.length >= 2) {
+        tierMatches = genericH2.slice(0, 16)
+      }
     }
   }
 
@@ -421,7 +477,7 @@ export function parseBctnMarkdown(
       const introRaw = raw.slice(0, firstMatchOffset).trim()
       if (introRaw.length > 80) {
         const introHtml = formatMarkdownToHtml(introRaw)
-        const tCount = (introHtml.match(/<table/gi) || []).length
+        const tCount = (introHtml.match(/<table\b/gi) || []).length
         sections.push({
           id: 'sec-intro',
           number: 0,
@@ -443,13 +499,17 @@ export function parseBctnMarkdown(
         i + 1 < tierMatches.length
           ? lineCharStarts[tierMatches[i + 1].lineIndex]
           : raw.length
-      const sectionRaw = raw.slice(curStart, nextStart).trim()
+      const fullSlice = raw.slice(curStart, nextStart).trim()
+
+      // Bỏ dòng tiêu đề đầu chương để không bị hiển thị lặp 2 lần (đã in ở Card Header)
+      const firstLineBreak = fullSlice.indexOf('\n')
+      const bodyMarkdown = firstLineBreak !== -1 ? fullSlice.slice(firstLineBreak + 1).trim() : ''
 
       const category = classifySectionCategory(current.title)
       const secNumber = sections.length + 1
       const shortTitle = getBctnShortTitle(current.title, secNumber, category)
-      const contentHtml = formatMarkdownToHtml(sectionRaw)
-      const tableCount = (contentHtml.match(/<table/gi) || []).length
+      const contentHtml = formatMarkdownToHtml(bodyMarkdown || fullSlice)
+      const tableCount = (contentHtml.match(/<table\b/gi) || []).length
 
       sections.push({
         id: `sec-${secNumber}`,
@@ -458,15 +518,15 @@ export function parseBctnMarkdown(
         shortTitle,
         category,
         contentHtml,
-        rawMarkdown: sectionRaw,
-        hasContent: sectionRaw.length > 0,
+        rawMarkdown: bodyMarkdown || fullSlice,
+        hasContent: (bodyMarkdown || fullSlice).length > 0,
         tableCount,
       })
     }
   } else {
     // Trường hợp đặc biệt, hiển thị toàn bộ
     const fullHtml = formatMarkdownToHtml(raw)
-    const tableCount = (fullHtml.match(/<table/gi) || []).length
+    const tableCount = (fullHtml.match(/<table\b/gi) || []).length
     sections.push({
       id: 'sec-all',
       number: 1,
@@ -480,7 +540,8 @@ export function parseBctnMarkdown(
     })
   }
 
-  const totalTableCount = (raw.match(/\|[\s-:]+\|/g) || []).length
+  // Cộng tổng chính xác số thẻ <table> HTML thực tế từ các chương (tránh đếm nhầm số cột |---|)
+  const totalTableCount = sections.reduce((sum, sec) => sum + sec.tableCount, 0)
 
   return {
     ticker: sym,

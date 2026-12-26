@@ -60,41 +60,56 @@ export function StockOrderBookCard({ symbol, className }: StockOrderBookCardProp
   const [loading, setLoading] = useState<boolean>(() => !data)
   const [error, setError] = useState<string | null>(null)
   const [reloadTick, setReloadTick] = useState(0)
+  const lastSymRef = React.useRef(sym)
 
   useEffect(() => {
-    let active = true
-    const cached = clientOrderBookCache.get(sym)
+    const controller = new AbortController()
+    const isSymbolChanged = lastSymRef.current !== sym
+    if (isSymbolChanged) {
+      lastSymRef.current = sym
+      if (reloadTick !== 0) {
+        setReloadTick(0)
+      }
+    }
 
-    if (reloadTick === 0 && cached && Date.now() - cached.fetchedAt < CLIENT_CACHE_TTL_MS) {
+    const cached = clientOrderBookCache.get(sym)
+    const allowCache = isSymbolChanged || reloadTick === 0
+    if (allowCache && cached && Date.now() - cached.fetchedAt < CLIENT_CACHE_TTL_MS) {
       setData(cached.data)
       setLoading(false)
       setError(null)
-      return
+      return () => controller.abort()
+    }
+
+    if (isSymbolChanged) {
+      setData(null)
     }
 
     async function load() {
       setLoading(true)
       setError(null)
       try {
-        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/orderbook`)
+        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/orderbook`, {
+          signal: controller.signal,
+        })
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`)
         }
         const json = (await res.json()) as StockOrderBookPayload
-        if (!active) return
+        if (controller.signal.aborted) return
         clientOrderBookCache.set(sym, { data: json, fetchedAt: Date.now() })
         setData(json)
-      } catch {
-        if (!active) return
+      } catch (err: any) {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
         setError('Chưa tải được dữ liệu sổ lệnh & khớp lệnh')
       } finally {
-        if (active) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     load()
     return () => {
-      active = false
+      controller.abort()
     }
   }, [sym, reloadTick])
 

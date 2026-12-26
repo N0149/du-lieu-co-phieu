@@ -336,3 +336,299 @@ export async function fetchAndCacheCompanyReports(symbol: string): Promise<Compa
 
   return local
 }
+
+export interface AnalystConsensusSummary {
+  windowDays: number
+  totalCoveringSources: number
+  buyCount: number
+  positiveCount: number
+  holdCount: number
+  sellCount: number
+  dominantLabel: 'MUA' | 'KHẢ QUAN' | 'NẮM GIỮ' | 'BÁN' | null
+  targetPriceCount: number
+  avgTargetPrice: number | null
+  medianTargetPrice: number | null
+  minTargetPrice: number | null
+  maxTargetPrice: number | null
+  latestReportDate: string | null
+}
+
+const CANONICAL_SOURCE_MAP: Record<string, string> = {
+  BETA: 'BETA',
+  VIKKIBANKS: 'VikkiBankS',
+}
+
+export function normalizeCompanyReportSource(raw: string | null | undefined): string {
+  const trimmed = String(raw || '').trim()
+  if (!trimmed) return 'Khác'
+  return CANONICAL_SOURCE_MAP[trimmed.toUpperCase()] || trimmed
+}
+
+function getReportIdPrefix(id: string): string {
+  const m = String(id || '').match(/^([a-z]+)_/i)
+  return m ? m[1].toLowerCase() : 'num'
+}
+
+function isGenericAutoTitle(title: string): boolean {
+  const t = String(title || '').trim()
+  if (t.length < 16) return true
+  return /^[A-Z0-9]{2,5}\s*[:\-–]\s*(Khuyến nghị|Báo cáo cập nhật|Báo cáo Phân tích)/i.test(t)
+}
+
+function parseIsoDateMs(dateStr: string | null | undefined): number {
+  if (!dateStr) return 0
+  const m = String(dateStr).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return 0
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+}
+
+/**
+ * Khử trùng lặp các báo cáo bị kéo trùng giữa 2 nguồn (VD: Ruatichsan `23624` vs WiGroup `wd_27316`)
+ * cho cùng (symbol, source) trong vòng ±5 ngày. Gộp giữ lại tiêu đề hay nhất, giá mục tiêu & link PDF tốt nhất.
+ */
+export function deduplicateCompanyReports(items: CompanyReportItem[]): CompanyReportItem[] {
+  if (!items || items.length <= 1) {
+    return (items || []).map((item) => ({
+      ...item,
+      source: normalizeCompanyReportSource(item.source),
+    }))
+  }
+
+  const normalized = items.map((item) => ({
+    ...item,
+    source: normalizeCompanyReportSource(item.source),
+  }))
+
+  const sorted = [...normalized].sort((a, b) => {
+    const cmp = (b.date || '').localeCompare(a.date || '')
+    if (cmp !== 0) return cmp
+    return String(b.id || '').localeCompare(String(a.id || ''))
+  })
+
+  const kept: CompanyReportItem[] = []
+  const MAX_DIFF_MS = 5 * 24 * 60 * 60 * 1000
+
+  for (const item of sorted) {
+    const itemSym = (item.symbol || '').toUpperCase().trim()
+    const itemSrc = item.source.toUpperCase()
+    const itemMs = parseIsoDateMs(item.date)
+    const itemPrefix = getReportIdPrefix(item.id)
+
+    let merged = false
+    for (let i = 0; i < kept.length; i++) {
+      const existing = kept[i]
+      if ((existing.symbol || '').toUpperCase().trim() !== itemSym) continue
+      if (existing.source.toUpperCase() !== itemSrc) continue
+
+      const existMs = parseIsoDateMs(existing.date)
+      if (itemMs > 0 && existMs > 0 && Math.abs(existMs - itemMs) > MAX_DIFF_MS) continue
+
+      const existPrefix = getReportIdPrefix(existing.id)
+      const bothHavePrice = existing.targetPrice != null && item.targetPrice != null
+      const samePrice = bothHavePrice && Math.abs(existing.targetPrice! - item.targetPrice!) <= 100
+      const crossProvider = existPrefix !== itemPrefix
+
+      const isDuplicate =
+        (samePrice && (crossProvider || Math.abs(existMs - itemMs) <= 2 * 24 * 60 * 60 * 1000)) ||
+        (crossProvider && (!bothHavePrice || samePrice))
+
+      if (isDuplicate) {
+        const existGeneric = isGenericAutoTitle(existing.title)
+        const itemGeneric = isGenericAutoTitle(item.title)
+        const chosenTitle =
+          existGeneric && !itemGeneric
+            ? item.title
+            : !existGeneric && itemGeneric
+              ? existing.title
+              : (existing.title || '').length >= (item.title || '').length
+                ? existing.title
+                : item.title
+
+        kept[i] = {
+          ...existing,
+          title: chosenTitle,
+          recommendation: existing.recommendation || item.recommendation,
+          targetPrice: existing.targetPrice ?? item.targetPrice,
+          description:
+            (existing.description || '').length >= (item.description || '').length
+              ? existing.description
+              : item.description,
+          downloadUrl: existing.downloadUrl || item.downloadUrl,
+          pageCount: existing.pageCount || item.pageCount,
+          thumbnailUrl: existing.thumbnailUrl || item.thumbnailUrl,
+        }
+        merged = true
+        break
+      }
+    }
+
+    if (!merged) {
+      kept.push(item)
+    }
+  }
+
+  return kept
+}
+
+function classifyRecommendationBucket(rec: string | null | undefined): 'buy' | 'positive' | 'hold' | 'sell' | null {
+  const u = (rec || '').trim().toUpperCase()
+  if (!u) return null
+  if (
+    u === 'MUA' ||
+    u === 'MUA MẠNH' ||
+    u === 'BUY' ||
+    u === 'OUTPERFORM' ||
+    u === 'CHỜ MUA' ||
+    u.startsWith('MUA ')
+  ) {
+    return 'buy'
+  }
+  if (
+    u === 'KHẢ QUAN' ||
+    u === 'TÍCH CỰC' ||
+    u === 'TĂNG TỶ TRỌNG' ||
+    u === 'TÍCH LŨY' ||
+    u === 'TÍCH LUỸ' ||
+    u === 'ACCUMULATE'
+  ) {
+    return 'positive'
+  }
+  if (
+    u === 'BÁN' ||
+    u === 'GIẢM TỶ TRỌNG' ||
+    u === 'KÉM KHẢ QUAN' ||
+    u === 'UNDERPERFORM' ||
+    u === 'SELL'
+  ) {
+    return 'sell'
+  }
+  if (
+    u === 'NẮM GIỮ' ||
+    u === 'GIỮ' ||
+    u === 'TRUNG LẬP' ||
+    u === 'PHÙ HỢP THỊ TRƯỜNG' ||
+    u === 'NEUTRAL' ||
+    u === 'HOLD' ||
+    u === 'THEO DÕI'
+  ) {
+    return 'hold'
+  }
+  return null
+}
+
+/**
+ * Tổng hợp Đồng thuận Khuyến nghị & Giá mục tiêu CTCK trong 180 ngày gần nhất (fallback 365 ngày).
+ * Chỉ lấy 1 báo cáo mới nhất của mỗi CTCK có khuyến nghị/giá mục tiêu để không bao giờ đếm đúp.
+ */
+export function computeAnalystConsensus(items: CompanyReportItem[]): AnalystConsensusSummary | null {
+  if (!items || items.length === 0) return null
+
+  const sorted = [...items].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  const newestMs = parseIsoDateMs(sorted[0]?.date)
+  const referenceMs = Math.max(Date.now(), newestMs)
+
+  const buildForWindow = (windowDays: number): AnalystConsensusSummary | null => {
+    const cutoffMs = referenceMs - windowDays * 24 * 60 * 60 * 1000
+    const latestBySource = new Map<string, CompanyReportItem>()
+
+    for (const r of sorted) {
+      const ms = parseIsoDateMs(r.date)
+      if (ms > 0 && ms < cutoffMs) continue
+      const bucket = classifyRecommendationBucket(r.recommendation)
+      const hasPrice = r.targetPrice != null && r.targetPrice > 0
+      if (!bucket && !hasPrice) continue
+
+      const srcKey = normalizeCompanyReportSource(r.source).toUpperCase()
+      const prev = latestBySource.get(srcKey)
+      if (!prev) {
+        latestBySource.set(srcKey, r)
+      } else if (prev.targetPrice == null && hasPrice) {
+        // Nếu báo cáo mới nhất của CTCK chưa ghi giá mục tiêu, bổ sung từ báo cáo liền trước trong cửa sổ
+        latestBySource.set(srcKey, {
+          ...prev,
+          targetPrice: r.targetPrice,
+          recommendation: prev.recommendation || r.recommendation,
+        })
+      }
+    }
+
+    if (latestBySource.size === 0) return null
+
+    let buyCount = 0
+    let positiveCount = 0
+    let holdCount = 0
+    let sellCount = 0
+    const prices: number[] = []
+    let latestDate: string | null = null
+
+    for (const r of latestBySource.values()) {
+      const bucket = classifyRecommendationBucket(r.recommendation)
+      if (bucket === 'buy') buyCount++
+      else if (bucket === 'positive') positiveCount++
+      else if (bucket === 'hold') holdCount++
+      else if (bucket === 'sell') sellCount++
+
+      if (r.targetPrice != null && r.targetPrice > 0) {
+        prices.push(r.targetPrice)
+      }
+      if (!latestDate || (r.date || '') > latestDate) {
+        latestDate = r.date || latestDate
+      }
+    }
+
+    prices.sort((a, b) => a - b)
+    const targetPriceCount = prices.length
+    const avgTargetPrice =
+      targetPriceCount > 0 ? Math.round(prices.reduce((acc, p) => acc + p, 0) / targetPriceCount) : null
+    const medianTargetPrice =
+      targetPriceCount > 0
+        ? targetPriceCount % 2 === 1
+          ? prices[Math.floor(targetPriceCount / 2)]
+          : Math.round((prices[targetPriceCount / 2 - 1] + prices[targetPriceCount / 2]) / 2)
+        : null
+    const minTargetPrice = targetPriceCount > 0 ? prices[0] : null
+    const maxTargetPrice = targetPriceCount > 0 ? prices[targetPriceCount - 1] : null
+
+    const totalRecs = buyCount + positiveCount + holdCount + sellCount
+    let dominantLabel: AnalystConsensusSummary['dominantLabel'] = null
+    if (totalRecs > 0) {
+      const pairs: Array<[AnalystConsensusSummary['dominantLabel'], number]> = [
+        ['MUA', buyCount],
+        ['KHẢ QUAN', positiveCount],
+        ['NẮM GIỮ', holdCount],
+        ['BÁN', sellCount],
+      ]
+      pairs.sort((a, b) => b[1] - a[1])
+      dominantLabel = pairs[0][0]
+    }
+
+    return {
+      windowDays,
+      totalCoveringSources: latestBySource.size,
+      buyCount,
+      positiveCount,
+      holdCount,
+      sellCount,
+      dominantLabel,
+      targetPriceCount,
+      avgTargetPrice,
+      medianTargetPrice,
+      minTargetPrice,
+      maxTargetPrice,
+      latestReportDate: latestDate ? formatDisplayDate(latestDate) : null,
+    }
+  }
+
+  return buildForWindow(180) || buildForWindow(365)
+}
+
+export function getDeduplicatedCompanyReportsForSymbol(symbol: string): CompanyReportItem[] {
+  const ticker = symbol.toUpperCase().trim()
+  if (!ticker) return []
+  const local = getLocalCompanyReports(ticker) || []
+  return deduplicateCompanyReports(local)
+}
+
+export function getCompanyReportCountForSymbol(symbol: string): number {
+  return getDeduplicatedCompanyReportsForSymbol(symbol).length
+}

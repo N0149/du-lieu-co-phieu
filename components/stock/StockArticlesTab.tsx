@@ -22,8 +22,11 @@ import {
   Send,
   Trash2,
   LogIn,
+  AlertCircle,
+  RotateCcw,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { removeVietnameseAccents } from '@/lib/stock-utils'
 import type { CompanyArticleItem, StockArticlesPayload } from '@/lib/stock-articles-service'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/use-auth'
@@ -85,6 +88,10 @@ function ArticleThumbnail({
   onClick?: () => void
 }) {
   const [hasError, setHasError] = useState(false)
+
+  useEffect(() => {
+    setHasError(false)
+  }, [imageUrl])
 
   if (imageUrl && !hasError) {
     return (
@@ -156,43 +163,68 @@ export function StockArticlesTab({
   const [comments, setComments] = useState<ArticleCommentItem[]>([])
   const [loadingComments, setLoadingComments] = useState(false)
   const [commentText, setCommentText] = useState('')
+  const [commentError, setCommentError] = useState<string | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [submittingComment, setSubmittingComment] = useState(false)
   const commentInputRef = useRef<HTMLTextAreaElement>(null)
   const [articlesData, setArticlesData] = useState<StockArticlesPayload | null>(initialArticles || null)
   const [isLoading, setIsLoading] = useState(!initialArticles || initialArticles.items.length === 0)
+  const [fetchError, setFetchError] = useState<string | null>(null)
+  const [retryTick, setRetryTick] = useState(0)
   const items = useMemo(() => articlesData?.items || [], [articlesData])
 
-  // Cập nhật khi initialArticles thay đổi từ SSR
+  // Reset sạch trạng thái khi đổi sang mã cổ phiếu khác (tránh dính tin cũ)
   useEffect(() => {
+    setFilterType('all')
+    setSearchQuery('')
+    setVisibleCount(15)
+    setSelectedArticle(null)
+    setFetchError(null)
+    setCommentError(null)
+    setConfirmDeleteId(null)
     if (initialArticles && initialArticles.items.length > 0) {
       setArticlesData(initialArticles)
       onArticlesLoaded?.(initialArticles.total ?? initialArticles.items.length)
       setIsLoading(false)
-    }
-  }, [initialArticles, onArticlesLoaded])
-
-  // Client-side fallback: Nếu danh sách bài viết đang rỗng hoặc chưa có, tự động fetch từ /api/stock/[symbol]/articles
-  useEffect(() => {
-    let isCancelled = false
-    if (!initialArticles || initialArticles.items.length === 0) {
-      setIsLoading(true)
-      fetch(`/api/stock/${encodeURIComponent(symbol)}/articles`)
-        .then((r) => r.json())
-        .then((res) => {
-          if (!isCancelled && res.success && res.data) {
-            setArticlesData(res.data)
-            onArticlesLoaded?.(res.data.total ?? res.data.items?.length ?? 0)
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          if (!isCancelled) setIsLoading(false)
-        })
-    }
-    return () => {
-      isCancelled = true
+    } else {
+      setArticlesData(null)
     }
   }, [symbol, initialArticles, onArticlesLoaded])
+
+  // Client-side fallback: Tự động fetch từ /api/stock/[symbol]/articles (có AbortController + Error/Retry)
+  useEffect(() => {
+    if (initialArticles && initialArticles.items.length > 0 && retryTick === 0) {
+      return
+    }
+    const controller = new AbortController()
+    setIsLoading(true)
+    setFetchError(null)
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/articles`, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
+      .then((res) => {
+        if (controller.signal.aborted) return
+        if (res?.success && res?.data) {
+          setArticlesData(res.data)
+          onArticlesLoaded?.(res.data.total ?? res.data.items?.length ?? 0)
+        } else {
+          throw new Error(res?.error || 'Không thể tải danh sách bài viết')
+        }
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
+        console.error('[StockArticlesTab] Lỗi tải bài viết:', err)
+        setFetchError('Không thể tải danh sách bài viết & công bố thông tin. Vui lòng thử lại.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false)
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [symbol, initialArticles, onArticlesLoaded, retryTick])
 
   // Đồng bộ trạng thái đăng nhập từ Singleton Auth Store (không tạo thêm listener Supabase thừa)
   useEffect(() => {
@@ -214,45 +246,7 @@ export function StockArticlesTab({
     }
   }, [authUser])
 
-  // Tải thông tin tương tác batch (số Like, số Comment, trạng thái Like của người dùng)
-  useEffect(() => {
-    if (items.length === 0) return
-
-    const articleIds = items.map((it) => it.id)
-
-    async function loadBatchEngagements() {
-      try {
-        const supabase = createClient()
-        const session = (await supabase?.auth.getSession())?.data?.session
-        const token = session?.access_token
-
-        const res = await fetch('/api/articles/batch-engagement', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ articleIds }),
-        })
-
-        if (res.ok) {
-          const data = await res.json()
-          if (data.success && data.engagements) {
-            setEngagements((prev) => ({
-              ...prev,
-              ...data.engagements,
-            }))
-          }
-        }
-      } catch (err) {
-        console.error('[StockArticlesTab] Lỗi tải batch tương tác:', err)
-      }
-    }
-
-    loadBatchEngagements()
-  }, [items, currentUser?.id])
-
-  // Lọc theo loại bài và từ khóa tìm kiếm
+  // Lọc theo loại bài và từ khóa tìm kiếm (hỗ trợ tiếng Việt không dấu)
   const filteredItems = useMemo(() => {
     let list = items
 
@@ -263,17 +257,17 @@ export function StockArticlesTab({
       list = list.filter((it) => it.type === 'news')
     }
 
-    // 2. Lọc theo từ khóa tìm kiếm
+    // 2. Lọc theo từ khóa tìm kiếm không dấu
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim()
-      list = list.filter(
-        (it) =>
-          it.title.toLowerCase().includes(q) ||
-          (it.summary && it.summary.toLowerCase().includes(q)) ||
-          it.source.toLowerCase().includes(q) ||
-          it.categoryLabel.toLowerCase().includes(q) ||
-          it.tickers.some((t) => t.ticker.toLowerCase().includes(q) || (t.name && t.name.toLowerCase().includes(q)))
-      )
+      const q = removeVietnameseAccents(searchQuery.toLowerCase().trim())
+      list = list.filter((it) => {
+        const hay = removeVietnameseAccents(
+          `${it.title} ${it.summary || ''} ${it.source} ${it.categoryLabel} ${it.tickers
+            .map((t) => `${t.ticker} ${t.name || ''}`)
+            .join(' ')}`.toLowerCase()
+        )
+        return hay.includes(q)
+      })
     }
 
     return list
@@ -283,6 +277,51 @@ export function StockArticlesTab({
     return filteredItems.slice(0, visibleCount)
   }, [filteredItems, visibleCount])
 
+  // Chỉ tải batch tương tác cho các bài đang hiển thị (có AbortController)
+  const displayedIdsKey = useMemo(() => displayedItems.map((it) => it.id).join(','), [displayedItems])
+  useEffect(() => {
+    if (!displayedIdsKey) return
+    const articleIds = displayedIdsKey.split(',').filter(Boolean)
+    if (articleIds.length === 0) return
+
+    const controller = new AbortController()
+    async function loadBatchEngagements() {
+      try {
+        const supabase = createClient()
+        const session = (await supabase?.auth.getSession())?.data?.session
+        const token = session?.access_token
+        if (controller.signal.aborted) return
+
+        const res = await fetch('/api/articles/batch-engagement', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ articleIds }),
+        })
+
+        if (res.ok) {
+          const data = await res.json()
+          if (!controller.signal.aborted && data.success && data.engagements) {
+            setEngagements((prev) => ({
+              ...prev,
+              ...data.engagements,
+            }))
+          }
+        }
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.error('[StockArticlesTab] Lỗi tải batch tương tác:', err)
+        }
+      }
+    }
+
+    loadBatchEngagements()
+    return () => controller.abort()
+  }, [displayedIdsKey, currentUser?.id])
+
   const counts = useMemo(() => {
     const total = items.length
     const disclosures = items.filter((it) => it.type === 'disclosure').length
@@ -290,14 +329,20 @@ export function StockArticlesTab({
     return { total, disclosures, news }
   }, [items])
 
-  // Xử lý phím ESC để đóng Modal
+  // Xử lý phím ESC và khóa cuộn nền khi mở Modal chi tiết bài viết
   useEffect(() => {
+    if (!selectedArticle) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedArticle(null)
     }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+    const origOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = origOverflow
+    }
+  }, [selectedArticle])
 
   // Nạp bình luận & tương tác chi tiết khi mở Modal bài viết
   useEffect(() => {
@@ -491,6 +536,7 @@ export function StockArticlesTab({
     }
 
     setSubmittingComment(true)
+    setCommentError(null)
     try {
       const supabase = createClient()
       const session = (await supabase?.auth.getSession())?.data?.session
@@ -505,7 +551,7 @@ export function StockArticlesTab({
         body: JSON.stringify({ content: text }),
       })
 
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.success) {
         if (res.status === 401) {
           setAuthModalTitle('Đăng nhập để bình luận')
@@ -513,13 +559,14 @@ export function StockArticlesTab({
           setAuthModalOpen(true)
           return
         }
-        alert(data.error || 'Có lỗi xảy ra khi gửi bình luận.')
+        setCommentError(data.error || 'Có lỗi xảy ra khi gửi bình luận. Vui lòng thử lại.')
         return
       }
 
       // Thêm bình luận vào danh sách hiển thị
       setComments((prev) => [...prev, data.data])
       setCommentText('')
+      setCommentError(null)
 
       // Cập nhật số lượng bình luận
       setEngagements((prev) => {
@@ -539,16 +586,16 @@ export function StockArticlesTab({
       })
     } catch (err) {
       console.error('[StockArticlesTab] Lỗi khi gửi bình luận:', err)
-      alert('Không thể kết nối đến máy chủ. Vui lòng thử lại sau.')
+      setCommentError('Không thể kết nối đến máy chủ. Vui lòng thử lại sau.')
     } finally {
       setSubmittingComment(false)
     }
   }
 
-  // Xử lý xóa bình luận
+  // Xử lý xóa bình luận (xác nhận inline 2 bước, không dùng confirm()/alert())
   const handleDeleteComment = async (commentId: string) => {
     if (!selectedArticle) return
-    if (!confirm('Bạn có chắc muốn xóa bình luận này?')) return
+    setCommentError(null)
 
     try {
       const supabase = createClient()
@@ -566,9 +613,10 @@ export function StockArticlesTab({
         }
       )
 
-      const data = await res.json()
-      if (data.success) {
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.success) {
         setComments((prev) => prev.filter((c) => c.id !== commentId))
+        setConfirmDeleteId(null)
         setEngagements((prev) => {
           const curr = prev[selectedArticle.id] || {
             articleId: selectedArticle.id,
@@ -585,10 +633,11 @@ export function StockArticlesTab({
           }
         })
       } else {
-        alert(data.error || 'Không thể xóa bình luận.')
+        setCommentError(data.error || 'Không thể xóa bình luận. Vui lòng thử lại.')
       }
     } catch (err) {
       console.error('[StockArticlesTab] Lỗi khi xóa bình luận:', err)
+      setCommentError('Lỗi kết nối khi xóa bình luận. Vui lòng thử lại.')
     }
   }
 
@@ -688,6 +737,20 @@ export function StockArticlesTab({
                 </div>
               </div>
             ))}
+          </div>
+        ) : fetchError ? (
+          <div className="flex flex-col items-center justify-center p-12 text-center space-y-2.5">
+            <AlertCircle className="size-9 text-rose-400" />
+            <p className="text-sm font-semibold text-foreground">Tải danh sách bài viết thất bại</p>
+            <p className="text-xs text-muted-foreground max-w-md">{fetchError}</p>
+            <button
+              type="button"
+              onClick={() => setRetryTick((t) => t + 1)}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="size-3.5" />
+              Thử lại
+            </button>
           </div>
         ) : displayedItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
@@ -1066,6 +1129,22 @@ export function StockArticlesTab({
                   <span className="text-[11px] text-muted-foreground">Thảo luận theo thời gian thực</span>
                 </div>
 
+                {commentError && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                    <div className="flex items-center gap-1.5">
+                      <AlertCircle className="size-3.5 shrink-0 text-rose-400" />
+                      <span>{commentError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCommentError(null)}
+                      className="text-rose-200 hover:text-white cursor-pointer"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                )}
+
                 {/* Khung nhập bình luận nếu đã đăng nhập */}
                 {currentUser ? (
                   <div className="rounded-xl border border-border/80 bg-muted/30 p-3 space-y-2.5">
@@ -1190,14 +1269,33 @@ export function StockArticlesTab({
                               </div>
 
                               {isOwner && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteComment(cmt.id)}
-                                  title="Xóa bình luận"
-                                  className="opacity-0 group-hover/cmt:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-rose-400 rounded cursor-pointer"
-                                >
-                                  <Trash2 className="size-3" />
-                                </button>
+                                confirmDeleteId === cmt.id ? (
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteComment(cmt.id)}
+                                      className="rounded bg-rose-500/20 border border-rose-500/40 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                                    >
+                                      Xóa
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+                                    >
+                                      Hủy
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(cmt.id)}
+                                    title="Xóa bình luận"
+                                    className="opacity-100 sm:opacity-0 sm:group-hover/cmt:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-rose-400 rounded cursor-pointer"
+                                  >
+                                    <Trash2 className="size-3" />
+                                  </button>
+                                )
                               )}
                             </div>
 

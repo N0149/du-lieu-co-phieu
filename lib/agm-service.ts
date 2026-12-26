@@ -21,6 +21,8 @@ export interface AgmReportData {
   title: string
   subtitle?: string
   hasReport: boolean
+  isResolution?: boolean
+  hasKtplInfo?: boolean
   sections: AgmSection[]
   availableYears: number[]
   ktplRate?: number | null // Tỷ lệ trích Quỹ khen thưởng & phúc lợi (%) theo Nghị quyết ĐHĐCĐ
@@ -40,6 +42,44 @@ const SHORT_TITLES: Record<number, string> = {
   4: '4. Tăng vốn & ESOP',
 }
 
+function cleanMarkdownHeadingText(text: string): string {
+  return String(text || '')
+    .replace(/\*\*/g, '')
+    .replace(/\\([\-*_#])/g, '$1')
+    .replace(/\r/g, '')
+    .trim()
+}
+
+function buildShortSectionTitle(num: number, rawTitle: string): string {
+  if (SHORT_TITLES[num]) return SHORT_TITLES[num]
+  const clean = cleanMarkdownHeadingText(rawTitle)
+  const lower = clean.toLowerCase()
+  if (/quản\s*trị|hđqt|nhân\s*sự|ban\s*kiểm\s*soát/.test(lower)) {
+    return `${num}. Quản trị & HĐQT`
+  }
+  if (/ngành\s*nghề/.test(lower)) {
+    return `${num}. Ngành nghề kinh doanh`
+  }
+  if (/tờ\s*trình|khác/.test(lower)) {
+    return `${num}. Tờ trình trọng yếu khác`
+  }
+  const clipped = clean.length > 26 ? `${clean.slice(0, 24).trim()}…` : clean
+  return `${num}. ${clipped || `Mục ${num}`}`
+}
+
+function stripAiPreamble(raw: string): string {
+  const trimmed = raw.replace(/^\uFEFF/, '')
+  const lines = trimmed.split('\n')
+  const firstHeadingIdx = lines.findIndex((l) => /^#\s+/.test(l.trim()))
+  if (firstHeadingIdx > 0 && firstHeadingIdx <= 8) {
+    const preamble = lines.slice(0, firstHeadingIdx).join(' ')
+    if (/an analysis of|below is the detailed|structured report in vietnamese/i.test(preamble)) {
+      return lines.slice(firstHeadingIdx).join('\n')
+    }
+  }
+  return trimmed
+}
+
 function formatMarkdownToHtml(markdown: string): string {
   // Parse with marked
   let html = marked.parse(markdown, { gfm: true, breaks: true }) as string
@@ -54,7 +94,10 @@ function formatMarkdownToHtml(markdown: string): string {
   return html
 }
 
-const EXTERNAL_DIR = 'D:\\hoc\\lap trinh\\tai-lieu-PDF\\ket_qua_trich_xuat'
+const EXTERNAL_DIR =
+  process.platform === 'win32' && process.env.NODE_ENV !== 'production'
+    ? 'D:\\hoc\\lap trinh\\tai-lieu-PDF\\ket_qua_trich_xuat'
+    : ''
 
 export function hasAgmReport(ticker: string, year = 2026): boolean {
   if (!ticker) return false
@@ -68,7 +111,7 @@ export function hasAgmReport(ticker: string, year = 2026): boolean {
   )
   if (fs.existsSync(filePath)) return true
 
-  if (fs.existsSync(EXTERNAL_DIR)) {
+  if (EXTERNAL_DIR && fs.existsSync(EXTERNAL_DIR)) {
     const extPath = path.join(EXTERNAL_DIR, `${sym}_ChiTiet_AGM_${year}.md`)
     if (fs.existsSync(extPath)) return true
   }
@@ -96,8 +139,8 @@ export function getAvailableAgmTickers(year = 2026): string[] {
       })
   }
 
-  // 2. Thư mục nguồn tự động quét (nếu có trên máy)
-  if (fs.existsSync(EXTERNAL_DIR)) {
+  // 2. Thư mục nguồn tự động quét (chỉ trên máy dev Windows)
+  if (EXTERNAL_DIR && fs.existsSync(EXTERNAL_DIR)) {
     try {
       fs.readdirSync(EXTERNAL_DIR)
         .filter((f) => f.endsWith('.md'))
@@ -144,8 +187,8 @@ export function getAgmReport(ticker: string, targetYear = 2026): AgmReportData |
     }
   }
 
-  // Kiểm tra thêm thư mục EXTERNAL_DIR cho targetYear
-  if (fs.existsSync(EXTERNAL_DIR)) {
+  // Kiểm tra thêm thư mục EXTERNAL_DIR cho targetYear (chỉ máy dev Windows)
+  if (EXTERNAL_DIR && fs.existsSync(EXTERNAL_DIR)) {
     const extPath = path.join(EXTERNAL_DIR, `${sym}_ChiTiet_AGM_${targetYear}.md`)
     if (fs.existsSync(extPath) && !availableYears.includes(targetYear)) {
       availableYears.push(targetYear)
@@ -160,7 +203,7 @@ export function getAgmReport(ticker: string, targetYear = 2026): AgmReportData |
   let filePath = path.join(baseDir, String(selectedYear), `${sym}_ChiTiet_AGM_${selectedYear}.md`)
 
   // Ưu tiên đọc từ EXTERNAL_DIR nếu có để luôn mới nhất
-  if (fs.existsSync(EXTERNAL_DIR)) {
+  if (EXTERNAL_DIR && fs.existsSync(EXTERNAL_DIR)) {
     const extPath = path.join(EXTERNAL_DIR, `${sym}_ChiTiet_AGM_${selectedYear}.md`)
     if (fs.existsSync(extPath)) {
       filePath = extPath
@@ -212,87 +255,154 @@ export function parseAgmMarkdown(
   sym: string,
   selectedYear: number,
   availableYears: number[],
-  raw: string
+  rawInput: string
 ): AgmReportData {
+  const raw = stripAiPreamble(rawInput || '')
   const lines = raw.split('\n')
 
-  // Extract title and subtitle
+  // Extract title and subtitle (làm sạch ký tự Markdown thô **, \-)
   let title = `${sym} - Báo Cáo Chi Tiết ĐHĐCĐ Thường Niên Năm ${selectedYear}`
   let subtitle: string | undefined
 
-  for (let i = 0; i < Math.min(lines.length, 10); i++) {
+  for (let i = 0; i < Math.min(lines.length, 12); i++) {
     const l = lines[i].trim()
     if (l.startsWith('# ')) {
-      title = l.replace(/^#\s+/, '')
+      title = cleanMarkdownHeadingText(l.replace(/^#\s+/, ''))
     } else if (l.startsWith('*(') && l.endsWith(')*')) {
-      subtitle = l.slice(2, -2).trim()
+      subtitle = cleanMarkdownHeadingText(l.slice(2, -2))
     }
   }
 
-  // Tách các Mục (MỤC 1, MỤC 2, MỤC 3, MỤC 4)
-  const sectionRegex = /^##\s+MỤC\s+(\d+)[:\s]+([^\n]+)/gim
+  // Phân biệt tài liệu đã có Nghị quyết/Biên bản vs Tài liệu họp/Dự thảo tờ trình
+  const headerProbe = `${title} ${subtitle || ''} ${raw.slice(0, 1400)}`
+  const isDraftOnly =
+    /(?:tài\s*liệu\s*họp|dự\s*thảo|tờ\s*trình\s*đại\s*hội)/i.test(headerProbe) &&
+    !/(?:nghị\s*quyết|biên\s*bản\s*(?:họp|đại\s*hội)|đã\s*(?:được\s*)?(?:biểu\s*quyết\s*)?thông\s*qua)/i.test(headerProbe)
+  const isResolution = !isDraftOnly
+
+  // Tách các Mục (hỗ trợ cả `## MỤC 1:` và `## **MỤC 1:...**`)
+  const sectionRegex = /^##\s+(?:\*\*)?MỤC\s+(\d+)[:.\s]+([^\n]+)/gim
   const matches: { number: number; title: string; index: number }[] = []
   let match: RegExpExecArray | null
 
   while ((match = sectionRegex.exec(raw)) !== null) {
     matches.push({
       number: Number(match[1]),
-      title: match[2].trim(),
+      title: cleanMarkdownHeadingText(match[2]),
       index: match.index,
     })
   }
 
   const sections: AgmSection[] = []
-  let hasQa = true
+  let hasQa = false
   let hasCapitalIncrease = false
 
-  for (let i = 0; i < matches.length; i++) {
-    const current = matches[i]
-    const nextIndex = i + 1 < matches.length ? matches[i + 1].index : raw.length
-    const sectionRaw = raw.slice(current.index, nextIndex)
+  if (matches.length > 0) {
+    for (let i = 0; i < matches.length; i++) {
+      const current = matches[i]
+      const nextIndex = i + 1 < matches.length ? matches[i + 1].index : raw.length
+      const sectionRaw = raw.slice(current.index, nextIndex)
 
-    // Bỏ dòng tiêu đề ## MỤC ...
-    const firstLineBreak = sectionRaw.indexOf('\n')
-    const bodyMarkdown = firstLineBreak !== -1 ? sectionRaw.slice(firstLineBreak + 1).trim() : ''
+      // Bỏ dòng tiêu đề ## MỤC ...
+      const firstLineBreak = sectionRaw.indexOf('\n')
+      const bodyMarkdown = firstLineBreak !== -1 ? sectionRaw.slice(firstLineBreak + 1).trim() : ''
 
-    const isQa = current.number === 3
-    const isCap = current.number === 4
+      const isQa = current.number === 3
+      const isCap = current.number === 4
 
-    if (isQa) {
-      const lower = bodyMarkdown.toLowerCase()
-      if (lower.includes('không có nội dung q&a') || lower.includes('không có cổ đông')) {
-        hasQa = false
+      if (isQa) {
+        const lower = bodyMarkdown.toLowerCase()
+        const isEmptyQa =
+          bodyMarkdown.length < 40 ||
+          lower.includes('không có nội dung q&a') ||
+          lower.includes('không có cổ đông') ||
+          lower.includes('không có ý kiến thảo luận') ||
+          lower.includes('không ghi nhận câu hỏi')
+        hasQa = !isEmptyQa
       }
+
+      if (isCap) {
+        const lower = bodyMarkdown.toLowerCase()
+        if (
+          lower.includes('không có') &&
+          !lower.includes('phát hành') &&
+          bodyMarkdown.length < 300
+        ) {
+          hasCapitalIncrease = false
+        } else if (bodyMarkdown.length > 100 && !bodyMarkdown.includes('**Không có**')) {
+          hasCapitalIncrease = true
+        }
+      }
+
+      sections.push({
+        id: `muc-${current.number}`,
+        number: current.number,
+        title: `MỤC ${current.number}: ${current.title}`,
+        shortTitle: buildShortSectionTitle(current.number, current.title),
+        contentHtml: formatMarkdownToHtml(bodyMarkdown),
+        rawMarkdown: bodyMarkdown,
+        hasContent: bodyMarkdown.length > 0,
+        isQa,
+        isCapitalIncrease: isCap,
+      })
+    }
+  } else {
+    // Fallback cho các file biên bản gốc không dùng chuẩn `## MỤC X:` (VD: NDC)
+    const fallbackHeadingRegex = /^#{1,2}\s+([^\n]+)/gm
+    const fbMatches: { title: string; index: number }[] = []
+    let fm: RegExpExecArray | null
+    while ((fm = fallbackHeadingRegex.exec(raw)) !== null) {
+      const cleaned = cleanMarkdownHeadingText(fm[1])
+      // Bỏ qua tiêu đề đầu trang trùng title nếu ngay đầu file
+      if (fm.index < 60 && cleaned === title) continue
+      fbMatches.push({ title: cleaned, index: fm.index })
     }
 
-    if (isCap) {
-      const lower = bodyMarkdown.toLowerCase()
-      if (
-        lower.includes('không có') &&
-        !lower.includes('phát hành') &&
-        bodyMarkdown.length < 300
-      ) {
-        hasCapitalIncrease = false
-      } else if (bodyMarkdown.length > 100 && !bodyMarkdown.includes('**Không có**')) {
-        hasCapitalIncrease = true
-      }
+    if (fbMatches.length > 0) {
+      fbMatches.forEach((curr, idx) => {
+        const nextIdx = idx + 1 < fbMatches.length ? fbMatches[idx + 1].index : raw.length
+        const secRaw = raw.slice(curr.index, nextIdx)
+        const firstLb = secRaw.indexOf('\n')
+        const bodyMd = firstLb !== -1 ? secRaw.slice(firstLb + 1).trim() : ''
+        if (!bodyMd) return
+        const num = sections.length + 1
+        const lowerTitle = curr.title.toLowerCase()
+        const isQa = /thảo\s*luận|q&a|chất\s*vấn/.test(lowerTitle)
+        const isCap = /tăng\s*vốn|esop|phát\s*hành/.test(lowerTitle)
+        if (isQa && bodyMd.length > 60) hasQa = true
+        if (isCap && bodyMd.length > 100) hasCapitalIncrease = true
+        sections.push({
+          id: `muc-${num}`,
+          number: num,
+          title: curr.title,
+          shortTitle: buildShortSectionTitle(num, curr.title),
+          contentHtml: formatMarkdownToHtml(bodyMd),
+          rawMarkdown: bodyMd,
+          hasContent: true,
+          isQa,
+          isCapitalIncrease: isCap,
+        })
+      })
     }
 
-    sections.push({
-      id: `muc-${current.number}`,
-      number: current.number,
-      title: `MỤC ${current.number}: ${current.title}`,
-      shortTitle: SHORT_TITLES[current.number] || `Mục ${current.number}`,
-      contentHtml: formatMarkdownToHtml(bodyMarkdown),
-      rawMarkdown: bodyMarkdown,
-      hasContent: bodyMarkdown.length > 0,
-      isQa,
-      isCapitalIncrease: isCap,
-    })
+    if (sections.length === 0 && raw.trim().length > 0) {
+      sections.push({
+        id: 'muc-1',
+        number: 1,
+        title: `Nội dung chi tiết ĐHĐCĐ ${selectedYear}`,
+        shortTitle: '1. Nội dung chi tiết',
+        contentHtml: formatMarkdownToHtml(raw.trim()),
+        rawMarkdown: raw.trim(),
+        hasContent: true,
+      })
+    }
   }
 
-  // Đếm số lượng bảng
-  const tableCount = (raw.match(/\|[\s-:]+\|/g) || []).length
+  // Đếm chính xác số lượng bảng HTML đã được render (tránh đếm nhầm số cột |---|)
+  const tableCount = sections.reduce(
+    (sum, sec) => sum + (sec.contentHtml.match(/<table\b/gi) || []).length,
+    0
+  )
 
   const agmKtpl = getAgmKtplInfo(sym)
   let ktplRate = agmKtpl?.ktplRate ?? null
@@ -316,6 +426,8 @@ export function parseAgmMarkdown(
     title,
     subtitle,
     hasReport: true,
+    isResolution,
+    hasKtplInfo: ktplRate !== null,
     sections,
     availableYears,
     ktplRate,
@@ -776,8 +888,8 @@ export function getAgmKtplInfo(ticker: string) {
 
   // On-the-fly extract from file if not in snapshot
   const filePath = path.join(process.cwd(), 'content', 'agm', '2026', `${sym}_ChiTiet_AGM_2026.md`)
-  const extPath = path.join(EXTERNAL_DIR, `${sym}_ChiTiet_AGM_2026.md`)
-  const targetFile = fs.existsSync(filePath) ? filePath : fs.existsSync(extPath) ? extPath : null
+  const extPath = EXTERNAL_DIR ? path.join(EXTERNAL_DIR, `${sym}_ChiTiet_AGM_2026.md`) : ''
+  const targetFile = fs.existsSync(filePath) ? filePath : extPath && fs.existsSync(extPath) ? extPath : null
   if (targetFile) {
     try {
       const content = fs.readFileSync(targetFile, 'utf-8')

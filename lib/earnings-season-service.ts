@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import { getReadOnlyDb } from './sqlite-cache'
 import { getEnrichedScreenerStocks, type ScreenerStockItem } from './screener-data-service'
 import {
   fetchLiveBctcAlertsForQuarter,
@@ -59,10 +59,12 @@ export interface EarningsStockRow {
   npYoY: number | null
   npTrend: ProfitTrendTag
   npQoQ: number | null
+  npQoQTrend: ProfitTrendTag
   npYtd: number | null
   npYtdYoY: number | null
   npYtdTrend: ProfitTrendTag
   npPlan: number | null
+  npPlanActual: number | null
   npPlanBasis: 'lnst' | 'lntt' | null
   npPlanPct: number | null
 
@@ -88,12 +90,29 @@ export interface EarningsSeasonSummary {
   reportedMarketCapPct: number
   totalRevQ: number
   totalRevYoY: number | null
+  comparableRevCount: number
   totalNpQ: number
   totalNpYoY: number | null
+  comparableNpCount: number
   turnaroundCount: number
   beatPlanCount: number
   strongGrowthCount: number
   latestFilingDate: string | null
+}
+
+export interface EarningsSectorStat {
+  sector: string
+  reportedCount: number
+  comparableCount: number
+  totalNpCur: number
+  totalNpPrev: number
+  npYoY: number | null
+  npTrend: ProfitTrendTag
+  totalRevCur: number
+  totalRevPrev: number
+  revYoY: number | null
+  strongGrowthCount: number
+  beatPlanCount: number
 }
 
 export interface EarningsSeasonPayload {
@@ -117,6 +136,7 @@ export interface EarningsSeasonPayload {
     }>
   }
   summary: EarningsSeasonSummary
+  sectorBreakdown: EarningsSectorStat[]
   rows: EarningsStockRow[]
   sectors: string[]
   generatedAt: string
@@ -296,13 +316,9 @@ interface PlanMapEntry {
 
 function loadBusinessPlanMap(targetYear: number): Map<string, PlanMapEntry> {
   const map = new Map<string, PlanMapEntry>()
-  if (!fs.existsSync(BP_DB_PATH)) return map
-  let db: DatabaseSync | null = null
+  const db = getReadOnlyDb(BP_DB_PATH)
+  if (!db) return map
   try {
-    db = new DatabaseSync(BP_DB_PATH, { readOnly: true })
-    try {
-      db.exec('PRAGMA busy_timeout = 3000;')
-    } catch {}
     const rows = db.prepare('SELECT symbol, plan_data FROM business_plans').all() as Array<{
       symbol: string
       plan_data: string
@@ -323,10 +339,6 @@ function loadBusinessPlanMap(targetYear: number): Map<string, PlanMapEntry> {
     }
   } catch (err) {
     console.error('[earnings-season] Error reading business_plans.db:', err)
-  } finally {
-    try {
-      db?.close()
-    } catch {}
   }
   return map
 }
@@ -436,13 +448,9 @@ function loadQuarterDisclosuresMap(
     source: string
   }> = []
 
-  if (!fs.existsSync(DISC_DB_PATH)) return { map, recentList }
-  let db: DatabaseSync | null = null
+  const db = getReadOnlyDb(DISC_DB_PATH)
+  if (!db) return { map, recentList }
   try {
-    db = new DatabaseSync(DISC_DB_PATH, { readOnly: true })
-    try {
-      db.exec('PRAGMA busy_timeout = 3000;')
-    } catch {}
     const { from, to } = getDisclosureDateWindow(year, quarter)
     const rows = db
       .prepare(
@@ -519,10 +527,6 @@ function loadQuarterDisclosuresMap(
     }
   } catch (err) {
     console.error('[earnings-season] Error reading corporate_disclosures.db:', err)
-  } finally {
-    try {
-      db?.close()
-    } catch {}
   }
 
   return { map, recentList }
@@ -588,22 +592,49 @@ function buildEarningsSeasonSync(
 
   const rows: EarningsStockRow[] = []
   const seenTickers = new Set<string>()
+  const q4ReportedTickers = new Set<string>()
   const sectorSet = new Set<string>()
   let aggRevCur = 0
   let aggRevPrev = 0
+  let comparableRevCount = 0
   let aggNpCur = 0
   let aggNpPrev = 0
+  let comparableNpCount = 0
 
-  // 1. Đọc toàn bộ BCTC quý từ financial_statements.db
-  if (fs.existsSync(FS_DB_PATH)) {
-    let db: DatabaseSync | null = null
+  interface SectorAcc {
+    reportedCount: number
+    comparableCount: number
+    totalNpCur: number
+    totalNpPrev: number
+    totalRevCur: number
+    totalRevPrev: number
+    strongGrowthCount: number
+    beatPlanCount: number
+  }
+  const sectorAccMap = new Map<string, SectorAcc>()
+  const getOrCreateSectorAcc = (sec: string): SectorAcc => {
+    let acc = sectorAccMap.get(sec)
+    if (!acc) {
+      acc = {
+        reportedCount: 0,
+        comparableCount: 0,
+        totalNpCur: 0,
+        totalNpPrev: 0,
+        totalRevCur: 0,
+        totalRevPrev: 0,
+        strongGrowthCount: 0,
+        beatPlanCount: 0,
+      }
+      sectorAccMap.set(sec, acc)
+    }
+    return acc
+  }
+
+  // 1. Đọc toàn bộ BCTC quý từ financial_statements.db qua SQLite read-only pool
+  const fsDb = getReadOnlyDb(FS_DB_PATH)
+  if (fsDb) {
     try {
-      db = new DatabaseSync(FS_DB_PATH, { readOnly: true })
-      try {
-        db.exec('PRAGMA busy_timeout = 5000;')
-      } catch {}
-
-      const fsRows = db
+      const fsRows = fsDb
         .prepare("SELECT symbol, fiscal_dates, kqkd, updated_at FROM financial_statements WHERE period_type = 'quarter'")
         .all() as Array<{
         symbol: string
@@ -638,7 +669,8 @@ function buildEarningsSeasonSync(
 
         const curKey = `${period.year}-Q${period.quarter}`
         const curSlot = qIndex.get(curKey)
-        if (!curSlot) continue // Mã này chưa có BCTC của kỳ đang chọn
+        const q4Slot = period.id !== '2026-Q4' ? qIndex.get('2026-Q4') : undefined
+        if (!curSlot && !q4Slot) continue // Mã này chưa có BCTC của kỳ đang chọn lẫn Q4/2026
 
         const prevYearSlot = qIndex.get(`${period.year - 1}-Q${period.quarter}`)
         const prevQYear = period.quarter === 1 ? period.year - 1 : period.year
@@ -680,6 +712,17 @@ function buildEarningsSeasonSync(
         )
         const npRow = npParentRow || npTotalRow
 
+        // Đếm chuẩn Q4/2026 không dính bản ghi placeholder (revQ == null && npQ == null)
+        if (q4Slot) {
+          const revQ4 = getValAt(revRow, q4Slot.idx)
+          const npQ4 = getValAt(npRow, q4Slot.idx)
+          if (revQ4 != null || npQ4 != null) {
+            q4ReportedTickers.add(sym)
+          }
+        }
+
+        if (!curSlot) continue
+
         const ebtRow = findRowByPriority(kqkd, [
           'tổng lợi nhuận kế toán trước thuế',
           'lợi nhuận trước thuế',
@@ -704,14 +747,19 @@ function buildEarningsSeasonSync(
         }
 
         seenTickers.add(sym)
+        if (period.id === '2026-Q4') {
+          q4ReportedTickers.add(sym)
+        }
 
         if (revQ != null && revPrevY != null) {
           aggRevCur += revQ
           aggRevPrev += revPrevY
+          comparableRevCount++
         }
         if (npQ != null && npPrevY != null) {
           aggNpCur += npQ
           aggNpPrev += npPrevY
+          comparableNpCount++
         }
 
         // Tính Lũy kế từ đầu năm (YTD) cho năm hiện tại & năm trước
@@ -792,17 +840,41 @@ function buildEarningsSeasonSync(
           revPlan && revYtd != null && revYtd >= 0 ? round1((revYtd / revPlan) * 100) : null
 
         let npPlan: number | null = null
+        let npPlanActual: number | null = null
         let npPlanBasis: 'lnst' | 'lntt' | null = null
         let npPlanPct: number | null = null
         if (plan?.lnstPlan && (npTotalYtd != null || npYtd != null)) {
           npPlan = plan.lnstPlan
           npPlanBasis = 'lnst'
           const actualNp = npTotalYtd ?? npYtd!
+          npPlanActual = actualNp
           npPlanPct = actualNp >= 0 ? round1((actualNp / plan.lnstPlan) * 100) : -1 // -1 đánh dấu lỗ khi kế hoạch lãi
         } else if (plan?.lnttPlan && ebtYtd != null) {
           npPlan = plan.lnttPlan
           npPlanBasis = 'lntt'
+          npPlanActual = ebtYtd
           npPlanPct = ebtYtd >= 0 ? round1((ebtYtd / plan.lnttPlan) * 100) : -1
+        }
+
+        const revYoYVal = calcRevGrowth(revQ, revPrevY)
+
+        // Tổng hợp bức tranh tăng trưởng theo Ngành ICB cấp 2
+        const secAcc = getOrCreateSectorAcc(icbL2)
+        secAcc.reportedCount++
+        if (npQ != null && npPrevY != null) {
+          secAcc.comparableCount++
+          secAcc.totalNpCur += npQ
+          secAcc.totalNpPrev += npPrevY
+        }
+        if (revQ != null && revPrevY != null) {
+          secAcc.totalRevCur += revQ
+          secAcc.totalRevPrev += revPrevY
+        }
+        if (revYoYVal != null && revYoYVal >= 15 && npGrowthQ.pct != null && npGrowthQ.pct >= 25) {
+          secAcc.strongGrowthCount++
+        }
+        if (npPlanPct != null && npPlanPct >= 100) {
+          secAcc.beatPlanCount++
         }
 
         const cfoToNpTtm =
@@ -853,7 +925,7 @@ function buildEarningsSeasonSync(
           score360: sc?.score360 != null ? round1(sc.score360) : null,
 
           revQ: round1(revQ),
-          revYoY: calcRevGrowth(revQ, revPrevY),
+          revYoY: revYoYVal,
           revQoQ: calcRevGrowth(revQ, revPrevQ),
           revYtd: round1(revYtd),
           revYtdYoY: calcRevGrowth(revYtd, revPrevYtd),
@@ -864,10 +936,12 @@ function buildEarningsSeasonSync(
           npYoY: npGrowthQ.pct,
           npTrend: npGrowthQ.trend,
           npQoQ: npGrowthQoQ.pct,
+          npQoQTrend: npGrowthQoQ.trend,
           npYtd: round1(npYtd),
           npYtdYoY: npGrowthYtd.pct,
           npYtdTrend: npGrowthYtd.trend,
           npPlan: round1(npPlan),
+          npPlanActual: round1(npPlanActual),
           npPlanBasis,
           npPlanPct,
 
@@ -886,10 +960,6 @@ function buildEarningsSeasonSync(
       }
     } catch (err) {
       console.error('[earnings-season] Error reading financial_statements.db:', err)
-    } finally {
-      try {
-        db?.close()
-      } catch {}
     }
   }
 
@@ -956,10 +1026,12 @@ function buildEarningsSeasonSync(
       npYoY: null,
       npTrend: 'normal',
       npQoQ: null,
+      npQoQTrend: 'normal',
       npYtd: null,
       npYtdYoY: null,
       npYtdTrend: 'normal',
       npPlan: round1(plan?.lnstPlan ?? plan?.lnttPlan ?? null),
+      npPlanActual: null,
       npPlanBasis: plan?.lnstPlan ? 'lnst' : plan?.lnttPlan ? 'lntt' : null,
       npPlanPct: null,
 
@@ -1018,21 +1090,17 @@ function buildEarningsSeasonSync(
   }
 
   // Luôn đính kèm trạng thái Radar Q4/2026 để banner đầu trang hiển thị realtime dù đang xem Q3/2026
-  const q4Discs = period.id === '2026-Q4' ? { map: discMap, recentList: periodRecentDiscs } : loadQuarterDisclosuresMap(2026, 4)
-  let q4ReportedCount = 0
-  if (period.id === '2026-Q4') {
-    q4ReportedCount = reportedCount
-  } else if (fs.existsSync(FS_DB_PATH)) {
-    let db: DatabaseSync | null = null
-    try {
-      db = new DatabaseSync(FS_DB_PATH, { readOnly: true })
-      const q4Row = db
-        .prepare("SELECT count(*) as cnt FROM financial_statements WHERE period_type='quarter' AND fiscal_dates LIKE '%\"2026-12-%'")
-        .get() as { cnt?: number } | undefined
-      q4ReportedCount = Number(q4Row?.cnt || 0)
-    } catch {} finally {
-      try { db?.close() } catch {}
-    }
+  const q4Discs =
+    period.id === '2026-Q4' ? { map: discMap, recentList: periodRecentDiscs } : loadQuarterDisclosuresMap(2026, 4)
+  const q4ReportedCount = period.id === '2026-Q4' ? reportedCount : q4ReportedTickers.size
+
+  const q4RadarOnlySet = new Set<string>()
+  for (const sym of q4Discs.map.keys()) {
+    if (!q4ReportedTickers.has(sym)) q4RadarOnlySet.add(sym)
+  }
+  for (const a of q4Alerts) {
+    const sym = String(a?.ticker || '').toUpperCase().trim()
+    if (sym && !q4ReportedTickers.has(sym)) q4RadarOnlySet.add(sym)
   }
 
   const q4RecentMerged: EarningsSeasonPayload['q4RadarStatus']['recentDisclosures'] = []
@@ -1065,16 +1133,45 @@ function buildEarningsSeasonSync(
   }
   q4RecentMerged.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
 
+  // Bức tranh tăng trưởng LNST & Doanh thu theo ngành ICB cấp 2
+  const sectorBreakdown: EarningsSectorStat[] = Array.from(sectorAccMap.entries())
+    .filter(([sec, acc]) => sec !== 'Khác' && acc.reportedCount >= 2)
+    .map(([sector, acc]) => {
+      const npG = acc.comparableCount > 0 ? calcProfitGrowth(acc.totalNpCur, acc.totalNpPrev) : { pct: null, trend: 'normal' as ProfitTrendTag }
+      return {
+        sector,
+        reportedCount: acc.reportedCount,
+        comparableCount: acc.comparableCount,
+        totalNpCur: Math.round(acc.totalNpCur),
+        totalNpPrev: Math.round(acc.totalNpPrev),
+        npYoY: npG.pct,
+        npTrend: npG.trend,
+        totalRevCur: Math.round(acc.totalRevCur),
+        totalRevPrev: Math.round(acc.totalRevPrev),
+        revYoY: acc.totalRevPrev > 1 ? round1(((acc.totalRevCur - acc.totalRevPrev) / acc.totalRevPrev) * 100) : null,
+        strongGrowthCount: acc.strongGrowthCount,
+        beatPlanCount: acc.beatPlanCount,
+      }
+    })
+    .sort((a, b) => {
+      const scoreA = a.npYoY ?? (a.npTrend === 'turnaround' ? 9999 : a.npTrend === 'to_loss' ? -9999 : -10000)
+      const scoreB = b.npYoY ?? (b.npTrend === 'turnaround' ? 9999 : b.npTrend === 'to_loss' ? -9999 : -10000)
+      if (scoreB !== scoreA) return scoreB - scoreA
+      return b.totalNpCur - a.totalNpCur
+    })
+
+  const rawCapPct = totalMarketCapAll > 0 ? round1((reportedMarketCap / totalMarketCapAll) * 100) ?? 0 : 0
   const summary: EarningsSeasonSummary = {
     reportedCount,
     radarOnlyCount,
-    totalMarketCount: screenerStocks.length,
-    reportedMarketCapPct:
-      totalMarketCapAll > 0 ? round1((reportedMarketCap / totalMarketCapAll) * 100) ?? 0 : 0,
+    totalMarketCount: Math.max(screenerStocks.length, reportedCount),
+    reportedMarketCapPct: Math.min(100, Math.max(0, rawCapPct)),
     totalRevQ: Math.round(aggRevCur),
     totalRevYoY: aggRevPrev > 1 ? round1(((aggRevCur - aggRevPrev) / aggRevPrev) * 100) : null,
+    comparableRevCount,
     totalNpQ: Math.round(aggNpCur),
     totalNpYoY: aggNpPrev > 1 ? round1(((aggNpCur - aggNpPrev) / aggNpPrev) * 100) : null,
+    comparableNpCount,
     turnaroundCount,
     beatPlanCount,
     strongGrowthCount,
@@ -1086,14 +1183,26 @@ function buildEarningsSeasonSync(
     availablePeriods: AVAILABLE_EARNINGS_PERIODS,
     q4RadarStatus: {
       reportedCount: q4ReportedCount,
-      radarOnlyCount: q4RecentMerged.length,
+      radarOnlyCount: q4RadarOnlySet.size,
       latestFilingDate: q4RecentMerged[0]?.publishedAt || null,
       recentDisclosures: q4RecentMerged.slice(0, 15),
     },
     summary,
+    sectorBreakdown,
     rows,
     sectors: Array.from(sectorSet).sort((a, b) => a.localeCompare(b, 'vi')),
     generatedAt: new Date().toISOString(),
+  }
+}
+
+function sanitizeEarningsPayloadForTier(
+  payload: EarningsSeasonPayload,
+  isVip: boolean
+): EarningsSeasonPayload {
+  if (isVip) return payload
+  return {
+    ...payload,
+    rows: payload.rows.map((r) => (r.peAdjusted == null ? r : { ...r, peAdjusted: null })),
   }
 }
 
@@ -1119,18 +1228,19 @@ function getDataVersionStamp(): string {
 
 export async function getEarningsSeasonData(
   periodId?: string | null,
-  options?: { liveAlerts?: boolean; forceRefresh?: boolean }
+  options?: { liveAlerts?: boolean; forceRefresh?: boolean; isVip?: boolean }
 ): Promise<EarningsSeasonPayload> {
   const period = getPeriodOption(periodId)
   const stamp = getDataVersionStamp()
   const cacheKey = `${period.id}:${options?.liveAlerts ? 'live' : 'local'}:${stamp}`
   const now = Date.now()
   const ttlMs = period.id === '2026-Q4' ? 3 * 60 * 1000 : 5 * 60 * 1000
+  const isVip = Boolean(options?.isVip)
 
   if (!options?.forceRefresh) {
     const cached = globalCache.__earningsSeasonCache?.get(cacheKey)
     if (cached && cached.expiresAt > now) {
-      return cached.payload
+      return sanitizeEarningsPayloadForTier(cached.payload, isVip)
     }
   }
 
@@ -1152,7 +1262,7 @@ export async function getEarningsSeasonData(
 
   const payload = buildEarningsSeasonSync(period, alerts, q4Alerts)
   globalCache.__earningsSeasonCache?.set(cacheKey, { payload, expiresAt: now + ttlMs })
-  return payload
+  return sanitizeEarningsPayloadForTier(payload, isVip)
 }
 
 /**

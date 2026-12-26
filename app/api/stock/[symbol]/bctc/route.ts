@@ -4,7 +4,7 @@ import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
 import { getCompanyWebsiteMeta } from '@/lib/company-website-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { checkWebDocumentQuota, sanitizeBctcPreview, stripBctcRawMarkdown } from '@/lib/content-guard'
-import { getClientIp } from '@/lib/security'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,10 +12,22 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ symbol: string }> }
 ) {
+  const ip = getClientIp(request.headers)
+  const limiter = checkInMemoryRateLimit(`rl:stock-bctc:${ip}`, {
+    windowMs: 60_000,
+    max: 60,
+  })
+  if (!limiter.success) {
+    return NextResponse.json(
+      { error: 'Tần suất yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút.' },
+      { status: 429, headers: { 'Retry-After': '60', 'Cache-Control': 'private, no-store' } }
+    )
+  }
+
   const { symbol } = await context.params
   const ticker = symbol?.toUpperCase().trim()
 
-  if (!ticker) {
+  if (!ticker || !/^[A-Z0-9]{2,6}$/.test(ticker)) {
     return NextResponse.json({ error: 'Mã cổ phiếu không hợp lệ' }, { status: 400 })
   }
 
@@ -24,9 +36,10 @@ export async function GET(
     const { searchParams } = new URL(request.url)
     const period = searchParams.get('period') || undefined
 
+    // Bỏ qua extractNotesFromRaw (includeNotes=false) để tăng tốc ~2.5-3x và cắt ~60% dung lượng JSON không sử dụng ở web
     const [bctcDataHopNhat, bctcDataCongTyMe] = await Promise.all([
-      getBctcReportAsync(ticker, 'HopNhat', period, true),
-      getBctcReportAsync(ticker, 'CongTyMe', period, true),
+      getBctcReportAsync(ticker, 'HopNhat', period, true, { includeNotes: false }),
+      getBctcReportAsync(ticker, 'CongTyMe', period, true, { includeNotes: false }),
     ])
     const availablePeriods = getAvailableBctcPeriods(ticker)
     const websiteMeta = getCompanyWebsiteMeta(ticker)
@@ -51,7 +64,7 @@ export async function GET(
       authUser,
       ticker,
       'BCTC',
-      getClientIp(request.headers)
+      ip
     )
     if (!quota.allowed) {
       return NextResponse.json(
@@ -72,7 +85,7 @@ export async function GET(
         availablePeriods,
         bctcDocuments,
       },
-      { headers: { 'Cache-Control': 'private, no-store' } }
+      { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
     )
   } catch (err) {
     console.error(`[BctcAPI] Lỗi lấy Thuyết minh BCTC cho ${ticker}:`, err)

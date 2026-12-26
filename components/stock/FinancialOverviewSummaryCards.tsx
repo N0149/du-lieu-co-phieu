@@ -647,6 +647,14 @@ export function FinancialOverviewSummaryCards({
     setBalancePeriod(nextMode);
   }, [ticker, precomputedOverview, initialQuarterData, initialAnnualData]);
 
+  const fetchAbortRef = React.useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
+  }, [ticker]);
+
   // Fallback client fetch nếu thiếu dữ liệu kỳ đang chọn (và chưa có precomputed)
   const ensurePeriodData = (period: "quarter" | "annual") => {
     if (precomputedOverview) {
@@ -658,17 +666,27 @@ export function FinancialOverviewSummaryCards({
     }
     const cached = period === "quarter" ? quarterData : annualData;
     if (cached && cached.fiscalDates && cached.fiscalDates.length > 0) return;
+
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setLoadingPeriod(period);
-    fetch(`/api/financials/${encodeURIComponent(ticker)}?period=${period}`)
+    fetch(`/api/financials/${encodeURIComponent(ticker)}?period=${period}`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
+        if (controller.signal.aborted) return;
         if (data && Array.isArray(data.fiscalDates) && data.fiscalDates.length > 0) {
           if (period === "quarter") setQuarterData(data);
           else setAnnualData(data);
         }
       })
       .catch(() => {})
-      .finally(() => setLoadingPeriod(null));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingPeriod(null);
+      });
   };
 
   const handleIncomeModeChange = (mode: "quarter" | "annual") => {

@@ -4,6 +4,16 @@ import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
 const VISITOR_ID_KEY = 'dld_anon_vid'
+const ADMIN_DEVICE_KEY = 'dld_admin_device'
+
+function isMarkedAdminDevice(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.localStorage.getItem(ADMIN_DEVICE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 function getOrCreateAnonymousVisitorId(): string {
   if (typeof window === 'undefined') return ''
@@ -58,6 +68,9 @@ export function PageViewTracker() {
 
     // Không ghi nhận khi đang chạy test trên localhost
     if (isLocalDevHost()) return
+
+    // Không ghi nhận trên trình duyệt đã từng đăng nhập Quản trị viên (kể cả khi đăng xuất test giao diện khách)
+    if (isMarkedAdminDevice()) return
 
     // Không tự đếm lượt xem trang quản trị /admin vào traffic khách truy cập
     if (pathname.startsWith('/admin')) return

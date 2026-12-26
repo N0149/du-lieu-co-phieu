@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { recordPageView } from '@/lib/analytics-service'
 import { getClientIp, isScraperUserAgent } from '@/lib/security'
-import { createClient } from '@/lib/supabase/server'
+import { getRequestSupabaseUser } from '@/lib/supabase/server'
 
 const BOT_UA_PATTERN = /bot|crawler|spider|slurp|lighthouse|pingdom|uptimerobot|headless|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot/i
 
@@ -35,24 +35,17 @@ export async function POST(request: NextRequest) {
     const clientVisitorId = typeof body.visitorId === 'string' ? body.visitorId : null
     const isInternalNav = Boolean(body.isInternalNav)
 
-    // Chỉ gọi Supabase Auth nếu request thực sự có cookie phiên đăng nhập (giảm tải cho khách vãng lai)
+    // Lấy user từ cookie phiên đăng nhập (0ms fast-path cho khách vãng lai + RAM cache 60s trên VPS)
     let userId: string | null = null
     let userEmail: string | null = null
-    const cookieHeader = request.headers.get('cookie') || ''
-    const hasSupabaseCookie = cookieHeader.includes('sb-') || cookieHeader.includes('supabase')
 
-    if (hasSupabaseCookie) {
-      try {
-        const supabase = await createClient()
-        if (supabase) {
-          const { data: { user } } = await supabase.auth.getUser()
-          if (user) {
-            userId = user.id
-            userEmail = user.email || null
-          }
-        }
-      } catch {}
-    }
+    try {
+      const { user } = await getRequestSupabaseUser(request)
+      if (user) {
+        userId = user.id
+        userEmail = user.email || null
+      }
+    } catch {}
 
     // Ghi nhận lượt xem trang (tự động loại bỏ Admin khỏi traffic công khai nhưng vẫn cập nhật last_seen)
     await recordPageView({
