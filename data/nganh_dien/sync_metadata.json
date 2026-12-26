@@ -1,11 +1,11 @@
 {
-  "lastSyncTime": "2026-12-26T11:22:53.587131",
+  "lastSyncTime": "2026-12-26T18:32:33.489833",
   "operatingDate": "2026-12-25T00:00:00",
-  "smpLiveCycles": 22,
+  "smpLiveCycles": 37,
   "reservoirsIsLive": false,
   "reservoirsDataDate": "11/2026",
   "status": "SUCCESS_OFFLINE_SAVED",
-  "directory": "D:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
+  "directory": "d:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
   "datasets": [
     {
       "file": "nsmo_chu_so_huu.json",
@@ -20,7 +20,7 @@
     {
       "file": "nsmo_smp_48_chu_ky.json",
       "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO (100% chu kỳ thực)",
-      "sizeBytes": 16394
+      "sizeBytes": 16603
     },
     {
       "file": "nsmo_tong_quan_he_thong.json",

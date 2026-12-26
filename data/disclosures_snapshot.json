@@ -780,6 +780,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12278184",
+    "symbol": "ABT",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Xuất nhập khẩu Thủy sản Bến Tre",
+    "title": "ABT: Nghị quyết HĐQT về chấp thuận giao dịch với người có liên quan năm 2027",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-25 16:59:27",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/12/03/14064420921530700_ABT.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_ABT_2026-12-25_fd0732a767",
     "symbol": "ABT",
     "exchange": "HOSE",
@@ -1154,6 +1167,19 @@
     "published_at": "2026-12-25 16:11:00",
     "file_url": "https://cafef.vn/du-lieu/VSC-3050163/vsc-thong-bao-ngay-dkcc-nhan-co-tuc-nam-2025-bang-cp-va-thuc-hien-quyen-mua-cp-phat-hanh-them.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
+    "is_important": 1
+  },
+  {
+    "id": "vci_12278113",
+    "symbol": "VSC",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Container Việt Nam",
+    "title": "VSC: Thông báo ngày ĐKCC nhận cổ tức năm 2025 bằng CP và thực hiện quyền mua CP phát hành thêm",
+    "doc_type": "CO_TUC",
+    "doc_type_label": "Cổ tức & Quyền",
+    "published_at": "2026-12-25 16:11:00",
+    "file_url": "https://cdn.fiingroup.vn/medialib/74/I/2024/11/27/16231288241880700_VSC.jpg",
+    "source": "Vietcap_FiinGroup",
     "is_important": 1
   },
   {
@@ -3211,6 +3237,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12277297",
+    "symbol": "VHM",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Vinhomes",
+    "title": "VHM: CBTT ban hành Nghị quyết thông qua bộ hồ sơ chào bán trái phiếu doanh nghiệp theo hình thức riêng lẻ trong năm 2026",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-25 09:20:39",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/25/16225766073460700_VHM.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_VHM_2026-12-25_47fef7e7cf",
     "symbol": "VHM",
     "exchange": "HOSE",
@@ -3848,6 +3887,32 @@
     "is_important": 1
   },
   {
+    "id": "cf_PSD_2026-12-25_cc73c0ad3b",
+    "symbol": "PSD",
+    "exchange": "HNX",
+    "company_name": "Công ty Cổ phần Dịch vụ Phân phối Tổng hợp Dầu khí",
+    "title": "PSD: 25.1.2026, ngày GDKHQ trả cổ tức bằng tiền mặt (1.000 đ/cp)",
+    "doc_type": "CO_TUC",
+    "doc_type_label": "Cổ tức & Quyền",
+    "published_at": "2026-12-25 00:00:00",
+    "file_url": "https://cafef.vn/du-lieu/PSD-3049884/psd-2512026-ngay-gdkhq-tra-co-tuc-bang-tien-mat-1000-dcp.chn?utm_source=du-lieu.chn",
+    "source": "CafeF_Sở",
+    "is_important": 1
+  },
+  {
+    "id": "vci_12276949",
+    "symbol": "MBB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Quân đội",
+    "title": "MB được cấp giấy phép thành lập ngân hàng thành viên tại Trung tâm tài chính quốc tế (VIFC)",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-24 20:30:00",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127379/I/2026/12/24/22231008307770700_mblanganhang_22230996976040700.jpeg",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_MBB_2026-12-24_19705a3392",
     "symbol": "MBB",
     "exchange": "HOSE",
@@ -3988,6 +4053,19 @@
     "published_at": "2026-12-24 18:01:00",
     "file_url": "https://cafef.vn/du-lieu/SJS-3049415/sjs-cbtt-ve-thong-bao-cua-vsdc-dieu-chinh-thoi-gian-thuc-hien-quyen-mua-co-phieu.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
+    "id": "vci_12276895",
+    "symbol": "MBB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Quân đội",
+    "title": "MBB: Quyết định của HĐQT về việc thay đổi địa điểm Chi nhánh Nghệ An",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-24 18:00:42",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/25/16355848333620700_MBB.png",
+    "source": "Vietcap_FiinGroup",
     "is_important": 0
   },
   {
@@ -6418,84 +6496,6 @@
     "doc_type_label": "Nghị quyết HĐQT",
     "published_at": "2026-12-24 00:00:00",
     "file_url": "https://cafef.vn/du-lieu/BMC-3049381/bmc-bo-nhiem-ba-pham-thi-ngoc-hanh-giu-chuc-ke-toan-truong-tu-112027-kem-nghi-quyet-hdqt.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_BMC_2026-12-24_e8af4809c0",
-    "symbol": "BMC",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Khoáng sản Bình Định",
-    "title": "BMC: Miễn nhiệm ông Huỳnh Ngọc Bích - Kế toán trưởng từ 1.1.2027 (kèm Đơn từ nhiệm, Nghị quyết HĐQT)",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/BMC-3049373/bmc-mien-nhiem-ong-huynh-ngoc-bich-ke-toan-truong-tu-112027-kem-don-tu-nhiem-nghi-quyet-hdqt.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_L61_2026-12-24_636e980a7e",
-    "symbol": "L61",
-    "exchange": "UPCOM",
-    "company_name": "Công ty Cổ phần Lilama 69-1",
-    "title": "L61: Tổng công ty lắp máy Việt Nam - CTCP đã bán 0 CP",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/L61-3049361/l61-tong-cong-ty-lap-may-viet-nam-ctcp-da-ban-0-cp.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_SKV_2026-12-24_19465dafc1",
-    "symbol": "SKV",
-    "exchange": "UPCOM",
-    "company_name": "Công ty Cổ phần Nước Giải khát Yến sào Khánh Hòa",
-    "title": "SKV: Nghị quyết Hội đồng quản trị thông qua việc vay vốn tại Ngân hàng TMCP Ngoại thương Việt Nam",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/SKV-3049360/skv-nghi-quyet-hoi-dong-quan-tri-thong-qua-viec-vay-von-tai-ngan-hang-tmcp-ngoai-thuong-viet-nam.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_C47_2026-12-24_42cd8a3e0e",
-    "symbol": "C47",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Xây dựng 47",
-    "title": "C47: Nghị quyết HĐQT điều chỉnh chi tiết một số nội dung trong Phương án phát hành cổ phiếu để trả cổ năm 2025",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/C47-3049355/c47-nghi-quyet-hdqt-dieu-chinh-chi-tiet-mot-so-noi-dung-trong-phuong-an-phat-hanh-co-phieu-de-tra-co-nam-2025.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_LPB_2026-12-24_88407c79c0",
-    "symbol": "LPB",
-    "exchange": "HOSE",
-    "company_name": "Ngân hàng Thương mại Cổ phần Lộc Phát Việt Nam",
-    "title": "LPB: Bổ nhiệm bà Dương Hoài Liên giữ chức Chủ tịch HĐQT từ 24.12.2026 (kèm Nghị quyết HĐQT)",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/LPB-3049348/lpb-bo-nhiem-ba-duong-hoai-lien-giu-chuc-chu-tich-hdqt-tu-24122026-kem-nghi-quyet-hdqt.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_BHI_2026-12-24_59564da306",
-    "symbol": "BHI",
-    "exchange": "UPCOM",
-    "company_name": "Tổng Công ty Cổ phần Bảo hiểm Sài Gòn - Hà Nội",
-    "title": "BHI: Nghị quyết HĐQT Chẩm dứt hoạt động 03 đơn vị thành viên thuộc Tổng công ty Cổ phần Bảo hiểm Sài Gòn – Hà Nội",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/BHI-3049334/bhi-nghi-quyet-hdqt-cham-dut-hoat-dong-03-don-vi-thanh-vien-thuoc-tong-cong-ty-co-phan-bao-hiem-sai-gon-ha-noi.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
     "is_important": 0
   }
