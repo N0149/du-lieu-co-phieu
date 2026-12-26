@@ -7,9 +7,9 @@ import {
 } from '@/lib/earnings-season-service'
 
 export const metadata: Metadata = {
-  title: 'Kết Quả Kinh Doanh Quý 4/2026 · Cập Nhật BCTC & Radar Toàn Thị Trường',
+  title: 'Kết Quả Kinh Doanh & Radar Mùa BCTC Toàn Thị Trường | Dữ Liệu Đầu Tư',
   description:
-    'Bảng theo dõi mùa báo cáo tài chính Quý 4/2026 & cả năm 2026: doanh thu, lãi ròng, tăng trưởng YoY/QoQ, % hoàn thành kế hoạch năm, sức mạnh giá SMG và link file BCTC gốc.',
+    'Bảng theo dõi mùa báo cáo tài chính theo từng quý & cả năm toàn thị trường (HOSE, HNX, UPCOM): doanh thu, lãi ròng, tăng trưởng YoY/QoQ, % hoàn thành kế hoạch năm, sức mạnh giá SMG và link file BCTC gốc.',
   alternates: {
     canonical: '/ket-qua-kinh-doanh',
   },

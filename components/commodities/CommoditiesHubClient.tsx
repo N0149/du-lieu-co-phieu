@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { StockLink } from '@/components/stock-link'
 import {
@@ -134,6 +134,12 @@ export function CommoditiesHubClient({ initialSnapshot }: CommoditiesHubClientPr
   const [sortDesc, setSortDesc] = useState(true)
   const [viewMode, setViewMode] = useState<'table' | 'sector'>('table')
   const [activeModalItem, setActiveModalItem] = useState<CommoditySnapshotItem | null>(null)
+  // SSR chỉ render 16 dòng đầu (đủ phủ kín màn hình đầu tiên + SEO), sau khi hydrate hiện đầy đủ 52+ hàng hóa tức thì
+  const [isHydrated, setIsHydrated] = useState(false)
+
+  useEffect(() => {
+    setIsHydrated(true)
+  }, [])
 
   const summaryKpis = useMemo(() => {
     const with1d = items.filter((i) => i.pct1d != null)
@@ -493,7 +499,7 @@ export function CommoditiesHubClient({ initialSnapshot }: CommoditiesHubClientPr
                       </td>
                     </tr>
                   ) : (
-                    filteredItems.map((item) => {
+                    (isHydrated ? filteredItems : filteredItems.slice(0, 16)).map((item) => {
                       const catMeta = COMMODITY_CATEGORIES.find((c) => c.id === item.category)
                       return (
                         <tr

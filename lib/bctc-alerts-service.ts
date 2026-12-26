@@ -1,5 +1,5 @@
-import fs from 'fs'
 import path from 'path'
+import { readLiveJsonFile } from '@/lib/live-json-cache'
 
 export interface BctcAlertItem {
   ticker: string
@@ -22,7 +22,8 @@ export interface BctcAlertItem {
   detected_at?: string
 }
 
-const ALERTS_FILE = path.join(process.cwd(), 'data', 'bctc_q3_live_alerts.json')
+const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
+const ALERTS_FILE = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'bctc_q3_live_alerts.json')
 
 function parseAlertsPayload(data: unknown): BctcAlertItem[] {
   if (Array.isArray(data)) return data as BctcAlertItem[]
@@ -40,22 +41,18 @@ function getAlertCandidateFiles(year: number, quarter: number): string[] {
 
 export function getLocalBctcAlertsForQuarter(year: number, quarter: number): BctcAlertItem[] {
   for (const filename of getAlertCandidateFiles(year, quarter)) {
-    const filePath = path.join(process.cwd(), 'data', filename)
-    try {
-      if (fs.existsSync(filePath)) {
-        const raw = fs.readFileSync(filePath, 'utf-8')
-        const parsed = parseAlertsPayload(JSON.parse(raw))
-        if (parsed.length > 0) return parsed
-      }
-    } catch (err) {
-      console.error(`[BctcAlertsService] Failed to read ${filename}:`, err)
+    const filePath = path.join(/*turbopackIgnore: true*/ DATA_DIR, filename)
+    const raw = readLiveJsonFile<unknown>(filePath, null, 30_000)
+    if (raw != null) {
+      const parsed = parseAlertsPayload(raw)
+      if (parsed.length > 0) return parsed
     }
   }
   return []
 }
 
 /**
- * VPS Local-First: Đọc trực tiếp từ thư mục data/ cục bộ trên VPS (<1ms),
+ * VPS Local-First: Đọc trực tiếp từ RAM cache (`mtimeMs`, <1ms) đồng bộ từ đĩa cục bộ trên VPS,
  * không gọi sang GitHub Raw để tránh nghẽn mạng / timeout.
  */
 export async function fetchLiveBctcAlertsForQuarter(
@@ -66,20 +63,8 @@ export async function fetchLiveBctcAlertsForQuarter(
 }
 
 export function getBctcAlerts(): BctcAlertItem[] {
-  try {
-    if (fs.existsSync(ALERTS_FILE)) {
-      const raw = fs.readFileSync(ALERTS_FILE, 'utf-8')
-      const data = JSON.parse(raw)
-      if (Array.isArray(data)) {
-        return data
-      } else if (typeof data === 'object') {
-        return Object.values(data)
-      }
-    }
-  } catch (err) {
-    console.error('[BctcAlertsService] Failed to read local alerts:', err)
-  }
-  return []
+  const data = readLiveJsonFile<unknown>(ALERTS_FILE, null, 30_000)
+  return parseAlertsPayload(data)
 }
 
 export async function fetchLiveBctcAlerts(): Promise<BctcAlertItem[]> {

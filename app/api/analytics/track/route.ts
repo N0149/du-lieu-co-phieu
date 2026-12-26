@@ -4,13 +4,23 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { recordPageView } from '@/lib/analytics-service'
-import { checkInMemoryRateLimit, getClientIp, isScraperUserAgent } from '@/lib/security'
-import { getRequestSupabaseUser } from '@/lib/supabase/server'
+import { getClientIp, isScraperUserAgent } from '@/lib/security'
+import { createClient } from '@/lib/supabase/server'
 
-const BOT_UA_PATTERN = /bot|crawler|spider|slurp|lighthouse|pingdom|uptimerobot|vercel-screenshot|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot/i
+const BOT_UA_PATTERN = /bot|crawler|spider|slurp|lighthouse|pingdom|uptimerobot|headless|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot/i
 
 export async function POST(request: NextRequest) {
   try {
+    // Bỏ qua lượt truy cập từ môi trường dev cục bộ để không làm nhiễu số liệu thật
+    const host = (request.headers.get('host') || '').toLowerCase()
+    if (
+      host.startsWith('localhost') ||
+      host.startsWith('127.0.0.1') ||
+      host.startsWith('[::1]')
+    ) {
+      return NextResponse.json({ skipped: true, reason: 'local_dev' }, { status: 200 })
+    }
+
     const userAgent = request.headers.get('user-agent') || ''
 
     // Không ghi nhận bot tìm kiếm, công cụ kiểm tra uptime hay scraper cào dữ liệu
@@ -19,39 +29,32 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = getClientIp(request.headers)
-
-    // Chống spam Redis: tối đa 60 lượt ghi nhận / phút mỗi IP
-    const rl = checkInMemoryRateLimit(`rl:analytics:${ip}`, {
-      windowMs: 60_000,
-      max: 60,
-    })
-    if (!rl.success) {
-      return NextResponse.json(
-        { skipped: true, error: 'Too many requests' },
-        { status: 429 },
-      )
-    }
-
     const body = await request.json().catch(() => ({}))
-    const rawPath = typeof body.path === 'string' ? body.path.trim() : '/'
-    const path = rawPath.startsWith('/') ? rawPath.slice(0, 200) : '/'
-    const referrer = typeof body.referrer === 'string' ? body.referrer.trim().slice(0, 300) : ''
-    const clientVisitorId =
-      typeof body.visitorId === 'string' ? body.visitorId.trim().slice(0, 100) || null : null
+    const path = typeof body.path === 'string' ? body.path : '/'
+    const referrer = typeof body.referrer === 'string' ? body.referrer : ''
+    const clientVisitorId = typeof body.visitorId === 'string' ? body.visitorId : null
+    const isInternalNav = Boolean(body.isInternalNav)
 
-    // Lấy thông tin user nếu có session đăng nhập để cập nhật trạng thái hoạt động 24h
+    // Chỉ gọi Supabase Auth nếu request thực sự có cookie phiên đăng nhập (giảm tải cho khách vãng lai)
     let userId: string | null = null
     let userEmail: string | null = null
+    const cookieHeader = request.headers.get('cookie') || ''
+    const hasSupabaseCookie = cookieHeader.includes('sb-') || cookieHeader.includes('supabase')
 
-    try {
-      const { user } = await getRequestSupabaseUser(request)
-      if (user) {
-        userId = user.id
-        userEmail = user.email || null
-      }
-    } catch {}
+    if (hasSupabaseCookie) {
+      try {
+        const supabase = await createClient()
+        if (supabase) {
+          const { data: { user } } = await supabase.auth.getUser()
+          if (user) {
+            userId = user.id
+            userEmail = user.email || null
+          }
+        }
+      } catch {}
+    }
 
-    // Ghi nhận lượt xem trang (await để đảm bảo hoàn tất trước khi Vercel kết thúc lambda)
+    // Ghi nhận lượt xem trang (tự động loại bỏ Admin khỏi traffic công khai nhưng vẫn cập nhật last_seen)
     await recordPageView({
       path,
       referrer,
@@ -60,6 +63,7 @@ export async function POST(request: NextRequest) {
       userId,
       userEmail,
       clientVisitorId,
+      isInternalNav,
     })
 
     return NextResponse.json({ success: true })

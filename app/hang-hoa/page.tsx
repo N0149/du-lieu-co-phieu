@@ -15,8 +15,29 @@ export const metadata: Metadata = {
   },
 }
 
+function downsampleSparkline(
+  points: Array<{ ymd: string; p: number }> | undefined,
+  maxPoints = 12
+): Array<{ ymd: string; p: number }> {
+  if (!Array.isArray(points) || points.length <= maxPoints) return points || []
+  const out: Array<{ ymd: string; p: number }> = []
+  const step = (points.length - 1) / (maxPoints - 1)
+  for (let i = 0; i < maxPoints; i++) {
+    out.push(points[Math.round(i * step)])
+  }
+  return out
+}
+
 export default function HangHoaPage() {
-  const snapshot = getCommoditiesSnapshot()
+  const rawSnapshot = getCommoditiesSnapshot()
+  // Nén sparkline30d từ 30 điểm xuống 12 điểm đại diện (giữ nguyên độ nét trên SVG 84px, giảm mạnh RSC/HTML)
+  const snapshot = {
+    ...rawSnapshot,
+    items: (rawSnapshot.items || []).map((item) => ({
+      ...item,
+      sparkline30d: downsampleSparkline(item.sparkline30d, 12),
+    })),
+  }
 
   return (
     <>

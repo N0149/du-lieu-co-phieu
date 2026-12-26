@@ -39,6 +39,29 @@ export default async function MacroPage() {
     );
   }
 
+  const defaultTf = defaultRecord.meta.defaultTimeFrame
+  const defaultVt = defaultRecord.meta.defaultValueType
+  const defaultDs = defaultRecord.datasets?.[defaultTf]?.[defaultVt]
+  const hasMultipleDatasets =
+    Object.values(defaultRecord.datasets || {}).reduce(
+      (sum, tfObj) => sum + Object.keys(tfObj || {}).length,
+      0
+    ) > 1
+
+  // Tối ưu SSR HTML/RSC: chỉ nhúng đúng dataset mặc định (~40KB thay vì ~196KB toàn bộ 5 khung)
+  // MacroDashboard sẽ tự nạp ngầm phần còn lại ngay khi mount để đổi khung 0ms.
+  const ssrRecord =
+    defaultDs && hasMultipleDatasets
+      ? {
+          meta: defaultRecord.meta,
+          datasets: {
+            [defaultTf]: {
+              [defaultVt]: defaultDs,
+            },
+          },
+        }
+      : defaultRecord
+
   return (
     <>
       <SiteHeader />
@@ -54,8 +77,9 @@ export default async function MacroPage() {
             <MacroDashboard
               initialCatalog={catalog.indicators}
               initialSummary={summary?.summary || []}
-              initialRecord={defaultRecord}
+              initialRecord={ssrRecord}
               initialSlug={defaultSlug}
+              initialRecordIsPartial={Boolean(defaultDs && hasMultipleDatasets)}
             />
           </Suspense>
         </div>

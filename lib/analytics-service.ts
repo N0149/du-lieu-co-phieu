@@ -1,17 +1,18 @@
 // lib/analytics-service.ts
 // Quản lý và tổng hợp dữ liệu lượt truy cập (Pageviews/Visitors), hoạt động người dùng và Watchlist
-// Ưu tiên lưu trữ bền vững trên Upstash Redis (dùng chung mọi serverless instance trên Vercel),
-// fallback sang Supabase site_pageviews hoặc in-memory khi chạy local không có Redis.
+// Lưu trữ bền vững trên Upstash Redis (an toàn qua các lần restart/deploy trên VPS),
+// fallback sang Supabase site_pageviews hoặc in-memory khi không có Redis.
 
 import crypto from 'crypto'
 import { Redis } from '@upstash/redis'
 import { createAdminClient, hasServiceRoleKey } from '@/lib/supabase/admin'
 import { createClient as createServerClient } from '@/lib/supabase/server'
-import { isVipUser } from '@/lib/admin-auth'
+import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
 
 export type PageViewEntry = {
   path: string
   referrer: string
+  sourceLabel?: string
   device: 'mobile' | 'desktop' | 'tablet'
   visitorHash: string
   timestamp: number
@@ -66,6 +67,7 @@ const REDIS_KEYS = {
   totalVisitors: `${REDIS_PREFIX}:total_visitors`,
   devices: `${REDIS_PREFIX}:devices`,
   pages: `${REDIS_PREFIX}:pages`,
+  referrers: `${REDIS_PREFIX}:referrers`,
   recent: `${REDIS_PREFIX}:recent`,
   userLastSeen: `${REDIS_PREFIX}:user_last_seen`,
   dayViews: (dateStr: string) => `${REDIS_PREFIX}:day:${dateStr}:views`,
@@ -99,7 +101,6 @@ export function getVietnamDateString(date: Date = new Date()): string {
       day: '2-digit',
     }).format(date)
   } catch {
-    // Fallback thủ công UTC+7
     const vnMs = date.getTime() + 7 * 60 * 60 * 1000
     return new Date(vnMs).toISOString().split('T')[0]
   }
@@ -117,10 +118,64 @@ function getPastVietnamDates(days: number): string[] {
   return result
 }
 
+/**
+ * Chuẩn hóa đường dẫn URL để không bị tách trùng (VD: /stock/mwg và /stock/MWG -> /stock/MWG)
+ */
+export function normalizeTrackedPath(rawPath: string): string {
+  let clean = (rawPath || '/').split('?')[0].split('#')[0].trim()
+  if (!clean.startsWith('/')) clean = '/' + clean
+  // Bỏ dấu / dư ở cuối (trừ trang chủ '/')
+  if (clean.length > 1 && clean.endsWith('/')) {
+    clean = clean.replace(/\/+$/, '')
+  }
+  // Chuẩn hóa mã cổ phiếu /stock/<symbol> thành chữ hoa
+  const stockMatch = clean.match(/^\/stock\/([a-zA-Z0-9._-]+)(.*)$/i)
+  if (stockMatch) {
+    clean = `/stock/${stockMatch[1].toUpperCase()}${stockMatch[2] || ''}`
+  }
+  return clean.slice(0, 200) || '/'
+}
+
+/**
+ * Phân loại nguồn giới thiệu (Referrer) về tên gọn gàng, loại bỏ referrer nội bộ
+ */
+export function classifyReferrerSource(referrer?: string | null): string {
+  const raw = (referrer || '').trim()
+  if (!raw) return 'Direct'
+  try {
+    const url = new URL(raw)
+    const host = url.hostname.toLowerCase().replace(/^www\./, '')
+    if (
+      host === 'dulieudautu.com' ||
+      host.endsWith('.dulieudautu.com') ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
+    ) {
+      return 'Direct'
+    }
+    if (host.includes('google.')) return 'Google'
+    if (host.includes('facebook.com') || host === 'fb.com' || host.endsWith('.fb.com')) return 'Facebook'
+    if (host.includes('zalo.me') || host.includes('zaloapp.com')) return 'Zalo'
+    if (host.includes('youtube.com') || host === 'youtu.be') return 'YouTube'
+    if (host === 't.me' || host.includes('telegram.')) return 'Telegram'
+    if (host.includes('bing.com')) return 'Bing'
+    if (host.includes('coccoc.com')) return 'Cốc Cốc'
+    if (host.includes('duckduckgo.com')) return 'DuckDuckGo'
+    if (host.includes('threads.net') || host.includes('threads.com')) return 'Threads'
+    if (host === 'x.com' || host.includes('twitter.com') || host === 't.co') return 'X / Twitter'
+    if (host.includes('linkedin.com')) return 'LinkedIn'
+    if (host.includes('reddit.com')) return 'Reddit'
+    return host.slice(0, 60)
+  } catch {
+    return 'Direct'
+  }
+}
+
 // In-Memory Ring Buffer fallback (chỉ dùng khi không có cả Redis lẫn Supabase site_pageviews)
 const MAX_RECENT_VIEWS = 500
 const recentViewsBuffer: PageViewEntry[] = []
 const dailyStatsMap = new Map<string, { views: number; visitors: Set<string> }>()
+const referrerCountsMap = new Map<string, number>()
 const observedUsersMap = new Map<string, UserAdminInfo>()
 const inMemoryUserLastSeen = new Map<string, number>()
 
@@ -170,13 +225,14 @@ export async function recordPageView(params: {
   userEmail?: string | null
   userId?: string | null
   clientVisitorId?: string | null
+  isInternalNav?: boolean
 }) {
-  const { path, referrer, userAgent, ip, userEmail, userId, clientVisitorId } = params
+  const { path, referrer, userAgent, ip, userEmail, userId, clientVisitorId, isInternalNav } = params
 
   const now = new Date()
   const nowMs = now.getTime()
 
-  // Luôn ghi nhận hoạt động của tài khoản đã đăng nhập (kể cả khi đang xem trang /admin)
+  // Luôn ghi nhận hoạt động của tài khoản đã đăng nhập (kể cả Admin)
   if (userId) {
     inMemoryUserLastSeen.set(userId, nowMs)
     if (userEmail) {
@@ -195,10 +251,17 @@ export async function recordPageView(params: {
     }
   }
 
-  // Chuẩn hóa path (bỏ query string nếu có)
-  const cleanPath = (path || '/').split('?')[0].slice(0, 200) || '/'
+  // Không cộng lượt lướt web của chính tài khoản Admin vào số liệu khách truy cập
+  if (isAdminEmail(userEmail)) {
+    if (userId) {
+      await recordUserActivity(userId)
+    }
+    return
+  }
 
-  // Bỏ qua các đường dẫn nội bộ và khu vực quản trị admin để không tự thổi phồng traffic
+  const cleanPath = normalizeTrackedPath(path)
+
+  // Bỏ qua các đường dẫn nội bộ và khu vực quản trị admin
   if (
     !cleanPath ||
     cleanPath.startsWith('/_next') ||
@@ -221,10 +284,14 @@ export async function recordPageView(params: {
 
   const dailyVisitorHash = generateVisitorHash(ip, userAgent, dateStr, clientVisitorId)
   const lifetimeVisitorHash = generateVisitorHash(ip, userAgent, 'lifetime', clientVisitorId)
+  const sourceLabel = isInternalNav ? 'Nội bộ' : classifyReferrerSource(referrer)
+  const cleanExternalReferrer =
+    !isInternalNav && sourceLabel !== 'Direct' ? (referrer || '').slice(0, 255) : ''
 
   const entry: PageViewEntry = {
     path: cleanPath,
-    referrer: (referrer || '').slice(0, 255),
+    referrer: cleanExternalReferrer,
+    sourceLabel,
     device,
     visitorHash: dailyVisitorHash,
     timestamp: nowMs,
@@ -238,13 +305,16 @@ export async function recordPageView(params: {
   }
   dayStat.views += 1
   dayStat.visitors.add(dailyVisitorHash)
+  if (!isInternalNav) {
+    referrerCountsMap.set(sourceLabel, (referrerCountsMap.get(sourceLabel) || 0) + 1)
+  }
 
   recentViewsBuffer.unshift(entry)
   if (recentViewsBuffer.length > MAX_RECENT_VIEWS) {
     recentViewsBuffer.pop()
   }
 
-  // 2. Lưu bền vững vào Upstash Redis (1 pipeline HTTP duy nhất, await đầy đủ để Vercel không cắt ngang)
+  // 2. Lưu bền vững vào Upstash Redis (1 pipeline HTTP duy nhất)
   const redis = getAnalyticsRedis()
   if (redis) {
     try {
@@ -257,6 +327,9 @@ export async function recordPageView(params: {
       pipe.expire(REDIS_KEYS.dayVisitors(dateStr), DAILY_TTL_SECONDS)
       pipe.hincrby(REDIS_KEYS.devices, device, 1)
       pipe.zincrby(REDIS_KEYS.pages, 1, cleanPath)
+      if (!isInternalNav) {
+        pipe.zincrby(REDIS_KEYS.referrers, 1, sourceLabel)
+      }
       pipe.lpush(REDIS_KEYS.recent, JSON.stringify(entry))
       pipe.ltrim(REDIS_KEYS.recent, 0, 49)
       if (userId) {
@@ -275,7 +348,7 @@ export async function recordPageView(params: {
     if (adminSb) {
       await adminSb.from('site_pageviews').insert({
         path: cleanPath,
-        referrer: entry.referrer || null,
+        referrer: cleanExternalReferrer || null,
         visitor_hash: dailyVisitorHash,
         device,
         created_at: now.toISOString(),
@@ -379,7 +452,6 @@ export async function getAllUsers(): Promise<{
       }
 
       if (allAuthUsers.length > 0) {
-        // Lấy số lượng và danh sách mã watchlist items của từng user
         const [{ data: watchlists }, { data: items }] = await Promise.all([
           adminSb.from('watchlists').select('id, user_id'),
           adminSb.from('watchlist_items').select('watchlist_id, ticker'),
@@ -530,6 +602,41 @@ export async function getAllUsers(): Promise<{
 }
 
 /**
+ * Tách danh sách đường dẫn thành 2 nhóm: Trang tính năng & Trang mã cổ phiếu (/stock/*)
+ */
+function splitPagesAndStocks(entries: { path: string; count: number }[]): {
+  topPages: { path: string; count: number }[]
+  topStockPages: { ticker: string; path: string; count: number }[]
+} {
+  const featureMap = new Map<string, number>()
+  const stockMap = new Map<string, number>()
+
+  for (const { path, count } of entries) {
+    if (!path || count <= 0) continue
+    const normalized = normalizeTrackedPath(path)
+    const stockMatch = normalized.match(/^\/stock\/([A-Z0-9._-]+)$/)
+    if (stockMatch) {
+      const ticker = stockMatch[1]
+      stockMap.set(ticker, (stockMap.get(ticker) || 0) + count)
+    } else {
+      featureMap.set(normalized, (featureMap.get(normalized) || 0) + count)
+    }
+  }
+
+  const topPages = Array.from(featureMap.entries())
+    .map(([path, count]) => ({ path, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 12)
+
+  const topStockPages = Array.from(stockMap.entries())
+    .map(([ticker, count]) => ({ ticker, path: `/stock/${ticker}`, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 15)
+
+  return { topPages, topStockPages }
+}
+
+/**
  * Lấy thống kê tổng quan về Lượt truy cập (Traffic & Pageviews) theo giờ Việt Nam (UTC+7)
  */
 export async function getTrafficOverview(): Promise<{
@@ -540,13 +647,15 @@ export async function getTrafficOverview(): Promise<{
   todayVisitors: number
   deviceBreakdown: { desktop: number; mobile: number; tablet: number }
   topPages: { path: string; count: number }[]
+  topStockPages: { ticker: string; path: string; count: number }[]
+  topReferrers: { source: string; count: number }[]
   dailyTrends: { date: string; views: number; visitors: number }[]
   recentVisits: PageViewEntry[]
 }> {
-  const past7Dates = getPastVietnamDates(7)
-  const todayStr = past7Dates[past7Dates.length - 1]
+  const past30Dates = getPastVietnamDates(30)
+  const todayStr = past30Dates[past30Dates.length - 1]
 
-  // 1. Ưu tiên đọc từ Upstash Redis (bền vững trên toàn bộ Vercel serverless instances)
+  // 1. Ưu tiên đọc từ Upstash Redis (bền vững trên VPS)
   const redis = getAnalyticsRedis()
   if (redis) {
     try {
@@ -554,9 +663,10 @@ export async function getTrafficOverview(): Promise<{
       pipe.get(REDIS_KEYS.totalViews)
       pipe.pfcount(REDIS_KEYS.totalVisitors)
       pipe.hgetall(REDIS_KEYS.devices)
-      pipe.zrange(REDIS_KEYS.pages, 0, 9, { rev: true, withScores: true })
+      pipe.zrange(REDIS_KEYS.pages, 0, 299, { rev: true, withScores: true })
+      pipe.zrange(REDIS_KEYS.referrers, 0, 14, { rev: true, withScores: true })
       pipe.lrange(REDIS_KEYS.recent, 0, 29)
-      for (const d of past7Dates) {
+      for (const d of past30Dates) {
         pipe.get(REDIS_KEYS.dayViews(d))
         pipe.scard(REDIS_KEYS.dayVisitors(d))
       }
@@ -567,19 +677,31 @@ export async function getTrafficOverview(): Promise<{
       const totalUniqueVisitors = Number(results[1] || 0)
       const devicesRaw = (results[2] || {}) as Record<string, string | number>
       const pagesRaw = (results[3] || []) as (string | number)[]
-      const recentRaw = (results[4] || []) as (string | PageViewEntry)[]
+      const referrersRaw = (results[4] || []) as (string | number)[]
+      const recentRaw = (results[5] || []) as (string | PageViewEntry)[]
 
       const desktop = Number(devicesRaw?.desktop || 0)
       const mobile = Number(devicesRaw?.mobile || 0)
       const tablet = Number(devicesRaw?.tablet || 0)
 
-      // Parse topPages (Upstash zrange withScores trả về mảng xen kẽ [member, score, ...])
-      const topPages: { path: string; count: number }[] = []
+      // Parse toàn bộ đường dẫn để tách riêng Trang tính năng & Cổ phiếu
+      const allPageEntries: { path: string; count: number }[] = []
       for (let i = 0; i < pagesRaw.length; i += 2) {
         const pathVal = String(pagesRaw[i] || '')
         const scoreVal = Number(pagesRaw[i + 1] || 0)
         if (pathVal && scoreVal > 0) {
-          topPages.push({ path: pathVal, count: scoreVal })
+          allPageEntries.push({ path: pathVal, count: scoreVal })
+        }
+      }
+      const { topPages, topStockPages } = splitPagesAndStocks(allPageEntries)
+
+      // Parse topReferrers
+      const topReferrers: { source: string; count: number }[] = []
+      for (let i = 0; i < referrersRaw.length; i += 2) {
+        const src = String(referrersRaw[i] || '')
+        const scoreVal = Number(referrersRaw[i + 1] || 0)
+        if (src && scoreVal > 0) {
+          topReferrers.push({ source: src, count: scoreVal })
         }
       }
 
@@ -589,9 +711,11 @@ export async function getTrafficOverview(): Promise<{
         try {
           const parsed = typeof item === 'string' ? JSON.parse(item) : item
           if (parsed && typeof parsed.path === 'string') {
+            const label = parsed.sourceLabel || classifyReferrerSource(parsed.referrer)
             recentVisits.push({
-              path: parsed.path,
+              path: normalizeTrackedPath(parsed.path),
               referrer: parsed.referrer || '',
+              sourceLabel: label,
               device: parsed.device || 'desktop',
               visitorHash: parsed.visitorHash || '',
               timestamp: Number(parsed.timestamp || Date.now()),
@@ -600,14 +724,14 @@ export async function getTrafficOverview(): Promise<{
         } catch {}
       }
 
-      // Parse dailyTrends (7 ngày gần nhất theo giờ Việt Nam)
+      // Parse dailyTrends (30 ngày gần nhất theo giờ Việt Nam)
       const dailyTrends: { date: string; views: number; visitors: number }[] = []
       let todayPageViews = 0
       let todayVisitors = 0
 
-      for (let i = 0; i < past7Dates.length; i++) {
-        const dateStr = past7Dates[i]
-        const baseIdx = 5 + i * 2
+      for (let i = 0; i < past30Dates.length; i++) {
+        const dateStr = past30Dates[i]
+        const baseIdx = 6 + i * 2
         const views = Number(results[baseIdx] || 0)
         const visitors = Number(results[baseIdx + 1] || 0)
         dailyTrends.push({
@@ -629,6 +753,8 @@ export async function getTrafficOverview(): Promise<{
         todayVisitors,
         deviceBreakdown: { desktop, mobile, tablet },
         topPages,
+        topStockPages,
+        topReferrers,
         dailyTrends,
         recentVisits,
       }
@@ -652,6 +778,7 @@ export async function getTrafficOverview(): Promise<{
 
       if (!error && dbViews && dbViews.length > 0) {
         const dbPathCount = new Map<string, number>()
+        const dbRefCount = new Map<string, number>()
         let dbDesktop = 0
         let dbMobile = 0
         let dbTablet = 0
@@ -659,12 +786,15 @@ export async function getTrafficOverview(): Promise<{
         const dbTodayVisitors = new Set<string>()
         let dbTodayViews = 0
 
-        const past7DaysMap = new Map<string, { views: number; visitors: Set<string> }>()
-        past7Dates.forEach((d) => past7DaysMap.set(d, { views: 0, visitors: new Set() }))
+        const past30DaysMap = new Map<string, { views: number; visitors: Set<string> }>()
+        past30Dates.forEach((d) => past30DaysMap.set(d, { views: 0, visitors: new Set() }))
 
         dbViews.forEach((row: any) => {
-          const p = row.path || '/'
+          const p = normalizeTrackedPath(row.path || '/')
           dbPathCount.set(p, (dbPathCount.get(p) || 0) + 1)
+          const src = classifyReferrerSource(row.referrer)
+          dbRefCount.set(src, (dbRefCount.get(src) || 0) + 1)
+
           if (row.device === 'desktop') dbDesktop++
           else if (row.device === 'mobile') dbMobile++
           else dbTablet++
@@ -679,27 +809,32 @@ export async function getTrafficOverview(): Promise<{
             if (row.visitor_hash) dbTodayVisitors.add(row.visitor_hash)
           }
 
-          const daySlot = past7DaysMap.get(rowDate)
+          const daySlot = past30DaysMap.get(rowDate)
           if (daySlot) {
             daySlot.views++
             if (row.visitor_hash) daySlot.visitors.add(row.visitor_hash)
           }
         })
 
-        const topPages = Array.from(dbPathCount.entries())
-          .map(([path, count]) => ({ path, count }))
+        const { topPages, topStockPages } = splitPagesAndStocks(
+          Array.from(dbPathCount.entries()).map(([path, count]) => ({ path, count }))
+        )
+
+        const topReferrers = Array.from(dbRefCount.entries())
+          .map(([source, count]) => ({ source, count }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 10)
 
-        const dailyTrends = Array.from(past7DaysMap.entries()).map(([dateStr, slot]) => ({
+        const dailyTrends = Array.from(past30DaysMap.entries()).map(([dateStr, slot]) => ({
           date: dateStr.slice(5),
           views: slot.views,
           visitors: slot.visitors.size,
         }))
 
         const recentVisits: PageViewEntry[] = dbViews.slice(0, 30).map((r: any) => ({
-          path: r.path,
+          path: normalizeTrackedPath(r.path || '/'),
           referrer: r.referrer || '',
+          sourceLabel: classifyReferrerSource(r.referrer),
           device: (r.device as any) || 'desktop',
           visitorHash: r.visitor_hash || '',
           timestamp: new Date(r.created_at).getTime(),
@@ -713,6 +848,8 @@ export async function getTrafficOverview(): Promise<{
           todayVisitors: dbTodayVisitors.size,
           deviceBreakdown: { desktop: dbDesktop, mobile: dbMobile, tablet: dbTablet },
           topPages,
+          topStockPages,
+          topReferrers,
           dailyTrends,
           recentVisits,
         }
@@ -734,12 +871,16 @@ export async function getTrafficOverview(): Promise<{
     else tabletCount++
   })
 
-  const topPages = Array.from(pathCountMap.entries())
-    .map(([path, count]) => ({ path, count }))
+  const { topPages, topStockPages } = splitPagesAndStocks(
+    Array.from(pathCountMap.entries()).map(([path, count]) => ({ path, count }))
+  )
+
+  const topReferrers = Array.from(referrerCountsMap.entries())
+    .map(([source, count]) => ({ source, count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 10)
 
-  const dailyTrends = past7Dates.map((dateStr) => {
+  const dailyTrends = past30Dates.map((dateStr) => {
     const stat = dailyStatsMap.get(dateStr)
     return {
       date: dateStr.slice(5),
@@ -767,6 +908,8 @@ export async function getTrafficOverview(): Promise<{
       tablet: tabletCount,
     },
     topPages,
+    topStockPages,
+    topReferrers,
     dailyTrends,
     recentVisits: recentViewsBuffer.slice(0, 30),
   }
@@ -815,7 +958,6 @@ export async function getWatchlistSummary(): Promise<WatchlistSummary> {
         userSet = new Set<string>()
         tickerUsersMap.set(t, userSet)
       }
-      // Dùng user_id để mỗi tài khoản chỉ tính là 1 người theo dõi cho mỗi mã
       userSet.add(uid || item.watchlist_id || `row_${totalSavedItems}`)
     })
 

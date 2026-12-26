@@ -26,6 +26,7 @@ import {
   Crown,
   Flame,
   BarChart3,
+  GitCompareArrows,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getRecentSearches, RECENT_SEARCHES_EVENT } from '@/lib/recent-searches'
@@ -100,6 +101,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Filter,
         badge: 'Pro',
         description: 'Bộ lọc 1.560+ mã chuyên sâu, P/E, ROE & kỹ thuật',
+      },
+      {
+        label: 'So Sánh Cổ Phiếu',
+        href: '/so-sanh',
+        icon: GitCompareArrows,
+        badge: 'Mới',
+        description: 'So sánh 2–4 mã song song: P/E thực KTPL, Radar 5 trục & BCTC',
       },
       {
         label: 'Kết nối MCP (AI)',

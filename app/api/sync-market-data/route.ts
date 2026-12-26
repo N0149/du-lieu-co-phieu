@@ -154,11 +154,12 @@ async function handleSync(request: NextRequest) {
           results: fallback,
         })
       } catch (fbErr: any) {
+        console.error('[sync-market-data] Both SSI and fallback failed:', { ssiErr, fbErr })
         return NextResponse.json(
           {
             success: false,
             timestamp: new Date().toISOString(),
-            error: `SSI error: ${ssiErr?.message}; Fallback error: ${fbErr?.message}`,
+            error: 'Không thể đồng bộ dữ liệu thị trường từ cả nguồn chính và nguồn dự phòng.',
           },
           { status: 500 }
         )
@@ -177,11 +178,12 @@ async function handleSync(request: NextRequest) {
       results: fallback,
     })
   } catch (error: any) {
+    console.error('[sync-market-data] Manual longlivestock fallback failed:', error)
     return NextResponse.json(
       {
         success: false,
         timestamp: new Date().toISOString(),
-        error: error?.message || 'Lỗi không xác định khi đồng bộ',
+        error: 'Lỗi không xác định khi đồng bộ dữ liệu thị trường.',
       },
       { status: 500 }
     )

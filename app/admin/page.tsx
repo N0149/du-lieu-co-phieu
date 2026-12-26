@@ -32,6 +32,7 @@ import {
   Home,
   Bell,
   Copy,
+  Globe,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { isAdminEmail } from '@/lib/admin-auth'
@@ -80,10 +81,13 @@ type TrafficData = {
   todayVisitors: number
   deviceBreakdown: { desktop: number; mobile: number; tablet: number }
   topPages: { path: string; count: number }[]
+  topStockPages?: { ticker: string; path: string; count: number }[]
+  topReferrers?: { source: string; count: number }[]
   dailyTrends: { date: string; views: number; visitors: number }[]
   recentVisits: {
     path: string
     referrer: string
+    sourceLabel?: string
     device: 'desktop' | 'mobile' | 'tablet'
     timestamp: number
   }[]
@@ -154,6 +158,7 @@ export default function AdminPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null)
   const [hasServiceRoleKey, setHasServiceRoleKey] = useState<boolean>(true)
   const [activeTab, setActiveTab] = useState<'users' | 'traffic' | 'watchlist'>('users')
+  const [trendRange, setTrendRange] = useState<7 | 14 | 30>(7)
   const [searchQuery, setSearchQuery] = useState('')
   const [bannerDismissed, setBannerDismissed] = useState(false)
 
@@ -665,16 +670,6 @@ export default function AdminPage() {
                 <RefreshCw className={`size-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
                 <span>Làm mới</span>
               </button>
-
-              <a
-                href="https://vercel.com/dashboard"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 hover:text-emerald-400"
-              >
-                <span>Vercel Analytics</span>
-                <ExternalLink className="size-3 text-[#9EACB9]" />
-              </a>
 
               <a
                 href="https://supabase.com/dashboard"
@@ -1315,157 +1310,333 @@ export default function AdminPage() {
         {/* NỘI DUNG TAB 2: LƯỢT TRUY CẬP (TRAFFIC & PAGES) */}
         {activeTab === 'traffic' && (
           <div className="space-y-6">
-            {/* THỐNG KÊ THIẾT BỊ VÀ TỔNG QUAN */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {/* HÀNG 1: CƠ CẤU THIẾT BỊ & NGUỒN TRUY CẬP (THAY THẾ VERCEL ANALYTICS CŨ) */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Cơ cấu thiết bị (có tỷ lệ % và thanh tiến độ) */}
               <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
-                <h3 className="text-xs font-bold text-[#9EACB9] uppercase tracking-wider mb-3">
-                  Cơ Cấu Thiết Bị Truy Cập
-                </h3>
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 text-white">
-                      <Laptop className="size-4 text-blue-400" />
-                      Máy tính (Desktop)
-                    </span>
-                    <span className="font-bold text-white">{traffic?.deviceBreakdown.desktop || 0}</span>
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                      Cơ Cấu Thiết Bị Truy Cập
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-[#9EACB9]">
+                      Thống kê theo lượt xem tích lũy toàn thời gian
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 text-white">
-                      <Smartphone className="size-4 text-emerald-400" />
-                      Điện thoại (Mobile)
-                    </span>
-                    <span className="font-bold text-white">{traffic?.deviceBreakdown.mobile || 0}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 text-white">
-                      <Tablet className="size-4 text-purple-400" />
-                      Máy tính bảng (Tablet)
-                    </span>
-                    <span className="font-bold text-white">{traffic?.deviceBreakdown.tablet || 0}</span>
-                  </div>
+                  <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-[#9EACB9] border border-white/10">
+                    Toàn thời gian
+                  </span>
                 </div>
+                {(() => {
+                  const desktop = traffic?.deviceBreakdown.desktop || 0
+                  const mobile = traffic?.deviceBreakdown.mobile || 0
+                  const tablet = traffic?.deviceBreakdown.tablet || 0
+                  const sum = Math.max(desktop + mobile + tablet, 1)
+                  const rows = [
+                    {
+                      label: 'Máy tính (Desktop)',
+                      count: desktop,
+                      pct: Math.round((desktop / sum) * 100),
+                      barClass: 'bg-blue-400',
+                      icon: <Laptop className="size-4 text-blue-400" />,
+                    },
+                    {
+                      label: 'Điện thoại (Mobile)',
+                      count: mobile,
+                      pct: Math.round((mobile / sum) * 100),
+                      barClass: 'bg-emerald-400',
+                      icon: <Smartphone className="size-4 text-emerald-400" />,
+                    },
+                    {
+                      label: 'Máy tính bảng (Tablet)',
+                      count: tablet,
+                      pct: Math.round((tablet / sum) * 100),
+                      barClass: 'bg-purple-400',
+                      icon: <Tablet className="size-4 text-purple-400" />,
+                    },
+                  ]
+                  return (
+                    <div className="space-y-3.5">
+                      {rows.map((r) => (
+                        <div key={r.label} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="flex items-center gap-2 text-white">
+                              {r.icon}
+                              <span>{r.label}</span>
+                            </span>
+                            <span className="font-bold text-white">
+                              {r.count.toLocaleString('vi-VN')}{' '}
+                              <span className="font-normal text-[#9EACB9]">({r.pct}%)</span>
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                            <div
+                              style={{ width: `${r.count > 0 ? Math.max(r.pct, 2) : 0}%` }}
+                              className={`h-full rounded-full transition-all ${r.barClass}`}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })()}
               </div>
 
-              {/* Vercel Analytics Shortcut */}
-              <div className="md:col-span-2 rounded-2xl border border-white/10 bg-linear-to-br from-[#14171f] to-[#1a202c] p-5 flex flex-col justify-between">
+              {/* Nguồn truy cập (Traffic Sources - lưu trực tiếp trên Redis/VPS) */}
+              <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-white flex items-center gap-2">
-                      <Sparkles className="size-4 text-amber-400" />
-                      <span>Vercel Web Analytics Đang Hoạt Động</span>
-                    </h3>
-                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                      LIVE
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <Globe className="size-4 text-emerald-400" />
+                        <span>Nguồn Truy Cập (Traffic Sources)</span>
+                      </h3>
+                      <p className="mt-0.5 text-[11px] text-[#9EACB9]">
+                        Ghi nhận nguồn khách vào web (lọc bỏ chuyển trang nội bộ &amp; Admin)
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30">
+                      VPS • {trafficSourceLabel}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs text-[#9EACB9] leading-relaxed">
-                    Website <strong className="text-white">dulieudautu.com</strong> đã được tích hợp Vercel Web Analytics trong mã nguồn. Bạn có thể xem biểu đồ thời gian thực, quốc gia, tỉnh thành, tỷ lệ thoát trang và nguồn giới thiệu chi tiết nhất trên Vercel.
-                  </p>
-                </div>
 
-                <div className="mt-4 flex gap-3">
-                  <a
-                    href="https://vercel.com/dashboard"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-black transition-all hover:bg-neutral-200"
-                  >
-                    <span>Mở Vercel Analytics Dashboard</span>
-                    <ArrowRight className="size-3.5" />
-                  </a>
+                  {traffic?.topReferrers && traffic.topReferrers.length > 0 ? (
+                    (() => {
+                      const totalRefs = Math.max(
+                        traffic.topReferrers.reduce((acc, r) => acc + r.count, 0),
+                        1
+                      )
+                      return (
+                        <div className="space-y-2.5">
+                          {traffic.topReferrers.slice(0, 6).map((ref) => {
+                            const pct = Math.round((ref.count / totalRefs) * 100)
+                            return (
+                              <div key={ref.source} className="space-y-1">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="font-medium text-white truncate max-w-[200px]">
+                                    {ref.source === 'Direct' ? 'Truy cập trực tiếp (Direct)' : ref.source}
+                                  </span>
+                                  <span className="font-bold text-emerald-300">
+                                    {ref.count.toLocaleString('vi-VN')}{' '}
+                                    <span className="font-normal text-[#9EACB9]">({pct}%)</span>
+                                  </span>
+                                </div>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                                  <div
+                                    style={{ width: `${Math.max(pct, 3)}%` }}
+                                    className="h-full rounded-full bg-emerald-400/80"
+                                  />
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )
+                    })()
+                  ) : (
+                    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs text-[#9EACB9] leading-relaxed">
+                      Hệ thống vừa kích hoạt bộ phân loại nguồn truy cập (<strong className="text-white">Google, Facebook, Zalo, Direct...</strong>). Số liệu sẽ tự động hiển thị ngay khi có các phiên truy cập mới của người dùng.
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* XU HƯỚNG 7 NGÀY GẦN NHẤT (GIỜ VIỆT NAM UTC+7) */}
+            {/* HÀNG 2: XU HƯỚNG LƯỢT XEM 7 / 14 / 30 NGÀY (GIỜ VIỆT NAM UTC+7) */}
             {traffic?.dailyTrends && traffic.dailyTrends.length > 0 && (
               <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                      <Calendar className="size-4 text-blue-400" />
-                      <span>Xu Hướng Lượt Xem 7 Ngày Gần Nhất (Giờ Việt Nam)</span>
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-[#9EACB9]">
-                      Dữ liệu lưu bền vững ({trafficSourceLabel}) — không tính lượt mở trang /admin và bot tự động
-                    </p>
-                  </div>
-                </div>
                 {(() => {
-                  const maxViews = Math.max(...traffic.dailyTrends.map((d) => d.views), 1)
+                  const visibleDays = traffic.dailyTrends.slice(-trendRange)
+                  const maxViews = Math.max(...visibleDays.map((d) => d.views), 1)
+                  const rangeViewsTotal = visibleDays.reduce((acc, d) => acc + d.views, 0)
+                  const rangeVisitorsTotal = visibleDays.reduce((acc, d) => acc + d.visitors, 0)
+                  const compactMode = trendRange > 7
                   return (
-                    <div className="grid grid-cols-7 gap-2 sm:gap-3 items-end pt-2">
-                      {traffic.dailyTrends.map((day, idx) => {
-                        const heightPct = day.views > 0 ? Math.max(Math.round((day.views / maxViews) * 100), 10) : 4
-                        const isToday = idx === traffic.dailyTrends.length - 1
-                        return (
-                          <div key={day.date} className="flex flex-col items-center gap-1.5">
-                            <div className="text-[11px] font-bold text-white">
-                              {day.views.toLocaleString('vi-VN')}
-                            </div>
-                            <div className="flex h-28 w-full items-end justify-center rounded-lg bg-white/[0.03] p-1.5">
-                              <div
-                                style={{ height: `${heightPct}%` }}
-                                className={`w-full max-w-[34px] rounded-md transition-all ${
-                                  isToday
-                                    ? 'bg-gradient-to-t from-emerald-500 to-emerald-300'
-                                    : 'bg-gradient-to-t from-blue-600/80 to-blue-400/80'
-                                }`}
-                                title={`Ngày ${day.date}: ${day.views} views, ${day.visitors} khách`}
-                              />
-                            </div>
-                            <div className="text-center leading-tight">
-                              <div className={`text-[11px] font-semibold ${isToday ? 'text-emerald-400' : 'text-white'}`}>
-                                {day.date}
+                    <>
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <Calendar className="size-4 text-blue-400" />
+                            <span>Xu Hướng Lượt Xem {trendRange} Ngày Gần Nhất (Giờ Việt Nam)</span>
+                          </h3>
+                          <p className="mt-0.5 text-[11px] text-[#9EACB9]">
+                            Tổng {trendRange} ngày: <strong className="text-white">{rangeViewsTotal.toLocaleString('vi-VN')}</strong> views •{' '}
+                            <strong className="text-white">{rangeVisitorsTotal.toLocaleString('vi-VN')}</strong> lượt khách/ngày — đã loại trừ Admin, localhost &amp; bot
+                          </p>
+                        </div>
+
+                        <div className="inline-flex items-center rounded-xl border border-white/10 bg-black/30 p-0.5">
+                          {([7, 14, 30] as const).map((days) => (
+                            <button
+                              key={days}
+                              type="button"
+                              onClick={() => setTrendRange(days)}
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                                trendRange === days
+                                  ? 'bg-emerald-500 text-black'
+                                  : 'text-[#9EACB9] hover:text-white'
+                              }`}
+                            >
+                              {days} ngày
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="overflow-x-auto pb-1">
+                        <div
+                          className={`grid items-end pt-2 ${
+                            trendRange === 7
+                              ? 'grid-cols-7 gap-2 sm:gap-3'
+                              : trendRange === 14
+                              ? 'grid-cols-[repeat(14,minmax(36px,1fr))] gap-1.5 min-w-[620px]'
+                              : 'grid-cols-[repeat(30,minmax(22px,1fr))] gap-1 min-w-[760px]'
+                          }`}
+                        >
+                          {visibleDays.map((day, idx) => {
+                            const heightPct = day.views > 0 ? Math.max(Math.round((day.views / maxViews) * 100), 10) : 4
+                            const isToday = idx === visibleDays.length - 1
+                            return (
+                              <div key={day.date} className="flex flex-col items-center gap-1.5">
+                                <div className={`${compactMode ? 'text-[10px]' : 'text-[11px]'} font-bold text-white`}>
+                                  {day.views > 0 ? day.views.toLocaleString('vi-VN') : '0'}
+                                </div>
+                                <div className="flex h-28 w-full items-end justify-center rounded-lg bg-white/[0.03] p-1">
+                                  <div
+                                    style={{ height: `${heightPct}%` }}
+                                    className={`w-full max-w-[34px] rounded-md transition-all ${
+                                      isToday
+                                        ? 'bg-gradient-to-t from-emerald-500 to-emerald-300'
+                                        : day.views > 0
+                                        ? 'bg-gradient-to-t from-blue-600/80 to-blue-400/80'
+                                        : 'bg-white/10'
+                                    }`}
+                                    title={`Ngày ${day.date}: ${day.views} views, ${day.visitors} khách`}
+                                  />
+                                </div>
+                                <div className="text-center leading-tight">
+                                  <div
+                                    className={`${compactMode ? 'text-[9px]' : 'text-[11px]'} font-semibold ${
+                                      isToday ? 'text-emerald-400' : 'text-white'
+                                    }`}
+                                  >
+                                    {compactMode ? day.date.slice(3) : day.date}
+                                  </div>
+                                  {!compactMode && (
+                                    <div className="text-[10px] text-[#9EACB9]">{day.visitors} khách</div>
+                                  )}
+                                </div>
                               </div>
-                              <div className="text-[10px] text-[#9EACB9]">{day.visitors} khách</div>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </>
                   )
                 })()}
               </div>
             )}
 
-            {/* TOP 10 TRANG ĐƯỢC XEM NHIỀU NHẤT */}
-            <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                <BarChart3 className="size-4 text-emerald-400" />
-                <span>Top Trang & Cổ Phiếu Được Xem Nhiều Nhất</span>
-              </h3>
+            {/* HÀNG 3: TÁCH RIÊNG TOP TRANG TÍNH NĂNG & TOP MÃ CỔ PHIẾU ĐƯỢC SOI NHIỀU */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {/* Top Trang Tính Năng */}
+              <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <BarChart3 className="size-4 text-emerald-400" />
+                    <span>Top Trang Tính Năng Được Xem Nhiều</span>
+                  </h3>
+                  <span className="text-[10px] text-[#9EACB9]">Toàn thời gian</span>
+                </div>
 
-              <div className="divide-y divide-white/5">
-                {traffic?.topPages && traffic.topPages.length > 0 ? (
-                  traffic.topPages.map((page, idx) => (
-                    <div key={page.path} className="flex items-center justify-between py-2.5 text-xs">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="flex size-5 items-center justify-center rounded-md bg-white/5 text-[11px] font-bold text-[#9EACB9]">
-                          {idx + 1}
-                        </span>
-                        <Link
-                          href={page.path}
-                          target="_blank"
-                          className="font-mono text-emerald-400 hover:underline truncate"
-                        >
-                          {page.path}
-                        </Link>
-                      </div>
-                      <span className="rounded-lg bg-white/5 px-2.5 py-1 font-bold text-white">
-                        {page.count} lượt xem
-                      </span>
-                    </div>
-                  ))
+                <div className="divide-y divide-white/5">
+                  {traffic?.topPages && traffic.topPages.length > 0 ? (
+                    (() => {
+                      const maxCount = Math.max(traffic.topPages[0]?.count || 1, 1)
+                      return traffic.topPages.map((page, idx) => {
+                        const widthPct = Math.max(Math.round((page.count / maxCount) * 100), 6)
+                        return (
+                          <div key={page.path} className="py-2.5 text-xs space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-white/5 text-[11px] font-bold text-[#9EACB9]">
+                                  {idx + 1}
+                                </span>
+                                <Link
+                                  href={page.path}
+                                  target="_blank"
+                                  className="font-mono text-emerald-400 hover:underline truncate"
+                                >
+                                  {page.path}
+                                </Link>
+                              </div>
+                              <span className="shrink-0 rounded-lg bg-white/5 px-2.5 py-0.5 font-bold text-white">
+                                {page.count.toLocaleString('vi-VN')} lượt
+                              </span>
+                            </div>
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-white/5">
+                              <div
+                                style={{ width: `${widthPct}%` }}
+                                className="h-full rounded-full bg-emerald-500/50"
+                              />
+                            </div>
+                          </div>
+                        )
+                      })
+                    })()
+                  ) : (
+                    <p className="py-6 text-center text-xs text-[#9EACB9]">
+                      Đang thu thập dữ liệu lượt xem các trang...
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Top Mã Cổ Phiếu Được Soi Nhiều Nhất (/stock/*) */}
+              <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <TrendingUp className="size-4 text-amber-400" />
+                    <span>Top Mã Cổ Phiếu Được Soi Nhiều Nhất</span>
+                  </h3>
+                  <span className="text-[10px] text-[#9EACB9]">Trang /stock/*</span>
+                </div>
+
+                {traffic?.topStockPages && traffic.topStockPages.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {traffic.topStockPages.map((st, idx) => (
+                      <Link
+                        key={st.ticker}
+                        href={st.path}
+                        target="_blank"
+                        className="group flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.03] p-3 transition-all hover:border-amber-400/50 hover:bg-white/[0.07]"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-extrabold text-white group-hover:text-amber-300">
+                            {st.ticker}
+                          </span>
+                          <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                            #{idx + 1}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-baseline justify-between text-[11px]">
+                          <span className="text-[#9EACB9]">Lượt xem</span>
+                          <span className="font-bold text-emerald-400">
+                            {st.count.toLocaleString('vi-VN')}
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
                 ) : (
                   <p className="py-6 text-center text-xs text-[#9EACB9]">
-                    Đang thu thập dữ liệu lượt xem các trang...
+                    Chưa có lượt xem trang chi tiết mã cổ phiếu.
                   </p>
                 )}
               </div>
             </div>
 
-            {/* NHẬT KÝ LƯỢT TRUY CẬP GẦN ĐÂY */}
+            {/* HÀNG 4: NHẬT KÝ LƯỢT TRUY CẬP GẦN ĐÂY */}
             <div className="rounded-2xl border border-white/10 bg-[#14171f] p-5">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
                 <Clock className="size-4 text-blue-400" />
@@ -1475,16 +1646,48 @@ export default function AdminPage() {
               <div className="divide-y divide-white/5">
                 {traffic?.recentVisits && traffic.recentVisits.length > 0 ? (
                   traffic.recentVisits.map((visit, i) => (
-                    <div key={i} className="flex items-center justify-between py-2 text-xs">
+                    <div key={`${visit.timestamp}-${i}`} className="flex items-center justify-between gap-3 py-2 text-xs">
                       <div className="flex items-center gap-2 min-w-0">
                         {visit.device === 'mobile' ? (
-                          <Smartphone className="size-3.5 text-emerald-400 shrink-0" />
+                          <span title="Mobile">
+                            <Smartphone className="size-3.5 text-emerald-400 shrink-0" />
+                          </span>
+                        ) : visit.device === 'tablet' ? (
+                          <span title="Tablet">
+                            <Tablet className="size-3.5 text-purple-400 shrink-0" />
+                          </span>
                         ) : (
-                          <Laptop className="size-3.5 text-blue-400 shrink-0" />
+                          <span title="Desktop">
+                            <Laptop className="size-3.5 text-blue-400 shrink-0" />
+                          </span>
                         )}
-                        <span className="font-mono text-white truncate">{visit.path}</span>
+                        <Link
+                          href={visit.path}
+                          target="_blank"
+                          className="font-mono text-white hover:text-emerald-400 hover:underline truncate"
+                        >
+                          {visit.path}
+                        </Link>
+                        {visit.sourceLabel && (
+                          <span
+                            className={`hidden sm:inline-flex shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium border ${
+                              visit.sourceLabel === 'Google'
+                                ? 'border-blue-500/30 bg-blue-500/10 text-blue-300'
+                                : visit.sourceLabel === 'Facebook' || visit.sourceLabel === 'Zalo'
+                                ? 'border-indigo-500/30 bg-indigo-500/10 text-indigo-300'
+                                : visit.sourceLabel === 'Nội bộ'
+                                ? 'border-white/10 bg-white/[0.03] text-[#9EACB9]/80'
+                                : 'border-white/10 bg-white/5 text-[#9EACB9]'
+                            }`}
+                          >
+                            {visit.sourceLabel}
+                          </span>
+                        )}
                       </div>
-                      <span className="text-[11px] text-[#9EACB9] shrink-0">
+                      <span
+                        className="text-[11px] text-[#9EACB9] shrink-0"
+                        title={formatDate(new Date(visit.timestamp).toISOString())}
+                      >
                         {timeAgo(new Date(visit.timestamp).toISOString())}
                       </span>
                     </div>

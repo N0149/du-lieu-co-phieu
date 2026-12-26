@@ -23,6 +23,7 @@ import {
   CalendarClock,
   Sparkles,
   CheckCircle2,
+  AlertCircle,
 } from 'lucide-react'
 import { StockLink } from '@/components/stock-link'
 import { useAuth } from '@/lib/use-auth'
@@ -217,6 +218,7 @@ export function EarningsSeasonClient({
   const [isLoadingPeriod, setIsLoadingPeriod] = useState(false)
   const [isHydratingFull, setIsHydratingFull] = useState(initialIsPartial)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const requestSeqRef = useRef(0)
   const [showRadarFeed, setShowRadarFeed] = useState(
     initialData.period.id === '2026-Q4' || initialData.q4RadarStatus.radarOnlyCount > 0
@@ -265,6 +267,7 @@ export function EarningsSeasonClient({
       const seq = ++requestSeqRef.current
       if (opts?.forceRefresh) setIsRefreshing(true)
       else if (!opts?.silent) setIsLoadingPeriod(true)
+      if (!opts?.silent) setFetchError(null)
 
       try {
         const url = `/api/ket-qua-kinh-doanh?period=${encodeURIComponent(periodId)}${opts?.forceRefresh ? '&refresh=1' : ''}`
@@ -276,6 +279,7 @@ export function EarningsSeasonClient({
           setData(json)
           setSelectedPeriod(json.period.id)
           setIsHydratingFull(false)
+          setFetchError(null)
           if (!opts?.silent) {
             setPage(1)
             try {
@@ -284,9 +288,14 @@ export function EarningsSeasonClient({
               window.history.replaceState(null, '', nextUrl.toString())
             } catch {}
           }
+        } else if (!opts?.silent) {
+          setFetchError('Không thể tải dữ liệu kết quả kinh doanh cho kỳ đã chọn. Vui lòng thử lại.')
         }
       } catch (err) {
         console.error('[EarningsSeason] Fetch error:', err)
+        if (seq === requestSeqRef.current && !opts?.silent) {
+          setFetchError('Mất kết nối khi tải dữ liệu kết quả kinh doanh. Vui lòng thử lại.')
+        }
       } finally {
         if (seq === requestSeqRef.current) {
           setIsLoadingPeriod(false)
@@ -688,6 +697,23 @@ export function EarningsSeasonClient({
           </button>
         </div>
       </div>
+
+      {fetchError && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-4 shrink-0 text-rose-400" />
+            <span>{fetchError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => fetchPeriod(selectedPeriod, { forceRefresh: true })}
+            className="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2.5 py-1 text-[11px] font-semibold text-rose-100 hover:bg-rose-500/30 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="size-3" />
+            Thử lại
+          </button>
+        </div>
+      )}
 
       {/* Radar Q4/2026 Live Strip */}
       <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-500/[0.08] via-[#161a23] to-sky-500/[0.06] px-3.5 py-2.5">

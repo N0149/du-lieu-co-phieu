@@ -22,12 +22,42 @@ function getOrCreateAnonymousVisitorId(): string {
   }
 }
 
+function isLocalDevHost(): boolean {
+  if (typeof window === 'undefined') return false
+  const host = window.location.hostname.toLowerCase()
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    host.endsWith('.local')
+  )
+}
+
+function getExternalReferrer(): string {
+  if (typeof document === 'undefined' || !document.referrer) return ''
+  try {
+    const refUrl = new URL(document.referrer)
+    const refHost = refUrl.hostname.toLowerCase().replace(/^www\./, '')
+    const currHost = window.location.hostname.toLowerCase().replace(/^www\./, '')
+    if (refHost === currHost || refHost.endsWith(`.${currHost}`)) {
+      return ''
+    }
+    return document.referrer
+  } catch {
+    return ''
+  }
+}
+
 export function PageViewTracker() {
   const pathname = usePathname()
   const lastTrackedRef = useRef<{ path: string; time: number }>({ path: '', time: 0 })
+  const hasTrackedFirstRef = useRef<boolean>(false)
 
   useEffect(() => {
     if (!pathname) return
+
+    // Không ghi nhận khi đang chạy test trên localhost
+    if (isLocalDevHost()) return
 
     // Không tự đếm lượt xem trang quản trị /admin vào traffic khách truy cập
     if (pathname.startsWith('/admin')) return
@@ -39,11 +69,17 @@ export function PageViewTracker() {
     }
     lastTrackedRef.current = { path: pathname, time: now }
 
+    // Chỉ lấy referrer bên ngoài ở trang đầu tiên khi khách mở phiên (tránh lặp referrer SPA)
+    const isInternalNav = hasTrackedFirstRef.current
+    hasTrackedFirstRef.current = true
+    const referrer = isInternalNav ? '' : getExternalReferrer()
+
     // Gửi event ghi nhận lượt xem trang không làm nghẽn main thread
     try {
       const payload = JSON.stringify({
         path: pathname,
-        referrer: typeof document !== 'undefined' ? document.referrer : '',
+        referrer,
+        isInternalNav,
         visitorId: getOrCreateAnonymousVisitorId(),
       })
 

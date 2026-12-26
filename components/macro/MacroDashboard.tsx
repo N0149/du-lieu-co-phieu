@@ -53,6 +53,7 @@ interface MacroDashboardProps {
   initialSummary: MacroSummaryItem[];
   initialRecord: MacroRecord;
   initialSlug: string;
+  initialRecordIsPartial?: boolean;
 }
 
 const GROUP_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -104,9 +105,11 @@ export function MacroDashboard({
   initialSummary,
   initialRecord,
   initialSlug,
+  initialRecordIsPartial = false,
 }: MacroDashboardProps) {
   const searchParams = useSearchParams();
   const [currentSlug, setCurrentSlug] = useState<string>(initialSlug);
+  const currentSlugRef = useRef<string>(initialSlug);
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [currentRecord, setCurrentRecord] = useState<MacroRecord>(initialRecord);
@@ -118,13 +121,36 @@ export function MacroDashboard({
   const [selectedMetricId, setSelectedMetricId] = useState<string | null>(null);
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const recordCacheRef = useRef<Map<string, MacroRecord>>(new Map([[initialSlug, initialRecord]]));
+  const recordCacheRef = useRef<Map<string, MacroRecord>>(
+    initialRecordIsPartial ? new Map() : new Map([[initialSlug, initialRecord]])
+  );
+
+  useEffect(() => {
+    currentSlugRef.current = currentSlug;
+  }, [currentSlug]);
 
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
     };
   }, []);
+
+  // Nếu SSR chỉ nhúng 1 khung mặc định để tiết kiệm ~155KB HTML/RSC, tự nạp ngầm toàn bộ khung còn lại sau khi mount
+  useEffect(() => {
+    if (!initialRecordIsPartial) return;
+    const controller = new AbortController();
+    fetch(`/api/macro/${encodeURIComponent(initialSlug)}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((fullData: MacroRecord | null) => {
+        if (!fullData?.datasets) return;
+        recordCacheRef.current.set(initialSlug, fullData);
+        if (currentSlugRef.current === initialSlug) {
+          setCurrentRecord(fullData);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [initialRecordIsPartial, initialSlug]);
 
   // Chọn 6 thẻ KPI nổi bật từ initialSummary (tận dụng dữ liệu tóm tắt đã load SSR)
   const featuredKpis = useMemo(() => {

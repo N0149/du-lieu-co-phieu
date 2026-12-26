@@ -1108,8 +1108,8 @@ function getDataVersionStamp(): string {
   const parts: string[] = []
   for (const f of files) {
     try {
-      if (fs.existsSync(f)) {
-        const st = fs.statSync(f)
+      if (fs.existsSync(/*turbopackIgnore: true*/ f)) {
+        const st = fs.statSync(/*turbopackIgnore: true*/ f)
         parts.push(`${Math.floor(st.mtimeMs)}:${st.size}`)
       }
     } catch {}
