@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T11:32:28.188Z",
+  "updatedAt": "2026-12-27T12:12:57.016Z",
   "totalCount": 52,
   "items": [
     {
@@ -11,14 +11,14 @@
       "unit": "USD/Thùng",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 90.8,
+      "price": 87.94,
       "prevClose": 90.65,
-      "change1d": 0.15,
-      "pct1d": 0.17,
-      "pct1w": 1.27,
-      "pct1m": -0.66,
-      "pctYtd": 49.47,
-      "pct1y": 49.74,
+      "change1d": -2.71,
+      "pct1d": -2.99,
+      "pct1w": -1.92,
+      "pct1m": -3.79,
+      "pctYtd": 44.76,
+      "pct1y": 41.98,
       "high52w": 118.35,
       "low52w": 59.96,
       "latestDate": "2026-12-24",
@@ -141,7 +141,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 90.8
+          "p": 87.94
         }
       ],
       "beneficiaryStocks": [
@@ -171,14 +171,14 @@
       "unit": "USD/Thùng",
       "exchange": "NYMEX",
       "sourceType": "yahoo",
-      "price": 80.93,
+      "price": 80.63,
       "prevClose": 81.29,
-      "change1d": -0.36,
-      "pct1d": -0.44,
-      "pct1w": -0.71,
-      "pct1m": -1.37,
-      "pctYtd": 41.19,
-      "pct1y": 42.63,
+      "change1d": -0.66,
+      "pct1d": -0.81,
+      "pct1w": -1.08,
+      "pct1m": -1.73,
+      "pctYtd": 40.67,
+      "pct1y": 38.83,
       "high52w": 112.95,
       "low52w": 55.99,
       "latestDate": "2026-12-24",
@@ -301,7 +301,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 80.93
+          "p": 80.63
         }
       ],
       "beneficiaryStocks": [
@@ -327,14 +327,14 @@
       "unit": "USD/MMBtu",
       "exchange": "NYMEX",
       "sourceType": "yahoo",
-      "price": 3.44,
+      "price": 3.13,
       "prevClose": 3.54,
-      "change1d": -0.1,
-      "pct1d": -2.82,
-      "pct1w": -4.71,
-      "pct1m": 3.61,
-      "pctYtd": -4.97,
-      "pct1y": -21.28,
+      "change1d": -0.41,
+      "pct1d": -11.58,
+      "pct1w": -13.3,
+      "pct1m": -5.72,
+      "pctYtd": -13.54,
+      "pct1y": -33.26,
       "high52w": 7.46,
       "low52w": 2.52,
       "latestDate": "2026-12-24",
@@ -457,7 +457,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 3.44
+          "p": 3.13
         }
       ],
       "beneficiaryStocks": [
@@ -482,14 +482,14 @@
       "unit": "USD/Gallon",
       "exchange": "NYMEX",
       "sourceType": "yahoo",
-      "price": 2.42,
+      "price": 2.43,
       "prevClose": 2.48,
-      "change1d": -0.06,
-      "pct1d": -2.42,
-      "pct1w": -1.63,
-      "pct1m": -1.22,
-      "pctYtd": 42.35,
-      "pct1y": 42.35,
+      "change1d": -0.05,
+      "pct1d": -2.02,
+      "pct1w": -1.22,
+      "pct1m": -0.82,
+      "pctYtd": 42.94,
+      "pct1y": 41.28,
       "high52w": 3.77,
       "low52w": 1.69,
       "latestDate": "2026-12-24",
@@ -612,7 +612,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 2.42
+          "p": 2.43
         }
       ],
       "beneficiaryStocks": [
@@ -635,14 +635,14 @@
       "unit": "USD/Gallon",
       "exchange": "NYMEX",
       "sourceType": "yahoo",
-      "price": 3.16,
+      "price": 3.18,
       "prevClose": 3.29,
-      "change1d": -0.13,
-      "pct1d": -3.95,
-      "pct1w": -5.39,
-      "pct1m": -14.59,
-      "pctYtd": 49.06,
-      "pct1y": 49.76,
+      "change1d": -0.11,
+      "pct1d": -3.34,
+      "pct1w": -4.79,
+      "pct1m": -14.05,
+      "pctYtd": 50,
+      "pct1y": 49.3,
       "high52w": 5.26,
       "low52w": 2.06,
       "latestDate": "2026-12-24",
@@ -765,7 +765,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 3.16
+          "p": 3.18
         }
       ],
       "beneficiaryStocks": [
@@ -1099,15 +1099,15 @@
       "unit": "USD/Tấn",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 1421,
+      "price": 1472,
       "prevClose": 1416,
-      "change1d": 5,
-      "pct1d": 0.35,
-      "pct1w": 0.5,
-      "pct1m": 5.1,
-      "pctYtd": 51.17,
-      "pct1y": 56.84,
-      "high52w": 1421,
+      "change1d": 56,
+      "pct1d": 3.95,
+      "pct1w": 4.1,
+      "pct1m": 8.88,
+      "pctYtd": 56.6,
+      "pct1y": 62.47,
+      "high52w": 1472,
       "low52w": 904,
       "latestDate": "2026-12-24",
       "sparkline30d": [
@@ -1229,7 +1229,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 1421
+          "p": 1472
         }
       ],
       "beneficiaryStocks": [
@@ -1261,7 +1261,7 @@
       "pct1w": -0.9,
       "pct1m": -2.05,
       "pctYtd": -17.13,
-      "pct1y": -16.99,
+      "pct1y": -17.06,
       "high52w": 111.42,
       "low52w": 88.81,
       "latestDate": "2026-12-24",
@@ -1712,14 +1712,14 @@
       "unit": "USD/1000 bf",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 521.5,
+      "price": 525.5,
       "prevClose": 527.5,
-      "change1d": -6,
-      "pct1d": -1.14,
-      "pct1w": -2.34,
-      "pct1m": -4.66,
-      "pctYtd": -2.16,
-      "pct1y": -5.53,
+      "change1d": -2,
+      "pct1d": -0.38,
+      "pct1w": -1.59,
+      "pct1m": -3.93,
+      "pctYtd": -1.41,
+      "pct1y": -2.87,
       "high52w": 659,
       "low52w": 490,
       "latestDate": "2026-12-24",
@@ -1842,7 +1842,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 521.5
+          "p": 525.5
         }
       ],
       "beneficiaryStocks": [
@@ -2473,14 +2473,14 @@
       "unit": "USD/Oz",
       "exchange": "COMEX",
       "sourceType": "yahoo",
-      "price": 3646.7,
+      "price": 3651.5,
       "prevClose": 3618.6,
-      "change1d": 28.1,
-      "pct1d": 0.78,
-      "pct1w": -2.35,
-      "pct1m": 2.38,
-      "pctYtd": -15.77,
-      "pct1y": -19.9,
+      "change1d": 32.9,
+      "pct1d": 0.91,
+      "pct1w": -2.23,
+      "pct1m": 2.52,
+      "pctYtd": -15.66,
+      "pct1y": -15.93,
       "high52w": 5318.4,
       "low52w": 3515.4,
       "latestDate": "2026-12-24",
@@ -2603,7 +2603,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 3646.7
+          "p": 3651.5
         }
       ],
       "beneficiaryStocks": [
@@ -2622,14 +2622,14 @@
       "unit": "USD/Oz",
       "exchange": "COMEX",
       "sourceType": "yahoo",
-      "price": 42.42,
+      "price": 42.81,
       "prevClose": 41.46,
-      "change1d": 0.96,
-      "pct1d": 2.32,
-      "pct1w": -2.08,
-      "pct1m": 4.07,
-      "pctYtd": -39.88,
-      "pct1y": -44.54,
+      "change1d": 1.35,
+      "pct1d": 3.26,
+      "pct1w": -1.18,
+      "pct1m": 5.03,
+      "pctYtd": -39.33,
+      "pct1y": -38.72,
       "high52w": 115.08,
       "low52w": 40.05,
       "latestDate": "2026-12-24",
@@ -2752,7 +2752,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 42.42
+          "p": 42.81
         }
       ],
       "beneficiaryStocks": [
@@ -2771,14 +2771,14 @@
       "unit": "USD/Lb",
       "exchange": "COMEX",
       "sourceType": "yahoo",
-      "price": 5.45,
+      "price": 5.51,
       "prevClose": 5.41,
-      "change1d": 0.04,
-      "pct1d": 0.74,
-      "pct1w": 0.74,
-      "pct1m": 1.68,
-      "pctYtd": -3.37,
-      "pct1y": -5.55,
+      "change1d": 0.1,
+      "pct1d": 1.85,
+      "pct1w": 1.85,
+      "pct1m": 2.8,
+      "pctYtd": -2.3,
+      "pct1y": 0.36,
       "high52w": 6.8,
       "low52w": 5.22,
       "latestDate": "2026-12-24",
@@ -2901,7 +2901,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 5.45
+          "p": 5.51
         }
       ],
       "beneficiaryStocks": [
@@ -2924,16 +2924,16 @@
       "unit": "USD/Tấn",
       "exchange": "COMEX",
       "sourceType": "yahoo",
-      "price": 2735.5,
+      "price": 2624.5,
       "prevClose": 2756.25,
-      "change1d": -20.75,
-      "pct1d": -0.75,
-      "pct1w": -6.41,
-      "pct1m": -4.77,
-      "pctYtd": -6.89,
-      "pct1y": -6.47,
+      "change1d": -131.75,
+      "pct1d": -4.78,
+      "pct1w": -10.2,
+      "pct1m": -8.63,
+      "pctYtd": -10.67,
+      "pct1y": -7.44,
       "high52w": 4195,
-      "low52w": 2735.5,
+      "low52w": 2624.5,
       "latestDate": "2026-12-24",
       "sparkline30d": [
         {
@@ -3054,7 +3054,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 2735.5
+          "p": 2624.5
         }
       ],
       "beneficiaryStocks": [
@@ -3527,14 +3527,14 @@
       "unit": "USD/Oz",
       "exchange": "NYMEX",
       "sourceType": "yahoo",
-      "price": 1378.9,
+      "price": 1377.6,
       "prevClose": 1343.9,
-      "change1d": 35,
-      "pct1d": 2.6,
-      "pct1w": 4.48,
-      "pct1m": 9.55,
-      "pctYtd": -35.13,
-      "pct1y": -44.12,
+      "change1d": 33.7,
+      "pct1d": 2.51,
+      "pct1w": 4.38,
+      "pct1m": 9.45,
+      "pctYtd": -35.19,
+      "pct1y": -34.55,
       "high52w": 2852.4,
       "low52w": 1241.4,
       "latestDate": "2026-12-24",
@@ -3657,7 +3657,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 1378.9
+          "p": 1377.6
         }
       ],
       "beneficiaryStocks": [
@@ -3676,14 +3676,14 @@
       "unit": "USD/Oz",
       "exchange": "NYMEX",
       "sourceType": "yahoo",
-      "price": 920.6,
+      "price": 928,
       "prevClose": 907.6,
-      "change1d": 13,
-      "pct1d": 1.43,
-      "pct1w": 0.81,
-      "pct1m": 7.3,
-      "pctYtd": -44.81,
-      "pct1y": -53.62,
+      "change1d": 20.4,
+      "pct1d": 2.25,
+      "pct1w": 1.62,
+      "pct1m": 8.16,
+      "pctYtd": -44.36,
+      "pct1y": -43.7,
       "high52w": 2169.9,
       "low52w": 831.1,
       "latestDate": "2026-12-24",
@@ -3806,7 +3806,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 920.6
+          "p": 928
         }
       ],
       "beneficiaryStocks": [
@@ -3825,14 +3825,14 @@
       "unit": "USd/Lb",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 17.5,
+      "price": 17.48,
       "prevClose": 17.67,
-      "change1d": -0.17,
-      "pct1d": -0.96,
-      "pct1w": -1.46,
-      "pct1m": -0.91,
-      "pctYtd": 19.86,
-      "pct1y": 15.36,
+      "change1d": -0.19,
+      "pct1d": -1.08,
+      "pct1w": -1.58,
+      "pct1m": -1.02,
+      "pctYtd": 19.73,
+      "pct1y": 14.55,
       "high52w": 21.13,
       "low52w": 13.31,
       "latestDate": "2026-12-24",
@@ -3955,7 +3955,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 17.5
+          "p": 17.48
         }
       ],
       "beneficiaryStocks": [
@@ -3982,14 +3982,14 @@
       "unit": "USd/Lb",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 293.15,
+      "price": 285,
       "prevClose": 295.45,
-      "change1d": -2.3,
-      "pct1d": -0.78,
-      "pct1w": 1.4,
-      "pct1m": 9.16,
-      "pctYtd": -17.95,
-      "pct1y": -16.3,
+      "change1d": -10.45,
+      "pct1d": -3.54,
+      "pct1w": -1.42,
+      "pct1m": 6.13,
+      "pctYtd": -20.24,
+      "pct1y": -19.07,
       "high52w": 377.75,
       "low52w": 244.4,
       "latestDate": "2026-12-24",
@@ -4112,7 +4112,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 293.15
+          "p": 285
         }
       ],
       "beneficiaryStocks": [
@@ -4284,14 +4284,14 @@
       "unit": "USD/Cwt",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 17.02,
+      "price": 15.87,
       "prevClose": 17.07,
-      "change1d": -0.05,
-      "pct1d": -0.29,
-      "pct1w": -0.47,
-      "pct1m": -4.06,
-      "pctYtd": 12.94,
-      "pct1y": 7.31,
+      "change1d": -1.2,
+      "pct1d": -7.03,
+      "pct1w": -7.19,
+      "pct1m": -10.54,
+      "pctYtd": 5.31,
+      "pct1y": 0,
       "high52w": 17.85,
       "low52w": 14.59,
       "latestDate": "2026-12-24",
@@ -4414,7 +4414,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 17.02
+          "p": 15.87
         }
       ],
       "beneficiaryStocks": [
@@ -4436,14 +4436,14 @@
       "unit": "USd/Lb",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 78.3,
+      "price": 79.1,
       "prevClose": 78.75,
-      "change1d": -0.45,
-      "pct1d": -0.57,
-      "pct1w": -1.2,
-      "pct1m": 3.03,
-      "pctYtd": 10.67,
-      "pct1y": 13.48,
+      "change1d": 0.35,
+      "pct1d": 0.44,
+      "pct1w": -0.19,
+      "pct1m": 4.08,
+      "pctYtd": 11.8,
+      "pct1y": 14.64,
       "high52w": 79.3,
       "low52w": 63.85,
       "latestDate": "2026-12-24",
@@ -4566,7 +4566,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 78.3
+          "p": 79.1
         }
       ],
       "beneficiaryStocks": [],
@@ -4586,14 +4586,14 @@
       "unit": "USD/Tấn",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 5692,
+      "price": 5776,
       "prevClose": 5730,
-      "change1d": -38,
-      "pct1d": -0.66,
-      "pct1w": 5.45,
-      "pct1m": 7.78,
-      "pctYtd": -3.05,
-      "pct1y": -4.38,
+      "change1d": 46,
+      "pct1d": 0.8,
+      "pct1w": 7,
+      "pct1m": 9.37,
+      "pctYtd": -1.62,
+      "pct1y": -7.47,
       "high52w": 6650,
       "low52w": 2798,
       "latestDate": "2026-12-24",
@@ -4716,7 +4716,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 5692
+          "p": 5776
         }
       ],
       "beneficiaryStocks": [
@@ -4738,15 +4738,15 @@
       "unit": "USD/Cwt",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 19.58,
+      "price": 20.06,
       "prevClose": 19.37,
-      "change1d": 0.21,
-      "pct1d": 1.08,
-      "pct1w": 4.48,
-      "pct1m": 3.98,
-      "pctYtd": 108.3,
-      "pct1y": 100.2,
-      "high52w": 19.58,
+      "change1d": 0.69,
+      "pct1d": 3.56,
+      "pct1w": 7.04,
+      "pct1m": 6.53,
+      "pctYtd": 113.4,
+      "pct1y": 110.94,
+      "high52w": 20.06,
       "low52w": 9.4,
       "latestDate": "2026-12-24",
       "sparkline30d": [
@@ -4868,7 +4868,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 19.58
+          "p": 20.06
         }
       ],
       "beneficiaryStocks": [
@@ -4892,14 +4892,14 @@
       "unit": "USd/Bu",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 445.75,
+      "price": 446,
       "prevClose": 447,
-      "change1d": -1.25,
-      "pct1d": -0.28,
-      "pct1w": 0.96,
-      "pct1m": 2.71,
-      "pctYtd": 1.89,
-      "pct1y": -0.94,
+      "change1d": -1,
+      "pct1d": -0.22,
+      "pct1w": 1.02,
+      "pct1m": 2.76,
+      "pctYtd": 1.94,
+      "pct1y": 0.85,
       "high52w": 543,
       "low52w": 402,
       "latestDate": "2026-12-24",
@@ -5022,7 +5022,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 445.75
+          "p": 446
         }
       ],
       "beneficiaryStocks": [
@@ -5046,14 +5046,14 @@
       "unit": "USd/Bu",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 1279,
+      "price": 1276,
       "prevClose": 1284.75,
-      "change1d": -5.75,
-      "pct1d": -0.45,
-      "pct1w": 1.55,
-      "pct1m": 3.65,
-      "pctYtd": 24.24,
-      "pct1y": 20.8,
+      "change1d": -8.75,
+      "pct1d": -0.68,
+      "pct1w": 1.31,
+      "pct1m": 3.4,
+      "pctYtd": 23.94,
+      "pct1y": 21.58,
       "high52w": 1328,
       "low52w": 1023.25,
       "latestDate": "2026-12-24",
@@ -5176,7 +5176,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 1279
+          "p": 1276
         }
       ],
       "beneficiaryStocks": [],
@@ -5199,14 +5199,14 @@
       "unit": "USD/Short Ton",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 343.2,
+      "price": 346.2,
       "prevClose": 344,
-      "change1d": -0.8,
-      "pct1d": -0.23,
-      "pct1w": 3.12,
-      "pct1m": -2.78,
-      "pctYtd": 17.94,
-      "pct1y": 13.01,
+      "change1d": 2.2,
+      "pct1d": 0.64,
+      "pct1w": 4.03,
+      "pct1m": -1.93,
+      "pctYtd": 18.97,
+      "pct1y": 15.86,
       "high52w": 376.1,
       "low52w": 286.4,
       "latestDate": "2026-12-24",
@@ -5329,7 +5329,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 343.2
+          "p": 346.2
         }
       ],
       "beneficiaryStocks": [],
@@ -5352,14 +5352,14 @@
       "unit": "USd/Lb",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 57.99,
+      "price": 58.6,
       "prevClose": 57.9,
-      "change1d": 0.09,
-      "pct1d": 0.16,
-      "pct1w": 0.12,
-      "pct1m": -0.21,
-      "pctYtd": 18.66,
-      "pct1y": 19.03,
+      "change1d": 0.7,
+      "pct1d": 1.21,
+      "pct1w": 1.17,
+      "pct1m": 0.84,
+      "pctYtd": 19.91,
+      "pct1y": 20.13,
       "high52w": 79.09,
       "low52w": 48.07,
       "latestDate": "2026-12-24",
@@ -5482,7 +5482,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 57.99
+          "p": 58.6
         }
       ],
       "beneficiaryStocks": [
@@ -5505,14 +5505,14 @@
       "unit": "USd/Bu",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 550.25,
+      "price": 549.75,
       "prevClose": 553.25,
-      "change1d": -3,
-      "pct1d": -0.54,
-      "pct1w": -0.41,
-      "pct1m": -3.42,
-      "pctYtd": 8.64,
-      "pct1y": 6.02,
+      "change1d": -3.5,
+      "pct1d": -0.63,
+      "pct1w": -0.5,
+      "pct1m": -3.51,
+      "pctYtd": 8.54,
+      "pct1y": 7.16,
       "high52w": 767,
       "low52w": 506.5,
       "latestDate": "2026-12-24",
@@ -5635,7 +5635,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 550.25
+          "p": 549.75
         }
       ],
       "beneficiaryStocks": [],
@@ -5656,14 +5656,14 @@
       "unit": "USd/Bu",
       "exchange": "CBOT",
       "sourceType": "yahoo",
-      "price": 359.25,
+      "price": 358.25,
       "prevClose": 357.5,
-      "change1d": 1.75,
-      "pct1d": 0.49,
-      "pct1w": 1.55,
-      "pct1m": -0.76,
-      "pctYtd": 20.55,
-      "pct1y": 16.64,
+      "change1d": 0.75,
+      "pct1d": 0.21,
+      "pct1w": 1.27,
+      "pct1m": -1.04,
+      "pctYtd": 20.22,
+      "pct1y": 17.36,
       "high52w": 433.75,
       "low52w": 259.75,
       "latestDate": "2026-12-24",
@@ -5786,7 +5786,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 359.25
+          "p": 358.25
         }
       ],
       "beneficiaryStocks": [],
@@ -5805,14 +5805,14 @@
       "unit": "USd/Lb",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 128,
+      "price": 126.55,
       "prevClose": 133,
-      "change1d": -5,
-      "pct1d": -3.76,
-      "pct1w": 3.52,
-      "pct1m": -2.59,
-      "pctYtd": -36.51,
-      "pct1y": -36.71,
+      "change1d": -6.45,
+      "pct1d": -4.85,
+      "pct1w": 2.35,
+      "pct1m": -3.69,
+      "pctYtd": -37.23,
+      "pct1y": -38.66,
       "high52w": 239.6,
       "low52w": 115.35,
       "latestDate": "2026-12-24",
@@ -5935,7 +5935,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 128
+          "p": 126.55
         }
       ],
       "beneficiaryStocks": [
@@ -6420,7 +6420,7 @@
       "pct1w": -1.63,
       "pct1m": 11.46,
       "pctYtd": 37.78,
-      "pct1y": 36.75,
+      "pct1y": 37.05,
       "high52w": 92.39,
       "low52w": 61.06,
       "latestDate": "2026-12-24",
@@ -6716,14 +6716,14 @@
       "unit": "USd/Lb",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 58.95,
+      "price": 59,
       "prevClose": 60.1,
-      "change1d": -1.15,
-      "pct1d": -1.91,
-      "pct1w": 1.9,
-      "pct1m": 13.8,
-      "pctYtd": -29.9,
-      "pct1y": -30.26,
+      "change1d": -1.1,
+      "pct1d": -1.83,
+      "pct1w": 1.99,
+      "pct1m": 13.9,
+      "pctYtd": -29.85,
+      "pct1y": -30.15,
       "high52w": 103.1,
       "low52w": 49.92,
       "latestDate": "2026-12-24",
@@ -6846,7 +6846,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 58.95
+          "p": 59
         }
       ],
       "beneficiaryStocks": [
@@ -6867,14 +6867,14 @@
       "unit": "USd/Lb",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 222.57,
+      "price": 226.7,
       "prevClose": 219.5,
-      "change1d": 3.07,
-      "pct1d": 1.4,
-      "pct1w": 3.07,
-      "pct1m": -1.47,
-      "pctYtd": -5.69,
-      "pct1y": -3.15,
+      "change1d": 7.2,
+      "pct1d": 3.28,
+      "pct1w": 4.98,
+      "pct1m": 0.35,
+      "pctYtd": -3.94,
+      "pct1y": -0.96,
       "high52w": 258.48,
       "low52w": 210.18,
       "latestDate": "2026-12-24",
@@ -6997,7 +6997,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 222.57
+          "p": 226.7
         }
       ],
       "beneficiaryStocks": [
@@ -7016,14 +7016,14 @@
       "unit": "USd/Lb",
       "exchange": "CME",
       "sourceType": "yahoo",
-      "price": 329.33,
+      "price": 324.9,
       "prevClose": 324.88,
-      "change1d": 4.45,
-      "pct1d": 1.37,
-      "pct1w": 3.8,
-      "pct1m": -1.07,
-      "pctYtd": -7.52,
-      "pct1y": -4.86,
+      "change1d": 0.02,
+      "pct1d": 0.01,
+      "pct1w": 2.4,
+      "pct1m": -2.4,
+      "pctYtd": -8.76,
+      "pct1y": -6.37,
       "high52w": 375.88,
       "low52w": 315.95,
       "latestDate": "2026-12-24",
@@ -7146,7 +7146,7 @@
         },
         {
           "ymd": "2026-12-24",
-          "p": 329.33
+          "p": 324.9
         }
       ],
       "beneficiaryStocks": [
@@ -7326,12 +7326,12 @@
       "change1d": 261,
       "pct1d": 6,
       "pct1w": 5.76,
-      "pct1m": 4.7,
+      "pct1m": 4.99,
       "pctYtd": 10.03,
       "pct1y": 10.18,
       "high52w": 4680,
       "low52w": 4183,
-      "latestDate": "2026-12-26",
+      "latestDate": "2026-12-27",
       "sparkline30d": [
         {
           "ymd": "2026-06-12",
@@ -7415,7 +7415,7 @@
         },
         {
           "ymd": "2026-10-30",
-          "p": 4439
+          "p": 4440
         },
         {
           "ymd": "2026-11-06",
@@ -7431,11 +7431,11 @@
         },
         {
           "ymd": "2026-11-27",
-          "p": 4389
+          "p": 4390
         },
         {
           "ymd": "2026-12-04",
-          "p": 4378
+          "p": 4379
         },
         {
           "ymd": "2026-12-11",
@@ -7450,7 +7450,7 @@
           "p": 4348
         },
         {
-          "ymd": "2026-12-26",
+          "ymd": "2026-12-27",
           "p": 4609
         }
       ],
@@ -7481,11 +7481,11 @@
       "prevClose": 3248,
       "change1d": 0,
       "pct1d": 0,
-      "pct1w": -0.28,
-      "pct1m": 0.15,
+      "pct1w": -0.25,
+      "pct1m": 0.25,
       "pctYtd": 93.56,
       "pct1y": 84.13,
-      "high52w": 3261,
+      "high52w": 3259,
       "low52w": 1520,
       "latestDate": "2026-12-25",
       "sparkline30d": [
@@ -7551,55 +7551,55 @@
         },
         {
           "ymd": "2026-09-25",
-          "p": 3150
+          "p": 3149
         },
         {
           "ymd": "2026-10-02",
-          "p": 3152
+          "p": 3151
         },
         {
           "ymd": "2026-10-09",
-          "p": 3159
+          "p": 3158
         },
         {
           "ymd": "2026-10-16",
-          "p": 3170
+          "p": 3169
         },
         {
           "ymd": "2026-10-23",
-          "p": 3184
+          "p": 3182
         },
         {
           "ymd": "2026-10-30",
-          "p": 3199
+          "p": 3197
         },
         {
           "ymd": "2026-11-06",
-          "p": 3214
+          "p": 3212
         },
         {
           "ymd": "2026-11-13",
-          "p": 3229
+          "p": 3227
         },
         {
           "ymd": "2026-11-20",
-          "p": 3243
+          "p": 3240
         },
         {
           "ymd": "2026-11-27",
-          "p": 3253
+          "p": 3251
         },
         {
           "ymd": "2026-12-04",
-          "p": 3259
+          "p": 3257
         },
         {
           "ymd": "2026-12-11",
-          "p": 3261
+          "p": 3259
         },
         {
           "ymd": "2026-12-18",
-          "p": 3257
+          "p": 3256
         },
         {
           "ymd": "2026-12-24",
@@ -7634,13 +7634,13 @@
       "prevClose": 5366,
       "change1d": 0,
       "pct1d": 0,
-      "pct1w": 0.04,
-      "pct1m": 0.71,
+      "pct1w": 0.06,
+      "pct1m": 0.51,
       "pctYtd": 113.61,
       "pct1y": 114.64,
       "high52w": 5366,
       "low52w": 2500,
-      "latestDate": "2026-12-26",
+      "latestDate": "2026-12-27",
       "sparkline30d": [
         {
           "ymd": "2026-06-12",
@@ -7720,46 +7720,46 @@
         },
         {
           "ymd": "2026-10-23",
-          "p": 5276
+          "p": 5275
         },
         {
           "ymd": "2026-10-30",
-          "p": 5288
+          "p": 5287
         },
         {
           "ymd": "2026-11-06",
-          "p": 5301
+          "p": 5300
         },
         {
           "ymd": "2026-11-13",
-          "p": 5315
+          "p": 5314
         },
         {
           "ymd": "2026-11-20",
-          "p": 5328
+          "p": 5327
         },
         {
           "ymd": "2026-11-27",
-          "p": 5340
+          "p": 5339
         },
         {
           "ymd": "2026-12-04",
-          "p": 5351
+          "p": 5350
         },
         {
           "ymd": "2026-12-11",
-          "p": 5359
+          "p": 5358
         },
         {
           "ymd": "2026-12-18",
-          "p": 5364
+          "p": 5363
         },
         {
           "ymd": "2026-12-25",
           "p": 5366
         },
         {
-          "ymd": "2026-12-26",
+          "ymd": "2026-12-27",
           "p": 5366
         }
       ],
@@ -7785,13 +7785,13 @@
       "prevClose": 2160,
       "change1d": 0,
       "pct1d": 0,
-      "pct1w": 0.05,
-      "pct1m": 1.27,
+      "pct1w": 0.09,
+      "pct1m": 0.89,
       "pctYtd": 56.3,
       "pct1y": 56.52,
       "high52w": 2160,
       "low52w": 1380,
-      "latestDate": "2026-12-26",
+      "latestDate": "2026-12-27",
       "sparkline30d": [
         {
           "ymd": "2026-06-12",
@@ -7879,38 +7879,38 @@
         },
         {
           "ymd": "2026-11-06",
-          "p": 2114
+          "p": 2113
         },
         {
           "ymd": "2026-11-13",
-          "p": 2124
+          "p": 2123
         },
         {
           "ymd": "2026-11-20",
-          "p": 2133
+          "p": 2132
         },
         {
           "ymd": "2026-11-27",
-          "p": 2142
+          "p": 2141
         },
         {
           "ymd": "2026-12-04",
-          "p": 2149
+          "p": 2148
         },
         {
           "ymd": "2026-12-11",
-          "p": 2155
+          "p": 2154
         },
         {
           "ymd": "2026-12-18",
-          "p": 2159
+          "p": 2158
         },
         {
           "ymd": "2026-12-25",
           "p": 2160
         },
         {
-          "ymd": "2026-12-26",
+          "ymd": "2026-12-27",
           "p": 2160
         }
       ],

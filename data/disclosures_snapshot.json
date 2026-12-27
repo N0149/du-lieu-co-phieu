@@ -1,5 +1,31 @@
 [
   {
+    "id": "cf_MBB_2026-12-27_7f9f276cc2",
+    "symbol": "MBB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Quân đội",
+    "title": "MB Global được trao giấy phép thành lập và hoạt động tại Trung tâm Tài chính Quốc tế Việt Nam (VIFC), hiện thực hóa chiến lược Go Global",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-27 17:30:00",
+    "file_url": "https://cafef.vn/mb-global-duoc-trao-giay-phep-thanh-lap-va-hoat-dong-tai-trung-tam-tai-chinh-quoc-te-viet-nam-vifc-hien-thuc-hoa-chien-luoc-go-global-188261227172745263.chn?utm_source=du-lieu.chn",
+    "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
+    "id": "cf_TCB_2026-12-27_973bddb120",
+    "symbol": "TCB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Kỹ thương Việt Nam",
+    "title": "VIFC-HCMC trao giấy phép thành lập và hoạt động ngân hàng thành viên, mở đường cho những giao dịch đầu tiên 2027",
+    "doc_type": "GIAO_DICH_NOI_BO",
+    "doc_type_label": "Giao dịch nội bộ",
+    "published_at": "2026-12-27 11:22:00",
+    "file_url": "https://cafef.vn/vifchcmc-trao-giay-phep-thanh-lap-va-hoat-dong-ngan-hang-thanh-vien-mo-duong-cho-nhung-giao-dich-dau-tien-2027-188261227112256655.chn?utm_source=du-lieu.chn",
+    "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
     "id": "cf_TPC_2026-12-25_0d2f75b85c",
     "symbol": "TPC",
     "exchange": "HOSE",
@@ -6470,32 +6496,6 @@
     "doc_type_label": "ĐHĐCĐ",
     "published_at": "2026-12-24 00:00:00",
     "file_url": "https://cafef.vn/du-lieu/DRC-3049401/drc-bo-nhiem-ong-phung-ngoc-bo-lam-thanh-vien-hdqt-tu-24122026-kem-nghi-quyet-dhdcd.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_PVE_2026-12-24_b10590d42a",
-    "symbol": "PVE",
-    "exchange": "UPCOM",
-    "company_name": "Tổng Công ty Tư vấn Thiết kế Dầu khí - Công ty Cổ phần",
-    "title": "PVE: Nghị quyết Hội đồng quản trị số 45/NQ-HĐQT",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/PVE-3049395/pve-nghi-quyet-hoi-dong-quan-tri-so-45nqhdqt.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_BMC_2026-12-24_92a2f657ac",
-    "symbol": "BMC",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Khoáng sản Bình Định",
-    "title": "BMC: Bổ nhiệm bà Phạm Thị Ngọc Hạnh giữ chức Kế toán trưởng từ 1.1.2027 (kèm Nghị quyết HĐQT)",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-24 00:00:00",
-    "file_url": "https://cafef.vn/du-lieu/BMC-3049381/bmc-bo-nhiem-ba-pham-thi-ngoc-hanh-giu-chuc-ke-toan-truong-tu-112027-kem-nghi-quyet-hdqt.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
     "is_important": 0
   }
