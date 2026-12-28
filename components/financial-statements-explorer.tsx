@@ -1216,7 +1216,7 @@ export function FinancialStatementsExplorer({
       ? "lctt"
       : urlSubtab === "kqkd" || urlSubtab === "cdkt" || urlSubtab === "ratios"
         ? (urlSubtab as FinancialTab)
-        : "cdkt"
+        : "kqkd"
   );
 
   // Tự động nhận diện doanh nghiệp báo cáo theo năm (ví dụ NAS chỉ có số liệu quý cũ từ 2017, trong khi số liệu năm cập nhật đến 2025)
@@ -1686,20 +1686,8 @@ export function FinancialStatementsExplorer({
     <div className="flex flex-col gap-2 rounded-xl border border-slate-800/80 bg-[#12161f] p-2 sm:p-3 shadow-sm" style={RUATICHSAN_FONT_STYLE}>
       {/* ── THANH ĐIỀU HƯỚNG TAB & CÔNG CỤ (TỐI ƯU MOBILE CUỘN NGANG + DESKTOP 1 DÒNG) ── */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 border-b border-slate-800/80 pb-2">
-        {/* 4 SUB-TABS: Cân Đối Kế Toán | Kết Quả Kinh Doanh | Lưu Chuyển Tiền Tệ | Chỉ Số Tài Chính */}
+        {/* 4 SUB-TABS: Kết Quả Kinh Doanh | Cân Đối Kế Toán | Lưu Chuyển Tiền Tệ | Chỉ Số Tài Chính */}
         <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 -mx-0.5 px-0.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab("cdkt")}
-            className={cn(
-              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
-              activeTab === "cdkt"
-                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
-                : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
-            )}
-          >
-            Cân Đối Kế Toán
-          </button>
           <button
             type="button"
             onClick={() => setActiveTab("kqkd")}
@@ -1711,6 +1699,18 @@ export function FinancialStatementsExplorer({
             )}
           >
             Kết Quả Kinh Doanh
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("cdkt")}
+            className={cn(
+              "shrink-0 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer",
+              activeTab === "cdkt"
+                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-2xs"
+                : "border border-slate-800/80 bg-[#1b222d] text-slate-400 hover:text-slate-200"
+            )}
+          >
+            Cân Đối Kế Toán
           </button>
           <button
             type="button"
