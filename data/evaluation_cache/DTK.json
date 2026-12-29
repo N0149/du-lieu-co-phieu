@@ -13,10 +13,10 @@
   },
   "price": null,
   "metrics": {
-    "marketCap": null,
+    "marketCap": 6486290000000,
     "pe": 11.8841,
     "eps": 959.2678326791,
-    "volume10d": 957,
+    "volume10d": 920,
     "pb": 0.889117024,
     "ps": null,
     "bvps": null,
