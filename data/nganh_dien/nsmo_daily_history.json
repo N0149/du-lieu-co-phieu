@@ -1,7 +1,7 @@
 {
   "source": "https://www.nsmo.vn/",
-  "updatedAt": "2026-12-29T20:53:45.072022",
-  "count": 4,
+  "updatedAt": "2026-12-30T20:36:33.466442",
+  "count": 5,
   "items": [
     {
       "date": "2026-12-25",
@@ -48,6 +48,18 @@
       "gasPct": 13.18,
       "renewablePct": 17.25,
       "avgSmp": 1704.7,
+      "maxSmp": 1725.2,
+      "liveSmpCycles": 41
+    },
+    {
+      "date": "2026-12-29",
+      "pMaxMW": 51874.7,
+      "totalGenerationMillionKWh": 982.8,
+      "hydroPct": 12.91,
+      "coalPct": 55.89,
+      "gasPct": 14.64,
+      "renewablePct": 15.58,
+      "avgSmp": 1724.6,
       "maxSmp": 1725.2,
       "liveSmpCycles": 41
     }

@@ -1,5 +1,95 @@
 [
   {
+    "id": 27454,
+    "title": "Việt Nam thông báo hoàn tất đàm phán Hiệp định Thương mại đối ứng với Mỹ",
+    "source": "TCBS",
+    "date": "2026-12-09T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27386,
+    "title": "Báo cáo vĩ mô tháng 12: Dòng tiền mới được bơm vào nền kinh tế; khối ngoại vẫn chưa dừng bán ròng",
+    "source": "NHSV",
+    "date": "2026-12-10T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27455,
+    "title": "Đánh giá nhanh cuộc họp Fed ngày 09/12",
+    "source": "TCBS",
+    "date": "2026-12-10T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27457,
+    "title": "Thuế quan Hoa Kỳ đối với hàng hóa Việt Nam: các kịch bản, nội dung cam kết và so sánh với các nước trong khu vực",
+    "source": "TCBS",
+    "date": "2026-12-14T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27460,
+    "title": "Việt Nam và Hoa Kỳ kết thúc đàm phán Hiệp định Thương mại đối ứng: các nội dung đã công bố và các bước tiếp theo",
+    "source": "TCBS",
+    "date": "2026-12-15T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27437,
+    "title": "APEC 2027: cú hích cho Phú Quốc, chưa phải cho toàn nền kinh tế",
+    "source": "TCBS",
+    "date": "2026-12-17T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27434,
+    "title": "Báo cáo sự kiện: Lương tối thiểu vùng tăng 7,8% từ 01/01/2027",
+    "source": "TCBS",
+    "date": "2026-12-18T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27431,
+    "title": "Cán cân thương mại Việt Nam 11T2026: nhập siêu hay xuất siêu?",
+    "source": "TCBS",
+    "date": "2026-12-22T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27422,
+    "title": "Kinh tế Việt Nam tháng 11/2026",
+    "source": "SSV",
+    "date": "2026-12-24T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
+    "id": 27426,
+    "title": "M&A Việt Nam 2026: thương vụ lớn hơn, nhưng cổ đông nhỏ lẻ chưa chắc hưởng lợi",
+    "source": "TCBS",
+    "date": "2026-12-24T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Vĩ mô",
+    "created_at": "2026-12-30T13:29:37.182Z"
+  },
+  {
     "id": 27319,
     "title": "Lạm phát hạ nhiệt nhờ giá dầu đảo chiều",
     "source": "SSV",

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "generated_at": "2026-12-30T20:30:08.077091",
+  "generated_at": "2026-12-30T20:31:17.631995",
   "kpis": {
     "total_port_authorities": 16,
     "total_calls_30d": 15635,
@@ -246,7 +246,7 @@
       "category": "multi",
       "pure_play": 0,
       "scope_note": "Doanh thu BCTC là HỢP NHẤT nhiều cảng/ngành — KHÔNG quy riêng về bến theo dõi. Chỉ dùng số liệu trọng tải tàu (DWT) làm tham chiếu quy mô.",
-      "total_calls": 27364,
+      "total_calls": 27366,
       "total_dwt": 33541469
     },
     {
