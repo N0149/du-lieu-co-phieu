@@ -1,7 +1,7 @@
 {
   "source": "https://www.nsmo.vn/",
   "api": "Dashboard/GetBcsxChartDataPhanBoTheoChuSoHuu",
-  "updatedAt": "2026-12-30T20:36:30.412451",
+  "updatedAt": "2026-12-30T20:43:49.427356",
   "totalGenerationMWh": 719732.28,
   "totalGenerationMillionKWh": 719.73,
   "data": [
