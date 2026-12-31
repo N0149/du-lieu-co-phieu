@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T14:01:46.728Z",
+  "generated_at": "2026-12-31T14:01:11.300Z",
   "sectors": [
     {
       "key": "banking",
@@ -9,23 +9,23 @@
       "equity_sum": 1969524,
       "current": {
         "pe": {
-          "median": 7.32,
-          "mean": 17.32
+          "median": 7.38,
+          "mean": 17.27
         },
         "pb": {
-          "median": 1.06,
-          "mean": 1.2
+          "median": 1.08,
+          "mean": 1.21
         },
         "ps": {
           "median": 1.42,
-          "mean": 1.54
+          "mean": 1.55
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 8.77,
-            "mean": 9,
+            "median": 8.75,
+            "mean": 8.99,
             "min": 6.85,
             "max": 13.74
           },
@@ -36,7 +36,7 @@
             "max": 1.76
           },
           "ps": {
-            "median": 1.62,
+            "median": 1.61,
             "mean": 1.6,
             "min": 0.79,
             "max": 2.02
@@ -64,8 +64,8 @@
         },
         "5y": {
           "pe": {
-            "median": 9.6,
-            "mean": 10.05,
+            "median": 9.59,
+            "mean": 10.04,
             "min": 5.18,
             "max": 25.21
           },
@@ -112,23 +112,23 @@
       "equity_sum": 333408,
       "current": {
         "pe": {
-          "median": 16.27,
-          "mean": 34.75
+          "median": 15.89,
+          "mean": 35.24
         },
         "pb": {
-          "median": 0.9,
-          "mean": 0.98
+          "median": 0.92,
+          "mean": 0.97
         },
         "ps": {
-          "median": 3.69,
-          "mean": 5.32
+          "median": 3.46,
+          "mean": 5.11
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 17.67,
-            "mean": 35.84,
+            "median": 17.66,
+            "mean": 35.88,
             "min": 12.62,
             "max": 138.09
           },
@@ -139,16 +139,16 @@
             "max": 1.45
           },
           "ps": {
-            "median": 4.1,
-            "mean": 4.37,
+            "median": 4.09,
+            "mean": 4.36,
             "min": 3.32,
             "max": 6.28
           }
         },
         "3y": {
           "pe": {
-            "median": 21.42,
-            "mean": 33.78,
+            "median": 21.38,
+            "mean": 33.75,
             "min": 11.84,
             "max": 170.91
           },
@@ -159,7 +159,7 @@
             "max": 1.93
           },
           "ps": {
-            "median": 5.37,
+            "median": 5.35,
             "mean": 5.66,
             "min": 3.32,
             "max": 9.64
@@ -168,7 +168,7 @@
         "5y": {
           "pe": {
             "median": 22.34,
-            "mean": 33.61,
+            "mean": 33.54,
             "min": 5.86,
             "max": 170.91
           },
@@ -176,19 +176,19 @@
             "median": 1.22,
             "mean": 1.3,
             "min": 0.55,
-            "max": 3.29
+            "max": 3.24
           },
           "ps": {
-            "median": 5.24,
-            "mean": 5.41,
+            "median": 5.23,
+            "mean": 5.4,
             "min": 1.78,
-            "max": 12.71
+            "max": 12.64
           }
         },
         "10y": {
           "pe": {
-            "median": 15.83,
-            "mean": 28.8,
+            "median": 15.85,
+            "mean": 28.81,
             "min": 4.78,
             "max": 256.21
           },
@@ -215,8 +215,8 @@
       "equity_sum": 61039,
       "current": {
         "pe": {
-          "median": 8.82,
-          "mean": 10.44
+          "median": 9.36,
+          "mean": 10.42
         },
         "pb": {
           "median": 0.81,
@@ -224,7 +224,7 @@
         },
         "ps": {
           "median": 0.68,
-          "mean": 0.75
+          "mean": 0.76
         }
       },
       "history": {
@@ -237,7 +237,7 @@
           },
           "pb": {
             "median": 1.02,
-            "mean": 1.04,
+            "mean": 1.03,
             "min": 0.8,
             "max": 1.2
           },
@@ -285,13 +285,13 @@
             "median": 0.91,
             "mean": 0.95,
             "min": 0.64,
-            "max": 1.62
+            "max": 1.58
           }
         },
         "10y": {
           "pe": {
-            "median": 11.55,
-            "mean": 12.61,
+            "median": 11.54,
+            "mean": 12.6,
             "min": 7.42,
             "max": 26.93
           },
@@ -318,43 +318,43 @@
       "equity_sum": 744887,
       "current": {
         "pe": {
-          "median": 17.03,
-          "mean": 33.22
+          "median": 16.59,
+          "mean": 33.09
         },
         "pb": {
-          "median": 0.53,
-          "mean": 0.89
+          "median": 0.52,
+          "mean": 0.88
         },
         "ps": {
-          "median": 2.21,
-          "mean": 7.57
+          "median": 2.22,
+          "mean": 7.55
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 21.31,
-            "mean": 31.52,
+            "median": 21.29,
+            "mean": 31.36,
             "min": 14.9,
             "max": 103.91
           },
           "pb": {
-            "median": 0.81,
-            "mean": 0.82,
+            "median": 0.8,
+            "mean": 0.81,
             "min": 0.48,
             "max": 1.16
           },
           "ps": {
             "median": 3.4,
-            "mean": 7.18,
+            "mean": 7.2,
             "min": 1.04,
             "max": 25.65
           }
         },
         "3y": {
           "pe": {
-            "median": 33.81,
-            "mean": 37.55,
+            "median": 33.78,
+            "mean": 37.53,
             "min": 14.9,
             "max": 103.91
           },
@@ -366,15 +366,15 @@
           },
           "ps": {
             "median": 4.53,
-            "mean": 7.4,
+            "mean": 7.38,
             "min": 1.03,
             "max": 32.37
           }
         },
         "5y": {
           "pe": {
-            "median": 31.8,
-            "mean": 37.08,
+            "median": 31.77,
+            "mean": 37.03,
             "min": 6.9,
             "max": 265.18
           },
@@ -393,7 +393,7 @@
         },
         "10y": {
           "pe": {
-            "median": 18.55,
+            "median": 18.53,
             "mean": 27.99,
             "min": 3.59,
             "max": 265.18
@@ -407,7 +407,7 @@
           "ps": {
             "median": 3.37,
             "mean": 4.94,
-            "min": 0.56,
+            "min": 0.7,
             "max": 32.37
           }
         }
@@ -421,97 +421,97 @@
       "equity_sum": 173311,
       "current": {
         "pe": {
-          "median": 9.69,
-          "mean": 11.38
+          "median": 9.49,
+          "mean": 11.4
         },
         "pb": {
-          "median": 1.22,
+          "median": 1.23,
           "mean": 1.31
         },
         "ps": {
-          "median": 2.83,
-          "mean": 3.07
+          "median": 2.9,
+          "mean": 3.05
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 10.51,
-            "mean": 10.66,
-            "min": 9.11,
-            "max": 12.8
+            "median": 10.84,
+            "mean": 10.79,
+            "min": 8.78,
+            "max": 12.88
           },
           "pb": {
-            "median": 1.49,
-            "mean": 1.49,
-            "min": 1.16,
-            "max": 2
+            "median": 1.42,
+            "mean": 1.45,
+            "min": 0.98,
+            "max": 2.11
           },
           "ps": {
-            "median": 3.39,
-            "mean": 3.39,
-            "min": 2.3,
-            "max": 4.19
+            "median": 3.32,
+            "mean": 3.38,
+            "min": 2.23,
+            "max": 5.03
           }
         },
         "3y": {
           "pe": {
-            "median": 12.71,
-            "mean": 13.45,
-            "min": 9.11,
-            "max": 19.15
+            "median": 12.73,
+            "mean": 13.4,
+            "min": 8.78,
+            "max": 23.09
           },
           "pb": {
-            "median": 1.85,
-            "mean": 1.81,
-            "min": 1.16,
-            "max": 2.28
+            "median": 1.56,
+            "mean": 1.64,
+            "min": 0.98,
+            "max": 2.43
           },
           "ps": {
-            "median": 3.63,
-            "mean": 3.79,
-            "min": 2.3,
-            "max": 5.82
+            "median": 3.58,
+            "mean": 3.66,
+            "min": 2.23,
+            "max": 6.23
           }
         },
         "5y": {
           "pe": {
-            "median": 13.51,
-            "mean": 13.92,
-            "min": 7.8,
-            "max": 25.96
+            "median": 12.81,
+            "mean": 13.3,
+            "min": 4.38,
+            "max": 27.02
           },
           "pb": {
-            "median": 1.86,
-            "mean": 2.03,
-            "min": 1.16,
+            "median": 1.59,
+            "mean": 1.73,
+            "min": 0.73,
             "max": 5.33
           },
           "ps": {
-            "median": 3.47,
-            "mean": 3.62,
-            "min": 2.22,
-            "max": 5.93
+            "median": 3.64,
+            "mean": 3.7,
+            "min": 2.05,
+            "max": 6.23
           }
         },
         "10y": {
           "pe": {
-            "median": 11.76,
-            "mean": 12.58,
-            "min": 4.09,
+            "median": 12.14,
+            "mean": 12.74,
+            "min": 4.38,
             "max": 39.6
           },
           "pb": {
-            "median": 1.69,
-            "mean": 1.76,
-            "min": 0.69,
+            "median": 1.5,
+            "mean": 1.67,
+            "min": 0.62,
             "max": 5.33
           },
           "ps": {
-            "median": 2.93,
-            "mean": 3.18,
+            "median": 3.14,
+            "mean": 3.43,
             "min": 1.03,
-            "max": 8.09
+            "max": 8.36
           }
         }
       }
@@ -524,23 +524,23 @@
       "equity_sum": 82526,
       "current": {
         "pe": {
-          "median": 8.87,
-          "mean": 11.7
+          "median": 9.11,
+          "mean": 11.72
         },
         "pb": {
-          "median": 1.01,
-          "mean": 1.52
+          "median": 1.11,
+          "mean": 1.53
         },
         "ps": {
           "median": 0.22,
-          "mean": 0.53
+          "mean": 0.54
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 13.39,
-            "mean": 12.65,
+            "median": 13.38,
+            "mean": 12.6,
             "min": 8.59,
             "max": 17.02
           },
@@ -560,7 +560,7 @@
         "3y": {
           "pe": {
             "median": 15.41,
-            "mean": 15.49,
+            "mean": 15.47,
             "min": 8.59,
             "max": 21.96
           },
@@ -580,9 +580,9 @@
         "5y": {
           "pe": {
             "median": 15.35,
-            "mean": 15.53,
+            "mean": 15.51,
             "min": 7.45,
-            "max": 25.78
+            "max": 25.66
           },
           "pb": {
             "median": 1.17,
@@ -599,7 +599,7 @@
         },
         "10y": {
           "pe": {
-            "median": 11.53,
+            "median": 11.52,
             "mean": 12.74,
             "min": 5.45,
             "max": 82.8
@@ -628,22 +628,22 @@
       "current": {
         "pe": {
           "median": 5.68,
-          "mean": 7.39
+          "mean": 7.37
         },
         "pb": {
-          "median": 0.65,
+          "median": 0.66,
           "mean": 0.81
         },
         "ps": {
-          "median": 0.31,
-          "mean": 3.61
+          "median": 0.32,
+          "mean": 3.97
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 7.39,
-            "mean": 7.32,
+            "median": 7.35,
+            "mean": 7.3,
             "min": 5.35,
             "max": 9.83
           },
@@ -654,7 +654,7 @@
             "max": 1.22
           },
           "ps": {
-            "median": 0.5,
+            "median": 0.49,
             "mean": 0.46,
             "min": 0.29,
             "max": 0.56
@@ -663,7 +663,7 @@
         "3y": {
           "pe": {
             "median": 11.34,
-            "mean": 11.98,
+            "mean": 11.97,
             "min": 5.35,
             "max": 21.03
           },
@@ -682,8 +682,8 @@
         },
         "5y": {
           "pe": {
-            "median": 11.5,
-            "mean": 11.99,
+            "median": 11.48,
+            "mean": 11.97,
             "min": 5.35,
             "max": 21.03
           },
@@ -731,10 +731,10 @@
       "current": {
         "pe": {
           "median": 6.06,
-          "mean": 7.02
+          "mean": 6.98
         },
         "pb": {
-          "median": 0.99,
+          "median": 0.95,
           "mean": 1.25
         },
         "ps": {
@@ -745,80 +745,80 @@
       "history": {
         "1y": {
           "pe": {
-            "median": 8.02,
-            "mean": 7.88,
-            "min": 5.96,
-            "max": 9.81
+            "median": 7.28,
+            "mean": 7.51,
+            "min": 5.71,
+            "max": 9.66
           },
           "pb": {
-            "median": 1.3,
-            "mean": 1.3,
+            "median": 1.32,
+            "mean": 1.32,
             "min": 0.94,
-            "max": 1.64
+            "max": 1.67
           },
           "ps": {
-            "median": 0.79,
-            "mean": 0.79,
-            "min": 0.6,
-            "max": 1.02
+            "median": 0.72,
+            "mean": 0.73,
+            "min": 0.58,
+            "max": 0.96
           }
         },
         "3y": {
           "pe": {
-            "median": 10.43,
-            "mean": 10.15,
-            "min": 5.96,
-            "max": 15
+            "median": 10.23,
+            "mean": 9.82,
+            "min": 5.71,
+            "max": 13.75
           },
           "pb": {
-            "median": 1.5,
-            "mean": 1.47,
+            "median": 1.53,
+            "mean": 1.5,
             "min": 0.94,
             "max": 2.06
           },
           "ps": {
-            "median": 0.96,
-            "mean": 0.94,
-            "min": 0.6,
+            "median": 0.91,
+            "mean": 0.89,
+            "min": 0.58,
             "max": 1.36
           }
         },
         "5y": {
           "pe": {
-            "median": 10.17,
-            "mean": 10.15,
-            "min": 5.5,
+            "median": 9.98,
+            "mean": 10.03,
+            "min": 5.71,
             "max": 17.84
           },
           "pb": {
-            "median": 1.45,
-            "mean": 1.41,
+            "median": 1.49,
+            "mean": 1.43,
             "min": 0.79,
-            "max": 2.25
+            "max": 2.33
           },
           "ps": {
-            "median": 0.94,
-            "mean": 0.95,
+            "median": 0.89,
+            "mean": 0.9,
             "min": 0.52,
             "max": 3.73
           }
         },
         "10y": {
           "pe": {
-            "median": 9.58,
-            "mean": 9.85,
-            "min": 5.5,
+            "median": 9.53,
+            "mean": 9.78,
+            "min": 5.71,
             "max": 23.12
           },
           "pb": {
-            "median": 1.09,
-            "mean": 1.14,
+            "median": 1.11,
+            "mean": 1.16,
             "min": 0.44,
             "max": 2.54
           },
           "ps": {
-            "median": 0.8,
-            "mean": 0.82,
+            "median": 0.74,
+            "mean": 0.78,
             "min": 0.21,
             "max": 3.73
           }
@@ -833,23 +833,23 @@
       "equity_sum": 203190,
       "current": {
         "pe": {
-          "median": 7.8,
-          "mean": 10.12
+          "median": 7.73,
+          "mean": 9.45
         },
         "pb": {
-          "median": 0.74,
-          "mean": 0.95
+          "median": 0.79,
+          "mean": 0.97
         },
         "ps": {
-          "median": 0.45,
-          "mean": 0.67
+          "median": 0.46,
+          "mean": 0.7
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 9.92,
-            "mean": 10.61,
+            "median": 9.91,
+            "mean": 10.57,
             "min": 7.61,
             "max": 14.6
           },
@@ -869,7 +869,7 @@
         "3y": {
           "pe": {
             "median": 12.95,
-            "mean": 12.58,
+            "mean": 12.57,
             "min": 7.61,
             "max": 16.86
           },
@@ -889,7 +889,7 @@
         "5y": {
           "pe": {
             "median": 12.98,
-            "mean": 12.87,
+            "mean": 12.86,
             "min": 7.61,
             "max": 24.54
           },
@@ -897,7 +897,7 @@
             "median": 1.08,
             "mean": 1.09,
             "min": 0.59,
-            "max": 2.29
+            "max": 2.18
           },
           "ps": {
             "median": 0.55,
@@ -936,23 +936,23 @@
       "equity_sum": 217230,
       "current": {
         "pe": {
-          "median": 5.88,
-          "mean": 9.95
+          "median": 5.86,
+          "mean": 9.98
         },
         "pb": {
           "median": 0.71,
           "mean": 1.21
         },
         "ps": {
-          "median": 0.82,
+          "median": 0.78,
           "mean": 0.96
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 8.83,
-            "mean": 8.75,
+            "median": 8.8,
+            "mean": 8.72,
             "min": 5.6,
             "max": 15.13
           },
@@ -972,13 +972,13 @@
         "3y": {
           "pe": {
             "median": 12.14,
-            "mean": 15.29,
+            "mean": 15.28,
             "min": 5.6,
             "max": 58.55
           },
           "pb": {
             "median": 1.11,
-            "mean": 3.1,
+            "mean": 3.09,
             "min": 0.68,
             "max": 15.55
           },
@@ -992,12 +992,12 @@
         "5y": {
           "pe": {
             "median": 10.81,
-            "mean": 13.08,
+            "mean": 13.07,
             "min": 4.57,
             "max": 58.55
           },
           "pb": {
-            "median": 1.48,
+            "median": 1.47,
             "mean": 2.51,
             "min": 0.53,
             "max": 15.55
@@ -1039,12 +1039,12 @@
       "equity_sum": 252035,
       "current": {
         "pe": {
-          "median": 7.27,
-          "mean": 8.77
+          "median": 7.21,
+          "mean": 8.64
         },
         "pb": {
-          "median": 0.93,
-          "mean": 1.06
+          "median": 0.92,
+          "mean": 1.04
         },
         "ps": {
           "median": 0.2,
@@ -1054,8 +1054,8 @@
       "history": {
         "1y": {
           "pe": {
-            "median": 10.39,
-            "mean": 12.07,
+            "median": 10.38,
+            "mean": 12,
             "min": 7.07,
             "max": 18.21
           },
@@ -1075,7 +1075,7 @@
         "3y": {
           "pe": {
             "median": 14.63,
-            "mean": 14.1,
+            "mean": 14.09,
             "min": 7.07,
             "max": 18.21
           },
@@ -1094,8 +1094,8 @@
         },
         "5y": {
           "pe": {
-            "median": 14.04,
-            "mean": 14.34,
+            "median": 14.03,
+            "mean": 14.32,
             "min": 7.07,
             "max": 31.28
           },
@@ -1115,7 +1115,7 @@
         "10y": {
           "pe": {
             "median": 11.66,
-            "mean": 12.22,
+            "mean": 12.21,
             "min": 5.24,
             "max": 31.28
           },
@@ -1142,35 +1142,35 @@
       "equity_sum": 166940,
       "current": {
         "pe": {
-          "median": 8.48,
-          "mean": 8.48
+          "median": 8.79,
+          "mean": 8.54
         },
         "pb": {
-          "median": 1.19,
-          "mean": 1.39
+          "median": 1.21,
+          "mean": 1.41
         },
         "ps": {
-          "median": 2.73,
-          "mean": 2.82
+          "median": 2.77,
+          "mean": 2.85
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 9.95,
-            "mean": 10.12,
+            "median": 9.84,
+            "mean": 10.1,
             "min": 8.45,
             "max": 11.86
           },
           "pb": {
             "median": 1.38,
-            "mean": 1.42,
+            "mean": 1.41,
             "min": 1.19,
             "max": 1.67
           },
           "ps": {
-            "median": 2.97,
-            "mean": 3.1,
+            "median": 2.94,
+            "mean": 3.09,
             "min": 2.38,
             "max": 3.88
           }
@@ -1178,7 +1178,7 @@
         "3y": {
           "pe": {
             "median": 12.9,
-            "mean": 12.9,
+            "mean": 12.89,
             "min": 8.45,
             "max": 17.29
           },
@@ -1197,7 +1197,7 @@
         },
         "5y": {
           "pe": {
-            "median": 11.79,
+            "median": 11.73,
             "mean": 11.76,
             "min": 6.58,
             "max": 17.29
@@ -1218,7 +1218,7 @@
         "10y": {
           "pe": {
             "median": 11,
-            "mean": 11.45,
+            "mean": 11.44,
             "min": 6.58,
             "max": 32.98
           },
@@ -1245,43 +1245,43 @@
       "equity_sum": 16256,
       "current": {
         "pe": {
-          "median": 10.21,
-          "mean": 13.82
+          "median": 10.78,
+          "mean": 15.12
         },
         "pb": {
-          "median": 1.54,
-          "mean": 1.6
+          "median": 1.58,
+          "mean": 1.77
         },
         "ps": {
-          "median": 1.65,
-          "mean": 3.51
+          "median": 2.2,
+          "mean": 4.07
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 11.07,
-            "mean": 11.14,
+            "median": 11.06,
+            "mean": 11.13,
             "min": 9.39,
             "max": 13.22
           },
           "pb": {
-            "median": 1.7,
-            "mean": 1.72,
+            "median": 1.69,
+            "mean": 1.71,
             "min": 1.5,
             "max": 2.03
           },
           "ps": {
             "median": 1.23,
-            "mean": 1.26,
+            "mean": 1.27,
             "min": 1.11,
-            "max": 2.16
+            "max": 2.2
           }
         },
         "3y": {
           "pe": {
             "median": 12.67,
-            "mean": 12.57,
+            "mean": 12.56,
             "min": 9.39,
             "max": 16.3
           },
@@ -1301,7 +1301,7 @@
         "5y": {
           "pe": {
             "median": 12.77,
-            "mean": 12.78,
+            "mean": 12.77,
             "min": 9.39,
             "max": 16.31
           },
@@ -1348,35 +1348,35 @@
       "equity_sum": 112116,
       "current": {
         "pe": {
-          "median": 9.29,
-          "mean": 14.6
+          "median": 8.88,
+          "mean": 14.88
         },
         "pb": {
-          "median": 0.83,
-          "mean": 1.37
+          "median": 0.81,
+          "mean": 1.36
         },
         "ps": {
           "median": 0.64,
-          "mean": 1.05
+          "mean": 1.06
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 13.97,
+            "median": 14,
             "mean": 13.81,
             "min": 8.58,
             "max": 22.91
           },
           "pb": {
-            "median": 1.26,
-            "mean": 1.6,
+            "median": 1.25,
+            "mean": 1.59,
             "min": 0.81,
             "max": 3.04
           },
           "ps": {
             "median": 1.24,
-            "mean": 1.54,
+            "mean": 1.53,
             "min": 0.54,
             "max": 3.1
           }
@@ -1404,7 +1404,7 @@
         "5y": {
           "pe": {
             "median": 12.34,
-            "mean": 13.86,
+            "mean": 13.84,
             "min": 4.54,
             "max": 34.83
           },
@@ -1451,31 +1451,31 @@
       "equity_sum": 26934,
       "current": {
         "pe": {
-          "median": 8.75,
-          "mean": 15.12
+          "median": 8.91,
+          "mean": 15.28
         },
         "pb": {
           "median": 1,
           "mean": 1.29
         },
         "ps": {
-          "median": 0.74,
-          "mean": 0.95
+          "median": 0.77,
+          "mean": 0.98
         }
       },
       "history": {
         "1y": {
           "pe": {
             "median": 11.66,
-            "mean": 12.26,
+            "mean": 12.21,
             "min": 8.75,
             "max": 15.97
           },
           "pb": {
-            "median": 1.42,
-            "mean": 1.39,
+            "median": 1.41,
+            "mean": 1.38,
             "min": 1,
-            "max": 1.66
+            "max": 1.65
           },
           "ps": {
             "median": 1.04,
@@ -1486,8 +1486,8 @@
         },
         "3y": {
           "pe": {
-            "median": 14.35,
-            "mean": 13.78,
+            "median": 14.34,
+            "mean": 13.76,
             "min": 8.75,
             "max": 16.97
           },
@@ -1506,13 +1506,13 @@
         },
         "5y": {
           "pe": {
-            "median": 14.07,
-            "mean": 13.92,
+            "median": 14.06,
+            "mean": 13.9,
             "min": 8.75,
             "max": 18.99
           },
           "pb": {
-            "median": 1.47,
+            "median": 1.46,
             "mean": 1.51,
             "min": 1,
             "max": 2.81
@@ -1538,7 +1538,7 @@
             "max": 4.52
           },
           "ps": {
-            "median": 1.16,
+            "median": 1.15,
             "mean": 1.21,
             "min": 0.43,
             "max": 2.88
@@ -1555,22 +1555,22 @@
       "current": {
         "pe": {
           "median": 9.99,
-          "mean": 15.75
+          "mean": 15.56
         },
         "pb": {
-          "median": 1.64,
-          "mean": 2.15
+          "median": 1.65,
+          "mean": 2.13
         },
         "ps": {
           "median": 0.85,
-          "mean": 1.3
+          "mean": 1.29
         }
       },
       "history": {
         "1y": {
           "pe": {
             "median": 12.24,
-            "mean": 12.26,
+            "mean": 12.23,
             "min": 9.79,
             "max": 15.56
           },
@@ -1590,13 +1590,13 @@
         "3y": {
           "pe": {
             "median": 13.95,
-            "mean": 13.62,
+            "mean": 13.61,
             "min": 9.79,
             "max": 16.24
           },
           "pb": {
             "median": 1.87,
-            "mean": 1.86,
+            "mean": 1.85,
             "min": 1.62,
             "max": 2.13
           },
@@ -1610,7 +1610,7 @@
         "5y": {
           "pe": {
             "median": 14.08,
-            "mean": 14.3,
+            "mean": 14.28,
             "min": 9.79,
             "max": 25.55
           },
@@ -1635,7 +1635,7 @@
             "max": 35.63
           },
           "pb": {
-            "median": 2.22,
+            "median": 2.21,
             "mean": 2.46,
             "min": 1.11,
             "max": 10.14
@@ -1657,23 +1657,23 @@
       "equity_sum": 195989,
       "current": {
         "pe": {
-          "median": 8.01,
-          "mean": 9.96
+          "median": 8.12,
+          "mean": 10.15
         },
         "pb": {
-          "median": 1.45,
-          "mean": 1.79
+          "median": 1.44,
+          "mean": 1.81
         },
         "ps": {
-          "median": 1.16,
-          "mean": 1.7
+          "median": 1.2,
+          "mean": 1.72
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 9.16,
-            "mean": 9.42,
+            "median": 9.15,
+            "mean": 9.4,
             "min": 7.9,
             "max": 11.04
           },
@@ -1684,7 +1684,7 @@
             "max": 1.93
           },
           "ps": {
-            "median": 1.4,
+            "median": 1.39,
             "mean": 1.49,
             "min": 1.13,
             "max": 2.04
@@ -1692,8 +1692,8 @@
         },
         "3y": {
           "pe": {
-            "median": 10.62,
-            "mean": 10.95,
+            "median": 10.6,
+            "mean": 10.94,
             "min": 7.9,
             "max": 15.12
           },
@@ -1713,7 +1713,7 @@
         "5y": {
           "pe": {
             "median": 10.14,
-            "mean": 10.52,
+            "mean": 10.51,
             "min": 7.79,
             "max": 16.87
           },
@@ -1725,7 +1725,7 @@
           },
           "ps": {
             "median": 1.87,
-            "mean": 1.9,
+            "mean": 1.89,
             "min": 1.13,
             "max": 3.99
           }
@@ -1760,34 +1760,34 @@
       "equity_sum": 74916,
       "current": {
         "pe": {
-          "median": 9.4,
-          "mean": 13.8
+          "median": 9.32,
+          "mean": 13.68
         },
         "pb": {
           "median": 0.44,
-          "mean": 0.67
+          "mean": 0.66
         },
         "ps": {
           "median": 0.42,
-          "mean": 0.54
+          "mean": 0.53
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 12.62,
-            "mean": 12.27,
+            "median": 12.41,
+            "mean": 12.23,
             "min": 8.76,
             "max": 15.35
           },
           "pb": {
             "median": 0.61,
-            "mean": 0.61,
+            "mean": 0.6,
             "min": 0.44,
-            "max": 0.78
+            "max": 0.77
           },
           "ps": {
-            "median": 0.65,
+            "median": 0.64,
             "mean": 0.64,
             "min": 0.41,
             "max": 0.87
@@ -1795,8 +1795,8 @@
         },
         "3y": {
           "pe": {
-            "median": 19.36,
-            "mean": 18.66,
+            "median": 19.35,
+            "mean": 18.64,
             "min": 8.76,
             "max": 37.26
           },
@@ -1815,28 +1815,28 @@
         },
         "5y": {
           "pe": {
-            "median": 18.57,
-            "mean": 18.71,
+            "median": 18.49,
+            "mean": 18.69,
             "min": 6.41,
             "max": 40.75
           },
           "pb": {
-            "median": 0.75,
-            "mean": 0.85,
+            "median": 0.74,
+            "mean": 0.84,
             "min": 0.36,
             "max": 2.46
           },
           "ps": {
             "median": 0.83,
-            "mean": 0.85,
+            "mean": 0.84,
             "min": 0.23,
             "max": 1.67
           }
         },
         "10y": {
           "pe": {
-            "median": 12.21,
-            "mean": 13.98,
+            "median": 12.2,
+            "mean": 13.97,
             "min": 3.93,
             "max": 40.75
           },
@@ -1863,23 +1863,23 @@
       "equity_sum": 78578,
       "current": {
         "pe": {
-          "median": 5.76,
-          "mean": 14.17
+          "median": 5.86,
+          "mean": 14.62
         },
         "pb": {
-          "median": 0.79,
-          "mean": 1.07
+          "median": 0.8,
+          "mean": 1.12
         },
         "ps": {
-          "median": 0.35,
+          "median": 0.38,
           "mean": 0.8
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 7.17,
-            "mean": 7.88,
+            "median": 7.15,
+            "mean": 7.84,
             "min": 5.67,
             "max": 11.43
           },
@@ -1890,7 +1890,7 @@
             "max": 1.3
           },
           "ps": {
-            "median": 0.44,
+            "median": 0.43,
             "mean": 0.44,
             "min": 0.32,
             "max": 0.56
@@ -1898,8 +1898,8 @@
         },
         "3y": {
           "pe": {
-            "median": 12.1,
-            "mean": 11.55,
+            "median": 12.09,
+            "mean": 11.54,
             "min": 5.67,
             "max": 18.53
           },
@@ -1918,8 +1918,8 @@
         },
         "5y": {
           "pe": {
-            "median": 12.56,
-            "mean": 12.37,
+            "median": 12.55,
+            "mean": 12.33,
             "min": 5.67,
             "max": 22.24
           },
@@ -1966,43 +1966,43 @@
       "equity_sum": 68898,
       "current": {
         "pe": {
-          "median": 13.05,
-          "mean": 13.32
+          "median": 13.18,
+          "mean": 13.12
         },
         "pb": {
           "median": 1.81,
-          "mean": 2.11
+          "mean": 1.99
         },
         "ps": {
-          "median": 1.21,
-          "mean": 3.04
+          "median": 1.13,
+          "mean": 3.01
         }
       },
       "history": {
         "1y": {
           "pe": {
-            "median": 18.32,
-            "mean": 19.11,
+            "median": 18.3,
+            "mean": 19.03,
             "min": 11.25,
             "max": 28.17
           },
           "pb": {
             "median": 1.87,
-            "mean": 1.92,
+            "mean": 1.91,
             "min": 1.62,
             "max": 2.25
           },
           "ps": {
-            "median": 1.58,
-            "mean": 1.59,
+            "median": 1.54,
+            "mean": 1.58,
             "min": 1.1,
-            "max": 2.41
+            "max": 2.32
           }
         },
         "3y": {
           "pe": {
             "median": 16.56,
-            "mean": 16.82,
+            "mean": 16.81,
             "min": 10.28,
             "max": 28.17
           },
@@ -2021,8 +2021,8 @@
         },
         "5y": {
           "pe": {
-            "median": 16.8,
-            "mean": 17.23,
+            "median": 16.79,
+            "mean": 17.21,
             "min": 10.28,
             "max": 29.41
           },
@@ -2069,16 +2069,16 @@
       "equity_sum": 17654,
       "current": {
         "pe": {
-          "median": 8.23,
-          "mean": 8.39
+          "median": 8.38,
+          "mean": 8.77
         },
         "pb": {
-          "median": 0.61,
-          "mean": 0.59
+          "median": 0.64,
+          "mean": 0.61
         },
         "ps": {
-          "median": 3.05,
-          "mean": 3.36
+          "median": 3.26,
+          "mean": 3.41
         }
       },
       "history": {
@@ -2090,14 +2090,14 @@
             "max": 13.92
           },
           "pb": {
-            "median": 0.84,
+            "median": 0.83,
             "mean": 0.8,
             "min": 0.59,
             "max": 0.95
           },
           "ps": {
             "median": 3.52,
-            "mean": 3.54,
+            "mean": 3.53,
             "min": 1.09,
             "max": 4.7
           }
@@ -2124,8 +2124,8 @@
         },
         "5y": {
           "pe": {
-            "median": 11.07,
-            "mean": 12.73,
+            "median": 11.06,
+            "mean": 12.72,
             "min": 5.36,
             "max": 36.71
           },
@@ -2145,7 +2145,7 @@
         "10y": {
           "pe": {
             "median": 11.25,
-            "mean": 12.52,
+            "mean": 12.51,
             "min": 4.57,
             "max": 36.71
           },

@@ -1,7 +1,7 @@
 {
-  "lastSyncTime": "2026-12-30T20:43:52.400194",
-  "operatingDate": "2026-12-29T00:00:00",
-  "smpLiveCycles": 41,
+  "lastSyncTime": "2026-12-31T21:10:38.311170",
+  "operatingDate": "2026-12-30T00:00:00",
+  "smpLiveCycles": 42,
   "reservoirsIsLive": false,
   "reservoirsDataDate": "11/2026",
   "status": "SUCCESS_OFFLINE_SAVED",
@@ -10,27 +10,27 @@
     {
       "file": "nsmo_chu_so_huu.json",
       "desc": "Sản lượng phát điện theo chủ sở hữu (GENCO 1-2-3, EVN, PVN, BOT, JSC, TKV...)",
-      "sizeBytes": 3441
+      "sizeBytes": 3440
     },
     {
       "file": "nsmo_loai_hinh_nguon.json",
       "desc": "Sản lượng theo loại hình nguồn (than, thủy điện, khí, gió, mặt trời...)",
-      "sizeBytes": 2379
+      "sizeBytes": 2380
     },
     {
       "file": "nsmo_smp_48_chu_ky.json",
       "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO (100% chu kỳ thực)",
-      "sizeBytes": 16663
+      "sizeBytes": 16678
     },
     {
       "file": "nsmo_tong_quan_he_thong.json",
       "desc": "Thông số phụ tải Pmax và sản lượng toàn quốc ngày từ NSMO",
-      "sizeBytes": 2011
+      "sizeBytes": 2010
     },
     {
       "file": "nsmo_daily_history.json",
       "desc": "Chuỗi lịch sử vận hành NSMO & giá SMP bình quân theo ngày (30-60 ngày)",
-      "sizeBytes": 1594
+      "sizeBytes": 1887
     },
     {
       "file": "eav_quan_trac_ho_chua.json",

@@ -1,80 +1,80 @@
 {
   "source": "https://www.nsmo.vn/",
   "api": "Dashboard/GetBcsxChartDataPhanBoTheoLoaiHinh",
-  "updatedAt": "2026-12-30T20:43:49.615583",
-  "totalGenerationMWh": 997925.47,
-  "totalGenerationMillionKWh": 997.93,
+  "updatedAt": "2026-12-31T21:10:35.268292",
+  "totalGenerationMWh": 984156.08,
+  "totalGenerationMillionKWh": 984.16,
   "data": [
     {
       "fuel": "Nhiệt điện than",
       "rawCategory": "NĐ Than",
-      "generationMWh": 557719.48,
-      "generationMillionKWh": 557.72,
-      "percentage": 55.89,
+      "generationMWh": 550186.09,
+      "generationMillionKWh": 550.19,
+      "percentage": 55.9,
       "color": "#f97316"
     },
     {
       "fuel": "Tua bin khí (Gas/DO)",
       "rawCategory": "TBK",
-      "generationMWh": 134893.46,
-      "generationMillionKWh": 134.89,
-      "percentage": 13.52,
+      "generationMWh": 144761.23,
+      "generationMillionKWh": 144.76,
+      "percentage": 14.71,
       "color": "#8b5cf6"
     },
     {
       "fuel": "Thủy điện",
       "rawCategory": "Thủy điện",
-      "generationMWh": 128871.37,
-      "generationMillionKWh": 128.87,
-      "percentage": 12.91,
+      "generationMWh": 138508.4,
+      "generationMillionKWh": 138.51,
+      "percentage": 14.07,
       "color": "#0ea5e9"
-    },
-    {
-      "fuel": "ĐMT Trang trại",
-      "rawCategory": "Mặt trời",
-      "generationMWh": 51745.96,
-      "generationMillionKWh": 51.75,
-      "percentage": 5.19,
-      "color": "#eab308"
-    },
-    {
-      "fuel": "ĐMT Mái nhà",
-      "rawCategory": "MTMN",
-      "generationMWh": 50995.75,
-      "generationMillionKWh": 51.0,
-      "percentage": 5.11,
-      "color": "#f59e0b"
     },
     {
       "fuel": "Điện Gió",
       "rawCategory": "Gió",
-      "generationMWh": 48054.3,
-      "generationMillionKWh": 48.05,
-      "percentage": 4.82,
+      "generationMWh": 43800.77,
+      "generationMillionKWh": 43.8,
+      "percentage": 4.45,
       "color": "#10b981"
     },
     {
-      "fuel": "Tua bin khí chạy dầu",
-      "rawCategory": "TBK chạy dầu",
-      "generationMWh": 11214.72,
-      "generationMillionKWh": 11.21,
-      "percentage": 1.12,
-      "color": "#a78bfa"
+      "fuel": "ĐMT Mái nhà",
+      "rawCategory": "MTMN",
+      "generationMWh": 43004.15,
+      "generationMillionKWh": 43.0,
+      "percentage": 4.37,
+      "color": "#f59e0b"
+    },
+    {
+      "fuel": "ĐMT Trang trại",
+      "rawCategory": "Mặt trời",
+      "generationMWh": 37277.74,
+      "generationMillionKWh": 37.28,
+      "percentage": 3.79,
+      "color": "#eab308"
     },
     {
       "fuel": "Nhiệt điện dầu FO",
       "rawCategory": "NĐ Dầu (FO)",
-      "generationMWh": 9803.0,
-      "generationMillionKWh": 9.8,
-      "percentage": 0.98,
+      "generationMWh": 11313.0,
+      "generationMillionKWh": 11.31,
+      "percentage": 1.15,
       "color": "#ef4444"
+    },
+    {
+      "fuel": "Tua bin khí chạy dầu",
+      "rawCategory": "TBK chạy dầu",
+      "generationMWh": 10692.57,
+      "generationMillionKWh": 10.69,
+      "percentage": 1.09,
+      "color": "#a78bfa"
     },
     {
       "fuel": "Điện Sinh khối & Khác",
       "rawCategory": "Sinh khối",
-      "generationMWh": 4627.43,
-      "generationMillionKWh": 4.63,
-      "percentage": 0.46,
+      "generationMWh": 4612.13,
+      "generationMillionKWh": 4.61,
+      "percentage": 0.47,
       "color": "#84cc16"
     },
     {

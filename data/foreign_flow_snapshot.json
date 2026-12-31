@@ -1,18 +1,9 @@
 {
-  "asOf": "2026-12-30",
-  "updatedAt": "2026-12-30T13:43:48.380Z",
+  "asOf": "2026-12-31",
+  "updatedAt": "2026-12-31T14:10:32.779Z",
   "source": "VNDIRECT Finfo / HOSE-HNX-UPCoM",
   "history": {
     "HOSE": [
-      {
-        "date": "2026-10-07",
-        "buyValBn": 1590.41,
-        "sellValBn": 2500.68,
-        "netValBn": -910.27,
-        "buyVol": 51232380,
-        "sellVol": 97264900,
-        "netVol": -46032520
-      },
       {
         "date": "2026-10-08",
         "buyValBn": 1818.66,
@@ -543,18 +534,18 @@
         "buyVol": 64168184,
         "sellVol": 53867597,
         "netVol": 10300587
+      },
+      {
+        "date": "2026-12-31",
+        "buyValBn": 1307.41,
+        "sellValBn": 991.71,
+        "netValBn": 315.7,
+        "buyVol": 59624596,
+        "sellVol": 41926521,
+        "netVol": 17698075
       }
     ],
     "HNX": [
-      {
-        "date": "2026-10-07",
-        "buyValBn": 39.34,
-        "sellValBn": 72.42,
-        "netValBn": -33.07,
-        "buyVol": 1632101,
-        "sellVol": 3421760,
-        "netVol": -1789659
-      },
       {
         "date": "2026-10-08",
         "buyValBn": 30.85,
@@ -1085,18 +1076,18 @@
         "buyVol": 0,
         "sellVol": 0,
         "netVol": 0
+      },
+      {
+        "date": "2026-12-31",
+        "buyValBn": 0,
+        "sellValBn": 0,
+        "netValBn": 0,
+        "buyVol": 0,
+        "sellVol": 0,
+        "netVol": 0
       }
     ],
     "UPCOM": [
-      {
-        "date": "2026-10-07",
-        "buyValBn": 17.28,
-        "sellValBn": 7.81,
-        "netValBn": 9.48,
-        "buyVol": 344852,
-        "sellVol": 262010,
-        "netVol": 82842
-      },
       {
         "date": "2026-10-08",
         "buyValBn": 4.23,
@@ -1627,289 +1618,287 @@
         "buyVol": 152539,
         "sellVol": 57435,
         "netVol": 95104
+      },
+      {
+        "date": "2026-12-31",
+        "buyValBn": 2.04,
+        "sellValBn": 1.36,
+        "netValBn": 0.67,
+        "buyVol": 78602,
+        "sellVol": 79561,
+        "netVol": -959
       }
     ]
   },
   "topBuy": [
     {
-      "symbol": "TCB",
+      "symbol": "VCB",
       "floor": "HOSE",
-      "buyValBn": 150.49,
-      "sellValBn": 43.96,
-      "netValBn": 106.53,
-      "netVol": 5852472,
-      "currentRoom": 173767134,
-      "totalRoom": 2395707927,
-      "roomRemainPct": 7.25
-    },
-    {
-      "symbol": "VNM",
-      "floor": "HOSE",
-      "buyValBn": 103.06,
-      "sellValBn": 41.02,
-      "netValBn": 62.04,
-      "netVol": 1122496,
-      "currentRoom": 1040946692,
-      "totalRoom": 2089955445,
-      "roomRemainPct": 49.81
-    },
-    {
-      "symbol": "HSG",
-      "floor": "HOSE",
-      "buyValBn": 59.32,
-      "sellValBn": 3.72,
-      "netValBn": 55.6,
-      "netVol": 6096800,
-      "currentRoom": 369684184,
-      "totalRoom": 395558724,
-      "roomRemainPct": 93.46
+      "buyValBn": 117.96,
+      "sellValBn": 36.74,
+      "netValBn": 81.22,
+      "netVol": 1792876,
+      "currentRoom": 871639825,
+      "totalRoom": 2506702528,
+      "roomRemainPct": 34.77
     },
     {
       "symbol": "ACB",
       "floor": "HOSE",
-      "buyValBn": 63.3,
-      "sellValBn": 11.15,
-      "netValBn": 52.14,
-      "netVol": 2751999,
-      "currentRoom": 476373424,
+      "buyValBn": 76.05,
+      "sellValBn": 3.04,
+      "netValBn": 73,
+      "netVol": 3849500,
+      "currentRoom": 472952556,
       "totalRoom": 1741326587,
-      "roomRemainPct": 27.36
+      "roomRemainPct": 27.16
     },
     {
       "symbol": "SSI",
       "floor": "HOSE",
-      "buyValBn": 56.7,
-      "sellValBn": 18.06,
-      "netValBn": 38.65,
-      "netVol": 2302182,
-      "currentRoom": 2104572758,
+      "buyValBn": 83.14,
+      "sellValBn": 16.85,
+      "netValBn": 66.29,
+      "netVol": 3901562,
+      "currentRoom": 2100400898,
       "totalRoom": 3003293801,
-      "roomRemainPct": 70.08
+      "roomRemainPct": 69.94
     },
     {
-      "symbol": "MSN",
+      "symbol": "MSB",
       "floor": "HOSE",
-      "buyValBn": 31.11,
-      "sellValBn": 3.19,
-      "netValBn": 27.92,
-      "netVol": 449913,
-      "currentRoom": 1145960188,
-      "totalRoom": 1534951081,
-      "roomRemainPct": 74.66
-    },
-    {
-      "symbol": "VPB",
-      "floor": "HOSE",
-      "buyValBn": 51.36,
-      "sellValBn": 31.43,
-      "netValBn": 19.93,
-      "netVol": 1098600,
-      "currentRoom": 772972324,
-      "totalRoom": 3000000000,
-      "roomRemainPct": 25.77
-    },
-    {
-      "symbol": "MBB",
-      "floor": "HOSE",
-      "buyValBn": 41.58,
-      "sellValBn": 22.52,
-      "netValBn": 19.06,
-      "netVol": 1125124,
-      "currentRoom": 175529616,
-      "totalRoom": 2385926588,
-      "roomRemainPct": 7.36
-    },
-    {
-      "symbol": "VCB",
-      "floor": "HOSE",
-      "buyValBn": 56.61,
-      "sellValBn": 39.47,
-      "netValBn": 17.14,
-      "netVol": 387591,
-      "currentRoom": 873358764,
-      "totalRoom": 2506702528,
-      "roomRemainPct": 34.84
-    },
-    {
-      "symbol": "SAB",
-      "floor": "HOSE",
-      "buyValBn": 18.49,
-      "sellValBn": 1.78,
-      "netValBn": 16.71,
-      "netVol": 404404,
-      "currentRoom": 526679121,
-      "totalRoom": 1282562372,
-      "roomRemainPct": 41.06
-    },
-    {
-      "symbol": "POW",
-      "floor": "HOSE",
-      "buyValBn": 21.89,
-      "sellValBn": 8.22,
-      "netValBn": 13.66,
-      "netVol": 1091162,
-      "currentRoom": 1358973516,
-      "totalRoom": 1533922844,
-      "roomRemainPct": 88.59
-    },
-    {
-      "symbol": "DCM",
-      "floor": "HOSE",
-      "buyValBn": 13.5,
-      "sellValBn": 0.5,
-      "netValBn": 13,
-      "netVol": 528000,
-      "currentRoom": 219988846,
-      "totalRoom": 259406000,
-      "roomRemainPct": 84.8
-    }
-  ],
-  "topSell": [
-    {
-      "symbol": "VIC",
-      "floor": "HOSE",
-      "buyValBn": 59.24,
-      "sellValBn": 116.07,
-      "netValBn": -56.83,
-      "netVol": -233008,
-      "currentRoom": 3514880628,
-      "totalRoom": 3727215320,
-      "roomRemainPct": 94.3
+      "buyValBn": 54.97,
+      "sellValBn": 0.15,
+      "netValBn": 54.82,
+      "netVol": 3413300,
+      "currentRoom": 931295281,
+      "totalRoom": 1123200000,
+      "roomRemainPct": 82.91
     },
     {
       "symbol": "SHB",
       "floor": "HOSE",
-      "buyValBn": 2.28,
-      "sellValBn": 33.42,
-      "netValBn": -31.13,
-      "netVol": -3358642,
-      "currentRoom": 1370965950,
+      "buyValBn": 49.08,
+      "sellValBn": 7.48,
+      "netValBn": 41.6,
+      "netVol": 4530199,
+      "currentRoom": 1374534422,
       "totalRoom": 1596840792,
-      "roomRemainPct": 85.85
+      "roomRemainPct": 86.08
     },
     {
-      "symbol": "CEO",
+      "symbol": "TCB",
       "floor": "HOSE",
-      "buyValBn": 0,
-      "sellValBn": 21.86,
-      "netValBn": -21.86,
-      "netVol": -2500000,
-      "currentRoom": 276904903,
-      "totalRoom": 291930119,
-      "roomRemainPct": 94.85
+      "buyValBn": 93.55,
+      "sellValBn": 54.91,
+      "netValBn": 38.64,
+      "netVol": 2088150,
+      "currentRoom": 170416086,
+      "totalRoom": 2395707927,
+      "roomRemainPct": 7.11
     },
     {
-      "symbol": "KDH",
+      "symbol": "HPG",
       "floor": "HOSE",
-      "buyValBn": 0.87,
-      "sellValBn": 22.56,
-      "netValBn": -21.7,
-      "netVol": -1820682,
-      "currentRoom": 324315099,
-      "totalRoom": 622648852,
-      "roomRemainPct": 52.09
+      "buyValBn": 38.99,
+      "sellValBn": 8.04,
+      "netValBn": 30.95,
+      "netVol": 1696300,
+      "currentRoom": 2264403552,
+      "totalRoom": 4137052614,
+      "roomRemainPct": 54.73
     },
     {
-      "symbol": "LPB",
+      "symbol": "VPB",
       "floor": "HOSE",
-      "buyValBn": 3.37,
-      "sellValBn": 22.98,
-      "netValBn": -19.61,
-      "netVol": -628500,
-      "currentRoom": 109063253,
-      "totalRoom": 149364105,
-      "roomRemainPct": 73.02
+      "buyValBn": 40.06,
+      "sellValBn": 9.55,
+      "netValBn": 30.51,
+      "netVol": 1671356,
+      "currentRoom": 772243369,
+      "totalRoom": 3000000000,
+      "roomRemainPct": 25.74
+    },
+    {
+      "symbol": "VHM",
+      "floor": "HOSE",
+      "buyValBn": 52.9,
+      "sellValBn": 32.72,
+      "netValBn": 20.19,
+      "netVol": 417913,
+      "currentRoom": 3593081231,
+      "totalRoom": 4107412004,
+      "roomRemainPct": 87.48
+    },
+    {
+      "symbol": "MBB",
+      "floor": "HOSE",
+      "buyValBn": 37.65,
+      "sellValBn": 17.72,
+      "netValBn": 19.93,
+      "netVol": 1165363,
+      "currentRoom": 174427077,
+      "totalRoom": 2385926588,
+      "roomRemainPct": 7.31
+    },
+    {
+      "symbol": "GEX",
+      "floor": "HOSE",
+      "buyValBn": 37.48,
+      "sellValBn": 21.49,
+      "netValBn": 15.99,
+      "netVol": 1078323,
+      "currentRoom": 586443565,
+      "totalRoom": 654235679,
+      "roomRemainPct": 89.64
+    },
+    {
+      "symbol": "MSN",
+      "floor": "HOSE",
+      "buyValBn": 24.66,
+      "sellValBn": 9.21,
+      "netValBn": 15.45,
+      "netVol": 250000,
+      "currentRoom": 1145611168,
+      "totalRoom": 1534951081,
+      "roomRemainPct": 74.64
+    }
+  ],
+  "topSell": [
+    {
+      "symbol": "HDB",
+      "floor": "HOSE",
+      "buyValBn": 45.04,
+      "sellValBn": 131.29,
+      "netValBn": -86.26,
+      "netVol": -4151800,
+      "currentRoom": 655087609,
+      "totalRoom": 1756851989,
+      "roomRemainPct": 37.29
+    },
+    {
+      "symbol": "VJC",
+      "floor": "HOSE",
+      "buyValBn": 10.06,
+      "sellValBn": 42.61,
+      "netValBn": -32.55,
+      "netVol": -212400,
+      "currentRoom": 194123800,
+      "totalRoom": 230727888,
+      "roomRemainPct": 84.14
+    },
+    {
+      "symbol": "VIB",
+      "floor": "HOSE",
+      "buyValBn": 12.88,
+      "sellValBn": 28.84,
+      "netValBn": -15.96,
+      "netVol": -1186094,
+      "currentRoom": 30999505,
+      "totalRoom": 186395773,
+      "roomRemainPct": 16.63
+    },
+    {
+      "symbol": "PDR",
+      "floor": "HOSE",
+      "buyValBn": 2.39,
+      "sellValBn": 15.86,
+      "netValBn": -13.47,
+      "netVol": -1531900,
+      "currentRoom": 428948877,
+      "totalRoom": 498904689,
+      "roomRemainPct": 85.98
+    },
+    {
+      "symbol": "CTG",
+      "floor": "HOSE",
+      "buyValBn": 26.75,
+      "sellValBn": 37.01,
+      "netValBn": -10.26,
+      "netVol": -369700,
+      "currentRoom": 413268112,
+      "totalRoom": 2330083391,
+      "roomRemainPct": 17.74
+    },
+    {
+      "symbol": "EIB",
+      "floor": "HOSE",
+      "buyValBn": 0.39,
+      "sellValBn": 10.37,
+      "netValBn": -9.98,
+      "netVol": -712000,
+      "currentRoom": 545042568,
+      "totalRoom": 560643182,
+      "roomRemainPct": 97.22
+    },
+    {
+      "symbol": "VIX",
+      "floor": "HOSE",
+      "buyValBn": 3.86,
+      "sellValBn": 12.92,
+      "netValBn": -9.07,
+      "netVol": -872200,
+      "currentRoom": 2410710619,
+      "totalRoom": 2572788533,
+      "roomRemainPct": 93.7
+    },
+    {
+      "symbol": "FRT",
+      "floor": "HOSE",
+      "buyValBn": 2.76,
+      "sellValBn": 11.76,
+      "netValBn": -9,
+      "netVol": -60851,
+      "currentRoom": 26735819,
+      "totalRoom": 87619376,
+      "roomRemainPct": 30.51
     },
     {
       "symbol": "CII",
       "floor": "HOSE",
-      "buyValBn": 6.82,
-      "sellValBn": 21.86,
-      "netValBn": -15.04,
-      "netVol": -1554030,
-      "currentRoom": 235517505,
+      "buyValBn": 1.73,
+      "sellValBn": 10.15,
+      "netValBn": -8.42,
+      "netVol": -878463,
+      "currentRoom": 236043905,
       "totalRoom": 268794116,
-      "roomRemainPct": 87.62
+      "roomRemainPct": 87.82
     },
     {
-      "symbol": "TCX",
+      "symbol": "VPI",
       "floor": "HOSE",
-      "buyValBn": 31.25,
-      "sellValBn": 44.94,
-      "netValBn": -13.69,
-      "netVol": -588979,
-      "currentRoom": 3061339396,
-      "totalRoom": 3329339823,
-      "roomRemainPct": 91.95
-    },
-    {
-      "symbol": "NLG",
-      "floor": "HOSE",
-      "buyValBn": 3.95,
-      "sellValBn": 17.02,
-      "netValBn": -13.07,
-      "netVol": -783524,
-      "currentRoom": 83643019,
-      "totalRoom": 242548691,
-      "roomRemainPct": 34.49
-    },
-    {
-      "symbol": "BMP",
-      "floor": "HOSE",
-      "buyValBn": 3.02,
-      "sellValBn": 12.19,
-      "netValBn": -9.17,
-      "netVol": -75700,
-      "currentRoom": 14823238,
-      "totalRoom": 81860938,
-      "roomRemainPct": 18.11
+      "buyValBn": 3.18,
+      "sellValBn": 11.38,
+      "netValBn": -8.2,
+      "netVol": -142000,
+      "currentRoom": 149304197,
+      "totalRoom": 189757183,
+      "roomRemainPct": 78.68
     },
     {
       "symbol": "VPL",
       "floor": "HOSE",
-      "buyValBn": 1.98,
-      "sellValBn": 9.94,
-      "netValBn": -7.96,
-      "netVol": -85700,
+      "buyValBn": 1.97,
+      "sellValBn": 9.9,
+      "netValBn": -7.93,
+      "netVol": -86400,
       "currentRoom": 807986719,
       "totalRoom": 919950684,
       "roomRemainPct": 87.83
     },
     {
-      "symbol": "CTG",
+      "symbol": "CTD",
       "floor": "HOSE",
-      "buyValBn": 17.59,
-      "sellValBn": 25.14,
-      "netValBn": -7.55,
-      "netVol": -271800,
-      "currentRoom": 413560478,
-      "totalRoom": 2330083391,
-      "roomRemainPct": 17.75
-    },
-    {
-      "symbol": "NKG",
-      "floor": "HOSE",
-      "buyValBn": 1.1,
-      "sellValBn": 8.62,
-      "netValBn": -7.52,
-      "netVol": -691600,
-      "currentRoom": 214538186,
-      "totalRoom": 246161980,
-      "roomRemainPct": 87.15
+      "buyValBn": 3.56,
+      "sellValBn": 11.35,
+      "netValBn": -7.79,
+      "netVol": -111553,
+      "currentRoom": 59584,
+      "totalRoom": 57013233,
+      "roomRemainPct": 0.1
     }
   ],
   "liquidity": [
-    {
-      "date": "2026-10-07",
-      "close": 1753.39,
-      "change": -5.69,
-      "pctChange": -0.32,
-      "totalValBn": 15226.19,
-      "matchedValBn": 12473.83,
-      "putThroughValBn": 2759.74,
-      "totalVol": 597341825,
-      "ma20ValBn": 16550.95
-    },
     {
       "date": "2026-10-08",
       "close": 1738.97,
@@ -2558,17 +2547,28 @@
       "putThroughValBn": 3344.5,
       "totalVol": 579111350,
       "ma20ValBn": 13582.84
+    },
+    {
+      "date": "2026-12-31",
+      "close": 1579.95,
+      "change": 5.49,
+      "pctChange": 0.35,
+      "totalValBn": 11600.7,
+      "matchedValBn": 8998.85,
+      "putThroughValBn": 2601.86,
+      "totalVol": 652638560,
+      "ma20ValBn": 13519.13
     }
   ],
   "summary": {
-    "hoseBuy1d": 1365.64,
-    "hoseSell1d": 1128.87,
-    "hoseNet1d": 236.77,
-    "hoseNet5d": 638.91,
-    "hoseNet20d": -4638.62,
-    "hoseNet60d": -35504.64,
+    "hoseBuy1d": 1307.41,
+    "hoseSell1d": 991.71,
+    "hoseNet1d": 315.7,
+    "hoseNet5d": 786.92,
+    "hoseNet20d": -3349.38,
+    "hoseNet60d": -34278.67,
     "hnxNet1d": 0,
-    "upcomNet1d": 0.88,
-    "total3FloorsNet1d": 237.65
+    "upcomNet1d": 0.67,
+    "total3FloorsNet1d": 316.37
   }
 }
