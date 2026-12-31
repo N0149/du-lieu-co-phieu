@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T14:10:31.905Z",
+  "updatedAt": "2026-12-31T14:15:12.681Z",
   "totalCount": 52,
   "items": [
     {
@@ -3825,14 +3825,14 @@
       "unit": "USd/Lb",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 17.1,
+      "price": 17.07,
       "prevClose": 16.97,
-      "change1d": 0.13,
-      "pct1d": 0.77,
-      "pct1w": -2.29,
-      "pct1m": -6.56,
-      "pctYtd": 17.12,
-      "pct1y": 13.92,
+      "change1d": 0.1,
+      "pct1d": 0.59,
+      "pct1w": -2.46,
+      "pct1m": -6.72,
+      "pctYtd": 16.92,
+      "pct1y": 13.72,
       "high52w": 21.13,
       "low52w": 13.31,
       "latestDate": "2026-12-31",
@@ -3955,7 +3955,7 @@
         },
         {
           "ymd": "2026-12-31",
-          "p": 17.1
+          "p": 17.07
         }
       ],
       "beneficiaryStocks": [
@@ -3982,14 +3982,14 @@
       "unit": "USd/Lb",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 282.85,
+      "price": 283.15,
       "prevClose": 283.75,
-      "change1d": -0.9,
-      "pct1d": -0.32,
-      "pct1w": -3.51,
-      "pct1m": 5.84,
-      "pctYtd": -20.84,
-      "pct1y": -18.9,
+      "change1d": -0.6,
+      "pct1d": -0.21,
+      "pct1w": -3.41,
+      "pct1m": 5.95,
+      "pctYtd": -20.75,
+      "pct1y": -18.81,
       "high52w": 377.75,
       "low52w": 244.4,
       "latestDate": "2026-12-31",
@@ -4112,7 +4112,7 @@
         },
         {
           "ymd": "2026-12-31",
-          "p": 282.85
+          "p": 283.15
         }
       ],
       "beneficiaryStocks": [
@@ -4586,14 +4586,14 @@
       "unit": "USD/Tấn",
       "exchange": "ICE",
       "sourceType": "yahoo",
-      "price": 5185,
+      "price": 5186,
       "prevClose": 5321,
-      "change1d": -136,
-      "pct1d": -2.56,
-      "pct1w": -8.91,
-      "pct1m": 1.73,
-      "pctYtd": -11.68,
-      "pct1y": -14.51,
+      "change1d": -135,
+      "pct1d": -2.54,
+      "pct1w": -8.89,
+      "pct1m": 1.75,
+      "pctYtd": -11.67,
+      "pct1y": -14.49,
       "high52w": 6650,
       "low52w": 2798,
       "latestDate": "2026-12-31",
@@ -4716,7 +4716,7 @@
         },
         {
           "ymd": "2026-12-31",
-          "p": 5185
+          "p": 5186
         }
       ],
       "beneficiaryStocks": [
