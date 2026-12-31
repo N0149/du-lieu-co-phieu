@@ -1,5 +1,77 @@
 [
   {
+    "id": 27543,
+    "title": "VanEck Vietnam ETF hoàn tất tái cơ cấu danh mục hạn chót vào ngày 18/12/2026",
+    "source": "VPBS",
+    "date": "2026-12-17T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27495,
+    "title": "Báo cáo Chiến lược 2027: Tăng trưởng ngược gió",
+    "source": "KAFI",
+    "date": "2026-12-24T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27541,
+    "title": "Báo cáo Chiến lược 2027",
+    "source": "VPBS",
+    "date": "2026-12-25T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27501,
+    "title": "Triển vọng 2027: Mây tan mở lối",
+    "source": "NSI",
+    "date": "2026-12-28T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27532,
+    "title": "Triển vọng đầu tư 2027: Định hình quỹ đạo",
+    "source": "VDS",
+    "date": "2026-12-30T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27509,
+    "title": "Chiến lược thị trường tháng 12/2026: Nhìn lại 2026 - VN-Index đi lùi, cổ phiếu phân hóa mạnh",
+    "source": "PSI",
+    "date": "2026-12-31T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27530,
+    "title": "Recap 2026: Tổng kết thị trường cổ phiếu Việt Nam 2026",
+    "source": "TCBS",
+    "date": "2026-12-31T00:00:00.000Z",
+    "url": null,
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
+    "id": 27533,
+    "title": "Chiến lược thị trường quý 1 và cả năm 2027: Chưa quá thuận lợi nhưng có thể có “hừng đông” trong năm",
+    "source": "VIX",
+    "date": "2026-12-31T00:00:00.000Z",
+    "url": "locked",
+    "category": "Báo cáo Chiến lược",
+    "created_at": "2026-12-31T20:22:47.535Z"
+  },
+  {
     "id": 27458,
     "title": "Bản đồ vàng thế giới: ai khai thác, ai nắm giữ và lưu ý cho nhà đầu tư Việt Nam",
     "source": "TCBS",
