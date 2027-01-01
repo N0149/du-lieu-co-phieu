@@ -1145,7 +1145,7 @@
           "dwt_out": 8729282
         },
         {
-          "in": 155,
+          "in": 154,
           "ym": "2026-10",
           "out": 0,
           "dwt_in": 378717,
@@ -1162,16 +1162,23 @@
           "in": 152,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 409294,
           "dwt_out": 7839962
+        },
+        {
+          "in": 2,
+          "ym": "2027-01",
+          "out": 0,
+          "partial": true,
+          "dwt_in": 0,
+          "dwt_out": 295753
         }
       ],
       "carrier_teaser": {
-        "base": 8,
-        "kept": 8,
+        "base": 10,
+        "kept": 10,
         "n_moves": 2,
-        "intl_regular": 20,
+        "intl_regular": 22,
         "retention_pct": 100
       },
       "fleet": null,
@@ -2474,14 +2481,14 @@
           "out": 0
         },
         {
-          "in": 150,
+          "in": 148,
           "ym": "2026-08",
           "out": 0,
           "dwt_in": 568000,
           "dwt_out": 716306
         },
         {
-          "in": 142,
+          "in": 140,
           "ym": "2026-09",
           "out": 0,
           "dwt_in": 6025353,
@@ -2505,9 +2512,16 @@
           "in": 142,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 2959409,
           "dwt_out": 3161858
+        },
+        {
+          "in": 4,
+          "ym": "2027-01",
+          "out": 0,
+          "partial": true,
+          "dwt_in": 356170,
+          "dwt_out": 203755
         }
       ],
       "carrier_teaser": null,
@@ -3677,17 +3691,24 @@
           "in": 36,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 137866,
           "dwt_out": 3823141
+        },
+        {
+          "ym": "2027-01",
+          "in": 0,
+          "out": 5,
+          "dwt_in": 0,
+          "dwt_out": 61947,
+          "partial": true
         }
       ],
       "carrier_teaser": {
-        "base": 3,
-        "kept": 2,
+        "base": 4,
+        "kept": 1,
         "n_moves": 0,
-        "intl_regular": 13,
-        "retention_pct": 67
+        "intl_regular": 9,
+        "retention_pct": 25
       },
       "fleet": null,
       "holding_units": null
@@ -4835,9 +4856,16 @@
           "in": 16,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 272940,
           "dwt_out": 572133
+        },
+        {
+          "in": 1,
+          "ym": "2027-01",
+          "out": 0,
+          "partial": true,
+          "dwt_in": 0,
+          "dwt_out": 17612
         }
       ],
       "carrier_teaser": null,
@@ -5489,14 +5517,14 @@
           "dwt_out": 237670
         },
         {
-          "in": 85,
+          "in": 84,
           "ym": "2026-09",
           "out": 0,
           "dwt_in": 3429869,
           "dwt_out": 3413648
         },
         {
-          "in": 99,
+          "in": 96,
           "ym": "2026-10",
           "out": 0,
           "dwt_in": 4143864,
@@ -5513,9 +5541,16 @@
           "in": 99,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 5737107,
           "dwt_out": 4977495
+        },
+        {
+          "in": 4,
+          "ym": "2027-01",
+          "out": 0,
+          "partial": true,
+          "dwt_in": 119306,
+          "dwt_out": 120427
         }
       ],
       "carrier_teaser": null,
@@ -5957,7 +5992,7 @@
           "out": 0
         },
         {
-          "in": 86,
+          "in": 85,
           "ym": "2026-07",
           "out": 0
         },
@@ -5969,7 +6004,7 @@
           "dwt_out": 43500
         },
         {
-          "in": 74,
+          "in": 73,
           "ym": "2026-09",
           "out": 0,
           "dwt_in": 642400,
@@ -5993,9 +6028,16 @@
           "in": 91,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 299500,
           "dwt_out": 305000
+        },
+        {
+          "ym": "2027-01",
+          "in": 1,
+          "out": 2,
+          "dwt_in": 15000,
+          "dwt_out": 20500,
+          "partial": true
         }
       ],
       "carrier_teaser": null,
@@ -6448,16 +6490,23 @@
           "in": 133,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 825000,
           "dwt_out": 863000
+        },
+        {
+          "in": 2,
+          "ym": "2027-01",
+          "out": 0,
+          "partial": true,
+          "dwt_in": 26000,
+          "dwt_out": 38000
         }
       ],
       "carrier_teaser": {
-        "base": 11,
-        "kept": 11,
+        "base": 12,
+        "kept": 12,
         "n_moves": 0,
-        "intl_regular": 50,
+        "intl_regular": 46,
         "retention_pct": 100
       },
       "fleet": null,
@@ -7229,7 +7278,7 @@
         {
           "in": 91,
           "ym": "2026-08",
-          "out": 84,
+          "out": 83,
           "dwt_in": 0,
           "dwt_out": 127651
         },
@@ -7243,7 +7292,7 @@
         {
           "in": 94,
           "ym": "2026-10",
-          "out": 85,
+          "out": 84,
           "dwt_in": 793529,
           "dwt_out": 1169289
         },
@@ -7255,11 +7304,18 @@
           "dwt_out": 997119
         },
         {
-          "in": 72,
+          "in": 74,
           "ym": "2026-12",
-          "out": 65,
+          "out": 64,
           "dwt_in": 543138,
           "dwt_out": 789020
+        },
+        {
+          "in": 1,
+          "ym": "2027-01",
+          "out": 3,
+          "dwt_in": 27520,
+          "dwt_out": 13760
         }
       ],
       "carrier_teaser": null,
@@ -7962,17 +8018,24 @@
           "in": 28,
           "ym": "2026-12",
           "out": 0,
-          "partial": true,
           "dwt_in": 550060,
           "dwt_out": 1272047
+        },
+        {
+          "in": 1,
+          "ym": "2027-01",
+          "out": 0,
+          "partial": true,
+          "dwt_in": 21000,
+          "dwt_out": 43383
         }
       ],
       "carrier_teaser": {
-        "base": 4,
-        "kept": 4,
+        "base": 6,
+        "kept": 3,
         "n_moves": 0,
-        "intl_regular": 17,
-        "retention_pct": 100
+        "intl_regular": 16,
+        "retention_pct": 50
       },
       "fleet": null,
       "holding_units": null
@@ -8103,6 +8166,11 @@
         {
           "in": 52,
           "ym": "2026-12",
+          "out": 0
+        },
+        {
+          "in": 1,
+          "ym": "2027-01",
           "out": 0,
           "partial": true
         }
@@ -8400,7 +8468,7 @@
           "out": 0
         },
         {
-          "in": 149,
+          "in": 148,
           "ym": "2026-10",
           "out": 0
         },
@@ -8412,8 +8480,7 @@
         {
           "in": 115,
           "ym": "2026-12",
-          "out": 0,
-          "partial": true
+          "out": 0
         }
       ],
       "carrier_teaser": null,
@@ -9503,8 +9570,7 @@
         {
           "in": 25,
           "ym": "2026-12",
-          "out": 0,
-          "partial": true
+          "out": 0
         }
       ],
       "carrier_teaser": null,
@@ -9800,7 +9866,14 @@
           "in": 33,
           "out": 43,
           "dwt_in": 350600,
-          "dwt_out": 448291,
+          "dwt_out": 448291
+        },
+        {
+          "ym": "2027-01",
+          "in": 0,
+          "out": 2,
+          "dwt_in": 0,
+          "dwt_out": 20800,
           "partial": true
         }
       ]
