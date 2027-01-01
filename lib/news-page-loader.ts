@@ -19,6 +19,39 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
   ])
 }
 
+/**
+ * Tạo bảng giá rút gọn { px, w1 } từ RAM manifest cho đúng tập mã được yêu cầu (~0ms).
+ * Dùng chung cho SSR (/tin-tuc, /) và API (/api/news, /api/disclosures) để mọi badge mã đều có giá thật.
+ */
+export function buildCompactStockPriceMap(
+  tickers: Iterable<string>
+): Record<string, { px: number | null; w1: number | null }> {
+  const wanted = new Set<string>()
+  for (const raw of tickers) {
+    if (typeof raw !== 'string') continue
+    const code = raw.trim().toUpperCase()
+    if (code && /^[A-Z0-9]{2,6}$/.test(code)) wanted.add(code)
+  }
+  const result: Record<string, { px: number | null; w1: number | null }> = {}
+  if (wanted.size === 0) return result
+
+  try {
+    const manifestItems = getManifestData()?.items || []
+    for (const it of manifestItems) {
+      const code = it.t?.toUpperCase()
+      if (code && wanted.has(code)) {
+        result[code] = {
+          px: it.px ?? null,
+          w1: it.w1 ?? null,
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[NewsPageLoader] Failed to build stockPriceMap:', err)
+  }
+  return result
+}
+
 export interface NewsPageInitialData {
   initialNews: NewsSnapshotItem[]
   initialDisclosures: CorporateDisclosure[]
@@ -95,21 +128,7 @@ export async function loadNewsPageInitialData(timeoutMs = 3500): Promise<NewsPag
     .sort((a, b) => b.count - a.count)
     .slice(0, 15)
 
-  const stockPriceMap: Record<string, { px: number | null; w1: number | null }> = {}
-  try {
-    const manifestItems = getManifestData()?.items || []
-    for (const it of manifestItems) {
-      const code = it.t?.toUpperCase()
-      if (code && relevantTickers.has(code)) {
-        stockPriceMap[code] = {
-          px: it.px ?? null,
-          w1: it.w1 ?? null,
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('[NewsPageLoader] Failed to build stockPriceMap:', err)
-  }
+  const stockPriceMap = buildCompactStockPriceMap(relevantTickers)
 
   // Dùng mốc cập nhật thật của cache/snapshot (không ép Date.now() che mất cache cũ)
   const latestRealTs = Math.max(getLiveDisclosuresLastUpdated(), getLastFetchedTime())

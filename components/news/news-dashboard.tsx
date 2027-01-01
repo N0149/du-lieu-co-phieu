@@ -224,6 +224,7 @@ export function NewsDashboard({
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSource, setSelectedSource] = useState<string>('all')
   const [savedIds, setSavedIds] = useState<string[]>([])
+  const [savedLoaded, setSavedLoaded] = useState(false)
   const [savedItemsMap, setSavedItemsMap] = useState<Record<string, NewsSnapshotItem>>({})
   const [watchlistOnly, setWatchlistOnly] = useState(false)
   const [userWatchlist, setUserWatchlist] = useState<string[]>(initialWatchlist)
@@ -231,7 +232,7 @@ export function NewsDashboard({
   const [disclosures, setDisclosures] = useState<ExtendedDisclosure[]>(initialDisclosures)
   const [watchlistDisclosures, setWatchlistDisclosures] = useState<ExtendedDisclosure[]>([])
   const [watchlistNews, setWatchlistNews] = useState<NewsSnapshotItem[]>([])
-  const [watchlistStockPrices, setWatchlistStockPrices] = useState<Record<string, { px: number | null; w1: number | null }>>({})
+  const [extraStockPrices, setExtraStockPrices] = useState<Record<string, { px: number | null; w1: number | null }>>({})
   const [watchlistDays, setWatchlistDays] = useState<7 | 14 | 30>(30)
   const [isLoadingWatchlistFeed, setIsLoadingWatchlistFeed] = useState(false)
   const [resolvingLinkId, setResolvingLinkId] = useState<string | null>(null)
@@ -243,11 +244,13 @@ export function NewsDashboard({
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [visibleCount, setVisibleCount] = useState(40)
-  const [lastUpdatedText, setLastUpdatedText] = useState<string>(() =>
+  const [discUpdatedText, setDiscUpdatedText] = useState<string>(() =>
+    initialServerUpdatedAt ? formatTimeVN(initialServerUpdatedAt) : ''
+  )
+  const [newsUpdatedText, setNewsUpdatedText] = useState<string>(() =>
     initialServerUpdatedAt ? formatTimeVN(initialServerUpdatedAt) : ''
   )
   const [, setTick] = useState(0)
-  const [mounted, setMounted] = useState(false)
   const [insiderRefreshTrigger, setInsiderRefreshTrigger] = useState(0)
 
   // Đồng bộ URL khi chuyển tab (giúp F5 & chia sẻ link giữ đúng tab)
@@ -278,13 +281,11 @@ export function NewsDashboard({
   }, [searchQuery, selectedSource, watchlistOnly, discExchange, discDocType, discImportantOnly])
 
   const mergedStockPriceMap = useMemo(
-    () => ({ ...stockPriceMap, ...watchlistStockPrices }),
-    [stockPriceMap, watchlistStockPrices]
+    () => ({ ...stockPriceMap, ...extraStockPrices }),
+    [stockPriceMap, extraStockPrices]
   )
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const activeUpdatedText = activeTab === 'cong-bo' ? discUpdatedText : newsUpdatedText
 
   // Load saved bookmarks (kèm metadata đầy đủ để không mất bài khi RSS trôi qua nhiều ngày)
   useEffect(() => {
@@ -301,8 +302,17 @@ export function NewsDashboard({
           setSavedItemsMap(parsedMap)
         }
       }
-    } catch {}
+    } catch {} finally {
+      setSavedLoaded(true)
+    }
   }, [])
+
+  // Khi đang ở tab "Đã lưu" mà bỏ lưu bài cuối cùng (hoặc không có bài lưu nào) -> tự chuyển về "Tất cả tin tức"
+  useEffect(() => {
+    if (savedLoaded && activeTab === 'saved' && savedIds.length === 0) {
+      handleTabChange('all')
+    }
+  }, [savedLoaded, activeTab, savedIds.length, handleTabChange])
 
   // Đồng bộ Watchlist qua singleton useAuth() (tự động cập nhật ngay khi đăng nhập / đăng xuất / sửa danh mục)
   useEffect(() => {
@@ -400,9 +410,12 @@ export function NewsDashboard({
       const data = await res.json()
       if (data.items && Array.isArray(data.items)) {
         setNews(data.items)
-        setLastUpdatedText(formatTimeVN(data.lastUpdated || Date.now()))
+        setNewsUpdatedText(formatTimeVN(data.lastUpdated || Date.now()))
         lastFetchedNewsAtRef.current = Date.now()
         hasFullNewsRef.current = true
+      }
+      if (data.stockPrices && typeof data.stockPrices === 'object') {
+        setExtraStockPrices((prev) => ({ ...prev, ...data.stockPrices }))
       }
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
@@ -439,9 +452,12 @@ export function NewsDashboard({
       const data = await res.json()
       if (data.data && Array.isArray(data.data)) {
         setDisclosures(data.data)
-        setLastUpdatedText(formatTimeVN(data.asOf || Date.now()))
+        setDiscUpdatedText(formatTimeVN(data.asOf || Date.now()))
         lastFetchedDiscAtRef.current = Date.now()
         hasFullDiscRef.current = true
+      }
+      if (data.stockPrices && typeof data.stockPrices === 'object') {
+        setExtraStockPrices((prev) => ({ ...prev, ...data.stockPrices }))
       }
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
@@ -497,11 +513,13 @@ export function NewsDashboard({
 
     try {
       const res = await fetch(
-        `/api/watchlist/feed?symbols=${encodeURIComponent(clean.join(','))}&days=${days}`,
+        `/api/watchlist/feed?symbols=${encodeURIComponent(clean.join(','))}&days=${days}${force ? '&refresh=true' : ''}`,
         { signal: controller.signal }
       )
       if (!res.ok) {
-        if (force) setFetchError('Không thể đồng bộ dữ liệu Watchlist lúc này. Vui lòng thử lại.')
+        if (force && res.status !== 401) {
+          setFetchError('Không thể đồng bộ dữ liệu Watchlist lúc này. Vui lòng thử lại.')
+        }
         return
       }
       const data = await res.json()
@@ -512,10 +530,12 @@ export function NewsDashboard({
         setWatchlistNews(data.news)
       }
       if (data.stockPrices && typeof data.stockPrices === 'object') {
-        setWatchlistStockPrices((prev) => ({ ...prev, ...data.stockPrices }))
+        setExtraStockPrices((prev) => ({ ...prev, ...data.stockPrices }))
       }
       if (data.meta?.asOf) {
-        setLastUpdatedText(formatTimeVN(data.meta.asOf))
+        const formatted = formatTimeVN(data.meta.asOf)
+        setDiscUpdatedText(formatted)
+        setNewsUpdatedText(formatted)
       }
       watchlistLoadedKeyRef.current = key
     } catch (err: any) {
@@ -530,14 +550,24 @@ export function NewsDashboard({
     }
   }, [])
 
-  // Tự động kích hoạt tải dữ liệu Watchlist theo khung thời gian đã chọn (7/14/30 ngày)
+  // Tự động kích hoạt tải dữ liệu Watchlist:
+  // - Đã đăng nhập: gọi /api/watchlist/feed lấy đầy đủ lịch sử 7/14/30 ngày
+  // - Khách (Guest): không gọi API 401 mà nạp full pool công khai (350 CBTT / 400 tin) rồi lọc client
   useEffect(() => {
     if (!watchlistOnly || userWatchlist.length === 0) return
+    if (!isLoggedIn) {
+      if (activeTab === 'cong-bo' && !hasFullDiscRef.current) {
+        fetchDisclosures(false)
+      } else if ((activeTab === 'all' || activeTab === 'thi-truong' || activeTab === 'co-phieu') && !hasFullNewsRef.current) {
+        fetchNews(false)
+      }
+      return
+    }
     const key = `${[...userWatchlist].map((t) => t.toUpperCase()).sort().join(',')}|${watchlistDays}`
     if (watchlistLoadedKeyRef.current !== key) {
       fetchWatchlistFeed(userWatchlist, watchlistDays, false)
     }
-  }, [watchlistOnly, userWatchlist, watchlistDays, fetchWatchlistFeed])
+  }, [isLoggedIn, watchlistOnly, userWatchlist, watchlistDays, activeTab, fetchWatchlistFeed, fetchDisclosures, fetchNews])
 
   // Lazy-resolve link gốc cho các bài từ Vietcap IQ chưa có URL trực tiếp
   const handleResolveAndOpen = useCallback(
@@ -631,7 +661,7 @@ export function NewsDashboard({
         const weekdaysOnly = isDiscTab && !watchlistOnly
         if (!isVnActiveHours(weekdaysOnly)) return
       }
-      if (watchlistOnly && userWatchlist.length > 0) {
+      if (isLoggedIn && watchlistOnly && userWatchlist.length > 0) {
         fetchWatchlistFeed(userWatchlist, watchlistDays, false)
         return
       }
@@ -669,7 +699,7 @@ export function NewsDashboard({
       clearInterval(tickInterval)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [activeTab, watchlistOnly, userWatchlist, watchlistDays, fetchDisclosures, fetchNews, fetchWatchlistFeed, DISC_POLL_MS, NEWS_POLL_MS])
+  }, [isLoggedIn, activeTab, watchlistOnly, userWatchlist, watchlistDays, fetchDisclosures, fetchNews, fetchWatchlistFeed, DISC_POLL_MS, NEWS_POLL_MS])
 
   // Hợp nhất dữ liệu công bố 90 ngày theo mã khi bật Watchlist
   const effectiveDisclosures = useMemo(() => {
@@ -731,9 +761,9 @@ export function NewsDashboard({
         .map((id) => byId.get(id) || savedItemsMap[id])
         .filter((it): it is NewsSnapshotItem => Boolean(it))
     } else if (activeTab === 'co-phieu') {
-      // Tab Cổ phiếu / Doanh nghiệp: Chỉ hiển thị bài viết có ticker hoặc doanh nghiệp công bố
+      // Tab Cổ phiếu: Chỉ hiển thị bài viết có gắn mã cổ phiếu thực tế (tránh lẫn tin tiêu dùng/kinh doanh chung)
       result = result.filter(
-        (item) => item.ticker || (item.tickers && item.tickers.length > 0) || item.category === 'doanh-nghiep'
+        (item) => Boolean(item.ticker) || (Array.isArray(item.tickers) && item.tickers.length > 0)
       )
     } else if (activeTab === 'thi-truong') {
       // Bao gồm cả Tài chính - Ngân hàng & Bất động sản để không bị rơi bài khỏi cả 2 tab con
@@ -907,36 +937,16 @@ export function NewsDashboard({
             )}
           </div>
 
-          {/* Right: Search Input & Filter Dropdown (WiData Style) */}
+          {/* Right: Search Input & Refresh (dropdown nguồn báo đã chuyển xuống sub-bar để không tràn thanh tab) */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Filter by Source dropdown (chỉ hiển thị trên các tab tin tức RSS) */}
-            {activeTab !== 'cong-bo' && activeTab !== 'giao-dich-noi-bo' && (
-              <div className="hidden sm:block">
-                <select
-                  value={selectedSource}
-                  onChange={(e) => setSelectedSource(e.target.value)}
-                  className="h-7.5 rounded border border-[#232a36] bg-[#12161f] px-2.5 text-xs text-[#c9d1d9] outline-none transition-colors hover:border-[#384356] focus:border-[#3b82f6]"
-                >
-                  <option value="all">Tất cả nguồn</option>
-                  {availableSources
-                    .filter((s) => s !== 'all')
-                    .map((src) => (
-                      <option key={src} value={src}>
-                        {src}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            )}
-
             {/* Search Box */}
-            <div className="relative w-28 sm:w-64">
+            <div className="relative w-32 sm:w-56 lg:w-64">
               <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#64748b]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm"
+                placeholder="Tìm mã, từ khóa…"
                 className="h-7.5 w-full rounded border border-[#232a36] bg-[#12161f] pl-8 pr-6 text-xs text-[#f1f5f9] placeholder:text-[#64748b] outline-none transition-colors hover:border-[#384356] focus:border-[#3b82f6]"
               />
               {searchQuery && (
@@ -951,25 +961,25 @@ export function NewsDashboard({
             </div>
 
             {/* Live indicator & Last updated time */}
-            <div className="hidden md:flex items-center gap-1.5 text-[11px] text-[#64748b]">
+            <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-[#64748b]">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
               </span>
               <span className="text-[#8b949e]">Tự động cập nhật</span>
-              {lastUpdatedText && (
+              {activeUpdatedText && (
                 <span className="font-mono text-[#64748b]" suppressHydrationWarning>
-                  {mounted ? `(${lastUpdatedText})` : `(${lastUpdatedText})`}
+                  ({activeUpdatedText})
                 </span>
               )}
             </div>
 
-            {/* Refresh Button (kéo bản mới nhất từ cache server, không ép cào nguồn gốc để bảo vệ IP VPS) */}
+            {/* Refresh Button */}
             <button
               type="button"
               onClick={() => {
-                if (watchlistOnly && userWatchlist.length > 0) {
-                  fetchWatchlistFeed(userWatchlist, watchlistDays, false)
+                if (isLoggedIn && watchlistOnly && userWatchlist.length > 0) {
+                  fetchWatchlistFeed(userWatchlist, watchlistDays, true)
                   if (activeTab === 'giao-dich-noi-bo') {
                     setInsiderRefreshTrigger((t) => t + 1)
                   }
@@ -984,13 +994,13 @@ export function NewsDashboard({
                 }
               }}
               disabled={isRefreshing || isLoadingWatchlistFeed}
-              className="flex h-7.5 items-center gap-1.5 rounded border border-[#232a36] bg-[#12161f] px-2 text-xs text-[#8b949e] transition-colors hover:border-[#384356] hover:text-white"
+              className="flex h-7.5 items-center gap-1.5 rounded border border-[#232a36] bg-[#12161f] px-2 text-xs text-[#8b949e] transition-colors hover:border-[#384356] hover:text-white cursor-pointer"
               title="Cập nhật bản tin mới nhất từ máy chủ (Tin tức tự động làm mới mỗi 10 phút, Công bố mỗi 3 phút)"
             >
               <RefreshCw className={cn('size-3.5', (isRefreshing || isLoadingWatchlistFeed) && 'animate-spin text-emerald-400')} />
               <span className="hidden sm:inline font-medium text-[11px]">
                 {isRefreshing || isLoadingWatchlistFeed
-                  ? watchlistOnly
+                  ? isLoggedIn && watchlistOnly
                     ? 'Đang quét Watchlist…'
                     : activeTab === 'cong-bo'
                     ? 'Đang quét Sở…'
@@ -1025,29 +1035,62 @@ export function NewsDashboard({
                 <span>Watchlist ({userWatchlist.length} mã)</span>
               </button>
 
-              {/* Bộ chọn khung thời gian cho Watchlist (7N / 14N / 30N) */}
-              {watchlistOnly && userWatchlist.length > 0 && (
-                <div className="flex items-center rounded-lg border border-amber-500/30 bg-[#12161f] p-0.5 shrink-0">
-                  {([7, 14, 30] as const).map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => {
-                        setWatchlistDays(d)
-                        setVisibleCount(40)
-                      }}
-                      className={cn(
-                        'rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
-                        watchlistDays === d
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'text-[#8b949e] hover:text-white'
-                      )}
-                      title={`Lọc tin tức & công bố trong ${d} ngày gần nhất`}
-                    >
-                      {d} ngày
-                    </button>
-                  ))}
-                </div>
+              {/* Bộ chọn khung thời gian cho Watchlist (7N / 14N / 30N) — chỉ hiện khi đã đăng nhập & trên tab hỗ trợ */}
+              {isLoggedIn &&
+                watchlistOnly &&
+                userWatchlist.length > 0 &&
+                activeTab !== 'giao-dich-noi-bo' &&
+                activeTab !== 'saved' && (
+                  <div className="flex items-center rounded-lg border border-amber-500/30 bg-[#12161f] p-0.5 shrink-0">
+                    {([7, 14, 30] as const).map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => {
+                          setWatchlistDays(d)
+                          setVisibleCount(40)
+                        }}
+                        className={cn(
+                          'rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+                          watchlistDays === d
+                            ? 'bg-amber-500/20 text-amber-300'
+                            : 'text-[#8b949e] hover:text-white'
+                        )}
+                        title={`Lọc tin tức & công bố trong ${d} ngày gần nhất`}
+                      >
+                        {d} ngày
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+              {/* Gợi ý đăng nhập cho khách dùng Guest Watchlist */}
+              {!isLoggedIn && watchlistOnly && userWatchlist.length > 0 && (
+                <Link
+                  href="/danh-muc"
+                  className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/20 transition-colors shrink-0"
+                >
+                  Đăng nhập để xem lịch sử 30 ngày
+                </Link>
+              )}
+
+              {/* Bộ lọc nguồn báo cho các tab Tin tức RSS (hiển thị đầy đủ cả Desktop lẫn Mobile) */}
+              {activeTab !== 'cong-bo' && activeTab !== 'giao-dich-noi-bo' && (
+                <select
+                  value={selectedSource}
+                  onChange={(e) => setSelectedSource(e.target.value)}
+                  className="h-7.5 rounded-lg border border-[#232a36] bg-[#12161f] px-2.5 text-xs text-[#cbd5e1] outline-none transition-colors hover:border-[#384356] focus:border-[#38bdf8] cursor-pointer shrink-0"
+                  title="Lọc bài viết theo nguồn báo"
+                >
+                  <option value="all">Tất cả nguồn</option>
+                  {availableSources
+                    .filter((s) => s !== 'all')
+                    .map((src) => (
+                      <option key={src} value={src}>
+                        {src}
+                      </option>
+                    ))}
+                </select>
               )}
 
               {/* 2. Nút Tin nhạy cảm giá & bộ lọc 3 sàn (khi ở tab công bố) */}
@@ -1152,7 +1195,7 @@ export function NewsDashboard({
                 type="button"
                 onClick={() => {
                   setFetchError(null)
-                  if (watchlistOnly && userWatchlist.length > 0) {
+                  if (isLoggedIn && watchlistOnly && userWatchlist.length > 0) {
                     fetchWatchlistFeed(userWatchlist, watchlistDays, true)
                   } else if (activeTab === 'cong-bo') {
                     fetchDisclosures(true)
@@ -1736,27 +1779,32 @@ export function NewsDashboard({
                           {tickersList.map((tickerCode) => {
                             if (!tickerCode || !/^[A-Z0-9]{3}$/.test(tickerCode)) return null
                             const stockData = mergedStockPriceMap[tickerCode]
-                            const chg = stockData?.w1 ?? 0
-                            const isPos = chg > 0
-                            const isNeg = chg < 0
+                            const hasW1 = typeof stockData?.w1 === 'number' && Number.isFinite(stockData.w1)
+                            const chg = hasW1 ? stockData!.w1! : null
+                            const isPos = chg !== null && chg > 0
+                            const isNeg = chg !== null && chg < 0
 
                             return (
                               <StockLink key={tickerCode} href={`/stock/${encodeURIComponent(tickerCode)}`}
                                 onClick={(e) => e.stopPropagation()}
                                 className={cn(
                                   'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-medium transition-all hover:brightness-125',
-                                  isPos
+                                  !hasW1
+                                    ? 'bg-[#161d29] text-[#cbd5e1] border border-[#2a3446]'
+                                    : isPos
                                     ? 'bg-[#132a1e] text-[#4ade80] border border-[#22c55e]/30'
                                     : isNeg
                                     ? 'bg-[#2d1417] text-[#f87171] border border-[#ef4444]/30'
                                     : 'bg-[#282012] text-[#fbbf24] border border-[#eab308]/30'
                                 )}
-                                title={`Xem phân tích mã ${tickerCode}${stockData?.px != null ? ` · Giá ${stockData.px}k` : ''} · Biến động 1 tuần (1W): ${isPos ? `+${chg}%` : `${chg}%`}`}
+                                title={`Xem phân tích mã ${tickerCode}${stockData?.px != null ? ` · Giá ${stockData.px}k` : ''}${chg !== null ? ` · Biến động 1 tuần (1W): ${isPos ? `+${chg}%` : `${chg}%`}` : ''}`}
                               >
                                 <span>{tickerCode}</span>
-                                <span className="text-[9.5px]">
-                                  ({isPos ? `+${chg}%` : `${chg}%`} 1W)
-                                </span>
+                                {chg !== null && (
+                                  <span className="text-[9.5px]">
+                                    ({isPos ? `+${chg}%` : `${chg}%`} 1W)
+                                  </span>
+                                )}
                               </StockLink>
                             )
                           })}

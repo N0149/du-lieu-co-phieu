@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { fetchAllRssFeeds, getLastFetchedTime, type RawNewsItem } from '@/lib/rss-news-service'
+import { buildCompactStockPriceMap } from '@/lib/news-page-loader'
 import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { isAdminEmail } from '@/lib/admin-auth'
@@ -116,6 +117,17 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => b.count - a.count)
       .slice(0, 15)
 
+    const pageTickers = new Set<string>()
+    for (const it of paginatedItems) {
+      if (it.ticker) pageTickers.add(it.ticker.toUpperCase())
+      if (Array.isArray(it.tickers)) {
+        for (const t of it.tickers) {
+          if (typeof t === 'string') pageTickers.add(t.toUpperCase())
+        }
+      }
+    }
+    const stockPrices = buildCompactStockPriceMap(pageTickers)
+
     const cacheControl = 'public, max-age=60, s-maxage=600, stale-while-revalidate=300'
 
     return NextResponse.json(
@@ -127,6 +139,7 @@ export async function GET(request: NextRequest) {
         totalPages: Math.ceil(total / limit),
         lastUpdated: getLastFetchedTime() || Date.now(),
         trendingTickers,
+        stockPrices,
         items: paginatedItems,
       },
       {

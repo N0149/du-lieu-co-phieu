@@ -36,8 +36,8 @@ export const RSS_SOURCES = [
   { name: 'Vietstock', url: 'https://vietstock.vn/734/tai-chinh.rss', defaultCategory: 'tai-chinh' },
   { name: 'Vietstock', url: 'https://vietstock.vn/763/bat-dong-san.rss', defaultCategory: 'bat-dong-san' },
 
-  // 4. VietnamFinance
-  { name: 'VietnamFinance', url: 'https://vietnamfinance.vn/rss.rss', defaultCategory: 'tai-chinh' },
+  // 4. VietnamFinance: feed /rss.rss đã ngừng cập nhật từ 09/2026 -> tạm tắt để tránh tải 340KB XML cũ mỗi 10 phút
+  // { name: 'VietnamFinance', url: 'https://vietnamfinance.vn/rss.rss', defaultCategory: 'tai-chinh' },
 
   // 5. CafeF
   { name: 'CafeF', url: 'https://cafef.vn/doanh-nghiep.rss', defaultCategory: 'doanh-nghiep' },
@@ -98,6 +98,9 @@ const AMBIGUOUS_TICKERS = new Set([
   'NAV', // Giá trị tài sản ròng (NAV) vs Nam Việt
   'TVN', // viết tắt vs Tổng Công ty Thép VN
   'DIG', // đôi khi trùng từ viết tắt -> giữ rõ ngữ cảnh cổ phiếu/ngoặc/tên cty
+  'TTC', // Tập đoàn TTC / TTC Group vs Gạch men Thanh Thanh
+  'CCP', // Đối tác bù trừ trung tâm (Central Counterparty) vs Cảng Chùa Vẽ
+  'CES', // Triển lãm công nghệ CES
 ])
 
 // Danh sách mã cổ phiếu thực tế không mơ hồ cần giữ

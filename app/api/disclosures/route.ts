@@ -5,6 +5,7 @@ import {
   fetchLiveDisclosuresForSymbol,
   getLiveDisclosuresLastUpdated,
 } from '@/lib/disclosures'
+import { buildCompactStockPriceMap } from '@/lib/news-page-loader'
 import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
     }
 
     const lastUpdatedMs = getLiveDisclosuresLastUpdated()
+    const stockPrices = buildCompactStockPriceMap(items.map((it) => it?.symbol).filter(Boolean))
     const cacheControl = 'public, max-age=30, s-maxage=180, stale-while-revalidate=120'
 
     return NextResponse.json(
@@ -65,6 +67,7 @@ export async function GET(request: NextRequest) {
         success: true,
         count: items.length,
         data: items,
+        stockPrices,
         asOf: new Date(lastUpdatedMs || Date.now()).toISOString(),
       },
       {
