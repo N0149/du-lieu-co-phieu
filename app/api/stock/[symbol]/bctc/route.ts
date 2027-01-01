@@ -34,7 +34,24 @@ export async function GET(
   try {
     const authUser = await getAuthenticatedUser(request)
     const { searchParams } = new URL(request.url)
-    const period = searchParams.get('period') || undefined
+    const rawPeriod = searchParams.get('period')?.trim() || undefined
+    const ALLOWED_PERIODS = new Set([
+      'Quy_4_2026',
+      'Quy_3_2026',
+      'Ban_Nien_2026',
+      'BCTC_2025',
+      '2025',
+      'Quy_1_2027',
+      'Quy_2_2027',
+      'Ban_Nien_2027',
+      'Quy_3_2027',
+      'Quy_4_2027',
+      'BCTC_2026',
+    ])
+    if (rawPeriod && !ALLOWED_PERIODS.has(rawPeriod)) {
+      return NextResponse.json({ error: 'Kỳ báo cáo không hợp lệ' }, { status: 400 })
+    }
+    const period = rawPeriod
 
     // Bỏ qua extractNotesFromRaw (includeNotes=false) để tăng tốc ~2.5-3x và cắt ~60% dung lượng JSON không sử dụng ở web
     const [bctcDataHopNhat, bctcDataCongTyMe] = await Promise.all([

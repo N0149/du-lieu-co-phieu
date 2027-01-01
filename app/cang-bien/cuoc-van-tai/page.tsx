@@ -31,6 +31,13 @@ export const revalidate = 900 // Revalidate mỗi 15 phút trên VPS khớp nh�
 
 export default function CuocVanTaiPage() {
   const rawFreight = getFreightRates()
+  const latestFreightYear = Math.max(
+    2026,
+    ...Object.values(rawFreight?.indices || {}).map((item) => {
+      const y = Number((item.latest_date || '').slice(0, 4))
+      return Number.isFinite(y) && y > 2016 ? y : 2026
+    })
+  )
   // Nén chuỗi lịch sử 10 năm (2.296 điểm) thành tuple [date, value] để giảm >55% dung lượng RSC/HTML
   const freightData = rawFreight
     ? {
@@ -84,7 +91,7 @@ export default function CuocVanTaiPage() {
           <div className="max-w-4xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3.5 py-1 text-xs font-black text-teal-300 shadow-sm shadow-teal-500/10">
               <Globe2 className="size-3.5 text-teal-400" />
-              <span>GLOBAL FREIGHT BENCHMARK (2016 – 2026)</span>
+              <span>GLOBAL FREIGHT BENCHMARK (2016 – {latestFreightYear})</span>
             </div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
               Chỉ Số Cước Vận Tải Biển Quốc Tế
@@ -235,7 +242,7 @@ export default function CuocVanTaiPage() {
               </span>
               <div>
                 <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
-                  Nhìn Lại Các Cột Mốc Siêu Chu Kỳ Cước Biển (2016 – 2026)
+                  Nhìn Lại Các Cột Mốc Siêu Chu Kỳ Cước Biển (2016 – {latestFreightYear})
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Các sự kiện thiên nga đen và chuyển dịch địa chính trị định hình lại cấu trúc thị trường
@@ -261,7 +268,7 @@ export default function CuocVanTaiPage() {
               </div>
 
               <div className="rounded-2xl border border-[#1e2430] bg-[#12151c] p-5 space-y-2">
-                <div className="text-xs font-bold text-amber-400">GIAI ĐOẠN 2024 – 2026</div>
+                <div className="text-xs font-bold text-amber-400">GIAI ĐOẠN 2024 – {latestFreightYear}</div>
                 <h4 className="text-sm font-extrabold text-slate-100">Biển Đỏ, Eo Biển Hormuz &amp; Siêu Chu Kỳ Tàu Dầu</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Tái định tuyến vòng qua Mũi Hảo Vọng cùng căng thẳng địa chính trị Trung Đông kéo dài hải trình dầu thô viễn dương (ton-mile). Cước tàu dầu thô BDTI bùng nổ vượt mốc kỷ lục lịch sử 5.300+ điểm vào tháng 9/2026, hỗ trợ mạnh mẽ triển vọng kinh doanh cho nhóm vận tải dầu khí Việt Nam (PVT, VTO, VIP).

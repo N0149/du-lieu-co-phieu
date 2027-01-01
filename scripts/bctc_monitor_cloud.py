@@ -56,8 +56,9 @@ TICKERS_G1_FILE = os.path.join(BASE_DIR, "data", "tickers_group1_115.json")
 TICKERS_G2_FILE = os.path.join(BASE_DIR, "data", "tickers_group2_69.json")
 TICKERS_G3_FILE = os.path.join(BASE_DIR, "data", "tickers_group3_94.json")
 TICKERS_FILE = TICKERS_G1_FILE # Tương thích ngược
-COMPLETED_CACHE_FILE = os.path.join(BASE_DIR, "data", "bctc_completed_cache.json")
-ALERTS_FILE = os.path.join(BASE_DIR, "data", "bctc_q3_live_alerts.json")
+TARGET_QUARTER_LABEL = "Quý 4/2026"
+COMPLETED_CACHE_FILE = os.path.join(BASE_DIR, "data", "bctc_completed_cache_q4_2026.json")
+ALERTS_FILE = os.path.join(BASE_DIR, "data", "bctc_q4_live_alerts.json")
 DISCORD_CONFIG_FILE = os.path.join(BASE_DIR, "data", "discord_config.json")
 STATUS_FILE = os.path.join(BASE_DIR, "data", "bctc_cloud_status.json")
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -107,15 +108,14 @@ def strip_accents(text):
 
 def is_valid_recent_bctc_date(date_pub):
     """
-    Kiểm tra ngày công bố:
-    - Bắt buộc từ cuối tháng 9/2026 trở đi (mùa BCTC Q3/2026)
-    - Loại bỏ triệt để các năm cũ (2015 - 2025)
-    - Nếu là năm 2026, chỉ nhận tháng 9 (từ ngày 20), tháng 10, 11, 12.
+    Kiểm tra ngày công bố cho mùa BCTC Quý 4/2026 & Cả năm 2026:
+    - Chấp nhận từ 20/12/2026 trở đi tới 30/04/2027 (bao gồm BCTC Q4/2026 & BCTC kiểm toán năm 2026)
+    - Loại bỏ triệt để các năm cũ (2015 - 2025) và các tháng 1-11/2026.
     """
     if not date_pub:
         return True
     dp = str(date_pub).strip()
-    
+
     # 1. Reject explicit 4-digit past years (2015-2025)
     if re.search(r'(?<!\d)(?:201[5-9]|202[0-5])(?!\d)', dp):
         return False
@@ -123,59 +123,44 @@ def is_valid_recent_bctc_date(date_pub):
     # 2. Reject 2-digit past years in dates: e.g. 26/10/22 or 26-10-22
     if re.search(r'(?<!\d)\d{1,2}[/-]\d{1,2}[/-](?:1[5-9]|2[0-5])(?!\d)', dp):
         return False
-        
-    # 3. YYYYMMDD format (e.g. 20221026, 20260728, 20261020)
+
+    def _is_in_q4_2026_window(yr, mo, da):
+        if yr == 2026:
+            return mo == 12 and da >= 20
+        if yr == 2027:
+            return 1 <= mo <= 4
+        return False
+
+    # 3. YYYYMMDD format (e.g. 20261228, 20270120)
     m_ymd = re.search(r'(?<!\d)(20\d\d)(0[1-9]|1[0-2])([0-3]\d)(?!\d)', dp)
     if m_ymd:
-        yr = int(m_ymd.group(1))
-        mo = int(m_ymd.group(2))
-        da = int(m_ymd.group(3))
-        if yr < 2026:
-            return False
-        if yr == 2026:
-            if mo in [10, 11, 12]:
-                return True
-            if mo == 9 and da >= 20:
-                return True
-            return False
+        return _is_in_q4_2026_window(int(m_ymd.group(1)), int(m_ymd.group(2)), int(m_ymd.group(3)))
 
     # 4. dd/mm/yyyy or dd/mm/yy
-    m = re.search(r'(?<!\d)(\d{1,2})/(\d{1,2})/(2026|26)(?!\d)', dp)
+    m = re.search(r'(?<!\d)(\d{1,2})/(\d{1,2})/(2026|2027|26|27)(?!\d)', dp)
     if m:
-        day = int(m.group(1))
-        month = int(m.group(2))
-        if month in [10, 11, 12]:
-            return True
-        if month == 9 and day >= 20:
-            return True
-        return False
+        yr = int(m.group(3))
+        if yr < 100:
+            yr += 2000
+        return _is_in_q4_2026_window(yr, int(m.group(2)), int(m.group(1)))
 
     # 5. yyyy-mm-dd
-    m2 = re.search(r'(?<!\d)2026-(\d{1,2})-(\d{1,2})(?!\d)', dp)
+    m2 = re.search(r'(?<!\d)(2026|2027)-(\d{1,2})-(\d{1,2})(?!\d)', dp)
     if m2:
-        month = int(m2.group(1))
-        day = int(m2.group(2))
-        if month in [10, 11, 12]:
-            return True
-        if month == 9 and day >= 20:
-            return True
-        return False
+        return _is_in_q4_2026_window(int(m2.group(1)), int(m2.group(2)), int(m2.group(3)))
 
     # 6. dd-mm-yyyy
-    m3 = re.search(r'(?<!\d)(\d{1,2})-(\d{1,2})-(2026|26)(?!\d)', dp)
+    m3 = re.search(r'(?<!\d)(\d{1,2})-(\d{1,2})-(2026|2027|26|27)(?!\d)', dp)
     if m3:
-        day = int(m3.group(1))
-        month = int(m3.group(2))
-        if month in [10, 11, 12]:
-            return True
-        if month == 9 and day >= 20:
-            return True
-        return False
+        yr = int(m3.group(3))
+        if yr < 100:
+            yr += 2000
+        return _is_in_q4_2026_window(yr, int(m3.group(2)), int(m3.group(1)))
 
-    if '10/2026' in dp or '10/26' in dp or '11/2026' in dp or '12/2026' in dp:
+    if any(tok in dp for tok in ['12/2026', '12/26', '01/2027', '1/2027', '01/27', '02/2027', '03/2027', '04/2027']):
         return True
 
-    for mo in range(1, 9):
+    for mo in range(1, 12):
         if f'/{mo:02d}/2026' in dp or f'/{mo:02d}/26' in dp or f'/{mo}/2026' in dp or f'-{mo:02d}-2026' in dp:
             return False
 
@@ -183,50 +168,70 @@ def is_valid_recent_bctc_date(date_pub):
 
 def is_q3_2026(text, ticker="", doc_url="", date_pub=""):
     """
-    Nhận diện tài liệu BCTC Quý 3/2026 (hoặc Quý mới cho các mã niên độ đặc thù như CAP, IDV)
-    theo tiêu chí 'Lọc nhầm còn hơn bỏ sót'.
+    Nhận diện tài liệu BCTC Quý 4/2026 & Cả năm 2026 (và Quý 1/2027 cho các mã niên độ lệch như CAP, IDV).
+    Giữ nguyên tên hàm cũ để tương thích ngược toàn bộ call-site.
     """
     if not text:
         return False, ""
     raw = (text + " " + (doc_url or "")).lower()
     clean = strip_accents(raw)
-    
-    excluded = ['ke hoach', 'co dong lon', 'danh sach co dong', 'thu moi hop', 'bien ban kiem phieu', 'lay y kien']
+
+    excluded = [
+        'ke hoach', 'co dong lon', 'danh sach co dong', 'thu moi hop', 'bien ban kiem phieu',
+        'lay y kien', 'bao cao quan tri', 'tinh hinh quan tri', 'quan tri cong ty',
+        'don vi kiem toan', 'cong ty kiem toan', 'doanh nghiep kiem toan', 'hop dong kiem toan',
+        'kiem toan noi bo', 'uy ban kiem toan', 'ban kiem toan', 'kiem toan nha nuoc',
+        'gia han nop', 'gia han thoi gian nop', 'dang ky mo hinh'
+    ]
     if any(k in clean for k in excluded):
         return False, ""
-        
-    has_2026 = bool(re.search(r'(?<!\d)(?:2026|\x2726)(?!\d)', clean)) or ('2025-2026' in clean) or ('/2026/' in clean) or ('_2026' in clean) or ('10/2026' in str(date_pub)) or ('11/2026' in str(date_pub)) or ('12/2026' in str(date_pub))
-    has_old = bool(re.search(r'(?:quy\s*[1-4]|q[1-4]|quarter\s*[1-4])[_\s\-/]*(?:201[5-9]|202[0-5])(?!\d)', clean))
-    if has_old and not has_2026:
+
+    has_2026 = (
+        bool(re.search(r'(?<!\d)(?:2026|\x2726)(?!\d)', clean))
+        or ('2025-2026' in clean)
+        or ('/2026/' in clean)
+        or ('_2026' in clean)
+    )
+    has_2027 = (
+        bool(re.search(r'(?<!\d)(?:2027|\x2727)(?!\d)', clean))
+        or ('2026-2027' in clean)
+        or ('/2027/' in clean)
+        or ('_2027' in clean)
+    )
+    has_recent_pub = any(tok in str(date_pub) for tok in ['12/2026', '01/2027', '02/2027', '03/2027', '04/2027', '2027-01', '2027-02', '2027-03', '2027-04'])
+
+    has_old = bool(re.search(r'(?:quy\s*[1-4]|q[1-4]|quarter\s*[1-4]|nam)[_\s\-/]*(?:201[5-9]|202[0-5])(?!\d)', clean))
+    if has_old and not has_2026 and not has_2027:
         return False, ""
-        
-    has_bctc = any(k in clean for k in ['tai chinh', 'bctc', 'financial', 'fs', 'giai trinh', 'kqkd', 'kinh doanh'])
+
+    has_bctc = any(k in clean for k in ['tai chinh', 'bctc', 'financial', 'fs', 'giai trinh', 'kqkd', 'ket qua kinh doanh'])
     if not has_bctc:
         return False, ""
-        
+
     is_special_fiscal = (str(ticker).upper() in ['CAP', 'IDV'])
     if is_special_fiscal:
-        # Với CAP, IDV: BCTC Quý 3 ra vào tháng 7 là kỳ CŨ, TUYỆT ĐỐI KHÔNG nhận Quý 3!
-        has_q3 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*3|q3|quy\s*iii|quarter\s*3|q\.3|q_3)(?![a-zA-Z0-9])', clean))
-        if has_q3:
-            return False, ""
-        has_q4 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*4|q4|quy\s*iv|quarter\s*4|q\.4|q_4)(?![a-zA-Z0-9])', clean))
-        has_annual = any(k in clean for k in ['bctc nam', 'tai chinh nam', 'kiem toan nam', 'ca nam'])
-        if (has_q4 or has_annual) and has_2026:
+        # Với CAP, IDV (niên độ kết thúc 30/09): tháng 1/2027 là Quý 1 niên độ 2026-2027
+        has_q1 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*1|q1|quy\s*i|quarter\s*1|q\.1|q_1)(?![a-zA-Z0-9])', clean))
+        if has_q1 and (has_2027 or '2026-2027' in clean or has_recent_pub):
             return True, text
         return False, ""
-        
-    has_q3 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*3|q3|quy\s*iii|quarter\s*3|q\.3|q_3)(?![a-zA-Z0-9])', clean))
-    if has_q3 and has_bctc and has_2026:
+
+    # Loại trừ rõ Q1, Q2, Q3, bán niên, 6 tháng, 9 tháng
+    has_other_q = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*[123]|q[123]|quy\s*(?:i|ii|iii)|quarter\s*[123]|ban nien|6 thang|9 thang)(?![a-zA-Z0-9])', clean))
+    has_q4 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*4|q4|quy\s*iv|quarter\s*4|q\.4|q_4)(?![a-zA-Z0-9])', clean))
+    has_annual = bool(re.search(r'(?:bctc|tai chinh|financial|kqkd|ket qua kinh doanh|kiem toan)[^,\n\r]{0,30}(?:nam|ca nam|nien do)\s*2026', clean)) or (
+        any(k in clean for k in ['bctc nam 2026', 'tai chinh nam 2026', 'kiem toan nam 2026', 'ca nam 2026'])
+    )
+
+    if has_other_q and not has_q4:
+        return False, ""
+
+    if has_q4 and (has_2026 or has_recent_pub):
         return True, text
-        
-    pattern1 = r'(?:bctc|tai chinh|financial|kqkd|giai trinh)[^,\n\r]{0,35}(?:quy\s*3|q3|quy\s*iii|quarter 3)'
-    pattern2 = r'(?:quy\s*3|q3|quy\s*iii|quarter 3)[^,\n\r]{0,35}(?:bctc|tai chinh)'
-    for p in [pattern1, pattern2]:
-        m = re.search(p, clean)
-        if m and has_2026:
-            return True, text
-            
+
+    if has_annual and has_2026:
+        return True, text
+
     return False, ""
 
 def classify_bctc_type(title):
@@ -444,7 +449,7 @@ def check_vgg_api(clean_uri):
             if 'tài chính' in cat.get('title', '').lower():
                 for item in cat.get('contents', []):
                     item_title = item.get('title', '')
-                    if '2026' in item_title:
+                    if '2026' in item_title or '2027' in item_title:
                         html_content = item.get('content', '')
                         soup = BeautifulSoup(html_content, 'html.parser')
                         candidates = []
@@ -455,8 +460,8 @@ def check_vgg_api(clean_uri):
                                 continue
                             doc_url = a_tag['href']
                             
-                            m_date = re.search(r'(?<!\d)(\d{1,2}/\d{1,2}/2026)(?!\d)', p_text)
-                            date_str = m_date.group(1) if m_date else "30/10/2026"
+                            m_date = re.search(r'(?<!\d)(\d{1,2}/\d{1,2}/(?:2026|2027))(?!\d)', p_text)
+                            date_str = m_date.group(1) if m_date else datetime.datetime.now().strftime("%d/%m/%Y")
                             
                             matched, snippet = is_q3_2026(p_text, ticker="VGG", doc_url=doc_url, date_pub=date_str)
                             if matched:
@@ -465,7 +470,7 @@ def check_vgg_api(clean_uri):
                                 is_giai_trinh = any(k in clean_p for k in ['giai trinh', 'explanation'])
                                 is_eng = any(k in clean_p for k in ['consol fs', 'download', 'english'])
                                 
-                                clean_title = re.sub(r'(ngày\s*\d{1,2}/\d{1,2}/2026|date\s*\d{1,2}/\d{1,2}/2026|tải về|download|:)', '', p_text, flags=re.I).strip()
+                                clean_title = re.sub(r'(ngày\s*\d{1,2}/\d{1,2}/(?:2026|2027)|date\s*\d{1,2}/\d{1,2}/(?:2026|2027)|tải về|download|:)', '', p_text, flags=re.I).strip()
                                 
                                 candidates.append({
                                     'title': clean_title,
@@ -554,7 +559,7 @@ def check_company_website(ticker, uri, max_depth=1):
                     if p_text and len(p_text) >= 10:
                         cand_title = re.sub(r'(\.pdf|pdf|\(\d{1,2}/\d{1,2}/\d{2,4}\)|\b\d{1,2}/\d{1,2}/\d{2,4}\b|tải xuống|tai xuong)', '', p_text, flags=re.I).strip()
                 if len(cand_title) < 6:
-                    cand_title = f"Báo cáo tài chính Quý 3/2026 ({ticker})" if ticker not in ['CAP', 'IDV'] else f"Báo cáo tài chính Quý 4/2026 ({ticker})"
+                    cand_title = f"Báo cáo tài chính {TARGET_QUARTER_LABEL} ({ticker})" if ticker not in ['CAP', 'IDV'] else f"Báo cáo tài chính Quý 1/2027 ({ticker})"
 
                 found_candidates.append({
                     'text': cand_title,
@@ -590,7 +595,7 @@ def check_company_website(ticker, uri, max_depth=1):
                     doc_url = urllib.parse.urljoin(clean_uri, a_tag['href']) if a_tag else clean_uri
                     if doc_url in ignored or block_text in ignored or f"{ticker}:{doc_url}" in ignored:
                         continue
-                    final_title = snippet or (f"Báo cáo tài chính Quý 3/2026 ({ticker})" if ticker not in ['CAP', 'IDV'] else f"Báo cáo tài chính Quý 4/2026 ({ticker})")
+                    final_title = snippet or (f"Báo cáo tài chính {TARGET_QUARTER_LABEL} ({ticker})" if ticker not in ['CAP', 'IDV'] else f"Báo cáo tài chính Quý 1/2027 ({ticker})")
                     return {
                         'has_q3': True,
                         'bctc_type': classify_bctc_type(final_title),
@@ -708,11 +713,11 @@ class VietstockScanner:
                     ts = int(m_ts.group(0)) / 1000.0
                     dt = datetime.datetime.fromtimestamp(ts)
                     date_str = dt.strftime("%d/%m/%Y")
-                    # Chỉ nhận BCTC công bố từ cuối tháng 9/2026 trở đi
-                    if dt.year < 2026 or (dt.month < 9) or (dt.month == 9 and dt.day < 20):
+                    # Chỉ nhận BCTC công bố từ cuối tháng 12/2026 trở đi (mùa Q4/2026)
+                    if dt < datetime.datetime(2026, 12, 20):
                         continue
                         
-                matched, snippet = is_q3_2026(title, ticker=ticker, doc_url=doc_url)
+                matched, snippet = is_q3_2026(title, ticker=ticker, doc_url=doc_url, date_pub=date_str)
                 if matched:
                     b_type = classify_bctc_type(title)
                     candidates.append({
@@ -929,7 +934,7 @@ def send_discord_alert(alert_data, is_new_hop_nhat=False):
     ticker = alert_data.get("ticker", "")
     company = alert_data.get("company_name", "")
     exchange = alert_data.get("exchange", "UPCOM")
-    title = alert_data.get("title", "Báo cáo tài chính Quý 3/2026")
+    title = alert_data.get("title", f"Báo cáo tài chính {TARGET_QUARTER_LABEL}")
     doc_url = alert_data.get("doc_url", "")
     date_pub = alert_data.get("release_date", "")
     bctc_type = alert_data.get("bctc_type", "DAY_DU")
@@ -939,7 +944,7 @@ def send_discord_alert(alert_data, is_new_hop_nhat=False):
     prev_profit = alert_data.get("prev_profit")
     growth_rate = alert_data.get("growth_rate")
     direction = alert_data.get("growth_direction", "up")
-    lnst_label = alert_data.get("lnst_label", "LNST Quý 3/2026")
+    lnst_label = alert_data.get("lnst_label", f"LNST {TARGET_QUARTER_LABEL}")
     lnst_status = alert_data.get("lnst_status")
     
     if is_new_hop_nhat:
@@ -949,10 +954,10 @@ def send_discord_alert(alert_data, is_new_hop_nhat=False):
         header_title = f"⚡ PHÁT HIỆN BCTC RIÊNG: {ticker} (ĐANG CHỜ HỢP NHẤT)"
         color = 0xF59E0B # Vàng cam
     elif direction == 'down':
-        header_title = f"🚨 PHÁT HIỆN BCTC QUÝ 3/2026: {ticker}"
+        header_title = f"🚨 PHÁT HIỆN BCTC {TARGET_QUARTER_LABEL.upper()}: {ticker}"
         color = 0xEF4444 # Đỏ (nếu giảm hoặc lỗ)
     else:
-        header_title = f"🚨 PHÁT HIỆN BCTC QUÝ 3/2026: {ticker}"
+        header_title = f"🚨 PHÁT HIỆN BCTC {TARGET_QUARTER_LABEL.upper()}: {ticker}"
         color = 0x22C55E # Xanh lá (tăng trưởng)
         
     embed = {
@@ -961,7 +966,7 @@ def send_discord_alert(alert_data, is_new_hop_nhat=False):
         "color": color,
         "fields": [],
         "footer": {
-            "text": "Hệ thống giám sát BCTC Quý 3/2026 tự động • Cloud Monitor"
+            "text": f"Hệ thống giám sát BCTC {TARGET_QUARTER_LABEL} tự động • Cloud Monitor"
         },
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
@@ -1353,7 +1358,7 @@ def execute_single_scan(scan_index=1):
                     "ticker": ticker,
                     "company_name": company_name,
                     "exchange": exchange,
-                    "quarter": "Quý 3/2026",
+                    "quarter": TARGET_QUARTER_LABEL,
                     "release_date": date_pub,
                     "title": title,
                     "source": source,
@@ -1365,10 +1370,14 @@ def execute_single_scan(scan_index=1):
                 
                 if lnst_data.get('has_data'):
                     alert_payload['net_profit'] = lnst_data.get('current_quarter')
+                    if lnst_data.get('current_raw') is not None:
+                        alert_payload['net_profit_raw'] = round(lnst_data['current_raw'] / 1_000_000_000, 2)
                     alert_payload['prev_profit'] = lnst_data.get('prev_quarter')
+                    if lnst_data.get('prev_raw') is not None:
+                        alert_payload['prev_profit_raw'] = round(lnst_data['prev_raw'] / 1_000_000_000, 2)
                     alert_payload['growth_rate'] = lnst_data.get('yoy')
                     alert_payload['growth_direction'] = lnst_data.get('direction', 'up')
-                    alert_payload['lnst_label'] = lnst_data.get('label', 'LNST Quý 3/2026')
+                    alert_payload['lnst_label'] = lnst_data.get('label', f'LNST {TARGET_QUARTER_LABEL}')
                     log(f"   📊 Bóc tách thành công: {alert_payload['lnst_label']} = {alert_payload['net_profit']} ({alert_payload['growth_rate']})")
                 else:
                     alert_payload['lnst_status'] = lnst_data.get('reason', 'Bản scan giấy đóng dấu')
@@ -1397,7 +1406,7 @@ def execute_single_scan(scan_index=1):
         log(f"💾 Đã lưu dữ liệu {new_found_count} mã mới phát hiện vào cache.")
         if os.environ.get("GITHUB_ACTIONS") != "true":
             try:
-                subprocess.run('git add data/bctc_completed_cache.json data/bctc_q3_live_alerts.json data/bctc_cloud_status.json && git commit -m "chore(bctc): auto sync local completed cache [skip ci]" && git push origin main', shell=True, capture_output=True)
+                subprocess.run('git add data/bctc_completed_cache_q4_2026.json data/bctc_q4_live_alerts.json data/bctc_cloud_status.json && git commit -m "chore(bctc): auto sync local Q4/2026 completed cache [skip ci]" && git push origin main', shell=True, capture_output=True)
                 log("🚀 Đã tự động đồng bộ cache mới lên GitHub repository.")
             except:
                 pass

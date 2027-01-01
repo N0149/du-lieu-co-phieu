@@ -140,7 +140,10 @@ export function StockBctnReportView({
 
   // Một luồng fetch duy nhất có AbortController cho nạp đầu, chuyển năm & Thử tải lại
   useEffect(() => {
-    if (retryTick === 0 && bctnData && (selectedYear === null || bctnData.year === selectedYear)) {
+    const initialHasUnlocked =
+      !isLoggedIn ||
+      Boolean(bctnData?.sections?.some((s) => s.hasContent && s.contentHtml && s.contentHtml.length > 400))
+    if (retryTick === 0 && initialHasUnlocked && bctnData && (selectedYear === null || bctnData.year === selectedYear)) {
       yearCacheRef.current[`${ticker}:${bctnData.year}`] = bctnData
       setData(bctnData)
       setTickers(availableTickers)
@@ -647,7 +650,7 @@ export function StockBctnReportView({
       </div>
 
       {/* ── 3. SECTION TABS BAR (SUB-TABS) ── */}
-      <div className="sticky top-14 sm:top-16 z-20 relative group">
+      <div className="sticky top-14 sm:top-16 z-20 group">
         {canScrollLeft && (
           <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-card via-card/95 to-transparent rounded-l-2xl">
             <button

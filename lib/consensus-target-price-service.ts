@@ -1,5 +1,5 @@
 import { getStockPriceHistory, type DailyPricePoint } from './stock-price-history-service'
-import { fetchAndCacheCompanyReports } from './company-reports-service'
+import { deduplicateCompanyReports, fetchAndCacheCompanyReports } from './company-reports-service'
 
 export interface BrokerReportTarget {
   id: string
@@ -60,8 +60,8 @@ export async function getConsensusTargetPriceData(
   const pricePoints = priceData.points
   const currentPrice = pricePoints[pricePoints.length - 1].close
 
-  // 2. Lấy các báo cáo phân tích có giá mục tiêu (từ SQLite hoặc fallback online)
-  const allReports = await fetchAndCacheCompanyReports(sym)
+  // 2. Lấy các báo cáo phân tích có giá mục tiêu (đã khử trùng lặp đa nguồn)
+  const allReports = deduplicateCompanyReports(await fetchAndCacheCompanyReports(sym))
   const reports: BrokerReportTarget[] = allReports
     .filter((r) => r.targetPrice != null && r.targetPrice > 0)
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
@@ -107,9 +107,9 @@ export async function getConsensusTargetPriceData(
     let consensusTarget: number | null = null
     if (activeInWindow.length > 0) {
       // Nhóm theo CTCK gần nhất (mỗi CTCK chỉ lấy báo cáo mới nhất của họ trong cửa sổ)
-      const latestBySource: Record<string, BrokerReportTarget> = {}
+      const latestBySource: Record<string, BrokerReportTarget & { ts: number }> = {}
       for (const r of activeInWindow) {
-        if (!latestBySource[r.source] || parseDateToTimestamp(latestBySource[r.source].date) < parseDateToTimestamp(r.date)) {
+        if (!latestBySource[r.source] || latestBySource[r.source].ts < r.ts) {
           latestBySource[r.source] = r
         }
       }

@@ -28,10 +28,10 @@ if (!fs.existsSync(CACHE_DIR)) {
 }
 
 function formatDDMMYYYY(timestampSec) {
-  const d = new Date(timestampSec * 1000);
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const yyyy = d.getFullYear();
+  const d = new Date(timestampSec * 1000 + 7 * 3600 * 1000);
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = d.getUTCFullYear();
   return `${dd}/${mm}/${yyyy}`;
 }
 

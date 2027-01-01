@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import {
   TrendingUp,
@@ -20,6 +20,7 @@ import {
   ArrowDownRight,
 } from 'lucide-react'
 import { FreightRatesData, FreightIndexItem } from '@/lib/maritime-types'
+import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 
 interface Props {
   freightData: FreightRatesData | null
@@ -43,8 +44,33 @@ export function FreightRatesChart({
     x: number
     y: number
   } | null>(null)
+  const chartExportRef = useRef<HTMLDivElement>(null)
+
+  // Hỗ trợ deep-link ?symbol=WCI|BDI|BDTI|BCTI mà không phá ISR static page
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const param = new URLSearchParams(window.location.search).get('symbol')?.toUpperCase()
+    if (param && symbolList.includes(param) && indices[param]) {
+      setSelectedSymbol(param)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleSelectSymbol = (sym: string) => {
+    setSelectedSymbol(sym)
+    setHoveredPoint(null)
+    if (fullPageMode && typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      url.searchParams.set('symbol', sym)
+      window.history.replaceState({}, '', url.toString())
+    }
+  }
 
   const activeIndex: FreightIndexItem | undefined = indices[selectedSymbol]
+  const latestYear = Math.max(
+    2026,
+    Number((activeIndex?.latest_date || '').slice(0, 4)) || 2026
+  )
 
   // Filter history based on timeRange (hỗ trợ cả dạng tuple nén compact_history lẫn history đầy đủ)
   const historyData = useMemo(() => {
@@ -172,29 +198,37 @@ export function FreightRatesChart({
           </div>
         </div>
 
-        {/* Index Switcher Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#12151c] p-1 rounded-xl border border-[#1e2430] text-xs font-bold">
-          {symbolList.map((sym) => {
-            const item = indices[sym]
-            if (!item) return null
-            const isActive = sym === selectedSymbol
-            return (
-              <button
-                key={sym}
-                onClick={() => {
-                  setSelectedSymbol(sym)
-                  setHoveredPoint(null)
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-md shadow-teal-500/20'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-[#1e2430]'
-                }`}
-              >
-                {sym}
-              </button>
-            )
-          })}
+        {/* Index Switcher Tabs & Download */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#12151c] p-1 rounded-xl border border-[#1e2430] text-xs font-bold">
+            {symbolList.map((sym) => {
+              const item = indices[sym]
+              if (!item) return null
+              const isActive = sym === selectedSymbol
+              return (
+                <button
+                  key={sym}
+                  type="button"
+                  onClick={() => handleSelectSymbol(sym)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-md shadow-teal-500/20'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-[#1e2430]'
+                  }`}
+                >
+                  {sym}
+                </button>
+              )
+            })}
+          </div>
+
+          <ChartDownloadButton
+            targetRef={chartExportRef}
+            title={`${activeIndex.name} (${activeIndex.symbol}) — ${timeRange}`}
+            subtitle={`Cập nhật ${activeIndex.latest_date} · ${formattedVal} · dulieudautu.com`}
+            fileName={`cuoc-van-tai-${activeIndex.symbol.toLowerCase()}-${timeRange.toLowerCase()}`}
+            size="sm"
+          />
         </div>
       </div>
 
@@ -252,7 +286,7 @@ export function FreightRatesChart({
         {/* Metric 3: 10-Year Record Extremes */}
         <div>
           <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">
-            Kỷ lục 10 Năm (2016-2026)
+            Kỷ lục 10 Năm (2016–{latestYear})
           </span>
           <div className="text-sm font-extrabold text-slate-200 font-mono mt-1.5 flex items-center gap-1">
             <ArrowUpRight className="size-3.5 text-amber-400 shrink-0" />
@@ -331,7 +365,7 @@ export function FreightRatesChart({
         </div>
 
         {/* SVG Container with Tooltip */}
-        <div className="relative w-full overflow-hidden rounded-2xl border border-[#1e2430] bg-[#12151c] shadow-inner">
+        <div ref={chartExportRef} className="relative w-full overflow-hidden rounded-2xl border border-[#1e2430] bg-[#12151c] shadow-inner">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-48 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
 
           <svg

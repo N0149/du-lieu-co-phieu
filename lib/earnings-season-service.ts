@@ -139,6 +139,8 @@ export interface EarningsSeasonPayload {
   sectorBreakdown: EarningsSectorStat[]
   rows: EarningsStockRow[]
   sectors: string[]
+  fsUpdatedAt: string | null
+  disclosuresUpdatedAt: string | null
   generatedAt: string
 }
 
@@ -354,7 +356,7 @@ interface MatchedDisclosure {
 }
 
 const NOISE_DISCLOSURE_REGEX =
-  /tăng trần|giảm sàn|nhân sự|bổ nhiệm|miễn nhiệm|kiểm toán nội bộ|hợp đồng kiểm toán|chọn đơn vị kiểm toán|lựa chọn công ty kiểm toán|lựa chọn đơn vị kiểm toán|gia hạn (thời gian )?nộp|kế hoạch kinh doanh quý|ước tính/i
+  /tăng trần|giảm sàn|nhân sự|bổ nhiệm|miễn nhiệm|kiểm toán nội bộ|ủy ban kiểm toán|ban kiểm toán|hợp đồng kiểm toán|doanh nghiệp kiểm toán|chọn đơn vị kiểm toán|lựa chọn công ty kiểm toán|lựa chọn đơn vị kiểm toán|phê duyệt.{0,20}(đơn vị|công ty|doanh nghiệp) kiểm toán|thay đổi.{0,20}(đơn vị|công ty|doanh nghiệp) kiểm toán|báo cáo (tình hình )?quản trị|quản trị công ty|đăng ký mô hình|kiểm toán nhà nước|kết luận thanh tra|thanh tra chính phủ|gia hạn (thời gian )?nộp|kế hoạch kinh doanh quý|ước tính/i
 
 function getDisclosureDateWindow(year: number, quarter: number): { from: string; to: string } {
   if (quarter === 1) return { from: `${year}-04-01`, to: `${year}-06-30` }
@@ -367,6 +369,10 @@ function getDisclosureDateWindow(year: number, quarter: number): { from: string;
 function titleMatchesQuarter(title: string, year: number, quarter: number): boolean {
   const t = normalizeVi(title)
   if (!t || NOISE_DISCLOSURE_REGEX.test(t)) return false
+
+  // Bắt buộc chứa ít nhất 1 từ khóa tài chính/KQKD để loại triệt để văn bản quản trị, họp ĐHĐCĐ...
+  const hasFinancialKeyword = /(bctc|báo cáo tài chính|soát xét|kqkd|kết quả kinh doanh|lợi nhuận|giải trình)/i.test(t)
+  if (!hasFinancialKeyword) return false
 
   // Kiểm tra có đề cập đúng năm
   const hasYear = t.includes(String(year))
@@ -412,7 +418,7 @@ function titleMatchesQuarter(title: string, year: number, quarter: number): bool
 
 function isBctcFilingTitle(title: string): boolean {
   const t = normalizeVi(title)
-  return /(báo cáo tài chính|bctc)/i.test(t) && !/giải trình/i.test(t)
+  return /(báo cáo tài chính|bctc|kết quả kinh doanh|kqkd)/i.test(t) && !/giải trình/i.test(t)
 }
 
 function isExplanationTitle(title: string): boolean {
@@ -477,7 +483,7 @@ function loadQuarterDisclosuresMap(
       if (!sym || sym.length > 5) continue // loại mã trái phiếu như BAB126029
       if (!titleMatchesQuarter(r.title, year, quarter)) continue
 
-      const isExp = r.doc_type === 'GIAI_TRINH_KQKD' || isExplanationTitle(r.title)
+      const isExp = isExplanationTitle(r.title) || (r.doc_type === 'GIAI_TRINH_KQKD' && !isBctcFilingTitle(r.title))
       const isBctc = !isExp && (r.doc_type === 'BCTC_SOAT_XET' || isBctcFilingTitle(r.title))
       if (!isBctc && !isExp) continue
 
@@ -631,9 +637,86 @@ function buildEarningsSeasonSync(
   }
 
   // 1. Đọc toàn bộ BCTC quý từ financial_statements.db qua SQLite read-only pool
+  let latestFsUpdatedAt: string | null = null
   const fsDb = getReadOnlyDb(FS_DB_PATH)
   if (fsDb) {
     try {
+      // Nếu là kỳ Cả năm (Q4), nạp thêm bản annual để fallback khi doanh nghiệp thiếu 1 quý lẻ trong năm
+      const annualFallbackMap = new Map<
+        string,
+        {
+          revY: number | null
+          revPrevY: number | null
+          npY: number | null
+          npPrevY: number | null
+          npTotalY: number | null
+          ebtY: number | null
+        }
+      >()
+      if (period.isFullYear) {
+        try {
+          const annualRows = fsDb
+            .prepare("SELECT symbol, fiscal_dates, kqkd FROM financial_statements WHERE period_type = 'annual'")
+            .all() as Array<{ symbol: string; fiscal_dates: string; kqkd: string }>
+          const targetYrStr = String(period.year)
+          const prevYrStr = String(period.year - 1)
+          for (const ar of annualRows) {
+            const asym = String(ar.symbol || '').toUpperCase().trim()
+            if (!asym) continue
+            let aDates: string[] = []
+            let aKqkd: FsRow[] = []
+            try {
+              aDates = JSON.parse(ar.fiscal_dates || '[]')
+              aKqkd = JSON.parse(ar.kqkd || '[]')
+            } catch {
+              continue
+            }
+            const curIdx = aDates.findIndex((d) => String(d || '').startsWith(targetYrStr))
+            if (curIdx < 0) continue
+            const prevIdx = aDates.findIndex((d) => String(d || '').startsWith(prevYrStr))
+            const aRevRow =
+              findRowByPriority(aKqkd, [
+                'doanh thu thuần về bán hàng và cung cấp dịch vụ',
+                'tổng thu nhập hoạt động',
+                'doanh thu thuần từ hoạt động kinh doanh bảo hiểm',
+                'doanh thu phí bảo hiểm thuần',
+                'doanh thu thuần về hoạt động kinh doanh',
+              ]) ||
+              findRowByPriority(
+                aKqkd,
+                ['doanh thu hoạt động'],
+                ['tài chính', 'khác', 'bất động sản', 'môi giới', 'tư vấn', 'lưu ký', 'ủy thác', 'bảo lãnh', 'đầu tư']
+              ) ||
+              findRowByPriority(aKqkd, ['doanh thu thuần', 'doanh thu bán hàng và cung cấp dịch vụ'], ['tài chính'])
+            const aNpParentRow = findRowByPriority(aKqkd, [
+              'lợi nhuận sau thuế của cổ đông công ty mẹ',
+              'lợi nhuận của cổ đông của công ty mẹ',
+              'lợi nhuận sau thuế phân bổ cho chủ sở hữu',
+            ])
+            const aNpTotalRow = findRowByPriority(
+              aKqkd,
+              ['lợi nhuận sau thuế thu nhập doanh nghiệp', 'lợi nhuận sau thuế'],
+              ['cổ đông', 'toàn diện', 'không kiểm soát']
+            )
+            const aNpRow = aNpParentRow || aNpTotalRow
+            const aEbtRow = findRowByPriority(aKqkd, [
+              'tổng lợi nhuận kế toán trước thuế',
+              'lợi nhuận trước thuế',
+            ])
+            annualFallbackMap.set(asym, {
+              revY: getValAt(aRevRow, curIdx),
+              revPrevY: prevIdx >= 0 ? getValAt(aRevRow, prevIdx) : null,
+              npY: getValAt(aNpRow, curIdx),
+              npPrevY: prevIdx >= 0 ? getValAt(aNpRow, prevIdx) : null,
+              npTotalY: getValAt(aNpTotalRow || aNpRow, curIdx),
+              ebtY: getValAt(aEbtRow, curIdx),
+            })
+          }
+        } catch (err) {
+          console.error('[earnings-season] Error reading annual fallback:', err)
+        }
+      }
+
       const fsRows = fsDb
         .prepare("SELECT symbol, fiscal_dates, kqkd, updated_at FROM financial_statements WHERE period_type = 'quarter'")
         .all() as Array<{
@@ -644,6 +727,9 @@ function buildEarningsSeasonSync(
       }>
 
       for (const r of fsRows) {
+        if (r.updated_at && (!latestFsUpdatedAt || r.updated_at > latestFsUpdatedAt)) {
+          latestFsUpdatedAt = r.updated_at
+        }
         const sym = String(r.symbol || '').toUpperCase().trim()
         if (!sym) continue
 
@@ -798,12 +884,13 @@ function buildEarningsSeasonSync(
           }
         }
 
-        const revYtd = revYtdCount === period.quarter ? revYtdSum : null
-        const revPrevYtd = revPrevYtdCount === period.quarter ? revPrevYtdSum : null
-        const npYtd = npYtdCount === period.quarter ? npYtdSum : null
-        const npPrevYtd = npPrevYtdCount === period.quarter ? npPrevYtdSum : null
-        const npTotalYtd = npTotalYtdCount === period.quarter ? npTotalYtdSum : null
-        const ebtYtd = ebtYtdCount === period.quarter ? ebtYtdSum : null
+        const annualFb = period.isFullYear ? annualFallbackMap.get(sym) : undefined
+        const revYtd = revYtdCount === period.quarter ? revYtdSum : (annualFb?.revY ?? null)
+        const revPrevYtd = revPrevYtdCount === period.quarter ? revPrevYtdSum : (annualFb?.revPrevY ?? null)
+        const npYtd = npYtdCount === period.quarter ? npYtdSum : (annualFb?.npY ?? null)
+        const npPrevYtd = npPrevYtdCount === period.quarter ? npPrevYtdSum : (annualFb?.npPrevY ?? null)
+        const npTotalYtd = npTotalYtdCount === period.quarter ? npTotalYtdSum : (annualFb?.npTotalY ?? null)
+        const ebtYtd = ebtYtdCount === period.quarter ? ebtYtdSum : (annualFb?.ebtY ?? null)
 
         const npGrowthQ = calcProfitGrowth(npQ, npPrevY)
         const npGrowthQoQ = calcProfitGrowth(npQ, npPrevQ)
@@ -1178,6 +1265,18 @@ function buildEarningsSeasonSync(
     latestFilingDate,
   }
 
+  // Lấy mốc cập nhật mới nhất của bảng CBTT toàn thị trường để hiển thị Data Freshness Badge
+  let disclosuresUpdatedAt: string | null = null
+  const discDbMeta = getReadOnlyDb(DISC_DB_PATH)
+  if (discDbMeta) {
+    try {
+      const row = discDbMeta.prepare('SELECT MAX(published_at) AS max_pub FROM disclosures').get() as
+        | { max_pub?: string | null }
+        | undefined
+      disclosuresUpdatedAt = row?.max_pub || null
+    } catch {}
+  }
+
   return {
     period,
     availablePeriods: AVAILABLE_EARNINGS_PERIODS,
@@ -1191,6 +1290,8 @@ function buildEarningsSeasonSync(
     sectorBreakdown,
     rows,
     sectors: Array.from(sectorSet).sort((a, b) => a.localeCompare(b, 'vi')),
+    fsUpdatedAt: latestFsUpdatedAt,
+    disclosuresUpdatedAt,
     generatedAt: new Date().toISOString(),
   }
 }

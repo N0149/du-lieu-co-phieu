@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { fetchAndCacheCompanyReports } from "@/lib/company-reports-service";
+import { deduplicateCompanyReports, fetchAndCacheCompanyReports } from "@/lib/company-reports-service";
 
 export const dynamic = "force-dynamic";
 
@@ -11,11 +11,12 @@ export async function GET(
     const { symbol } = await params;
     const ticker = symbol?.toUpperCase().trim();
 
-    if (!ticker) {
-      return NextResponse.json({ error: "Missing symbol parameter" }, { status: 400 });
+    if (!ticker || !/^[A-Z0-9]{2,6}$/.test(ticker)) {
+      return NextResponse.json({ error: "Mã cổ phiếu không hợp lệ" }, { status: 400 });
     }
 
-    const reports = await fetchAndCacheCompanyReports(ticker);
+    const rawReports = await fetchAndCacheCompanyReports(ticker);
+    const reports = deduplicateCompanyReports(rawReports);
 
     return NextResponse.json(
       {
@@ -32,7 +33,7 @@ export async function GET(
   } catch (error) {
     console.error(`[api/reports/company] Error querying reports for symbol:`, error);
     return NextResponse.json(
-      { error: "Internal Server Error", detail: String(error) },
+      { error: "Lỗi máy chủ khi tải báo cáo phân tích" },
       { status: 500 }
     );
   }

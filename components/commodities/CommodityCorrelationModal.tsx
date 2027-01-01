@@ -13,6 +13,8 @@ import {
   ArrowUpRight,
   Loader2,
   AlertCircle,
+  Activity,
+  Info,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CommodityHistoryPayload } from '@/lib/commodities-config'
@@ -37,11 +39,58 @@ const RANGES = [
   { key: '10y', label: '10N' },
 ]
 
+const LAG_OPTIONS = [
+  { months: 0, label: 'Cùng kỳ' },
+  { months: 1, label: 'CP trễ 1T' },
+  { months: 3, label: 'CP trễ 3T' },
+]
+
 function fmtPrice(v: number): string {
   if (!Number.isFinite(v)) return '—'
   if (Math.abs(v) >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 1 })
   if (Math.abs(v) >= 10) return v.toLocaleString('en-US', { maximumFractionDigits: 2 })
   return v.toLocaleString('en-US', { maximumFractionDigits: 3 })
+}
+
+function addDaysYmd(ymd: string, days: number): string {
+  if (days === 0) return ymd
+  const ms = Date.parse(`${ymd}T00:00:00Z`)
+  if (!Number.isFinite(ms)) return ymd
+  return new Date(ms + days * 86400 * 1000).toISOString().slice(0, 10)
+}
+
+function calcPearson(xs: number[], ys: number[]): number | null {
+  const n = Math.min(xs.length, ys.length)
+  if (n < 8) return null
+  let sumX = 0
+  let sumY = 0
+  for (let i = 0; i < n; i++) {
+    sumX += xs[i]
+    sumY += ys[i]
+  }
+  const meanX = sumX / n
+  const meanY = sumY / n
+  let num = 0
+  let denX = 0
+  let denY = 0
+  for (let i = 0; i < n; i++) {
+    const dx = xs[i] - meanX
+    const dy = ys[i] - meanY
+    num += dx * dy
+    denX += dx * dx
+    denY += dy * dy
+  }
+  const denom = Math.sqrt(denX * denY)
+  if (!Number.isFinite(denom) || denom <= 1e-9) return null
+  return Math.max(-1, Math.min(1, num / denom))
+}
+
+function describePearson(r: number): { label: string; cls: string } {
+  if (r >= 0.65) return { label: 'Đồng biến mạnh', cls: 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300' }
+  if (r >= 0.35) return { label: 'Đồng biến vừa', cls: 'border-sky-500/35 bg-sky-500/15 text-sky-300' }
+  if (r > -0.35) return { label: 'Ít tương quan', cls: 'border-white/15 bg-white/5 text-[#9EACB9]' }
+  if (r > -0.65) return { label: 'Nghịch biến vừa', cls: 'border-amber-500/35 bg-amber-500/15 text-amber-300' }
+  return { label: 'Nghịch biến mạnh', cls: 'border-rose-500/35 bg-rose-500/15 text-rose-300' }
 }
 
 export function CommodityCorrelationModal({
@@ -55,6 +104,8 @@ export function CommodityCorrelationModal({
 }: CommodityCorrelationModalProps) {
   const [range, setRange] = useState<string>('1y')
   const [overlayTicker, setOverlayTicker] = useState<string | null>(null)
+  const [customTickerInput, setCustomTickerInput] = useState<string>('')
+  const [lagMonths, setLagMonths] = useState<number>(0)
   const [data, setData] = useState<CommodityHistoryPayload | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
@@ -69,6 +120,13 @@ export function CommodityCorrelationModal({
     setMounted(true)
   }, [])
 
+  // Reset trạng thái chồng CP khi đổi mặt hàng
+  useEffect(() => {
+    setOverlayTicker(null)
+    setLagMonths(0)
+    setCustomTickerInput('')
+  }, [symbol])
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -82,18 +140,20 @@ export function CommodityCorrelationModal({
     }
   }, [onClose])
 
+  // Gắn ResizeObserver sau khi portal đã mount (tránh lỗi containerRef.current === null ở lần render đầu)
   useEffect(() => {
+    if (!mounted || !symbol) return
     const el = containerRef.current
     if (!el) return
     const update = () => {
-      const w = el.clientWidth || 840
+      const w = Math.max(260, el.clientWidth || 840)
       setSize({ width: w, height: w < 520 ? 290 : 370 })
     }
     update()
     const ro = new ResizeObserver(update)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [mounted, symbol])
 
   useEffect(() => {
     if (!symbol) return
@@ -139,37 +199,92 @@ export function CommodityCorrelationModal({
   const overlay = data?.overlay || null
   const isOverlayMode = Boolean(overlay && overlay.points.length >= 2 && points.length >= 2)
 
-  // Khớp chuỗi overlay theo từng ngày của hàng hóa (last-known value)
-  const alignedData = useMemo(() => {
-    if (!points.length) return null
-    const baseP = points[0].price || 1
+  // Khớp chuỗi overlay theo từng ngày của hàng hóa (hỗ trợ độ trễ 0T/1T/3T, đồng bộ mốc 0% chung & không vẽ ngang quá ngày cuối của CP)
+  const { alignedData, pearsonR, commonStartDate, commonOverlayChangePct, isRebasedOverlay } = useMemo(() => {
+    if (!points.length) {
+      return {
+        alignedData: null,
+        pearsonR: null as number | null,
+        commonStartDate: null as string | null,
+        commonOverlayChangePct: null as number | null,
+        isRebasedOverlay: false,
+      }
+    }
+
     const overlayPts = overlay?.points || []
+    const hasOverlay = overlayPts.length >= 2
+    const lagDays = hasOverlay ? lagMonths * 30 : 0
+    const firstOvYmd = hasOverlay ? overlayPts[0].ymd : ''
+    const lastOvYmd = hasOverlay ? overlayPts[overlayPts.length - 1].ymd : ''
+
     let oIdx = 0
-    const rows = points.map((pt) => {
-      const comPct = Number((((pt.price - baseP) / baseP) * 100).toFixed(2))
-      let ovPct: number | null = null
+    const rawRows = points.map((pt) => {
       let ovPrice: number | null = null
-      if (overlayPts.length >= 2) {
-        while (oIdx + 1 < overlayPts.length && overlayPts[oIdx + 1].ymd <= pt.ymd) {
-          oIdx++
-        }
-        if (overlayPts[oIdx] && overlayPts[oIdx].ymd <= pt.ymd) {
-          ovPct = overlayPts[oIdx].pctFromStart
-          ovPrice = overlayPts[oIdx].price
+      let ovDate: string | null = null
+      if (hasOverlay) {
+        const targetYmd = addDaysYmd(pt.ymd, lagDays)
+        // Không kéo ngang dữ liệu nếu vượt quá ngày giao dịch thực cuối cùng của cổ phiếu (+5 ngày dung sai cuối tuần)
+        const maxAllowedYmd = addDaysYmd(lastOvYmd, 5)
+        if (targetYmd >= firstOvYmd && targetYmd <= maxAllowedYmd) {
+          while (oIdx + 1 < overlayPts.length && overlayPts[oIdx + 1].ymd <= targetYmd) {
+            oIdx++
+          }
+          if (overlayPts[oIdx] && overlayPts[oIdx].ymd <= targetYmd) {
+            ovPrice = overlayPts[oIdx].price
+            ovDate = overlayPts[oIdx].date
+          }
         }
       }
+      return { ...pt, ovPrice, ovDate }
+    })
+
+    // Tìm điểm giao chung đầu tiên để chuẩn hóa mốc 0% công bằng cho cả 2 đường
+    const firstCommon = hasOverlay ? rawRows.find((r) => r.ovPrice != null && r.ovPrice > 0) : null
+    const baseComPrice = firstCommon ? firstCommon.price : points[0].price || 1
+    const baseOvPrice = firstCommon?.ovPrice || 1
+
+    const xs: number[] = []
+    const ys: number[] = []
+    let lastOvPct: number | null = null
+
+    const rows = rawRows.map((r) => {
+      const comPct = Number((((r.price - baseComPrice) / baseComPrice) * 100).toFixed(2))
+      const ovPct =
+        r.ovPrice != null && baseOvPrice > 0
+          ? Number((((r.ovPrice - baseOvPrice) / baseOvPrice) * 100).toFixed(2))
+          : null
+
+      if (ovPct != null) {
+        xs.push(r.price)
+        ys.push(r.ovPrice!)
+        lastOvPct = ovPct
+      }
+
       return {
-        ...pt,
+        ...r,
         comPct,
         ovPct,
-        ovPrice,
       }
     })
-    return rows
-  }, [points, overlay])
 
-  const padL = 56
-  const padR = 54
+    const isRebased = Boolean(
+      firstCommon &&
+        points[0] &&
+        Date.parse(`${firstCommon.ymd}T00:00:00Z`) - Date.parse(`${points[0].ymd}T00:00:00Z`) > 30 * 86400 * 1000
+    )
+
+    return {
+      alignedData: rows,
+      pearsonR: hasOverlay ? calcPearson(xs, ys) : null,
+      commonStartDate: firstCommon ? firstCommon.date : null,
+      commonOverlayChangePct: lastOvPct,
+      isRebasedOverlay: isRebased,
+    }
+  }, [points, overlay, lagMonths])
+
+  const isCompact = size.width < 520
+  const padL = isCompact ? 54 : 66
+  const padR = isOverlayMode ? (isCompact ? 16 : 24) : isCompact ? 68 : 86
   const padT = 24
   const padB = 34
   const plotW = Math.max(20, size.width - padL - padR)
@@ -212,7 +327,7 @@ export function CommodityCorrelationModal({
     // Grid ngang
     ctx.strokeStyle = 'rgba(255,255,255,0.06)'
     ctx.lineWidth = 1
-    ctx.font = '10.5px ui-monospace, SFMono-Regular, monospace'
+    ctx.font = `${isCompact ? '9.5px' : '10.5px'} ui-monospace, SFMono-Regular, monospace`
     ctx.fillStyle = '#7b8794'
     ctx.textAlign = 'right'
 
@@ -224,7 +339,7 @@ export function CommodityCorrelationModal({
       ctx.lineTo(size.width - padR, y)
       ctx.stroke()
       const label = isOverlayMode ? `${val > 0 ? '+' : ''}${val.toFixed(0)}%` : fmtPrice(val)
-      ctx.fillText(label, padL - 8, y + 3.5)
+      ctx.fillText(label, padL - 7, y + 3.5)
     }
 
     // Đường tham chiếu 0% (Overlay) hoặc đường Trung bình (Raw)
@@ -249,14 +364,14 @@ export function CommodityCorrelationModal({
       ctx.stroke()
       ctx.fillStyle = '#f59e0b'
       ctx.textAlign = 'left'
-      ctx.fillText(`TB ${fmtPrice(data.avgPrice)}`, size.width - padR + 6, yAvg + 3.5)
+      ctx.fillText(`TB ${fmtPrice(data.avgPrice)}`, size.width - padR + 5, yAvg + 3.5)
       ctx.restore()
     }
 
     // Trục X
     ctx.fillStyle = '#7b8794'
     ctx.textAlign = 'center'
-    const xTicks = Math.min(6, alignedData.length)
+    const xTicks = Math.min(isCompact ? 4 : 6, alignedData.length)
     for (let i = 0; i < xTicks; i++) {
       const idx = xTicks <= 1 ? 0 : Math.round((i / (xTicks - 1)) * (alignedData.length - 1))
       const pt = alignedData[idx]
@@ -265,7 +380,7 @@ export function CommodityCorrelationModal({
       ctx.fillText(lbl, x, size.height - 12)
     }
 
-    // Đường chính: Hàng hóa (Vàng hổ phách)
+    // Đường chính: Hàng hóa (Vàng hổ phách khi overlay, Xanh/Đỏ khi raw)
     const isUp = (data?.changePercent ?? 0) >= 0
     const mainColor = isOverlayMode ? '#f59e0b' : isUp ? '#10b981' : '#f43f5e'
 
@@ -302,7 +417,10 @@ export function CommodityCorrelationModal({
       let started = false
       for (let i = 0; i < alignedData.length; i++) {
         const v = alignedData[i].ovPct
-        if (v == null) continue
+        if (v == null) {
+          started = false
+          continue
+        }
         const x = getX(i)
         const y = getY(v)
         if (!started) {
@@ -357,16 +475,15 @@ export function CommodityCorrelationModal({
     ctx.font = 'bold 10px Inter, system-ui, sans-serif'
     ctx.textAlign = 'right'
     ctx.fillText('dulieudautu.com', size.width - padR - 4, padT + plotH - 8)
-  }, [alignedData, data, hoverIdx, isOverlayMode, plotH, plotW, range, size.height, size.width])
+  }, [alignedData, data, hoverIdx, isCompact, isOverlayMode, padL, padR, plotH, plotW, range, size.height, size.width])
 
   useEffect(() => {
     drawChart()
   }, [drawChart])
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const updateHoverByClientX = (clientX: number, rect: DOMRect) => {
     if (!alignedData || alignedData.length === 0) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const x = e.clientX - rect.left
+    const x = clientX - rect.left
     if (x < padL || x > size.width - padR) {
       setHoverIdx(null)
       return
@@ -374,6 +491,25 @@ export function CommodityCorrelationModal({
     const ratio = (x - padL) / plotW
     const idx = Math.max(0, Math.min(alignedData.length - 1, Math.round(ratio * (alignedData.length - 1))))
     setHoverIdx(idx)
+  }
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    updateHoverByClientX(e.clientX, e.currentTarget.getBoundingClientRect())
+  }
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const touch = e.touches[0]
+    if (!touch) return
+    updateHoverByClientX(touch.clientX, e.currentTarget.getBoundingClientRect())
+  }
+
+  const handleCustomTickerSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = customTickerInput.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+    if (clean.length >= 2 && clean.length <= 5) {
+      setOverlayTicker(clean)
+      setCustomTickerInput('')
+    }
   }
 
   const handleExportPng = () => {
@@ -386,16 +522,17 @@ export function CommodityCorrelationModal({
   }
 
   const activeRow = hoverIdx != null && alignedData ? alignedData[hoverIdx] : null
+  const pearsonMeta = pearsonR != null ? describePearson(pearsonR) : null
 
   if (!symbol || !mounted) return null
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/80 p-2.5 sm:p-5 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="relative flex w-full max-w-5xl flex-col rounded-2xl border border-white/15 bg-[#151922] shadow-2xl max-h-[93vh] overflow-y-auto"
+        className="relative flex w-full max-w-5xl flex-col rounded-2xl border border-white/15 bg-[#151922] shadow-2xl max-h-[94vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -413,6 +550,11 @@ export function CommodityCorrelationModal({
               </span>
               {(data?.unit || unit) && (
                 <span className="text-xs text-[#9EACB9]">· Đơn vị: {data?.unit || unit}</span>
+              )}
+              {data?.frequency === 'weekly' && (
+                <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-300">
+                  Dữ liệu tuần
+                </span>
               )}
             </div>
             {effectiveNote && (
@@ -441,69 +583,160 @@ export function CommodityCorrelationModal({
           </div>
         </div>
 
-        {/* Controls: Range + VN Stock Overlay */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 bg-[#12151d] px-4 py-3 sm:px-6">
-          {/* Range Pills */}
-          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#181d28] p-1">
-            {RANGES.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                onClick={() => setRange(r.key)}
-                className={cn(
-                  'rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
-                  range === r.key
-                    ? 'bg-amber-500 text-black shadow-xs'
-                    : 'text-[#9EACB9] hover:text-white'
+        {/* Controls: Range + VN Stock Overlay + Custom Ticker + Lag */}
+        <div className="flex flex-col gap-2.5 border-b border-white/8 bg-[#12151d] px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Range Pills */}
+            <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#181d28] p-1">
+              {RANGES.map((r) => (
+                <button
+                  key={r.key}
+                  type="button"
+                  onClick={() => setRange(r.key)}
+                  className={cn(
+                    'rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
+                    range === r.key
+                      ? 'bg-amber-500 text-black shadow-xs'
+                      : 'text-[#9EACB9] hover:text-white'
+                  )}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Pearson Correlation & Lag Controls khi đang bật Overlay */}
+            {isOverlayMode && overlay && (
+              <div className="flex flex-wrap items-center gap-2">
+                {pearsonR != null && pearsonMeta && (
+                  <div
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold',
+                      pearsonMeta.cls
+                    )}
+                    title="Hệ số tương quan Pearson (r từ -1 đến +1) đo mức độ đồng biến/nghịch biến giữa giá hàng hóa và cổ phiếu"
+                  >
+                    <Activity className="size-3.5" />
+                    <span className="font-mono">
+                      r = {pearsonR > 0 ? '+' : ''}
+                      {pearsonR.toFixed(2)}
+                    </span>
+                    <span>· {pearsonMeta.label}</span>
+                  </div>
                 )}
-              >
-                {r.label}
-              </button>
-            ))}
+
+                <div className="flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#181d28] p-0.5">
+                  {LAG_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.months}
+                      type="button"
+                      onClick={() => setLagMonths(opt.months)}
+                      className={cn(
+                        'rounded-md px-2 py-1 text-[10.5px] font-bold transition-colors cursor-pointer',
+                        lagMonths === opt.months
+                          ? 'bg-sky-500 text-black'
+                          : 'text-[#9EACB9] hover:text-white'
+                      )}
+                      title={
+                        opt.months === 0
+                          ? 'So sánh giá hàng hóa và cổ phiếu cùng ngày'
+                          : `Dịch đường giá cổ phiếu sớm lại ${opt.months} tháng để kiểm tra độ trễ phản ánh vào lợi nhuận/giá CP`
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* VN Stock Correlation Overlay Pills */}
-          {allRelatedStocks.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-300 mr-1">
-                <GitCompare className="size-3.5" />
-                <span>Chồng giá CP VN:</span>
-              </span>
-              {overlayTicker && (
+          {/* VN Stock Correlation Overlay Pills + Custom Ticker */}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-300 mr-0.5">
+              <GitCompare className="size-3.5" />
+              <span>Chồng giá CP VN:</span>
+            </span>
+            {overlayTicker && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOverlayTicker(null)
+                  setLagMonths(0)
+                }}
+                className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[#9EACB9] hover:text-white cursor-pointer"
+              >
+                Tắt chồng
+              </button>
+            )}
+            {allRelatedStocks.slice(0, 8).map((sym) => {
+              const isBeneficiary = effectiveBeneficiaries.includes(sym)
+              const active = overlayTicker === sym
+              return (
                 <button
+                  key={sym}
                   type="button"
-                  onClick={() => setOverlayTicker(null)}
-                  className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[#9EACB9] hover:text-white cursor-pointer"
+                  onClick={() => setOverlayTicker(active ? null : sym)}
+                  className={cn(
+                    'rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold transition-all cursor-pointer',
+                    active
+                      ? 'border-sky-400 bg-sky-500 text-black shadow-xs'
+                      : isBeneficiary
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                        : 'border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                  )}
+                  title={
+                    isBeneficiary
+                      ? `${sym}: Hưởng lợi khi giá hàng hóa tăng (bấm để chồng tương quan %)`
+                      : `${sym}: Chi phí đầu vào nhạy với hàng hóa này (bấm để chồng tương quan %)`
+                  }
                 >
-                  Tắt chồng
+                  {sym}
+                </button>
+              )
+            })}
+            {overlayTicker && !allRelatedStocks.includes(overlayTicker) && (
+              <button
+                type="button"
+                onClick={() => setOverlayTicker(null)}
+                className="rounded-md border border-sky-400 bg-sky-500 px-2 py-0.5 font-mono text-[11px] font-bold text-black cursor-pointer"
+              >
+                {overlayTicker} ×
+              </button>
+            )}
+
+            <form onSubmit={handleCustomTickerSubmit} className="inline-flex items-center gap-1 ml-1">
+              <input
+                type="text"
+                value={customTickerInput}
+                onChange={(e) => setCustomTickerInput(e.target.value.toUpperCase().slice(0, 5))}
+                placeholder="+ Mã khác"
+                className="w-20 rounded-md border border-white/12 bg-[#10131a] px-2 py-0.5 font-mono text-[11px] text-white placeholder-[#64748b] focus:border-sky-400 focus:outline-none"
+              />
+              {customTickerInput.trim().length >= 2 && (
+                <button
+                  type="submit"
+                  className="rounded-md bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10.5px] font-bold text-sky-300 hover:bg-sky-500 hover:text-black cursor-pointer"
+                >
+                  Chồng
                 </button>
               )}
-              {allRelatedStocks.slice(0, 8).map((sym) => {
-                const isBeneficiary = effectiveBeneficiaries.includes(sym)
-                const active = overlayTicker === sym
-                return (
-                  <button
-                    key={sym}
-                    type="button"
-                    onClick={() => setOverlayTicker(active ? null : sym)}
-                    className={cn(
-                      'rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold transition-all cursor-pointer',
-                      active
-                        ? 'border-sky-400 bg-sky-500 text-black shadow-xs'
-                        : isBeneficiary
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                          : 'border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-                    )}
-                    title={
-                      isBeneficiary
-                        ? `${sym}: Hưởng lợi khi giá hàng hóa tăng (bấm để chồng tương quan %)`
-                        : `${sym}: Chi phí đầu vào nhạy với hàng hóa này (bấm để chồng tương quan %)`
-                    }
-                  >
-                    {sym}
-                  </button>
-                )
-              })}
+            </form>
+          </div>
+
+          {/* Cảnh báo nếu mã cổ phiếu chọn chồng không có đủ dữ liệu hoặc bị cắt ngắn mốc chung */}
+          {overlayTicker && !loading && data?.overlayError && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-300">
+              <AlertCircle className="size-3.5 shrink-0" />
+              <span>{data.overlayError}</span>
+            </div>
+          )}
+          {isOverlayMode && isRebasedOverlay && commonStartDate && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-sky-500/25 bg-sky-500/[0.07] px-3 py-1 text-[11px] text-sky-200/90">
+              <Info className="size-3.5 shrink-0 text-sky-400" />
+              <span>
+                Dữ liệu cổ phiếu {overlay?.ticker} bắt đầu từ <strong>{commonStartDate}</strong> — mốc 0% của cả 2 đường được đồng bộ lại tại ngày này để so sánh chính xác.
+              </span>
             </div>
           )}
         </div>
@@ -554,11 +787,11 @@ export function CommodityCorrelationModal({
                   <span
                     className={cn(
                       'font-mono text-sm font-black',
-                      overlay.changePercent >= 0 ? 'text-sky-400' : 'text-rose-400'
+                      (commonOverlayChangePct ?? overlay.changePercent) >= 0 ? 'text-sky-400' : 'text-rose-400'
                     )}
                   >
-                    {overlay.changePercent > 0 ? '+' : ''}
-                    {overlay.changePercent.toFixed(1)}%
+                    {(commonOverlayChangePct ?? overlay.changePercent) > 0 ? '+' : ''}
+                    {(commonOverlayChangePct ?? overlay.changePercent).toFixed(1)}%
                   </span>
                   <Link
                     href={`/stock/${overlay.ticker}`}
@@ -602,36 +835,43 @@ export function CommodityCorrelationModal({
                   style={{ width: size.width, height: size.height }}
                   onMouseMove={handleMouseMove}
                   onMouseLeave={() => setHoverIdx(null)}
-                  className="block cursor-crosshair"
+                  onTouchStart={handleTouchMove}
+                  onTouchMove={handleTouchMove}
+                  onTouchEnd={() => setHoverIdx(null)}
+                  className="block cursor-crosshair touch-pan-y"
                 />
 
                 {/* Legend khi bật chế độ Overlay */}
                 {isOverlayMode && overlay && (
-                  <div className="pointer-events-none absolute left-16 top-3 flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-[#151922]/90 px-2.5 py-1 text-[11px] font-semibold">
+                  <div className="pointer-events-none absolute left-14 sm:left-16 top-3 flex flex-wrap items-center gap-2.5 rounded-lg border border-white/10 bg-[#151922]/90 px-2.5 py-1 text-[10.5px] sm:text-[11px] font-semibold">
                     <span className="flex items-center gap-1.5 text-amber-300">
                       <span className="h-0.5 w-3 bg-amber-400" />
                       {data?.ticker} (% đổi)
                     </span>
                     <span className="flex items-center gap-1.5 text-sky-300">
                       <span className="h-0.5 w-3 bg-sky-400" />
-                      {overlay.ticker} (% đổi)
+                      {overlay.ticker} (% đổi{lagMonths > 0 ? ` · +${lagMonths}T` : ''})
                     </span>
                   </div>
                 )}
 
                 {/* Hover Tooltip */}
                 {activeRow && (
-                  <div className="pointer-events-none absolute right-4 top-3 rounded-xl border border-white/15 bg-[#151922]/95 px-3 py-2 text-[11px] shadow-xl space-y-1">
+                  <div className="pointer-events-none absolute right-3 top-3 rounded-xl border border-white/15 bg-[#151922]/95 px-3 py-2 text-[11px] shadow-xl space-y-1">
                     <div className="font-mono font-bold text-[#9EACB9]">{activeRow.date}</div>
                     <div className="flex items-center justify-between gap-4 font-mono">
                       <span className="text-amber-300 font-semibold">{data?.ticker}:</span>
                       <span className="text-white font-bold">
-                        {fmtPrice(activeRow.price)} {isOverlayMode ? `(${activeRow.comPct > 0 ? '+' : ''}${activeRow.comPct}%)` : ''}
+                        {fmtPrice(activeRow.price)}{' '}
+                        {isOverlayMode ? `(${activeRow.comPct > 0 ? '+' : ''}${activeRow.comPct}%)` : ''}
                       </span>
                     </div>
                     {isOverlayMode && activeRow.ovPct != null && overlay && (
                       <div className="flex items-center justify-between gap-4 font-mono">
-                        <span className="text-sky-300 font-semibold">{overlay.ticker}:</span>
+                        <span className="text-sky-300 font-semibold">
+                          {overlay.ticker}
+                          {lagMonths > 0 && activeRow.ovDate ? ` (${activeRow.ovDate.slice(0, 5)})` : ''}:
+                        </span>
                         <span className="text-white font-bold">
                           {activeRow.ovPrice != null ? `${fmtPrice(activeRow.ovPrice)} k₫ ` : ''}
                           ({activeRow.ovPct > 0 ? '+' : ''}

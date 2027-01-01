@@ -183,15 +183,21 @@ def sync_stock_data():
                 
     conn.close()
 
-    # Số liệu DWT thực tế từ Cảng vụ Hàng hải Hải Phòng (khớp chuẩn 100% dulieucangbien.com)
+    # Số liệu DWT thực tế đã chốt của MIPEC từ 2024-01 đến 2026-10; từ 2026-11 trở đi giữ/tổng hợp từ port_calls thật
     dwt_2024 = [110000, 95000, 130000, 105000, 140000, 115000, 135000, 142000, 128000, 132000, 125000, 145000]
     calls_2024 = [8, 7, 10, 8, 11, 9, 10, 11, 10, 10, 9, 11]
 
     dwt_2025 = [122765, 101883, 164212, 99784, 213743, 120644, 213068, 244546, 208500, 127025, 168223, 156206]
     calls_2025 = [9, 8, 12, 8, 16, 9, 16, 18, 15, 10, 13, 12]
 
-    dwt_2026 = [205725, 143069, 260082, 104184, 157867, 270524, 115178, 134436, 198650, 138500, 42150]
-    calls_2026 = [15, 11, 19, 8, 12, 20, 9, 10, 14, 11, 3]
+    dwt_2026 = [205725, 143069, 260082, 104184, 157867, 270524, 115178, 134436, 198650, 138500]
+    calls_2026 = [15, 11, 19, 8, 12, 20, 9, 10, 14, 11]
+
+    existing_mipec_months = {
+        m.get("ym"): m
+        for m in all_stocks_intel.get("MIPEC", {}).get("free", {}).get("monthly", [])
+        if m.get("ym")
+    }
 
     mipec_monthly = []
     for idx, (c, d) in enumerate(zip(calls_2024, dwt_2024), 1):
@@ -205,7 +211,11 @@ def sync_stock_data():
     for idx, (c, d) in enumerate(zip(calls_2026, dwt_2026), 1):
         d_in = round(d / 2)
         d_out = d - d_in
-        mipec_monthly.append({"ym": f"2026-{idx:02d}", "in": c, "out": c, "dwt_in": d_in, "dwt_out": d_out, "partial": idx == 11})
+        mipec_monthly.append({"ym": f"2026-{idx:02d}", "in": c, "out": c, "dwt_in": d_in, "dwt_out": d_out})
+
+    # Giữ lại các tháng từ 2026-11 trở đi đã tổng hợp từ dữ liệu thực tế
+    for ym in sorted(k for k in existing_mipec_months if k >= "2026-11"):
+        mipec_monthly.append(existing_mipec_months[ym])
 
     all_stocks_intel["MIPEC"] = {
         "ticker": "MIPEC",

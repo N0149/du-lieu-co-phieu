@@ -17,6 +17,12 @@ const VALID_RANGES = new Set(['1m', '3m', '6m', '1y', '3y', '5y', '10y'])
 const HISTORY_CACHE_TTL_MS = 15 * 60 * 1000
 const historyCache = new Map<string, { data: CommodityHistoryPoint[]; expiresAt: number }>()
 const inFlightHistory = new Map<string, Promise<CommodityHistoryPoint[]>>()
+const stockOhlcCache = new Map<string, { data: Array<[string, number]>; expiresAt: number }>()
+
+function roundPrice(n: number): number {
+  if (Math.abs(n) < 10) return Math.round(n * 1000) / 1000
+  return Math.round(n * 100) / 100
+}
 
 const REQUEST_HEADERS = {
   Accept: 'application/json',
@@ -107,7 +113,7 @@ async function fetchYahooHistoryPoints(ticker: string, range: string): Promise<C
           timestamp: timestamps[i],
           ymd,
           date: ymdToDmy(ymd),
-          price: Number(c.toFixed(2)),
+          price: roundPrice(c),
         })
       }
     }
@@ -172,7 +178,7 @@ async function fetchEastmoneyHistoryPoints(secid: string, range: string): Promis
         dedup.set(ymd, {
           ymd,
           date: ymdToDmy(ymd),
-          price: Number(close.toFixed(2)),
+          price: roundPrice(close),
           timestamp: Number.isFinite(ms) ? Math.floor(ms / 1000) : 0,
         })
       }
@@ -237,20 +243,85 @@ function getFreightHistoryPoints(sourceKey: string, range: string): CommodityHis
   return filtered.length >= 2 ? filtered : allPts.slice(-30)
 }
 
-function readLocalStockOverlay(
+async function fetchLiveStockOhlc(
+  ticker: string,
+  fromYmd: string,
+  toYmd: string
+): Promise<Array<[string, number]>> {
+  const cacheKey = `${ticker}:${fromYmd.slice(0, 7)}:${toYmd.slice(0, 7)}`
+  const now = Date.now()
+  const cached = stockOhlcCache.get(cacheKey)
+  if (cached && cached.expiresAt > now) {
+    return cached.data
+  }
+
+  try {
+    const fromMs = Date.parse(`${fromYmd}T00:00:00Z`)
+    const toMs = Date.parse(`${toYmd}T23:59:59Z`)
+    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return []
+
+    // Lùi thêm 10 ngày để đảm bảo có mốc gốc khi kỳ chọn rơi vào cuối tuần/lễ
+    const fromSec = Math.floor((fromMs - 10 * 86400 * 1000) / 1000)
+    const toSec = Math.floor((toMs + 2 * 86400 * 1000) / 1000)
+    const url = `https://services.entrade.com.vn/chart-api/v2/ohlcs/stock?from=${fromSec}&to=${toSec}&symbol=${encodeURIComponent(
+      ticker
+    )}&resolution=1D`
+
+    const res = await fetch(url, {
+      headers: REQUEST_HEADERS,
+      signal: AbortSignal.timeout(4500),
+      cache: 'no-store',
+    })
+    if (!res.ok) return []
+
+    const json = await res.json()
+    const times: number[] = Array.isArray(json?.t) ? json.t : []
+    const closes: number[] = Array.isArray(json?.c) ? json.c : []
+    if (times.length === 0) return []
+
+    const dedup = new Map<string, number>()
+    for (let i = 0; i < times.length; i++) {
+      const t = times[i]
+      const rawClose = Number(closes[i])
+      if (Number.isFinite(t) && Number.isFinite(rawClose) && rawClose > 0) {
+        const ymd = new Date(t * 1000 + 7 * 3600 * 1000).toISOString().slice(0, 10)
+        const priceK = rawClose > 500 ? rawClose / 1000 : rawClose
+        dedup.set(ymd, Math.round(priceK * 100) / 100)
+      }
+    }
+
+    const entries = Array.from(dedup.entries()).sort((a, b) => a[0].localeCompare(b[0]))
+    if (entries.length > 0) {
+      stockOhlcCache.set(cacheKey, { data: entries, expiresAt: now + HISTORY_CACHE_TTL_MS })
+      if (stockOhlcCache.size > 200) {
+        const oldest = stockOhlcCache.keys().next().value
+        if (oldest) stockOhlcCache.delete(oldest)
+      }
+    }
+    return entries
+  } catch {
+    return []
+  }
+}
+
+async function resolveStockOverlay(
   rawTicker: string,
   fromYmd: string,
   toYmd: string
-): CommodityOverlaySeries | null {
+): Promise<{ overlay: CommodityOverlaySeries | null; overlayError: string | null }> {
   const ticker = rawTicker.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  if (!ticker || ticker.length < 2 || ticker.length > 5) return null
+  if (!ticker || ticker.length < 2 || ticker.length > 5) {
+    return { overlay: null, overlayError: `Mã cổ phiếu "${rawTicker}" không hợp lệ.` }
+  }
 
   const fp = path.join(/*turbopackIgnore: true*/ PRICE_HISTORY_DIR, `${ticker}.json`)
   const parsed = readLiveJsonFile<{ points?: any[] } | null>(fp, null, 60_000)
   const rawPts = Array.isArray(parsed?.points) ? parsed.points : []
-  if (rawPts.length === 0) return null
 
   const dedup = new Map<string, number>()
+  let localFirstYmd: string | null = null
+  let localLastYmd: string | null = null
+
   for (const pt of rawPts) {
     let ymd: string | null = null
     if (typeof pt.time === 'number' && Number.isFinite(pt.time)) {
@@ -262,6 +333,29 @@ function readLocalStockOverlay(
     if (ymd && Number.isFinite(rawClose) && rawClose > 0) {
       const priceK = rawClose > 500 ? rawClose / 1000 : rawClose
       dedup.set(ymd, Math.round(priceK * 100) / 100)
+      if (!localFirstYmd || ymd < localFirstYmd) localFirstYmd = ymd
+      if (!localLastYmd || ymd > localLastYmd) localLastYmd = ymd
+    }
+  }
+
+  // Bổ sung nến live từ Entrade nếu file đĩa thiếu, cũ hơn toYmd > 5 ngày, hoặc thiếu dữ liệu dài hạn (5N/10N)
+  const toMs = Date.parse(`${toYmd}T00:00:00Z`)
+  const fromMs = Date.parse(`${fromYmd}T00:00:00Z`)
+  const localLastMs = localLastYmd ? Date.parse(`${localLastYmd}T00:00:00Z`) : 0
+  const localFirstMs = localFirstYmd ? Date.parse(`${localFirstYmd}T00:00:00Z`) : Number.POSITIVE_INFINITY
+  const needsLiveSupplement =
+    dedup.size < 2 ||
+    (Number.isFinite(toMs) && toMs - localLastMs > 5 * 86400 * 1000) ||
+    (Number.isFinite(fromMs) && localFirstMs - fromMs > 30 * 86400 * 1000)
+
+  let usedLive = false
+  if (needsLiveSupplement) {
+    const liveEntries = await fetchLiveStockOhlc(ticker, fromYmd, toYmd)
+    if (liveEntries.length > 0) {
+      usedLive = true
+      for (const [ymd, price] of liveEntries) {
+        dedup.set(ymd, price)
+      }
     }
   }
 
@@ -269,7 +363,12 @@ function readLocalStockOverlay(
     .filter(([ymd]) => ymd >= fromYmd && ymd <= toYmd)
     .sort((a, b) => a[0].localeCompare(b[0]))
 
-  if (filtered.length < 2) return null
+  if (filtered.length < 2) {
+    return {
+      overlay: null,
+      overlayError: `Chưa có đủ dữ liệu giá lịch sử cho mã ${ticker} trong khung thời gian này.`,
+    }
+  }
 
   const base = filtered[0][1]
   const points = filtered.map(([ymd, price]) => ({
@@ -280,9 +379,15 @@ function readLocalStockOverlay(
   }))
 
   return {
-    ticker,
-    points,
-    changePercent: points[points.length - 1].pctFromStart,
+    overlay: {
+      ticker,
+      points,
+      changePercent: points[points.length - 1].pctFromStart,
+      firstDate: points[0].date,
+      lastDate: points[points.length - 1].date,
+      source: usedLive ? 'live' : 'local',
+    },
+    overlayError: null,
   }
 }
 
@@ -344,10 +449,10 @@ export async function getCommodityHistory(
       ? Math.round((prices.filter((p) => p <= lastPrice).length / prices.length) * 100)
       : null
 
-  const overlay =
+  const overlayResult =
     overlayTicker && points.length >= 2
-      ? readLocalStockOverlay(overlayTicker, points[0].ymd, points[points.length - 1].ymd)
-      : null
+      ? await resolveStockOverlay(overlayTicker, points[0].ymd, points[points.length - 1].ymd)
+      : { overlay: null, overlayError: null }
 
   return {
     symbol: def.symbol,
@@ -356,6 +461,7 @@ export async function getCommodityHistory(
     unit: def.unit,
     category: def.category,
     exchange: def.exchange,
+    frequency: def.frequency || 'daily',
     beneficiaryStocks: def.beneficiaryStocks,
     costPressureStocks: def.costPressureStocks,
     impactNote: def.impactNote,
@@ -368,6 +474,7 @@ export async function getCommodityHistory(
     firstDate: points[0].date,
     lastDate: points[points.length - 1].date,
     points,
-    overlay,
+    overlay: overlayResult.overlay,
+    overlayError: overlayResult.overlayError,
   }
 }

@@ -575,22 +575,31 @@ function buildBctcCandidateFiles(
 ): { scanSubDirs: string[]; candidateFiles: string[] } {
   let scanSubDirs = PERIOD_SUBDIRS
   let isStrictPeriod = false
-  if (preferredPeriod && preferredPeriod.trim()) {
-    scanSubDirs = [preferredPeriod.trim()]
+  const cleanPeriod = preferredPeriod?.trim()
+  if (cleanPeriod && /^[A-Za-z0-9_-]{2,32}$/.test(cleanPeriod)) {
+    scanSubDirs = [cleanPeriod]
     isStrictPeriod = true
   }
 
   const isHN = type === 'HopNhat'
   const suffix = isHN ? 'HN' : 'me'
   let candidateFiles: string[] = []
-  if (isStrictPeriod && preferredPeriod === 'Ban_Nien_2026') {
+  if (isStrictPeriod && cleanPeriod === 'Quy_4_2026') {
+    candidateFiles = [
+      `${sym}_Q4_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_Q4_2026.md`] : []),
+      `${sym}_${type}_Q4.md`,
+      `${sym}_ThuyetMinh_${type}.md`,
+      ...(isHN ? [`${sym}_ThuyetMinh_BCTC.md`] : []),
+    ]
+  } else if (isStrictPeriod && cleanPeriod === 'Ban_Nien_2026') {
     candidateFiles = [
       `${sym}_BN_2026_${suffix}.md`,
       ...(isHN ? [`${sym}_BN_2026.md`] : []),
       sym + '_ThuyetMinh_' + type + '.md',
       ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md', sym + '_HopNhat_BanNien.md', sym + '_BanNien.md'] : [sym + '_CongTyMe_BanNien.md']),
     ]
-  } else if (isStrictPeriod && preferredPeriod === 'Quy_3_2026') {
+  } else if (isStrictPeriod && cleanPeriod === 'Quy_3_2026') {
     candidateFiles = [
       `${sym}_Q3_2026_${suffix}.md`,
       ...(isHN ? [`${sym}_Q3_2026.md`] : []),
@@ -598,19 +607,19 @@ function buildBctcCandidateFiles(
       sym + '_ThuyetMinh_' + type + '.md',
       ...(type === 'HopNhat' ? [sym + '_ThuyetMinh_BCTC.md'] : []),
     ]
-  } else if (isStrictPeriod && (preferredPeriod === 'BCTC_2025' || preferredPeriod === '2025')) {
+  } else if (isStrictPeriod && (cleanPeriod === 'BCTC_2025' || cleanPeriod === '2025')) {
     candidateFiles = [
       `${sym}_2025_${suffix}.md`,
       ...(isHN ? [`${sym}_2025.md`] : []),
     ]
   } else {
     candidateFiles = [
+      `${sym}_Q4_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_Q4_2026.md`] : []),
       `${sym}_Q3_2026_${suffix}.md`,
       ...(isHN ? [`${sym}_Q3_2026.md`] : []),
       `${sym}_BN_2026_${suffix}.md`,
       ...(isHN ? [`${sym}_BN_2026.md`] : []),
-      `${sym}_Q4_2026_${suffix}.md`,
-      ...(isHN ? [`${sym}_Q4_2026.md`] : []),
       `${sym}_2025_${suffix}.md`,
       ...(isHN ? [`${sym}_2025.md`] : []),
       sym + '_' + type + '_Q3.md',

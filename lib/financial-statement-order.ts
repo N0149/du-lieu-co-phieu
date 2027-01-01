@@ -6,6 +6,34 @@
 
 import type { RawFinancialStatementData } from "@/lib/financial-statements-db";
 
+/**
+ * Nhận diện doanh nghiệp chỉ công bố BCTC theo năm (hoặc số liệu quý đã ngừng/lạc hậu từ nhiều năm trước).
+ * Ví dụ điển hình: NAS (quý dừng ở 2017, năm có đến 2025), VES, GVT, HLB...
+ * Giúp tự động mở BCTC và Biểu đồ theo Năm mà không cần người dùng chọn thủ công.
+ */
+export function isAnnualFinancialCompany(
+  quarterData?: { fiscalDates?: string[] } | null,
+  annualData?: { fiscalDates?: string[] } | null
+): boolean {
+  const qDates = quarterData?.fiscalDates || [];
+  const aDates = annualData?.fiscalDates || [];
+  const qLen = qDates.length;
+  const aLen = aDates.length;
+
+  if (aLen === 0) return false;
+  if (qLen === 0) return true;
+
+  const latestQ = qDates[qLen - 1];
+  const latestA = aDates[aLen - 1];
+  const qYear = parseInt(latestQ.slice(0, 4), 10);
+  const aYear = parseInt(latestA.slice(0, 4), 10);
+
+  if (aYear > qYear) return true;
+  if (qLen <= 4 && aLen >= 4 && aYear >= qYear) return true;
+
+  return false;
+}
+
 export type CompanyFinancialSector = "normal" | "bank" | "securities" | "insurance";
 
 function normalizeName(name: string): string {

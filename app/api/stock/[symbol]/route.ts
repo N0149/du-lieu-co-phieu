@@ -36,7 +36,7 @@ export async function GET(
     )
   }
 
-  if (!ticker) {
+  if (!ticker || !/^[A-Z0-9]{2,6}$/.test(ticker)) {
     return NextResponse.json({ error: 'Mã cổ phiếu không hợp lệ' }, { status: 400 })
   }
 

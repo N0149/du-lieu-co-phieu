@@ -23,12 +23,28 @@ export interface ValuationEpsPayload {
   timeline: ValuationEpsPoint[]
 }
 
-function formatDateFromSec(sec: number): string {
-  const d = new Date(sec * 1000)
-  const day = String(d.getDate()).padStart(2, '0')
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const year = d.getFullYear()
-  return `${day}/${month}/${year}`
+function toVnYmdFromSec(sec: number): string {
+  const vn = new Date(sec * 1000 + 7 * 3600 * 1000)
+  const y = vn.getUTCFullYear()
+  const m = String(vn.getUTCMonth() + 1).padStart(2, '0')
+  const d = String(vn.getUTCDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function toVnYmdFromPoint(pt: { time: number; date?: string }): string {
+  if (pt.date) {
+    const mDmy = pt.date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+    if (mDmy) return `${mDmy[3]}-${mDmy[2]}-${mDmy[1]}`
+    if (/^\d{4}-\d{2}-\d{2}$/.test(pt.date)) return pt.date
+  }
+  return toVnYmdFromSec(pt.time)
+}
+
+function shiftYmd(ymd: string, deltaDays: number): string {
+  const base = Date.parse(`${ymd}T00:00:00Z`)
+  if (!Number.isFinite(base)) return ymd
+  const d = new Date(base + deltaDays * 86400 * 1000)
+  return d.toISOString().slice(0, 10)
 }
 
 export async function getValuationEpsData(
@@ -49,9 +65,10 @@ export async function getValuationEpsData(
   const pricePoints = priceData.points
   const currentPrice = pricePoints[pricePoints.length - 1].close
 
-  // Tính median PE từ valuationHistory nếu có
-  let medianPe = 12.0
-  const peMap: Record<number, number> = {} // dateSec -> pe
+  // Tính median PE từ valuationHistory theo ngày lịch Việt Nam (YYYY-MM-DD)
+  // Tránh lệch 15h giữa price_history (09:00 VN) và valuation_history (00:00 VN)
+  let medianPe = 0
+  const peByDate: Record<string, number> = {}
   const validPeList: number[] = []
 
   if (valHistory && valHistory.dates && valHistory.pe) {
@@ -60,7 +77,8 @@ export async function getValuationEpsData(
     for (let i = 0; i < dates.length; i++) {
       const pe = peArr[i]
       if (pe != null && pe > 0 && pe < 100) {
-        peMap[dates[i]] = pe
+        const ymd = toVnYmdFromSec(dates[i])
+        peByDate[ymd] = pe
         validPeList.push(pe)
       }
     }
@@ -72,20 +90,22 @@ export async function getValuationEpsData(
     }
   }
 
-  const latestEps = Number(valHistory?.lastEps || valHistory?.snapshot?.eps) || (currentPrice > 0 && medianPe > 0 ? Math.round(currentPrice / medianPe) : 2000)
+  const rawLastEps = Number(valHistory?.lastEps || valHistory?.snapshot?.eps)
+  const latestEps = Number.isFinite(rawLastEps) && rawLastEps > 0
+    ? rawLastEps
+    : (currentPrice > 0 && medianPe > 0 ? Math.round(currentPrice / medianPe) : null)
 
-  // 2. Ghép chuỗi timeline
+  // 2. Ghép chuỗi timeline theo ngày lịch YYYY-MM-DD (hỗ trợ lệch nghỉ lễ ±2 ngày)
   const timeline: ValuationEpsPoint[] = []
 
   for (const pt of pricePoints) {
-    // Tìm PE gần ngày pt.time nhất
-    let pe: number | null = peMap[pt.time] || null
+    const ptYmd = toVnYmdFromPoint(pt)
+    let pe: number | null = peByDate[ptYmd] ?? null
     if (pe == null) {
-      // Tìm trong phạm vi 3 ngày
-      for (let offset = -2; offset <= 2; offset++) {
-        const checkSec = pt.time + offset * 86400
-        if (peMap[checkSec]) {
-          pe = peMap[checkSec]
+      for (const offset of [-1, 1, -2, 2]) {
+        const neighbor = peByDate[shiftYmd(ptYmd, offset)]
+        if (neighbor != null) {
+          pe = neighbor
           break
         }
       }
@@ -95,11 +115,11 @@ export async function getValuationEpsData(
     let epsVal: number | null = null
     if (pe != null && pe > 0) {
       epsVal = Math.round(pt.close / pe)
-    } else {
+    } else if (latestEps != null) {
       epsVal = latestEps
     }
 
-    const fairPrice = epsVal != null ? Math.round(epsVal * medianPe) : null
+    const fairPrice = epsVal != null && medianPe > 0 ? Math.round(epsVal * medianPe) : null
 
     timeline.push({
       date: pt.date,
@@ -113,8 +133,8 @@ export async function getValuationEpsData(
 
   // 3. Thông số hiện tại
   const latestPt = timeline[timeline.length - 1]
-  const currentPe = latestPt?.pe || (latestEps > 0 ? parseFloat((currentPrice / latestEps).toFixed(2)) : null)
-  const fairValuePe = latestEps > 0 ? Math.round(latestEps * medianPe) : null
+  const currentPe = latestPt?.pe ?? (latestEps != null && latestEps > 0 ? parseFloat((currentPrice / latestEps).toFixed(2)) : null)
+  const fairValuePe = latestEps != null && latestEps > 0 && medianPe > 0 ? Math.round(latestEps * medianPe) : null
   const peDiffPercent =
     currentPe != null && medianPe > 0
       ? parseFloat((((currentPe - medianPe) / medianPe) * 100).toFixed(1))

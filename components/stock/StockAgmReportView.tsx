@@ -134,7 +134,10 @@ export function StockAgmReportView({
   }, [ticker, agmData?.year])
 
   useEffect(() => {
-    if (agmData && agmData.year === selectedYear) {
+    const initialMatchesAuth =
+      (!isLoggedIn || Boolean(agmData?.sections?.some((s) => s.hasContent && s.contentHtml && s.contentHtml.length > 400))) &&
+      (!isVip || agmData?.ktplRate !== undefined)
+    if (retryTick === 0 && agmData && agmData.year === selectedYear && initialMatchesAuth) {
       setData(agmData)
       setTickers(availableTickers)
       setFetchError(null)
@@ -184,7 +187,7 @@ export function StockAgmReportView({
       })
 
     return () => controller.abort()
-  }, [agmData, availableTickers, ticker, selectedYear, retryTick, isLoggedIn])
+  }, [agmData, availableTickers, ticker, selectedYear, retryTick, isLoggedIn, isVip])
 
   const filteredTickers = useMemo(() => {
     if (!tickerSearch.trim()) return tickers
@@ -682,7 +685,7 @@ export function StockAgmReportView({
       </div>
 
       {/* ── 3. SECTION TABS BAR (TƯƠNG THÍCH MỌI MÀN HÌNH TỪ LAPTOP ĐẾN DESKTOP) ── */}
-      <div className="sticky top-14 sm:top-16 z-20 relative group">
+      <div className="sticky top-14 sm:top-16 z-20 group">
         {canScrollLeft && (
           <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-card via-card/95 to-transparent rounded-l-2xl">
             <button

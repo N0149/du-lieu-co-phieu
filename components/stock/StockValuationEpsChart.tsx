@@ -34,19 +34,28 @@ export function StockValuationEpsChart({ symbol, initialData }: StockValuationEp
       return
     }
 
+    const controller = new AbortController()
+    setData(null)
     setLoading(true)
-    fetch(`/api/stock/${encodeURIComponent(symbol)}/valuation-eps?years=5`)
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/valuation-eps?years=5`, {
+      signal: controller.signal,
+    })
       .then((res) => {
         if (!res.ok) throw new Error('Không có dữ liệu')
         return res.json()
       })
       .then((d) => {
+        if (controller.signal.aborted) return
         setData(d)
         setLoading(false)
       })
-      .catch(() => {
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
+        setData(null)
         setLoading(false)
       })
+
+    return () => controller.abort()
   }, [symbol, initialData])
 
   // Lọc theo timeframe - GIỮ NGUYÊN 100% ĐỘ PHÂN GIẢI DỮ LIỆU NHỜ CANVAS
@@ -206,39 +215,51 @@ export function StockValuationEpsChart({ symbol, initialData }: StockValuationEp
           <div className="text-lg sm:text-xl font-black font-mono text-foreground">
             {fmtPrice(fairValuePe)}
           </div>
-          <div className="text-[11px] text-muted-foreground">Theo P/E trung vị ({medianPe}x)</div>
+          <div className="text-[11px] text-muted-foreground">
+            Theo P/E trung vị ({medianPe > 0 ? `${medianPe}x` : '—'})
+          </div>
         </div>
 
         <div
           className={cn(
             'rounded-xl border p-3 sm:p-4 space-y-1',
-            isCheap ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-rose-500/30 bg-rose-500/5'
+            peDiffPercent == null
+              ? 'border-border/70 bg-muted/30'
+              : isCheap
+                ? 'border-emerald-500/30 bg-emerald-500/5'
+                : 'border-rose-500/30 bg-rose-500/5'
           )}
         >
           <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-            {isCheap ? <TrendingDown className="size-3.5 text-emerald-500" /> : <TrendingUp className="size-3.5 text-rose-500" />}
-            <span>P/E Hiện Tại ({currentPe}x)</span>
+            {peDiffPercent != null ? (
+              isCheap ? <TrendingDown className="size-3.5 text-emerald-500" /> : <TrendingUp className="size-3.5 text-rose-500" />
+            ) : null}
+            <span>P/E Hiện Tại ({currentPe != null ? `${currentPe}x` : '—'})</span>
           </div>
           <div
             className={cn(
               'text-lg sm:text-xl font-black font-mono',
-              isCheap ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'
+              peDiffPercent == null
+                ? 'text-muted-foreground'
+                : isCheap
+                  ? 'text-emerald-500 dark:text-emerald-400'
+                  : 'text-rose-500 dark:text-rose-400'
             )}
           >
             {peDiffPercent != null ? `${peDiffPercent <= 0 ? '' : '+'}${peDiffPercent}%` : '—'}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            {isCheap ? 'Đang rẻ hơn trung vị lịch sử' : 'Cao hơn mức trung vị lịch sử'}
+            {peDiffPercent == null
+              ? 'Chưa đủ dữ liệu định giá P/E'
+              : isCheap
+                ? 'Đang rẻ hơn trung vị lịch sử'
+                : 'Cao hơn mức trung vị lịch sử'}
           </div>
         </div>
       </div>
 
       {/* ── BIỂU ĐỒ LIGHTWEIGHT CHARTS (CANVAS GPU) ── */}
-      <div
-        className="w-full pt-2 cursor-pointer group"
-        onClick={() => setIsExpanded(true)}
-        title="Bấm vào để phóng lớn biểu đồ"
-      >
+      <div className="w-full pt-2">
         {renderChart(340)}
       </div>
 
@@ -265,7 +286,7 @@ export function StockValuationEpsChart({ symbol, initialData }: StockValuationEp
           subtitle={`So sánh biến động thị giá với Định giá hợp lý P/E trung vị (${timeframe}) · Chuỗi dữ liệu ${filteredTimeline.length} phiên`}
           badge={
             <span className="rounded-md bg-primary/10 border border-primary/20 px-2.5 py-1 text-xs font-bold text-primary font-mono">
-              P/E: {currentPe}x (Trung vị: {medianPe}x)
+              P/E: {currentPe != null ? `${currentPe}x` : '—'} (Trung vị: {medianPe > 0 ? `${medianPe}x` : '—'})
             </span>
           }
           headerExtra={

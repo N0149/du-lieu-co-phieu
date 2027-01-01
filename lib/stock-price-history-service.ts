@@ -38,7 +38,7 @@ export interface StockPriceHistoryPayload {
 }
 
 const CACHE_DIR = path.join(process.cwd(), 'data', 'price_history')
-const MEMORY_HISTORY_CACHE = new Map<string, { data: StockPriceHistoryPayload; expiresAt: number }>()
+const MEMORY_HISTORY_CACHE = new Map<string, { data: StockPriceHistoryPayload; years: number; expiresAt: number }>()
 const LIVE_REFRESH_FAIL_COOLDOWN = new Map<string, number>()
 const MEMORY_CACHE_TTL_MS = 10 * 60 * 1000 // 10 phút RAM cache
 const FAIL_COOLDOWN_MS = 3 * 60 * 1000 // 3 phút cooldown khi API ngoài lỗi
@@ -190,21 +190,22 @@ export function buildUnifiedQuoteFromCandles(
 
 function formatDDMMYYYY(sec: number): string {
   if (!sec || isNaN(sec)) return ''
-  const d = new Date(sec * 1000)
+  // Luôn quy đổi theo giờ Việt Nam (UTC+7) để tránh lệch lùi 1 ngày trên VPS chạy UTC
+  const d = new Date(sec * 1000 + 7 * 3600 * 1000)
   if (isNaN(d.getTime())) return ''
-  const day = String(d.getDate()).padStart(2, '0')
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const year = d.getFullYear()
+  const day = String(d.getUTCDate()).padStart(2, '0')
+  const month = String(d.getUTCMonth() + 1).padStart(2, '0')
+  const year = d.getUTCFullYear()
   return `${day}/${month}/${year}`
 }
 
 function formatYYYYMMDD(sec: number): string {
   if (!sec || isNaN(sec)) return ''
-  const d = new Date(sec * 1000)
+  const d = new Date(sec * 1000 + 7 * 3600 * 1000)
   if (isNaN(d.getTime())) return ''
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
+  const year = d.getUTCFullYear()
+  const month = String(d.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(d.getUTCDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
 
@@ -348,9 +349,9 @@ export async function getStockPriceHistory(
   const forceRefreshIfStale = options?.forceRefreshIfStale ?? false
   const now = Date.now()
 
-  // 0. Kiểm tra RAM cache nóng (đã đồng bộ trong 10 phút gần nhất)
+  // 0. Kiểm tra RAM cache nóng (chỉ tái sử dụng nếu phạm vi years >= years yêu cầu)
   const memCached = MEMORY_HISTORY_CACHE.get(sym)
-  if (memCached && memCached.expiresAt > now) {
+  if (memCached && memCached.expiresAt > now && memCached.years >= years) {
     return memCached.data
   }
 
@@ -404,7 +405,7 @@ export async function getStockPriceHistory(
           const inFailCooldown = (LIVE_REFRESH_FAIL_COOLDOWN.get(sym) || 0) > now
           // Nếu không yêu cầu làm mới, hoặc dữ liệu đã là phiên mới nhất, hoặc đang trong cooldown lỗi -> trả ngay 0ms
           if (!forceRefreshIfStale || !isStale || inFailCooldown) {
-            MEMORY_HISTORY_CACHE.set(sym, { data: cachedPayload, expiresAt: now + MEMORY_CACHE_TTL_MS })
+            MEMORY_HISTORY_CACHE.set(sym, { data: cachedPayload, years, expiresAt: now + MEMORY_CACHE_TTL_MS })
             return cachedPayload
           }
         }
@@ -463,7 +464,7 @@ export async function getStockPriceHistory(
           points,
         }
 
-        MEMORY_HISTORY_CACHE.set(sym, { data: payload, expiresAt: now + MEMORY_CACHE_TTL_MS })
+        MEMORY_HISTORY_CACHE.set(sym, { data: payload, years, expiresAt: now + MEMORY_CACHE_TTL_MS })
         try {
           fs.writeFileSync(cacheFile, JSON.stringify(payload), 'utf-8')
         } catch {}
@@ -521,7 +522,7 @@ export async function getStockPriceHistory(
           points,
         }
 
-        MEMORY_HISTORY_CACHE.set(sym, { data: payload, expiresAt: now + MEMORY_CACHE_TTL_MS })
+        MEMORY_HISTORY_CACHE.set(sym, { data: payload, years, expiresAt: now + MEMORY_CACHE_TTL_MS })
         try {
           fs.writeFileSync(cacheFile, JSON.stringify(payload), 'utf-8')
         } catch {}

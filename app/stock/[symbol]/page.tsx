@@ -14,7 +14,7 @@ import { getStockEvaluation } from '@/lib/stock-evaluation-service'
 import { getCompanyFullProfile } from '@/lib/company-profile-service'
 import { getFinancialChartData } from '@/lib/financial-charts-service'
 import { getDividendHistory } from '@/lib/dividend-history-service'
-import { getAvailableAgmTickers } from '@/lib/agm-service'
+import { getAgmKtpl, getAvailableAgmTickers } from '@/lib/agm-service'
 import { getAvailableBctcTickers, hasBctcReportForPeriod } from '@/lib/bctc-service'
 import { getAvailableBctnTickers } from '@/lib/bctn-service'
 import { getFinancialStatements } from '@/lib/financial-statements-db'
@@ -87,6 +87,7 @@ export default async function StockDetailPage({
   const { symbol } = await params
   const ticker = symbol.toUpperCase().trim()
 
+  const hasBctcQ4 = hasBctcReportForPeriod(ticker, 'Quy_4_2026')
   const hasBctcQ3 = hasBctcReportForPeriod(ticker, 'Quy_3_2026')
   const hasBctcBanNien = hasBctcReportForPeriod(ticker, 'Ban_Nien_2026')
   const hasBctc2025 = hasBctcReportForPeriod(ticker, 'BCTC_2025')
@@ -97,6 +98,29 @@ export default async function StockDetailPage({
   if (!manifestItem) {
     notFound()
   }
+
+  // Chọn top 6 đối thủ cùng ngành theo vốn hóa (nhẹ < 1KB HTML) để nút "So sánh" tự động điền 2 mã đầu ngành
+  const sameSectorPeers = allStocks
+    .filter(
+      (s) =>
+        s.t.toUpperCase() !== ticker &&
+        ((manifestItem.s && s.s === manifestItem.s) ||
+          (!manifestItem.s && manifestItem.s2 && s.s2 === manifestItem.s2))
+    )
+    .sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0))
+    .slice(0, 6)
+  const relatedStocks =
+    sameSectorPeers.length >= 2
+      ? sameSectorPeers
+      : allStocks
+          .filter(
+            (s) =>
+              s.t.toUpperCase() !== ticker &&
+              manifestItem.s2 &&
+              s.s2 === manifestItem.s2
+          )
+          .sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0))
+          .slice(0, 6)
 
   // Nạp song song dữ liệu cốt lõi cho bản ISR chuẩn (tab Tổng quan);
   // Các tab chuyên sâu (BCTC văn bản, ĐHĐCĐ, BCTN, Tin tức, Biểu đồ 10 cụm) được nạp on-demand qua API phía Client.
@@ -130,7 +154,75 @@ export default async function StockDetailPage({
     notFound()
   }
 
-  // Chỉ tải fallback chuỗi biểu đồ năm khi stockData.financials đang rỗng (tránh đọc thừa JSON/R2 trên mọi SSR)
+  // Tính sẵn bộ dữ liệu tóm tắt KQKD & CĐKT (~6 KB) cho Tab Tổng quan ngay trên Server
+  // để không cần nhúng 95 KB BCTC đầy đủ 34 quý + 16 năm vào HTML của trang /stock/[symbol]
+  const qDates = financialStatementsQuarter?.fiscalDates || []
+  const aDates = financialStatementsAnnual?.fiscalDates || []
+  const latestQYear = qDates.length > 0 ? parseInt(qDates[qDates.length - 1].slice(0, 4), 10) : 0
+  const latestAYear = aDates.length > 0 ? parseInt(aDates[aDates.length - 1].slice(0, 4), 10) : 0
+  const defaultAnnual =
+    aDates.length > 0 &&
+    (qDates.length === 0 ||
+      latestAYear > latestQYear ||
+      (qDates.length <= 4 && aDates.length >= 4 && latestAYear >= latestQYear))
+
+  const incomeAnnual = buildIncomeOverviewDataset(financialStatementsAnnual, 'annual')
+  const balanceAnnual = buildBalanceOverviewDataset(financialStatementsAnnual, 'annual')
+
+  const precomputedOverview: PrecomputedFinancialOverview | null =
+    qDates.length > 0 || aDates.length > 0
+      ? {
+          defaultAnnual,
+          hasQuarter: qDates.length > 0,
+          hasAnnual: aDates.length > 0,
+          incomeQuarter: buildIncomeOverviewDataset(financialStatementsQuarter, 'quarter'),
+          incomeAnnual,
+          balanceQuarter: buildBalanceOverviewDataset(financialStatementsQuarter, 'quarter'),
+          balanceAnnual,
+        }
+      : null
+
+  // Tận dụng ngay BCTC năm đã nạp từ SQLite (0ms, không đọc thừa JSON/R2 trên mọi SSR)
+  if ((!stockData.financials || stockData.financials.length === 0) && incomeAnnual && incomeAnnual.allDates.length > 0) {
+    const revSeries = incomeAnnual.tableRows.find((row) => row.key === 'rev')?.allValues || []
+    const profSeries = incomeAnnual.tableRows.find((row) => row.key === 'pat')?.allValues || []
+    const assetSeries = balanceAnnual?.tableRows.find((row) => row.key === 'assets')?.allValues || []
+    const equitySeries = balanceAnnual?.tableRows.find((row) => row.key === 'equity')?.allValues || []
+    const balDateIdx = new Map<string, number>()
+    ;(balanceAnnual?.allDates || []).forEach((d, idx) => balDateIdx.set(d.slice(0, 4), idx))
+
+    stockData.financials = incomeAnnual.allDates
+      .map((dStr, idx) => {
+        const yr = parseInt(dStr.slice(0, 4), 10)
+        if (!Number.isFinite(yr)) return null
+        const bIdx = balDateIdx.get(String(yr))
+        const r = revSeries[idx] != null ? Math.round(revSeries[idx]!) : null
+        const p = profSeries[idx] != null ? Math.round(profSeries[idx]!) : null
+        const net_margin = r && p != null && r > 0 ? Math.round((p / r) * 1000) / 10 : null
+        return {
+          year: yr,
+          revenue: r,
+          profit: p,
+          assets: bIdx != null && assetSeries[bIdx] != null ? Math.round(assetSeries[bIdx]!) : null,
+          equity: bIdx != null && equitySeries[bIdx] != null ? Math.round(equitySeries[bIdx]!) : null,
+          liabilities: null,
+          eps: null,
+          bvps: null,
+          roe: null,
+          roa: null,
+          gross_margin: null,
+          net_margin,
+          revenue_growth: null,
+          npat_growth: null,
+          current_ratio: null,
+          debt_to_equity: null,
+          dividend: null,
+        }
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+  }
+
+  // Fallback cuối sang financial_charts chỉ khi SQLite không có BCTC năm
   if (!stockData.financials || stockData.financials.length === 0) {
     const financialChartAnnual = await getFinancialChartData(ticker, 'annual')
     if (financialChartAnnual?.newFiscalDateYear) {
@@ -161,10 +253,6 @@ export default async function StockDetailPage({
           npat_growth: null,
           current_ratio: null,
           debt_to_equity: null,
-          operating_cash_flow: null,
-          investing_cash_flow: null,
-          financing_cash_flow: null,
-          free_cash_flow: null,
           dividend: null,
         }
       })
@@ -172,13 +260,20 @@ export default async function StockDetailPage({
   }
 
   // Lấy các bài báo cáo phân tích thực tế của mã từ kho dữ liệu và làm sạch dữ liệu VIP khỏi HTML ISR công khai
-  // (Hội viên VIP sẽ tự động nạp điểm số, giá mục tiêu & ktplRate qua /api/stock/[symbol]/vip-meta trong ~1ms)
+  // (Chỉ giữ cờ boolean teaser để hiện nút mời nâng cấp VIP; Hội viên VIP nạp giá trị thật qua /vip-meta trong ~1ms)
   const rawReports = getReportsForTicker(ticker)
   const companyReportsCount = getCompanyReportCountForSymbol(ticker)
+  const hasKtplData =
+    getAgmKtpl(ticker) != null ||
+    rawReports.some((r) => r.bonusWelfareRate != null)
   const publicReports = rawReports.map((r) => ({
     ...r,
     title: sanitizeReportTitleForPublic(r.title),
     summary: sanitizeReportSummaryForPublic(r.summary, r.ticker || ticker),
+    hasVipScore: r.score != null,
+    hasVipRecommendation: Boolean(r.recommendation),
+    hasVipTargetPrice: r.targetPrice != null && r.targetPrice > 0,
+    hasVipUpside: r.upside != null,
     score: null,
     classification: null,
     targetPrice: null,
@@ -187,31 +282,6 @@ export default async function StockDetailPage({
     recommendation: null,
     bonusWelfareRate: null,
   }))
-
-  // Tính sẵn bộ dữ liệu tóm tắt KQKD & CĐKT (~6 KB) cho Tab Tổng quan ngay trên Server
-  // để không cần nhúng 95 KB BCTC đầy đủ 34 quý + 16 năm vào HTML của trang /stock/[symbol]
-  const qDates = financialStatementsQuarter?.fiscalDates || []
-  const aDates = financialStatementsAnnual?.fiscalDates || []
-  const latestQYear = qDates.length > 0 ? parseInt(qDates[qDates.length - 1].slice(0, 4), 10) : 0
-  const latestAYear = aDates.length > 0 ? parseInt(aDates[aDates.length - 1].slice(0, 4), 10) : 0
-  const defaultAnnual =
-    aDates.length > 0 &&
-    (qDates.length === 0 ||
-      latestAYear > latestQYear ||
-      (qDates.length <= 4 && aDates.length >= 4 && latestAYear >= latestQYear))
-
-  const precomputedOverview: PrecomputedFinancialOverview | null =
-    qDates.length > 0 || aDates.length > 0
-      ? {
-          defaultAnnual,
-          hasQuarter: qDates.length > 0,
-          hasAnnual: aDates.length > 0,
-          incomeQuarter: buildIncomeOverviewDataset(financialStatementsQuarter, 'quarter'),
-          incomeAnnual: buildIncomeOverviewDataset(financialStatementsAnnual, 'annual'),
-          balanceQuarter: buildBalanceOverviewDataset(financialStatementsQuarter, 'quarter'),
-          balanceAnnual: buildBalanceOverviewDataset(financialStatementsAnnual, 'annual'),
-        }
-      : null
 
   // Đọc dữ liệu chi tiết BCTC cục bộ áp dụng cho TẤT CẢ các mã cổ phiếu
   const detailedSnapshot = getLocalFinancialSnapshot(
@@ -289,7 +359,7 @@ export default async function StockDetailPage({
           <StockDetailView
             key={ticker}
             stockData={stockData}
-            relatedStocks={[]}
+            relatedStocks={relatedStocks}
             icbHierarchy={null}
             reports={publicReports}
             detailedSnapshot={detailedSnapshot}
@@ -321,10 +391,12 @@ export default async function StockDetailPage({
             availableBctcTickers={availableBctcTickers}
             bctnData={null}
             availableBctnTickers={availableBctnTickers}
+            hasBctcQ4={hasBctcQ4}
             hasBctcQ3={hasBctcQ3}
             hasBctcBanNien={hasBctcBanNien}
             hasBctc2025={hasBctc2025}
             ktplRate={null}
+            hasKtplData={hasKtplData}
             articlesData={null}
             initialTab="overview"
             companyWebsiteMeta={companyWebsiteMeta}

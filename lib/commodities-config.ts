@@ -78,6 +78,7 @@ export interface CommodityDefinition {
   exchange: string
   sourceType: 'yahoo' | 'eastmoney' | '24hmoney' | 'freight'
   sourceKey: string
+  frequency?: 'daily' | 'weekly'
   beneficiaryStocks: string[]
   costPressureStocks: string[]
   impactNote: string
@@ -288,7 +289,7 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     sourceType: 'eastmoney',
     sourceKey: '115.URM',
     beneficiaryStocks: ['DPM', 'DCM', 'BFC', 'LAS'],
-    costPressureStocks: ['PAN', 'LTG'],
+    costPressureStocks: ['PAN'],
     impactNote: 'Chuẩn giá phân đạm giao dịch hàng ngày tại Châu Á — đồng biến mạnh với giá bán & LNST của DPM, DCM.',
     featuredOnMarket: true,
   },
@@ -319,7 +320,7 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     sourceType: 'eastmoney',
     sourceKey: '114.vm',
     beneficiaryStocks: [],
-    costPressureStocks: ['BMP', 'NTP', 'DAG'],
+    costPressureStocks: ['BMP', 'NTP'],
     impactNote: 'Hạt nhựa PVC chiếm ~65–70% giá vốn ống nhựa xây dựng; PVC giảm giá giúp BMP và NTP mở rộng biên gộp mạnh mẽ.',
   },
   {
@@ -382,8 +383,8 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     sourceType: 'yahoo',
     sourceKey: 'HG=F',
     beneficiaryStocks: ['KSV', 'MSR'],
-    costPressureStocks: ['CAV', 'GEE', 'PC1'],
-    impactNote: 'Chỉ báo sức khỏe kinh tế toàn cầu; đồng tăng giúp KSV hưởng lợi nhưng tăng giá vốn dây cáp điện (GEE, CAV).',
+    costPressureStocks: ['GEE', 'PC1'],
+    impactNote: 'Chỉ báo sức khỏe kinh tế toàn cầu; đồng tăng giúp KSV hưởng lợi nhưng tăng giá vốn dây cáp điện (GEE, PC1).',
     featuredOnMarket: true,
   },
   {
@@ -521,8 +522,8 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     sourceType: 'eastmoney',
     sourceKey: '114.pm',
     beneficiaryStocks: [],
-    costPressureStocks: ['KDC', 'VOC', 'MCH', 'VNM'],
-    impactNote: 'Nguyên liệu đầu vào lớn nhất của dầu ăn đóng chai (KDC, VOC) và mì ăn liền/bánh kẹo (MCH).',
+    costPressureStocks: ['KDC', 'MCH', 'VNM'],
+    impactNote: 'Nguyên liệu đầu vào lớn nhất của dầu ăn đóng chai (KDC) và mì ăn liền/bánh kẹo (MCH).',
   },
   {
     id: 'milk_class3',
@@ -566,7 +567,7 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     sourceType: 'yahoo',
     sourceKey: 'CC=F',
     beneficiaryStocks: ['PAN'],
-    costPressureStocks: ['KDC', 'BBC', 'QNS'],
+    costPressureStocks: ['KDC', 'QNS'],
     impactNote: 'Nguyên liệu đầu vào ngành bánh kẹo & thực phẩm chế biến; biến động mạnh theo thời tiết Tây Phi.',
   },
   {
@@ -580,7 +581,7 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     exchange: 'CBOT',
     sourceType: 'yahoo',
     sourceKey: 'ZR=F',
-    beneficiaryStocks: ['PAN', 'LTG', 'AFX', 'VSF'],
+    beneficiaryStocks: ['PAN', 'AFX', 'VSF'],
     costPressureStocks: ['SAB', 'BHN'],
     impactNote: 'Chỉ báo xu hướng giá lương thực & xuất khẩu gạo của các doanh nghiệp lúa gạo Việt Nam.',
   },
@@ -640,9 +641,9 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     exchange: 'CBOT',
     sourceType: 'yahoo',
     sourceKey: 'ZL=F',
-    beneficiaryStocks: ['KDC', 'VOC', 'TAC'],
-    costPressureStocks: ['MCH', 'VNM'],
-    impactNote: 'Nguyên liệu đầu vào cốt lõi của ngành dầu ăn tinh luyện (KDC, VOC) và mì ăn liền/thực phẩm đóng gói.',
+    beneficiaryStocks: [],
+    costPressureStocks: ['KDC', 'MCH', 'VNM'],
+    impactNote: 'Nguyên liệu đầu vào cốt lõi của ngành dầu ăn tinh luyện (KDC) và mì ăn liền/thực phẩm đóng gói (MCH, VNM).',
   },
   {
     id: 'wheat',
@@ -842,9 +843,10 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     exchange: 'Drewry',
     sourceType: 'freight',
     sourceKey: 'WCI',
+    frequency: 'weekly',
     beneficiaryStocks: ['HAH', 'GMD', 'VSC', 'PHP'],
     costPressureStocks: ['VHC', 'TNG', 'PTB', 'ANV'],
-    impactNote: 'Chỉ số cước container 40ft toàn cầu; tăng mạnh mở rộng biên gộp đội tàu container HAH và cảng biển GMD, VSC.',
+    impactNote: 'Chỉ số cước container 40ft toàn cầu (cập nhật tuần); tăng mạnh mở rộng biên gộp đội tàu container HAH và cảng biển GMD, VSC.',
     featuredOnMarket: true,
   },
   {
@@ -858,9 +860,10 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     exchange: 'Baltic Exchange',
     sourceType: 'freight',
     sourceKey: 'BDI',
+    frequency: 'weekly',
     beneficiaryStocks: ['VOS', 'VNA', 'VST', 'MVN'],
     costPressureStocks: ['HPG'],
-    impactNote: 'Đo cước thuê tàu chở than, quặng sắt, ngũ cốc; đồng biến mạnh với lợi nhuận đội tàu hàng khô VOS, VNA.',
+    impactNote: 'Đo cước thuê tàu chở than, quặng sắt, ngũ cốc (chuỗi tuần); đồng biến mạnh với lợi nhuận đội tàu hàng khô VOS, VNA.',
   },
   {
     id: 'freight_bdti',
@@ -873,9 +876,10 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     exchange: 'Baltic Exchange',
     sourceType: 'freight',
     sourceKey: 'BDTI',
+    frequency: 'weekly',
     beneficiaryStocks: ['PVT', 'VTO', 'VIP', 'PVP'],
     costPressureStocks: [],
-    impactNote: 'Đo giá cước vận chuyển dầu thô toàn cầu — động lực giá cước định hạn đội tàu dầu PVT, PVP, VIP.',
+    impactNote: 'Đo giá cước vận chuyển dầu thô toàn cầu (chuỗi tuần) — động lực giá cước định hạn đội tàu dầu PVT, PVP, VIP.',
   },
   {
     id: 'freight_bcti',
@@ -888,9 +892,10 @@ export const COMMODITY_DEFINITIONS: CommodityDefinition[] = [
     exchange: 'Baltic Exchange',
     sourceType: 'freight',
     sourceKey: 'BCTI',
+    frequency: 'weekly',
     beneficiaryStocks: ['PVT', 'PVP', 'VIP', 'VTO'],
     costPressureStocks: [],
-    impactNote: 'Đo cước vận tải xăng dầu thành phẩm và hóa chất nhẹ, tác động trực tiếp doanh thu mảng tàu hóa chất/dầu sạch PVT.',
+    impactNote: 'Đo cước vận tải xăng dầu thành phẩm và hóa chất nhẹ (chuỗi tuần), tác động trực tiếp doanh thu mảng tàu hóa chất/dầu sạch PVT.',
   },
 ]
 
@@ -927,6 +932,7 @@ export interface CommoditySnapshotItem {
   unit: string
   exchange: string
   sourceType: 'yahoo' | 'eastmoney' | '24hmoney' | 'freight'
+  frequency?: 'daily' | 'weekly'
   price: number | null
   prevClose: number | null
   change1d: number | null
@@ -966,6 +972,9 @@ export interface CommodityOverlaySeries {
     pctFromStart: number
   }>
   changePercent: number
+  firstDate?: string
+  lastDate?: string
+  source?: 'local' | 'live'
 }
 
 export interface CommodityHistoryPayload {
@@ -975,6 +984,7 @@ export interface CommodityHistoryPayload {
   unit: string
   category?: CommodityCategory
   exchange?: string
+  frequency?: 'daily' | 'weekly'
   beneficiaryStocks?: string[]
   costPressureStocks?: string[]
   impactNote?: string
@@ -988,4 +998,5 @@ export interface CommodityHistoryPayload {
   lastDate: string
   points: CommodityHistoryPoint[]
   overlay?: CommodityOverlaySeries | null
+  overlayError?: string | null
 }

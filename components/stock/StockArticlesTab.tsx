@@ -988,13 +988,16 @@ export function StockArticlesTab({
       {selectedArticle && (() => {
         const currentEng = engagements[selectedArticle.id] || {
           articleId: selectedArticle.id,
-          likesCount: 0,
-          commentsCount: 0,
+          likesCount: selectedArticle.engagement?.likes ?? 0,
+          commentsCount: selectedArticle.engagement?.comments ?? 0,
           isLiked: false,
         }
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in-50 duration-150">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in-50 duration-150"
+            onClick={() => setSelectedArticle(null)}
+          >
             <div
               className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
               onClick={(e) => e.stopPropagation()}

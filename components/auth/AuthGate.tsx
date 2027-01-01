@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Lock, Sparkles, CheckCircle2, ArrowRight, Crown } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
@@ -61,13 +62,27 @@ export function AuthGate({
   requiredTier = 'member',
   className,
 }: AuthGateProps) {
+  const router = useRouter()
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [vipModalOpen, setVipModalOpen] = useState(false)
+  const hasRefreshedRef = useRef(false)
 
   // Trạng thái xác thực và quyền VIP
   const isAuthenticated = Boolean(serverIsLoggedIn) || clientIsLoggedIn
   const isEffectiveVip = Boolean(serverIsVip) || clientIsVip
+
+  // Đồng bộ dữ liệu Server Component khi client đã xác thực/nâng VIP nhưng SSR trước đó chỉ trả preview
+  const needsServerRefresh =
+    (requiredTier === 'vip' && !serverIsVip && clientIsVip) ||
+    (requiredTier === 'member' && !serverIsLoggedIn && clientIsLoggedIn)
+
+  useEffect(() => {
+    if (needsServerRefresh && !hasRefreshedRef.current) {
+      hasRefreshedRef.current = true
+      router.refresh()
+    }
+  }, [needsServerRefresh, router])
 
   // 1. Kiểm tra điều kiện mở khóa hoàn toàn
   if (requiredTier === 'vip') {
@@ -251,11 +266,11 @@ export function AuthGate({
     }
 
     // Chế độ 3: Blur Mờ dần VIP (Mặc định cho các bài báo cáo, bảng biểu dài)
-    const heightStyle = typeof blurHeight === 'number' ? `${blurHeight}px` : blurHeight
+    const heightStyle = typeof blurHeight === 'number' ? `${Math.max(blurHeight, 440)}px` : blurHeight
 
     return (
       <>
-        <div className={cn('relative overflow-hidden rounded-2xl', className)}>
+        <div className={cn('relative overflow-hidden rounded-2xl min-h-[440px]', className)}>
           {/* Vùng xem trước bị mờ */}
           <div
             style={{ maxHeight: heightStyle }}
@@ -266,8 +281,8 @@ export function AuthGate({
           </div>
 
           {/* Lớp phủ Gradient Mờ Dần & Hộp Nâng cấp VIP */}
-          <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-b from-transparent via-[#141318]/85 to-[#121117] backdrop-blur-[2px]">
-            <div className="px-4 pb-6 pt-10 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#141318]/40 via-[#141318]/85 to-[#121117] backdrop-blur-[2px] py-6">
+            <div className="w-full px-4 text-center">
               <div className="mx-auto max-w-lg rounded-2xl border border-amber-500/30 bg-[#1a171d]/95 p-5 sm:p-6 shadow-2xl backdrop-blur-md">
                 <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-xl border border-amber-500/40 bg-gradient-to-br from-amber-500/25 to-amber-600/10 text-amber-300 shadow-lg shadow-amber-500/15">
                   <Crown className="size-6 animate-pulse text-amber-300" />
@@ -464,11 +479,11 @@ export function AuthGate({
   }
 
   // Chế độ 3: Blur Mờ dần
-  const heightStyle = typeof blurHeight === 'number' ? `${blurHeight}px` : blurHeight
+  const heightStyle = typeof blurHeight === 'number' ? `${Math.max(blurHeight, 400)}px` : blurHeight
 
   return (
     <>
-      <div className={cn('relative overflow-hidden rounded-2xl', className)}>
+      <div className={cn('relative overflow-hidden rounded-2xl min-h-[400px]', className)}>
         {/* Phần nội dung hiển thị hé lộ (Preview) */}
         <div
           style={{ maxHeight: heightStyle }}
@@ -479,8 +494,8 @@ export function AuthGate({
         </div>
 
         {/* Lớp phủ Gradient Mờ Dần & Kính Frosted */}
-        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-b from-transparent via-[#14171f]/85 to-[#14171f] backdrop-blur-[2px]">
-          <div className="px-4 pb-6 pt-10 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#14171f]/40 via-[#14171f]/85 to-[#14171f] backdrop-blur-[2px] py-6">
+          <div className="w-full px-4 text-center">
             {/* Box Kêu gọi hành động */}
             <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#161a24]/90 p-5 sm:p-6 shadow-2xl backdrop-blur-md">
               <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-md shadow-emerald-500/10">

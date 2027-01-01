@@ -279,6 +279,15 @@ export function StockVesselCallsTable({ calls, ticker, todayIso }: Props) {
             </tbody>
           </table>
         </div>
+      ) : initialCalls.length === 0 ? (
+        <div className="rounded-2xl border border-[#1e2430] bg-[#161a22] p-10 text-center space-y-2">
+          <p className="text-sm font-semibold text-slate-200">
+            Chưa có nhật ký điều động tàu trực tiếp cho {ticker}
+          </p>
+          <p className="text-xs text-slate-400 max-w-lg mx-auto leading-relaxed">
+            Cảng vụ khu vực của {ticker} chưa công bố lịch điều động chi tiết theo từng chuyến theo thời gian thực. Sản lượng tổng hợp theo tháng vẫn được cập nhật đầy đủ ở biểu đồ và bảng YoY phía trên.
+          </p>
+        </div>
       ) : (
         <div className="rounded-2xl border border-[#1e2430] bg-[#161a22] p-10 text-center space-y-3">
           <p className="text-sm text-slate-400">

@@ -20,6 +20,11 @@ export type Report = {
   localSlug?: string | null
   score?: number | null
   classification?: string | null
+  // Cờ boolean nhẹ (không lộ giá trị thật trong HTML ISR) để hiển thị thẻ mời mở khóa VIP
+  hasVipScore?: boolean
+  hasVipRecommendation?: boolean
+  hasVipTargetPrice?: boolean
+  hasVipUpside?: boolean
 }
 
 /**

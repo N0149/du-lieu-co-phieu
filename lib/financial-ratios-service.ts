@@ -2,6 +2,8 @@ import { getLocalFinancialStatements, fetchAndCacheFinancialStatements } from '.
 import { getStockByTicker } from './longlivestock'
 import { fetchStockDetailData } from './longlivestock-server'
 import { getLocalBusinessPlan } from './business-plan-db'
+import { getLocalPriceWeekly, getLocalStockCandles } from './stock-price-history-service'
+import { getStockEvaluation } from './stock-evaluation-service'
 
 export interface RatioItem {
   label: string
@@ -102,9 +104,12 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
     return null
   }
 
-  // 2. Lấy thông tin giá thị trường & kế hoạch
-  const [stockDetail, manifestStock] = await Promise.all([
-    fetchStockDetailData(ticker).catch(() => null),
+  // 2. Lấy thông tin giá thị trường, định giá & kế hoạch
+  const localWeekly = getLocalPriceWeekly(ticker)
+  const localCandles = getLocalStockCandles(ticker)
+  const [stockDetail, evaluationData, manifestStock] = await Promise.all([
+    fetchStockDetailData(ticker, localWeekly).catch(() => null),
+    getStockEvaluation(ticker).catch(() => null),
     Promise.resolve(getStockByTicker(ticker)),
   ])
   const businessPlan = getLocalBusinessPlan(ticker)
@@ -116,7 +121,7 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
   const lastYDate = datesY.length > 0 ? datesY[datesY.length - 1].slice(0, 4) : ''
   const updatedAtPeriod = `${formatQuarterLabel(lastQDate)}${lastYDate ? `, năm ${lastYDate}` : ''}`
 
-  // Row extractors
+  // Row extractors (tách riêng 3 bảng để tránh LCTT đọc nhầm dòng từ KQKD)
   const cdktQ = quarterData.cdkt || []
   const kqkdQ = quarterData.kqkd || []
   const lcttQ = quarterData.lctt || []
@@ -124,25 +129,36 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
   const cdktY = annualData?.cdkt || []
   const kqkdY = annualData?.kqkd || []
 
-  // Helper row finders
+  const rowCdktQ = (name: string) => findRow(cdktQ, name)
+  const rowKqkdQ = (name: string) => findRow(kqkdQ, name)
+  const rowLcttQ = (name: string) => findRow(lcttQ, name)
   const rowQ = (name: string) => findRow(cdktQ, name) || findRow(kqkdQ, name) || findRow(lcttQ, name)
   const rowY = (name: string) => findRow(cdktY, name) || findRow(kqkdY, name)
 
-  // ── 1. DIỄN BIẾN GIÁ ───────────────────────────────────────────
-  const priceWeekly = stockDetail?.price_weekly || []
+  // ── 1. DIỄN BIẾN GIÁ (đồng nhất đơn vị VNĐ) ───────────────────
+  const priceWeekly = stockDetail?.price_weekly || localWeekly || []
   const lastWeekly = priceWeekly.length > 0 ? priceWeekly[priceWeekly.length - 1] : null
-  const currentPrice = stockDetail?.market?.price || (lastWeekly ? lastWeekly.c * 1000 : null) || (manifestStock?.px ? manifestStock.px * 1000 : null)
+  const currentPrice =
+    (evaluationData?.price != null && evaluationData.price > 0 ? evaluationData.price : null) ??
+    (stockDetail?.market?.price != null && stockDetail.market.price > 0 ? Math.round(stockDetail.market.price * 1000) : null) ??
+    (lastWeekly ? Math.round(lastWeekly.c * 1000) : null) ??
+    (manifestStock?.px != null && manifestStock.px > 0 ? Math.round(manifestStock.px * 1000) : null)
 
-  // 15 days volume
-  let avgVol15d = 0
-  if (priceWeekly.length >= 3) {
+  // 15 days volume (ưu tiên từ nến ngày thực tế)
+  let avgVol15d: number | null = null
+  if (localCandles && localCandles.length > 0) {
+    const last15 = localCandles.slice(-15)
+    avgVol15d = Math.round(last15.reduce((acc, p) => acc + (p.volume || 0), 0) / last15.length)
+  } else if (evaluationData?.metrics?.volume10d) {
+    avgVol15d = evaluationData.metrics.volume10d
+  } else if (priceWeekly.length >= 3) {
     const last3Weeks = priceWeekly.slice(-3)
     avgVol15d = Math.round(last3Weeks.reduce((acc, p) => acc + (p.v || 0), 0) / 15)
   }
 
-  // Price changes
-  let chg1d = manifestStock?.w1 ? manifestStock.w1 / 5 : -0.1
-  let chg1w = manifestStock?.w1 ?? -1.1
+  // Price changes (không hardcode số giả -0.1 / -1.1)
+  const chg1d: number | null = evaluationData?.priceChangePct ?? null
+  const chg1w: number | null = manifestStock?.w1 ?? null
   let chg1m: number | null = null
   let chg3m: number | null = null
   let chg6m: number | null = null
@@ -162,13 +178,17 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
     if (firstOfYear) chgYtd = calcYoY(pCurrent, firstOfYear.c)
   }
 
-  // 52W High / Low
-  let high52w = stockDetail?.market?.high_1y || 0
-  let low52w = stockDetail?.market?.low_1y || 0
-  if (!high52w && priceWeekly.length > 0) {
+  // 52W High / Low (VNĐ)
+  let high52w: number | null = stockDetail?.market?.high_1y || null
+  let low52w: number | null = stockDetail?.market?.low_1y || null
+  if (!high52w && localCandles && localCandles.length > 0) {
+    const past252 = localCandles.slice(-252)
+    high52w = Math.round(Math.max(...past252.map((p) => p.high * 1000)))
+    low52w = Math.round(Math.min(...past252.map((p) => p.low * 1000)))
+  } else if (!high52w && priceWeekly.length > 0) {
     const past52 = priceWeekly.slice(-52)
-    high52w = Math.max(...past52.map((p) => p.c * 1000))
-    low52w = Math.min(...past52.map((p) => p.c * 1000))
+    high52w = Math.round(Math.max(...past52.map((p) => p.c * 1000)))
+    low52w = Math.round(Math.min(...past52.map((p) => p.c * 1000)))
   }
 
   const makePctItem = (label: string, val: number | null | undefined): RatioItem => ({
@@ -222,11 +242,11 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
   const valTsKhac = Math.max(0, valTs - (valTien + valDttc + valPt + valTk + valTscd))
 
   // ── 3. BÁO CÁO THU NHẬP (TTM) ──────────────────────────────────
-  const dttQ = rowQ('Doanh thu thuần') || rowQ('Doanh thu bán hàng')
-  const lngQ = rowQ('Lợi nhuận gộp')
-  const lnHdkdQ = rowQ('thuần từ hoạt động kinh doanh') || rowQ('hoạt động kinh doanh')
-  const lnttQ = rowQ('Lợi nhuận trước thuế') || rowQ('trước thuế')
-  const lnstQ = rowQ('Cổ đông của Công ty mẹ') || rowQ('thuần sau thuế') || rowQ('Lợi nhuận sau thuế')
+  const dttQ = rowKqkdQ('Doanh thu thuần') || rowKqkdQ('Doanh thu bán hàng') || rowKqkdQ('Thu nhập lãi thuần')
+  const lngQ = rowKqkdQ('Lợi nhuận gộp')
+  const lnHdkdQ = rowKqkdQ('thuần từ hoạt động kinh doanh') || rowKqkdQ('hoạt động kinh doanh')
+  const lnttQ = rowKqkdQ('Lợi nhuận trước thuế') || rowKqkdQ('trước thuế')
+  const lnstQ = rowKqkdQ('Cổ đông của Công ty mẹ') || rowKqkdQ('thuần sau thuế') || rowKqkdQ('Lợi nhuận sau thuế')
 
   const sum4Q = (arr: number[] | null) => {
     if (!arr || arr.length === 0) return 0
@@ -240,12 +260,16 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
   const valLnttTtm = sum4Q(lnttQ)
   const valLnstTtm = sum4Q(lnstQ)
 
-  // ── 4. LƯU CHUYỂN TIỀN TỆ (TTM) ───────────────────────────────
-  const lcttHdkdQ = rowQ('ròng từ các hoạt động sản xuất kinh doanh') || rowQ('thuần từ hoạt động kinh doanh') || rowQ('hoạt động kinh doanh')
-  const lcttHddtQ = rowQ('thuần từ hoạt động đầu tư') || rowQ('hoạt động đầu tư')
-  const lcttHdtcQ = rowQ('thuần từ hoạt động tài chính') || rowQ('hoạt động tài chính')
-  const lcttTrongKyQ = rowQ('thuần trong kỳ') || rowQ('lưu chuyển tiền trong kỳ')
-  const lcttCuoiKyQ = rowQ('tiền và tương đương tiền cuối kỳ') || rowQ('tiền cuối kỳ')
+  // ── 4. LƯU CHUYỂN TIỀN TỆ (TTM — chỉ đọc từ bảng LCTT) ────────
+  const lcttHdkdQ =
+    rowLcttQ('Lưu chuyển tiền thuần từ hoạt động kinh doanh') ||
+    rowLcttQ('ròng từ các hoạt động sản xuất kinh doanh') ||
+    rowLcttQ('thuần từ hoạt động kinh doanh') ||
+    rowLcttQ('hoạt động kinh doanh')
+  const lcttHddtQ = rowLcttQ('thuần từ hoạt động đầu tư') || rowLcttQ('hoạt động đầu tư')
+  const lcttHdtcQ = rowLcttQ('thuần từ hoạt động tài chính') || rowLcttQ('hoạt động tài chính')
+  const lcttTrongKyQ = rowLcttQ('thuần trong kỳ') || rowLcttQ('lưu chuyển tiền trong kỳ')
+  const lcttCuoiKyQ = rowLcttQ('tiền và tương đương tiền cuối kỳ') || rowLcttQ('tiền cuối kỳ')
 
   const valOcfTtm = sum4Q(lcttHdkdQ)
   const valIcfTtm = sum4Q(lcttHddtQ)
@@ -267,40 +291,77 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
     return calcYoY(r[r.length - 1], r[r.length - 5])
   }
 
-  // ── 7. HOÀN THÀNH KẾ HOẠCH ─────────────────────────────────────
-  let planRev = 0
-  let planPbt = 0
-  let planPat = 0
-  let pctRev = 0
-  let pctPbt = 0
-  let pctPat = 0
+  // ── 7. HOÀN THÀNH KẾ HOẠCH (lấy đúng năm mới nhất) ─────────────
+  let planRev: number | null = null
+  let planPbt: number | null = null
+  let planPat: number | null = null
+  let pctRev: number | null = null
+  let pctPbt: number | null = null
+  let pctPat: number | null = null
 
   if (businessPlan && Array.isArray(businessPlan.data) && businessPlan.data.length > 0) {
-    const latestPlan = businessPlan.data[businessPlan.data.length - 1]
-    planRev = latestPlan.isa3 || 0
-    planPbt = latestPlan.isa16 || 0
-    planPat = latestPlan.isa22 || 0
+    const sortedPlans = [...businessPlan.data].sort((a, b) => (b.year || 0) - (a.year || 0))
+    const latestPlan = sortedPlans[0]
+    planRev = latestPlan.isa3 ?? null
+    planPbt = latestPlan.isa16 ?? null
+    planPat = latestPlan.isa22 ?? null
 
-    // Sum recent quarters of current year
-    if (planRev > 0) pctRev = (valDttTtm / planRev) * 100
-    if (planPbt > 0) pctPbt = (valLnttTtm / planPbt) * 100
-    if (planPat > 0) pctPat = (valLnstTtm / planPat) * 100
+    if (planRev && planRev > 0) pctRev = (valDttTtm / planRev) * 100
+    if (planPbt && planPbt > 0) pctPbt = (valLnttTtm / planPbt) * 100
+    if (planPat && planPat > 0) pctPat = (valLnstTtm / planPat) * 100
   }
 
-  // ── 8. ĐỊNH GIÁ (VALUATION) ────────────────────────────────────
-  const sharesCount = stockDetail?.market?.shares_m ? stockDetail.market.shares_m * 1e6 : 1
-  const marketCapBillion = stockDetail?.market?.market_cap_ty || ((currentPrice || 0) * sharesCount) / 1e9
+  // ── 8. ĐỊNH GIÁ (VALUATION — dùng đúng số CP lưu hành thực tế) ──
+  const marketCapBillion =
+    (evaluationData?.metrics?.marketCap && evaluationData.metrics.marketCap > 0
+      ? evaluationData.metrics.marketCap
+      : null) ??
+    (stockDetail?.market?.market_cap_ty && stockDetail.market.market_cap_ty > 0
+      ? stockDetail.market.market_cap_ty
+      : null) ??
+    (manifestStock?.cap && manifestStock.cap > 0 ? manifestStock.cap : null) ??
+    0
+
+  const sharesCount =
+    (evaluationData?.metrics?.sharesOut && evaluationData.metrics.sharesOut > 0
+      ? evaluationData.metrics.sharesOut
+      : null) ??
+    (stockDetail?.market?.shares_m && stockDetail.market.shares_m > 0
+      ? stockDetail.market.shares_m * 1e6
+      : null) ??
+    (marketCapBillion > 0 && currentPrice && currentPrice > 0
+      ? Math.round((marketCapBillion * 1e9) / currentPrice)
+      : null)
+
   const totalDebtBillion = valNoNh + valNoDh
   const evBillion = Math.max(0, marketCapBillion + totalDebtBillion - valTien)
 
-  const epsVal = sharesCount > 0 && valLnstTtm > 0 ? (valLnstTtm * 1e9) / sharesCount : stockDetail?.valuation?.eps || null
-  const bvpsVal = sharesCount > 0 && valVcsh > 0 ? (valVcsh * 1e9) / sharesCount : stockDetail?.valuation?.bvps || null
+  const epsVal =
+    evaluationData?.metrics?.eps ??
+    (sharesCount && sharesCount > 0 ? (valLnstTtm * 1e9) / sharesCount : null) ??
+    stockDetail?.valuation?.eps ??
+    null
+  const bvpsVal =
+    evaluationData?.metrics?.bvps ??
+    (sharesCount && sharesCount > 0 && valVcsh > 0 ? (valVcsh * 1e9) / sharesCount : null) ??
+    stockDetail?.valuation?.bvps ??
+    null
 
-  const peVal = currentPrice && epsVal && epsVal > 0 ? currentPrice / epsVal : stockDetail?.valuation?.pe || null
-  const pbVal = currentPrice && bvpsVal && bvpsVal > 0 ? currentPrice / bvpsVal : stockDetail?.valuation?.pb || null
-  const psVal = valDttTtm > 0 ? marketCapBillion / valDttTtm : null
-  const pOcfVal = valOcfTtm > 0 ? marketCapBillion / valOcfTtm : null
-  const evOcfVal = valOcfTtm > 0 ? evBillion / valOcfTtm : null
+  const peVal =
+    (currentPrice && epsVal && epsVal > 0 ? currentPrice / epsVal : null) ??
+    evaluationData?.metrics?.pe ??
+    stockDetail?.valuation?.pe ??
+    null
+  const pbVal =
+    (currentPrice && bvpsVal && bvpsVal > 0 ? currentPrice / bvpsVal : null) ??
+    evaluationData?.metrics?.pb ??
+    stockDetail?.valuation?.pb ??
+    null
+  const psVal = valDttTtm > 0 && marketCapBillion > 0 ? marketCapBillion / valDttTtm : evaluationData?.metrics?.ps ?? null
+  const pOcfVal = valOcfTtm > 0 && marketCapBillion > 0 ? marketCapBillion / valOcfTtm : null
+  const evOcfVal = valOcfTtm > 0 && evBillion > 0 ? evBillion / valOcfTtm : null
+  const evEbitVal = evBillion > 0 && valLnHdkdTtm > 0 ? evBillion / valLnHdkdTtm : null
+  const evEbitdaVal = evaluationData?.metrics?.evEbitda ?? null
 
   // ── 9. SỨC KHỎE TÀI CHÍNH ──────────────────────────────────────
   const deRatio = valVcsh > 0 ? (totalDebtBillion / valVcsh) * 100 : null
@@ -310,17 +371,20 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
 
   // ── 10. HIỆU QUẢ HOẠT ĐỘNG ────────────────────────────────────
   const grossMargin = valDttTtm > 0 ? (valLngTtm / valDttTtm) * 100 : null
+  const ebitMargin = valDttTtm > 0 ? (valLnHdkdTtm / valDttTtm) * 100 : null
   const pbtMargin = valDttTtm > 0 ? (valLnttTtm / valDttTtm) * 100 : null
   const netMargin = valDttTtm > 0 ? (valLnstTtm / valDttTtm) * 100 : null
   const ocfToNetProfit = valLnstTtm > 0 ? (valOcfTtm / valLnstTtm) * 100 : null
   const assetTurnover = valTs > 0 ? valDttTtm / valTs : null
 
-  // Days
-  const gvTtm = Math.max(0.1, valDttTtm - valLngTtm)
+  // Days (tính thực từ phải trả người bán thay vì hardcode 32.6)
+  const ptNbanQ = rowCdktQ('Phải trả người bán ngắn hạn') || rowCdktQ('Phải trả người bán')
+  const valPtNban = lastVal(ptNbanQ)
+  const gvTtm = valDttTtm > valLngTtm ? valDttTtm - valLngTtm : 0
   const dso = valDttTtm > 0 ? (valPt / valDttTtm) * 365 : null
   const dio = gvTtm > 0 ? (valTk / gvTtm) * 365 : null
-  const dpo = 32.6 // Standard benchmark
-  const ccc = dso != null && dio != null ? dso + dio - dpo : null
+  const dpo = gvTtm > 0 && valPtNban > 0 ? (valPtNban / gvTtm) * 365 : null
+  const ccc = dso != null && dio != null && dpo != null ? dso + dio - dpo : null
 
   const roa = valTs > 0 ? (valLnstTtm / valTs) * 100 : null
   const roe = valVcsh > 0 ? (valLnstTtm / valVcsh) * 100 : null
@@ -446,10 +510,10 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
           makeNumItem('EPS (D) - VNĐ', epsVal, 0),
           makeNumItem('Giá trị sổ sách (D) - Tỷ VNĐ', valVcsh),
           makeNumItem('PE (D)', peVal),
-          makeNumItem('PEG (CAGR 3Y)', 0.0),
+          makeNumItem('PEG (CAGR 3Y)', null),
           makeNumItem('PB (D)', pbVal),
-          makeNumItem('EV/EBIT (D)', evBillion && valLnHdkdTtm > 0 ? evBillion / valLnHdkdTtm : 6.3),
-          makeNumItem('EV/EBITDA (D)', evBillion && valLnttTtm > 0 ? evBillion / (valLnttTtm * 1.2) : 5.7),
+          makeNumItem('EV/EBIT (D)', evEbitVal),
+          makeNumItem('EV/EBITDA (D)', evEbitdaVal),
           makeNumItem('P/S (D)', psVal),
           makeNumItem('P/OCF (D)', pOcfVal),
           makeNumItem('EV/OCF (D)', evOcfVal),
@@ -470,8 +534,8 @@ export async function getWiDataFinancialRatios(symbol: string): Promise<WiDataFi
         title: 'Hiệu quả hoạt động',
         items: [
           makePctItem('Biên lãi gộp (TTM)', grossMargin),
-          makePctItem('Biên lãi EBIT (TTM)', 7.7),
-          makePctItem('Biên lãi EBITDA (TTM)', 8.6),
+          makePctItem('Biên lãi EBIT (TTM)', ebitMargin),
+          makePctItem('Biên lãi EBITDA (TTM)', null),
           makePctItem('Biên lãi trước thuế (TTM)', pbtMargin),
           makePctItem('Biên lãi sau thuế (TTM)', netMargin),
           makePctItem('Dòng tiền HĐKD/Lợi nhuận thuần (TTM)', ocfToNetProfit),

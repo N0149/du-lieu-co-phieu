@@ -44,7 +44,8 @@ import { findMatchingNote, getNoteShortBadge } from "@/lib/bctc-note-matcher";
 import { FinancialNoteModal } from "@/components/stock/financial-note-modal";
 import { FinancialStatementsSideCharts } from "@/components/stock/FinancialStatementsSideCharts";
 import { AuthGate } from "@/components/auth/AuthGate";
-import { sortKqkdRows, sortCdktRows } from "@/lib/financial-statement-order";
+import { sortKqkdRows, sortCdktRows, isAnnualFinancialCompany } from "@/lib/financial-statement-order";
+export { isAnnualFinancialCompany };
 
 export type FinancialTab = "cdkt" | "kqkd" | "lctt" | "ratios";
 export type FinancialUnit = "bil" | "mil" | "thou" | "one";
@@ -67,36 +68,6 @@ interface FinancialStatementsExplorerProps {
   isVip?: boolean;
 }
 
-
-/**
- * Nhận diện doanh nghiệp chỉ công bố BCTC theo năm (hoặc số liệu quý đã ngừng/lạc hậu từ nhiều năm trước).
- * Ví dụ điển hình: NAS (quý dừng ở 2017, năm có đến 2025), VES, GVT, HLB...
- * Giúp tự động mở BCTC và Biểu đồ theo Năm mà không cần người dùng chọn thủ công.
- */
-export function isAnnualFinancialCompany(
-  quarterData?: { fiscalDates?: string[] } | null,
-  annualData?: { fiscalDates?: string[] } | null
-): boolean {
-  const qDates = quarterData?.fiscalDates || [];
-  const aDates = annualData?.fiscalDates || [];
-  const qLen = qDates.length;
-  const aLen = aDates.length;
-
-  if (aLen === 0) return false;
-  if (qLen === 0) return true;
-
-  const latestQ = qDates[qLen - 1];
-  const latestA = aDates[aLen - 1];
-  const qYear = parseInt(latestQ.slice(0, 4), 10);
-  const aYear = parseInt(latestA.slice(0, 4), 10);
-
-  // Năm của báo cáo năm mới hơn năm của báo cáo quý (ví dụ NAS: quý dừng ở 2017, năm có đến 2025)
-  if (aYear > qYear) return true;
-  // Dữ liệu quý quá ít (<= 4 kỳ) trong khi năm có nhiều kỳ (>= 4 kỳ) và năm báo cáo năm >= năm quý
-  if (qLen <= 4 && aLen >= 4 && aYear >= qYear) return true;
-
-  return false;
-}
 
 function formatPeriodLabel(isoDate: string, mode: "quarter" | "annual"): string {
   if (!isoDate) return "";
@@ -1259,29 +1230,12 @@ export function FinancialStatementsExplorer({
   const [liveBctcHopNhat, setLiveBctcHopNhat] = useState<BctcReportData | null>(bctcDataHopNhat || null);
   const [liveBctcCongTyMe, setLiveBctcCongTyMe] = useState<BctcReportData | null>(bctcDataCongTyMe || null);
 
-  // Chỉ tải Thuyết minh BCTC khi người dùng đã đăng nhập (tránh gọi API thừa cho khách vãng lai)
+  // Đồng bộ dữ liệu Thuyết minh BCTC khi được truyền sẵn từ Server (không tự gọi ngầm /api/stock/[ticker]/bctc
+  // để tránh trừ oan hạn mức tra cứu BCTC hàng ngày của người dùng khi họ chỉ xem bảng số liệu VAS)
   useEffect(() => {
-    if (bctcDataHopNhat || bctcDataCongTyMe) {
-      setLiveBctcHopNhat(bctcDataHopNhat || null);
-      setLiveBctcCongTyMe(bctcDataCongTyMe || null);
-      return;
-    }
-    if (!isAuthenticated) {
-      setLiveBctcHopNhat(null);
-      setLiveBctcCongTyMe(null);
-      return;
-    }
-    const controller = new AbortController();
-    fetch(`/api/stock/${encodeURIComponent(ticker)}/bctc`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        setLiveBctcHopNhat(data.bctcDataHopNhat || null);
-        setLiveBctcCongTyMe(data.bctcDataCongTyMe || null);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [ticker, bctcDataHopNhat, bctcDataCongTyMe, isAuthenticated]);
+    setLiveBctcHopNhat(bctcDataHopNhat || null);
+    setLiveBctcCongTyMe(bctcDataCongTyMe || null);
+  }, [ticker, bctcDataHopNhat, bctcDataCongTyMe]);
 
   const [chartModalItem, setChartModalItem] = useState<{
     title: string;
@@ -1338,6 +1292,7 @@ export function FinancialStatementsExplorer({
       setAnnualData(initialAnnualData || null);
       setEmptyPeriods({});
       setFetchError(null);
+      setRetryTick(0);
       setSearchQuery("");
       setSelectedRowForSideChart(null);
       setDateOffset(0);
@@ -1377,7 +1332,7 @@ export function FinancialStatementsExplorer({
       setFetchError(null);
       return;
     }
-    if (emptyPeriods[periodMode] && retryTick === 0) {
+    if (emptyPeriods[periodMode]) {
       return;
     }
 
@@ -1738,8 +1693,9 @@ export function FinancialStatementsExplorer({
             Chỉ Số Tài Chính
           </button>
 
-          {/* Gợi ý tính năng xem Thuyết minh khi bấm số liệu */}
-          {(liveBctcHopNhat?.hasReport || liveBctcCongTyMe?.hasReport) && (
+          {/* Gợi ý tính năng xem Thuyết minh khi thực sự có dữ liệu notes đính kèm */}
+          {((liveBctcHopNhat?.notes && liveBctcHopNhat.notes.length > 0) ||
+            (liveBctcCongTyMe?.notes && liveBctcCongTyMe.notes.length > 0)) && (
             <div className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-medium ml-1 shadow-2xs">
               <FileSpreadsheet className="size-3.5" />
               <span>Có Thuyết minh: Bấm vào ô số liệu hoặc thẻ xanh để xem</span>

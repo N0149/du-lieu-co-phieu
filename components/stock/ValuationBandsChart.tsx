@@ -67,8 +67,9 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
     let cutoffSec = 0
 
     if (timeframe === 'YTD') {
-      const startOfYear = new Date(new Date().getFullYear(), 0, 1).getTime() / 1000
-      cutoffSec = startOfYear
+      // Neo YTD theo năm của phiên dữ liệu mới nhất (tránh lọc rỗng 0 điểm vào ngày nghỉ lễ đầu năm mới)
+      const latestVnYear = new Date(lastSec * 1000 + 7 * 3600 * 1000).getUTCFullYear()
+      cutoffSec = Date.UTC(latestVnYear, 0, 1) / 1000 - 7 * 3600
     } else if (timeframe === '6M') {
       cutoffSec = lastSec - 180 * 86400
     } else if (timeframe === '1Y') {
@@ -142,12 +143,19 @@ export function ValuationBandsChart({ symbol, data }: ValuationBandsChartProps) 
     return calculateStats(filteredPoints.map((p) => p.ps).filter(Boolean) as number[])
   }, [filteredPoints])
 
-  if (!data || filteredPoints.length === 0) return null
+  if (!data?.dates || data.dates.length === 0) return null
 
-  // Điểm P/E, P/B, P/S hiện tại gần nhất
-  const currentPe = filteredPoints[filteredPoints.length - 1]?.pe
-  const currentPb = filteredPoints[filteredPoints.length - 1]?.pb
-  const currentPs = filteredPoints[filteredPoints.length - 1]?.ps
+  // Điểm P/E, P/B, P/S hiện tại gần nhất (lấy điểm hợp lệ cuối cùng thay vì chỉ phần tử cuối)
+  const lastValid = (key: 'pe' | 'pb' | 'ps') => {
+    for (let i = filteredPoints.length - 1; i >= 0; i--) {
+      const v = filteredPoints[i]?.[key]
+      if (v != null && v > 0) return v
+    }
+    return null
+  }
+  const currentPe = lastValid('pe')
+  const currentPb = lastValid('pb')
+  const currentPs = lastValid('ps')
 
   // So sánh với trung vị
   const peDiffMed = currentPe && peStats.median > 0 ? ((currentPe - peStats.median) / peStats.median) * 100 : 0

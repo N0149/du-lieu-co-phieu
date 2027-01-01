@@ -46,7 +46,7 @@ const API_BASE_URL = "https://api.ruatichsan.com/api/v1/data/public/financial-st
 const RTZ1_MAGIC = [82, 84, 90, 49];
 
 const NOISE_REGEX =
-  /tăng trần|giảm sàn|nhân sự|bổ nhiệm|miễn nhiệm|kiểm toán nội bộ|hợp đồng kiểm toán|chọn đơn vị kiểm toán|lựa chọn công ty kiểm toán|lựa chọn đơn vị kiểm toán|gia hạn (thời gian )?nộp|kế hoạch kinh doanh quý/i;
+  /tăng trần|giảm sàn|nhân sự|bổ nhiệm|miễn nhiệm|kiểm toán nội bộ|ủy ban kiểm toán|ban kiểm toán|hợp đồng kiểm toán|doanh nghiệp kiểm toán|chọn đơn vị kiểm toán|lựa chọn công ty kiểm toán|lựa chọn đơn vị kiểm toán|phê duyệt.{0,20}(đơn vị|công ty|doanh nghiệp) kiểm toán|thay đổi.{0,20}(đơn vị|công ty|doanh nghiệp) kiểm toán|báo cáo (tình hình )?quản trị|quản trị công ty|đăng ký mô hình|kiểm toán nhà nước|kết luận thanh tra|thanh tra chính phủ|gia hạn (thời gian )?nộp|kế hoạch kinh doanh quý/i;
 
 let cryptoKeyCache = null;
 
@@ -175,15 +175,38 @@ function getAlreadyReportedSet(year, quarter) {
     const whereClause = patterns.map(() => "fiscal_dates LIKE ?").join(" OR ");
     const params = patterns.map((p) => `%${p}%`);
     const rows = db
-      .prepare(`SELECT symbol FROM financial_statements WHERE period_type = 'quarter' AND (${whereClause})`)
+      .prepare(
+        `SELECT symbol, fiscal_dates, kqkd FROM financial_statements WHERE period_type = 'quarter' AND (${whereClause})`
+      )
       .all(...params);
     for (const r of rows) {
-      if (r?.symbol) set.add(String(r.symbol).toUpperCase().trim());
+      if (!r?.symbol) continue;
+      try {
+        const fd = JSON.parse(r.fiscal_dates || "[]");
+        const kq = JSON.parse(r.kqkd || "[]");
+        if (hasPeriodInFiscalDates(fd, kq, year, quarter)) {
+          set.add(String(r.symbol).toUpperCase().trim());
+        }
+      } catch {}
     }
   } finally {
     db.close();
   }
   return set;
+}
+
+function titleMatchesTargetPeriod(title, year, quarter) {
+  const t = (title || "").toLowerCase().normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!t || NOISE_REGEX.test(t)) return false;
+  if (!/(bctc|báo cáo tài chính|soát xét|kqkd|kết quả kinh doanh|lợi nhuận|giải trình)/i.test(t)) {
+    return false;
+  }
+  const hasYear = t.includes(String(year));
+  if (!hasYear && /20\d{2}/.test(t)) return false;
+  if (quarter === 4 && /quý\s*(1|2|3|i|ii|iii)\b|\bq[123]\b|bán niên|6 tháng|9 tháng/i.test(t) && !/quý\s*(4|iv)\b|\bq4\b/i.test(t)) {
+    return false;
+  }
+  return true;
 }
 
 function getDeltaCandidatesFromRadar(year, quarter, lookbackDays = 14) {
@@ -210,7 +233,7 @@ function getDeltaCandidatesFromRadar(year, quarter, lookbackDays = 14) {
         const sym = String(r.symbol || "").toUpperCase().trim();
         const title = String(r.title || "");
         if (!sym || sym.length > 5) continue;
-        if (NOISE_REGEX.test(title)) continue;
+        if (!titleMatchesTargetPeriod(title, year, quarter)) continue;
         candidates.add(sym);
       }
     } catch (err) {

@@ -64,6 +64,7 @@ export default async function CangBienPage() {
 
   const vnNow = new Date(Date.now() + 7 * 3600 * 1000)
   const todayIso = vnNow.toISOString().slice(0, 10)
+  const currentYear = vnNow.getUTCFullYear()
   let updatedLabel: string | null = null
   if (summary?.generated_at) {
     const dt = new Date(summary.generated_at)
@@ -237,7 +238,7 @@ export default async function CangBienPage() {
                 </span>
                 <div>
                   <h4 className="text-sm sm:text-base font-extrabold text-white">
-                    Chỉ Số Cước Vận Tải Biển Quốc Tế 10 Năm (2016 – 2026)
+                    Chỉ Số Cước Vận Tải Biển Quốc Tế 10 Năm (2016 – {currentYear})
                   </h4>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Biến động cước hàng rời (BDI), container viễn dương (Drewry WCI) và tàu dầu (BDTI, BCTI)

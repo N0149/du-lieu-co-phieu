@@ -222,11 +222,24 @@ export function saveLocalCompanyReports(symbol: string, reports: CompanyReportIt
       `)
 
       const stmt = db.prepare(`
-        INSERT OR REPLACE INTO company_reports (
+        INSERT INTO company_reports (
           id, symbol, title, slug, source, date, display_date,
           recommendation, target_price, page_count, description,
           download_url, thumbnail_url
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          symbol = excluded.symbol,
+          title = excluded.title,
+          slug = COALESCE(excluded.slug, company_reports.slug),
+          source = excluded.source,
+          date = excluded.date,
+          display_date = excluded.display_date,
+          recommendation = COALESCE(excluded.recommendation, company_reports.recommendation),
+          target_price = COALESCE(excluded.target_price, company_reports.target_price),
+          page_count = COALESCE(excluded.page_count, company_reports.page_count),
+          description = COALESCE(excluded.description, company_reports.description),
+          download_url = COALESCE(excluded.download_url, company_reports.download_url),
+          thumbnail_url = COALESCE(excluded.thumbnail_url, company_reports.thumbnail_url)
       `)
 
       db.exec('BEGIN')

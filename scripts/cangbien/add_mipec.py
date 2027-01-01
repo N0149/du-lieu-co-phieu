@@ -95,7 +95,9 @@ def add_mipec_full():
 
         for m_idx, (c, d) in enumerate(zip(calls_2026, dwt_2026), 1):
             ym = f"2026-{m_idx:02d}"
-            is_p = 1 if m_idx == 11 else 0
+            # Chỉ giữ baseline đã chốt đến hết T10/2026; từ T11/2026 trở đi đồng bộ từ dữ liệu thật port_calls
+            if m_idx > 10:
+                continue
             d_in = round(d / 2)
             d_out = d - d_in
             upsert_stock_metric_monthly(conn, {
@@ -105,16 +107,17 @@ def add_mipec_full():
                 "calls_out": c,
                 "dwt_in": d_in,
                 "dwt_out": d_out,
-                "is_partial": is_p,
+                "is_partial": 0,
                 "is_estimated": 0
             })
-            monthly_records.append({"ym": ym, "in": c, "out": c, "dwt_in": d_in, "dwt_out": d_out, "partial": bool(is_p)})
+            monthly_records.append({"ym": ym, "in": c, "out": c, "dwt_in": d_in, "dwt_out": d_out})
 
-        # Update existing port calls
+        # Chỉ ánh xạ các chuyến thuộc Cảng vụ Hải Phòng có tên bến MIPEC (không match chữ MIPECORP ở ghi chú miền Nam)
         conn.execute("""
             UPDATE port_calls
             SET stock_ticker = 'MIPEC', berth_name = 'Cảng MIPEC (Đình Vũ)', berth_slug = 'mipec'
-            WHERE dest_port LIKE '%MIPEC%' OR origin_port LIKE '%MIPEC%' OR notes LIKE '%MIPEC%' OR berth_name LIKE '%MIPEC%';
+            WHERE authority_id = 'haiphong'
+              AND (dest_port LIKE '%MIPEC%' OR origin_port LIKE '%MIPEC%' OR berth_name LIKE '%MIPEC%');
         """)
         
     conn.close()

@@ -94,16 +94,51 @@ def export_summary_json():
     conn.close()
     print(f"[Pipeline] Exported dashboard summary JSON to: {summary_path} with {len(recent_calls)} distinct vessel calls.")
 
+REAL_PORT_CALL_SOURCES = ("cvhh_haiphong", "pilot_south")
+SYNTHETIC_PORT_CALL_SOURCES = ("Cảng vụ Hải Phòng", "Cảng vụ Đà Nẵng", "Hoa tiêu Miền Nam")
+
+
+def cleanup_synthetic_port_calls(conn):
+    """
+    Loai bo cac ban ghi tau mau (synthetic) do populate_recent_calls sinh ra truoc day
+    va go anh xa nham MIPEC o khu vuc mien Nam (ghi chu 'SAU MIPECORP').
+    """
+    with conn:
+        cur_del = conn.execute(
+            """
+            DELETE FROM port_calls
+            WHERE source IN ('Cảng vụ Hải Phòng', 'Cảng vụ Đà Nẵng', 'Hoa tiêu Miền Nam')
+            """
+        )
+        deleted_syn = cur_del.rowcount
+
+        cur_fix = conn.execute(
+            """
+            UPDATE port_calls
+            SET stock_ticker = NULL
+            WHERE UPPER(TRIM(COALESCE(stock_ticker, ''))) = 'MIPEC'
+              AND LOWER(TRIM(COALESCE(authority_id, ''))) != 'haiphong'
+            """
+        )
+        fixed_mipec = cur_fix.rowcount
+
+    if deleted_syn or fixed_mipec:
+        print(f"[Cleanup] Da xoa {deleted_syn} chuyen tau mau (synthetic) va sua {fixed_mipec} ban ghi MIPEC sai khu vuc.")
+
+
 def enrich_monthly_dwt_from_port_calls():
     """
-    Cong gop DWT thuc te theo thang tu bang port_calls (chi tinh chuyen <= hom nay)
-    de bo sung vao stock_metrics_monthly & stocks_intel.json cho toan bo 13 ma cang bien
-    (khac phuc tinh trang 11/13 ma co dwt=0, PHP thieu T12, MIPEC thieu T12, HAH rong cau ben).
+    Cong gop DWT thuc te theo thang tu bang port_calls (chi tinh nguon that cvhh_haiphong / pilot_south,
+    va chuyen <= hom nay) de bo sung vao stock_metrics_monthly & stocks_intel.json cho toan bo 13 ma cang bien.
+    Dong thoi chuan hoa co partial (thang < current_ym -> False, thang == current_ym -> True)
+    va bao toan so lieu da chot 2024-01..2026-10 cua MIPEC.
     """
     today_iso = datetime.now().strftime("%Y-%m-%d")
     current_ym = today_iso[:7]
     conn = get_connection()
     try:
+        cleanup_synthetic_port_calls(conn)
+
         rows = conn.execute(
             """
             SELECT UPPER(TRIM(stock_ticker)) AS ticker,
@@ -116,6 +151,7 @@ def enrich_monthly_dwt_from_port_calls():
                    ROUND(SUM(COALESCE(dwt, 0))) AS dwt_all
             FROM port_calls
             WHERE stock_ticker IS NOT NULL AND TRIM(stock_ticker) != ''
+              AND source IN ('cvhh_haiphong', 'pilot_south')
               AND call_date IS NOT NULL AND call_date <= ?
             GROUP BY UPPER(TRIM(stock_ticker)), substr(call_date, 1, 7)
             """,
@@ -143,12 +179,13 @@ def enrich_monthly_dwt_from_port_calls():
                 "dwt_all": dwt_all,
             }
 
-        # Top cau ben thuc te theo ma (dung de bo sung cho HAH neu dang trong)
+        # Top cau ben thuc te theo ma (chi lay tu nguon that)
         berth_rows = conn.execute(
             """
             SELECT UPPER(TRIM(stock_ticker)) AS ticker, TRIM(berth_name) AS berth_name, COUNT(*) AS cnt
             FROM port_calls
             WHERE stock_ticker IS NOT NULL AND TRIM(stock_ticker) != ''
+              AND source IN ('cvhh_haiphong', 'pilot_south')
               AND berth_name IS NOT NULL AND TRIM(berth_name) != ''
             GROUP BY UPPER(TRIM(stock_ticker)), TRIM(berth_name)
             ORDER BY cnt DESC
@@ -160,26 +197,64 @@ def enrich_monthly_dwt_from_port_calls():
             if br["berth_name"] not in berths_by_ticker[br["ticker"]]:
                 berths_by_ticker[br["ticker"]].append(br["berth_name"])
 
+        # Baseline MIPEC chuan 2024-01..2026-10 (khong bi ghi de boi so lieu mau)
+        mipec_baseline_2026 = {
+            "2026-08": (10, 10, 67218, 67218),
+            "2026-09": (14, 14, 99325, 99325),
+            "2026-10": (11, 11, 69250, 69250),
+        }
+
         # 1. Cap nhat stock_metrics_monthly trong SQLite
         updated_db = 0
         with conn:
+            # Khoi phuc baseline MIPEC 2026-08..2026-10 neu truoc do bi nhiem tau mau
+            for ym_b, (ci, co, di, do) in mipec_baseline_2026.items():
+                conn.execute(
+                    """
+                    UPDATE stock_metrics_monthly
+                    SET calls_in = ?, calls_out = ?, dwt_in = ?, dwt_out = ?, is_partial = 0
+                    WHERE UPPER(ticker) = 'MIPEC' AND period_ym = ?
+                    """,
+                    (ci, co, di, do, ym_b),
+                )
+
+            # Dong bo partial trong DB
+            conn.execute(
+                "UPDATE stock_metrics_monthly SET is_partial = 0 WHERE period_ym < ? AND period_ym != '2016-06'",
+                (current_ym,),
+            )
+            conn.execute(
+                "UPDATE stock_metrics_monthly SET is_partial = 1 WHERE period_ym = ?",
+                (current_ym,),
+            )
+
             for (t, ym), info in dwt_by_key.items():
                 if info["dwt_all"] <= 0:
+                    continue
+                if t == "MIPEC" and ym <= "2026-10":
                     continue
                 existing = conn.execute(
                     "SELECT id, calls_in, calls_out, dwt_in, dwt_out FROM stock_metrics_monthly WHERE UPPER(ticker) = ? AND period_ym = ?",
                     (t, ym),
                 ).fetchone()
                 if existing:
-                    ex_dwt = int(existing["dwt_in"] or 0) + int(existing["dwt_out"] or 0)
-                    if ex_dwt <= 0 or info["dwt_all"] > ex_dwt:
+                    if t == "MIPEC" and ym >= "2026-11":
+                        conn.execute(
+                            """
+                            UPDATE stock_metrics_monthly
+                            SET calls_in = ?, calls_out = ?, dwt_in = ?, dwt_out = ?, is_partial = ?
+                            WHERE id = ?
+                            """,
+                            (info["c_in"], info["c_out"], info["dwt_in"], info["dwt_out"], 1 if ym == current_ym else 0, existing["id"]),
+                        )
+                        updated_db += 1
+                    else:
                         conn.execute(
                             "UPDATE stock_metrics_monthly SET dwt_in = ?, dwt_out = ? WHERE id = ?",
                             (info["dwt_in"], info["dwt_out"], existing["id"]),
                         )
                         updated_db += 1
                 else:
-                    # Chi chen thang moi neu ma nam trong bang stocks (VD: MIPEC 2026-12)
                     in_stocks = conn.execute("SELECT 1 FROM stocks WHERE UPPER(ticker) = ?", (t,)).fetchone()
                     if in_stocks:
                         conn.execute(
@@ -201,7 +276,6 @@ def enrich_monthly_dwt_from_port_calls():
 
             for ticker_key, detail in intel.items():
                 t = ticker_key.upper()
-                # Bo sung cau ben neu dang rong (VD: HAH -> Cang Hai An)
                 if (not detail.get("berths")) and berths_by_ticker.get(t):
                     detail["berths"] = berths_by_ticker[t][:5]
 
@@ -209,16 +283,37 @@ def enrich_monthly_dwt_from_port_calls():
                 monthly = free_obj.setdefault("monthly", [])
                 by_ym = {m.get("ym"): m for m in monthly if m.get("ym")}
 
+                # Khoi phuc baseline chuan MIPEC 2026-08..2026-10
+                if t == "MIPEC":
+                    for ym_b, (ci, co, di, do) in mipec_baseline_2026.items():
+                        if ym_b in by_ym:
+                            by_ym[ym_b]["in"] = ci
+                            by_ym[ym_b]["out"] = co
+                            by_ym[ym_b]["dwt_in"] = di
+                            by_ym[ym_b]["dwt_out"] = do
+                            by_ym[ym_b]["partial"] = False
+                            updated_json += 1
+
+                # Xoa thang 2027-01 cua MIPEC neu khong con chuyen that nao (truoc do chi co 2 chuyen synthetic)
+                if t == "MIPEC" and current_ym in by_ym and (t, current_ym) not in dwt_by_key:
+                    monthly[:] = [m for m in monthly if m.get("ym") != current_ym]
+                    by_ym.pop(current_ym, None)
+                    updated_json += 1
+
+                # Chuan hoa DWT tu port_calls that cho cac thang tu 2026-08 tro di
                 for (tk, ym), info in dwt_by_key.items():
                     if tk != t or info["dwt_all"] <= 0:
                         continue
+                    if t == "MIPEC" and ym <= "2026-10":
+                        continue
                     if ym in by_ym:
                         rec = by_ym[ym]
-                        ex_dwt = int(rec.get("dwt_in") or 0) + int(rec.get("dwt_out") or 0)
-                        if ex_dwt <= 0 or info["dwt_all"] > ex_dwt:
-                            rec["dwt_in"] = info["dwt_in"]
-                            rec["dwt_out"] = info["dwt_out"]
-                            updated_json += 1
+                        if t == "MIPEC" and ym >= "2026-11":
+                            rec["in"] = info["c_in"]
+                            rec["out"] = info["c_out"]
+                        rec["dwt_in"] = info["dwt_in"]
+                        rec["dwt_out"] = info["dwt_out"]
+                        updated_json += 1
                     else:
                         new_rec = {
                             "ym": ym,
@@ -232,6 +327,22 @@ def enrich_monthly_dwt_from_port_calls():
                         monthly.append(new_rec)
                         by_ym[ym] = new_rec
                         updated_json += 1
+
+                # Xoa DWT bi nhiem tau mau o cac thang ma khong co ban ghi that nao (VD: CDN, PDN, MIPEC)
+                for rec in monthly:
+                    ym = rec.get("ym", "")
+                    if not ym:
+                        continue
+                    if ym >= "2026-08" and t not in ("MIPEC", "PHP"):
+                        if (t, ym) not in dwt_by_key and ((rec.get("dwt_in") or 0) + (rec.get("dwt_out") or 0) > 0):
+                            rec["dwt_in"] = 0
+                            rec["dwt_out"] = 0
+                            updated_json += 1
+                    # Chuan hoa co partial
+                    if ym == current_ym:
+                        rec["partial"] = True
+                    elif ym < current_ym and ym != "2016-06" and rec.get("partial") is True:
+                        rec["partial"] = False
 
                 monthly.sort(key=lambda x: x.get("ym", ""))
 
@@ -285,13 +396,14 @@ def run_all():
     except Exception as e:
         print(f"[Freight] Error crawling freight rates: {e}")
         
-    # Step 5b: Populate benchmark / ticker calls for ports
-    print("\n>>> Step 5b: Ensuring Active Vessel Calls for Tracked Port Stocks...")
-    try:
-        from populate_recent_calls import populate
-        populate()
-    except Exception as e:
-        print(f"[Populate Calls] Error: {e}")
+    # Step 5b: Tat sinh tau mau (synthetic) mac dinh de dam bao 100% du lieu that tu Cang vu & Hoa tieu
+    if os.environ.get("ENABLE_SYNTHETIC_CALLS") == "1":
+        print("\n>>> Step 5b: Populating optional synthetic calls (ENABLE_SYNTHETIC_CALLS=1)...")
+        try:
+            from populate_recent_calls import populate
+            populate()
+        except Exception as e:
+            print(f"[Populate Calls] Error: {e}")
 
     # Step 5c: Enrich monthly DWT & berths from real port_calls
     print("\n>>> Step 5c: Enriching Monthly DWT & Berths from Real Port Calls...")

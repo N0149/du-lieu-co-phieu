@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { TrendingUp, FileText, CheckCircle2, AlertCircle, Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/lib/use-auth'
 import type { BusinessPlanYearData, RawBusinessPlanPayload } from '@/lib/business-plan-db'
 
 export interface BusinessPlanYear {
@@ -43,36 +44,41 @@ function fmtPercent(p: number | null | undefined): { text: string; isSuccess: bo
 }
 
 export function BusinessPlanComparison({ ticker, plans = [] }: BusinessPlanComparisonProps) {
+  const { isLoggedIn } = useAuth()
   const [selectedRange, setSelectedRange] = useState<'1' | '3' | '5' | '10'>('5')
   const [planData, setPlanData] = useState<BusinessPlanYearData[] | null>(null)
   const [loading, setLoading] = useState(false)
 
-  // Fetch real authentic business plans from internal API
+  // Fetch real authentic business plans from internal API (tự nạp bản đầy đủ khi đăng nhập & reset sạch khi đổi mã)
   useEffect(() => {
-    let isMounted = true
+    const controller = new AbortController()
+    setPlanData(null)
     setLoading(true)
 
-    fetch(`/api/business-plan/${encodeURIComponent(ticker)}`)
-      .then((res) => res.json())
-      .then((data: RawBusinessPlanPayload) => {
-        if (isMounted) {
-          if (data && Array.isArray(data.data) && data.data.length > 0) {
-            // Sort descending by year (newest year first, e.g., 2026 -> 2025 -> ...)
-            const sorted = [...data.data].sort((a, b) => b.year - a.year)
-            setPlanData(sorted)
-          }
-          setLoading(false)
+    fetch(`/api/business-plan/${encodeURIComponent(ticker)}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: RawBusinessPlanPayload | null) => {
+        if (controller.signal.aborted) return
+        if (data && Array.isArray(data.data) && data.data.length > 0) {
+          // Sort descending by year (newest year first, e.g., 2026 -> 2025 -> ...)
+          const sorted = [...data.data].sort((a, b) => b.year - a.year)
+          setPlanData(sorted)
+        } else {
+          setPlanData(null)
         }
+        setLoading(false)
       })
       .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
         console.error('Lỗi tải kế hoạch kinh doanh:', err)
-        if (isMounted) setLoading(false)
+        setPlanData(null)
+        setLoading(false)
       })
 
     return () => {
-      isMounted = false
+      controller.abort()
     }
-  }, [ticker])
+  }, [ticker, isLoggedIn])
 
   // Normalise data items
   const items = useMemo(() => {

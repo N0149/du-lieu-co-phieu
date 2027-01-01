@@ -152,7 +152,7 @@ export function LivePortCallsTable({
           filterDirection === 'all' ||
           (filterDirection === 'in' && c.call_direction === 'in') ||
           (filterDirection === 'out' && c.call_direction === 'out') ||
-          (filterDirection === 'shift' && c.call_direction === 'shift')
+          (filterDirection === 'shift' && c.call_direction !== 'in' && c.call_direction !== 'out')
 
         const matchTicker =
           filterTicker === 'all' ||
@@ -197,7 +197,7 @@ export function LivePortCallsTable({
                 </span>
               </h3>
               <p className="text-xs text-[#9EACB9] mt-0.5">
-                Cập nhật tự động từ CSDL Cảng vụ Hải Phòng, Cảng vụ Đà Nẵng &amp; Hoa tiêu Miền Nam
+                Cập nhật tự động từ CSDL Cảng vụ Hải Phòng &amp; Hoa tiêu Miền Nam
               </p>
             </div>
           </div>
@@ -235,7 +235,7 @@ export function LivePortCallsTable({
             onChange={(e) => setFilterTicker(e.target.value)}
             className="rounded-lg border border-white/10 bg-[#1A1D26] py-2 px-3 text-xs text-[#F0F3F6] focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 focus:outline-none transition-all cursor-pointer"
           >
-            <option value="all">Tất cả mã niêm yết</option>
+            <option value="all">Tất cả mã cảng</option>
             <option value="mapped">Chỉ mã có gắn bến</option>
             {uniqueTickers.map((t) => (
               <option key={t} value={t}>

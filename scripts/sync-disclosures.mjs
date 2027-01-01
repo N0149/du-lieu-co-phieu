@@ -150,12 +150,27 @@ export function classifyDisclosure(title) {
   }
 
   // 3. Báo cáo tài chính & Soát xét bán niên / Kiểm toán
+  // Loại trừ các văn bản quản trị, chọn/thay đổi đơn vị kiểm toán, ban/ủy ban kiểm toán nội bộ
+  const isNonBctcNoise =
+    t.includes("báo cáo quản trị") ||
+    t.includes("tình hình quản trị") ||
+    t.includes("quản trị công ty") ||
+    t.includes("đơn vị kiểm toán") ||
+    t.includes("công ty kiểm toán") ||
+    t.includes("doanh nghiệp kiểm toán") ||
+    t.includes("hợp đồng kiểm toán") ||
+    t.includes("kiểm toán nội bộ") ||
+    t.includes("ủy ban kiểm toán") ||
+    t.includes("ban kiểm toán") ||
+    t.includes("đăng ký mô hình");
+
   if (
-    t.includes("bctc") ||
-    t.includes("báo cáo tài chính") ||
-    t.includes("soát xét") ||
-    t.includes("kiểm toán") ||
-    t.includes("bán niên")
+    !isNonBctcNoise &&
+    (t.includes("bctc") ||
+      t.includes("báo cáo tài chính") ||
+      t.includes("soát xét") ||
+      t.includes("kiểm toán") ||
+      (t.includes("bán niên") && (t.includes("tài chính") || t.includes("kqkd") || t.includes("lợi nhuận"))))
   ) {
     return {
       docType: "BCTC_SOAT_XET",

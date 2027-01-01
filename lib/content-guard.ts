@@ -65,6 +65,7 @@ export async function checkWebDocumentQuota(
   let usedCount = 0
   let allowed = true
   let tickersList: string[] = [sym]
+  let checkedByRedis = false
 
   if (redis) {
     try {
@@ -79,10 +80,14 @@ export async function checkWebDocumentQuota(
         await redis.sadd(redisKey, sym)
         await redis.expire(redisKey, 60 * 60 * 24)
       }
+      checkedByRedis = true
     } catch {
-      // fallback in-memory below
+      // Redis lỗi/timeout -> tự động fallback xuống giới hạn in-memory bên dưới
+      checkedByRedis = false
     }
-  } else {
+  }
+
+  if (!checkedByRedis) {
     const now = Date.now()
     const memKey = `${dayKey}:${userKey}`
     let rec = memTickerMap.get(memKey)

@@ -123,17 +123,15 @@ export function StockEvaluationHeader({
     tradingDate: evaluationData?.tradingDate ?? null,
   })
 
-  // Đồng bộ khi props evaluationData thay đổi từ server
+  // Đồng bộ & reset sạch khi đổi mã cổ phiếu hoặc props evaluationData thay đổi từ server
   React.useEffect(() => {
-    if (evaluationData) {
-      setLiveData({
-        price: evaluationData.price != null ? evaluationData.price : market.price != null ? market.price * 1000 : null,
-        change: evaluationData.priceChange ?? null,
-        changePct: evaluationData.priceChangePct ?? null,
-        tradingDate: evaluationData.tradingDate ?? null,
-      })
-    }
-  }, [evaluationData, market.price])
+    setLiveData({
+      price: evaluationData?.price != null ? evaluationData.price : market.price != null ? market.price * 1000 : null,
+      change: evaluationData?.priceChange ?? null,
+      changePct: evaluationData?.priceChangePct ?? null,
+      tradingDate: evaluationData?.tradingDate ?? null,
+    })
+  }, [ticker, evaluationData, market.price])
 
   // Đồng bộ trực tiếp từ nguồn chung (Single Source of Truth) với biểu đồ nến
   React.useEffect(() => {
@@ -201,7 +199,10 @@ export function StockEvaluationHeader({
       setVolAvgState({ value: evaluationData.metrics.volume10d, days: 10 })
       return
     }
-    if (useSharedSource) return
+    if (useSharedSource) {
+      setVolAvgState({ value: null, days: 15 })
+      return
+    }
     // Fallback nếu component dùng độc lập
     let isMounted = true
     fetch(`/api/stock/${ticker}/prices?years=1`)
@@ -805,8 +806,15 @@ export function StockEvaluationHeader({
                     ĐHĐCĐ &amp; Định Giá Thực
                   </span>
                 </div>
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[9.5px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                  Trải Nghiệm
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.2 text-[9.5px] font-extrabold uppercase tracking-wider border',
+                    isVip
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-300'
+                  )}
+                >
+                  {isVip ? 'Đã mở khóa' : 'VIP'}
                 </span>
               </div>
 
@@ -906,7 +914,13 @@ export function StockEvaluationHeader({
               {/* Footer nhỏ */}
               <div className="pt-1.5 border-t border-amber-500/20 flex items-center justify-between text-[10px] text-muted-foreground">
                 <span className="truncate">Lợi nhuận thực nhận cổ đông</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">✓ Đầy đủ</span>
+                {isVip ? (
+                  <span className={cn('font-semibold shrink-0', ktplRate != null ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground')}>
+                    {ktplRate != null ? '✓ Đầy đủ' : 'Chưa có ĐHĐCĐ'}
+                  </span>
+                ) : (
+                  <span className="text-amber-600 dark:text-amber-400 font-semibold shrink-0">👑 Độc quyền VIP</span>
+                )}
               </div>
             </div>
           </div>

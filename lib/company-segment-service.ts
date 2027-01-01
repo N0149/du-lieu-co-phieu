@@ -39,7 +39,10 @@ const SEGMENTS_DIR = path.join(process.cwd(), 'data', 'segments')
 
 export function getCompanySegmentData(symbol: string): CompanySegmentData | null {
   const sym = symbol.toUpperCase().trim()
-  const filePath = path.join(SEGMENTS_DIR, `${sym}.json`)
+  if (!/^[A-Z0-9]{2,6}$/.test(sym)) return null
+  const filePath = path.resolve(SEGMENTS_DIR, `${sym}.json`)
+  const resolvedBase = path.resolve(SEGMENTS_DIR)
+  if (!filePath.startsWith(resolvedBase + path.sep)) return null
 
   if (fs.existsSync(filePath)) {
     try {

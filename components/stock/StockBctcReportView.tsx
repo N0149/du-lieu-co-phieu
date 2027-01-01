@@ -178,7 +178,8 @@ export function StockBctcReportView({
     setTickerSearch("")
     setDocs(bctcDocuments)
     setTickers(availableTickers)
-  }, [ticker, targetPeriod, bctcDocuments, availableTickers])
+    setAvailablePeriods(bctcDataHopNhat?.availablePeriods || bctcDataCongTyMe?.availablePeriods || [])
+  }, [ticker, targetPeriod, bctcDocuments, availableTickers, bctcDataHopNhat?.availablePeriods, bctcDataCongTyMe?.availablePeriods])
 
   // Lưu cache số liệu nạp ban đầu (key theo ticker:period để không rò rỉ chéo mã)
   useEffect(() => {
@@ -202,8 +203,13 @@ export function StockBctcReportView({
 
   // Một luồng fetch duy nhất có AbortController cho cả nạp đầu, chuyển kỳ & nút Thử tải lại
   useEffect(() => {
+    const initialHasUnlocked =
+      !isLoggedIn ||
+      Boolean(bctcDataHopNhat?.sections?.some((s) => s.hasContent && s.contentHtml && s.contentHtml.length > 400)) ||
+      Boolean(bctcDataCongTyMe?.sections?.some((s) => s.hasContent && s.contentHtml && s.contentHtml.length > 400))
     const matchesInitial =
       retryTick === 0 &&
+      initialHasUnlocked &&
       ((bctcDataHopNhat && bctcDataHopNhat.periodKey === selectedPeriod) ||
         (bctcDataCongTyMe && bctcDataCongTyMe.periodKey === selectedPeriod))
 
@@ -316,6 +322,7 @@ export function StockBctcReportView({
 
   // Danh sách các tab con kỳ BCTC (kèm trạng thái hasData để nhận biết tức thì)
   const subTabs = useMemo(() => {
+    const hasQ4 = availablePeriodIds.has("Quy_4_2026")
     const list: Array<{ id: string; label: string; shortLabel: string; badge?: string; hasData: boolean }> = [
       {
         id: "Ban_Nien_2026",
@@ -328,10 +335,20 @@ export function StockBctcReportView({
         id: "Quy_3_2026",
         label: "Báo cáo tài chính quý 3",
         shortLabel: "Quý 3",
-        badge: "MỚI",
+        badge: hasQ4 ? "2026" : "MỚI",
         hasData: availablePeriodIds.has("Quy_3_2026"),
       },
     ]
+
+    if (hasQ4 || selectedPeriod === "Quy_4_2026") {
+      list.push({
+        id: "Quy_4_2026",
+        label: "Báo cáo tài chính quý 4",
+        shortLabel: "Quý 4",
+        badge: "MỚI",
+        hasData: hasQ4,
+      })
+    }
 
     if (availablePeriods && availablePeriods.length > 0) {
       availablePeriods.forEach((ap) => {
@@ -352,7 +369,7 @@ export function StockBctcReportView({
       })
     }
     return list
-  }, [availablePeriods, availablePeriodIds])
+  }, [availablePeriods, availablePeriodIds, selectedPeriod])
 
   // Tìm kỳ thay thế THỰC SỰ có dữ liệu (ưu tiên cho Empty State thay vì cứng Quý 3 ↔ Bán niên)
   const alternativeAvailablePeriod = useMemo(() => {
@@ -968,7 +985,7 @@ export function StockBctcReportView({
       </div>
 
       {/* ── 3. THANH ĐIỀU HƯỚNG CÁC PHẦN (SECTIONS TABS) ── */}
-      <div className="sticky top-14 sm:top-16 z-20 relative border-b border-border/80 bg-background/95 backdrop-blur-md py-2">
+      <div className="sticky top-14 sm:top-16 z-20 border-b border-border/80 bg-background/95 backdrop-blur-md py-2">
         <div className="relative flex items-center min-w-0 max-w-full">
           {canScrollLeft && (
             <button

@@ -151,6 +151,10 @@ export interface VesselDirectoryItem {
 export interface StockCardIntelSummary {
   region?: string
   berths?: string[]
+  latestClosedYm?: string | null
+  latestClosedCalls?: number
+  latestClosedDwt?: number
+  yoyCallsPct?: number | null
 }
 
 export const NON_LISTED_MARITIME_TICKERS = new Set(['MIPEC'])

@@ -11,7 +11,7 @@ export async function GET(
   try {
     const { symbol } = await params
     const ticker = symbol?.toUpperCase().trim()
-    if (!ticker) {
+    if (!ticker || !/^[A-Z0-9]{2,6}$/.test(ticker)) {
       return NextResponse.json({ success: false, error: 'Mã cổ phiếu không hợp lệ' }, { status: 400 })
     }
 

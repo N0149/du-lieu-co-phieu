@@ -315,6 +315,9 @@ def align_series_to_latest(
         return
 
     if target_date and len(target_date) == 10:
+        # Cắt bỏ các điểm nội suy thừa sau target_date để không bao giờ bị đảo ngược thứ tự ngày (VD: BDI 2026-12-25 rồi 2026-12-24)
+        while len(points) >= 2 and points[-2]["date"] >= target_date:
+            points.pop()
         points[-1]["date"] = target_date
 
     # Xac dinh muc gia tri diem lien truoc (points[-2])

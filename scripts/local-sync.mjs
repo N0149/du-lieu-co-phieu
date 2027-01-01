@@ -293,7 +293,21 @@ async function main() {
     runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=ctck'], 'Đồng bộ Margin CTCK & Thị phần HOSE (định kỳ quý)');
   }
 
-  // Bước 9f: Các bộ dữ liệu theo tuần (Vĩ mô, Thủy sản) — chỉ chạy khi file cũ >= 6 ngày để giữ tốc độ
+  // Bước 9f: Các bộ dữ liệu theo tuần/ngày (Nến EOD Top 150, Vĩ mô, Thủy sản, Cổ tức, Kế hoạch KD, BCTC Delta)
+  if (isFileOlderThanDays('data/price_history/MWG.json', 1)) {
+    runCommand('node', ['scripts/sync-daily-candles.mjs', '--top=150'], 'Đồng bộ Nến kỹ thuật EOD Top 150 mã (price_history)');
+  }
+  runCommand(
+    'node',
+    ['scripts/sync-earnings-smart.mjs', '--mode=delta', '--concurrency=2', '--delay=200'],
+    'Đồng bộ Delta BCTC mã vừa công bố'
+  );
+  if (isFileOlderThanDays('data/dividend_history.db', 7)) {
+    runCommand('node', ['scripts/sync-all-dividends.mjs'], 'Đồng bộ Lịch sử Cổ tức toàn thị trường (định kỳ tuần)');
+  }
+  if (isFileOlderThanDays('data/business_plans.db', 14)) {
+    runCommand('node', ['scripts/crawl-business-plans.mjs'], 'Đồng bộ Kế hoạch Kinh doanh ĐHĐCĐ (định kỳ 2 tuần)');
+  }
   if (isFileOlderThanDays('data/macro/summary.json', 6)) {
     runCommand('node', ['scripts/sync-macro-data.mjs'], 'Đồng bộ Kinh tế Vĩ mô (định kỳ tuần)');
   }

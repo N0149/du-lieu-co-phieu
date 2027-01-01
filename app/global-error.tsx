@@ -13,9 +13,35 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error('[GlobalErrorBoundary]', error)
+    const msg = `${error?.name || ''} ${error?.message || ''}`.toLowerCase()
+    const isChunkError =
+      msg.includes('chunkloaderror') ||
+      msg.includes('loading chunk') ||
+      msg.includes('loading css chunk') ||
+      msg.includes('failed to fetch dynamically imported module') ||
+      msg.includes('importing a module script failed')
+    if (isChunkError && typeof window !== 'undefined') {
+      const reloadKey = 'dldt_chunk_reload_at'
+      const lastReload = Number(window.sessionStorage.getItem(reloadKey) || '0')
+      if (Date.now() - lastReload > 15_000) {
+        window.sessionStorage.setItem(reloadKey, String(Date.now()))
+        window.location.reload()
+      }
+    }
   }, [error])
 
   const handleRetry = () => {
+    const msg = `${error?.name || ''} ${error?.message || ''}`.toLowerCase()
+    const isChunkError =
+      msg.includes('chunkloaderror') ||
+      msg.includes('loading chunk') ||
+      msg.includes('loading css chunk') ||
+      msg.includes('failed to fetch dynamically imported module') ||
+      msg.includes('importing a module script failed')
+    if (isChunkError && typeof window !== 'undefined') {
+      window.location.reload()
+      return
+    }
     if (typeof retry === 'function') {
       retry()
     } else if (typeof reset === 'function') {

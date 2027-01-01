@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       }
       if (direction === 'in' && c.call_direction !== 'in') return false
       if (direction === 'out' && c.call_direction !== 'out') return false
-      if (direction === 'shift' && c.call_direction !== 'shift') return false
+      if (direction === 'shift' && (c.call_direction === 'in' || c.call_direction === 'out')) return false
 
       if (ticker === 'MAPPED') {
         if (!c.stock_ticker) return false

@@ -8,9 +8,14 @@ import { ChartDownloadButton } from '@/components/ChartDownloadButton'
 interface Props {
   monthlyData: MonthlyRecord[]
   tickerName: string
+  currentYm?: string
 }
 
-export function PortThroughputChart({ monthlyData, tickerName }: Props) {
+export function PortThroughputChart({ monthlyData, tickerName, currentYm }: Props) {
+  const effectiveCurrentYm = useMemo(
+    () => currentYm || new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 7),
+    [currentYm]
+  )
   const [metric, setMetric] = useState<'calls' | 'dwt'>('calls')
   const [chartMode, setChartMode] = useState<'both' | 'in' | 'out'>('both')
   const [timeRange, setTimeRange] = useState<number>(24) // 12, 24, 36, or 0 (all)
@@ -37,11 +42,11 @@ export function PortThroughputChart({ monthlyData, tickerName }: Props) {
         in: inVal,
         out: outVal,
         total: totalVal,
-        isPartial: Boolean(d.partial),
+        isPartial: Boolean(d.partial || d.ym === effectiveCurrentYm),
         isEstimated: Boolean(d.est),
       }
     })
-  }, [monthlyData, timeRange, metric])
+  }, [monthlyData, timeRange, metric, effectiveCurrentYm])
 
   // Max value calculation for scaling
   const maxVal = useMemo(() => {

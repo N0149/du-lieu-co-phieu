@@ -190,6 +190,9 @@ export function StockOrderBookCard({ symbol, className }: StockOrderBookCardProp
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <span className="rounded-md border border-[#2B2B43]/70 bg-[#131722] px-1.5 py-0.5 font-mono text-[10px] text-[#787b86]">
+            đơn vị: k₫
+          </span>
           {data?.tradingDate && (
             <span className="rounded-md border border-[#2B2B43] bg-[#131722] px-2 py-0.5 font-mono text-[10.5px] text-[#9ca3af]">
               Chốt {data.tradingDate}
@@ -241,10 +244,10 @@ export function StockOrderBookCard({ symbol, className }: StockOrderBookCardProp
               {[0, 1, 2].map((idx) => {
                 const bid = orderBookMetrics.bids[idx]
                 const ask = orderBookMetrics.asks[idx]
-                const bidBarPct = bid
+                const bidBarPct = bid && bid.volume > 0
                   ? Math.max(8, Math.round((bid.volume / orderBookMetrics.maxLevelVol) * 100))
                   : 0
-                const askBarPct = ask
+                const askBarPct = ask && ask.volume > 0
                   ? Math.max(8, Math.round((ask.volume / orderBookMetrics.maxLevelVol) * 100))
                   : 0
 

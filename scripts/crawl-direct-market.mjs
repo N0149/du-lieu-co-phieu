@@ -495,6 +495,8 @@ async function main() {
   const args = process.argv.slice(2);
   const symbolArg = args.find((a) => a.startsWith("--symbol="))?.split("=")[1];
   const topArg = parseInt(args.find((a) => a.startsWith("--top="))?.split("=")[1] || "0", 10);
+  const offsetArg = parseInt(args.find((a) => a.startsWith("--offset="))?.split("=")[1] || "0", 10);
+  const limitArg = parseInt(args.find((a) => a.startsWith("--limit="))?.split("=")[1] || "0", 10);
   const modeArg = args.find((a) => a.startsWith("--mode="))?.split("=")[1] || "all";
   const isAll = args.includes("--all");
 
@@ -513,6 +515,9 @@ async function main() {
 
   if (symbolArg) {
     tickers = [symbolArg.toUpperCase().trim()];
+  } else if (limitArg > 0) {
+    const start = Math.max(0, offsetArg);
+    tickers = tickers.slice(start, start + limitArg);
   } else if (topArg > 0) {
     tickers = tickers.slice(0, topArg);
   } else if (!isAll) {

@@ -106,6 +106,7 @@ export type StockDetailTab =
   | 'bctc'
   | 'bctc-ban-nien'
   | 'bctc-q3'
+  | 'bctc-q4'
   | 'bctc-2025'
   | 'bctn'
 
@@ -139,10 +140,12 @@ interface StockDetailViewProps {
   availableBctcTickers?: string[]
   bctnData?: BctnReportData | null
   availableBctnTickers?: string[]
+  hasBctcQ4?: boolean
   hasBctcQ3?: boolean
   hasBctcBanNien?: boolean
   hasBctc2025?: boolean
   ktplRate?: number | null
+  hasKtplData?: boolean
   articlesData?: StockArticlesPayload | null
   initialFinancialStatements?: RawFinancialStatementData | null
   initialFinancialStatementsAnnual?: RawFinancialStatementData | null
@@ -394,6 +397,10 @@ function resolveValidTab(tab: StockDetailTab | string | null | undefined): Stock
     raw === 'thuyet-minh' ||
     raw === 'thuyetminh' ||
     raw === 'notes' ||
+    raw === 'bctc-q4' ||
+    raw === 'bctc-quy-4' ||
+    raw === 'q4' ||
+    raw === 'quy-4' ||
     raw === 'bctc-q3' ||
     raw === 'bctc-quy-3' ||
     raw === 'q3' ||
@@ -481,10 +488,12 @@ export function StockDetailView({
   availableBctcTickers = [],
   bctnData = null,
   availableBctnTickers = [],
+  hasBctcQ4 = false,
   hasBctcQ3 = false,
   hasBctcBanNien = false,
   hasBctc2025 = false,
   ktplRate = null,
+  hasKtplData = false,
   articlesData = null,
   initialFinancialStatements = null,
   initialFinancialStatementsAnnual = null,
@@ -790,6 +799,8 @@ export function StockDetailView({
         setRequestedBctcPeriod('Ban_Nien_2026')
       } else if (rawLower === 'bctc-2025' || rawLower === 'nam-2025' || rawLower === 'bctc-nam-2025') {
         setRequestedBctcPeriod('BCTC_2025')
+      } else if (rawLower === 'bctc-q4' || rawLower === 'bctc-quy-4' || rawLower === 'q4' || rawLower === 'quy-4') {
+        setRequestedBctcPeriod('Quy_4_2026')
       } else if (rawLower === 'bctc-q3' || rawLower === 'bctc-quy-3' || rawLower === 'q3' || rawLower === 'quy-3') {
         setRequestedBctcPeriod('Quy_3_2026')
       }
@@ -818,6 +829,7 @@ export function StockDetailView({
     if (
       tabId === 'financials' ||
       tabId === 'bctc' ||
+      tabId === 'bctc-q4' ||
       tabId === 'bctc-q3' ||
       tabId === 'bctc-ban-nien' ||
       tabId === 'bctc-2025' ||
@@ -859,7 +871,7 @@ export function StockDetailView({
       } else {
         url.searchParams.set('tab', tabId)
       }
-      window.history.replaceState({}, '', url.toString())
+      window.history.pushState({ tab: tabId }, '', url.toString())
     }
 
     // 2. Kích hoạt mount tab bằng concurrent transition tức thì, không gây lag giao diện
@@ -882,7 +894,7 @@ export function StockDetailView({
       url.searchParams.set('tab', 'financials')
       url.searchParams.set('subtab', subtab)
       url.searchParams.set('period', period)
-      window.history.replaceState({}, '', url.toString())
+      window.history.pushState({ tab: 'financials', subtab, period }, '', url.toString())
     }
     if (!mountedTabs.has('financials')) {
       startTransition(() => {
@@ -1368,7 +1380,7 @@ export function StockDetailView({
         shortLabel: 'BCTC Chi Tiết',
         icon: ScrollText,
         iconColor: 'text-emerald-400',
-        badge: (hasBctcQ3 || hasBctcBanNien || hasBctc2025 || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
+        badge: (hasBctcQ4 || hasBctcQ3 || hasBctcBanNien || hasBctc2025 || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
       },
       {
         id: 'bctn' as StockDetailTab,
@@ -1381,7 +1393,7 @@ export function StockDetailView({
     )
 
     return list
-  }, [agmData, articlesData, loadedArticlesCount, loadedCompanyReportsCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ3, hasBctcBanNien, hasBctc2025, effectiveReports.length, ticker])
+  }, [agmData, articlesData, loadedArticlesCount, loadedCompanyReportsCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ4, hasBctcQ3, hasBctcBanNien, hasBctc2025, effectiveReports.length, ticker])
 
   return (
     <div className="space-y-5 pb-12 w-full">
@@ -1542,7 +1554,7 @@ export function StockDetailView({
       </div>
 
       {/* ── 3. THANH ĐIỀU HƯỚNG TAB CHÍNH (TƯƠNG THÍCH MỌI KÍCH THƯỚC MÀN HÌNH TỪ LAPTOP ĐẾN DESKTOP) ── */}
-      <div className="sticky top-14 z-30 relative group">
+      <div className="sticky top-14 z-30 group">
         {/* Nút lướt sang trái khi nội dung bị tràn trên màn hình nhỏ */}
         {canScrollLeft && (
           <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-card via-card/95 to-transparent rounded-l-2xl">
@@ -1637,29 +1649,64 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('overview') && (
         <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'overview' && "hidden")}>
-          {/* DẢI NHẢY MỤC NHANH (QUICK SECTION JUMP PILLS) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 text-[11.5px]">
-            <span className="shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
-              Đi nhanh:
-            </span>
-            {[
-              { id: 'overview-chart', label: 'Đồ thị & Sổ lệnh' },
-              ...(nowcastSignal || redFlagScan || smartMoneyRadar
-                ? [{ id: 'overview-signals', label: 'Tín hiệu & Rủi ro' }]
-                : []),
-              { id: 'overview-financials', label: 'Tài chính nhanh' },
-              { id: 'overview-valuation', label: 'Định giá P/E · P/B' },
-              { id: 'overview-market', label: 'Khuyến nghị & Nội bộ' },
-              { id: 'overview-profile', label: 'Hồ sơ & Cổ đông' },
-            ].map((sec) => (
-              <a
-                key={sec.id}
-                href={`#${sec.id}`}
-                className="shrink-0 rounded-full border border-border/80 bg-card/80 px-2.5 py-1 font-semibold text-muted-foreground hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors"
-              >
-                {sec.label}
-              </a>
-            ))}
+          {/* DẢI NHẢY MỤC NHANH & MỐC DỮ LIỆU MỚI NHẤT */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-0.5 text-[11.5px]">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+              <span className="shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+                Đi nhanh:
+              </span>
+              {[
+                { id: 'overview-chart', label: 'Đồ thị & Sổ lệnh' },
+                ...(nowcastSignal || redFlagScan || smartMoneyRadar
+                  ? [{ id: 'overview-signals', label: 'Tín hiệu & Rủi ro' }]
+                  : []),
+                { id: 'overview-financials', label: 'Tài chính nhanh' },
+                { id: 'overview-valuation', label: 'Định giá P/E · P/B' },
+                { id: 'overview-market', label: 'Khuyến nghị & Nội bộ' },
+                ...(relatedStocks.length > 0 ? [{ id: 'overview-peers', label: 'Cùng ngành' }] : []),
+                { id: 'overview-profile', label: 'Hồ sơ & Cổ đông' },
+              ].map((sec) => (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  className="shrink-0 rounded-full border border-border/80 bg-card/80 px-2.5 py-1 font-semibold text-muted-foreground hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors"
+                >
+                  {sec.label}
+                </a>
+              ))}
+            </div>
+
+            {(() => {
+              const latestPriceDate =
+                unifiedQuote?.tradingDate ||
+                evaluationData?.tradingDate ||
+                (priceChanges.lastDate ? fmtDateVN(priceChanges.lastDate) : null)
+              const latestFsLabel =
+                precomputedOverview?.incomeQuarter?.latestLabel ||
+                precomputedOverview?.incomeAnnual?.latestLabel ||
+                null
+              if (!latestPriceDate && !latestFsLabel) return null
+              return (
+                <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono text-muted-foreground">
+                  {latestPriceDate && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                      <span className="size-1.5 rounded-full bg-emerald-500" />
+                      Giá: {latestPriceDate}
+                    </span>
+                  )}
+                  {latestFsLabel && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/80 px-2 py-0.5 font-semibold text-foreground/80">
+                      BCTC: {latestFsLabel}
+                    </span>
+                  )}
+                  {loadedCompanyReportsCount > 0 && (
+                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/80 px-2 py-0.5 font-semibold text-muted-foreground">
+                      CTCK: {loadedCompanyReportsCount} BC
+                    </span>
+                  )}
+                </div>
+              )
+            })()}
           </div>
 
           {/* HÀNG 1 (HERO): Đồ Thị Nến Kỹ Thuật (Trái 8/12) & Sổ Lệnh + Khớp Lệnh Đóng Cửa (Phải 4/12) */}
@@ -1749,6 +1796,99 @@ export function StockDetailView({
             </div>
           </div>
 
+          {/* HÀNG 4B: SO SÁNH NHANH CÙNG NGÀNH (MINI PEER STRIP — 0 EXTRA API) */}
+          {relatedStocks.length > 0 && (
+            <div id="overview-peers" className="scroll-mt-28 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-3 fast-section">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-violet-500/15 text-violet-500">
+                    <Users className="size-3.5" />
+                  </span>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
+                      So Sánh Nhanh Cùng Ngành{company.sector ? ` · ${company.sector}` : ''}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      Top doanh nghiệp vốn hóa lớn cùng phân ngành — bấm mã để chuyển nhanh hoặc so sánh song song
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={`/so-sanh?ma=${encodeURIComponent(
+                    [
+                      ticker.toUpperCase(),
+                      ...relatedStocks
+                        .filter((s) => s.t && s.t.toUpperCase() !== ticker.toUpperCase())
+                        .slice(0, 2)
+                        .map((s) => s.t.toUpperCase()),
+                    ].join(',')
+                  )}`}
+                  prefetch={false}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-500 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                >
+                  <GitCompareArrows className="size-3.5" />
+                  <span>So sánh chi tiết →</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                {relatedStocks.slice(0, 6).map((peer) => {
+                  const w1 = peer.w1
+                  const isPos = w1 != null && w1 > 0
+                  const isNeg = w1 != null && w1 < 0
+                  return (
+                    <StockLink
+                      key={peer.t}
+                      href={`/stock/${encodeURIComponent(peer.t)}`}
+                      prefetch={false}
+                      className="group rounded-xl border border-border/80 bg-background/60 p-3 hover:border-primary/60 hover:bg-muted/30 transition-all flex flex-col justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-mono text-sm font-black text-primary group-hover:underline">
+                            {peer.t}
+                          </span>
+                          {w1 != null && (
+                            <span
+                              className={cn(
+                                'font-mono text-[10px] font-bold',
+                                isPos
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : isNeg
+                                    ? 'text-rose-600 dark:text-rose-400'
+                                    : 'text-muted-foreground'
+                              )}
+                            >
+                              {isPos ? '+' : ''}{fmt(w1, 1)}%
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-[10.5px] text-muted-foreground truncate" title={peer.n}>
+                          {peer.n}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-border/60 pt-1.5 font-mono text-[10.5px]">
+                        <div className="text-muted-foreground">
+                          Giá: <b className="text-foreground">{peer.px != null ? `${fmt(peer.px, peer.px < 100 ? 1 : 0)}k` : '—'}</b>
+                        </div>
+                        <div className="text-muted-foreground text-right">
+                          P/E: <b className="text-foreground">{peer.pe != null && peer.pe > 0 ? `${fmt(peer.pe, 1)}x` : '—'}</b>
+                        </div>
+                        <div className="text-muted-foreground">
+                          P/B: <b className="text-foreground">{peer.pb != null && peer.pb > 0 ? `${fmt(peer.pb, 1)}x` : '—'}</b>
+                        </div>
+                        <div className="text-muted-foreground text-right">
+                          ROE: <b className="text-foreground">{peer.roe != null ? `${fmt(peer.roe, 1)}%` : '—'}</b>
+                        </div>
+                      </div>
+                    </StockLink>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           {/* HÀNG 5: TÓM TẮT DOANH NGHIỆP & HỒ SƠ HOẠT ĐỘNG */}
           <div id="overview-profile" className="scroll-mt-28 rounded-2xl border border-border bg-card shadow-xs overflow-hidden fast-section">
             {/* Header Doanh Nghiệp */}
@@ -1807,15 +1947,19 @@ export function StockDetailView({
                   </div>
                 )}
 
-                {bonusWelfareRate != null && (
+                {(bonusWelfareRate != null || hasKtplData) && (
                   <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 col-span-2 sm:col-span-1">
                     <div className="text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
                       <span>Quỹ KTPL (ĐHĐCĐ)</span>
                       <span className="text-[9px] font-semibold opacity-80">LNST</span>
                     </div>
-                    {effectiveIsVip ? (
+                    {effectiveIsVip && bonusWelfareRate != null ? (
                       <div className="mt-0.5 text-xs font-black text-amber-800 dark:text-amber-200 whitespace-nowrap">
                         {bonusWelfareRate}% {adjustedPE != null ? `(P/E thực: ${adjustedPE.toFixed(1)}x)` : ''}
+                      </div>
+                    ) : effectiveIsVip ? (
+                      <div className="mt-0.5 text-xs font-semibold text-amber-700/80 dark:text-amber-300/80 whitespace-nowrap">
+                        Đang đồng bộ...
                       </div>
                     ) : !effectiveIsLoggedIn ? (
                       <button
@@ -2825,8 +2969,10 @@ export function StockDetailView({
 
               <div className="space-y-3">
                 {effectiveReports.map((r, idx) => {
-                  const hasTarget = r.targetPrice != null && r.targetPrice > 0
-                  const hasUpside = r.upside != null
+                  const hasTarget = (r.targetPrice != null && r.targetPrice > 0) || (!effectiveIsVip && Boolean(r.hasVipTargetPrice))
+                  const hasUpside = r.upside != null || (!effectiveIsVip && Boolean(r.hasVipUpside))
+                  const showScoreBadge = r.score != null || (!effectiveIsVip && Boolean(r.hasVipScore))
+                  const showRecBadge = Boolean(r.recommendation) || (!effectiveIsVip && Boolean(r.hasVipRecommendation))
                   const recUpper = (r.recommendation || '').trim().toUpperCase()
                   const isBuy =
                     recUpper === 'MUA' ||
@@ -2853,8 +2999,8 @@ export function StockDetailView({
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary">{r.ticker || ticker}</span>
                           <span className="text-[11px] text-muted-foreground">· Ngày: {r.reportDate || r.date || '—'}</span>
-                          {r.score != null && (
-                            effectiveIsVip ? (
+                          {showScoreBadge && (
+                            effectiveIsVip && r.score != null ? (
                               <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400 font-mono">
                                 ⭐ {r.score} ĐIỂM · {r.classification || 'Hấp dẫn'}
                               </span>
@@ -2876,8 +3022,8 @@ export function StockDetailView({
                               </button>
                             )
                           )}
-                          {r.recommendation && (
-                            effectiveIsVip ? (
+                          {showRecBadge && (
+                            effectiveIsVip && r.recommendation ? (
                               <span
                                 className={cn(
                                   'rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
@@ -3074,8 +3220,8 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {/* TAB: THUYẾT MINH BÁO CÁO TÀI CHÍNH (GỘP CÁC KỲ CON)      */}
       {/* ══════════════════════════════════════════════════════════ */}
-      {(mountedTabs.has('bctc') || mountedTabs.has('bctc-q3') || mountedTabs.has('bctc-ban-nien')) && (
-        <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'bctc' && activeTab !== 'bctc-q3' && activeTab !== 'bctc-ban-nien') && "hidden")}>
+      {(mountedTabs.has('bctc') || mountedTabs.has('bctc-q4') || mountedTabs.has('bctc-q3') || mountedTabs.has('bctc-ban-nien')) && (
+        <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'bctc' && activeTab !== 'bctc-q4' && activeTab !== 'bctc-q3' && activeTab !== 'bctc-ban-nien') && "hidden")}>
           <AuthGate
             isLoggedIn={effectiveIsLoggedIn}
             requiredTier="member"
@@ -3095,7 +3241,7 @@ export function StockDetailView({
             companyName={company.name}
             availableTickers={availableBctcTickers}
             bctcDocuments={bctcDocuments}
-            targetPeriod={requestedBctcPeriod || (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026')))}
+            targetPeriod={requestedBctcPeriod || (hasBctcQ4 ? 'Quy_4_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026'))))}
             bctcDataHopNhat={bctcDataHopNhat}
             bctcDataCongTyMe={bctcDataCongTyMe}
           />

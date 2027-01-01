@@ -70,11 +70,43 @@ export function getTrackedMaritimeTickers(): string[] {
  */
 export function getStocksCardIntelSummary(): Record<string, StockCardIntelSummary> {
   const all = getAllStocksIntel()
+  const currentYm = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 7)
   const compact: Record<string, StockCardIntelSummary> = {}
   for (const [ticker, detail] of Object.entries(all)) {
+    const monthly = detail.free?.monthly || []
+    const byYm = new Map(monthly.map((m) => [m.ym, m]))
+    // Tìm tháng đã đóng sổ gần nhất để hiển thị KPI công bằng trên thẻ cổ phiếu
+    let latestClosed = null as (typeof monthly)[number] | null
+    for (let i = monthly.length - 1; i >= 0; i--) {
+      const m = monthly[i]
+      if (!m?.ym) continue
+      const isPartial = Boolean(m.partial || m.ym === currentYm)
+      if (!isPartial && (m.in || 0) + (m.out || 0) > 0) {
+        latestClosed = m
+        break
+      }
+    }
+    if (!latestClosed && monthly.length > 0) {
+      latestClosed = monthly[monthly.length - 1]
+    }
+    const latestCalls = latestClosed ? (latestClosed.in || 0) + (latestClosed.out || 0) : 0
+    const latestDwt = latestClosed ? (latestClosed.dwt_in || 0) + (latestClosed.dwt_out || 0) : 0
+    let yoyCallsPct: number | null = null
+    if (latestClosed?.ym && latestClosed.ym.length === 7) {
+      const prevYear = Number(latestClosed.ym.slice(0, 4)) - 1
+      const prevSameMonth = byYm.get(`${prevYear}-${latestClosed.ym.slice(5, 7)}`)
+      const prevCalls = prevSameMonth ? (prevSameMonth.in || 0) + (prevSameMonth.out || 0) : 0
+      if (prevCalls > 0) {
+        yoyCallsPct = Math.round(((latestCalls - prevCalls) / prevCalls) * 1000) / 10
+      }
+    }
     compact[ticker.toUpperCase()] = {
       region: detail.region,
       berths: detail.berths || [],
+      latestClosedYm: latestClosed?.ym || null,
+      latestClosedCalls: latestCalls,
+      latestClosedDwt: latestDwt,
+      yoyCallsPct,
     }
   }
   return compact

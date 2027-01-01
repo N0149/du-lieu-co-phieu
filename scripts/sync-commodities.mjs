@@ -1,11 +1,11 @@
 /**
- * Script đồng bộ giá 35+ Hàng hóa & Cước Vận tải Biển hàng ngày
+ * Script đồng bộ giá 52 Hàng hóa & Cước Vận tải Biển hàng ngày
  * -> Ghi ra data/commodities_snapshot.json (atomic write) phục vụ Tab /hang-hoa (ISR 15m) & /thi-truong.
  *
  * Nguồn dữ liệu 100% thực tế:
- *  - 29 hợp đồng tương lai quốc tế từ Yahoo Finance (CME, ICE, COMEX, NYMEX, CBOT, SGX)
- *  - 2 mặt hàng đặc thù khu vực Châu Á từ 24hMoney (Thép thanh Thượng Hải SHFE CNY/T, Cao su RSS3)
- *  - 4 chỉ số Cước vận tải biển (WCI, BDI, BDTI, BCTI) từ data/maritime/freight_rates.json
+ *  - 32 hợp đồng tương lai quốc tế từ Yahoo Finance (CME, ICE, COMEX, NYMEX, CBOT, SGX)
+ *  - 16 hợp đồng tương lai sàn Trung Quốc từ EastMoney (SHFE, DCE, CZCE)
+ *  - 4 chỉ số Cước vận tải biển theo tuần (WCI, BDI, BDTI, BCTI) từ data/maritime/freight_rates.json
  *
  * Cách dùng:
  *   node scripts/sync-commodities.mjs
@@ -34,6 +34,11 @@ function round2(n) {
   return Math.round(n * 100) / 100
 }
 
+function roundPrice(n) {
+  if (Math.abs(n) < 10) return Math.round(n * 1000) / 1000
+  return Math.round(n * 100) / 100
+}
+
 function calcPct(curr, base) {
   if (curr == null || base == null || !Number.isFinite(curr) || !Number.isFinite(base) || base <= 0) {
     return null
@@ -49,18 +54,25 @@ function findPriceOnOrBefore(points, targetYmd) {
   return points[0]?.p ?? null
 }
 
+function findExactOnOrBefore(points, targetYmd) {
+  for (let i = points.length - 1; i >= 0; i--) {
+    if (points[i].ymd <= targetYmd) return points[i].p
+  }
+  return null
+}
+
 function subtractDaysYmd(ymd, days) {
   const ms = Date.parse(`${ymd}T00:00:00Z`)
   if (!Number.isFinite(ms)) return ymd
   return new Date(ms - days * 86400 * 1000).toISOString().slice(0, 10)
 }
 
-function summarizeSeries(points) {
+function summarizeSeries(points, frequency = 'daily') {
   if (!points || points.length === 0) return null
   const dedup = new Map()
   for (const pt of points) {
     if (pt?.ymd && typeof pt.p === 'number' && Number.isFinite(pt.p) && pt.p > 0) {
-      dedup.set(pt.ymd, round2(pt.p))
+      dedup.set(pt.ymd, roundPrice(pt.p))
     }
   }
   const sorted = Array.from(dedup.entries())
@@ -69,19 +81,26 @@ function summarizeSeries(points) {
 
   if (sorted.length === 0) return null
 
+  const isWeekly = frequency === 'weekly'
   const last = sorted[sorted.length - 1]
   const prev = sorted.length >= 2 ? sorted[sorted.length - 2] : null
   const price = last.p
   const prevClose = prev?.p ?? null
-  const change1d = prevClose != null ? round2(price - prevClose) : null
-  const pct1d = calcPct(price, prevClose)
+  const change1d = !isWeekly && prevClose != null ? roundPrice(price - prevClose) : null
+  const pct1d = !isWeekly ? calcPct(price, prevClose) : null
 
   const latestYmd = last.ymd
-  const p1w = findPriceOnOrBefore(sorted, subtractDaysYmd(latestYmd, 7))
+  const p1w = isWeekly ? prevClose : findPriceOnOrBefore(sorted, subtractDaysYmd(latestYmd, 7))
   const p1m = findPriceOnOrBefore(sorted, subtractDaysYmd(latestYmd, 30))
-  const yearStartYmd = `${latestYmd.slice(0, 4)}-01-01`
+
+  // Chuẩn YTD tài chính: so với phiên đóng cửa cuối cùng của năm trước (<= YYYY-1-12-31),
+  // chỉ fallback về phiên đầu năm nếu chuỗi lịch sử không có dữ liệu năm trước.
+  const latestYear = Number(latestYmd.slice(0, 4))
+  const prevYearEndYmd = `${latestYear - 1}-12-31`
+  const yearStartYmd = `${latestYear}-01-01`
+  const pPrevYearEnd = findExactOnOrBefore(sorted, prevYearEndYmd)
   const firstInYear = sorted.find((x) => x.ymd >= yearStartYmd)
-  const pYtd = firstInYear ? firstInYear.p : sorted[0].p
+  const pYtd = pPrevYearEnd ?? (firstInYear ? firstInYear.p : sorted[0].p)
   const p1y = findPriceOnOrBefore(sorted, subtractDaysYmd(latestYmd, 365))
 
   const oneYearCutoff = subtractDaysYmd(latestYmd, 366)
@@ -93,14 +112,14 @@ function summarizeSeries(points) {
     prevClose,
     change1d,
     pct1d,
-    pct1w: sorted.length >= 5 ? calcPct(price, p1w) : null,
-    pct1m: sorted.length >= 15 ? calcPct(price, p1m) : null,
-    pctYtd: sorted.length >= 10 ? calcPct(price, pYtd) : null,
-    pct1y: sorted.length >= 120 ? calcPct(price, p1y) : null,
+    pct1w: isWeekly ? calcPct(price, p1w) : sorted.length >= 5 ? calcPct(price, p1w) : null,
+    pct1m: (isWeekly ? sorted.length >= 4 : sorted.length >= 15) ? calcPct(price, p1m) : null,
+    pctYtd: (isWeekly ? sorted.length >= 2 : sorted.length >= 10) ? calcPct(price, pYtd) : null,
+    pct1y: (isWeekly ? sorted.length >= 45 : sorted.length >= 120) ? calcPct(price, p1y) : null,
     high52w: Math.max(...yearVals),
     low52w: Math.min(...yearVals),
     latestDate: latestYmd,
-    sparkline30d: sorted.slice(-30),
+    sparkline30d: isWeekly ? sorted.slice(-26) : sorted.slice(-30),
   }
 }
 
@@ -123,10 +142,10 @@ async function fetchYahoo1Y(ticker) {
       const c = closes[i]
       if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
         const ymd = new Date(ts[i] * 1000).toISOString().slice(0, 10)
-        pts.push({ ymd, p: round2(c) })
+        pts.push({ ymd, p: roundPrice(c) })
       }
     }
-    return summarizeSeries(pts)
+    return summarizeSeries(pts, 'daily')
   } catch {
     return null
   }
@@ -148,10 +167,10 @@ async function fetchEastmoney1Y(secid) {
       const ymd = parts[0]
       const close = Number(parts[2])
       if (/^\d{4}-\d{2}-\d{2}$/.test(ymd) && Number.isFinite(close) && close > 0) {
-        pts.push({ ymd, p: round2(close) })
+        pts.push({ ymd, p: roundPrice(close) })
       }
     }
-    return summarizeSeries(pts)
+    return summarizeSeries(pts, 'daily')
   } catch {
     return null
   }
@@ -238,7 +257,7 @@ function readFreightMap() {
       if (pts.length === 0 && entry?.latest_value && entry?.latest_date) {
         pts.push({ ymd: String(entry.latest_date).slice(0, 10), p: round2(Number(entry.latest_value)) })
       }
-      const summary = summarizeSeries(pts)
+      const summary = summarizeSeries(pts, 'weekly')
       if (summary) {
         map.set(k.toUpperCase(), summary)
       }
@@ -274,8 +293,9 @@ async function main() {
     } catch {}
   }
 
+  const needs24h = COMMODITY_DEFINITIONS.some((d) => d.sourceType === '24hmoney')
   const [m24Map, freightMap] = await Promise.all([
-    fetch24hMoneyCommodityMap(),
+    needs24h ? fetch24hMoneyCommodityMap() : Promise.resolve(new Map()),
     Promise.resolve(readFreightMap()),
   ])
 
@@ -340,6 +360,7 @@ async function main() {
         unit: def.unit,
         exchange: def.exchange,
         sourceType: def.sourceType,
+        frequency: def.frequency || 'daily',
         ...metrics,
         beneficiaryStocks: def.beneficiaryStocks,
         costPressureStocks: def.costPressureStocks,

@@ -2,13 +2,15 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, Search, Clock, TrendingUp, X } from 'lucide-react'
+import { ChevronDown, Search, Clock, TrendingUp, X, Loader2 } from 'lucide-react'
 import { getRecentSearches } from '@/lib/recent-searches'
+import { removeVietnameseAccents } from '@/lib/stock-utils'
 import { cn } from '@/lib/utils'
 
 interface LiteItem {
   t: string
   n: string
+  nNorm?: string
   e?: string
   s?: string
 }
@@ -19,13 +21,20 @@ let cachedLitePool: LiteItem[] | null = null
 let inflightLiteFetch: Promise<LiteItem[]> | null = null
 
 async function loadLitePool(): Promise<LiteItem[]> {
-  if (cachedLitePool) return cachedLitePool
+  if (cachedLitePool && cachedLitePool.length > 0) return cachedLitePool
   if (inflightLiteFetch) return inflightLiteFetch
   inflightLiteFetch = fetch('/api/stocks/lite')
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      const items = Array.isArray(d?.items) ? (d.items as LiteItem[]) : []
-      cachedLitePool = items
+      const raw = Array.isArray(d?.items) ? (d.items as LiteItem[]) : []
+      const items = raw.map((it) => ({
+        ...it,
+        nNorm: removeVietnameseAccents(it.n || '').toLowerCase(),
+      }))
+      // Chỉ cache khi thực sự tải được danh sách (tránh cache mảng rỗng vĩnh viễn khi lỗi mạng tạm thời)
+      if (items.length > 0) {
+        cachedLitePool = items
+      }
       return items
     })
     .catch(() => [])
@@ -40,6 +49,7 @@ export function QuickTickerSwitcher({ currentTicker }: { currentTicker: string }
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [pool, setPool] = useState<LiteItem[]>(() => cachedLitePool || [])
+  const [loadingPool, setLoadingPool] = useState(false)
   const [recentTickers, setRecentTickers] = useState<Array<{ ticker: string; name: string }>>([])
   const [activeIdx, setActiveIdx] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -59,9 +69,17 @@ export function QuickTickerSwitcher({ currentTicker }: { currentTicker: string }
     setRecentTickers(recents)
     setActiveIdx(0)
 
-    if (!cachedLitePool) {
-      loadLitePool().then((items) => setPool(items))
-    } else if (pool.length === 0) {
+    let cancelled = false
+    if (!cachedLitePool || cachedLitePool.length === 0) {
+      setLoadingPool(true)
+      loadLitePool()
+        .then((items) => {
+          if (!cancelled && items.length > 0) setPool(items)
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingPool(false)
+        })
+    } else {
       setPool(cachedLitePool)
     }
 
@@ -77,25 +95,30 @@ export function QuickTickerSwitcher({ currentTicker }: { currentTicker: string }
     document.addEventListener('mousedown', handleClickOutside)
     window.addEventListener('keydown', handleKey)
     return () => {
+      cancelled = true
       clearTimeout(focusTimer)
       document.removeEventListener('mousedown', handleClickOutside)
       window.removeEventListener('keydown', handleKey)
     }
-  }, [open, upperCurrent, pool.length])
+  }, [open, upperCurrent])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
     const qUpper = q.toUpperCase()
+    const qNorm = removeVietnameseAccents(q)
     const exact: LiteItem[] = []
     const starts: LiteItem[] = []
     const contains: LiteItem[] = []
 
     for (const item of pool) {
       const sym = item.t.toUpperCase()
+      const nameNorm = item.nNorm ?? removeVietnameseAccents(item.n || '').toLowerCase()
       if (sym === qUpper) exact.push(item)
       else if (sym.startsWith(qUpper)) starts.push(item)
-      else if (sym.includes(qUpper) || item.n.toLowerCase().includes(q)) contains.push(item)
+      else if (sym.includes(qUpper) || item.n.toLowerCase().includes(q) || nameNorm.includes(qNorm)) {
+        contains.push(item)
+      }
       if (exact.length + starts.length + contains.length >= 24) break
     }
     return [...exact, ...starts, ...contains].slice(0, 10)
@@ -111,7 +134,15 @@ export function QuickTickerSwitcher({ currentTicker }: { currentTicker: string }
     setOpen(false)
     setQuery('')
     if (clean !== upperCurrent) {
-      router.push(`/stock/${encodeURIComponent(clean)}`)
+      // Giữ nguyên ?tab= hiện tại khi đổi mã (VD: đang xem BCTC MWG -> sang thẳng BCTC FPT)
+      let tabSuffix = ''
+      if (typeof window !== 'undefined') {
+        const curTab = new URLSearchParams(window.location.search).get('tab')?.trim()
+        if (curTab && curTab.toLowerCase() !== 'overview') {
+          tabSuffix = `?tab=${encodeURIComponent(curTab)}`
+        }
+      }
+      router.push(`/stock/${encodeURIComponent(clean)}${tabSuffix}`)
     }
   }
 
@@ -155,7 +186,7 @@ export function QuickTickerSwitcher({ currentTicker }: { currentTicker: string }
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full mt-1.5 z-50 w-72 sm:w-80 rounded-xl border border-border bg-card shadow-xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100">
+        <div className="absolute left-0 top-full mt-1.5 z-50 w-72 sm:w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card shadow-xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100">
           <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2 bg-muted/30">
             <Search className="size-3.5 text-muted-foreground shrink-0" />
             <input
@@ -207,6 +238,11 @@ export function QuickTickerSwitcher({ currentTicker }: { currentTicker: string }
                       </div>
                     </button>
                   ))}
+                </div>
+              ) : loadingPool ? (
+                <div className="py-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="size-3.5 animate-spin text-primary" />
+                  <span>Đang tải danh sách mã cổ phiếu...</span>
                 </div>
               ) : (
                 <div className="py-5 text-center text-xs text-muted-foreground">

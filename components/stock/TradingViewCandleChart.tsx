@@ -81,6 +81,7 @@ export function TradingViewCandleChart({
   const ma20DataRef = useRef<{ time: string; value: number }[]>([])
   const ma50DataRef = useRef<{ time: string; value: number }[]>([])
   const candleMapRef = useRef<Map<string, CandleDataPoint>>(new Map())
+  const prevCloseMapRef = useRef<Map<string, number>>(new Map())
   const sharedQuoteRef = useRef<UnifiedStockQuote | null>(sharedQuote)
 
   const [internalCandles, setInternalCandles] = useState<CandleDataPoint[]>(initialCandles || [])
@@ -256,7 +257,10 @@ export function TradingViewCandleChart({
 
   // Cập nhật nến mặc định vào Legend (dùng cùng nguồn sharedQuote với Header phía trên)
   useEffect(() => {
-    if (!validCandles || validCandles.length === 0) return
+    if (!validCandles || validCandles.length === 0) {
+      setLegendData(null)
+      return
+    }
     const last = validCandles[validCandles.length - 1]
     const prev = validCandles.length > 1 ? validCandles[validCandles.length - 2] : null
     const fallbackChg = prev ? last.close - prev.close : 0
@@ -319,8 +323,13 @@ export function TradingViewCandleChart({
     ma20DataRef.current = ma20Data
     ma50DataRef.current = ma50Data
     const map = new Map<string, CandleDataPoint>()
-    validCandles.forEach((c) => map.set(c.time, c))
+    const prevMap = new Map<string, number>()
+    validCandles.forEach((c, idx) => {
+      map.set(c.time, c)
+      prevMap.set(c.time, idx > 0 ? validCandles[idx - 1].close : c.open)
+    })
     candleMapRef.current = map
+    prevCloseMapRef.current = prevMap
   }, [validCandles, ma20Data, ma50Data])
 
   // 6. Khởi tạo biểu đồ Lightweight Charts (Chạy 1 lần duy nhất khi Mount - Chuẩn FireAnt Canvas Reuse)
@@ -510,10 +519,10 @@ export function TradingViewCandleChart({
       const ma50Val = param.seriesData.get(ma50Series) as any
 
       if (candleData && candleData.close != null) {
-        const o = candleData.open ?? 0
+        const refPrice = prevCloseMapRef.current.get(timeKey) ?? candleData.open ?? 0
         const c = candleData.close ?? 0
-        const chg = c - o
-        const chgPct = o > 0 ? (chg / o) * 100 : 0
+        const chg = c - refPrice
+        const chgPct = refPrice > 0 ? (chg / refPrice) * 100 : 0
         setLegendData({
           date: pointCandle?.dateStr || timeKey,
           open: candleData.open,
@@ -558,7 +567,14 @@ export function TradingViewCandleChart({
 
   // 7. Cập nhật Dữ liệu Nến Tức Thì (Data Sync - 0ms Không bao giờ tạo lại biểu đồ)
   useEffect(() => {
-    if (!chartRef.current || !candleSeriesRef.current || validCandles.length === 0) return
+    if (!chartRef.current || !candleSeriesRef.current) return
+    if (validCandles.length === 0) {
+      candleSeriesRef.current.setData([])
+      volumeSeriesRef.current?.setData([])
+      ma20SeriesRef.current?.setData([])
+      ma50SeriesRef.current?.setData([])
+      return
+    }
 
     // Nạp nến
     candleSeriesRef.current.setData(
@@ -714,7 +730,11 @@ export function TradingViewCandleChart({
     }, 100)
   }
 
-  const isUp = legendData ? legendData.close >= legendData.open : true
+  const isUp = legendData
+    ? legendData.change !== 0
+      ? legendData.change > 0
+      : legendData.close >= legendData.open
+    : true
 
   return (
     <div
@@ -754,8 +774,10 @@ export function TradingViewCandleChart({
                       'text-sm sm:text-base font-black',
                       isUp ? 'text-[#26a69a]' : 'text-[#ef5350]'
                     )}
+                    title="Đơn vị hiển thị trên đồ thị: nghìn đồng (k₫)"
                   >
                     {legendData.close.toFixed(2)}
+                    <span className="ml-0.5 text-[10px] font-semibold text-[#8b949e]">k₫</span>
                   </span>
                   <span
                     className={cn(

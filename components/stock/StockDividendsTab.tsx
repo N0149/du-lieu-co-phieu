@@ -100,7 +100,9 @@ function fmtNum(n: number | null | undefined, dec = 0): string {
 
 function normalizeStockPct(val: number | null | undefined): number {
   if (val == null || isNaN(val) || val <= 0) return 0
-  return val <= 1 ? Math.round(val * 100) : Math.round(val)
+  // Chỉ quy đổi dạng tỷ lệ thập phân (< 1, VD 0.15 -> 15%), giữ nguyên cổ tức cổ phiếu 1% và tối đa 1 chữ số thập phân
+  const pct = val < 1 ? val * 100 : val
+  return Math.round(pct * 10) / 10
 }
 
 function formatDateVn(dStr: string | null | undefined): string {
@@ -278,24 +280,31 @@ export function StockDividendsTab({
   // Đánh giá chính sách phân phối
   const policyAssessment = useMemo(() => {
     const dy = effectiveDy || 0
-    if (stats.rightsCount > stats.cashCount && dy < 3) {
+    if (stats.cashCount === 0 && stats.rightsCount === 0) {
+      return {
+        badge: 'Chưa ghi nhận chi trả cổ tức',
+        badgeColor: 'bg-muted text-muted-foreground border-border',
+        desc: `Chưa ghi nhận sự kiện chi trả cổ tức tiền mặt hay phát hành cổ phiếu thưởng trong lịch sử dữ liệu hiện có.`,
+      }
+    }
+    if (stats.cashCount === 0 || (stats.rightsCount > stats.cashCount && dy < 3)) {
       return {
         badge: 'Ưu tiên Tăng trưởng & Mở rộng',
         badgeColor: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-        desc: `Doanh nghiệp ưu tiên giữ lại dòng tiền và phát hành tăng vốn / ESOP để đầu tư phát triển quy mô, phù hợp trường phái đầu tư tăng trưởng (Growth Stock).`,
+        desc: `Doanh nghiệp ưu tiên giữ lại dòng tiền và phát hành tăng vốn / cổ phiếu thưởng để đầu tư phát triển quy mô, phù hợp trường phái đầu tư tăng trưởng (Growth Stock).`,
       }
     }
     if (dy >= 6) {
       return {
         badge: 'Cổ tức Tiền mặt Hấp dẫn',
         badgeColor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        desc: `Tỷ suất cổ tức ${dy.toFixed(1)}% vượt trội so với lãi suất tiết kiệm ngân hàng (~5.2%/năm). Dòng tiền chi trả dồi dào, phù hợp trường phái phòng thủ tích sản.`,
+        desc: `Tỷ suất cổ tức ${dy.toFixed(1)}% vượt trội so với mặt bằng lãi suất tiết kiệm ngân hàng. Dòng tiền chi trả dồi dào, phù hợp trường phái phòng thủ tích sản.`,
       }
     }
     return {
       badge: 'Cân bằng Chi trả & Tái đầu tư',
       badgeColor: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-      desc: `Duy trì chi trả cổ tức tiền mặt đều đặn hàng năm song song với tái đầu tư mở rộng chuỗi hoạt động kinh doanh cốt lõi.`,
+      desc: `Duy trì chi trả cổ tức tiền mặt song song với tái đầu tư mở rộng chuỗi hoạt động kinh doanh cốt lõi.`,
     }
   }, [effectiveDy, stats.rightsCount, stats.cashCount])
 
@@ -437,7 +446,7 @@ export function StockDividendsTab({
       {/* ── 2. BỐ CỤC 2 CỘT CẠNH NHAU GỌN GÀNG: TRÁI (5/12) GIAO DỊCH NỘI BỘ · PHẢI (7/12) LỊCH SỬ CỔ TỨC ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* ── CỘT 1 (BÊN TRÁI, 5/12): GIAO DỊCH NỘI BỘ & CỔ ĐÔNG LỚN (THU GỌN KHOẢNG TRỐNG THỪA) ── */}
-        <div className="lg:col-span-5 min-w-0 w-full flex flex-col min-h-[580px] xl:h-[640px]">
+        <div className="lg:col-span-5 min-w-0 w-full flex flex-col min-h-[460px] max-h-[640px] lg:h-[640px]">
           <StockShareholdersAndInsidersCard
             symbol={symbol}
             companyProfileData={companyProfileData}
@@ -446,7 +455,7 @@ export function StockDividendsTab({
         </div>
 
         {/* ── CỘT 2 (BÊN PHẢI, 7/12): LỊCH SỬ CỔ TỨC & BIỂU ĐỒ NHẬN ĐỊNH (ĐỦ CHỖ HIỂN THỊ TRỌN VẸN) ── */}
-        <div className="lg:col-span-7 min-w-0 w-full flex flex-col min-h-[580px] xl:h-[640px] rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+        <div className="lg:col-span-7 min-w-0 w-full flex flex-col min-h-[460px] max-h-[640px] lg:h-[640px] rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
           {/* Header Bảng Cổ Tức với Tabs chuyển đổi & Bộ Lọc */}
           <div className="flex flex-wrap items-center justify-between gap-2 p-3 sm:p-3.5 border-b border-border/60 bg-muted/20 shrink-0">
             {/* Tabs chuyển đổi giữa Bảng Sự Kiện và Biểu Đồ & Nhận Định */}

@@ -102,6 +102,8 @@ export default async function StockPortDetailPage({ params }: Props) {
   // Bảo vệ tầng Server: chỉ gửi toàn bộ chuỗi DWT lịch sử, tên cầu bến & 100+ chuyến tàu thật xuống HTML khi user là VIP
   const vnNow = new Date(Date.now() + 7 * 3600 * 1000)
   const todayIso = vnNow.toISOString().slice(0, 10)
+  const currentYm = todayIso.slice(0, 7)
+  const latestMonthIsPartial = Boolean(latestMonth?.partial || latestMonth?.ym === currentYm)
   const previewMonths = [2, 1, 0].map((offset, idx) => {
     const d = new Date(Date.UTC(vnNow.getUTCFullYear(), vnNow.getUTCMonth() - offset, 1))
     const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
@@ -208,7 +210,7 @@ export default async function StockPortDetailPage({ params }: Props) {
             <div className="rounded-2xl border border-[#1e2430] bg-[#161a22] p-4 shadow-xl shadow-black/30 backdrop-blur-sm hover:border-teal-500/40 transition-all">
               <div className="text-xs text-slate-400 font-semibold flex items-center justify-between gap-1">
                 <span>Tháng gần nhất ({latestMonth?.ym || '—'})</span>
-                {latestMonth?.partial ? (
+                {latestMonthIsPartial ? (
                   <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 text-[9px] font-bold text-amber-300">
                     Đang chạy
                   </span>
@@ -222,7 +224,7 @@ export default async function StockPortDetailPage({ params }: Props) {
               <div className="text-[11px] text-teal-400 font-semibold mt-0.5">
                 {latestDwt > 0
                   ? formatDWT(latestDwt)
-                  : latestMonth?.partial
+                  : latestMonthIsPartial
                     ? `Tháng chưa đóng sổ · Vào: ${latestMonth?.in || 0}`
                     : `Vào: ${latestMonth?.in || 0} | Ra: ${latestMonth?.out || 0}`}
               </div>
@@ -293,12 +295,12 @@ export default async function StockPortDetailPage({ params }: Props) {
         >
           {/* Section 1: Monthly Throughput Chart */}
           <section>
-            <PortThroughputChart monthlyData={safeMonthlyData} tickerName={intel.ticker} />
+            <PortThroughputChart monthlyData={safeMonthlyData} tickerName={intel.ticker} currentYm={currentYm} />
           </section>
 
           {/* Section 2: YoY Comparison Table (Year-over-Year) */}
           <section>
-            <YoYThroughputComparison monthlyData={safeMonthlyData} tickerName={intel.ticker} />
+            <YoYThroughputComparison monthlyData={safeMonthlyData} tickerName={intel.ticker} currentYm={currentYm} />
           </section>
 
           {/* Section 3: Affiliated Berths & Tariff Insights */}
@@ -318,11 +320,17 @@ export default async function StockPortDetailPage({ params }: Props) {
                 {safeBerths.map((bName, idx) => {
                   const lowerB = bName.toLowerCase()
                   const isDeepSea =
+                    lowerB.includes('nước sâu') ||
                     lowerB.includes('lạch huyện') ||
                     lowerB.includes('hict') ||
                     lowerB.includes('htit') ||
                     lowerB.includes('gemalink') ||
                     lowerB.includes('cái mép') ||
+                    lowerB.includes('thị vải') ||
+                    lowerB.includes('phước an') ||
+                    lowerB.includes('cái lân') ||
+                    lowerB.includes('hiệp phước') ||
+                    lowerB.includes('spct') ||
                     lowerB.includes('cmit') ||
                     lowerB.includes('tcit') ||
                     lowerB.includes('ssit') ||

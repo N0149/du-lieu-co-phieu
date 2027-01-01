@@ -114,6 +114,10 @@ export function VesselSearchClient({
   }, [serverPaginated, initialVessels, debouncedSearch, minDwt])
 
   const effectiveTotal = serverPaginated ? remoteTotal : localFiltered.length
+  const displayTotal =
+    !serverPaginated && !debouncedSearch && minDwt === 0 && typeof totalCount === 'number'
+      ? totalCount
+      : effectiveTotal
   const totalPages = Math.max(1, Math.ceil(effectiveTotal / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
   const pageItems = serverPaginated
@@ -148,7 +152,7 @@ export function VesselSearchClient({
           </select>
           <span className="text-xs text-slate-400 font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
             {loadingRemote && <Loader2 className="size-3.5 animate-spin text-teal-400" />}
-            Tìm thấy: <strong className="text-teal-400 font-black">{effectiveTotal.toLocaleString('vi-VN')}</strong> tàu
+            Tìm thấy: <strong className="text-teal-400 font-black">{displayTotal.toLocaleString('vi-VN')}</strong> tàu
           </span>
         </div>
       </div>

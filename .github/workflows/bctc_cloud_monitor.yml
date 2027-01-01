@@ -1,9 +1,12 @@
-name: Giám sát BCTC (Chế độ Thường nhật - Quét kiểm tra 1 lần/ngày)
+name: Giám sát BCTC Q4/2026 (Mùa cao điểm - Quét định kỳ trong ngày)
 
 on:
   schedule:
-    # --- CHẾ ĐỘ THƯỜNG NHẬT (SAU MÙA BÁO CÁO TÀI CHÍNH) ---
-    # Chỉ quét kiểm tra vét 1 lần/ngày vào buổi tối lúc 19:30 VN (12:30 UTC, Thứ 2 - Thứ 6)
+    # --- MÙA BCTC Q4/2026 (Tháng 1–2/2027) ---
+    # Quét 4 khung giờ vàng Thứ 2 - Thứ 6 (GMT+7: 10:00, 14:30, 17:15, 19:30)
+    - cron: '0 3 * * 1-5'
+    - cron: '30 7 * * 1-5'
+    - cron: '15 10 * * 1-5'
     - cron: '30 12 * * 1-5'
 
   workflow_dispatch:
@@ -59,5 +62,5 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add data/bctc_completed_cache.json data/bctc_q3_live_alerts.json data/bctc_cloud_status.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(bctc): auto sync cloud completed cache [skip ci]" && git push)
+          git add -f data/bctc_completed_cache_q4_2026.json data/bctc_q4_live_alerts.json data/bctc_cloud_status.json 2>/dev/null || true
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(bctc): auto sync cloud Q4/2026 completed cache [skip ci]" && git pull --rebase --autostash origin main && git push)

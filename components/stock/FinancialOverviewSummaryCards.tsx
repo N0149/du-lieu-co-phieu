@@ -24,10 +24,10 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RawFinancialStatementData } from "@/lib/financial-statements-db";
-import { isAnnualFinancialCompany } from "@/components/financial-statements-explorer";
 import {
   buildIncomeOverviewDataset,
   buildBalanceOverviewDataset,
+  isAnnualFinancialCompany,
   type FinancialOverviewDataset,
   type OverviewSummarySeries,
 } from "@/lib/financial-statement-order";
@@ -57,7 +57,7 @@ function fmtBil(val: number | null | undefined, compact = false): string {
   const abs = Math.abs(num);
 
   if (compact) {
-    if (abs >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}tr`;
+    if (abs >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}tr tỷ`;
     if (abs >= 10_000) return `${(num / 1_000).toFixed(1)}k`;
     if (abs >= 1_000) {
       return num.toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -609,15 +609,18 @@ export function FinancialOverviewSummaryCards({
 }: FinancialOverviewSummaryCardsProps) {
   const [quarterData, setQuarterData] = useState<RawFinancialStatementData | null>(initialQuarterData || null);
   const [annualData, setAnnualData] = useState<RawFinancialStatementData | null>(initialAnnualData || null);
-  const [loadingPeriod, setLoadingPeriod] = useState<"quarter" | "annual" | null>(null);
+  const [loadingPeriods, setLoadingPeriods] = useState<{ quarter: boolean; annual: boolean }>({
+    quarter: false,
+    annual: false,
+  });
 
   useEffect(() => {
     setQuarterData(initialQuarterData || null);
-  }, [initialQuarterData]);
+  }, [ticker, initialQuarterData]);
 
   useEffect(() => {
     setAnnualData(initialAnnualData || null);
-  }, [initialAnnualData]);
+  }, [ticker, initialAnnualData]);
 
   const defaultAnnual = useMemo(
     () =>
@@ -647,15 +650,20 @@ export function FinancialOverviewSummaryCards({
     setBalancePeriod(nextMode);
   }, [ticker, precomputedOverview, initialQuarterData, initialAnnualData]);
 
-  const fetchAbortRef = React.useRef<AbortController | null>(null);
+  const fetchAbortByPeriodRef = React.useRef<{
+    quarter: AbortController | null;
+    annual: AbortController | null;
+  }>({ quarter: null, annual: null });
 
   useEffect(() => {
+    setLoadingPeriods({ quarter: false, annual: false });
     return () => {
-      fetchAbortRef.current?.abort();
+      fetchAbortByPeriodRef.current.quarter?.abort();
+      fetchAbortByPeriodRef.current.annual?.abort();
     };
   }, [ticker]);
 
-  // Fallback client fetch nếu thiếu dữ liệu kỳ đang chọn (và chưa có precomputed)
+  // Fallback client fetch nếu thiếu dữ liệu kỳ đang chọn (tách controller riêng từng kỳ để không tự hủy chéo giữa 2 card)
   const ensurePeriodData = (period: "quarter" | "annual") => {
     if (precomputedOverview) {
       const hasPre =
@@ -667,11 +675,11 @@ export function FinancialOverviewSummaryCards({
     const cached = period === "quarter" ? quarterData : annualData;
     if (cached && cached.fiscalDates && cached.fiscalDates.length > 0) return;
 
-    fetchAbortRef.current?.abort();
+    fetchAbortByPeriodRef.current[period]?.abort();
     const controller = new AbortController();
-    fetchAbortRef.current = controller;
+    fetchAbortByPeriodRef.current[period] = controller;
 
-    setLoadingPeriod(period);
+    setLoadingPeriods((prev) => ({ ...prev, [period]: true }));
     fetch(`/api/financials/${encodeURIComponent(ticker)}?period=${period}`, {
       signal: controller.signal,
     })
@@ -685,7 +693,9 @@ export function FinancialOverviewSummaryCards({
       })
       .catch(() => {})
       .finally(() => {
-        if (!controller.signal.aborted) setLoadingPeriod(null);
+        if (!controller.signal.aborted) {
+          setLoadingPeriods((prev) => ({ ...prev, [period]: false }));
+        }
       });
   };
 
@@ -735,7 +745,7 @@ export function FinancialOverviewSummaryCards({
   );
 
   // Nếu hoàn toàn không có cả 2 dataset thì ẩn gọn
-  if (!incomeDataset && !balanceDataset && !loadingPeriod) {
+  if (!incomeDataset && !balanceDataset && !loadingPeriods.quarter && !loadingPeriods.annual) {
     return null;
   }
 
@@ -749,7 +759,7 @@ export function FinancialOverviewSummaryCards({
         onChangePeriodMode={handleIncomeModeChange}
         hasQuarter={hasQuarter}
         hasAnnual={hasAnnual}
-        loading={loadingPeriod === incomePeriod}
+        loading={loadingPeriods[incomePeriod]}
         bar1Color="#3b82f6"
         bar2Color="#64748b"
         ctaLabel="Xem báo cáo đầy đủ"
@@ -768,7 +778,7 @@ export function FinancialOverviewSummaryCards({
         onChangePeriodMode={handleBalanceModeChange}
         hasQuarter={hasQuarter}
         hasAnnual={hasAnnual}
-        loading={loadingPeriod === balancePeriod}
+        loading={loadingPeriods[balancePeriod]}
         bar1Color="#10b981"
         bar2Color="#6366f1"
         ctaLabel="Xem bảng cân đối đầy đủ"

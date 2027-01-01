@@ -105,6 +105,27 @@ function formatShortDate(raw: string | null): string {
   return `${m[3]}/${m[2]}/${m[1].slice(2)}`
 }
 
+function formatDateTimeShort(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/)
+  if (!m) return null
+  const datePart = `${m[3]}/${m[2]}/${m[1].slice(2)}`
+  return m[4] && m[5] ? `${datePart} ${m[4]}:${m[5]}` : datePart
+}
+
+const VALID_QUICK_FILTERS = new Set<QuickFilter>([
+  'all',
+  'watchlist',
+  'strong_growth',
+  'beat_plan',
+  'turnaround',
+  'high_smg',
+  'large_cap',
+  'vn30',
+  'has_doc',
+])
+const VALID_EXCHANGES = new Set(['ALL', 'HOSE', 'HNX', 'UPCOM'])
+
 function formatNum(val: number | null | undefined, digits = 1): string {
   if (val == null || !Number.isFinite(val)) return '—'
   return val.toLocaleString('vi-VN', {
@@ -253,6 +274,7 @@ export function EarningsSeasonClient({
   const { user } = useAuth()
   const [data, setData] = useState<EarningsSeasonPayload>(initialData)
   const [selectedPeriod, setSelectedPeriod] = useState<string>(initialData.period.id)
+  const [loadingPeriodId, setLoadingPeriodId] = useState<string | null>(null)
   const [isLoadingPeriod, setIsLoadingPeriod] = useState(false)
   const [isHydratingFull, setIsHydratingFull] = useState(initialIsPartial)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -260,9 +282,11 @@ export function EarningsSeasonClient({
   const requestSeqRef = useRef(0)
   const abortControllerRef = useRef<AbortController | null>(null)
   const isPartialRef = useRef(initialIsPartial)
+  const urlInitializedRef = useRef(false)
   const [showRadarFeed, setShowRadarFeed] = useState(
     initialData.period.id === '2026-Q4' || initialData.q4RadarStatus.radarOnlyCount > 0
   )
+  const [showAllRadarFeed, setShowAllRadarFeed] = useState(false)
 
   // Sector Earnings Map controls
   const [showSectorStrip, setShowSectorStrip] = useState(true)
@@ -310,6 +334,44 @@ export function EarningsSeasonClient({
     }
   }, [user?.id])
 
+  // Đọc bộ lọc từ URL query params khi mở link chia sẻ / F5 (chỉ chạy client sau mount để tránh hydration mismatch)
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search)
+      const qParam = sp.get('q')
+      const exParam = sp.get('exchange')?.toUpperCase()
+      const secParam = sp.get('sector')
+      const filterParam = sp.get('filter') as QuickFilter | null
+      const liqParam = sp.get('liquid')
+      if (qParam) setSearchQuery(qParam)
+      if (exParam && VALID_EXCHANGES.has(exParam)) setExchangeFilter(exParam)
+      if (secParam && secParam !== 'ALL') setSectorFilter(secParam)
+      if (filterParam && VALID_QUICK_FILTERS.has(filterParam)) setQuickFilter(filterParam)
+      if (liqParam === '1') setOnlyLiquid(true)
+    } catch {}
+    urlInitializedRef.current = true
+  }, [])
+
+  // Đồng bộ bộ lọc & kỳ lên URL (không tạo history entry thừa) để F5 hoặc chia sẻ link giữ nguyên góc nhìn
+  useEffect(() => {
+    if (!urlInitializedRef.current) return
+    try {
+      const nextUrl = new URL(window.location.href)
+      nextUrl.searchParams.set('period', selectedPeriod)
+      if (searchQuery.trim()) nextUrl.searchParams.set('q', searchQuery.trim())
+      else nextUrl.searchParams.delete('q')
+      if (exchangeFilter !== 'ALL') nextUrl.searchParams.set('exchange', exchangeFilter)
+      else nextUrl.searchParams.delete('exchange')
+      if (sectorFilter !== 'ALL') nextUrl.searchParams.set('sector', sectorFilter)
+      else nextUrl.searchParams.delete('sector')
+      if (quickFilter !== 'all') nextUrl.searchParams.set('filter', quickFilter)
+      else nextUrl.searchParams.delete('filter')
+      if (onlyLiquid) nextUrl.searchParams.set('liquid', '1')
+      else nextUrl.searchParams.delete('liquid')
+      window.history.replaceState(null, '', nextUrl.toString())
+    } catch {}
+  }, [selectedPeriod, searchQuery, exchangeFilter, sectorFilter, quickFilter, onlyLiquid])
+
   const fetchPeriod = useCallback(
     async (periodId: string, opts?: { forceRefresh?: boolean; silent?: boolean }) => {
       if (abortControllerRef.current) {
@@ -320,7 +382,10 @@ export function EarningsSeasonClient({
 
       const seq = ++requestSeqRef.current
       if (opts?.forceRefresh) setIsRefreshing(true)
-      else if (!opts?.silent) setIsLoadingPeriod(true)
+      else if (!opts?.silent) {
+        setLoadingPeriodId(periodId)
+        setIsLoadingPeriod(true)
+      }
       if (!opts?.silent) setFetchError(null)
 
       try {
@@ -337,11 +402,6 @@ export function EarningsSeasonClient({
           setFetchError(null)
           if (!opts?.silent) {
             setPage(1)
-            try {
-              const nextUrl = new URL(window.location.href)
-              nextUrl.searchParams.set('period', json.period.id)
-              window.history.replaceState(null, '', nextUrl.toString())
-            } catch {}
           }
         } else if (!opts?.silent || isPartialRef.current) {
           setFetchError('Không thể tải đầy đủ dữ liệu kết quả kinh doanh. Vui lòng bấm Thử lại.')
@@ -359,6 +419,7 @@ export function EarningsSeasonClient({
       } finally {
         if (seq === requestSeqRef.current) {
           setIsLoadingPeriod(false)
+          setLoadingPeriodId(null)
           setIsRefreshing(false)
           setIsHydratingFull(false)
         }
@@ -391,8 +452,9 @@ export function EarningsSeasonClient({
   const toggleWatchlist = useCallback(
     async (ticker: string) => {
       const sym = ticker.toUpperCase()
-      const wasWatched = watchlistSet.has(sym)
+      let wasWatched = false
       setWatchlistSet((prev) => {
+        wasWatched = prev.has(sym)
         const next = new Set(prev)
         if (wasWatched) next.delete(sym)
         else next.add(sym)
@@ -408,9 +470,16 @@ export function EarningsSeasonClient({
         }
       } catch (err) {
         console.error('[EarningsSeason] Watchlist toggle failed:', err)
+        // Rollback nếu lưu Watchlist thất bại
+        setWatchlistSet((prev) => {
+          const next = new Set(prev)
+          if (wasWatched) next.add(sym)
+          else next.delete(sym)
+          return next
+        })
       }
     },
-    [user?.id, watchlistSet]
+    [user?.id]
   )
 
   const handleSort = useCallback(
@@ -444,10 +513,46 @@ export function EarningsSeasonClient({
     quickFilter !== 'all' ||
     onlyLiquid
 
+  const reportedTickerSet = useMemo(
+    () => new Set(data.rows.map((r) => r.ticker.toUpperCase())),
+    [data.rows]
+  )
+
   const watchlistMatchCount = useMemo(() => {
     if (watchlistSet.size === 0) return 0
-    return data.rows.filter((r) => watchlistSet.has(r.ticker)).length
-  }, [data.rows, watchlistSet])
+    let c = 0
+    for (const sym of watchlistSet) {
+      if (reportedTickerSet.has(sym)) c++
+    }
+    return c
+  }, [reportedTickerSet, watchlistSet])
+
+  const unreportedWatchlistTickers = useMemo(() => {
+    if (watchlistSet.size === 0) return [] as string[]
+    return Array.from(watchlistSet)
+      .filter((sym) => !reportedTickerSet.has(sym))
+      .sort()
+  }, [reportedTickerSet, watchlistSet])
+
+  const vn30ReportedCount = useMemo(
+    () => data.rows.filter((r) => r.isVN30).length,
+    [data.rows]
+  )
+
+  const loadingPeriodLabel = useMemo(() => {
+    if (!loadingPeriodId) return data.period.shortLabel
+    const found = data.availablePeriods.find((p) => p.id === loadingPeriodId)
+    return found ? found.shortLabel : loadingPeriodId
+  }, [loadingPeriodId, data.availablePeriods, data.period.shortLabel])
+
+  const latestDiscLabel = useMemo(
+    () => formatDateTimeShort(data.disclosuresUpdatedAt),
+    [data.disclosuresUpdatedAt]
+  )
+  const latestFsLabel = useMemo(
+    () => formatDateTimeShort(data.fsUpdatedAt),
+    [data.fsUpdatedAt]
+  )
 
   const sortedSectors = useMemo<EarningsSectorStat[]>(() => {
     const list = data.sectorBreakdown || []
@@ -715,6 +820,22 @@ export function EarningsSeasonClient({
           <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8B98A5]">
             Theo dõi realtime doanh thu, lãi ròng, tiến độ kế hoạch năm, sức mạnh giá (SMG) &amp; văn bản BCTC gốc toàn thị trường.
           </p>
+          {(latestDiscLabel || latestFsLabel) && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500 dark:text-[#7E8C9A] tabular-nums">
+              {latestDiscLabel && (
+                <span>
+                  CBTT mới nhất:{' '}
+                  <strong className="font-semibold text-slate-700 dark:text-[#C5CFD9]">{latestDiscLabel}</strong>
+                </span>
+              )}
+              {latestFsLabel && (
+                <span>
+                  BCTC chuẩn hóa:{' '}
+                  <strong className="font-semibold text-slate-700 dark:text-[#C5CFD9]">{latestFsLabel}</strong>
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Period Switcher */}
@@ -850,50 +971,68 @@ export function EarningsSeasonClient({
 
         {/* Luồng Radar Q4 mới nhất */}
         {showRadarFeed && data.q4RadarStatus.recentDisclosures.length > 0 && (
-          <div className="mt-2.5 pt-2.5 border-t border-slate-200/80 dark:border-white/8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {data.q4RadarStatus.recentDisclosures.slice(0, 6).map((item, idx) => (
-              <div
-                key={`${item.ticker}-${idx}`}
-                className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 dark:border-white/8 bg-white/90 dark:bg-[#121620]/80 px-2.5 py-2 text-[11px]"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <StockLink
-                      href={`/stock/${item.ticker}`}
-                      ticker={item.ticker}
-                      className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
-                    >
-                      {item.ticker}
-                    </StockLink>
-                    <span className="rounded bg-slate-100 dark:bg-white/8 px-1 py-0.2 text-[9px] text-slate-600 dark:text-[#9EACB9]">
-                      {item.exchange}
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-[#8B98A5] tabular-nums">
-                      {formatShortDate(item.publishedAt)}
-                    </span>
-                    {item.netProfitText && (
-                      <span className="rounded bg-sky-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
-                        LN: {item.netProfitText}
+          <div className="mt-2.5 pt-2.5 border-t border-slate-200/80 dark:border-white/8 space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {(showAllRadarFeed
+                ? data.q4RadarStatus.recentDisclosures
+                : data.q4RadarStatus.recentDisclosures.slice(0, 6)
+              ).map((item, idx) => (
+                <div
+                  key={`${item.ticker}-${idx}`}
+                  className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 dark:border-white/8 bg-white/90 dark:bg-[#121620]/80 px-2.5 py-2 text-[11px]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <StockLink
+                        href={`/stock/${item.ticker}`}
+                        ticker={item.ticker}
+                        className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
+                      >
+                        {item.ticker}
+                      </StockLink>
+                      <span className="rounded bg-slate-100 dark:bg-white/8 px-1 py-0.2 text-[9px] text-slate-600 dark:text-[#9EACB9]">
+                        {item.exchange}
                       </span>
-                    )}
+                      <span className="text-[10px] text-slate-500 dark:text-[#8B98A5] tabular-nums">
+                        {formatShortDate(item.publishedAt)}
+                      </span>
+                      {item.netProfitText && (
+                        <span className="rounded bg-sky-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                          LN: {item.netProfitText}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 truncate text-slate-700 dark:text-[#D5DDE5]" title={item.title}>
+                      {item.title}
+                    </p>
                   </div>
-                  <p className="mt-0.5 truncate text-slate-700 dark:text-[#D5DDE5]" title={item.title}>
-                    {item.title}
-                  </p>
+                  {item.fileUrl && (
+                    <a
+                      href={item.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Mở tài liệu gốc"
+                      className="shrink-0 rounded-md border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-1 text-slate-500 dark:text-[#9EACB9] hover:text-emerald-600 dark:hover:text-emerald-300 hover:border-emerald-500/40"
+                    >
+                      <ExternalLink className="size-3" />
+                    </a>
+                  )}
                 </div>
-                {item.fileUrl && (
-                  <a
-                    href={item.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Mở tài liệu gốc"
-                    className="shrink-0 rounded-md border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-1 text-slate-500 dark:text-[#9EACB9] hover:text-emerald-600 dark:hover:text-emerald-300 hover:border-emerald-500/40"
-                  >
-                    <ExternalLink className="size-3" />
-                  </a>
-                )}
+              ))}
+            </div>
+            {data.q4RadarStatus.recentDisclosures.length > 6 && (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllRadarFeed((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-[#9EACB9] hover:text-slate-900 dark:hover:text-[#F0F3F6] cursor-pointer"
+                >
+                  {showAllRadarFeed
+                    ? 'Thu gọn danh sách tin'
+                    : `Xem thêm ${data.q4RadarStatus.recentDisclosures.length - 6} tin mới khác`}
+                </button>
               </div>
-            ))}
+            )}
           </div>
         )}
       </div>
@@ -946,8 +1085,8 @@ export function EarningsSeasonClient({
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-lg font-bold text-slate-900 dark:text-[#F0F3F6] tabular-nums">
-              {data.summary.totalRevQ > 0
-                ? `${(data.summary.totalRevQ / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nghìn tỷ`
+              {data.summary.comparableRevCount > 0 && data.summary.totalRevQ !== 0
+                ? formatBillionCompact(data.summary.totalRevQ)
                 : '—'}
             </span>
           </div>
@@ -986,8 +1125,8 @@ export function EarningsSeasonClient({
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-lg font-bold text-slate-900 dark:text-[#F0F3F6] tabular-nums">
-              {data.summary.reportedCount > 0
-                ? `${(data.summary.totalNpQ / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nghìn tỷ`
+              {data.summary.comparableNpCount > 0
+                ? formatBillionCompact(data.summary.totalNpQ)
                 : '—'}
             </span>
           </div>
@@ -1369,52 +1508,54 @@ export function EarningsSeasonClient({
           </div>
         </div>
 
-        {/* Quick Filter Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          {(
-            [
-              {
-                id: 'all',
-                label: `Tất cả (${(data.summary.reportedCount + data.summary.radarOnlyCount).toLocaleString('vi-VN')})`,
-              },
-              {
-                id: 'watchlist',
-                label: `Watchlist${watchlistMatchCount > 0 ? ` (${watchlistMatchCount})` : ''}`,
-                icon: Star,
-              },
-              { id: 'strong_growth', label: 'Tăng trưởng kép (DT≥15% & LN≥25%)' },
-              { id: 'beat_plan', label: `Vượt KH ${data.period.year} (≥100%)` },
-              { id: 'turnaround', label: 'Lỗ → Lãi (Turnaround)' },
-              { id: 'high_smg', label: 'SMG mạnh (≥80)' },
-              { id: 'large_cap', label: 'Vốn hóa ≥ 1.000 tỷ' },
-              { id: 'vn30', label: 'VN30' },
-              { id: 'has_doc', label: 'Có PDF BCTC / Giải trình' },
-            ] as Array<{ id: QuickFilter; label: string; icon?: React.ComponentType<{ className?: string }> }>
-          ).map((chip) => {
-            const active = quickFilter === chip.id
-            const Icon = chip.icon
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => {
-                  setQuickFilter(chip.id)
-                  setPage(1)
-                }}
-                className={cn(
-                  'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer',
-                  active
-                    ? 'border-emerald-500/60 bg-emerald-500/15 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 font-semibold'
-                    : 'border-slate-200 dark:border-white/8 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-[#9EACB9] hover:border-slate-300 dark:hover:border-white/20 hover:text-slate-900 dark:hover:text-[#F0F3F6]'
-                )}
-              >
-                {Icon && <Icon className={cn('size-3', active ? 'text-amber-500 fill-amber-500 dark:text-amber-400 dark:fill-amber-400' : 'text-amber-500/70 dark:text-amber-400/70')} />}
-                {chip.label}
-              </button>
-            )
-          })}
+        {/* Quick Filter Chips (Mobile cuộn ngang 1 hàng gọn gàng, Desktop wrap tự nhiên) */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 pt-0.5">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0">
+            {(
+              [
+                {
+                  id: 'all',
+                  label: `Tất cả (${(data.summary.reportedCount + data.summary.radarOnlyCount).toLocaleString('vi-VN')})`,
+                },
+                {
+                  id: 'watchlist',
+                  label: `Watchlist${watchlistSet.size > 0 ? ` (${watchlistMatchCount}/${watchlistSet.size})` : ''}`,
+                  icon: Star,
+                },
+                { id: 'strong_growth', label: 'Tăng trưởng kép (DT≥15% & LN≥25%)' },
+                { id: 'beat_plan', label: `Vượt KH ${data.period.year} (≥100%)` },
+                { id: 'turnaround', label: 'Lỗ → Lãi (Turnaround)' },
+                { id: 'high_smg', label: 'SMG mạnh (≥80)' },
+                { id: 'large_cap', label: 'Vốn hóa ≥ 1.000 tỷ' },
+                { id: 'vn30', label: `VN30 (${vn30ReportedCount}/30)` },
+                { id: 'has_doc', label: 'Có PDF BCTC / Giải trình' },
+              ] as Array<{ id: QuickFilter; label: string; icon?: React.ComponentType<{ className?: string }> }>
+            ).map((chip) => {
+              const active = quickFilter === chip.id
+              const Icon = chip.icon
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => {
+                    setQuickFilter(chip.id)
+                    setPage(1)
+                  }}
+                  className={cn(
+                    'inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer',
+                    active
+                      ? 'border-emerald-500/60 bg-emerald-500/15 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 font-semibold'
+                      : 'border-slate-200 dark:border-white/8 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-[#9EACB9] hover:border-slate-300 dark:hover:border-white/20 hover:text-slate-900 dark:hover:text-[#F0F3F6]'
+                  )}
+                >
+                  {Icon && <Icon className={cn('size-3', active ? 'text-amber-500 fill-amber-500 dark:text-amber-400 dark:fill-amber-400' : 'text-amber-500/70 dark:text-amber-400/70')} />}
+                  {chip.label}
+                </button>
+              )
+            })}
+          </div>
 
-          <span className="ml-auto text-[11px] text-slate-500 dark:text-[#8B98A5] tabular-nums">
+          <span className="sm:ml-auto text-[11px] text-slate-500 dark:text-[#8B98A5] tabular-nums shrink-0">
             {isHydratingFull ? (
               <span className="text-emerald-700 dark:text-emerald-300/80">Đang nạp đủ {(data.summary.reportedCount + data.summary.radarOnlyCount).toLocaleString('vi-VN')} mã...</span>
             ) : (
@@ -1426,21 +1567,50 @@ export function EarningsSeasonClient({
         </div>
       </div>
 
+      {/* Trạng thái Watchlist chưa công bố (hữu ích đặc biệt đầu mùa BCTC Q4/2026) */}
+      {quickFilter === 'watchlist' && !isHydratingFull && watchlistSet.size > 0 && unreportedWatchlistTickers.length > 0 && (
+        <div className="rounded-xl border border-amber-500/25 bg-amber-50/70 dark:bg-amber-500/[0.07] px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+              <CalendarClock className="size-3.5" />
+              Watchlist chưa công bố {data.period.shortLabel} ({unreportedWatchlistTickers.length}/{watchlistSet.size} mã):
+            </span>
+            <div className="flex flex-wrap items-center gap-1">
+              {unreportedWatchlistTickers.slice(0, 20).map((sym) => (
+                <StockLink
+                  key={sym}
+                  href={`/stock/${sym}`}
+                  ticker={sym}
+                  className="rounded-md border border-amber-500/30 bg-white dark:bg-[#161a23] px-1.5 py-0.5 text-[11px] font-bold text-slate-800 dark:text-[#E6EDF3] hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+                >
+                  {sym}
+                </StockLink>
+              ))}
+              {unreportedWatchlistTickers.length > 20 && (
+                <span className="text-[11px] text-amber-700 dark:text-amber-300/80">
+                  +{unreportedWatchlistTickers.length - 20} mã khác
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Data Table */}
       <div className="relative rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141821] overflow-hidden shadow-sm dark:shadow-xl">
         {isLoadingPeriod && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/75 dark:bg-[#0f1218]/70 backdrop-blur-[1px]">
+          <div className="absolute inset-0 z-40 flex items-center justify-center bg-white/75 dark:bg-[#0f1218]/70 backdrop-blur-[1px]">
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161a23] px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 shadow-lg">
               <RefreshCw className="size-4 animate-spin" />
-              Đang tải dữ liệu {selectedPeriod}...
+              Đang tải dữ liệu {loadingPeriodLabel}...
             </div>
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        <div className="overflow-auto max-h-[76vh]">
           <table className="w-full border-collapse text-xs">
-            <thead>
-              {/* Group Banner Row */}
+            <thead className="sticky top-0 z-20 shadow-[0_1px_0_0_rgba(148,163,184,0.3)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.1)]">
+              {/* Group Banner Row (màu nền đặc 100% để không bị xuyên chữ khi sticky cuộn dọc) */}
               <tr className="border-b border-slate-200 dark:border-white/10 text-[10px] uppercase tracking-wider font-bold">
                 <th
                   colSpan={8}
@@ -1450,20 +1620,20 @@ export function EarningsSeasonClient({
                 </th>
                 <th
                   colSpan={5}
-                  className="bg-amber-500/15 px-3 py-1.5 text-center text-amber-800 dark:text-amber-300 border-r border-slate-200 dark:border-white/10"
+                  className="bg-amber-100 dark:bg-[#2a2214] px-3 py-1.5 text-center text-amber-800 dark:text-amber-300 border-r border-slate-200 dark:border-white/10"
                 >
                   Doanh thu ({data.period.shortLabel} &amp; {isFullYear ? `Cả năm ${data.period.year}` : 'Lũy kế YTD'})
                 </th>
                 <th
                   colSpan={5}
-                  className="bg-sky-500/15 px-3 py-1.5 text-center text-sky-800 dark:text-sky-300 border-r border-slate-200 dark:border-white/10"
+                  className="bg-sky-100 dark:bg-[#132433] px-3 py-1.5 text-center text-sky-800 dark:text-sky-300 border-r border-slate-200 dark:border-white/10"
                 >
                   Lãi ròng / LNST ({data.period.shortLabel} &amp; {isFullYear ? `Cả năm ${data.period.year}` : 'Lũy kế YTD'})
                 </th>
                 {showExtraCols && (
                   <th
                     colSpan={4}
-                    className="bg-emerald-500/15 px-3 py-1.5 text-center text-emerald-800 dark:text-emerald-300 border-r border-slate-200 dark:border-white/10"
+                    className="bg-emerald-100 dark:bg-[#122621] px-3 py-1.5 text-center text-emerald-800 dark:text-emerald-300 border-r border-slate-200 dark:border-white/10"
                   >
                     Chất lượng &amp; AI
                   </th>
@@ -1479,14 +1649,14 @@ export function EarningsSeasonClient({
                   label="Ngày"
                   colKey="reportDate"
                   align="left"
-                  className="sticky left-0 z-20 bg-slate-100 dark:bg-[#181d27] text-slate-700 dark:text-[#C5CFD9] w-[66px] min-w-[66px]"
+                  className="sm:sticky sm:left-0 sm:z-30 bg-slate-100 dark:bg-[#181d27] text-slate-700 dark:text-[#C5CFD9] w-[74px] min-w-[74px]"
                   title="Ngày công bố BCTC / cập nhật mới nhất"
                 />
                 <SortHeader
                   label="Mã CK"
                   colKey="ticker"
                   align="left"
-                  className="sticky left-[66px] z-20 bg-slate-100 dark:bg-[#181d27] text-slate-900 dark:text-[#F0F3F6] w-[98px] min-w-[98px] border-r border-slate-200 dark:border-white/8"
+                  className="sticky left-0 sm:left-[74px] z-30 bg-slate-100 dark:bg-[#181d27] text-slate-900 dark:text-[#F0F3F6] w-[98px] min-w-[98px] border-r border-slate-200 dark:border-white/8 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.12)] sm:shadow-none"
                 />
                 <SortHeader
                   label="Ngành cấp 4"
@@ -1541,7 +1711,7 @@ export function EarningsSeasonClient({
                   className="bg-slate-100 dark:bg-[#181d27] text-slate-700 dark:text-[#C5CFD9] min-w-[48px] border-r border-slate-200 dark:border-white/10"
                 />
 
-                {/* Cụm Doanh thu (Amber tint) */}
+                {/* Cụm Doanh thu (Opaque Amber tint) */}
                 <SortHeader
                   label={
                     <>
@@ -1551,17 +1721,17 @@ export function EarningsSeasonClient({
                     </>
                   }
                   colKey="revQ"
-                  className="bg-amber-50 dark:bg-amber-500/[0.09] text-amber-900 dark:text-amber-100 min-w-[70px]"
+                  className="bg-amber-50 dark:bg-[#221d14] text-amber-900 dark:text-amber-100 min-w-[70px]"
                 />
                 <SortHeader
                   label="% YoY"
                   colKey="revYoY"
-                  className="bg-amber-50 dark:bg-amber-500/[0.09] text-amber-900 dark:text-amber-100 min-w-[58px]"
+                  className="bg-amber-50 dark:bg-[#221d14] text-amber-900 dark:text-amber-100 min-w-[58px]"
                 />
                 <SortHeader
                   label={ytdColLabel}
                   colKey="revYtd"
-                  className="bg-amber-50 dark:bg-amber-500/[0.09] text-amber-900 dark:text-amber-100 min-w-[74px]"
+                  className="bg-amber-50 dark:bg-[#221d14] text-amber-900 dark:text-amber-100 min-w-[74px]"
                 />
                 <SortHeader
                   label={
@@ -1572,7 +1742,7 @@ export function EarningsSeasonClient({
                     </>
                   }
                   colKey="revYtdYoY"
-                  className="bg-amber-50 dark:bg-amber-500/[0.09] text-amber-900 dark:text-amber-100 min-w-[58px]"
+                  className="bg-amber-50 dark:bg-[#221d14] text-amber-900 dark:text-amber-100 min-w-[58px]"
                 />
                 <SortHeader
                   label={
@@ -1583,10 +1753,10 @@ export function EarningsSeasonClient({
                     </>
                   }
                   colKey="revPlanPct"
-                  className="bg-amber-50 dark:bg-amber-500/[0.09] text-amber-900 dark:text-amber-100 min-w-[60px] border-r border-slate-200 dark:border-white/10"
+                  className="bg-amber-50 dark:bg-[#221d14] text-amber-900 dark:text-amber-100 min-w-[60px] border-r border-slate-200 dark:border-white/10"
                 />
 
-                {/* Cụm Lãi ròng (Sky tint) */}
+                {/* Cụm Lãi ròng (Opaque Sky tint) */}
                 <SortHeader
                   label={
                     <>
@@ -1596,17 +1766,17 @@ export function EarningsSeasonClient({
                     </>
                   }
                   colKey="npQ"
-                  className="bg-sky-50 dark:bg-sky-500/[0.09] text-sky-900 dark:text-sky-100 min-w-[68px]"
+                  className="bg-sky-50 dark:bg-[#131e2a] text-sky-900 dark:text-sky-100 min-w-[68px]"
                 />
                 <SortHeader
                   label="% YoY"
                   colKey="npYoY"
-                  className="bg-sky-50 dark:bg-sky-500/[0.09] text-sky-900 dark:text-sky-100 min-w-[68px]"
+                  className="bg-sky-50 dark:bg-[#131e2a] text-sky-900 dark:text-sky-100 min-w-[68px]"
                 />
                 <SortHeader
                   label={ytdColLabel}
                   colKey="npYtd"
-                  className="bg-sky-50 dark:bg-sky-500/[0.09] text-sky-900 dark:text-sky-100 min-w-[72px]"
+                  className="bg-sky-50 dark:bg-[#131e2a] text-sky-900 dark:text-sky-100 min-w-[72px]"
                 />
                 <SortHeader
                   label={
@@ -1617,7 +1787,7 @@ export function EarningsSeasonClient({
                     </>
                   }
                   colKey="npYtdYoY"
-                  className="bg-sky-50 dark:bg-sky-500/[0.09] text-sky-900 dark:text-sky-100 min-w-[68px]"
+                  className="bg-sky-50 dark:bg-[#131e2a] text-sky-900 dark:text-sky-100 min-w-[68px]"
                 />
                 <SortHeader
                   label={
@@ -1628,7 +1798,7 @@ export function EarningsSeasonClient({
                     </>
                   }
                   colKey="npPlanPct"
-                  className="bg-sky-50 dark:bg-sky-500/[0.09] text-sky-900 dark:text-sky-100 min-w-[66px] border-r border-slate-200 dark:border-white/10"
+                  className="bg-sky-50 dark:bg-[#131e2a] text-sky-900 dark:text-sky-100 min-w-[66px] border-r border-slate-200 dark:border-white/10"
                 />
 
                 {/* Cụm Mở rộng chuyên sâu */}
@@ -1643,7 +1813,7 @@ export function EarningsSeasonClient({
                         </>
                       }
                       colKey="npQoQ"
-                      className="bg-emerald-50 dark:bg-emerald-500/[0.08] text-emerald-900 dark:text-emerald-100 min-w-[68px]"
+                      className="bg-emerald-50 dark:bg-[#12201d] text-emerald-900 dark:text-emerald-100 min-w-[68px]"
                     />
                     <SortHeader
                       label={
@@ -1654,7 +1824,7 @@ export function EarningsSeasonClient({
                         </>
                       }
                       colKey="grossMarginQ"
-                      className="bg-emerald-50 dark:bg-emerald-500/[0.08] text-emerald-900 dark:text-emerald-100 min-w-[82px]"
+                      className="bg-emerald-50 dark:bg-[#12201d] text-emerald-900 dark:text-emerald-100 min-w-[82px]"
                     />
                     <SortHeader
                       label={
@@ -1665,13 +1835,13 @@ export function EarningsSeasonClient({
                         </>
                       }
                       colKey="cfoToNpTtm"
-                      className="bg-emerald-50 dark:bg-emerald-500/[0.08] text-emerald-900 dark:text-emerald-100 min-w-[62px]"
+                      className="bg-emerald-50 dark:bg-[#12201d] text-emerald-900 dark:text-emerald-100 min-w-[62px]"
                       title="Dòng tiền kinh doanh / LNST 4 quý gần nhất (Phi tài chính)"
                     />
                     <SortHeader
                       label="AI 360°"
                       colKey="score360"
-                      className="bg-emerald-50 dark:bg-emerald-500/[0.08] text-emerald-900 dark:text-emerald-100 min-w-[54px] border-r border-slate-200 dark:border-white/10"
+                      className="bg-emerald-50 dark:bg-[#12201d] text-emerald-900 dark:text-emerald-100 min-w-[54px] border-r border-slate-200 dark:border-white/10"
                     />
                   </>
                 )}
@@ -1689,11 +1859,23 @@ export function EarningsSeasonClient({
                 <tr>
                   <td colSpan={showExtraCols ? 23 : 19} className="px-6 py-14 text-center">
                     <div className="mx-auto max-w-md space-y-2.5">
-                      <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-[#8B98A5]">
-                        <CalendarClock className="size-5" />
-                      </div>
-                      {selectedPeriod === '2026-Q4' && data.rows.length === 0 ? (
+                      {isHydratingFull ? (
                         <>
+                          <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <RefreshCw className="size-5 animate-spin" />
+                          </div>
+                          <p className="text-sm font-semibold text-slate-900 dark:text-[#F0F3F6]">
+                            Đang nạp đủ danh sách toàn thị trường...
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-[#8B98A5]">
+                            Hệ thống đang đồng bộ trọn bộ {(data.summary.reportedCount + data.summary.radarOnlyCount).toLocaleString('vi-VN')} mã {data.period.shortLabel}, kết quả lọc sẽ hiện ngay trong giây lát.
+                          </p>
+                        </>
+                      ) : selectedPeriod === '2026-Q4' && data.rows.length === 0 ? (
+                        <>
+                          <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-[#8B98A5]">
+                            <CalendarClock className="size-5" />
+                          </div>
                           <p className="text-sm font-semibold text-slate-900 dark:text-[#F0F3F6]">
                             Mùa BCTC Quý 4/2026 sắp khởi động!
                           </p>
@@ -1719,6 +1901,9 @@ export function EarningsSeasonClient({
                         </>
                       ) : (
                         <>
+                          <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-[#8B98A5]">
+                            <CalendarClock className="size-5" />
+                          </div>
                           <p className="text-sm font-semibold text-slate-900 dark:text-[#F0F3F6]">
                             Không có cổ phiếu nào khớp bộ lọc hiện tại
                           </p>
@@ -1758,10 +1943,10 @@ export function EarningsSeasonClient({
 
                   return (
                     <tr key={row.ticker} className={cn('transition-colors group', rowBg)}>
-                      {/* Ngày */}
+                      {/* Ngày (chỉ sticky từ sm+ để nhường diện tích trên mobile) */}
                       <td
                         className={cn(
-                          'sticky left-0 z-10 px-1.5 py-1.5 text-[11px] tabular-nums whitespace-nowrap group-hover:bg-slate-100/90 dark:group-hover:bg-[#1c222e]',
+                          'sm:sticky sm:left-0 sm:z-10 px-1.5 py-1.5 text-[11px] tabular-nums whitespace-nowrap group-hover:bg-slate-100/90 dark:group-hover:bg-[#1c222e]',
                           stickyBg
                         )}
                         title={
@@ -1798,7 +1983,7 @@ export function EarningsSeasonClient({
                       {/* Mã CK + checkbox so sánh + sao watchlist + chấm sàn */}
                       <td
                         className={cn(
-                          'sticky left-[66px] z-10 px-1.5 py-1.5 border-r border-slate-200 dark:border-white/8 whitespace-nowrap group-hover:bg-slate-100/90 dark:group-hover:bg-[#1c222e]',
+                          'sticky left-0 sm:left-[74px] z-10 px-1.5 py-1.5 border-r border-slate-200 dark:border-white/8 whitespace-nowrap group-hover:bg-slate-100/90 dark:group-hover:bg-[#1c222e] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] sm:shadow-none',
                           stickyBg
                         )}
                       >

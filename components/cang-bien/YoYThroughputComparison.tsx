@@ -16,9 +16,15 @@ import {
 interface Props {
   monthlyData: MonthlyRecord[]
   tickerName: string
+  currentYm?: string
 }
 
-export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
+export function YoYThroughputComparison({ monthlyData, tickerName, currentYm }: Props) {
+  const effectiveCurrentYm = useMemo(
+    () => currentYm || new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 7),
+    [currentYm]
+  )
+
   // Extract all available years in data
   const availableYears = useMemo(() => {
     const years = new Set<number>()
@@ -31,8 +37,19 @@ export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
     return Array.from(years).sort((a, b) => b - a)
   }, [monthlyData])
 
-  const defaultCompareYear = availableYears[0] || 2026
-  const defaultBaseYear = availableYears[1] || defaultCompareYear - 1
+  // Nếu năm mới nhất chưa có tháng nào đã chốt (VD: đầu tháng 1 năm mới), ưu tiên chọn năm đã chốt gần nhất để có lũy kế YoY thực chất
+  const [defaultCompareYear, defaultBaseYear] = useMemo(() => {
+    const latestYear = availableYears[0] || 2026
+    const latestYearHasClosedMonth = monthlyData.some((d) => {
+      if (!d.ym || !d.ym.startsWith(`${latestYear}-`)) return false
+      const isPartial = Boolean(d.partial || d.ym === effectiveCurrentYm)
+      return !isPartial && ((d.in || 0) + (d.out || 0) > 0)
+    })
+    if (!latestYearHasClosedMonth && availableYears.length >= 3) {
+      return [availableYears[1], availableYears[2]]
+    }
+    return [latestYear, availableYears[1] || latestYear - 1]
+  }, [availableYears, monthlyData, effectiveCurrentYm])
 
   const [compareYear, setCompareYear] = useState<number>(defaultCompareYear)
   const [baseYear, setBaseYear] = useState<number>(defaultBaseYear)
@@ -90,7 +107,7 @@ export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
         yoyGrowth = ((valCompare - valBase) / valBase) * 100
       }
 
-      const isPartial = Boolean(recCompare?.partial)
+      const isPartial = Boolean(recCompare?.partial || keyCompare === effectiveCurrentYm)
       const isEstimated = Boolean(recCompare?.est)
       const hasCompareData = valCompare !== null && valCompare > 0
 
@@ -122,7 +139,7 @@ export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
       cumulativeYoY,
       countComparedMonths,
     }
-  }, [dataMap, baseYear, compareYear, metric])
+  }, [dataMap, baseYear, compareYear, metric, effectiveCurrentYm])
 
   const formatVal = (val: number | null) => {
     if (val === null || val === undefined) return '—'
@@ -239,6 +256,23 @@ export function YoYThroughputComparison({ monthlyData, tickerName }: Props) {
           )
         })}
       </div>
+
+      {/* Ghi chú khi năm nền chưa có dữ liệu DWT lịch sử */}
+      {metric === 'dwt' && monthRows.sumBase === 0 && monthRows.sumCompare > 0 && (
+        <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200/90 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Dữ liệu trọng tải DWT chi tiết của <strong>{tickerName}</strong> cho năm nền {baseYear} chưa được Cảng vụ số hóa đầy đủ — hãy chuyển sang{' '}
+            <strong>Số Lượt Tàu</strong> để xem tỷ lệ tăng trưởng YoY đầy đủ cả năm.
+          </span>
+          <button
+            type="button"
+            onClick={() => setMetric('calls')}
+            className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 transition cursor-pointer shrink-0"
+          >
+            Xem theo Số Lượt Tàu
+          </button>
+        </div>
+      )}
 
       {/* Comparison Table */}
       <div className="overflow-x-auto rounded-lg border border-white/8 bg-[#1A1D26]/40">

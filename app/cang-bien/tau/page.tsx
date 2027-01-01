@@ -95,7 +95,7 @@ export default async function VesselSearchPage() {
           <VesselSearchClient
             initialVessels={safeVessels}
             trackedTickers={trackedTickers}
-            totalCount={isLoggedIn ? allVessels.length : safeVessels.length}
+            totalCount={allVessels.length}
             serverPaginated={isLoggedIn}
           />
         </AuthGate>

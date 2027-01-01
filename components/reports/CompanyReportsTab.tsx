@@ -190,9 +190,15 @@ export function CompanyReportsTab({
       params.set("symbol", lockedSymbol);
       if (debouncedSearch) params.set("search", debouncedSearch);
     } else if (debouncedSearch) {
-      // Nếu người dùng gõ chính xác mã CP 3 chữ cái (vd HPG, FPT), lọc thẳng theo symbol cho chuẩn tuyệt đối
-      if (/^[A-Za-z0-9]{3}$/.test(debouncedSearch)) {
-        params.set("symbol", debouncedSearch.toUpperCase());
+      // Nếu người dùng gõ mã CP 3 chữ cái (loại trừ các thuật ngữ tài chính/vĩ mô phổ biến), lọc thẳng theo symbol
+      const NON_TICKER_TERMS = new Set([
+        "ESG", "GDP", "NIM", "ROE", "ROA", "EPS", "FDI", "OIL", "CPI", "PMI",
+        "USD", "VND", "FED", "ECB", "IPO", "ETF", "NAV", "NPL", "CAR", "LDR",
+        "CIR", "LNG", "BDI", "WCI", "VAT", "BOJ", "PCE", "DXY", "WTI",
+      ]);
+      const upperSearch = debouncedSearch.toUpperCase();
+      if (/^[A-Z0-9]{3}$/.test(upperSearch) && !NON_TICKER_TERMS.has(upperSearch)) {
+        params.set("symbol", upperSearch);
       } else {
         params.set("search", debouncedSearch);
       }

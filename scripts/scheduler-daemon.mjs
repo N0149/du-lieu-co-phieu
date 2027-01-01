@@ -39,10 +39,13 @@ let lastRunDisclosures2030 = "";
 let lastRunEarningsDeltaKey = "";
 let lastRunEarningsNightBatch = "";
 let lastRunBusinessPlansWeek = "";
+let lastRunValuationFullWeek = "";
 let lastRunReports2000 = "";
 let lastRunFunds2100 = "";
 let lastRunShareholdersMonth = "";
 let lastRunPowerDataDate0730 = "";
+let lastRunCommodities0630 = "";
+let lastRunCommodities1535 = "";
 let lastRunDividendDaily = "";
 let lastRunPePbWeek = "";
 let lastRunCtckQuarter = "";
@@ -159,6 +162,27 @@ function checkAndRunSchedule() {
     );
   }
 
+  // 0d2. Quét định giá toàn bộ 1.560 mã (phủ ngoài Top 150): Thứ 7 hàng tuần lúc 02:00 sáng (thấp điểm)
+  if (dayOfWeek === 6 && hours === 2 && minutes === 0 && lastRunValuationFullWeek !== dateStr) {
+    lastRunValuationFullWeek = dateStr;
+    runCommand(
+      "node scripts/crawl-direct-market.mjs --mode=valuation --all",
+      "ĐỊNH GIÁ TOÀN THỊ TRƯỜNG 1.560 MÃ (THỨ 7 · 02:00)"
+    );
+  }
+
+  // 0e. Bảng giá 52 Hàng hóa Toàn cầu (/hang-hoa): 2 lượt/ngày
+  //     - 06:30 sáng VN: Chốt trọn phiên Mỹ/Âu (CME/ICE/NYMEX/COMEX) đêm trước
+  //     - 15:35 chiều VN: Chốt trọn phiên Trung Quốc (SHFE/DCE/CZCE) buổi chiều
+  if (hours === 6 && minutes === 30 && lastRunCommodities0630 !== dateStr) {
+    lastRunCommodities0630 = dateStr;
+    runCommand("node scripts/sync-commodities.mjs", "BẢNG GIÁ 52 HÀNG HÓA TOÀN CẦU — CHỐT PHIÊN MỸ/ÂU (06:30 SÁNG)");
+  }
+  if (hours === 15 && minutes === 35 && lastRunCommodities1535 !== dateStr) {
+    lastRunCommodities1535 = dateStr;
+    runCommand("node scripts/sync-commodities.mjs", "BẢNG GIÁ 52 HÀNG HÓA TOÀN CẦU — CHỐT PHIÊN TRUNG QUỐC (15:35 CHIỀU)");
+  }
+
   // 0. Dữ liệu Ngành Điện NSMO & Hồ chứa EAV: 07:30 sáng hàng ngày
   if (hours === 7 && minutes === 30 && lastRunPowerDataDate0730 !== dateStr) {
     lastRunPowerDataDate0730 = dateStr;
@@ -237,10 +261,10 @@ function checkAndRunSchedule() {
     runCommand("node scripts/sync-funds.mjs", "DỮ LIỆU QUỸ MỞ FMARKET (21:00 TỐI)");
   }
 
-  // 7. Cơ cấu cổ đông lớn & Công ty con: Ngày 1 hàng tháng lúc 23:00
+  // 7. Cơ cấu cổ đông lớn & Công ty con toàn thị trường: Ngày 1 hàng tháng lúc 23:00
   if (dayOfMonth === 1 && hours === 23 && minutes === 0 && lastRunShareholdersMonth !== monthStr) {
     lastRunShareholdersMonth = monthStr;
-    runCommand("node scripts/crawl-direct-market.mjs --mode=shareholders", "CỔ ĐÔNG & CÔNG TY CON (NGÀY 1 HÀNG THÁNG)");
+    runCommand("node scripts/crawl-direct-market.mjs --mode=shareholders --all", "CỔ ĐÔNG & CÔNG TY CON TOÀN THỊ TRƯỜNG (NGÀY 1 HÀNG THÁNG)");
   }
 
   // 8. Lịch sử Cổ tức toàn bộ 3 Sàn: 22:30 tối hàng ngày (1 lần/ngày)
@@ -292,6 +316,7 @@ console.log("===================================================================
 console.log("   🚀 MARKET DATA SCHEDULER DAEMON ĐANG HOẠT ĐỘNG (GMT+7)");
 console.log("===================================================================");
 console.log(" Lịch trình đã thiết lập:");
+console.log("   • 06:30 & 15:35 hàng ngày   : Đồng bộ Bảng giá 52 Hàng hóa Toàn cầu (/hang-hoa)");
 console.log("   • 07:30 hàng ngày           : Đồng bộ Ngành Điện NSMO & 16 Hồ chứa EAV");
 console.log("   • MÙA BCTC (T1-2/4-5/7-8/10-11): CBTT 6 lần/ngày (09:30/12:00/14:30/16:45/18:00/20:30)");
 console.log("   • MÙA BCTC (Đánh tỉa Delta) : +8 phút sau CBTT chỉ cào mã mới ra (0 nghẽn mạng)");

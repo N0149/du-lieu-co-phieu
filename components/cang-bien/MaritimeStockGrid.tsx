@@ -1,9 +1,25 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { MaritimeStock, StockCardIntelSummary } from '@/lib/maritime-types'
-import { Ship, ArrowRight, CheckCircle, Layers, MapPin, Navigation, Crown } from 'lucide-react'
+import {
+  MaritimeStock,
+  StockCardIntelSummary,
+  NON_LISTED_MARITIME_TICKERS,
+  formatDWT,
+} from '@/lib/maritime-types'
+import {
+  Ship,
+  ArrowRight,
+  CheckCircle,
+  Layers,
+  MapPin,
+  Navigation,
+  Crown,
+  Search,
+  TrendingUp,
+  TrendingDown,
+} from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 
@@ -12,15 +28,64 @@ interface Props {
   stocksIntel: Record<string, StockCardIntelSummary>
 }
 
+function classifyMacroRegion(regionText?: string): 'bac' | 'trung' | 'nam' | 'other' {
+  const r = (regionText || '').toLowerCase()
+  if (r.includes('hải phòng') || r.includes('quảng ninh') || r.includes('bắc')) return 'bac'
+  if (r.includes('đà nẵng') || r.includes('trung') || r.includes('quy nhơn')) return 'trung'
+  if (
+    r.includes('hcm') ||
+    r.includes('hồ chí minh') ||
+    r.includes('đồng nai') ||
+    r.includes('vũng tàu') ||
+    r.includes('cái mép') ||
+    r.includes('bà rịa') ||
+    r.includes('nam')
+  ) {
+    return 'nam'
+  }
+  return 'other'
+}
+
 export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {
   const { isVip } = useAuth()
   const [vipModalOpen, setVipModalOpen] = useState(false)
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({})
+  const [typeFilter, setTypeFilter] = useState<'all' | 'pure' | 'multi'>('all')
+  const [regionFilter, setRegionFilter] = useState<'all' | 'bac' | 'trung' | 'nam'>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredStocks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return stocks.filter((s) => {
+      const intel = stocksIntel[s.ticker.toUpperCase()] || {}
+      const isPurePlay = Boolean(s.pure_play)
+      if (typeFilter === 'pure' && !isPurePlay) return false
+      if (typeFilter === 'multi' && isPurePlay) return false
+
+      if (regionFilter !== 'all') {
+        const regText = `${s.region || ''} ${intel.region || ''}`
+        const isNationwide = regText.toLowerCase().includes('bắc') && regText.toLowerCase().includes('nam')
+        const macro = classifyMacroRegion(regText)
+        if (!isNationwide && macro !== regionFilter) return false
+      }
+
+      if (q) {
+        const berthsText = (intel.berths || []).join(' ').toLowerCase()
+        const hit =
+          s.ticker.toLowerCase().includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          (s.region || '').toLowerCase().includes(q) ||
+          berthsText.includes(q)
+        if (!hit) return false
+      }
+      return true
+    })
+  }, [stocks, stocksIntel, typeFilter, regionFilter, searchQuery])
 
   return (
     <div className="space-y-5">
       {/* Header with Title & Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
         <div>
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500/20 to-emerald-500/10 text-teal-400 border border-teal-500/30 shadow-md shadow-teal-500/5">
@@ -30,23 +95,103 @@ export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {
               <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-100 flex items-center gap-2">
                 <span>Mã Cổ Phiếu Cảng Biển &amp; Vận Tải Biển</span>
                 <span className="text-xs font-semibold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full border border-teal-500/20">
-                  {stocks.length} Doanh Nghiệp
+                  {filteredStocks.length}/{stocks.length} Doanh Nghiệp
                 </span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Theo dõi sản lượng DWT &amp; lượt tàu cập bến thực tế gắn liền với từng mã niêm yết
+                Theo dõi sản lượng DWT &amp; lượt tàu cập bến thực tế gắn liền với từng mã doanh nghiệp cảng
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Quick Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[180px]">
+            <Search className="absolute left-2.5 top-2.5 size-3.5 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm mã, tên cảng, bến..."
+              className="w-full rounded-lg border border-white/10 bg-[#161a22] py-1.5 pl-8 pr-2.5 text-xs text-slate-200 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="inline-flex rounded-lg border border-white/10 bg-[#161a22] p-0.5 text-[11px] font-semibold">
+            {(
+              [
+                ['all', 'Tất cả'],
+                ['pure', 'Cảng thuần'],
+                ['multi', 'Đa cảng'],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setTypeFilter(val)}
+                className={`rounded-md px-2.5 py-1 transition cursor-pointer ${
+                  typeFilter === val
+                    ? 'bg-teal-500 text-slate-950 font-bold'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="inline-flex rounded-lg border border-white/10 bg-[#161a22] p-0.5 text-[11px] font-semibold">
+            {(
+              [
+                ['all', '3 Miền'],
+                ['bac', 'Bắc'],
+                ['trung', 'Trung'],
+                ['nam', 'Nam'],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setRegionFilter(val)}
+                className={`rounded-md px-2 py-1 transition cursor-pointer ${
+                  regionFilter === val
+                    ? 'bg-sky-500/25 text-sky-300 font-bold'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Grid of Elevated Asset Cards */}
+      {filteredStocks.length === 0 ? (
+        <div className="rounded-2xl border border-[#1e2430] bg-[#161a22] p-8 text-center text-xs text-slate-400 space-y-2">
+          <p>Không tìm thấy doanh nghiệp cảng biển nào phù hợp với bộ lọc.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setTypeFilter('all')
+              setRegionFilter('all')
+              setSearchQuery('')
+            }}
+            className="rounded-lg bg-teal-500/20 text-teal-300 px-3 py-1.5 font-semibold hover:bg-teal-500/30 transition cursor-pointer"
+          >
+            Xóa bộ lọc
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-        {stocks.map((s) => {
-          const intel = stocksIntel[s.ticker.toUpperCase()] || {}
+        {filteredStocks.map((s) => {
+          const tickerUpper = s.ticker.toUpperCase()
+          const intel = stocksIntel[tickerUpper] || {}
           const berths = intel.berths || []
           const isPurePlay = Boolean(s.pure_play)
+          const isNonListed = NON_LISTED_MARITIME_TICKERS.has(tickerUpper)
+          const yoy = intel.yoyCallsPct
 
           return (
             <div
@@ -63,6 +208,11 @@ export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {
                       <span className="text-2xl font-bold tracking-tight text-[#F0F3F6] group-hover:text-emerald-400 transition-colors">
                         {s.ticker}
                       </span>
+                      {isNonListed && (
+                        <span className="rounded bg-slate-700/70 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300 border border-slate-600/60">
+                          Chưa niêm yết
+                        </span>
+                      )}
                     </div>
                     <span className="text-[11px] font-medium text-[#9EACB9] flex items-center gap-1">
                       <MapPin className="size-3 text-emerald-400/80 shrink-0" />
@@ -71,12 +221,12 @@ export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {
                   </div>
 
                   {isPurePlay ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 shrink-0">
                       <CheckCircle className="size-3 text-emerald-400" />
                       Cảng thuần
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-400 shrink-0">
                       <Layers className="size-3 text-amber-400" />
                       {s.category === 'fleet' ? 'Đội tàu' : 'Đa cảng'}
                     </span>
@@ -87,6 +237,39 @@ export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {
                 <h4 className="text-sm font-bold text-[#F0F3F6] line-clamp-1 mb-2.5 group-hover:text-emerald-400 transition-colors">
                   {s.name}
                 </h4>
+
+                {/* Latest Closed Month Quick KPI */}
+                {intel.latestClosedYm && (intel.latestClosedCalls || 0) > 0 && (
+                  <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-white/6 bg-[#12151c] px-2.5 py-1.5 text-[11px]">
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-slate-500 block">
+                        Chốt {intel.latestClosedYm}
+                      </span>
+                      <span className="font-mono font-bold text-slate-200">
+                        {(intel.latestClosedCalls || 0).toLocaleString('vi-VN')} lượt
+                        {(intel.latestClosedDwt || 0) > 0 && (
+                          <span className="text-teal-400 font-semibold">
+                            {' '}· {formatDWT(intel.latestClosedDwt)}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    {typeof yoy === 'number' && (
+                      <span
+                        className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold border shrink-0 ${
+                          yoy >= 0
+                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                            : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                        }`}
+                        title="Tăng trưởng lượt tàu cùng kỳ năm trước (YoY)"
+                      >
+                        {yoy >= 0 ? <TrendingUp className="size-2.5" /> : <TrendingDown className="size-2.5" />}
+                        {yoy >= 0 ? '+' : ''}
+                        {yoy.toFixed(1)}%
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Scope Note / Description */}
                 {s.scope_note && (
@@ -158,6 +341,7 @@ export function MaritimeStockGrid({ stocks, stocksIntel }: Props) {
           )
         })}
       </div>
+      )}
 
       {/* Modal Nâng Cấp VIP */}
       <VipUpgradeModal
