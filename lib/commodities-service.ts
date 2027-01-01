@@ -298,12 +298,23 @@ export async function getCommodityHistory(
   let points: CommodityHistoryPoint[] = []
 
   if (def.sourceType === 'yahoo') {
-    points = await fetchYahooHistoryPoints(def.sourceKey, range)
+    try {
+      points = await fetchYahooHistoryPoints(def.sourceKey, range)
+    } catch {
+      points = []
+    }
   } else if (def.sourceType === 'eastmoney') {
-    points = await fetchEastmoneyHistoryPoints(def.sourceKey, range)
+    try {
+      points = await fetchEastmoneyHistoryPoints(def.sourceKey, range)
+    } catch {
+      points = []
+    }
   } else if (def.sourceType === 'freight') {
     points = getFreightHistoryPoints(def.sourceKey, range)
-  } else if (def.sourceType === '24hmoney') {
+  }
+
+  // Fallback về chuỗi 30 ngày trong snapshot nội bộ nếu là nguồn 24hmoney hoặc nguồn Yahoo/Eastmoney tạm lỗi mạng
+  if (points.length === 0) {
     const snap = getCommoditiesSnapshot()
     const item = snap.items.find((x) => x.id === def.id || x.symbol === def.symbol)
     if (item?.sparkline30d && item.sparkline30d.length > 0) {

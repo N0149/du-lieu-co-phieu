@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   try {
     // 1. Xác thực phiên Quản trị viên
     const { supabase, user: adminUser, error: authErr } = await getRequestSupabaseUser(req)
-    if (!supabase) {
+    if (!supabase && authErr?.includes('biến môi trường')) {
       return NextResponse.json(
         { error: 'Supabase chưa được cấu hình biến môi trường.' },
         { status: 500 }

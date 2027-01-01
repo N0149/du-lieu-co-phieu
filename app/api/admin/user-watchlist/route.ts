@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   try {
     const { supabase, user, error: authErr } = await getRequestSupabaseUser(request)
 
-    if (!supabase) {
+    if (!supabase && authErr?.includes('biến môi trường')) {
       return NextResponse.json(
         { error: 'Supabase chưa được cấu hình biến môi trường.' },
         { status: 500 }

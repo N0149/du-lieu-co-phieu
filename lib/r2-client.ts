@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import https from 'node:https'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
@@ -185,18 +186,42 @@ async function fetchS3SignedText(normKey: string, timeoutMs: number): Promise<st
     const signature = crypto.createHmac('sha256', kSigning).update(stringToSign, 'utf8').digest('hex')
 
     const authHeader = `AWS4-HMAC-SHA256 Credential=${R2_ACCESS_KEY_ID}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
-    const res = await fetch(`https://${host}${canonicalUri}`, {
-      headers: {
-        host,
-        'x-amz-content-sha256': payloadHash,
-        'x-amz-date': amzDate,
-        Authorization: authHeader,
-      },
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: 'no-store',
+    // Dùng node:https thay cho fetch(..., { cache: 'no-store' }) để KHÔNG kích hoạt lỗi
+    // "Page changed from static to dynamic at runtime" của Next.js 16 khi gọi trong route ISR (/stock/[symbol]).
+    return await new Promise<string | null>((resolve) => {
+      const req = https.request(
+        {
+          hostname: host,
+          port: 443,
+          path: canonicalUri,
+          method: 'GET',
+          headers: {
+            host,
+            'x-amz-content-sha256': payloadHash,
+            'x-amz-date': amzDate,
+            Authorization: authHeader,
+          },
+          timeout: timeoutMs,
+        },
+        (res) => {
+          if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
+            res.resume()
+            resolve(null)
+            return
+          }
+          const chunks: Buffer[] = []
+          res.on('data', (chunk: Buffer) => chunks.push(chunk))
+          res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+          res.on('error', () => resolve(null))
+        }
+      )
+      req.on('timeout', () => {
+        req.destroy()
+        resolve(null)
+      })
+      req.on('error', () => resolve(null))
+      req.end()
     })
-    if (!res.ok) return null
-    return await res.text()
   } catch {
     return null
   }

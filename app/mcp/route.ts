@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/sdk/types.js'
 import { createDulieudautuMcpServer } from '@/lib/mcp/server'
 import {
   getBaseUrl,
@@ -119,6 +120,21 @@ function checkMcpIpBurstLimit(req: NextRequest): NextResponse | null {
   return null
 }
 
+/** Chuẩn hóa header MCP-Protocol-Version nếu client mới (vd Claude 2026-xx) gửi phiên bản vượt quá SDK hiện tại */
+async function normalizeMcpRequest(req: NextRequest): Promise<Request> {
+  const protoVer = req.headers.get('mcp-protocol-version')
+  if (!protoVer || (SUPPORTED_PROTOCOL_VERSIONS as readonly string[]).includes(protoVer)) {
+    return req
+  }
+  const headers = new Headers(req.headers)
+  headers.set('mcp-protocol-version', LATEST_PROTOCOL_VERSION)
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    return new Request(req.url, { method: req.method, headers })
+  }
+  const bodyText = await req.text()
+  return new Request(req.url, { method: req.method, headers, body: bodyText })
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
@@ -173,7 +189,8 @@ export async function GET(req: NextRequest) {
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
     await server.connect(transport)
 
-    const response = await transport.handleRequest(req)
+    const normalizedReq = await normalizeMcpRequest(req)
+    const response = await transport.handleRequest(normalizedReq)
     const headers = new Headers(response.headers)
     for (const [k, v] of Object.entries(MCP_CORS_HEADERS)) {
       headers.set(k, v)
@@ -359,7 +376,8 @@ export async function POST(req: NextRequest) {
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
     await server.connect(transport)
 
-    const response = await transport.handleRequest(req)
+    const normalizedReq = await normalizeMcpRequest(req)
+    const response = await transport.handleRequest(normalizedReq)
     let finalBody = await response.text()
 
     // Gắn watermark bản quyền theo tài khoản + thông báo hạn mức dùng thử nếu là Free
