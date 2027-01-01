@@ -200,12 +200,12 @@
     "exchange": "HOSE",
     "company_name": "Công ty Cổ phần Vinhomes",
     "title": "VHM: CBTT bổ sung 02 Nghị quyết HĐQT và Thông báo về doanh nghiệp kiểm toán",
-    "doc_type": "BCTC_SOAT_XET",
-    "doc_type_label": "BCTC & Soát xét",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
     "published_at": "2026-12-31 18:47:00",
     "file_url": "https://cafef.vn/du-lieu/VHM-3054897/vhm-cbtt-bo-sung-02-nghi-quyet-hdqt-va-thong-bao-ve-doanh-nghiep-kiem-toan.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
-    "is_important": 1
+    "is_important": 0
   },
   {
     "id": "cf_VBB_2026-12-31_5268344239",
@@ -369,12 +369,12 @@
     "exchange": "HOSE",
     "company_name": "Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam",
     "title": "VCB: Thông báo ký hợp đồng kiểm toán BCTC 2027",
-    "doc_type": "BCTC_SOAT_XET",
-    "doc_type_label": "BCTC & Soát xét",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
     "published_at": "2026-12-31 18:14:00",
     "file_url": "https://cafef.vn/du-lieu/VCB-3054874/vcb-thong-bao-ky-hop-dong-kiem-toan-bctc-2027.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
-    "is_important": 1
+    "is_important": 0
   },
   {
     "id": "cf_DPG_2026-12-31_84d33d4c90",
@@ -1118,6 +1118,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12284940",
+    "symbol": "PVS",
+    "exchange": "HNX",
+    "company_name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
+    "title": "PVS: Báo cáo kết quả giao dịch cổ phiếu của người nội bộ Trần Hồ Bắc",
+    "doc_type": "GIAO_DICH_NOI_BO",
+    "doc_type_label": "Giao dịch nội bộ",
+    "published_at": "2026-12-31 17:16:47",
+    "file_url": "https://cdn.fiingroup.vn/medialib/74/I/2024/11/26/14110141848510700_PVS.gif",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_CMC_2026-12-31_c4c05214a3",
     "symbol": "CMC",
     "exchange": "HNX",
@@ -1313,6 +1326,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12284953",
+    "symbol": "VRE",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Vincom Retail",
+    "title": "VRE: CBTT ban hành Nghị quyết HĐQT số 13 ngày 31/12/2026",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-31 17:08:58",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/26/10004160316190700_VRE.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_VRE_2026-12-31_bf5871be9f",
     "symbol": "VRE",
     "exchange": "HOSE",
@@ -1466,6 +1492,19 @@
     "published_at": "2026-12-31 17:03:00",
     "file_url": "https://cafef.vn/du-lieu/HLD-3054764/hld-nghi-quyet-hdqt-ve-viec-thuc-hien-giao-dich-vay-von-voi-nguoi-noi-bo.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
+    "id": "vci_12284967",
+    "symbol": "NLG",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Đầu tư Nam Long",
+    "title": "NLG: Nghị quyết HĐQT thông qua chủ trương giao dịch với người có liên quan trong năm 2027",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-31 17:01:50",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/26/14100012437480700_NLG.png",
+    "source": "Vietcap_FiinGroup",
     "is_important": 0
   },
   {
@@ -1646,7 +1685,7 @@
     "doc_type": "BCTC_SOAT_XET",
     "doc_type_label": "BCTC & Soát xét",
     "published_at": "2026-12-31 16:55:00",
-    "file_url": "https://cafef.vn/du-lieu/BTS-3054747/bts-thong-bao-ket-qua-kiem-toan-bctc-nam-2025-cua-kiem-toan-nha-nuoc.chn?utm_source=du-lieu.chn",
+    "file_url": "https://cafef.vn/du-lieu/BTS-3055017/bts-thong-bao-ket-qua-kiem-toan-bctc-nam-2025-cua-kiem-toan-nha-nuoc.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
     "is_important": 1
   },
@@ -1807,6 +1846,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12284891",
+    "symbol": "VIC",
+    "exchange": "HOSE",
+    "company_name": "Tập đoàn Vingroup - Công ty CP",
+    "title": "VIC: Nghị quyết HĐQT thông qua việc tham gia góp vốn thành lập công ty - Công ty Cổ phần Vĩnh Thanh RIVA",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-31 16:41:53",
+    "file_url": "https://cdn.fiingroup.vn/medialib/82/I/2026/08/11/17124523562670700_VIC.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_VIC_2026-12-31_5cafb1d76f",
     "symbol": "VIC",
     "exchange": "HOSE",
@@ -1817,6 +1869,19 @@
     "published_at": "2026-12-31 16:41:00",
     "file_url": "https://cafef.vn/du-lieu/VIC-3054711/vic-nghi-quyet-hdqt-thong-qua-viec-tham-gia-gop-von-thanh-lap-cong-ty-cong-ty-co-phan-vinh-thanh-riva.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
+    "id": "vci_12284892",
+    "symbol": "VIC",
+    "exchange": "HOSE",
+    "company_name": "Tập đoàn Vingroup - Công ty CP",
+    "title": "VIC: Báo cáo kết quả giao dịch cổ phiếu của Người nội bộ Dương Thị Hoàn",
+    "doc_type": "GIAO_DICH_NOI_BO",
+    "doc_type_label": "Giao dịch nội bộ",
+    "published_at": "2026-12-31 16:40:06",
+    "file_url": "https://cdn.fiingroup.vn/medialib/82/I/2026/08/11/17124523562670700_VIC.png",
+    "source": "Vietcap_FiinGroup",
     "is_important": 0
   },
   {
@@ -1950,6 +2015,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12284826",
+    "symbol": "NLG",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Đầu tư Nam Long",
+    "title": "NLG: Nghị quyết HĐQT về việc phê duyệt thực hiện giao dịch với bên liên quan",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-31 16:08:49",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/26/14100012437480700_NLG.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_NLG_2026-12-31_a20b49adc0",
     "symbol": "NLG",
     "exchange": "HOSE",
@@ -1960,6 +2038,19 @@
     "published_at": "2026-12-31 16:08:00",
     "file_url": "https://cafef.vn/du-lieu/NLG-3054666/nlg-nghi-quyet-hdqt-ve-viec-phe-duyet-thuc-hien-giao-dich-voi-ben-lien-quan.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
+    "id": "vci_12284827",
+    "symbol": "VCB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam",
+    "title": "VCB: Thông báo nhận được Công văn của UBCKNN về tài liệu báo cáo kết quả chào bán cổ phiếu riêng lẻ",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-31 16:07:36",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/25/16184745330570700_VCB.png",
+    "source": "Vietcap_FiinGroup",
     "is_important": 0
   },
   {
@@ -3237,6 +3328,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12284234",
+    "symbol": "VNM",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Sữa Việt Nam",
+    "title": "VNM: Thông báo về việc chấm dứt hoạt động chi nhánh Nhà máy Sữa Dielac",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-31 10:57:45",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/25/16303470672950700_VNM.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_VNM_2026-12-31_fafbb299c2",
     "symbol": "VNM",
     "exchange": "HOSE",
@@ -3484,6 +3588,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12283987",
+    "symbol": "VCB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam",
+    "title": "Vietcombank hoàn tất chào bán cổ phiếu riêng lẻ, nâng vốn điều lệ lên 86.832 tỷ đồng",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-31 09:05:00",
+    "file_url": "",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_HNX_2026-12-31_1ceafb59a8",
     "symbol": "HNX",
     "exchange": "UPCOM",
@@ -3507,6 +3624,19 @@
     "published_at": "2026-12-31 00:00:00",
     "file_url": "https://cafef.vn/du-lieu/OFG-3054236/hnx-ngay-11012027-giao-dich-dau-tien-45000000-co-phieu-dang-ky-giao-dich-cua-ctcp-khoang-nong-thanh-thuy-ofg.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
+    "is_important": 0
+  },
+  {
+    "id": "vci_12283650",
+    "symbol": "REE",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Cơ điện Lạnh",
+    "title": "Cơ Điện Lạnh (REE) thành lập hai công ty con để triển khai hai dự án điện gió tổng công suất 329 MW",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-30 22:34:00",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127379/I/2026/12/30/22372986137930700_013895_22372948774700700.jpg",
+    "source": "Vietcap_FiinGroup",
     "is_important": 0
   },
   {
@@ -3809,6 +3939,32 @@
     "is_important": 0
   },
   {
+    "id": "vci_12283597",
+    "symbol": "ACB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Á Châu",
+    "title": "ACB: Ông Đàm Văn Tuấn - Phó TGĐ đăng ký mua 200.000 cổ phiếu",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-30 18:17:00",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/25/16373468562400700_ACB1.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
+    "id": "vci_12283531",
+    "symbol": "TCB",
+    "exchange": "HOSE",
+    "company_name": "Ngân hàng Thương mại Cổ phần Kỹ thương Việt Nam",
+    "title": "TCB: Thông báo Giấy phép thành lập và hoạt động của Ngân hàng TM TNHH MTV Kỹ thương Quốc tế",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
+    "published_at": "2026-12-30 18:16:01",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/25/16244137258260700_TCB.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_GIC_2026-12-30_7d3f465d59",
     "symbol": "GIC",
     "exchange": "HNX",
@@ -4108,6 +4264,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12283547",
+    "symbol": "REE",
+    "exchange": "HOSE",
+    "company_name": "Công ty Cổ phần Cơ điện Lạnh",
+    "title": "REE: Nghị quyết HĐQT số 52 và số 53 ngày 30/12/2026",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-30 18:07:27",
+    "file_url": "https://cdn.fiingroup.vn/medialib/127889/I/2024/11/26/11042453964730700_REE.png",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_DAD_2026-12-30_d3de140bb8",
     "symbol": "DAD",
     "exchange": "HNX",
@@ -4191,12 +4360,12 @@
     "exchange": "HOSE",
     "company_name": "Công ty Cổ phần Thành Thành Công - Biên Hòa",
     "title": "SBT: CBTT ký hợp đồng kiểm toán BCTC bán niên và BCTC niên độ 2026-2027",
-    "doc_type": "BCTC_SOAT_XET",
-    "doc_type_label": "BCTC & Soát xét",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
     "published_at": "2026-12-30 18:06:00",
     "file_url": "https://cafef.vn/du-lieu/SBT-3053969/sbt-cbtt-ky-hop-dong-kiem-toan-bctc-ban-nien-va-bctc-nien-do-20262027.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
-    "is_important": 1
+    "is_important": 0
   },
   {
     "id": "cf_MZG_2026-12-30_b43dcc0bf0",
@@ -4446,6 +4615,19 @@
     "is_important": 0
   },
   {
+    "id": "vci_12283509",
+    "symbol": "BCC",
+    "exchange": "HNX",
+    "company_name": "Công ty Cổ phần Xi măng Bỉm Sơn",
+    "title": "BCC: Các Nghị quyết HĐQT về việc ký hợp đồng giao dịch với các bên liên quan",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
+    "published_at": "2026-12-30 17:54:37",
+    "file_url": "https://cdn.fiingroup.vn/medialib/74/I/2024/11/26/18112969209980700_BCC.jpg",
+    "source": "Vietcap_FiinGroup",
+    "is_important": 0
+  },
+  {
     "id": "cf_BCC_2026-12-30_1579d0138c",
     "symbol": "BCC",
     "exchange": "HNX",
@@ -4659,12 +4841,12 @@
     "exchange": "HNX",
     "company_name": "Công ty Cổ phần Nông nghiệp Hùng Hậu",
     "title": "SJ1: Nghị quyết HĐQT ban hàng Quy chế hoạt động của HĐQT, Ủy ban kiểm toán",
-    "doc_type": "BCTC_SOAT_XET",
-    "doc_type_label": "BCTC & Soát xét",
+    "doc_type": "NGHI_QUYET_HDQT",
+    "doc_type_label": "Nghị quyết HĐQT",
     "published_at": "2026-12-30 17:38:00",
     "file_url": "https://cafef.vn/du-lieu/SJ1-3053923/sj1-nghi-quyet-hdqt-ban-hang-quy-che-hoat-dong-cua-hdqt-uy-ban-kiem-toan.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
-    "is_important": 1
+    "is_important": 0
   },
   {
     "id": "cf_SJ1_2026-12-30_7b059f3f7b",
@@ -5556,12 +5738,12 @@
     "exchange": "HNX",
     "company_name": "Công ty Cổ phần Dược Lâm Đồng - Ladophar",
     "title": "LDP: Đính chính báo cáo tình hình quản trị năm 2025 và báo cáo tình hình quản trị  bán niên năm 2026",
-    "doc_type": "BCTC_SOAT_XET",
-    "doc_type_label": "BCTC & Soát xét",
+    "doc_type": "KHAC",
+    "doc_type_label": "Công bố thông tin",
     "published_at": "2026-12-30 15:50:00",
     "file_url": "https://cafef.vn/du-lieu/LDP-3053781/ldp-dinh-chinh-bao-cao-tinh-hinh-quan-tri-nam-2025-va-bao-cao-tinh-hinh-quan-tri-ban-nien-nam-2026.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
-    "is_important": 1
+    "is_important": 0
   },
   {
     "id": "cf_MSR_2026-12-30_688ada848b",
@@ -6316,187 +6498,5 @@
     "file_url": "https://cafef.vn/du-lieu/DVC-3053649/dvc-nghi-quyet-hoi-dong-quan-tri.chn?utm_source=du-lieu.chn",
     "source": "CafeF_Sở",
     "is_important": 0
-  },
-  {
-    "id": "cf_DVC_2026-12-30_5e9987fbf4",
-    "symbol": "DVC",
-    "exchange": "UPCOM",
-    "company_name": "Công ty Cổ phần Thương mại dịch vụ Tổng Hợp Cảng Hải Phòng",
-    "title": "DVC: Nghị quyết Hội đồng quản trị Công ty chấp thuận việc ký kết hợp đồng năm 2027",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-30 14:10:00",
-    "file_url": "https://cafef.vn/du-lieu/DVC-3053649/dvc-nghi-quyet-hoi-dong-quan-tri-cong-ty-chap-thuan-viec-ky-ket-hop-dong-nam-2027.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "vci_12283076",
-    "symbol": "PVS",
-    "exchange": "HNX",
-    "company_name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
-    "title": "PVS: Biên bản họp và Nghị quyết ĐHĐCĐ bất thường năm 2026",
-    "doc_type": "DHDCD",
-    "doc_type_label": "ĐHĐCĐ",
-    "published_at": "2026-12-30 14:09:55",
-    "file_url": "https://cdn.fiingroup.vn/medialib/74/I/2024/11/26/14110141848510700_PVS.gif",
-    "source": "Vietcap_FiinGroup",
-    "is_important": 1
-  },
-  {
-    "id": "cf_PVS_2026-12-30_5054ec980b",
-    "symbol": "PVS",
-    "exchange": "HNX",
-    "company_name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
-    "title": "PVS: Biên bản họp và Nghị quyết ĐHĐCĐ bất thường năm 2026",
-    "doc_type": "DHDCD",
-    "doc_type_label": "ĐHĐCĐ",
-    "published_at": "2026-12-30 14:09:00",
-    "file_url": "https://cafef.vn/du-lieu/PVS-3053647/pvs-bien-ban-hop-va-nghi-quyet-dhdcd-bat-thuong-nam-2026.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 1
-  },
-  {
-    "id": "vci_12283077",
-    "symbol": "PVS",
-    "exchange": "HNX",
-    "company_name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
-    "title": "PVS: Giấy xác nhận về việc thay đổi nội dung đăng ký doanh nghiệp",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-30 14:08:58",
-    "file_url": "https://cdn.fiingroup.vn/medialib/74/I/2024/11/26/14110141848510700_PVS.gif",
-    "source": "Vietcap_FiinGroup",
-    "is_important": 0
-  },
-  {
-    "id": "cf_PVS_2026-12-30_49a519d490",
-    "symbol": "PVS",
-    "exchange": "HNX",
-    "company_name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
-    "title": "PVS: Giấy xác nhận về việc thay đổi nội dung đăng ký doanh nghiệp",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-30 14:08:00",
-    "file_url": "https://cafef.vn/du-lieu/PVS-3053646/pvs-giay-xac-nhan-ve-viec-thay-doi-noi-dung-dang-ky-doanh-nghiep.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_PSI_2026-12-30_77ee4ce50d",
-    "symbol": "PSI",
-    "exchange": "HNX",
-    "company_name": "Công ty Cổ phần Chứng khoán Dầu khí",
-    "title": "PSI: Nghị quyết HĐQT về phương án thoái vốn đầu tư tại PVCI",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-30 14:07:00",
-    "file_url": "https://cafef.vn/du-lieu/PSI-3053645/psi-nghi-quyet-hdqt-ve-phuong-an-thoai-von-dau-tu-tai-pvci.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_PAC_2026-12-30_33b0c5f593",
-    "symbol": "PAC",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Pin Ắc quy Miền Nam",
-    "title": "PAC: Nghị quyết HĐQT về hạn mức tín dụng trung dài hạn tại VCB năm 2026-2027 điều chỉnh",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-30 14:06:00",
-    "file_url": "https://cafef.vn/du-lieu/PAC-3053639/pac-nghi-quyet-hdqt-ve-han-muc-tin-dung-trung-dai-han-tai-vcb-nam-20262027-dieu-chinh.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_SGD_2026-12-30_dc705d5750",
-    "symbol": "SGD",
-    "exchange": "HNX",
-    "company_name": "Công ty Cổ phần Sách Giáo dục tại Thành phố Hồ Chí Minh",
-    "title": "SGD: Thông báo mời họp ĐHĐCĐ thường niên 2027",
-    "doc_type": "DHDCD",
-    "doc_type_label": "ĐHĐCĐ",
-    "published_at": "2026-12-30 14:05:00",
-    "file_url": "https://cafef.vn/du-lieu/SGD-3053638/sgd-thong-bao-moi-hop-dhdcd-thuong-nien-2027.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_TNH_2026-12-30_abff921d38",
-    "symbol": "TNH",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Tập đoàn Bệnh viện TNH",
-    "title": "TNH: Nghị quyết HĐQT về việc thay đổi Tổng Giám đốc, người đại diện theo pháp luật của Công ty",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-30 14:05:00",
-    "file_url": "https://cafef.vn/du-lieu/TNH-3053637/tnh-nghi-quyet-hdqt-ve-viec-thay-doi-tong-giam-doc-nguoi-dai-dien-theo-phap-luat-cua-cong-ty.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_TNH_2026-12-30_3ec3b207c8",
-    "symbol": "TNH",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Tập đoàn Bệnh viện TNH",
-    "title": "TNH: Thông báo thay đổi nhân sự",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-30 14:04:00",
-    "file_url": "https://cafef.vn/du-lieu/TNH-3053636/tnh-thong-bao-thay-doi-nhan-su.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_BVB_2026-12-30_861e9745f0",
-    "symbol": "BVB",
-    "exchange": "HOSE",
-    "company_name": "Ngân hàng Thương mại Cổ phần Bản Việt",
-    "title": "BVB: Thông báo công văn của VSDC về việc điều chỉnh thông tin số lượng chứng khoán đăng ký của BVB",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-30 14:04:00",
-    "file_url": "https://cafef.vn/du-lieu/BVB-3053635/bvb-thong-bao-cong-van-cua-vsdc-ve-viec-dieu-chinh-thong-tin-so-luong-chung-khoan-dang-ky-cua-bvb.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "vci_12283086",
-    "symbol": "PVS",
-    "exchange": "HNX",
-    "company_name": "Tổng Công ty Cổ phần Dịch vụ Kỹ thuật Dầu khí Việt Nam",
-    "title": "PVS: Thông báo công tác nhân sự",
-    "doc_type": "KHAC",
-    "doc_type_label": "Công bố thông tin",
-    "published_at": "2026-12-30 14:03:13",
-    "file_url": "https://cdn.fiingroup.vn/medialib/74/I/2024/11/26/14110141848510700_PVS.gif",
-    "source": "Vietcap_FiinGroup",
-    "is_important": 0
-  },
-  {
-    "id": "cf_HNA_2026-12-30_fccc5897d5",
-    "symbol": "HNA",
-    "exchange": "HOSE",
-    "company_name": "Công ty Cổ phần Thủy điện Hủa Na",
-    "title": "HNA: Quyết định của HĐQT về việc phê duyệt kế hoạch SXKD năm 2027",
-    "doc_type": "NGHI_QUYET_HDQT",
-    "doc_type_label": "Nghị quyết HĐQT",
-    "published_at": "2026-12-30 14:03:00",
-    "file_url": "https://cafef.vn/du-lieu/HNA-3053634/hna-quyet-dinh-cua-hdqt-ve-viec-phe-duyet-ke-hoach-sxkd-nam-2027.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 0
-  },
-  {
-    "id": "cf_HDX_2026-12-30_033031bf0c",
-    "symbol": "HDX",
-    "exchange": "UPCOM",
-    "company_name": "",
-    "title": "HDX: Thông báo đăng ký mô hình công ty và loại BCTC",
-    "doc_type": "BCTC_SOAT_XET",
-    "doc_type_label": "BCTC & Soát xét",
-    "published_at": "2026-12-30 14:03:00",
-    "file_url": "https://cafef.vn/du-lieu/HDX-3053633/hdx-thong-bao-dang-ky-mo-hinh-cong-ty-va-loai-bctc.chn?utm_source=du-lieu.chn",
-    "source": "CafeF_Sở",
-    "is_important": 1
   }
 ]

@@ -1,6 +1,6 @@
 {
   "total": 17,
-  "updatedAt": "2026-12-25T14:44:34.708Z",
+  "updatedAt": "2027-01-01T10:34:23.738Z",
   "summary": [
     {
       "name": "Vốn đầu tư toàn xã hội",
@@ -13,7 +13,7 @@
       "defaultValueType": "value",
       "latestPeriod": "09-2026",
       "latestValue": 1291.2405558500002,
-      "updatedAt": "2026-12-25T14:44:15.730Z"
+      "updatedAt": "2027-01-01T10:34:04.360Z"
     },
     {
       "name": "Vốn đầu tư NSNN",
@@ -26,7 +26,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 129254.55699999999,
-      "updatedAt": "2026-12-25T14:44:17.377Z"
+      "updatedAt": "2027-01-01T10:34:06.027Z"
     },
     {
       "name": "Đăng ký kinh doanh",
@@ -39,7 +39,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 10452,
-      "updatedAt": "2026-12-25T14:44:18.737Z"
+      "updatedAt": "2027-01-01T10:34:07.460Z"
     },
     {
       "name": "Cung tiền M2",
@@ -50,9 +50,9 @@
       "description": "Chỉ số cung tiền M1, M2, thước đo thanh khoản của toàn nền kinh tế.",
       "defaultTimeFrame": "monthly",
       "defaultValueType": "value",
-      "latestPeriod": "09-2026",
-      "latestValue": 21069378,
-      "updatedAt": "2026-12-25T14:44:19.968Z"
+      "latestPeriod": "10-2026",
+      "latestValue": 21337078,
+      "updatedAt": "2027-01-01T10:34:08.737Z"
     },
     {
       "name": "Tiền gửi khách hàng (Huy động)",
@@ -63,9 +63,9 @@
       "description": "Quy mô tiền gửi của các tổ chức kinh tế và dân cư vào hệ thống ngân hàng.",
       "defaultTimeFrame": "monthly",
       "defaultValueType": "value",
-      "latestPeriod": "09-2026",
-      "latestValue": 18089561,
-      "updatedAt": "2026-12-25T14:44:21.302Z"
+      "latestPeriod": "10-2026",
+      "latestValue": 18288261,
+      "updatedAt": "2027-01-01T10:34:10.094Z"
     },
     {
       "name": "Tín dụng nền kinh tế",
@@ -78,7 +78,7 @@
       "defaultValueType": "value",
       "latestPeriod": "10-2026",
       "latestValue": 20933425,
-      "updatedAt": "2026-12-25T14:44:22.845Z"
+      "updatedAt": "2027-01-01T10:34:11.778Z"
     },
     {
       "name": "Bơm hút ròng SBV (OMO)",
@@ -91,7 +91,7 @@
       "defaultValueType": "value",
       "latestPeriod": "01-11-2026",
       "latestValue": 101244.02000000002,
-      "updatedAt": "2026-12-25T14:44:23.313Z"
+      "updatedAt": "2027-01-01T10:34:12.309Z"
     },
     {
       "name": "GDP thực",
@@ -104,7 +104,7 @@
       "defaultValueType": "value",
       "latestPeriod": "09-2026",
       "latestValue": 3004778.4425971303,
-      "updatedAt": "2026-12-25T14:44:25.094Z"
+      "updatedAt": "2027-01-01T10:34:13.993Z"
     },
     {
       "name": "GDP danh nghĩa",
@@ -117,7 +117,7 @@
       "defaultValueType": "value",
       "latestPeriod": "09-2026",
       "latestValue": 3698333.9895068174,
-      "updatedAt": "2026-12-25T14:44:26.766Z"
+      "updatedAt": "2027-01-01T10:34:15.645Z"
     },
     {
       "name": "PMI Sản xuất",
@@ -130,7 +130,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 52.1,
-      "updatedAt": "2026-12-25T14:44:26.988Z"
+      "updatedAt": "2027-01-01T10:34:15.851Z"
     },
     {
       "name": "Chỉ số sản xuất công nghiệp (IIP)",
@@ -143,7 +143,7 @@
       "defaultValueType": "yoy",
       "latestPeriod": "11-2026",
       "latestValue": 18.55,
-      "updatedAt": "2026-12-25T14:44:27.357Z"
+      "updatedAt": "2027-01-01T10:34:16.294Z"
     },
     {
       "name": "Bán lẻ hàng hóa & dịch vụ",
@@ -156,7 +156,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 718011.2403133431,
-      "updatedAt": "2026-12-25T14:44:28.694Z"
+      "updatedAt": "2027-01-01T10:34:17.738Z"
     },
     {
       "name": "Chỉ số giá tiêu dùng (CPI)",
@@ -169,7 +169,7 @@
       "defaultValueType": "yoy",
       "latestPeriod": "11-2026",
       "latestValue": 3.1390181670075172,
-      "updatedAt": "2026-12-25T14:44:29.875Z"
+      "updatedAt": "2027-01-01T10:34:19.029Z"
     },
     {
       "name": "Giá trị xuất khẩu",
@@ -182,7 +182,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 65316.274279,
-      "updatedAt": "2026-12-25T14:44:31.937Z"
+      "updatedAt": "2027-01-01T10:34:20.987Z"
     },
     {
       "name": "Giá trị nhập khẩu",
@@ -195,7 +195,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 61081.646277,
-      "updatedAt": "2026-12-25T14:44:33.792Z"
+      "updatedAt": "2027-01-01T10:34:22.767Z"
     },
     {
       "name": "Cán cân thương mại XNK",
@@ -208,7 +208,7 @@
       "defaultValueType": "value",
       "latestPeriod": "11-2026",
       "latestValue": 4234.628001999998,
-      "updatedAt": "2026-12-25T14:44:34.415Z"
+      "updatedAt": "2027-01-01T10:34:23.440Z"
     },
     {
       "name": "Nợ Chính phủ",
@@ -221,7 +221,7 @@
       "defaultValueType": "value",
       "latestPeriod": "12-2025",
       "latestValue": 4072001.77,
-      "updatedAt": "2026-12-25T14:44:34.707Z"
+      "updatedAt": "2027-01-01T10:34:23.736Z"
     }
   ]
 }

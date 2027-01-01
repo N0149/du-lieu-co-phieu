@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "updated_at": "2027-01-01T08:56:37.361122",
+  "updated_at": "2027-01-01T17:22:58.499907",
   "indices": {
     "BDI": {
       "symbol": "BDI",
@@ -21,7 +21,7 @@
       "change_val": 0,
       "change_pct": 0.0,
       "stats_52w": {
-        "high": 3254,
+        "high": 3248,
         "low": 1520
       },
       "stats_10y": {
@@ -3379,93 +3379,87 @@
         },
         {
           "date": "2026-09-18",
-          "value": 3153,
-          "change_val": 3,
-          "change_pct": 0.1
+          "value": 3142,
+          "change_val": -8,
+          "change_pct": -0.25
         },
         {
           "date": "2026-09-25",
-          "value": 3149,
-          "change_val": -4,
-          "change_pct": -0.13
+          "value": 3139,
+          "change_val": -3,
+          "change_pct": -0.1
         },
         {
           "date": "2026-10-02",
-          "value": 3150,
+          "value": 3140,
           "change_val": 1,
           "change_pct": 0.03
         },
         {
           "date": "2026-10-09",
-          "value": 3155,
+          "value": 3145,
           "change_val": 5,
           "change_pct": 0.16
         },
         {
           "date": "2026-10-16",
-          "value": 3164,
-          "change_val": 9,
-          "change_pct": 0.29
+          "value": 3155,
+          "change_val": 10,
+          "change_pct": 0.32
         },
         {
           "date": "2026-10-23",
-          "value": 3176,
+          "value": 3167,
           "change_val": 12,
           "change_pct": 0.38
         },
         {
           "date": "2026-10-30",
-          "value": 3190,
+          "value": 3181,
           "change_val": 14,
           "change_pct": 0.44
         },
         {
           "date": "2026-11-06",
-          "value": 3204,
-          "change_val": 14,
-          "change_pct": 0.44
+          "value": 3196,
+          "change_val": 15,
+          "change_pct": 0.47
         },
         {
           "date": "2026-11-13",
-          "value": 3218,
-          "change_val": 14,
-          "change_pct": 0.44
+          "value": 3211,
+          "change_val": 15,
+          "change_pct": 0.47
         },
         {
           "date": "2026-11-20",
-          "value": 3231,
+          "value": 3224,
           "change_val": 13,
           "change_pct": 0.4
         },
         {
           "date": "2026-11-27",
-          "value": 3242,
-          "change_val": 11,
-          "change_pct": 0.34
+          "value": 3236,
+          "change_val": 12,
+          "change_pct": 0.37
         },
         {
           "date": "2026-12-04",
-          "value": 3250,
+          "value": 3244,
           "change_val": 8,
           "change_pct": 0.25
         },
         {
           "date": "2026-12-11",
-          "value": 3254,
+          "value": 3248,
           "change_val": 4,
           "change_pct": 0.12
         },
         {
           "date": "2026-12-18",
-          "value": 3253,
-          "change_val": -1,
-          "change_pct": -0.03
-        },
-        {
-          "date": "2026-12-25",
           "value": 3248,
-          "change_val": -5,
-          "change_pct": -0.15
+          "change_val": 0,
+          "change_pct": 0.0
         },
         {
           "date": "2026-12-24",

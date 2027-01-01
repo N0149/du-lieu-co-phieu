@@ -1134,8 +1134,8 @@
           "in": 156,
           "ym": "2026-08",
           "out": 0,
-          "dwt_in": 1231115,
-          "dwt_out": 1231115
+          "dwt_in": 0,
+          "dwt_out": 2097307
         },
         {
           "in": 141,
@@ -1171,7 +1171,7 @@
           "out": 0,
           "partial": true,
           "dwt_in": 0,
-          "dwt_out": 295753
+          "dwt_out": 470479
         }
       ],
       "carrier_teaser": {
@@ -2484,44 +2484,44 @@
           "in": 148,
           "ym": "2026-08",
           "out": 0,
-          "dwt_in": 568000,
-          "dwt_out": 716306
+          "dwt_in": 0,
+          "dwt_out": 82306
         },
         {
           "in": 140,
           "ym": "2026-09",
           "out": 0,
-          "dwt_in": 6025353,
-          "dwt_out": 5163894
+          "dwt_in": 282853,
+          "dwt_out": 548894
         },
         {
           "in": 156,
           "ym": "2026-10",
           "out": 0,
-          "dwt_in": 4076600,
-          "dwt_out": 4351875
+          "dwt_in": 225600,
+          "dwt_out": 549875
         },
         {
           "in": 152,
           "ym": "2026-11",
           "out": 0,
-          "dwt_in": 3329802,
-          "dwt_out": 3575662
+          "dwt_in": 129802,
+          "dwt_out": 198662
         },
         {
           "in": 142,
           "ym": "2026-12",
           "out": 0,
-          "dwt_in": 2959409,
-          "dwt_out": 3161858
+          "dwt_in": 133409,
+          "dwt_out": 313858
         },
         {
           "in": 4,
           "ym": "2027-01",
           "out": 0,
           "partial": true,
-          "dwt_in": 356170,
-          "dwt_out": 203755
+          "dwt_in": 18170,
+          "dwt_out": 15755
         }
       ],
       "carrier_teaser": null,
@@ -3697,9 +3697,9 @@
         {
           "ym": "2027-01",
           "in": 0,
-          "out": 5,
+          "out": 10,
           "dwt_in": 0,
-          "dwt_out": 61947,
+          "dwt_out": 160166,
           "partial": true
         }
       ],
@@ -4828,36 +4828,36 @@
           "in": 14,
           "ym": "2026-08",
           "out": 0,
-          "dwt_in": 60800,
-          "dwt_out": 78284
+          "dwt_in": 0,
+          "dwt_out": 33384
         },
         {
           "in": 11,
           "ym": "2026-09",
           "out": 0,
-          "dwt_in": 599400,
-          "dwt_out": 876897
+          "dwt_in": 0,
+          "dwt_out": 400897
         },
         {
           "in": 11,
           "ym": "2026-10",
           "out": 0,
-          "dwt_in": 382100,
-          "dwt_out": 561273
+          "dwt_in": 0,
+          "dwt_out": 180873
         },
         {
           "in": 6,
           "ym": "2026-11",
           "out": 0,
-          "dwt_in": 336400,
-          "dwt_out": 418172
+          "dwt_in": 0,
+          "dwt_out": 91772
         },
         {
           "in": 16,
           "ym": "2026-12",
           "out": 0,
-          "dwt_in": 272940,
-          "dwt_out": 572133
+          "dwt_in": 6240,
+          "dwt_out": 293733
         },
         {
           "in": 1,
@@ -4865,7 +4865,7 @@
           "out": 0,
           "partial": true,
           "dwt_in": 0,
-          "dwt_out": 17612
+          "dwt_out": 10812
         }
       ],
       "carrier_teaser": null,
@@ -5549,8 +5549,8 @@
           "ym": "2027-01",
           "out": 0,
           "partial": true,
-          "dwt_in": 119306,
-          "dwt_out": 120427
+          "dwt_in": 206171,
+          "dwt_out": 195097
         }
       ],
       "carrier_teaser": null,
@@ -5999,45 +5999,29 @@
         {
           "in": 91,
           "ym": "2026-08",
-          "out": 0,
-          "dwt_in": 61900,
-          "dwt_out": 43500
+          "out": 0
         },
         {
           "in": 73,
           "ym": "2026-09",
-          "out": 0,
-          "dwt_in": 642400,
-          "dwt_out": 532000
+          "out": 0
         },
         {
           "in": 116,
           "ym": "2026-10",
           "out": 0,
-          "dwt_in": 389962,
-          "dwt_out": 386300
+          "dwt_in": 4162,
+          "dwt_out": 0
         },
         {
           "in": 98,
           "ym": "2026-11",
-          "out": 0,
-          "dwt_in": 338600,
-          "dwt_out": 332600
+          "out": 0
         },
         {
           "in": 91,
           "ym": "2026-12",
-          "out": 0,
-          "dwt_in": 299500,
-          "dwt_out": 305000
-        },
-        {
-          "ym": "2027-01",
-          "in": 1,
-          "out": 2,
-          "dwt_in": 15000,
-          "dwt_out": 20500,
-          "partial": true
+          "out": 0
         }
       ],
       "carrier_teaser": null,
@@ -6461,45 +6445,33 @@
         {
           "in": 164,
           "ym": "2026-08",
-          "out": 0,
-          "dwt_in": 169000,
-          "dwt_out": 122000
+          "out": 0
         },
         {
           "in": 165,
           "ym": "2026-09",
-          "out": 0,
-          "dwt_in": 1857000,
-          "dwt_out": 1534000
+          "out": 0
         },
         {
           "in": 171,
           "ym": "2026-10",
-          "out": 0,
-          "dwt_in": 1108000,
-          "dwt_out": 1088000
+          "out": 0
         },
         {
           "in": 126,
           "ym": "2026-11",
-          "out": 0,
-          "dwt_in": 980000,
-          "dwt_out": 962000
+          "out": 0
         },
         {
           "in": 133,
           "ym": "2026-12",
-          "out": 0,
-          "dwt_in": 825000,
-          "dwt_out": 863000
+          "out": 0
         },
         {
           "in": 2,
           "ym": "2027-01",
           "out": 0,
-          "partial": true,
-          "dwt_in": 26000,
-          "dwt_out": 38000
+          "partial": true
         }
       ],
       "carrier_teaser": {
@@ -7286,36 +7258,35 @@
           "in": 93,
           "ym": "2026-09",
           "out": 76,
-          "dwt_in": 1369809,
-          "dwt_out": 1659730
+          "dwt_in": 0,
+          "dwt_out": 532499
         },
         {
           "in": 94,
           "ym": "2026-10",
           "out": 84,
-          "dwt_in": 793529,
-          "dwt_out": 1169289
+          "dwt_in": 0,
+          "dwt_out": 372677
         },
         {
           "in": 82,
           "ym": "2026-11",
           "out": 71,
-          "dwt_in": 676955,
-          "dwt_out": 997119
+          "dwt_in": 0,
+          "dwt_out": 323247
         },
         {
           "in": 74,
           "ym": "2026-12",
           "out": 64,
-          "dwt_in": 543138,
-          "dwt_out": 789020
+          "dwt_in": 12649,
+          "dwt_out": 242799
         },
         {
           "in": 1,
           "ym": "2027-01",
           "out": 3,
-          "dwt_in": 27520,
-          "dwt_out": 13760
+          "partial": true
         }
       ],
       "carrier_teaser": null,
@@ -7997,37 +7968,37 @@
           "in": 27,
           "ym": "2026-09",
           "out": 0,
-          "dwt_in": 1334527,
-          "dwt_out": 2192522
+          "dwt_in": 23927,
+          "dwt_out": 1107522
         },
         {
           "in": 34,
           "ym": "2026-10",
           "out": 0,
-          "dwt_in": 831327,
-          "dwt_out": 1677709
+          "dwt_in": 23927,
+          "dwt_out": 871809
         },
         {
           "in": 33,
           "ym": "2026-11",
           "out": 0,
-          "dwt_in": 612258,
-          "dwt_out": 1304475
+          "dwt_in": 27958,
+          "dwt_out": 722675
         },
         {
           "in": 28,
           "ym": "2026-12",
           "out": 0,
-          "dwt_in": 550060,
-          "dwt_out": 1272047
+          "dwt_in": 50360,
+          "dwt_out": 748847
         },
         {
           "in": 1,
           "ym": "2027-01",
           "out": 0,
           "partial": true,
-          "dwt_in": 21000,
-          "dwt_out": 43383
+          "dwt_in": 0,
+          "dwt_out": 22383
         }
       ],
       "carrier_teaser": {
@@ -9778,103 +9749,88 @@
           "in": 15,
           "out": 15,
           "dwt_in": 102862,
-          "dwt_out": 102863,
-          "partial": false
+          "dwt_out": 102863
         },
         {
           "ym": "2026-02",
           "in": 11,
           "out": 11,
           "dwt_in": 71534,
-          "dwt_out": 71535,
-          "partial": false
+          "dwt_out": 71535
         },
         {
           "ym": "2026-03",
           "in": 19,
           "out": 19,
           "dwt_in": 130041,
-          "dwt_out": 130041,
-          "partial": false
+          "dwt_out": 130041
         },
         {
           "ym": "2026-04",
           "in": 8,
           "out": 8,
           "dwt_in": 52092,
-          "dwt_out": 52092,
-          "partial": false
+          "dwt_out": 52092
         },
         {
           "ym": "2026-05",
           "in": 12,
           "out": 12,
           "dwt_in": 78934,
-          "dwt_out": 78933,
-          "partial": false
+          "dwt_out": 78933
         },
         {
           "ym": "2026-06",
           "in": 20,
           "out": 20,
           "dwt_in": 135262,
-          "dwt_out": 135262,
-          "partial": false
+          "dwt_out": 135262
         },
         {
           "ym": "2026-07",
           "in": 9,
           "out": 9,
           "dwt_in": 57589,
-          "dwt_out": 57589,
-          "partial": false
+          "dwt_out": 57589
         },
         {
           "ym": "2026-08",
           "in": 10,
           "out": 10,
-          "dwt_in": 66000,
-          "dwt_out": 199793,
+          "dwt_in": 67218,
+          "dwt_out": 67218,
           "partial": false
         },
         {
           "ym": "2026-09",
           "in": 14,
           "out": 14,
-          "dwt_in": 762852,
-          "dwt_out": 863430,
+          "dwt_in": 99325,
+          "dwt_out": 99325,
           "partial": false
         },
         {
           "ym": "2026-10",
           "in": 11,
           "out": 11,
-          "dwt_in": 474000,
-          "dwt_out": 597240,
+          "dwt_in": 69250,
+          "dwt_out": 69250,
           "partial": false
         },
         {
           "ym": "2026-11",
-          "in": 3,
-          "out": 3,
-          "dwt_in": 435200,
-          "dwt_out": 567301,
-          "partial": true
+          "in": 0,
+          "out": 13,
+          "dwt_in": 0,
+          "dwt_out": 148301,
+          "partial": false
         },
         {
           "ym": "2026-12",
-          "in": 33,
-          "out": 43,
-          "dwt_in": 350600,
-          "dwt_out": 448291
-        },
-        {
-          "ym": "2027-01",
           "in": 0,
-          "out": 2,
+          "out": 10,
           "dwt_in": 0,
-          "dwt_out": 20800,
-          "partial": true
+          "dwt_out": 89791
         }
       ]
     }
