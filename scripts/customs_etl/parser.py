@@ -75,6 +75,7 @@ def is_fdi_file(filename: str) -> bool:
 # Quy ước tên cột chuẩn sau khi map (canonical field name)
 F_STT = "stt"
 F_NAME = "name"
+F_MODE = "mode"
 F_UNIT = "unit"
 F_QTY_KY = "qty_ky"
 F_VAL_KY = "val_ky"
@@ -90,8 +91,8 @@ TOTAL_KEYWORDS = ["tong", "tong so", "tong cong", "cong", "grand total", "total"
 DOT_AS_THOUSAND = True
 
 # Năm mặc định khi tên file KHÔNG có năm (vd nhapkhautheophuongthucvantai-Q1.pdf)
-# — trước tiên thử đọc năm từ nội dung file, fallback cuối cùng là năm này.
-DEFAULT_YEAR = 2026
+# — trước tiên thử đọc năm từ nội dung file, fallback cuối cùng là năm hiện tại.
+DEFAULT_YEAR = date.today().year
 
 # Giá trị tối đa chấp nhận cho 1 ô số (USD / Lượng). Lớn hơn ngưỡng này coi là
 # nhiễu do bóc cột sai (vd file ma trận từng cho trị giá 2e33 USD) → None.
@@ -117,6 +118,7 @@ class ParsedRow:
     value_acc: float | None = None       # Trị giá lũy kế (USD)
     code: str | None = None              # mã mặt hàng (commodity)
     category: str | None = None          # nhóm ngành (commodity)
+    country: str | None = None           # tên quốc gia/thị trường chuẩn hóa (matrix)
     iso_code: str | None = None          # ISO 3166-1 alpha-3 (country)
     continent: str | None = None         # châu lục (country)
     source_file: str = ""
@@ -138,6 +140,7 @@ class ParsedRow:
             "value_acc": self.value_acc,
             "code": self.code,
             "category": self.category,
+            "country": self.country,
             "iso_code": self.iso_code,
             "continent": self.continent,
             "dataset_category": self.dataset_category,
@@ -444,6 +447,8 @@ def classify_column(header_text: str) -> str | None:
         return F_VAL_KY
     if any(k in nt for k in ["so tt", "so thu tu", "stt"]) or nt in {"stt", "no"}:
         return F_STT
+    if any(k in nt for k in ["phuong thuc", "van chuyen", "van tai"]):
+        return F_MODE
     if any(k in nt for k in ["don vi", "dvt"]):
         return F_UNIT
     if any(k in nt for k in ["mat hang", "hang hoa", "thi truong", "quoc gia", "nuoc", "ten", "nhom"]):
@@ -469,7 +474,7 @@ def map_columns_tchq(combined: list[str], group_filled: list[str]) -> dict[str, 
     col_map: dict[str, int] = {}
     for idx, h in enumerate(combined):
         field = classify_column(h)
-        if field in (F_STT, F_NAME, F_UNIT) and field not in col_map:
+        if field in (F_STT, F_NAME, F_MODE, F_UNIT) and field not in col_map:
             col_map[field] = idx
 
     unit = col_map.get(F_UNIT)
@@ -571,9 +576,15 @@ def extract_rows(
         if _is_sub_total_row(raw_name):
             continue
 
+        mode = clean_str(cell(row, F_MODE)) if F_MODE in col_map else ""
+        if mode and normalize_key(mode) in {"cong", "tong", "tong cong", "total"}:
+            # Bỏ dòng cộng gộp theo mặt hàng trong bảng phương thức vận tải để tránh cộng đúp
+            continue
+
         rows.append(
             {
                 "raw_name": raw_name,
+                "mode": mode or None,
                 "unit": clean_str(cell(row, F_UNIT)) or None,
                 "qty_ky": _plausible(parse_number(cell(row, F_QTY_KY))),
                 "val_ky": _plausible(parse_number(cell(row, F_VAL_KY))),
@@ -646,7 +657,7 @@ PERIOD_RE = re.compile(
             (?P<month>\d{1,2})
             (?:[\s\-_.]*(?:k(?:y|ỳ)?[\s\-_.]*)?(?P<ky>[12]))?
             |
-            q(?P<qtr>[1-4])
+            q(?P<qtr>[1-4])(?:[\s\-_.]*(?P<year_after>20\d{2}))?
         )
     """,
     re.IGNORECASE | re.VERBOSE,
@@ -701,9 +712,21 @@ def parse_period(path: str | Path) -> tuple[str, date]:
             "dạng YYYY-t<tháng>[k<kỳ>] (vd 2026-t7k2-nhapkhau.pdf) / ...-Q<quý>."
         )
 
-    # Năm: ưu tiên trong tên file, fallback đọc từ nội dung, cuối cùng DEFAULT_YEAR.
-    if m.group("year"):
-        year = int(m.group("year"))
+    # Năm: với file theo Quý (vận tải), ưu tiên xác thực năm ghi bên trong tiêu đề PDF
+    # để tránh trường hợp cổng TCHQ đính nhầm file năm cũ (VD Q2-2026 chứa PDF QÚY II-NĂM 2025).
+    raw_year = m.group("year") or m.group("year_after")
+    if m.group("qtr"):
+        content_year = _year_from_content(path)
+        if content_year is not None:
+            year = content_year
+        elif raw_year:
+            year = int(raw_year)
+        else:
+            year = DEFAULT_YEAR
+            logger.warning("Không tìm thấy năm trong tên/nội dung %s — dùng mặc định %d.",
+                           path, year)
+    elif raw_year:
+        year = int(raw_year)
     else:
         content_year = _year_from_content(path)
         if content_year is not None:
@@ -804,6 +827,93 @@ def _cell_lines(cell: Any) -> list[str]:
     return [s for s in (" ".join(ln.split()) for ln in str(cell).split("\n")) if s]
 
 
+_TCHQ_COUNTRY_ALIASES: dict[str, tuple[str, str | None]] = {
+    "hoa ky": ("Hoa Kỳ", "USA"),
+    "trung quoc": ("Trung Quốc", "CHN"),
+    "nhat ban": ("Nhật Bản", "JPN"),
+    "han quoc": ("Hàn Quốc", "KOR"),
+    "dai loan": ("Đài Loan", "TWN"),
+    "hong kong": ("Hồng Kông", "HKG"),
+    "hong cong": ("Hồng Kông", "HKG"),
+    "anh": ("Vương quốc Anh", "GBR"),
+    "vuong quoc anh": ("Vương quốc Anh", "GBR"),
+    "duc": ("Đức", "DEU"),
+    "chlb duc": ("Đức", "DEU"),
+    "ha lan": ("Hà Lan", "NLD"),
+    "phap": ("Pháp", "FRA"),
+    "italia": ("Ý (Italy)", "ITA"),
+    "y": ("Ý (Italy)", "ITA"),
+    "tay ban nha": ("Tây Ban Nha", "ESP"),
+    "bi": ("Bỉ", "BEL"),
+    "ba lan": ("Ba Lan", "POL"),
+    "nga": ("Nga", "RUS"),
+    "lien bang nga": ("Nga", "RUS"),
+    "oxtraylia": ("Australia", "AUS"),
+    "uc": ("Australia", "AUS"),
+    "canada": ("Canada", "CAN"),
+    "braxin": ("Brazil", "BRA"),
+    "brazil": ("Brazil", "BRA"),
+    "mehico": ("Mexico", "MEX"),
+    "mexico": ("Mexico", "MEX"),
+    "thai lan": ("Thái Lan", "THA"),
+    "xingapo": ("Singapore", "SGP"),
+    "singapore": ("Singapore", "SGP"),
+    "malaixia": ("Malaysia", "MYS"),
+    "malaisia": ("Malaysia", "MYS"),
+    "malaysia": ("Malaysia", "MYS"),
+    "indonexia": ("Indonesia", "IDN"),
+    "indonesia": ("Indonesia", "IDN"),
+    "philippin": ("Philippines", "PHL"),
+    "philippines": ("Philippines", "PHL"),
+    "campuchia": ("Campuchia", "KHM"),
+    "lao": ("Lào", "LAO"),
+    "mianma": ("Myanmar", "MMR"),
+    "an do": ("Ấn Độ", "IND"),
+    "tieu vuong quoc a rap thong nhat": ("UAE", "ARE"),
+    "cac tieu vuong quoc a rap thong nhat": ("UAE", "ARE"),
+    "uae": ("UAE", "ARE"),
+    "a rap xe ut": ("Ả Rập Xê Út", "SAU"),
+    "tho nhi ky": ("Thổ Nhĩ Kỳ", "TUR"),
+    "chi le": ("Chile", "CHL"),
+    "achentina": ("Argentina", "ARG"),
+    "nam phi": ("Nam Phi", "ZAF"),
+    "ai cap": ("Ai Cập", "EGY"),
+    "ixraen": ("Israel", "ISR"),
+    "thuy dien": ("Thụy Điển", "SWE"),
+    "thuy si": ("Thụy Sĩ", "CHE"),
+    "dan mach": ("Đan Mạch", "DNK"),
+    "na uy": ("Na Uy", "NOR"),
+    "ao": ("Áo", "AUT"),
+    "sec": ("CH Séc", "CZE"),
+    "cong hoa sec": ("CH Séc", "CZE"),
+    "niu di lan": ("New Zealand", "NZL"),
+    "bangladet": ("Bangladesh", "BGD"),
+    "pakixtan": ("Pakistan", "PAK"),
+    "peru": ("Peru", "PER"),
+}
+
+_MATRIX_UNIT_RE = re.compile(
+    r"^(.+?)\s+(USD|Tấn|Chiếc|Cái|Đôi|Bộ|Mét|m3|Lít|1\.?000\s*lít|Kwh|1000\s*m2|1000\s*cái|Tấn\s*quy\s*đổi)\s+(.+)$"
+)
+_MATRIX_NUM_TOKEN_RE = re.compile(r"^(?:\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?|\d+(?:[.,]\d+)?|-)$")
+_MATRIX_COUNTRY_RE = re.compile(
+    r"^([A-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴÝỶỸ\s\.\-\(\)\/,&]+?)\s+((?:\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?|\d+)(?:\s+(?:\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?|\d+))?)$"
+)
+
+
+def _canonicalize_country(raw: str, country_map: dict[str, MappingEntry]) -> tuple[str, str | None, str | None]:
+    nk = normalize_key(raw)
+    if nk in _TCHQ_COUNTRY_ALIASES:
+        cname, iso = _TCHQ_COUNTRY_ALIASES[nk]
+        entry = country_map.get(normalize_key(cname))
+        return cname, iso or (entry.iso_code if entry else None), entry.continent if entry else None
+    entry = lookup_entity(nk, country_map)
+    if entry:
+        return entry.canonical_name, entry.iso_code, entry.continent
+    titled = " ".join(w.capitalize() for w in raw.strip().split())
+    return titled, None, None
+
+
 def parse_matrix_file(
     path: Path,
     period_type: str,
@@ -813,94 +923,111 @@ def parse_matrix_file(
     commodity_map: dict[str, MappingEntry],
     country_map: dict[str, MappingEntry],
 ) -> list[ParsedRow]:
-    """Bóc ma trận 'Mặt hàng × Thị trường' (file *chitiet*).
+    """Bóc ma trận 'Mặt hàng × Thị trường' (file *chitiet*) theo dòng văn bản PDF.
 
-    Mỗi ô tên có dạng 'NƯỚC\\nMặt hàng 1\\nMặt hàng 2...' và ô trị giá có dạng
-    'v1\\nv2...' (1 giá trị / mặt hàng, căn theo dòng). Phát 1 ParsedRow per
-    (nước, mặt hàng) với dim_kind='matrix', dataset_category='matrix'.
-    Dòng chỉ có tên nước (không có mặt hàng) → 1 dòng tổng theo nước.
+    Đảm bảo:
+    - Giữ ngữ cảnh quốc gia xuyên suốt khi bảng ngắt sang trang sau (Hoa Kỳ, Trung Quốc, Nhật Bản...).
+    - Không bị lệch dòng tổng quốc gia xuống mặt hàng đầu tiên.
+    - Chuẩn hóa tên quốc gia & iso_code, lưu rõ vào trường `country`.
     """
     import pdfplumber  # import trễ
 
     out: list[ParsedRow] = []
+    current_country_name: str | None = None
+    current_iso: str | None = None
+    current_continent: str | None = None
+
     with pdfplumber.open(path) as pdf:  # type: ignore[attr-defined]
         for page in pdf.pages:
-            for table in page.extract_tables():
-                for raw in table:
-                    name_lines = _cell_lines(raw[0] if raw else None)
-                    if not name_lines:
+            txt = page.extract_text() or ""
+            for raw_line in txt.splitlines():
+                line = " ".join(raw_line.split())
+                if not line:
+                    continue
+                low = normalize_key(line)
+                if any(
+                    k in low
+                    for k in (
+                        "nuoc mat hang",
+                        "so lieu thang",
+                        "cong don",
+                        "luong tri gia",
+                        "bo tai chinh",
+                        "tong cuc",
+                        "cuc hai quan",
+                        "bieu so",
+                        "thang bao cao",
+                        "xuat khau hang hoa",
+                        "nhap khau hang hoa",
+                        "don vi tinh",
+                        "ban cntt",
+                        "ghi chu",
+                    )
+                ):
+                    continue
+
+                m_comm = _MATRIX_UNIT_RE.match(line)
+                if m_comm and current_country_name:
+                    comm_raw = m_comm.group(1).strip()
+                    unit = m_comm.group(2).strip()
+                    rest = m_comm.group(3).strip()
+                    tokens = [t for t in rest.split() if _MATRIX_NUM_TOKEN_RE.match(t)]
+                    nums = [_plausible(parse_number(t)) for t in tokens]
+                    vals = [v for v in nums if v is not None]
+                    if not vals:
                         continue
-                    head = normalize_key(" ".join(name_lines))
-                    if any(k in head for k in ("mat hang", "luong", "tri gia", "don vi")):
-                        continue  # dòng header
+                    qty_ky: float | None = None
+                    qty_acc: float | None = None
+                    if unit == "USD" or len(vals) <= 2:
+                        val_ky = vals[0]
+                        val_acc = vals[1] if len(vals) >= 2 else None
+                    elif len(vals) >= 4:
+                        qty_ky, val_ky, qty_acc, val_acc = vals[0], vals[1], vals[2], vals[3]
+                    else:
+                        val_ky = vals[0]
+                        val_acc = vals[-1]
 
-                    country_raw = name_lines[0]
-                    commodities = name_lines[1:]
-                    country_entry = None
-                    if country_raw:
-                        country_entry = country_map.get(normalize_key(country_raw))
-
-                    # Cột: 0=Nước/MH, 1=ĐVT, 2=Lượng tháng, 3=Trị giá tháng, 4=Lượng lũy kế, 5=Trị giá lũy kế
-                    val_ky_lines = _cell_lines(raw[3]) if len(raw) > 3 else []
-                    val_acc_lines = _cell_lines(raw[5]) if len(raw) > 5 else []
-                    qty_ky_lines = _cell_lines(raw[2]) if len(raw) > 2 else []
-
-                    def align(lines: list[str], vals: list[str]) -> list[tuple[str, str | None]]:
-                        """Căn mặt hàng ↔ giá trị (số dòng có thể lệch 0/1 do subtotal nước)."""
-                        if not lines:
-                            return []
-                        if len(vals) == len(lines):
-                            return list(zip(lines, vals))
-                        if len(vals) == len(lines) + 1:
-                            return list(zip(lines, vals[1:]))
-                        if len(vals) == len(lines) - 1:
-                            return list(zip(lines[1:], vals))
-                        if len(vals) == 1:
-                            return [(lines[0], vals[0])]
-                        return list(zip(lines, vals))
-
-                    # Trường hợp chỉ có tên nước (tổng theo nước) — 1 dòng
-                    if not commodities:
-                        val = _plausible(parse_number(val_ky_lines[0] if val_ky_lines else None))
-                        out.append(
-                            ParsedRow(
-                                period_type=period_type, period_date=period_date,
-                                trade_type=trade_type, status=status,
-                                dim_kind="matrix", name=country_raw, raw_name=country_raw,
-                                value_usd=val,
-                                value_acc=_plausible(parse_number(val_acc_lines[0] if val_acc_lines else None)),
-                                iso_code=country_entry.iso_code if country_entry else None,
-                                continent=country_entry.continent if country_entry else None,
-                                source_file=path.name, dataset_category="matrix",
-                            )
+                    ckey = normalize_key(comm_raw)
+                    centry = lookup_entity(ckey, commodity_map)
+                    cname = centry.canonical_name if centry else comm_raw
+                    out.append(
+                        ParsedRow(
+                            period_type=period_type,
+                            period_date=period_date,
+                            trade_type=trade_type,
+                            status=status,
+                            dim_kind="matrix",
+                            name=cname,
+                            raw_name=f"{current_country_name} - {comm_raw}",
+                            unit=unit or (centry.unit if centry else None),
+                            quantity=qty_ky,
+                            value_usd=val_ky,
+                            quantity_acc=qty_acc,
+                            value_acc=val_acc,
+                            code=centry.code if centry else None,
+                            category=centry.category if centry else None,
+                            country=current_country_name,
+                            iso_code=current_iso,
+                            continent=current_continent,
+                            source_file=path.name,
+                            dataset_category="matrix",
                         )
-                        continue
+                    )
+                    continue
 
-                    pairs = align(commodities, val_ky_lines)
-                    acc_pairs = dict(align(commodities, val_acc_lines))
-                    for comm, val_str in pairs:
-                        if not comm:
-                            continue
-                        ckey = normalize_key(comm)
-                        centry = lookup_entity(ckey, commodity_map)
-                        name = centry.canonical_name if centry else comm
-                        out.append(
-                            ParsedRow(
-                                period_type=period_type, period_date=period_date,
-                                trade_type=trade_type, status=status,
-                                dim_kind="matrix", name=name, raw_name=f"{country_raw} - {comm}",
-                                unit=centry.unit if centry else None,
-                                value_usd=_plausible(parse_number(val_str)),
-                                value_acc=_plausible(parse_number(acc_pairs.get(comm))),
-                                code=centry.code if centry else None,
-                                category=centry.category if centry else None,
-                                iso_code=country_entry.iso_code if country_entry else None,
-                                continent=country_entry.continent if country_entry else None,
-                                source_file=path.name, dataset_category="matrix",
-                            )
+                m_ctry = _MATRIX_COUNTRY_RE.match(line)
+                if m_ctry:
+                    cand = m_ctry.group(1).strip()
+                    if (
+                        len(cand) >= 2
+                        and cand == cand.upper()
+                        and not any(ch.isdigit() for ch in cand)
+                        and not _is_total_row(cand)
+                    ):
+                        current_country_name, current_iso, current_continent = _canonicalize_country(
+                            cand, country_map
                         )
     return out
-
 
 def parse_file(
     path: str | Path,
@@ -1006,6 +1133,10 @@ def parse_file(
                 logger.warning("  Chưa có mapping: %s (%s) — dùng tên gốc làm canonical.",
                                r["raw_name"], dim_kind)
 
+            canonical = entry.canonical_name if entry else r["raw_name"]
+            if category == "transport" and r.get("mode"):
+                canonical = f"{canonical} — {r['mode']}"
+
             out.append(
                 ParsedRow(
                     period_type=period_type,
@@ -1013,7 +1144,7 @@ def parse_file(
                     trade_type=trade_type,
                     status=status,
                     dim_kind=dim_kind,
-                    name=entry.canonical_name if entry else r["raw_name"],
+                    name=canonical,
                     raw_name=r["raw_name"],
                     unit=r["unit"] or (entry.unit if entry else None),
                     quantity=r["qty_ky"],

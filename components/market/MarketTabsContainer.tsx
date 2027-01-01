@@ -9,7 +9,7 @@ import { ValuationChartsSection } from './ValuationChartsSection'
 import { MarketReportsSection } from './MarketReportsSection'
 import { CtckStatisticsSection } from './CtckStatisticsSection'
 import { AuthGate } from '@/components/auth/AuthGate'
-import { Activity, LineChart, FileText, BarChart3, Layers, Loader2, Flame, Globe2 } from 'lucide-react'
+import { Activity, LineChart, FileText, BarChart3, Layers, Loader2, Flame, Globe2, Landmark, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { WorldMarketData } from '@/lib/market-service'
 import type { ValuationFilterResult } from '@/lib/pe-pb-service'
@@ -81,7 +81,15 @@ export function MarketTabsContainer({
   }, [tabParam])
 
   useEffect(() => {
+    const onPopState = () => {
+      const sp = new URLSearchParams(window.location.search)
+      const nextTab = resolveMarketTab(sp.get('tab'))
+      setActiveTab(nextTab)
+      setMountedTabs((prev) => new Set(prev).add(nextTab))
+    }
+    window.addEventListener('popstate', onPopState)
     return () => {
+      window.removeEventListener('popstate', onPopState)
       if (switchTimerRef.current) clearTimeout(switchTimerRef.current)
     }
   }, [])
@@ -98,7 +106,7 @@ export function MarketTabsContainer({
       } else {
         url.searchParams.set('tab', tab)
       }
-      window.history.replaceState({}, '', url.toString())
+      window.history.pushState({}, '', url.toString())
     }
 
     if (switchTimerRef.current) {
@@ -120,13 +128,37 @@ export function MarketTabsContainer({
     }, 20)
   }
 
-  const reportsTotal = initialReports?.total ?? 0
+  const reportsTotal = initialReports?.counts?.all ?? initialReports?.total ?? 0
   const hoseNet1d = initialForeignFlow?.summary?.hoseNet1d ?? null
+
+  // Tính tín hiệu tổng hợp Market Pulse 1 dòng cho Tab Tổng quan
+  const currentPe = initialValuation?.current?.pe ?? null
+  const peStats = initialValuation?.peStats ?? null
+  const peZone =
+    currentPe != null && peStats
+      ? currentPe <= peStats.std1Neg
+        ? { label: 'Vùng định giá hấp dẫn (< -1SD)', cls: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' }
+        : currentPe >= peStats.std1Pos
+        ? { label: 'Vùng định giá cao (> +1SD)', cls: 'text-rose-400 border-rose-500/30 bg-rose-500/10' }
+        : currentPe < peStats.median
+        ? { label: 'Thấp hơn Trung vị lịch sử', cls: 'text-emerald-300 border-emerald-500/25 bg-emerald-500/10' }
+        : { label: 'Vùng định giá hợp lý', cls: 'text-amber-300 border-amber-500/25 bg-amber-500/10' }
+      : null
+
+  const latestLiq =
+    initialForeignFlow?.liquidity && initialForeignFlow.liquidity.length > 0
+      ? initialForeignFlow.liquidity[initialForeignFlow.liquidity.length - 1]
+      : null
+  const liqVsMa20 =
+    latestLiq && latestLiq.ma20ValBn && latestLiq.ma20ValBn > 0
+      ? ((latestLiq.totalValBn - latestLiq.ma20ValBn) / latestLiq.ma20ValBn) * 100
+      : null
+  const hoseNet20d = initialForeignFlow?.summary?.hoseNet20d ?? null
 
   return (
     <div className="space-y-6">
       {/* Top Banner / Breadcrumb & Tab Selector */}
-      <div className="-mx-4 -mt-6 border-b border-white/8 bg-[#14171f]/90 px-4 py-4 sm:-mx-6 sm:px-6 backdrop-blur-md sticky top-14 z-20">
+      <div className="-mx-3 border-b border-white/8 bg-[#14171f]/95 px-3 py-3.5 sm:-mx-6 sm:px-6 backdrop-blur-md sticky top-14 z-20">
         <div className="mx-auto max-w-[1720px] flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
@@ -233,6 +265,15 @@ export function MarketTabsContainer({
               <span>Thống kê CTCK</span>
             </button>
 
+            {/* Quick Link: Dữ liệu Vĩ mô */}
+            <Link
+              href="/vi-mo"
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap text-sky-300 hover:text-sky-200 hover:bg-sky-500/10 transition-all cursor-pointer"
+            >
+              <Landmark className="size-3.5 text-sky-400" />
+              <span>Vĩ mô</span>
+            </Link>
+
             {/* Quick Link: Trung tâm Hàng hóa (Trang riêng) */}
             <Link
               href="/hang-hoa"
@@ -255,7 +296,7 @@ export function MarketTabsContainer({
       </div>
 
       {/* Nội dung Tab */}
-      <div className="mx-auto max-w-[1720px] pt-2">
+      <div className="mx-auto max-w-[1720px]">
         {loadingTab === activeTab && (
           <div className="space-y-6 animate-in fade-in-50 duration-150 py-4">
             <div className="rounded-2xl border border-white/8 bg-[#14171f] p-8 flex flex-col items-center justify-center gap-3 min-h-[300px] animate-pulse">
@@ -276,6 +317,58 @@ export function MarketTabsContainer({
               (activeTab !== 'dinhgia' || loadingTab === 'dinhgia') && 'hidden'
             )}
           >
+            {/* Dải Tín hiệu Thị trường Tổng hợp (Market Pulse) */}
+            {(peZone || liqVsMa20 != null || hoseNet1d != null) && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-[#14171f] px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#F0F3F6] mr-1">
+                  <Sparkles className="size-3.5 text-emerald-400" />
+                  <span>Nhịp thị trường:</span>
+                </span>
+                {peZone && currentPe != null && (
+                  <span className={cn('inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium', peZone.cls)}>
+                    <strong className="font-mono">P/E {currentPe.toFixed(2)}x</strong>
+                    <span className="opacity-70">·</span>
+                    <span>{peZone.label}</span>
+                  </span>
+                )}
+                {liqVsMa20 != null && latestLiq && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium',
+                      liqVsMa20 >= 0
+                        ? 'border-sky-500/25 bg-sky-500/10 text-sky-300'
+                        : 'border-white/10 bg-white/5 text-[#9EACB9]'
+                    )}
+                  >
+                    <span>Thanh khoản</span>
+                    <strong className="font-mono">{(latestLiq.totalValBn / 1000).toFixed(1)} nghìn tỷ</strong>
+                    <span className={cn('font-mono font-semibold', liqVsMa20 >= 0 ? 'text-emerald-400' : 'text-amber-300')}>
+                      ({liqVsMa20 >= 0 ? '+' : ''}{liqVsMa20.toFixed(1)}% vs MA20)
+                    </span>
+                  </span>
+                )}
+                {hoseNet1d != null && (
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('foreign')}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition-colors cursor-pointer',
+                      hoseNet1d >= 0
+                        ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15'
+                        : 'border-rose-500/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/15'
+                    )}
+                  >
+                    <span>Khối ngoại phiên:</span>
+                    <strong className="font-mono">{hoseNet1d > 0 ? '+' : ''}{Math.round(hoseNet1d).toLocaleString('vi-VN')} tỷ</strong>
+                    {hoseNet20d != null && (
+                      <span className="text-[11px] opacity-80 font-mono">
+                        (20P: {hoseNet20d > 0 ? '+' : ''}{Math.round(hoseNet20d).toLocaleString('vi-VN')} tỷ)
+                      </span>
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
             {/* Hàng 1: Tổng quan chỉ số VN, Độ rộng, Khối ngoại nhanh & Biểu đồ Thanh khoản */}
             <VnMarketLiquidityStrip
               indices={initialIndices}

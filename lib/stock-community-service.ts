@@ -327,7 +327,7 @@ export function getCommunityPosts(
         symbol: r.symbol,
         userId: r.userId,
         userName: r.userName,
-        userEmail: r.userEmail || '',
+        userEmail: '',
         userAvatar: r.userAvatar || '',
         title: r.title || '',
         content: r.content,
@@ -417,7 +417,7 @@ export function createCommunityPost(
     symbol: row.symbol,
     userId: row.userId,
     userName: row.userName,
-    userEmail: row.userEmail || '',
+    userEmail: '',
     userAvatar: row.userAvatar || '',
     title: row.title || '',
     content: row.content,
@@ -499,7 +499,7 @@ export function getCommunityPostComments(postId: string): CommunityComment[] {
         post_id as postId, 
         user_id as userId, 
         user_name as userName, 
-        user_email as userEmail, 
+        '' as userEmail, 
         user_avatar as userAvatar, 
         content, 
         created_at as createdAt
@@ -546,7 +546,7 @@ export function addCommunityPostComment(
   const getStmt = db.prepare(`
     SELECT 
       id, post_id as postId, user_id as userId, user_name as userName,
-      user_email as userEmail, user_avatar as userAvatar, content, created_at as createdAt
+      '' as userEmail, user_avatar as userAvatar, content, created_at as createdAt
     FROM community_post_comments
     WHERE id = ?
   `)

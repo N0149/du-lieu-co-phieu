@@ -38,6 +38,7 @@ export interface LiquidityDayPoint {
 
 export interface ForeignFlowSnapshot {
   asOf: string
+  topStocksAsOf?: string
   updatedAt: string
   source: string
   history: {
@@ -225,25 +226,41 @@ export async function fetchLiveForeignFlowSnapshot(): Promise<ForeignFlowSnapsho
 
   const asOf = hoseHistory[hoseHistory.length - 1].date
 
-  // Lấy Top 12 Mua ròng & Top 12 Bán ròng của phiên mới nhất (trên cả 3 sàn, ưu tiên HOSE + HNX + UPCOM)
-  const [topBuyRes, topSellRes] = await Promise.all([
-    fetchJsonTimeout(
-      `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:desc&size=15&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${asOf}`
-    ),
-    fetchJsonTimeout(
-      `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:asc&size=15&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${asOf}`
-    ),
-  ])
+  // Lấy Top 12 Mua ròng & Top 12 Bán ròng của phiên mới nhất có số liệu theo mã (fallback lùi tối đa 5 phiên nếu VNDIRECT chưa tổng hợp xong EOD từng mã)
+  const candidateDates = Array.from(
+    new Set(hoseHistory.slice(-5).map((pt) => pt.date).reverse())
+  )
+  let topStocksAsOf = asOf
+  let topBuy: ForeignStockItem[] = []
+  let topSell: ForeignStockItem[] = []
 
-  const topBuy = (Array.isArray(topBuyRes?.data) ? topBuyRes.data : [])
-    .map(toForeignStockItem)
-    .filter((x: ForeignStockItem | null): x is ForeignStockItem => Boolean(x && x.netValBn > 0))
-    .slice(0, 12)
+  for (const d of candidateDates) {
+    const [topBuyRes, topSellRes] = await Promise.all([
+      fetchJsonTimeout(
+        `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:desc&size=20&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${d}`
+      ),
+      fetchJsonTimeout(
+        `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:asc&size=20&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${d}`
+      ),
+    ])
 
-  const topSell = (Array.isArray(topSellRes?.data) ? topSellRes.data : [])
-    .map(toForeignStockItem)
-    .filter((x: ForeignStockItem | null): x is ForeignStockItem => Boolean(x && x.netValBn < 0))
-    .slice(0, 12)
+    const buyList = (Array.isArray(topBuyRes?.data) ? topBuyRes.data : [])
+      .map(toForeignStockItem)
+      .filter((x: ForeignStockItem | null): x is ForeignStockItem => Boolean(x && x.netValBn > 0))
+      .slice(0, 12)
+
+    const sellList = (Array.isArray(topSellRes?.data) ? topSellRes.data : [])
+      .map(toForeignStockItem)
+      .filter((x: ForeignStockItem | null): x is ForeignStockItem => Boolean(x && x.netValBn < 0))
+      .slice(0, 12)
+
+    if (buyList.length > 0 || sellList.length > 0) {
+      topBuy = buyList
+      topSell = sellList
+      topStocksAsOf = d
+      break
+    }
+  }
 
   // Lịch sử thanh khoản VN-Index (60 phiên + tính MA20 trên cửa sổ 80 phiên)
   const rawLiq = (Array.isArray(liqRes?.data) ? liqRes.data : [])
@@ -251,8 +268,9 @@ export async function fetchLiveForeignFlowSnapshot(): Promise<ForeignFlowSnapsho
     .map((r: any) => {
       const totalValBn = round2((Number(r.accumulatedVal) || 0) / 1e9)
       const matchedValBn = round2((Number(r.nmValue) || 0) / 1e9)
+      const hasValidPt = r.ptValue != null && r.ptValue !== '' && Number.isFinite(Number(r.ptValue))
       const putThroughValBn = round2(
-        Number.isFinite(Number(r.ptValue)) ? Number(r.ptValue) / 1e9 : Math.max(0, totalValBn - matchedValBn)
+        hasValidPt ? Number(r.ptValue) / 1e9 : Math.max(0, totalValBn - matchedValBn)
       )
       return {
         date: String(r.date).slice(0, 10),
@@ -286,6 +304,7 @@ export async function fetchLiveForeignFlowSnapshot(): Promise<ForeignFlowSnapsho
 
   const snapshot: ForeignFlowSnapshot = {
     asOf,
+    topStocksAsOf,
     updatedAt: new Date().toISOString(),
     source: 'VNDIRECT Finfo / HOSE-HNX-UPCoM',
     history: {

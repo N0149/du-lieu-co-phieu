@@ -10,6 +10,7 @@ import {
   Check,
   SlidersHorizontal,
   Bookmark,
+  Droplets,
 } from 'lucide-react'
 import { POPULAR_SECTORS } from './screener-constants'
 import { cn } from '@/lib/utils'
@@ -23,6 +24,8 @@ interface ScreenerTopBarProps {
   onToggleTicker: (ticker: string) => void
   onClearTickers: () => void
   allTickers: { ticker: string; name: string }[]
+  onlyLiquid?: boolean
+  onToggleOnlyLiquid?: () => void
   isSavedPanelOpen?: boolean
   onToggleSavedPanel?: () => void
   savedCount?: number
@@ -40,6 +43,8 @@ export function ScreenerTopBar({
   onToggleTicker,
   onClearTickers,
   allTickers,
+  onlyLiquid = false,
+  onToggleOnlyLiquid,
   isSavedPanelOpen = true,
   onToggleSavedPanel,
   savedCount = 0,
@@ -206,6 +211,24 @@ export function ScreenerTopBar({
             </div>
           )}
         </div>
+
+        {/* Nút lọc nhanh thanh khoản >= 50.000 cp/phiên */}
+        {onToggleOnlyLiquid && (
+          <button
+            type="button"
+            onClick={onToggleOnlyLiquid}
+            title="Chỉ giữ các mã có khối lượng giao dịch trung bình 20 phiên từ 50.000 cổ phiếu trở lên"
+            className={cn(
+              'flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer',
+              onlyLiquid
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-semibold'
+                : 'border-white/10 bg-[#1f2430] text-muted-foreground hover:border-white/20 hover:text-foreground',
+            )}
+          >
+            <Droplets className="size-3.5" />
+            <span>Thanh khoản ≥ 50k</span>
+          </button>
+        )}
       </div>
 
       {/* Khối bên phải: Nút Bộ lọc cá nhân + Nút Thu gọn/Mở bộ lọc + Tổng số lượng mã */}

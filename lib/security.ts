@@ -258,11 +258,12 @@ export function verifyApiOriginAccess(
   headers: Headers,
   host: string | null
 ): ApiOriginVerificationResult {
-  // 1. Cho phép môi trường phát triển cục bộ (localhost, 127.0.0.1)
+  // 1. Cho phép môi trường phát triển cục bộ (chỉ khi không phải production, tránh bypass qua Host giả mạo)
+  const cleanHostForLocalCheck = (host || '').split(':')[0].toLowerCase()
   if (
     process.env.NODE_ENV !== 'production' ||
-    host?.includes('localhost') ||
-    host?.includes('127.0.0.1')
+    cleanHostForLocalCheck === 'localhost' ||
+    cleanHostForLocalCheck === '127.0.0.1'
   ) {
     return { allowed: true }
   }

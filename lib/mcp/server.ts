@@ -47,7 +47,9 @@ export function createDulieudautuMcpServer(
       docType: z
         .enum(['TAT_CA', 'BCTC', 'BCTN', 'AGM', 'AI_RESEARCH'])
         .optional()
-        .describe('Loại tài liệu ưu tiên: "TAT_CA" (mặc định - đính kèm toàn bộ hồ sơ + tin tức + chuyên ngành), hoặc "BCTN" nếu chỉ muốn đọc riêng Báo Cáo Thường Niên.'),
+        .describe(
+          'Loại tài liệu ưu tiên: "TAT_CA" (mặc định - đính kèm toàn bộ hồ sơ + tin tức + chuyên ngành), hoặc truyền đích danh "BCTC", "BCTN", "AGM", "AI_RESEARCH" để lọc gọn và đọc trọn vẹn đúng tài liệu cần thiết.'
+        ),
     },
     async ({ symbol, docType = 'TAT_CA' }) => {
       try {
@@ -94,10 +96,13 @@ export function createDulieudautuMcpServer(
           }
         }
 
-        // Mặc định: Chạy song song gói tài liệu gốc + bổ sung 360° (giá live, PE/PB, CBTT, nội bộ, quỹ mở, đặc thù ngành)
+        // Chạy song song gói tài liệu (lọc đúng docType nếu truyền BCTC / AGM / AI_RESEARCH) + bổ sung 360°
         const [{ buildStockAutoEnrichment }, bundle] = await Promise.all([
           import('./sector-tools'),
-          buildStockAiBundle(sym),
+          buildStockAiBundle(sym, {
+            docType,
+            maxTotalChars: docType === 'TAT_CA' ? 160_000 : 220_000,
+          }),
         ])
         const enrichment = await buildStockAutoEnrichment(sym).catch(() => '')
 

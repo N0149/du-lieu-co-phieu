@@ -74,6 +74,7 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
 
   const [activeTab, setActiveTab] = useState<'co-cau' | 'dinh-gia'>(initialTab)
   const [excludedSymbols, setExcludedSymbols] = useState<string[]>(initialExcluded)
+  const [focusedSector, setFocusedSector] = useState<{ code: string; seq: number } | null>(null)
   const [metaData, setMetaData] = useState<IndustryMetaPayload | null>(() =>
     data.allStocks && data.stockMetrics
       ? {
@@ -164,6 +165,26 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
     syncUrlParams(activeTab, symbols)
   }
 
+  const handleToggleExcludeStock = useCallback(
+    (symbol: string) => {
+      const upper = symbol.toUpperCase().trim()
+      if (!upper) return
+      ensureIndustryMeta()
+      setExcludedSymbols((prev) => {
+        const next = prev.includes(upper)
+          ? prev.filter((s) => s !== upper)
+          : [...prev, upper]
+        syncUrlParams(activeTab, next)
+        return next
+      })
+    },
+    [activeTab, ensureIndustryMeta]
+  )
+
+  const handlePieSelectSector = useCallback((sectorCode: string) => {
+    setFocusedSector((prev) => ({ code: sectorCode, seq: (prev?.seq ?? 0) + 1 }))
+  }, [])
+
   // Gộp dữ liệu SSR + meta nạp lười (allStocks, stockMetrics, valuationStockDetails)
   const enrichedData = useMemo<IndustryFullData>(() => {
     if (!metaData) return data
@@ -185,6 +206,10 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
 
   const isExcluded = excludedSymbols.length > 0
   const updatedDateStr = formatGeneratedDateVN(data.generatedAt)
+  const maxQuarterCount = useMemo(
+    () => data.sectors.reduce((max, s) => Math.max(max, s.quarters?.length || 0), 0),
+    [data.sectors]
+  )
 
   // Tab Định giá không áp dụng loại trừ → thẻ tổng quan hiển thị số liệu gốc toàn thị trường để tránh lệch ngữ cảnh
   const overviewSummary = activeTab === 'co-cau' ? activeData.summary : data.summary
@@ -193,7 +218,7 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="-mx-4 -mt-6 border-b border-white/8 bg-[#14171f]/90 px-4 py-4 sm:-mx-6 sm:px-6 backdrop-blur-md sticky top-14 z-20">
+      <div className="-mx-3 border-b border-white/8 bg-[#14171f]/90 px-3 py-4 sm:-mx-6 sm:px-6 backdrop-blur-md sticky top-14 z-20">
         <div className="mx-auto max-w-[1720px] flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-400">
@@ -205,6 +230,14 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
                   <span>Cập nhật: {updatedDateStr}</span>
                 </span>
               )}
+              {data.summary.partialQuarter && (
+                <span
+                  title={`Kỳ ${data.summary.partialQuarter} mới có một số ít doanh nghiệp công bố sớm nên hệ thống giữ mốc ${data.summary.latestQuarter} để so sánh đồng nhất toàn bộ 19 ngành.`}
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-300"
+                >
+                  Kỳ đầy đủ: {data.summary.latestQuarter} · {data.summary.partialQuarter} đang nộp BCTC
+                </span>
+              )}
             </div>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl text-[#F0F3F6]">
               {activeTab === 'co-cau'
@@ -212,7 +245,7 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
                 : 'Định Giá P/E, P/B & Biên An Toàn Toàn Ngành'}
             </h1>
             <p className="mt-0.5 text-xs text-[#8B98A5]">
-              Dữ liệu chuẩn hóa {data.sectors.length} nhóm ngành ICB cấp 2, chuỗi kết quả kinh doanh 35 quý và định giá lịch sử 10 năm
+              Dữ liệu chuẩn hóa {data.sectors.length} nhóm ngành ICB cấp 2, chuỗi kết quả kinh doanh {maxQuarterCount || 35} quý và định giá lịch sử 10 năm
             </p>
           </div>
 
@@ -274,23 +307,31 @@ export function IndustryContainer({ data }: IndustryContainerProps) {
       {/* 1. Thanh chỉ số tổng quan thị trường */}
       <IndustryOverviewCards
         summary={overviewSummary}
+        baseSummary={data.summary}
         isExcluded={overviewIsExcluded}
       />
 
       {/* 2. Nội dung Tab (giữ mounted để chuyển tab 0ms tức thì) */}
       <div className={cn('space-y-6 animate-in fade-in duration-200', activeTab !== 'co-cau' && 'hidden')}>
-        {/* Hai biểu đồ tròn (tự động cập nhật theo loại trừ) */}
+        {/* Hai biểu đồ tròn (tự động cập nhật theo loại trừ · click lát cắt để nhảy xuống ngành) */}
         <IndustryPieCharts
           marketCapPie={activeData.marketCapPie}
           lnstPie={activeData.lnstPie}
           quarterLabel={activeData.summary.latestQuarter}
+          onSelectSector={handlePieSelectSector}
         />
 
-        {/* Bảng dữ liệu 19 ngành L2 (tự động cập nhật theo loại trừ + biểu đồ 35 quý) */}
+        {/* Bảng dữ liệu 19 ngành L2 (tự động cập nhật theo loại trừ + biểu đồ KQKD + bảng chỉ số mini) */}
         <IndustryTable
           sectors={activeData.sectors}
           quarterLabel={activeData.summary.latestQuarter}
           excludedSymbols={excludedSymbols}
+          focusedSector={focusedSector}
+          stockMetrics={enrichedData.stockMetrics}
+          allStocks={enrichedData.allStocks}
+          onNeedMeta={ensureIndustryMeta}
+          isLoadingMeta={isLoadingMeta}
+          onToggleExcludeStock={handleToggleExcludeStock}
         />
       </div>
 

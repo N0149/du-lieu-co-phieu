@@ -15,6 +15,8 @@ import {
 export interface SeafoodMacroOverview {
   periodLabel: string
   monthLabel: string
+  vasepPeriodLabel: string
+  vasepMonthLabel: string
   totalExportBillionUSD: number
   growthYtdYoY: number
   latestMonthExportBillionUSD: number
@@ -22,9 +24,31 @@ export interface SeafoodMacroOverview {
   pangasiusYtdBillionUSD: number
   pangasiusYtdGrowthYoY: number
   pangasiusMonthGrowthYoY: number
+  pangasiusSubNote: string
   shrimpYtdBillionUSD: number
   shrimpYtdGrowthYoY: number
   shrimpMonthGrowthYoY: number
+}
+
+export interface SeafoodFxRate {
+  id: string
+  name: string
+  fullName: string
+  price: string
+  numericPrice: number | null
+  change: string
+  percent: string
+  date: string
+  direction: 'up' | 'down' | 'flat'
+}
+
+export interface VasepNewsItem {
+  title: string
+  link: string
+  pubDate: string
+  dateFormatted: string
+  tag: string
+  source: string
 }
 
 export interface SeafoodCustomsMonthlyPoint {
@@ -78,6 +102,8 @@ export interface LiveSeafoodBundle {
   macroOverview: SeafoodMacroOverview
   customsMonthly: SeafoodCustomsMonthlyPoint[]
   feedCommodities: SeafoodFeedCommodity[]
+  fxRates: SeafoodFxRate[]
+  vasepNews: VasepNewsItem[]
   wciFreight: SeafoodFreightSnapshot | null
   vasepMeta: VasepReferenceMeta
   latestPeriodLabel: string
@@ -200,8 +226,19 @@ function readDbQuarterMetrics(
           r[0].toLowerCase().includes('cổ đông của công ty mẹ')),
     )
 
-    // Offset +3 vì 3 cột đầu của mỗi hàng KQKD trong financial_statements.db là metadata
-    const npRow = hnRow || meRow
+    // Offset +3 vì 3 cột đầu của mỗi hàng KQKD trong financial_statements.db là metadata.
+    // Ưu tiên LNST cổ đông công ty mẹ (nhất quán với Ngành Điện, P/E và /stock/[symbol]);
+    // fallback sang LNST hợp nhất nếu dòng mẹ trống/bằng 0 liên tiếp 4 quý gần nhất.
+    let npRow = meRow || hnRow
+    if (meRow && hnRow) {
+      const meTail = meRow.slice(3).slice(-4)
+      const hnTail = hnRow.slice(3).slice(-4)
+      const meAllZero = meTail.every((v) => v == null || Number(v) === 0)
+      const hnHasVal = hnTail.some((v) => v != null && Number(v) !== 0)
+      if (meAllZero && hnHasVal) {
+        npRow = hnRow
+      }
+    }
     if (!npRow) return null
 
     let lastIdx = Math.min(dates.length, npRow.length - 3) - 1
@@ -494,6 +531,66 @@ function loadWciFreight(baseDir: string): SeafoodFreightSnapshot | null {
   }
 }
 
+function loadSeafoodFxRates(baseDir: string): SeafoodFxRate[] {
+  try {
+    const raw = readLiveJsonFile<{ changeRate?: any[] }>(
+      path.join(baseDir, 'data', 'world_market_snapshot.json'),
+      {},
+      30_000,
+    )
+    const wantedIds = ['VND_USD', 'VND_EUR', 'VND_JPY', 'VND_CNY', 'DXY']
+    const list = Array.isArray(raw?.changeRate) ? raw.changeRate : []
+    const byId = new Map(list.map((it) => [String(it?.id || ''), it]))
+    const result: SeafoodFxRate[] = []
+    for (const id of wantedIds) {
+      const it = byId.get(id)
+      if (!it) continue
+      const priceStr = String(it.price ?? '')
+      const num = Number(priceStr.replace(/,/g, ''))
+      result.push({
+        id,
+        name: String(it.name || id),
+        fullName: String(it.fullName || it.name || id),
+        price: priceStr,
+        numericPrice: Number.isFinite(num) && num > 0 ? num : null,
+        change: String(it.change ?? '0'),
+        percent: String(it.percent ?? '0.0%'),
+        date: String(it.date ?? ''),
+        direction: it.direction === 'up' || it.direction === 'down' ? it.direction : 'flat',
+      })
+    }
+    return result
+  } catch {
+    return []
+  }
+}
+
+function mergeSectorStats(snapshotBreakdown: unknown): VasepMarketData[] {
+  if (!Array.isArray(snapshotBreakdown) || snapshotBreakdown.length === 0) {
+    return VASEP_SECTOR_STATS
+  }
+  const snapMap = new Map<string, any>()
+  for (const row of snapshotBreakdown) {
+    if (row?.sector) snapMap.set(String(row.sector).toLowerCase(), row)
+  }
+  return VASEP_SECTOR_STATS.map((base) => {
+    const snap = snapMap.get(base.sector.toLowerCase())
+    if (!snap) return base
+    return {
+      ...base,
+      total11mUSD: typeof snap.total11mUSD === 'number' ? snap.total11mUSD : base.total11mUSD,
+      growth11mYoY: typeof snap.growth11mYoY === 'number' ? snap.growth11mYoY : base.growth11mYoY,
+      novemberUSD: typeof snap.novemberUSD === 'number' ? snap.novemberUSD : base.novemberUSD,
+      novemberGrowthYoY:
+        typeof snap.novemberGrowthYoY === 'number' ? snap.novemberGrowthYoY : base.novemberGrowthYoY,
+      marketDrivers:
+        typeof snap.marketDrivers === 'string' && snap.marketDrivers
+          ? snap.marketDrivers
+          : base.marketDrivers,
+    }
+  })
+}
+
 function buildMacroOverview(
   snapshot: Record<string, any> | null,
   sectorStats: VasepMarketData[],
@@ -503,9 +600,11 @@ function buildMacroOverview(
   const pangasius = sectorStats.find((s) => s.sector === 'Cá tra')
   const shrimp = sectorStats.find((s) => s.sector === 'Tôm')
 
+  const vasepPeriodLabel = String(snapshot?.exportPeriodLabel || '11T/2026')
+  const vasepMonthLabel = String(snapshot?.exportMonthLabel || 'Tháng 11')
   const latestCustoms = customsMonthly[customsMonthly.length - 1]
-  let periodLabel = String(snapshot?.exportPeriodLabel || '11T/2026')
-  let monthLabel = String(snapshot?.exportMonthLabel || 'Tháng 11')
+  let periodLabel = vasepPeriodLabel
+  let monthLabel = vasepMonthLabel
 
   if (latestCustoms?.periodDate) {
     const [yStr, mStr] = latestCustoms.periodDate.split('-')
@@ -529,9 +628,17 @@ function buildMacroOverview(
     }
   }
 
+  const topPangaMkts = (pangasius?.topMarkets || [])
+    .filter((mk) => mk.growthYoY > 0)
+    .slice(0, 2)
+    .map((mk) => `${mk.country} ${mk.growthYoY > 0 ? '+' : ''}${mk.growthYoY}%`)
+    .join(' | ')
+
   return {
     periodLabel,
     monthLabel,
+    vasepPeriodLabel,
+    vasepMonthLabel,
     totalExportBillionUSD: latestCustoms
       ? Number((latestCustoms.accMUSD / 1000).toFixed(2))
       : typeof m?.totalExport11mUSD === 'number'
@@ -551,6 +658,7 @@ function buildMacroOverview(
       : 2.19,
     pangasiusYtdGrowthYoY: pangasius?.growth11mYoY ?? 10.5,
     pangasiusMonthGrowthYoY: pangasius?.novemberGrowthYoY ?? 14.5,
+    pangasiusSubNote: topPangaMkts || 'Trung Quốc & HK dẫn dắt đà hồi phục',
     shrimpYtdBillionUSD: shrimp?.total11mUSD ? Number((shrimp.total11mUSD / 1000).toFixed(2)) : 4.61,
     shrimpYtdGrowthYoY: shrimp?.growth11mYoY ?? 8.0,
     shrimpMonthGrowthYoY: shrimp?.novemberGrowthYoY ?? 0.5,
@@ -674,10 +782,14 @@ export async function getLiveSeafoodBundle(): Promise<LiveSeafoodBundle> {
     Array.from(periodCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Q3/2026'
 
   const weeklyPrices = mergeWeeklyPrices(vasepSnapshot?.latestWeeklyPrices)
-  const sectorStats = VASEP_SECTOR_STATS
+  const sectorStats = mergeSectorStats(vasepSnapshot?.sectorBreakdown)
   const customsMonthly = loadCustomsSeafoodMonthly(baseDir)
   const macroOverview = buildMacroOverview(vasepSnapshot, sectorStats, customsMonthly)
   const feedCommodities = loadFeedCommodities()
+  const fxRates = loadSeafoodFxRates(baseDir)
+  const vasepNews: VasepNewsItem[] = Array.isArray(vasepSnapshot?.latestNews)
+    ? vasepSnapshot.latestNews
+    : []
   const wciFreight = loadWciFreight(baseDir)
 
   const latestCustoms = customsMonthly[customsMonthly.length - 1]
@@ -702,6 +814,8 @@ export async function getLiveSeafoodBundle(): Promise<LiveSeafoodBundle> {
     macroOverview,
     customsMonthly,
     feedCommodities,
+    fxRates,
+    vasepNews,
     wciFreight,
     vasepMeta,
     latestPeriodLabel,

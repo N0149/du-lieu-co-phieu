@@ -107,12 +107,22 @@ jobs:
         run: |
           node scripts/sync-commodities.mjs
 
+      - name: Sync ICB Industry Data (/nganh)
+        continue-on-error: true
+        run: |
+          node scripts/sync-industry-data.mjs --skip-manifest
+
       - name: Build Screener Snapshot (/bo-loc & MCP)
         continue-on-error: true
         run: |
           node scripts/sync-screener-snapshot.mjs
 
-      - name: Sync Market Stats (PE/PB weekly & CTCK Margin/Brokerage quarterly)
+      - name: Sync Foreign Flow & VN-Index Liquidity (/thi-truong)
+        continue-on-error: true
+        run: |
+          node scripts/sync-foreign-flow.mjs
+
+      - name: Sync Market Stats (PE/PB daily Mon-Fri, Macro weekly/GSO days & CTCK quarterly)
         continue-on-error: true
         run: |
           DOW=$(TZ='Asia/Ho_Chi_Minh' date +%u)
@@ -120,9 +130,13 @@ jobs:
           MON=$(TZ='Asia/Ho_Chi_Minh' date +%m)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             node scripts/sync-market-stats.mjs --mode=all
+            node scripts/sync-macro-data.mjs
           else
-            if [ "$DOW" = "5" ]; then
+            if [ "$DOW" -ge 1 ] && [ "$DOW" -le 5 ]; then
               node scripts/sync-market-stats.mjs --mode=pe-pb
+            fi
+            if [ "$DOW" = "7" ] || [ "$DOM" = "06" ] || [ "$DOM" = "07" ]; then
+              node scripts/sync-macro-data.mjs
             fi
             if { [ "$MON" = "01" ] || [ "$MON" = "04" ] || [ "$MON" = "07" ] || [ "$MON" = "10" ]; } && { [ "$DOM" = "10" ] || [ "$DOM" = "25" ]; }; then
               node scripts/sync-market-stats.mjs --mode=ctck
@@ -133,7 +147,7 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add -f data/longlive_indices.json data/longlive_manifest.json data/stock_price_changes.json data/screener_stocks_snapshot.json data/commodities_snapshot.json data/evaluation_cache data/company_profiles.db data/maritime/dashboard_summary.json data/maritime/freight_rates.json data/maritime/national_traffic.json data/maritime/stocks_intel.json data/maritime.db data/disclosures_snapshot.json data/disclosures_30d.json data/corporate_disclosures.db data/nganh_dien data/pe_pb_vnindex.json data/industry/pe-pb.json data/ctck_margin_lending.json data/brokerage_share_hose.json
+          git add -f data/longlive_indices.json data/longlive_manifest.json data/stock_price_changes.json data/screener_stocks_snapshot.json data/commodities_snapshot.json data/foreign_flow_snapshot.json data/macro data/evaluation_cache data/company_profiles.db data/maritime/dashboard_summary.json data/maritime/freight_rates.json data/maritime/national_traffic.json data/maritime/stocks_intel.json data/maritime.db data/disclosures_snapshot.json data/disclosures_30d.json data/corporate_disclosures.db data/nganh_dien data/pe_pb_vnindex.json data/industry data/ctck_margin_lending.json data/brokerage_share_hose.json
           CURRENT_HOUR=$(date -u +%H)
           if [ "$CURRENT_HOUR" = "09" ]; then
             COMMIT_SUFFIX=""

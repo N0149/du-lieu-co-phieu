@@ -85,6 +85,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
   const [selectedExchange, setSelectedExchange] = useState<string>('')
   const [selectedSector, setSelectedSector] = useState<string>('')
   const [selectedTickers, setSelectedTickers] = useState<string[]>([])
+  const [onlyLiquid, setOnlyLiquid] = useState<boolean>(false)
   const [isSavedPanelOpen, setIsSavedPanelOpen] = useState<boolean>(true)
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState<boolean>(true)
 
@@ -132,6 +133,29 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
         if (!Array.isArray(parsed) && parsed) {
           if (typeof parsed.exchange === 'string') setSelectedExchange(parsed.exchange)
           if (typeof parsed.sector === 'string') setSelectedSector(parsed.sector)
+          if (Array.isArray(parsed.tickers)) {
+            const cleanT = parsed.tickers
+              .map((t: any) => String(t).toUpperCase().trim())
+              .filter((t: string) => /^[A-Z0-9]{2,8}$/.test(t))
+            if (cleanT.length > 0) setSelectedTickers(Array.from(new Set(cleanT)))
+          }
+          if (parsed.onlyLiquid === true) setOnlyLiquid(true)
+        }
+      } else {
+        // Hỗ trợ liên kết ngắn gọn từ tab Ngành ICB (/bo-loc?sector=...&exchange=...&tickers=...)
+        const sectorParam = params.get('sector')
+        const exchangeParam = params.get('exchange')
+        const tickersParam = params.get('tickers')
+        if (sectorParam) setSelectedSector(sectorParam)
+        if (exchangeParam && ['HOSE', 'HNX', 'UPCOM'].includes(exchangeParam.toUpperCase())) {
+          setSelectedExchange(exchangeParam.toUpperCase())
+        }
+        if (tickersParam) {
+          const cleanT = tickersParam
+            .split(',')
+            .map((t) => t.toUpperCase().trim())
+            .filter((t) => /^[A-Z0-9]{2,8}$/.test(t))
+          if (cleanT.length > 0) setSelectedTickers(Array.from(new Set(cleanT)))
         }
       }
     } catch {}
@@ -274,8 +298,29 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
     setSelectedExchange('')
     setSelectedSector('')
     setSelectedTickers([])
+    setOnlyLiquid(false)
     setActivePresetId(null)
   }, [])
+
+  // Tạo & sao chép liên kết chia sẻ bộ lọc hiện tại
+  const handleShareCurrentFilter = useCallback(async (): Promise<boolean> => {
+    if (typeof window === 'undefined') return false
+    const payload = {
+      conditions,
+      exchange: selectedExchange,
+      sector: selectedSector,
+      ...(selectedTickers.length > 0 ? { tickers: selectedTickers } : {}),
+      ...(onlyLiquid ? { onlyLiquid: true } : {}),
+    }
+    const encoded = encodeURIComponent(JSON.stringify(payload))
+    const url = `${window.location.origin}/bo-loc?filter=${encoded}`
+    try {
+      await navigator.clipboard.writeText(url)
+      return true
+    } catch {
+      return false
+    }
+  }, [conditions, selectedExchange, selectedSector, selectedTickers, onlyLiquid])
 
   // Chọn bộ lọc mẫu (Gợi ý, Cá nhân, Cộng đồng) — luôn đồng bộ sạch Sàn/Ngành/Mã CK
   const handleSelectPreset = useCallback(
@@ -396,6 +441,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
   const deferredExchange = useDeferredValue(selectedExchange)
   const deferredSector = useDeferredValue(selectedSector)
   const deferredTickers = useDeferredValue(selectedTickers)
+  const deferredOnlyLiquid = useDeferredValue(onlyLiquid)
 
   // Thuật toán LỌC DỮ LIỆU siêu tốc (Compiled filter matchers)
   const filteredStocks = useMemo(() => {
@@ -404,6 +450,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
       !deferredExchange &&
       !deferredSector &&
       deferredTickers.length === 0 &&
+      !deferredOnlyLiquid &&
       deferredConditions.length === 0
     ) {
       return stocks
@@ -411,7 +458,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
 
     const tickerSet = deferredTickers.length > 0 ? new Set(deferredTickers) : null
 
-    // Pre-compile matchers một lần duy nhất trước khi duyệt 1.567 cổ phiếu
+    // Pre-compile matchers một lần duy nhất trước khi duyệt 1.500+ cổ phiếu
     const compiledConditions = deferredConditions.map((cond) => {
       const getter = cond.customRatio
         ? ((s: ScreenerStockItem) => calcCustomRatioValue(s, cond.customRatio!))
@@ -437,13 +484,18 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
         return false
       }
 
-      // 2. Ngành (khớp chuẩn ICB, không bị lỗi "&" vs "và" hoặc lẫn Điện/Nước vào Dầu khí)
+      // 2. Ngành (khớp chuẩn ICB)
       if (deferredSector && !matchesSectorFilter(stock, deferredSector)) {
         return false
       }
 
       // 3. Ticker
       if (tickerSet && !tickerSet.has(stock.ticker)) {
+        return false
+      }
+
+      // 3b. Lọc nhanh thanh khoản >= 50.000 cp/phiên (TB 20 phiên)
+      if (deferredOnlyLiquid && (stock.volume20d == null || stock.volume20d < 50_000)) {
         return false
       }
 
@@ -475,7 +527,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
 
       return true
     })
-  }, [stocks, deferredExchange, deferredSector, deferredTickers, deferredConditions])
+  }, [stocks, deferredExchange, deferredSector, deferredTickers, deferredOnlyLiquid, deferredConditions])
 
   const allTickerOptions = useMemo(() => {
     return stocks.map((s) => ({ ticker: s.ticker, name: s.name }))
@@ -485,6 +537,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
     deferredExchange ||
       deferredSector ||
       deferredTickers.length > 0 ||
+      deferredOnlyLiquid ||
       deferredConditions.length > 0,
   )
   const effectiveMatchingCount =
@@ -504,6 +557,8 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
         onToggleTicker={handleToggleTicker}
         onClearTickers={handleClearTickers}
         allTickers={allTickerOptions}
+        onlyLiquid={onlyLiquid}
+        onToggleOnlyLiquid={() => setOnlyLiquid((prev) => !prev)}
         isSavedPanelOpen={isSavedPanelOpen}
         onToggleSavedPanel={() => setIsSavedPanelOpen((prev) => !prev)}
         savedCount={customPresets.length}
@@ -538,6 +593,7 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
               onRemoveCondition={handleRemoveCondition}
               onResetConditions={handleResetConditions}
               onSavePreset={handleSavePreset}
+              onShareFilter={handleShareCurrentFilter}
               onRunFilter={handleRunFilter}
               onOpenCustomRatioModal={() => {
                 setEditingCustomRatio(null)
@@ -548,6 +604,13 @@ export function WiDataScreener({ initialStocks, initialTotalCount }: WiDataScree
                 setIsCustomRatioModalOpen(true)
               }}
               matchingCount={effectiveMatchingCount}
+              hasAnyFilter={Boolean(
+                selectedExchange ||
+                  selectedSector ||
+                  selectedTickers.length > 0 ||
+                  onlyLiquid ||
+                  conditions.length > 0,
+              )}
             />
           </div>
 

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { getAllStocksIntel } from './maritime'
 import { getCustomsDriverProfile } from './customs-profiles'
 import { SEAFOOD_STOCKS } from './thuy-san-data'
+import { POWER_STOCKS } from './nganh-dien-data'
 
 export type NowcastDomain = 'maritime' | 'power' | 'seafood' | 'customs'
 export type NowcastVerdict = 'positive' | 'neutral' | 'caution'
@@ -268,21 +269,24 @@ function buildMaritimeNowcast(ticker: string): StockNowcastSignal | null {
 }
 
 // ════════════════════════════════════════════════════════════════
-// 2. NGÀNH ĐIỆN (POWER / NSMO / HỒ CHỨA NOWCAST) — 36 mã điện
+// 2. NGÀNH ĐIỆN (POWER / NSMO / NOAA ENSO / HỒ CHỨA NOWCAST) — 40 mã điện
 // ════════════════════════════════════════════════════════════════
 
 function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
-  const p36 = readCachedJson<{ updatedAt?: string; stocks?: any[] }>(
-    'data/nganh_dien/power_stocks_36_intel.json'
-  )
-  const stock = p36?.stocks?.find((s) => String(s.ticker || '').toUpperCase() === ticker)
+  const stock = POWER_STOCKS.find((s) => String(s.ticker || '').toUpperCase() === ticker)
   if (!stock) return null
 
-  const resvData = readCachedJson<{ updatedAt?: string; reservoirs?: any[] }>(
-    'data/nganh_dien/eav_quan_trac_ho_chua.json'
-  )
-  const smpData = readCachedJson<{
+  const resvData = readCachedJson<{
+    isLive?: boolean
+    dataDate?: string
     updatedAt?: string
+    reservoirs?: any[]
+  }>('data/nganh_dien/eav_quan_trac_ho_chua.json')
+  const smpData = readCachedJson<{
+    operatingDate?: string
+    updatedAt?: string
+    liveCyclesCount?: number
+    zeroPriceCyclesCount?: number
     summary?: { avgDaySmp?: number; maxSmp?: number; minSmp?: number }
   }>('data/nganh_dien/nsmo_smp_48_chu_ky.json')
   const fuelData = readCachedJson<{
@@ -290,6 +294,16 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
     totalGenerationMillionKWh?: number
     data?: Array<{ fuel: string; percentage: number; generationMillionKWh: number }>
   }>('data/nganh_dien/nsmo_loai_hinh_nguon.json')
+  const ensoData = readCachedJson<{
+    isLive?: boolean
+    phase?: string
+    phaseVi?: string
+    tone?: 'amber' | 'cyan' | 'emerald'
+    latest?: { label?: string; anom?: number }
+  }>('data/nganh_dien/noaa_enso_oni.json')
+
+  const reservoirsIsLive = Boolean(resvData?.isLive)
+  const reservoirsDataDate = resvData?.dataDate || '11/2026'
 
   // Tìm các hồ chứa thủy điện gắn trực tiếp với mã này
   const linkedLakes: Array<{
@@ -327,17 +341,21 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
     .reduce((a, b) => a + (b.percentage || 0), 0)
 
   const cat = String(stock.category || '')
-  const isHydro = /thủy điện/i.test(cat) || linkedLakes.length > 0
+  const isHydro = /thủy điện/i.test(cat)
   const isCoal = /than/i.test(cat)
   const isGas = /khí|dầu/i.test(cat)
+  const ensoAnom = ensoData?.latest?.anom ?? null
+  const isElNino = ensoAnom != null && ensoAnom >= 0.5
+  const isLaNina = ensoAnom != null && ensoAnom <= -0.5
 
   const metrics: NowcastMetricItem[] = []
   let verdict: NowcastVerdict = 'neutral'
   let verdictLabel = 'Vận hành Ổn định'
   let headline = ''
   let subline = ''
+  let caveat: string | null = null
 
-  if (linkedLakes.length > 0) {
+  if (linkedLakes.length > 0 && reservoirsIsLive) {
     const avgStorage =
       linkedLakes.reduce((a, b) => a + b.storage, 0) / linkedLakes.length
     const totalQve = linkedLakes.reduce((a, b) => a + b.qve, 0)
@@ -353,11 +371,11 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
     }
 
     headline = `Hồ ${lakeNames} tích nước ${fmtNum(avgStorage, 1)}% · Lưu lượng về ${fmtNum(totalQve, 0)} m³/s${
-      avgSmp ? ` · SMP TB ${fmtNum(avgSmp, 0)} đ/kWh` : ''
+      avgSmp != null ? ` · SMP TB ${fmtNum(avgSmp, 0)} đ/kWh` : ''
     }`
     subline =
       primaryLake.note ||
-      `Mực nước hồ chứa dồi dào hỗ trợ phát điện cao điểm cuối năm (${stock.category}, tổng công suất ${fmtNum(stock.totalCapacityMW || 0)} MW).`
+      `Quan trắc hồ chứa trực tiếp (${stock.category}, tổng công suất ${fmtNum(stock.totalCapacityMW || 0)} MW).`
 
     metrics.push({
       label: linkedLakes.length > 1 ? `Tích nước TB (${linkedLakes.length} hồ)` : `Tích nước hồ ${primaryLake.lakeName}`,
@@ -369,9 +387,9 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
     verdict = coalFuel.percentage >= 45 ? 'positive' : coalFuel.percentage <= 30 ? 'caution' : 'neutral'
     verdictLabel = verdict === 'positive' ? 'Huy động Mạnh' : verdict === 'caution' ? 'Huy động Thấp' : 'Huy động Ổn định'
     headline = `Nhiệt điện than đang gánh ${fmtNum(coalFuel.percentage, 1)}% phụ tải toàn quốc (${fmtNum(coalFuel.generationMillionKWh, 0)} tr kWh/ngày)${
-      avgSmp ? ` · SMP TB ${fmtNum(avgSmp, 0)} đ/kWh` : ''
+      avgSmp != null ? ` · SMP TB ${fmtNum(avgSmp, 0)} đ/kWh` : ''
     }`
-    subline = `Nhóm ${cat} (${fmtNum(stock.totalCapacityMW || 0)} MW) hưởng lợi từ mức huy động nền cao và giá thị trường điện CGM.`
+    subline = `Nhóm ${cat} (${fmtNum(stock.totalCapacityMW || 0)} MW) hưởng lợi từ mức huy động nền cao${isElNino && ensoData?.phaseVi ? ` trong pha ${ensoData.phaseVi}` : ''}.`
     metrics.push({
       label: 'Tỷ trọng huy động NĐ Than',
       value: `${fmtNum(coalFuel.percentage, 1)}%`,
@@ -380,36 +398,42 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
     })
   } else if (isGas) {
     const gasPct = gasFuel?.percentage ?? null
-    verdict = avgSmp && avgSmp >= 1500 ? 'positive' : 'neutral'
-    verdictLabel = avgSmp && avgSmp >= 1500 ? 'Giá CGM Hỗ trợ' : 'Theo dõi Huy động'
-    headline = `Giá thị trường điện SMP TB đạt ${avgSmp ? `${fmtNum(avgSmp, 0)} đ/kWh` : '—'} (đỉnh ${maxSmp ? `${fmtNum(maxSmp, 0)}` : '—'} đ/kWh)${
-      gasPct != null ? ` · Điện khí chiếm ${fmtNum(gasPct, 1)}% phụ tải` : ''
-    }`
-    subline = `Nhóm ${cat} (${fmtNum(stock.totalCapacityMW || 0)} MW) — theo dõi sản lượng huy động PPA & biên lợi nhuận thị trường CGM.`
+    verdict = (avgSmp != null && avgSmp >= 1500) || (gasPct != null && gasPct >= 14) ? 'positive' : 'neutral'
+    verdictLabel = verdict === 'positive' ? 'Huy động & CGM Hỗ trợ' : 'Theo dõi Huy động'
+    headline = `Điện khí chiếm ${gasPct != null ? `${fmtNum(gasPct, 1)}%` : '—'} phụ tải NSMO · Giá SMP TB ${avgSmp != null ? `${fmtNum(avgSmp, 0)} đ/kWh` : '—'} (đỉnh ${maxSmp != null ? `${fmtNum(maxSmp, 0)}` : '—'} đ)`
+    subline = `Nhóm ${cat} (${fmtNum(stock.totalCapacityMW || 0)} MW) — theo dõi sản lượng huy động PPA & giá khí đầu vào.`
     if (gasPct != null) {
       metrics.push({
         label: 'Huy động Điện khí NSMO',
         value: `${fmtNum(gasPct, 1)}%`,
         sub: `${fmtNum(gasFuel?.generationMillionKWh || 0, 0)} triệu kWh/ngày`,
-        tone: 'neutral',
+        tone: gasPct >= 14 ? 'positive' : 'neutral',
       })
     }
   } else {
-    // Thủy điện nhỏ khác hoặc NLTT
+    // Thủy điện (khi hồ chứa EAV là mốc tham chiếu) hoặc NLTT
     const targetPct = isHydro ? hydroFuel?.percentage ?? null : windSolarPct
-    verdict = avgSmp && avgSmp >= 1500 ? 'positive' : 'neutral'
-    verdictLabel = isHydro ? 'Thủy văn & CGM Tích cực' : 'Theo dõi Phụ tải NLTT'
+    if (isHydro) {
+      verdict = isLaNina || (targetPct != null && targetPct >= 30) ? 'positive' : isElNino || (targetPct != null && targetPct < 18) ? 'caution' : 'neutral'
+      verdictLabel = verdict === 'positive' ? 'Thủy văn Thuận lợi' : verdict === 'caution' ? 'Áp lực Mùa khô / El Niño' : 'Thủy văn Trung tính'
+    } else {
+      verdict = avgSmp != null && avgSmp >= 1400 ? 'positive' : 'neutral'
+      verdictLabel = 'Theo dõi Phụ tải NLTT'
+    }
     headline = isHydro
-      ? `Thủy điện toàn quốc đạt ${hydroFuel ? `${fmtNum(hydroFuel.percentage, 1)}%` : '—'} phụ tải · Giá SMP TB ${avgSmp ? `${fmtNum(avgSmp, 0)} đ/kWh` : '—'}`
-      : `Năng lượng tái tạo chiếm ${fmtNum(windSolarPct, 1)}% phụ tải · Giá SMP TB ${avgSmp ? `${fmtNum(avgSmp, 0)} đ/kWh` : '—'}`
+      ? `Thủy điện NSMO chiếm ${hydroFuel ? `${fmtNum(hydroFuel.percentage, 1)}%` : '—'} phụ tải${ensoData?.latest?.anom != null ? ` · ENSO ${ensoData.phaseVi} (ONI ${ensoData.latest.anom > 0 ? '+' : ''}${ensoData.latest.anom}°C)` : ''}`
+      : `Năng lượng tái tạo chiếm ${fmtNum(windSolarPct, 1)}% phụ tải · Giá SMP TB ${avgSmp != null ? `${fmtNum(avgSmp, 0)} đ/kWh` : '—'}`
     subline = `${cat} (${fmtNum(stock.totalCapacityMW || 0)} MW) · Cơ chế giá: ${stock.pricingMechanism || 'PPA / CGM'}.`
     if (targetPct != null) {
       metrics.push({
-        label: isHydro ? 'Tỷ trọng Thủy điện toàn quốc' : 'Tỷ trọng NLTT (Gió + Mặt trời)',
+        label: isHydro ? 'Tỷ trọng Thủy điện NSMO' : 'Tỷ trọng NLTT (Gió + Mặt trời)',
         value: `${fmtNum(targetPct, 1)}%`,
-        sub: 'Số liệu điều độ NSMO',
+        sub: isHydro && hydroFuel ? `${fmtNum(hydroFuel.generationMillionKWh, 0)} tr kWh/ngày` : 'Số liệu điều độ NSMO',
         tone: verdict,
       })
+    }
+    if (linkedLakes.length > 0 && !reservoirsIsLive) {
+      caveat = `Cổng quan trắc hồ chứa trực tuyến EVN hiện yêu cầu xác thực nội bộ (số liệu hồ ${linkedLakes.map((l) => l.lakeName).join(', ')} là mốc tham chiếu ${reservoirsDataDate}); tín hiệu phía trên ưu tiên số điều độ NSMO & NOAA ENSO thực tế.`
     }
   }
 
@@ -417,17 +441,21 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
     metrics.push({
       label: 'Giá thị trường điện (SMP TB)',
       value: `${fmtNum(avgSmp, 0)} đ/kWh`,
-      sub: maxSmp ? `Cao điểm tối: ${fmtNum(maxSmp, 0)} đ/kWh` : '48 chu kỳ NSMO',
+      sub: maxSmp != null ? `Đỉnh: ${fmtNum(maxSmp, 0)} đ (${smpData?.liveCyclesCount || 0}/48 chu kỳ)` : 'NSMO CGMM',
       tone: avgSmp >= 1500 ? 'positive' : avgSmp <= 1100 ? 'caution' : 'neutral',
     })
   }
 
-  if (hydroFuel && linkedLakes.length > 0) {
+  if (ensoData?.latest?.anom != null) {
     metrics.push({
-      label: 'Phụ tải Thủy điện toàn quốc',
-      value: `${fmtNum(hydroFuel.percentage, 1)}%`,
-      sub: `${fmtNum(hydroFuel.generationMillionKWh, 0)} triệu kWh/ngày`,
-      tone: 'neutral',
+      label: `NOAA ENSO ONI (${ensoData.latest.label || ''})`,
+      value: `${ensoData.latest.anom > 0 ? '+' : ''}${ensoData.latest.anom}°C`,
+      sub: ensoData.phaseVi || '',
+      tone: isHydro
+        ? isLaNina ? 'positive' : isElNino ? 'caution' : 'neutral'
+        : isCoal || isGas
+          ? isElNino ? 'positive' : isLaNina ? 'caution' : 'neutral'
+          : 'neutral',
     })
   } else if (fuelData?.totalGenerationMillionKWh) {
     metrics.push({
@@ -439,28 +467,28 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
   }
 
   const updatedDate =
-    (smpData?.updatedAt || resvData?.updatedAt || p36?.updatedAt || '').slice(0, 10) || null
+    (smpData?.operatingDate || smpData?.updatedAt || fuelData?.updatedAt || '').slice(0, 10) || null
 
   return {
     ticker,
     domain: 'power',
-    domainLabel: 'Điện NSMO & Thủy văn',
+    domainLabel: 'Điện NSMO & NOAA ENSO',
     hubHref: '/nganh-dien',
     hubLabel: 'Mở Hub Ngành Điện',
-    periodLabel: 'Quan trắc Trực tiếp',
+    periodLabel: 'Điều độ NSMO & ENSO Live',
     verdict,
     verdictLabel,
     headline,
     subline,
     metrics,
-    caveat: null,
-    sourceLabel: 'NSMO & Cục Điều tiết Điện lực',
-    updatedLabel: updatedDate ? `Cập nhật ${updatedDate}` : 'Dữ liệu NSMO',
+    caveat,
+    sourceLabel: 'NSMO (A0) & NOAA Climate Prediction Center',
+    updatedLabel: updatedDate ? `NSMO ${updatedDate}` : 'Dữ liệu NSMO',
   }
 }
 
 // ════════════════════════════════════════════════════════════════
-// 3. THỦY SẢN (VASEP NOWCAST) — 12 mã thủy sản
+// 3. THỦY SẢN (HẢI QUAN VN LIVE + VASEP) — 14 mã thủy sản
 // ════════════════════════════════════════════════════════════════
 
 function buildSeafoodNowcast(ticker: string): StockNowcastSignal | null {
@@ -468,6 +496,8 @@ function buildSeafoodNowcast(ticker: string): StockNowcastSignal | null {
   if (!stockInfo) return null
 
   const snap = readCachedJson<{
+    isLive?: boolean
+    dataAsOf?: string
     month?: string
     period?: string
     macroOverview?: {
@@ -475,8 +505,6 @@ function buildSeafoodNowcast(ticker: string): StockNowcastSignal | null {
       growth11mYoY?: number
       novemberExportUSD?: number
       novemberGrowthYoY?: number
-      octoberExportUSD?: number
-      octoberGrowthYoY?: number
     }
     sectorBreakdown?: Array<{
       sector: string
@@ -502,92 +530,113 @@ function buildSeafoodNowcast(ticker: string): StockNowcastSignal | null {
     }>
   }>('data/thuy_san_vasep_snapshot.json')
 
-  if (!snap) return null
+  // Đọc chuỗi xuất khẩu Hải quan chính thức CN_08 (live theo kỳ công bố mới nhất)
+  const customsSnap = readCachedJson<{ rows?: any[] }>('data/customs_trade_snapshot.json')
+  const cn08Map = new Map<string, any>()
+  for (const r of customsSnap?.rows || []) {
+    if (
+      r?.trade_type === 'EXPORT' &&
+      r?.period_type === 'THANG' &&
+      r?.code === 'CN_08' &&
+      r?.dataset_category === 'main' &&
+      typeof r?.period_date === 'string' &&
+      typeof r?.value_usd === 'number'
+    ) {
+      const prev = cn08Map.get(r.period_date)
+      if (!prev || (prev.status !== 'CHINH_THUC' && r.status === 'CHINH_THUC')) {
+        cn08Map.set(r.period_date, r)
+      }
+    }
+  }
+  const sortedDates = Array.from(cn08Map.keys()).sort()
+  const latestCustomsDate = sortedDates[sortedDates.length - 1]
+  const latestCustoms = latestCustomsDate ? cn08Map.get(latestCustomsDate) : null
+  let customsMonthLabel = snap?.month || '11/2026'
+  let customsYtdLabel = '11T/2026'
+  let latestMonthUsdMn = snap?.macroOverview?.novemberExportUSD ?? 1100
+  let latestMonthYoY = snap?.macroOverview?.novemberGrowthYoY ?? 13.2
+  let ytdUsdBn = (snap?.macroOverview?.totalExport11mUSD ?? 11500) / 1000
+  let ytdYoY = snap?.macroOverview?.growth11mYoY ?? 11.7
+
+  if (latestCustoms && latestCustomsDate) {
+    const [yStr, mStr] = latestCustomsDate.split('-')
+    const mNum = parseInt(mStr, 10)
+    customsMonthLabel = `T${mNum}/${yStr}`
+    customsYtdLabel = `${mNum}T/${yStr}`
+    latestMonthUsdMn = Math.round(latestCustoms.value_usd / 1e6)
+    ytdUsdBn = Number(((latestCustoms.value_acc || latestCustoms.value_usd) / 1e9).toFixed(2))
+    const prevYearRow = cn08Map.get(`${parseInt(yStr, 10) - 1}-${mStr}-01`)
+    if (prevYearRow && prevYearRow.value_usd > 0) {
+      latestMonthYoY = Number(
+        (((latestCustoms.value_usd - prevYearRow.value_usd) / prevYearRow.value_usd) * 100).toFixed(1)
+      )
+    }
+    if (prevYearRow && prevYearRow.value_acc > 0 && latestCustoms.value_acc > 0) {
+      ytdYoY = Number(
+        (((latestCustoms.value_acc - prevYearRow.value_acc) / prevYearRow.value_acc) * 100).toFixed(1)
+      )
+    }
+  }
+
+  if (!snap && !latestCustoms) return null
 
   const catLower = `${stockInfo.category || ''} ${stockInfo.name || ''}`.toLowerCase()
   const isPangasius = /cá tra|pangasius|ba sa/i.test(catLower)
   const isShrimp = /tôm|shrimp/i.test(catLower)
-
-  const sectorRow = (snap.sectorBreakdown || []).find((s) =>
-    isPangasius ? /cá tra/i.test(s.sector) : isShrimp ? /tôm/i.test(s.sector) : false
-  )
-  const compUpd = (snap.companyUpdates || []).find(
+  const latestPrice = snap?.latestWeeklyPrices?.[0]
+  const compUpd = (snap?.companyUpdates || []).find(
     (u) => String(u.ticker || '').toUpperCase() === ticker
   )
-  const latestPrice = snap.latestWeeklyPrices?.[0]
-
-  const growthRef =
-    sectorRow?.octoberGrowthYoY ??
-    snap.macroOverview?.novemberGrowthYoY ??
-    snap.macroOverview?.growth11mYoY ??
-    0
 
   let verdict: NowcastVerdict = 'neutral'
   let verdictLabel = 'Xuất khẩu Ổn định'
-  if (growthRef >= 8) {
+  if (latestMonthYoY >= 8) {
     verdict = 'positive'
     verdictLabel = 'Đầu ra Tích cực'
-  } else if (growthRef <= -5) {
+  } else if (latestMonthYoY <= -5) {
     verdict = 'caution'
     verdictLabel = 'Áp lực Đầu ra'
   }
 
-  const monthLabel = snap.month || '11/2026'
-  const macro = snap.macroOverview
-
   const headline = isPangasius
-    ? `XK Cá tra T10 tăng ${fmtSignedPct(sectorRow?.octoberGrowthYoY ?? 14.9)} YoY · Toàn ngành T11 tăng ${fmtSignedPct(macro?.novemberGrowthYoY ?? 13.2)} YoY${
-        latestPrice?.pangasius_white_meat
-          ? ` · Cá nguyên liệu ${fmtNum(latestPrice.pangasius_white_meat)} đ/kg`
-          : ''
-      }`
+    ? `XK Thủy sản Hải quan ${customsMonthLabel} đạt ${fmtNum(latestMonthUsdMn)} tr USD (${fmtSignedPct(latestMonthYoY)} YoY) · Lũy kế ${customsYtdLabel} ${fmtNum(ytdUsdBn, 2)} tỷ USD`
     : isShrimp
-    ? `XK Tôm 10T tăng ${fmtSignedPct(sectorRow?.growth10mYoY ?? 8.0)} YoY · Toàn ngành T11 đạt ${fmtNum(macro?.novemberExportUSD ?? 1100)} tr USD (${fmtSignedPct(macro?.novemberGrowthYoY ?? 13.2)} YoY)`
-    : `Xuất khẩu Thủy sản ${monthLabel} đạt ${fmtNum(macro?.novemberExportUSD ?? 1100)} tr USD (${fmtSignedPct(macro?.novemberGrowthYoY ?? 13.2)} YoY)`
+      ? `XK Thủy sản Hải quan ${customsMonthLabel} đạt ${fmtNum(latestMonthUsdMn)} tr USD (${fmtSignedPct(latestMonthYoY)} YoY) · Lũy kế ${customsYtdLabel} ${fmtSignedPct(ytdYoY)} YoY`
+      : `Xuất khẩu Thủy sản Hải quan ${customsMonthLabel} đạt ${fmtNum(latestMonthUsdMn)} tr USD (${fmtSignedPct(latestMonthYoY)} YoY)`
 
   const subline =
     compUpd?.notes ||
-    `Lũy kế 11T/2026 toàn ngành đạt ${fmtNum((macro?.totalExport11mUSD ?? 11500) / 1000, 2)} tỷ USD (${fmtSignedPct(macro?.growth11mYoY ?? 11.7)} YoY).`
+    `Lũy kế ${customsYtdLabel} toàn ngành đạt ${fmtNum(ytdUsdBn, 2)} tỷ USD (${fmtSignedPct(ytdYoY)} YoY). Nhóm ${stockInfo.category} — tự chủ vùng nuôi ${stockInfo.farmingAutonomy.rate}.`
 
   const metrics: NowcastMetricItem[] = [
     {
-      label: `XK Toàn ngành ${monthLabel}`,
-      value: `${fmtNum((macro?.novemberExportUSD ?? 1100) / 1000, 2)} tỷ USD`,
-      sub: `${fmtSignedPct(macro?.novemberGrowthYoY ?? 13.2)} YoY`,
-      tone: (macro?.novemberGrowthYoY ?? 0) >= 8 ? 'positive' : 'neutral',
+      label: `XK Thủy sản (${customsMonthLabel})`,
+      value: `${fmtNum(latestMonthUsdMn)} tr USD`,
+      sub: `${fmtSignedPct(latestMonthYoY)} YoY · Hải quan VN`,
+      tone: latestMonthYoY >= 8 ? 'positive' : latestMonthYoY <= -5 ? 'caution' : 'neutral',
+    },
+    {
+      label: `Lũy kế ${customsYtdLabel}`,
+      value: `${fmtNum(ytdUsdBn, 2)} tỷ USD`,
+      sub: `${fmtSignedPct(ytdYoY)} YoY`,
+      tone: ytdYoY >= 8 ? 'positive' : ytdYoY <= -5 ? 'caution' : 'neutral',
     },
   ]
 
-  if (sectorRow) {
-    metrics.push({
-      label: `Nhóm ${sectorRow.sector} (T10)`,
-      value: `${fmtNum(sectorRow.octoberUSD || 0)} tr USD`,
-      sub: `${fmtSignedPct(sectorRow.octoberGrowthYoY || 0)} YoY (10T: ${fmtSignedPct(sectorRow.growth10mYoY || 0)})`,
-      tone:
-        (sectorRow.octoberGrowthYoY || 0) >= 8
-          ? 'positive'
-          : (sectorRow.octoberGrowthYoY || 0) <= -5
-          ? 'caution'
-          : 'neutral',
-    })
-  }
-
   if (latestPrice) {
+    const priceDate = latestPrice.dateFormatted || snap?.dataAsOf || '27/11/2026'
     if (isPangasius && latestPrice.pangasius_white_meat) {
       metrics.push({
-        label: 'Giá cá tra nguyên liệu',
+        label: `Cá tra nguyên liệu (${priceDate})`,
         value: `${fmtNum(latestPrice.pangasius_white_meat)} đ/kg`,
-        sub:
-          latestPrice.pangasius_change_wow != null
-            ? `${latestPrice.pangasius_change_wow >= 0 ? '+' : ''}${fmtNum(latestPrice.pangasius_change_wow)}đ/tuần (${latestPrice.dateFormatted || ''})`
-            : `Tuần ${latestPrice.dateFormatted || ''}`,
-        tone: (latestPrice.pangasius_change_wow || 0) > 0 ? 'positive' : 'neutral',
+        sub: `Tham chiếu VASEP`,
+        tone: 'neutral',
       })
     } else if (isShrimp && latestPrice.white_shrimp_50) {
       metrics.push({
-        label: 'Giá tôm thẻ 50 con/kg',
+        label: `Tôm thẻ 50c (${priceDate})`,
         value: `${fmtNum(latestPrice.white_shrimp_50)} đ/kg`,
-        sub: `Tôm sú 30 con: ${fmtNum(latestPrice.black_tiger_shrimp_30 || 0)} đ/kg`,
+        sub: `Tôm sú 30c: ${fmtNum(latestPrice.black_tiger_shrimp_30 || 0)} đ/kg`,
         tone: 'neutral',
       })
     }
@@ -596,18 +645,20 @@ function buildSeafoodNowcast(ticker: string): StockNowcastSignal | null {
   return {
     ticker,
     domain: 'seafood',
-    domainLabel: 'Thủy sản VASEP',
+    domainLabel: 'Thủy sản Hải quan & VASEP',
     hubHref: '/thuy-san',
     hubLabel: 'Mở Hub Thủy sản',
-    periodLabel: `VASEP ${monthLabel}`,
+    periodLabel: `Hải quan ${customsYtdLabel}`,
     verdict,
     verdictLabel,
     headline,
     subline,
     metrics,
-    caveat: null,
-    sourceLabel: 'Hiệp hội VASEP & Giá nguyên liệu ĐBSCL',
-    updatedLabel: `Cập nhật ${monthLabel}`,
+    caveat: !snap?.isLive
+      ? `Kim ngạch toàn ngành đồng bộ trực tiếp Tổng cục Hải quan (${customsYtdLabel}); bảng giá nguyên liệu tuần VASEP là mốc tham chiếu ${snap?.dataAsOf || '27/11/2026'}.`
+      : null,
+    sourceLabel: 'Tổng cục Hải quan VN (CN_08) & VASEP',
+    updatedLabel: `Hải quan ${customsMonthLabel}`,
   }
 }
 

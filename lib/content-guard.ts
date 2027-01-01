@@ -33,6 +33,31 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://dulieudautu.com')
 const memTickerMap = new Map<string, { tickers: Set<string>; windowStart: number }>()
 const alertCooldown = new Map<string, number>()
 
+function getVnDateKey(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date())
+  } catch {
+    return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  }
+}
+
+if (typeof setInterval !== 'undefined') {
+  setInterval(() => {
+    const now = Date.now()
+    for (const [k, v] of memTickerMap.entries()) {
+      if (now - v.windowStart > 24 * 60 * 60 * 1000) memTickerMap.delete(k)
+    }
+    for (const [k, ts] of alertCooldown.entries()) {
+      if (now - ts > 60 * 60 * 1000) alertCooldown.delete(k)
+    }
+  }, 30 * 60 * 1000)
+}
+
 export interface DocQuotaCheckResult {
   allowed: boolean
   usedCount: number
@@ -58,7 +83,7 @@ export async function checkWebDocumentQuota(
   const sym = ticker.toUpperCase().trim()
   const vip = Boolean(user.isVip) || isVipUser(user)
   const maxTickers = vip ? VIP_MAX_DOC_TICKERS_PER_DAY : MEMBER_MAX_DOC_TICKERS_PER_DAY
-  const dayKey = new Date().toISOString().slice(0, 10)
+  const dayKey = getVnDateKey()
   const userKey = user.id || user.email
   const redisKey = `@ratelimit:web_docs:${dayKey}:${userKey}`
 

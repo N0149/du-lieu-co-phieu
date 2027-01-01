@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
   Search,
@@ -17,9 +17,10 @@ import {
 import { fmtInt } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/use-auth'
+import { TIER_A_STOCKS } from '@/lib/tier-a-stocks'
 import { CustomsCommodityMatrix, type CustomsTradeRow } from './customs-commodity-matrix'
 import { TierAStocksViewer } from './tier-a-stocks-viewer'
-import type { TradeBalancePoint } from './TradeBalanceChart'
+import { TradeBalanceChart, type TradeBalancePoint } from './TradeBalanceChart'
 
 const PERIOD_LABEL: Record<string, string> = {
   THANG: 'Tháng',
@@ -111,6 +112,8 @@ export function CustomsTradeViewer({
     parseViewMode(urlTab, urlTicker, defaultViewMode),
   )
   const [selectedCommodityFilter, setSelectedCommodityFilter] = useState<string | null>(null)
+  const [tierASearchFilter, setTierASearchFilter] = useState<string | null>(null)
+  const preferFullOnReloadRef = useRef(false)
 
   // State cho chế độ Flat List — mặc định phân loại 'main' để tránh cộng đúp FDI/Tỉnh
   const [tradeType, setTradeType] = useState<'ALL' | 'EXPORT' | 'IMPORT'>('ALL')
@@ -160,7 +163,12 @@ export function CustomsTradeViewer({
     setLoadError(null)
     if (reloadToken > 0) setIsRefreshing(true)
 
-    fetch('/api/customs-trade', { cache: reloadToken > 0 ? 'no-store' : 'default' })
+    const endpoint =
+      reloadToken > 0 && preferFullOnReloadRef.current
+        ? '/api/customs-trade?full=1'
+        : '/api/customs-trade'
+
+    fetch(endpoint, { cache: reloadToken > 0 ? 'no-store' : 'default' })
       .then(async (res) => {
         if (!res.ok) {
           throw new Error(res.status === 401 ? 'AUTH_REQUIRED' : `HTTP_${res.status}`)
@@ -252,15 +260,27 @@ export function CustomsTradeViewer({
 
   const periodOptions = useMemo(() => {
     if (!rows) return [] as string[]
-    const keys = Array.from(new Set(rows.map((r) => `${r.period_date.slice(0, 7)}|${r.period_type}`)))
+    const scoped =
+      category === 'ALL'
+        ? rows
+        : rows.filter((r) => (r.dataset_category ?? 'main') === category)
+    const keys = Array.from(new Set(scoped.map((r) => `${r.period_date.slice(0, 7)}|${r.period_type}`)))
     return keys.sort().reverse()
-  }, [rows])
+  }, [rows, category])
 
   const latestMonthlyKey = useMemo(() => {
-    return periodOptions.find((k) => k.endsWith('|THANG')) ?? periodOptions[0] ?? 'ALL'
+    return (
+      periodOptions.find((k) => k.endsWith('|THANG')) ??
+      periodOptions.find((k) => k.endsWith('|QUY')) ??
+      periodOptions[0] ??
+      'ALL'
+    )
   }, [periodOptions])
 
-  const resolvedPeriod = period === 'AUTO_LATEST' ? latestMonthlyKey : period
+  const resolvedPeriod =
+    period === 'AUTO_LATEST' || (period !== 'ALL' && !periodOptions.includes(period))
+      ? latestMonthlyKey
+      : period
 
   const filtered = useMemo(() => {
     if (!rows) return []
@@ -374,7 +394,26 @@ export function CustomsTradeViewer({
     handleSwitchViewMode('matrix')
   }
 
+  const handleSwitchToTierA = useCallback(
+    (commodityName?: string) => {
+      setTierASearchFilter(commodityName?.trim() || null)
+      handleSwitchViewMode('tier_a')
+    },
+    [handleSwitchViewMode],
+  )
+
   if (!rows) {
+    if (viewMode === 'matrix' && tradeBalance.length > 0) {
+      return (
+        <div className="space-y-4">
+          <TradeBalanceChart data={tradeBalance} />
+          <div className="flex h-36 items-center justify-center rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+            <Loader2 className="mr-2 size-4 animate-spin text-primary" />
+            <span>Đang tải ma trận chi tiết 92 mặt hàng hải quan…</span>
+          </div>
+        </div>
+      )
+    }
     return (
       <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-card p-12 text-center text-sm text-muted-foreground">
         <Loader2 className="mr-2 size-5 animate-spin text-primary" />
@@ -425,7 +464,10 @@ export function CustomsTradeViewer({
 
           <button
             type="button"
-            onClick={() => handleSwitchViewMode('tier_a')}
+            onClick={() => {
+              setTierASearchFilter(null)
+              handleSwitchViewMode('tier_a')
+            }}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
               viewMode === 'tier_a'
@@ -434,9 +476,9 @@ export function CustomsTradeViewer({
             )}
           >
             <Building2 className="size-3.5" />
-            <span>57 Mã Niêm Yết Theo Ngành XNK</span>
+            <span>{TIER_A_STOCKS.length} Mã Niêm Yết Theo Ngành XNK</span>
             <span className="rounded bg-primary/20 px-1.5 py-0.2 text-[10px] font-bold text-primary dark:bg-white/20 dark:text-white">
-              57+
+              {TIER_A_STOCKS.length}
             </span>
           </button>
 
@@ -463,6 +505,10 @@ export function CustomsTradeViewer({
             type="button"
             disabled={isRefreshing}
             onClick={() => {
+              preferFullOnReloadRef.current =
+                category === 'province' ||
+                category === 'transport' ||
+                Boolean(rows?.some((r) => r.dataset_category === 'province' || r.dataset_category === 'transport'))
               cachedCustomsRows = null
               cachedTradeBalance = null
               setReloadToken((t) => t + 1)
@@ -482,15 +528,17 @@ export function CustomsTradeViewer({
           rows={rows}
           tradeBalanceData={tradeBalance}
           initialSearch={selectedCommodityFilter ?? undefined}
-          onSwitchToTierA={() => handleSwitchViewMode('tier_a')}
+          onSwitchToTierA={handleSwitchToTierA}
         />
       )}
 
-      {/* ── CHẾ ĐỘ 2: 57 MÃ NIÊM YẾT THEO NGÀNH XNK (TIER A) ─────────────────── */}
+      {/* ── CHẾ ĐỘ 2: MÃ NIÊM YẾT THEO NGÀNH XNK (TIER A) ─────────────────────── */}
       {viewMode === 'tier_a' && (
         <TierAStocksViewer
           onSelectCommodity={handleSelectCommodityFromTierA}
           initialTicker={urlTicker}
+          initialSearch={tierASearchFilter}
+          customsRows={rows}
         />
       )}
 
@@ -540,6 +588,7 @@ export function CustomsTradeViewer({
                 onChange={(e) => {
                   setFullLoadError(null)
                   setCategory(e.target.value)
+                  setPeriod('AUTO_LATEST')
                 }}
                 className={selectCls}
               >
@@ -559,7 +608,10 @@ export function CustomsTradeViewer({
                 {periodOptions.map((p) => {
                   const [ym, pt] = p.split('|')
                   const [y, m] = ym.split('-')
-                  const lbl = `${PERIOD_LABEL[pt] ?? pt} ${m}/${y}`
+                  const lbl =
+                    pt === 'QUY'
+                      ? `Quý ${Math.floor((Number(m) - 1) / 3) + 1}/${y}`
+                      : `${PERIOD_LABEL[pt] ?? pt} ${m}/${y}`
                   return (
                     <option key={p} value={p}>
                       {lbl}

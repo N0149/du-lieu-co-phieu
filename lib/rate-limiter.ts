@@ -55,13 +55,38 @@ type InMemoryUsage = {
 }
 const inMemoryUsageMap = new Map<string, InMemoryUsage>()
 
-// Dọn dẹp cache RAM cũ mỗi 30 phút
+type TickerWindow = {
+  tickers: Set<string>
+  windowStart: number
+}
+const inMemoryTickerMap = new Map<string, TickerWindow>()
+
+/** Trả về ngày hiện tại theo múi giờ Việt Nam (YYYY-MM-DD, UTC+7) để reset quota đúng 00:00 giờ VN */
+export function getVnDateKey(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date())
+  } catch {
+    return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  }
+}
+
+// Dọn dẹp cache RAM cũ mỗi 30 phút (cả daily calls và ticker window chống rò rỉ RAM trên VPS)
 if (typeof setInterval !== 'undefined') {
   setInterval(() => {
     const now = Date.now()
     for (const [key, record] of inMemoryUsageMap.entries()) {
       if (now - record.windowStart > 24 * 60 * 60 * 1000) {
         inMemoryUsageMap.delete(key)
+      }
+    }
+    for (const [key, record] of inMemoryTickerMap.entries()) {
+      if (now - record.windowStart > 24 * 60 * 60 * 1000) {
+        inMemoryTickerMap.delete(key)
       }
     }
   }, 30 * 60 * 1000)
@@ -143,12 +168,6 @@ export async function checkMcpDailyLimit(
   }
 }
 
-type TickerWindow = {
-  tickers: Set<string>
-  windowStart: number
-}
-const inMemoryTickerMap = new Map<string, TickerWindow>()
-
 export type TickerQuotaResult = {
   allowed: boolean
   usedCount: number
@@ -157,9 +176,9 @@ export type TickerQuotaResult = {
 }
 
 /**
- * Kiểm tra giới hạn số MÃ CỔ PHIẾU KHÁC NHAU được tra cứu qua MCP trong 24h.
- * - Khách thường: tối đa 3 mã khác nhau / 24h
- * - VIP: tối đa 15 mã khác nhau / 24h (hỏi nhiều câu trên cùng 1 mã không bị trừ thêm)
+ * Kiểm tra giới hạn số MÃ CỔ PHIẾU KHÁC NHAU được tra cứu qua MCP trong 24h (reset 00:00 giờ VN).
+ * - Khách thường: tối đa 3 mã khác nhau / ngày
+ * - VIP: tối đa 15 mã khác nhau / ngày (hỏi nhiều câu trên cùng 1 mã không bị trừ thêm)
  */
 export async function checkMcpTickerQuota(
   identifier: string,
@@ -179,7 +198,7 @@ export async function checkMcpTickerQuota(
     return { allowed: true, usedCount: 0, maxTickers, tickers: [] }
   }
 
-  const dayKey = new Date().toISOString().slice(0, 10)
+  const dayKey = getVnDateKey()
   const redisKey = `@ratelimit:mcp_tickers:${dayKey}:${identifier}`
 
   if (redis) {
@@ -237,5 +256,81 @@ export async function checkMcpTickerQuota(
     usedCount: rec.tickers.size,
     maxTickers,
     tickers: Array.from(rec.tickers),
+  }
+}
+
+export type McpUsageSnapshot = {
+  dailyLimit: number
+  dailyUsed: number
+  dailyRemaining: number
+  tickerLimit: number
+  tickersUsed: number
+  tickers: string[]
+  dateVn: string
+}
+
+/**
+ * Đọc trạng thái sử dụng MCP hôm nay (CHỈ ĐỌC — không trừ quota) để hiển thị trên /ket-noi-mcp.
+ */
+export async function getMcpUsageSnapshot(
+  identifier: string,
+  isVip: boolean = false
+): Promise<McpUsageSnapshot> {
+  const dailyLimit: number = isVip ? MCP_VIP_DAILY_LIMIT : MCP_FREE_DAILY_LIMIT
+  const tickerLimit: number = isVip ? MCP_VIP_MAX_TICKERS : MCP_FREE_MAX_TICKERS
+  const dateVn = getVnDateKey()
+
+  let dailyRemaining: number = dailyLimit
+  const limiter = isVip ? mcpVipRateLimiter : mcpRateLimiter
+
+  if (limiter && typeof limiter.getRemaining === 'function') {
+    try {
+      const res = await Promise.race([
+        limiter.getRemaining(`mcp:${identifier}`),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+      ])
+      if (res && typeof res.remaining === 'number') {
+        dailyRemaining = Math.max(0, Math.min(dailyLimit, res.remaining))
+      }
+    } catch {
+      // Fallback sang RAM
+    }
+  } else {
+    const rec = inMemoryUsageMap.get(`mcp:${identifier}`)
+    if (rec && Date.now() - rec.windowStart < 24 * 60 * 60 * 1000) {
+      dailyRemaining = Math.max(0, dailyLimit - rec.count)
+    }
+  }
+
+  let tickers: string[] = []
+  const redisKey = `@ratelimit:mcp_tickers:${dateVn}:${identifier}`
+  if (redis) {
+    try {
+      const existing = await Promise.race([
+        redis.smembers(redisKey) as Promise<string[]>,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+      ])
+      if (Array.isArray(existing)) {
+        tickers = existing.map((s) => String(s).toUpperCase()).sort()
+      }
+    } catch {
+      // Fallback sang RAM
+    }
+  } else {
+    const rec = inMemoryTickerMap.get(`${dateVn}:${identifier}`)
+    if (rec && Date.now() - rec.windowStart < 24 * 60 * 60 * 1000) {
+      tickers = Array.from(rec.tickers).sort()
+    }
+  }
+
+  const dailyUsed = Math.max(0, dailyLimit - dailyRemaining)
+  return {
+    dailyLimit,
+    dailyUsed,
+    dailyRemaining,
+    tickerLimit,
+    tickersUsed: tickers.length,
+    tickers,
+    dateVn,
   }
 }

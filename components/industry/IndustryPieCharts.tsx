@@ -10,6 +10,7 @@ interface IndustryPieChartsProps {
   marketCapPie: PieChartItem[]
   lnstPie: PieChartItem[]
   quarterLabel?: string
+  onSelectSector?: (sectorCode: string) => void
 }
 
 interface CustomTooltipProps {
@@ -48,9 +49,17 @@ export function IndustryPieCharts({
   marketCapPie,
   lnstPie,
   quarterLabel = 'Gần Nhất',
+  onSelectSector,
 }: IndustryPieChartsProps) {
   const capCardRef = useRef<HTMLDivElement | null>(null)
   const lnstCardRef = useRef<HTMLDivElement | null>(null)
+
+  const handlePieClick = (entry: any) => {
+    const code = entry?.code || entry?.payload?.code
+    if (code && code !== 'other' && onSelectSector) {
+      onSelectSector(code)
+    }
+  }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -65,7 +74,7 @@ export function IndustryPieCharts({
               Cơ cấu vốn hóa theo ngành
             </h3>
             <p className="text-xs text-[#8B98A5]">
-              Tỷ trọng quy mô vốn hóa giữa các nhóm ngành ICB
+              Tỷ trọng quy mô vốn hóa giữa các nhóm ngành ICB{onSelectSector ? ' · Bấm lát cắt để mở chi tiết ngành' : ''}
             </p>
           </div>
           <ChartDownloadButton
@@ -91,6 +100,8 @@ export function IndustryPieCharts({
                 outerRadius={95}
                 paddingAngle={2}
                 animationDuration={600}
+                onClick={handlePieClick}
+                className={onSelectSector ? 'cursor-pointer outline-none' : undefined}
               >
                 {marketCapPie.map((entry) => (
                   <Cell
@@ -98,6 +109,7 @@ export function IndustryPieCharts({
                     fill={entry.color}
                     stroke="#161a23"
                     strokeWidth={2}
+                    className={entry.code !== 'other' && onSelectSector ? 'cursor-pointer hover:opacity-85 transition-opacity' : undefined}
                   />
                 ))}
               </Pie>
@@ -108,20 +120,34 @@ export function IndustryPieCharts({
 
         {/* Legend */}
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-3">
-          {marketCapPie.map((item) => (
-            <div key={item.code} className="flex items-center gap-1.5 truncate">
-              <span
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: item.color }}
-              />
-              <span className="truncate text-[#9EACB9]" title={item.name}>
-                {item.name}
-              </span>
-              <span className="ml-auto font-semibold text-[#F0F3F6]">
-                {item.percent}%
-              </span>
-            </div>
-          ))}
+          {marketCapPie.map((item) => {
+            const clickable = Boolean(onSelectSector && item.code !== 'other')
+            return (
+              <button
+                key={item.code}
+                type="button"
+                disabled={!clickable}
+                onClick={() => clickable && onSelectSector?.(item.code)}
+                className={`flex items-center gap-1.5 truncate rounded px-1 py-0.5 text-left transition-colors ${
+                  clickable
+                    ? 'cursor-pointer hover:bg-white/5 hover:text-white'
+                    : 'cursor-default'
+                }`}
+                title={clickable ? `Xem chi tiết ngành ${item.name}` : item.name}
+              >
+                <span
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="truncate text-[#9EACB9]">
+                  {item.name}
+                </span>
+                <span className="ml-auto font-semibold text-[#F0F3F6]">
+                  {item.percent}%
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
@@ -136,7 +162,7 @@ export function IndustryPieCharts({
               Cơ cấu LNST quý theo ngành ({quarterLabel})
             </h3>
             <p className="text-xs text-[#8B98A5]">
-              Đóng góp lợi nhuận sau thuế của các ngành trong kỳ
+              Đóng góp lợi nhuận sau thuế của các ngành trong kỳ{onSelectSector ? ' · Bấm lát cắt để mở chi tiết ngành' : ''}
             </p>
           </div>
           <ChartDownloadButton
@@ -162,6 +188,8 @@ export function IndustryPieCharts({
                 outerRadius={95}
                 paddingAngle={2}
                 animationDuration={600}
+                onClick={handlePieClick}
+                className={onSelectSector ? 'cursor-pointer outline-none' : undefined}
               >
                 {lnstPie.map((entry) => (
                   <Cell
@@ -169,6 +197,7 @@ export function IndustryPieCharts({
                     fill={entry.color}
                     stroke="#161a23"
                     strokeWidth={2}
+                    className={entry.code !== 'other' && onSelectSector ? 'cursor-pointer hover:opacity-85 transition-opacity' : undefined}
                   />
                 ))}
               </Pie>
@@ -179,20 +208,34 @@ export function IndustryPieCharts({
 
         {/* Legend */}
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-3">
-          {lnstPie.map((item) => (
-            <div key={item.code} className="flex items-center gap-1.5 truncate">
-              <span
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: item.color }}
-              />
-              <span className="truncate text-[#9EACB9]" title={item.name}>
-                {item.name}
-              </span>
-              <span className="ml-auto font-semibold text-[#F0F3F6]">
-                {item.percent}%
-              </span>
-            </div>
-          ))}
+          {lnstPie.map((item) => {
+            const clickable = Boolean(onSelectSector && item.code !== 'other')
+            return (
+              <button
+                key={item.code}
+                type="button"
+                disabled={!clickable}
+                onClick={() => clickable && onSelectSector?.(item.code)}
+                className={`flex items-center gap-1.5 truncate rounded px-1 py-0.5 text-left transition-colors ${
+                  clickable
+                    ? 'cursor-pointer hover:bg-white/5 hover:text-white'
+                    : 'cursor-default'
+                }`}
+                title={clickable ? `Xem chi tiết ngành ${item.name}` : item.name}
+              >
+                <span
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="truncate text-[#9EACB9]">
+                  {item.name}
+                </span>
+                <span className="ml-auto font-semibold text-[#F0F3F6]">
+                  {item.percent}%
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>

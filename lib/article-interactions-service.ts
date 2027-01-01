@@ -257,7 +257,7 @@ export function getArticleComments(articleId: string): ArticleComment[] {
         id, 
         article_id as articleId, 
         user_id as userId, 
-        user_email as userEmail, 
+        '' as userEmail, 
         user_name as userName, 
         user_avatar as userAvatar, 
         content, 
@@ -300,13 +300,13 @@ export function addArticleComment(
 
   insertStmt.run(commentId, articleId, user.id, userEmail, userName, userAvatar, trimmed)
 
-  // Lấy bản ghi vừa tạo
+  // Lấy bản ghi vừa tạo (ẩn email cá nhân khỏi response công khai)
   const getStmt = db.prepare(`
     SELECT 
       id, 
       article_id as articleId, 
       user_id as userId, 
-      user_email as userEmail, 
+      '' as userEmail, 
       user_name as userName, 
       user_avatar as userAvatar, 
       content, 

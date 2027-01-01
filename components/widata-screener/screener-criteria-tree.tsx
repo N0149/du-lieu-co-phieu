@@ -42,7 +42,6 @@ const CATEGORY_GROUPS = [
       'Tỷ lệ LNST không thuộc cổ đông',
       'Báo cáo phân tích',
       'Phân tích kỹ thuật',
-      'Khác',
     ],
   },
   {

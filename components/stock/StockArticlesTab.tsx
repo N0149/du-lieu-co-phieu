@@ -1235,8 +1235,9 @@ export function StockArticlesTab({
                     comments.map((cmt) => {
                       const isOwner =
                         currentUser &&
-                        (currentUser.id === cmt.userId || currentUser.email === cmt.userEmail)
-                      const initial = (cmt.userName || cmt.userEmail || 'U').charAt(0).toUpperCase()
+                        (currentUser.id === cmt.userId ||
+                          Boolean(cmt.userEmail && currentUser.email === cmt.userEmail))
+                      const initial = (cmt.userName || 'U').charAt(0).toUpperCase()
 
                       return (
                         <div

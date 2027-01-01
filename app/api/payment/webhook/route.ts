@@ -81,46 +81,69 @@ async function listAllUsers(adminSb: NonNullable<ReturnType<typeof createAdminCl
   return allUsers
 }
 
-function findMatchingUser(users: any[], accountIdentifier: string) {
+interface MatchUserResult {
+  user: any | null
+  ambiguousEmails?: string[]
+}
+
+/**
+ * Tìm tài khoản người dùng an toàn:
+ * - TUYỆT ĐỐI KHÔNG đọc `user_metadata` (user có thể tự sửa qua Supabase SDK để chiếm giao dịch).
+ * - Chỉ tin tưởng `email`, `app_metadata.payment_code` (do server cấp), hoặc tiền tố `id` Supabase.
+ * - Phát hiện trùng lặp (VD 2 user cùng emailPrefix khác domain) và trả về danh sách để Admin duyệt tay.
+ */
+function findMatchingUser(users: any[], accountIdentifier: string): MatchUserResult {
   const targetLower = accountIdentifier.toLowerCase()
   const targetAlphaNum = targetLower.replace(/[^a-z0-9]/g, '')
 
-  // 1. Khớp chính xác username, emailPrefix, email đầy đủ hoặc payment_code
-  const exact = users.find((u) => {
+  // 1. Khớp định danh duy nhất tuyệt đối: full email, app_metadata.payment_code hoặc UUID prefix (>= 8 ký tự)
+  const uniqueExact = users.find((u) => {
     const emailLower = (u.email || '').toLowerCase()
-    const emailPrefix = emailLower.split('@')[0]
-    const customUserName = ((u.user_metadata?.user_name || '') as string).toLowerCase()
-    const paymentCode = ((u.user_metadata?.payment_code || '') as string).toLowerCase()
+    const serverPaymentCode = ((u.app_metadata?.payment_code || '') as string).trim().toLowerCase()
     const idPrefix = (u.id || '').replace(/-/g, '').slice(0, 10).toLowerCase()
 
     return (
-      customUserName === targetLower ||
-      emailPrefix === targetLower ||
       emailLower === targetLower ||
-      (paymentCode && paymentCode === targetLower) ||
+      (serverPaymentCode && serverPaymentCode === targetLower) ||
       (targetLower.length >= 8 && idPrefix === targetLower)
     )
   })
-  if (exact) return exact
+  if (uniqueExact) return { user: uniqueExact }
 
-  // 2. Fallback: ngân hàng thường bỏ dấu '.' / '_' / '-' khỏi nội dung CK
+  // 2. Khớp chính xác emailPrefix (kiểm tra trùng lặp giữa các domain email khác nhau)
+  const prefixMatches = users.filter((u) => {
+    const emailPrefix = ((u.email || '').toLowerCase().split('@')[0] || '').trim()
+    return emailPrefix === targetLower
+  })
+  if (prefixMatches.length === 1) return { user: prefixMatches[0] }
+  if (prefixMatches.length > 1) {
+    return {
+      user: null,
+      ambiguousEmails: prefixMatches.map((u) => u.email || u.id),
+    }
+  }
+
+  // 3. Fallback: ngân hàng thường bỏ dấu '.' / '_' / '-' khỏi nội dung CK
   if (targetAlphaNum.length >= 4) {
     const normalizedMatches = users.filter((u) => {
       const emailPrefixNorm = ((u.email || '').toLowerCase().split('@')[0] || '').replace(
         /[^a-z0-9]/g,
         ''
       )
-      const customNorm = ((u.user_metadata?.user_name || '') as string)
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '')
-      return emailPrefixNorm === targetAlphaNum || (customNorm && customNorm === targetAlphaNum)
+      return emailPrefixNorm === targetAlphaNum
     })
-    if (normalizedMatches.length >= 1) {
-      return normalizedMatches[0]
+    if (normalizedMatches.length === 1) {
+      return { user: normalizedMatches[0] }
+    }
+    if (normalizedMatches.length > 1) {
+      return {
+        user: null,
+        ambiguousEmails: normalizedMatches.map((u) => u.email || u.id),
+      }
     }
   }
 
-  return null
+  return { user: null }
 }
 
 async function claimTransactionId(txKey: string): Promise<boolean> {
@@ -298,12 +321,18 @@ export async function POST(req: NextRequest) {
     }
 
     const users = await listAllUsers(adminSb)
-    const matchedUser = findMatchingUser(users, accountIdentifier)
+    const matchResult = findMatchingUser(users, accountIdentifier)
+    const matchedUser = matchResult.user
 
     if (!matchedUser) {
+      const isAmbiguous = Boolean(matchResult.ambiguousEmails && matchResult.ambiguousEmails.length > 1)
       await sendDiscordNotification({
-        title: '⚠️ Nhận tiền nhưng KHÔNG TÌM THẤY TÀI KHOẢN',
-        description: `Tìm thấy cú pháp \`nap ${accountIdentifier}\` nhưng không khớp user nào trên Supabase.`,
+        title: isAmbiguous
+          ? '⚠️ Nhận tiền nhưng TRÙNG TÊN TÀI KHOẢN (Cần duyệt tay)'
+          : '⚠️ Nhận tiền nhưng KHÔNG TÌM THẤY TÀI KHOẢN',
+        description: isAmbiguous
+          ? `Cú pháp \`nap ${accountIdentifier}\` khớp nhiều tài khoản (${matchResult.ambiguousEmails!.join(', ')}). Hệ thống tạm dừng tự kích hoạt để tránh cộng nhầm VIP.`
+          : `Tìm thấy cú pháp \`nap ${accountIdentifier}\` nhưng không khớp user nào trên Supabase.`,
         color: 0xef4444,
         fields: [
           { name: 'Số tiền', value: formatVnd(rawAmount), inline: true },
@@ -315,7 +344,10 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: false,
-        message: `Đã tìm thấy cú pháp nap "${accountIdentifier}", nhưng không tìm thấy tài khoản tương ứng trong hệ thống.`,
+        ambiguous: isAmbiguous,
+        message: isAmbiguous
+          ? `Cú pháp nap "${accountIdentifier}" trùng nhiều tài khoản. Đã gửi cảnh báo để quản trị viên xác minh và kích hoạt thủ công.`
+          : `Đã tìm thấy cú pháp nap "${accountIdentifier}", nhưng không tìm thấy tài khoản tương ứng trong hệ thống.`,
         accountIdentifier,
       })
     }

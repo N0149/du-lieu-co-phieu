@@ -62,6 +62,10 @@ export interface MacroSummaryItem {
   defaultValueType: string;
   latestPeriod: string | null;
   latestValue: number | null;
+  previousValue?: number | null;
+  latestYoyValue?: number | null;
+  latestYoyPeriod?: string | null;
+  previousYoyValue?: number | null;
   updatedAt: string;
 }
 
@@ -76,9 +80,10 @@ export function isGrowthValueType(valueType: string): boolean {
   return valueType === 'yoy' || valueType === 'qoq' || valueType === 'mom';
 }
 
-// Đơn vị hiển thị thực tế theo kiểu giá trị đang chọn (YoY/QoQ/MoM luôn là '%')
+// Đơn vị hiển thị thực tế theo kiểu giá trị đang chọn (YoY/QoQ/MoM luôn là '%'; CPI giá trị gốc là 'Điểm')
 export function getEffectiveMacroUnit(baseUnit: string, valueType: string): string {
   if (isGrowthValueType(valueType)) return '%';
+  if (baseUnit.trim() === '% / Điểm') return 'Điểm';
   return baseUnit;
 }
 

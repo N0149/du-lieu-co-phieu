@@ -208,7 +208,11 @@ export function ForeignFlowSection({ initialData }: ForeignFlowSectionProps) {
     setErrorMsg(null)
 
     try {
-      const res = await fetch('/api/market/foreign-flow', { signal: controller.signal })
+      const url = isRefresh ? '/api/market/foreign-flow?refresh=1' : '/api/market/foreign-flow'
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: controller.signal,
+      })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const json = await res.json()
       if (!controller.signal.aborted && json.success && json.data) {
@@ -258,6 +262,16 @@ export function ForeignFlowSection({ initialData }: ForeignFlowSectionProps) {
     const sellDays = chartData.filter((p) => p.netValBn < 0).length
     return { buy, sell, net, buyDays, sellDays }
   }, [chartData])
+
+  const latestFloorPt = chartData.length > 0 ? chartData[chartData.length - 1] : null
+  const isFloorLatestZero =
+    floor === 'HNX' &&
+    latestFloorPt != null &&
+    latestFloorPt.buyValBn === 0 &&
+    latestFloorPt.sellValBn === 0 &&
+    latestFloorPt.netValBn === 0
+  const topStocksDate = data?.topStocksAsOf || data?.asOf || ''
+  const isTopStocksFallbackDate = Boolean(data?.topStocksAsOf && data?.asOf && data.topStocksAsOf !== data.asOf)
 
   if (loading && !data) {
     return (
@@ -480,6 +494,15 @@ export function ForeignFlowSection({ initialData }: ForeignFlowSectionProps) {
           </div>
         </div>
 
+        {isFloorLatestZero && (
+          <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-300">
+            <AlertCircle className="size-3.5 shrink-0" />
+            <span>
+              Nguồn dữ liệu khối ngoại sàn HNX đang tạm chưa cập nhật các phiên gần nhất (trả về 0). Số liệu sàn HOSE và UPCoM vẫn đầy đủ.
+            </span>
+          </div>
+        )}
+
         <div className="relative h-72 sm:h-80 w-full">
           <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="md" />
           <ResponsiveContainer width="100%" height="100%">
@@ -567,18 +590,26 @@ export function ForeignFlowSection({ initialData }: ForeignFlowSectionProps) {
       </div>
 
       {/* 3. Bảng Top 12 Mua ròng & Top 12 Bán ròng mạnh nhất phiên */}
+      {isTopStocksFallbackDate && (
+        <div className="flex items-center gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3.5 py-2 text-xs text-sky-300">
+          <Clock className="size-3.5 shrink-0" />
+          <span>
+            Số liệu chi tiết từng mã phiên <strong className="font-mono">{formatDateFull(data.asOf)}</strong> đang chờ sàn chốt cuối ngày — tạm hiển thị Top mua/bán ròng phiên gần nhất đã chốt (<strong className="font-mono">{formatDateFull(topStocksDate)}</strong>).
+          </span>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ForeignTopStocksTable
           title="Top Khối Ngoại Mua Ròng Mạnh Nhất"
           items={data.topBuy}
           variant="buy"
-          asOf={data.asOf}
+          asOf={topStocksDate}
         />
         <ForeignTopStocksTable
           title="Top Khối Ngoại Bán Ròng Mạnh Nhất"
           items={data.topSell}
           variant="sell"
-          asOf={data.asOf}
+          asOf={topStocksDate}
         />
       </div>
 

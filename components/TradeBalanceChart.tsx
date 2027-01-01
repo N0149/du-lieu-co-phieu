@@ -101,6 +101,12 @@ type AggPoint = {
   deltaExport?: number
   deltaImport?: number
   deltaTotal?: number
+  deltaExportFdi?: number
+  deltaImportFdi?: number
+  deltaTotalFdi?: number
+  deltaExportDomestic?: number
+  deltaImportDomestic?: number
+  deltaTotalDomestic?: number
 }
 
 function pct(cur: number, prev: number): number | undefined {
@@ -139,6 +145,12 @@ function toAgg(p: TradeBalancePoint, label: string, fullLabel: string, prev?: Ag
     deltaExport: prev ? pct(exp, prev.export) : undefined,
     deltaImport: prev ? pct(imp, prev.import) : undefined,
     deltaTotal: prev ? pct(tot, prev.total) : undefined,
+    deltaExportFdi: prev ? pct(expFdi, prev.exportFdi) : undefined,
+    deltaImportFdi: prev ? pct(impFdi, prev.importFdi) : undefined,
+    deltaTotalFdi: prev ? pct(totFdi, prev.totalFdi) : undefined,
+    deltaExportDomestic: prev ? pct(expDom, prev.exportDomestic) : undefined,
+    deltaImportDomestic: prev ? pct(impDom, prev.importDomestic) : undefined,
+    deltaTotalDomestic: prev ? pct(totDom, prev.totalDomestic) : undefined,
   }
 }
 
@@ -222,6 +234,12 @@ function aggregate(data: TradeBalancePoint[], range: RangeKey): AggPoint[] {
       deltaExport: prev ? pct(export_, prev.export) : undefined,
       deltaImport: prev ? pct(import_, prev.import) : undefined,
       deltaTotal: prev ? pct(total_, prev.total) : undefined,
+      deltaExportFdi: prev ? pct(expFdi, prev.exportFdi) : undefined,
+      deltaImportFdi: prev ? pct(impFdi, prev.importFdi) : undefined,
+      deltaTotalFdi: prev ? pct(totFdi, prev.totalFdi) : undefined,
+      deltaExportDomestic: prev ? pct(expDom, prev.exportDomestic) : undefined,
+      deltaImportDomestic: prev ? pct(impDom, prev.importDomestic) : undefined,
+      deltaTotalDomestic: prev ? pct(totDom, prev.totalDomestic) : undefined,
     })
   }
 
@@ -354,6 +372,9 @@ function ChartTooltip({
   const impVal = !is15d && isDom ? p.importDomestic : !is15d && isFdi ? p.importFdi : p.import
   const totVal = !is15d && isDom ? p.totalDomestic : !is15d && isFdi ? p.totalFdi : p.total
   const balVal = !is15d && isDom ? p.balanceDomestic : !is15d && isFdi ? p.balanceFdi : p.balance
+  const deltaExpVal = !is15d && isDom ? p.deltaExportDomestic : !is15d && isFdi ? p.deltaExportFdi : p.deltaExport
+  const deltaImpVal = !is15d && isDom ? p.deltaImportDomestic : !is15d && isFdi ? p.deltaImportFdi : p.deltaImport
+  const deltaTotVal = !is15d && isDom ? p.deltaTotalDomestic : !is15d && isFdi ? p.deltaTotalFdi : p.deltaTotal
   const isSurplus = balVal >= 0
 
   return (
@@ -423,26 +444,31 @@ function ChartTooltip({
         </div>
       </div>
 
-      {(p.deltaExport != null || p.deltaImport != null || p.deltaTotal != null) && (
+      {(deltaExpVal != null || deltaImpVal != null || deltaTotVal != null) && (
         <div className="mt-2.5 border-t border-white/8 pt-2 space-y-1 text-[#9EACB9]">
-          {p.deltaExport != null && (
+          {deltaExpVal != null && (
             <div className="flex items-center justify-between gap-6">
               <span>Xuất khẩu vs kỳ trước</span>
-              <Delta value={p.deltaExport} />
+              <Delta value={deltaExpVal} />
             </div>
           )}
-          {p.deltaImport != null && (
+          {deltaImpVal != null && (
             <div className="flex items-center justify-between gap-6">
               <span>Nhập khẩu vs kỳ trước</span>
-              <Delta value={p.deltaImport} />
+              <Delta value={deltaImpVal} />
             </div>
           )}
-          {p.deltaTotal != null && (
+          {deltaTotVal != null && (
             <div className="flex items-center justify-between gap-6">
               <span>Tổng kim ngạch vs kỳ trước</span>
-              <Delta value={p.deltaTotal} />
+              <Delta value={deltaTotVal} />
             </div>
           )}
+        </div>
+      )}
+      {p.partial && (
+        <div className="mt-2 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-300">
+          Kỳ sơ bộ 15 ngày (chưa đủ cả tháng) — không tính % so với tháng đầy đủ trước đó.
         </div>
       )}
     </div>
@@ -592,15 +618,29 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
     return allPoints.slice(-count)
   }, [allPoints, range, timeHorizon])
 
-  // Số liệu của kỳ gần nhất cho 4 thẻ KPI tóm tắt
-  const latestPoint = allPoints[allPoints.length - 1]
+  // Số liệu của kỳ ĐẦY ĐỦ gần nhất cho 4 thẻ KPI (tránh lấy kỳ sơ bộ 15 ngày làm lệch KPI tháng & mất % vs kỳ trước)
+  const latestPoint = useMemo(() => {
+    for (let i = allPoints.length - 1; i >= 0; i--) {
+      if (!allPoints[i].partial) return allPoints[i]
+    }
+    return allPoints[allPoints.length - 1]
+  }, [allPoints])
+  const latestPartialPoint =
+    allPoints.length > 0 && allPoints[allPoints.length - 1].partial
+      ? allPoints[allPoints.length - 1]
+      : null
   const isDom = !is15d && effectiveSegment === 'DOMESTIC'
   const isFdi = !is15d && effectiveSegment === 'FDI'
   const latestExp = latestPoint ? (isDom ? latestPoint.exportDomestic : isFdi ? latestPoint.exportFdi : latestPoint.export) : 0
   const latestImp = latestPoint ? (isDom ? latestPoint.importDomestic : isFdi ? latestPoint.importFdi : latestPoint.import) : 0
   const latestBal = latestPoint ? (isDom ? latestPoint.balanceDomestic : isFdi ? latestPoint.balanceFdi : latestPoint.balance) : 0
+  const latestDeltaExp = latestPoint ? (isDom ? latestPoint.deltaExportDomestic : isFdi ? latestPoint.deltaExportFdi : latestPoint.deltaExport) : undefined
+  const latestDeltaImp = latestPoint ? (isDom ? latestPoint.deltaImportDomestic : isFdi ? latestPoint.deltaImportFdi : latestPoint.deltaImport) : undefined
   const latestTotal = latestExp + latestImp
   const isSurplus = latestBal >= 0
+  const partialExp = latestPartialPoint ? (isDom ? latestPartialPoint.exportDomestic : isFdi ? latestPartialPoint.exportFdi : latestPartialPoint.export) : 0
+  const partialImp = latestPartialPoint ? (isDom ? latestPartialPoint.importDomestic : isFdi ? latestPartialPoint.importFdi : latestPartialPoint.import) : 0
+  const partialBal = latestPartialPoint ? (isDom ? latestPartialPoint.balanceDomestic : isFdi ? latestPartialPoint.balanceFdi : latestPartialPoint.balance) : 0
 
   const keys = {
     export: !is15d && effectiveSegment === 'DOMESTIC' ? 'exportDomestic' : !is15d && effectiveSegment === 'FDI' ? 'exportFdi' : 'export',
@@ -775,7 +815,7 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
             </div>
             <div className="mt-1 flex items-center justify-between text-[11px] text-[#9EACB9]">
               <span>vs kỳ trước:</span>
-              <Delta value={latestPoint.deltaExport} />
+              <Delta value={latestDeltaExp} />
             </div>
           </div>
 
@@ -792,7 +832,7 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
             </div>
             <div className="mt-1 flex items-center justify-between text-[11px] text-[#9EACB9]">
               <span>vs kỳ trước:</span>
-              <Delta value={latestPoint.deltaImport} />
+              <Delta value={latestDeltaImp} />
             </div>
           </div>
 
@@ -845,6 +885,40 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
               Kỳ: <span className="text-[#F0F3F6]">{latestPoint.fullLabel}</span>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Ghi chú kỳ sơ bộ 15 ngày mới nhất (nếu tháng hiện tại chưa công bố đủ 2 kỳ) */}
+      {latestPartialPoint && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/8 px-3 py-2 text-xs text-amber-200/90">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              Sơ bộ 15 ngày
+            </span>
+            <span className="font-semibold text-[#F0F3F6]">{latestPartialPoint.fullLabel}:</span>
+            <span>
+              XK <b className="font-mono text-emerald-400">{fmtUsd(partialExp)}</b>
+            </span>
+            <span>·</span>
+            <span>
+              NK <b className="font-mono text-rose-400">{fmtUsd(partialImp)}</b>
+            </span>
+            <span>·</span>
+            <span>
+              Cán cân{' '}
+              <b className={cn('font-mono', partialBal >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                {partialBal >= 0 ? '+' : '−'}
+                {fmtUsd(Math.abs(partialBal))}
+              </b>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRange('15d')}
+            className="text-[11px] font-semibold text-amber-300 underline-offset-2 hover:underline cursor-pointer"
+          >
+            Xem chuỗi Kỳ 15 ngày →
+          </button>
         </div>
       )}
 
@@ -1080,7 +1154,17 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
                       fill={COLORS.emerald}
                       radius={[3, 3, 0, 0]}
                       maxBarSize={barSize}
-                    />
+                    >
+                      {points.map((entry, index) => (
+                        <Cell
+                          key={`cell-exp-${index}`}
+                          fill={COLORS.emerald}
+                          fillOpacity={entry.partial ? 0.42 : 0.92}
+                          stroke={entry.partial ? COLORS.emerald : undefined}
+                          strokeDasharray={entry.partial ? '3 2' : undefined}
+                        />
+                      ))}
+                    </Bar>
                   )}
 
                   {/* Cột 2: Nhập khẩu */}
@@ -1092,7 +1176,17 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
                       fill={COLORS.rose}
                       radius={[3, 3, 0, 0]}
                       maxBarSize={barSize}
-                    />
+                    >
+                      {points.map((entry, index) => (
+                        <Cell
+                          key={`cell-imp-${index}`}
+                          fill={COLORS.rose}
+                          fillOpacity={entry.partial ? 0.42 : 0.92}
+                          stroke={entry.partial ? COLORS.rose : undefined}
+                          strokeDasharray={entry.partial ? '3 2' : undefined}
+                        />
+                      ))}
+                    </Bar>
                   )}
 
                   {/* Cột 3: Tổng kim ngạch 2 chiều */}
@@ -1104,7 +1198,17 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
                       fill={COLORS.indigo}
                       radius={[3, 3, 0, 0]}
                       maxBarSize={barSize}
-                    />
+                    >
+                      {points.map((entry, index) => (
+                        <Cell
+                          key={`cell-tot-${index}`}
+                          fill={COLORS.indigo}
+                          fillOpacity={entry.partial ? 0.42 : 0.92}
+                          stroke={entry.partial ? COLORS.indigo : undefined}
+                          strokeDasharray={entry.partial ? '3 2' : undefined}
+                        />
+                      ))}
+                    </Bar>
                   )}
 
                   {/* Cột 4: Cán cân thương mại (Xanh khi xuất siêu, Đỏ khi nhập siêu) */}
@@ -1118,11 +1222,14 @@ export function TradeBalanceChart({ data }: { data: TradeBalancePoint[] }) {
                     >
                       {points.map((entry, index) => {
                         const val = Number(entry[keys.balance as keyof AggPoint] ?? 0)
+                        const col = val >= 0 ? COLORS.emerald : COLORS.rose
                         return (
                           <Cell
                             key={`cell-bal-${index}`}
-                            fill={val >= 0 ? COLORS.emerald : COLORS.rose}
-                            fillOpacity={0.88}
+                            fill={col}
+                            fillOpacity={entry.partial ? 0.42 : 0.88}
+                            stroke={entry.partial ? col : undefined}
+                            strokeDasharray={entry.partial ? '3 2' : undefined}
                           />
                         )
                       })}

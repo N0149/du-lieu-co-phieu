@@ -49,13 +49,13 @@ function SeafoodGuestPreview({ preview }: { preview: SeafoodGuestPreviewBundle }
           </div>
         </div>
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5">
-          <div className="text-xs text-slate-400">Cá Tra {macroOverview.periodLabel}</div>
+          <div className="text-xs text-slate-400">Cá Tra ({macroOverview.vasepPeriodLabel})</div>
           <div className="mt-1.5 text-xl font-black text-cyan-400">
             {macroOverview.pangasiusYtdBillionUSD.toLocaleString('vi-VN', { minimumFractionDigits: 2 })} tỷ USD
           </div>
         </div>
         <div className="rounded-xl border border-white/10 bg-[#141721] p-3.5">
-          <div className="text-xs text-slate-400">Tôm Xuất Khẩu {macroOverview.periodLabel}</div>
+          <div className="text-xs text-slate-400">Tôm Xuất Khẩu ({macroOverview.vasepPeriodLabel})</div>
           <div className="mt-1.5 text-xl font-black text-emerald-400">
             {macroOverview.shrimpYtdBillionUSD.toLocaleString('vi-VN', { minimumFractionDigits: 2 })} tỷ USD
           </div>

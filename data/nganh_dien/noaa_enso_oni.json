@@ -1,0 +1,145 @@
+{
+  "source": "NOAA Climate Prediction Center (CPC) — Oceanic Niño Index (ONI)",
+  "url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+  "isLive": true,
+  "updatedAt": "2027-01-01T22:05:47.506833",
+  "latest": {
+    "season": "SON",
+    "year": 2026,
+    "label": "SON 2026",
+    "totalSst": 29.44,
+    "anom": 2.73
+  },
+  "phase": "EL_NINO_STRONG",
+  "phaseVi": "El Niño Mạnh (Khô hạn cao)",
+  "tone": "amber",
+  "impactNote": "Mưa ít, thủy văn bất lợi cho Thủy điện; phụ tải nóng đẩy mạnh huy động Nhiệt điện Than & Khí (QTP, HND, PPC, PGV, POW, NT2).",
+  "history": [
+    {
+      "season": "AMJ",
+      "year": 2025,
+      "label": "AMJ 2025",
+      "totalSst": 27.76,
+      "anom": -0.04
+    },
+    {
+      "season": "MJJ",
+      "year": 2025,
+      "label": "MJJ 2025",
+      "totalSst": 27.61,
+      "anom": -0.02
+    },
+    {
+      "season": "JJA",
+      "year": 2025,
+      "label": "JJA 2025",
+      "totalSst": 27.18,
+      "anom": -0.11
+    },
+    {
+      "season": "JAS",
+      "year": 2025,
+      "label": "JAS 2025",
+      "totalSst": 26.7,
+      "anom": -0.26
+    },
+    {
+      "season": "ASO",
+      "year": 2025,
+      "label": "ASO 2025",
+      "totalSst": 26.33,
+      "anom": -0.43
+    },
+    {
+      "season": "SON",
+      "year": 2025,
+      "label": "SON 2025",
+      "totalSst": 26.14,
+      "anom": -0.57
+    },
+    {
+      "season": "OND",
+      "year": 2025,
+      "label": "OND 2025",
+      "totalSst": 26.04,
+      "anom": -0.61
+    },
+    {
+      "season": "NDJ",
+      "year": 2025,
+      "label": "NDJ 2025",
+      "totalSst": 25.96,
+      "anom": -0.6
+    },
+    {
+      "season": "DJF",
+      "year": 2026,
+      "label": "DJF 2026",
+      "totalSst": 26.15,
+      "anom": -0.39
+    },
+    {
+      "season": "JFM",
+      "year": 2026,
+      "label": "JFM 2026",
+      "totalSst": 26.57,
+      "anom": -0.21
+    },
+    {
+      "season": "FMA",
+      "year": 2026,
+      "label": "FMA 2026",
+      "totalSst": 27.34,
+      "anom": 0.11
+    },
+    {
+      "season": "MAM",
+      "year": 2026,
+      "label": "MAM 2026",
+      "totalSst": 28.09,
+      "anom": 0.46
+    },
+    {
+      "season": "AMJ",
+      "year": 2026,
+      "label": "AMJ 2026",
+      "totalSst": 28.74,
+      "anom": 0.95
+    },
+    {
+      "season": "MJJ",
+      "year": 2026,
+      "label": "MJJ 2026",
+      "totalSst": 29.02,
+      "anom": 1.39
+    },
+    {
+      "season": "JJA",
+      "year": 2026,
+      "label": "JJA 2026",
+      "totalSst": 29.09,
+      "anom": 1.8
+    },
+    {
+      "season": "JAS",
+      "year": 2026,
+      "label": "JAS 2026",
+      "totalSst": 29.12,
+      "anom": 2.16
+    },
+    {
+      "season": "ASO",
+      "year": 2026,
+      "label": "ASO 2026",
+      "totalSst": 29.28,
+      "anom": 2.51
+    },
+    {
+      "season": "SON",
+      "year": 2026,
+      "label": "SON 2026",
+      "totalSst": 29.44,
+      "anom": 2.73
+    }
+  ]
+}

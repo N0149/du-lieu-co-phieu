@@ -1,9 +1,49 @@
 import Link from 'next/link'
-import { TrendingUp, Sparkles, ShieldCheck, Database, CheckCircle2, Lock, ArrowRight } from 'lucide-react'
+import {
+  TrendingUp,
+  Sparkles,
+  ShieldCheck,
+  Database,
+  CheckCircle2,
+  Lock,
+  ArrowRight,
+  AlertTriangle,
+} from 'lucide-react'
 import { resolveCurrentMcpUser } from '@/lib/mcp/vip-status'
+import { isTrustedOAuthRedirectUri } from '@/lib/mcp/oauth'
+import { OAuthLoginPanel, OAuthSwitchAccountButton } from '@/components/mcp/OAuthLoginPanel'
 import { approveOAuthAction, denyOAuthAction } from './actions'
 
 export const dynamic = 'force-dynamic'
+
+function resolveClientDisplayByHost(hostname: string): string {
+  const h = hostname.toLowerCase()
+  if (h === 'gemini.google.com' || h === 'aistudio.google.com' || h === 'assistant.google.com' || h.endsWith('.google.com')) {
+    return 'Google Gemini'
+  }
+  if (h === 'claude.ai' || h.endsWith('.claude.ai') || h.endsWith('.anthropic.com')) {
+    return 'Anthropic Claude'
+  }
+  if (h === 'chatgpt.com' || h === 'chat.openai.com' || h.endsWith('.chatgpt.com') || h.endsWith('.openai.com')) {
+    return 'OpenAI ChatGPT'
+  }
+  if (h === 'grok.com' || h === 'x.ai' || h.endsWith('.grok.com') || h.endsWith('.x.ai')) {
+    return 'xAI Grok'
+  }
+  if (h === 'perplexity.ai' || h.endsWith('.perplexity.ai')) {
+    return 'Perplexity AI'
+  }
+  if (h === 'cursor.com' || h === 'cursor.sh' || h.endsWith('.cursor.com') || h.endsWith('.cursor.sh')) {
+    return 'Cursor IDE'
+  }
+  if (h === 'vscode.dev' || h === 'insiders.vscode.dev') {
+    return 'VS Code'
+  }
+  if (h === 'localhost' || h === '127.0.0.1') {
+    return 'Ứng dụng AI trên máy cục bộ (Localhost)'
+  }
+  return `Ứng dụng AI (${hostname})`
+}
 
 interface AuthorizePageProps {
   searchParams: Promise<{
@@ -20,11 +60,55 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
   const params = await searchParams
   const user = await resolveCurrentMcpUser()
 
-  const clientId = params.client_id || ''
-  const redirectUri = params.redirect_uri || ''
+  const clientId = (params.client_id || '').trim()
+  const redirectUri = (params.redirect_uri || '').trim()
   const state = params.state || ''
-  const codeChallenge = params.code_challenge || ''
-  const codeChallengeMethod = params.code_challenge_method || 'S256'
+  const codeChallenge = (params.code_challenge || '').trim()
+  const codeChallengeMethod = (params.code_challenge_method || 'S256').trim()
+
+  const isRedirectTrusted = isTrustedOAuthRedirectUri(redirectUri, clientId)
+  const isPkceMethodValid = !codeChallenge || codeChallengeMethod === 'S256'
+
+  if (!isRedirectTrusted || !isPkceMethodValid) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#0a0d14] px-4 py-8 text-[#f0f3f6]">
+        <div className="w-full max-w-md rounded-2xl border border-red-500/30 bg-[#121620] p-6 shadow-2xl space-y-5 text-center">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-red-500/15 text-red-400 border border-red-500/30">
+            <AlertTriangle className="size-6" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-lg font-bold text-white">Yêu cầu ủy quyền MCP không hợp lệ</h1>
+            <p className="text-xs text-[#9eacb9] leading-relaxed">
+              {!isPkceMethodValid
+                ? 'Phương thức bảo mật PKCE không được hỗ trợ (chỉ chấp nhận chuẩn S256).'
+                : 'Địa chỉ chuyển hướng (redirect_uri) bị thiếu hoặc không thuộc danh sách nền tảng AI được phép kết nối với dulieudautu.com.'}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 pt-2">
+            <Link
+              href="/ket-noi-mcp"
+              className="w-full inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors"
+            >
+              Xem hướng dẫn kết nối MCP chuẩn
+            </Link>
+            <Link
+              href="/"
+              className="w-full inline-flex items-center justify-center rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-[#9eacb9] hover:bg-white/5 hover:text-white transition-colors"
+            >
+              Quay về trang chủ
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  let targetHost = ''
+  try {
+    targetHost = new URL(redirectUri).hostname
+  } catch {
+    targetHost = ''
+  }
 
   const returnParams = new URLSearchParams()
   if (clientId) returnParams.set('client_id', clientId)
@@ -36,15 +120,8 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
   const currentAuthorizeUrl = `/oauth/authorize?${returnParams.toString()}`
   const googleLoginHref = `/auth/google?next=${encodeURIComponent(currentAuthorizeUrl)}`
 
-  // Nhận diện ứng dụng AI đang kết nối
-  let clientDisplay = 'Trợ lý AI'
-  if (redirectUri.includes('google.com') || clientId.toLowerCase().includes('gemini')) {
-    clientDisplay = 'Google Gemini Web'
-  } else if (redirectUri.includes('claude') || clientId.toLowerCase().includes('claude')) {
-    clientDisplay = 'Anthropic Claude'
-  } else if (redirectUri.includes('chatgpt') || clientId.toLowerCase().includes('chatgpt')) {
-    clientDisplay = 'OpenAI ChatGPT'
-  }
+  // Nhận diện ứng dụng AI theo đúng hostname đã xác thực (chống giả mạo chuỗi trong query/subdomain)
+  const clientDisplay = resolveClientDisplayByHost(targetHost)
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#0a0d14] px-4 py-8 text-[#f0f3f6]">
@@ -75,22 +152,42 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
           </div>
           <h3 className="text-lg font-bold text-white">Liên kết với {clientDisplay}</h3>
           <p className="text-xs text-[#9eacb9] leading-relaxed">
-            Ứng dụng <strong className="text-white">{clientDisplay}</strong> yêu cầu cấp quyền truy xuất dữ liệu tài chính từ tài khoản Dữ Liệu Đầu Tư của bạn qua giao thức Model Context Protocol.
+            Ứng dụng <strong className="text-white">{clientDisplay}</strong> (<code className="text-emerald-300 font-mono text-[11px]">{targetHost}</code>) yêu cầu cấp quyền truy xuất dữ liệu tài chính từ tài khoản Dữ Liệu Đầu Tư của bạn qua giao thức Model Context Protocol.
           </p>
         </div>
 
         {/* User Status Card */}
         {user ? (
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5 space-y-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[#9eacb9]">Tài khoản kết nối:</span>
-              <span className="font-semibold text-emerald-400">{user.email}</span>
+              <span className="font-semibold text-emerald-400 truncate">{user.email}</span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[#9eacb9]">Gói dịch vụ:</span>
-              <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
-                {user.isVip ? 'Hội viên VIP (45 lượt/ngày)' : 'Thành viên Miễn phí (5 lượt/ngày)'}
+              <span
+                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                  user.isVip
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                    : 'bg-emerald-500/15 text-emerald-400'
+                }`}
+              >
+                {user.isVip ? 'Hội viên VIP (45 lượt · 15 mã/ngày)' : 'Thành viên Miễn phí (5 lượt · 3 mã/ngày)'}
               </span>
+            </div>
+            <div className="flex items-center justify-between pt-1 border-t border-white/8">
+              {!user.isVip ? (
+                <Link
+                  href="/nang-cap"
+                  target="_blank"
+                  className="text-[11px] font-medium text-amber-300 hover:text-amber-200 hover:underline"
+                >
+                  Nâng cấp VIP (từ 74k/tháng) →
+                </Link>
+              ) : (
+                <span className="text-[11px] text-emerald-400/80">Đã mở khóa toàn bộ 5 công cụ AI</span>
+              )}
+              <OAuthSwitchAccountButton currentAuthorizeUrl={currentAuthorizeUrl} />
             </div>
           </div>
         ) : (
@@ -100,7 +197,7 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
               <span>Bạn chưa đăng nhập Dữ Liệu Đầu Tư</span>
             </div>
             <p className="text-[11px] text-amber-100/80 leading-relaxed">
-              Vui lòng đăng nhập tài khoản của bạn để liên kết đúng hạn mức (và tự động mở khóa quyền lợi Hội viên VIP nếu có).
+              Vui lòng đăng nhập bằng Google hoặc Email để liên kết đúng hạn mức (và tự động mở khóa quyền lợi Hội viên VIP nếu có).
             </p>
           </div>
         )}
@@ -168,14 +265,10 @@ export default async function AuthorizePage({ searchParams }: AuthorizePageProps
               </button>
             </form>
           ) : (
-            <a
-              href={googleLoginHref}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 hover:bg-emerald-500 transition-colors"
-            >
-              <Lock className="size-4" />
-              <span>Đăng nhập Google để tiếp tục</span>
-              <ArrowRight className="size-4" />
-            </a>
+            <OAuthLoginPanel
+              googleLoginHref={googleLoginHref}
+              currentAuthorizeUrl={currentAuthorizeUrl}
+            />
           )}
 
           <form action={denyOAuthAction}>

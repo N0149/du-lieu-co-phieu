@@ -159,9 +159,9 @@ export function VipUpgradeModal({
 
   const selectedPlan = VIP_PLANS.find((p) => p.id === selectedPlanId) || VIP_PLANS[2]
   
-  // Cú pháp chuyển khoản: nap [tên tài khoản] (giữ nguyên chữ hoa / chữ thường chính xác)
+  // Cú pháp chuyển khoản: nap [tên tài khoản] — luôn lấy từ email đã xác thực (không dùng user_metadata có thể sửa phía client)
   const userIdentifier = user?.email
-    ? (user.user_metadata?.user_name || user.email.split('@')[0]).trim().replace(/[^a-zA-Z0-9_.-]/g, '')
+    ? user.email.split('@')[0].trim().replace(/[^a-zA-Z0-9_.-]/g, '')
     : 'tentaikhoan'
   const transferSyntax = `nap ${userIdentifier}`
 

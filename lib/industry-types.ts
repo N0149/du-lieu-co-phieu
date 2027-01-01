@@ -9,6 +9,7 @@ export interface MarketSummary {
   totalSymbols: number
   trackedSymbols: number
   latestQuarter: string
+  partialQuarter?: string | null
   roe?: number | null
   roa?: number | null
   grossMargin?: number | null
@@ -34,6 +35,8 @@ export interface SectorL2Item {
   lnstRatio: number // %
   pe: number | null
   pb: number | null
+  peCap?: number // Tổng vốn hóa nhóm mã có P/E hợp lệ trong ngành (phục vụ tính Harmonic chính xác)
+  pbCap?: number // Tổng vốn hóa nhóm mã có P/B hợp lệ trong ngành
   revenueYoy: number | null
   lnstYoy: number | null
   allSymbols: string[]
@@ -257,19 +260,21 @@ export function calculateFilteredIndustryData(
   const newLnst = baseData.summary.lnst - lnstDiff
   const newCount = Math.max(0, baseData.summary.trackedSymbols - matchedTrackedCount)
 
-  // Tính lại P/E, P/B toàn thị trường theo Harmonic weighted từ tổng ngành L2
+  // Tính lại P/E, P/B toàn thị trường theo Harmonic weighted từ tổng ngành L2 (dùng đúng vốn hóa có P/E, P/B hợp lệ)
   let origG = 0
   let origQ = 0
   let origD = 0
   let origM = 0
   for (const s of baseData.sectors) {
-    if (s.pe != null && s.pe > 0 && s.marketCap > 0) {
-      origG += s.marketCap
-      origQ += s.marketCap / s.pe
+    const basePeCap = s.peCap != null && s.peCap > 0 ? s.peCap : s.marketCap
+    const basePbCap = s.pbCap != null && s.pbCap > 0 ? s.pbCap : s.marketCap
+    if (s.pe != null && s.pe > 0 && basePeCap > 0) {
+      origG += basePeCap
+      origQ += basePeCap / s.pe
     }
-    if (s.pb != null && s.pb > 0 && s.marketCap > 0) {
-      origD += s.marketCap
-      origM += s.marketCap / s.pb
+    if (s.pb != null && s.pb > 0 && basePbCap > 0) {
+      origD += basePbCap
+      origM += basePbCap / s.pb
     }
   }
 
@@ -322,22 +327,28 @@ export function calculateFilteredIndustryData(
     const adjCount = Math.max(0, sector.symbolCount - sDiff.count)
 
     let adjPe = sector.pe
-    if (sector.pe != null && sector.pe > 0 && sector.marketCap > 0) {
-      const secOrigQ = sector.marketCap / sector.pe
-      const secNewG = Math.max(0, sector.marketCap - sDiff.capPe)
+    const secBasePeCap = sector.peCap != null && sector.peCap > 0 ? sector.peCap : sector.marketCap
+    if (sector.pe != null && sector.pe > 0 && secBasePeCap > 0) {
+      const secOrigQ = secBasePeCap / sector.pe
+      const secNewG = Math.max(0, secBasePeCap - sDiff.capPe)
       const secNewQ = secOrigQ - sDiff.q
       if (secNewG > 0 && secNewQ > 0) {
         adjPe = parseFloat((secNewG / secNewQ).toFixed(2))
+      } else if (secNewG <= 0) {
+        adjPe = null
       }
     }
 
     let adjPb = sector.pb
-    if (sector.pb != null && sector.pb > 0 && sector.marketCap > 0) {
-      const secOrigM = sector.marketCap / sector.pb
-      const secNewD = Math.max(0, sector.marketCap - sDiff.capPb)
+    const secBasePbCap = sector.pbCap != null && sector.pbCap > 0 ? sector.pbCap : sector.marketCap
+    if (sector.pb != null && sector.pb > 0 && secBasePbCap > 0) {
+      const secOrigM = secBasePbCap / sector.pb
+      const secNewD = Math.max(0, secBasePbCap - sDiff.capPb)
       const secNewM = secOrigM - sDiff.m
       if (secNewD > 0 && secNewM > 0) {
         adjPb = parseFloat((secNewD / secNewM).toFixed(2))
+      } else if (secNewD <= 0) {
+        adjPb = null
       }
     }
 
@@ -349,6 +360,8 @@ export function calculateFilteredIndustryData(
       symbolCount: adjCount,
       pe: adjPe,
       pb: adjPb,
+      peCap: Math.max(0, secBasePeCap - sDiff.capPe),
+      pbCap: Math.max(0, secBasePbCap - sDiff.capPb),
       revenueYoy: null,
       lnstYoy: null,
       marketCapRatio: newMarketCap > 0 ? (adjCap / newMarketCap) * 100 : 0,

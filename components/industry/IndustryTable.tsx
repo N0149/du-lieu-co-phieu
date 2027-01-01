@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import {
@@ -11,8 +11,18 @@ import {
   ExternalLink,
   Layers,
   Download,
+  SlidersHorizontal,
+  Table2,
+  LayoutGrid,
+  EyeOff,
+  RotateCcw,
 } from 'lucide-react'
-import { formatBillionVnd, type SectorL2Item } from '@/lib/industry-types'
+import {
+  formatBillionVnd,
+  type SectorL2Item,
+  type CompactStockMetric,
+  type StockSearchItem,
+} from '@/lib/industry-types'
 import { cn } from '@/lib/utils'
 
 const SectorKqkdChart = dynamic(
@@ -23,10 +33,32 @@ const SectorKqkdChart = dynamic(
   }
 )
 
+// Ánh xạ mã ngành ICB cấp 2 -> tên ngành tương ứng trên Bộ lọc (/bo-loc?sector=...)
+const ICB_L2_TO_SCREENER_SECTOR: Record<string, string> = {
+  '8300': 'Ngân hàng',
+  '8600': 'Bất động sản',
+  '8700': 'Chứng khoán',
+  '8500': 'Bảo hiểm',
+  '1300': 'Hóa chất',
+  '5300': 'Bán lẻ',
+  '9500': 'Công nghệ thông tin',
+  '3500': 'Thực phẩm & Đồ uống',
+  '2300': 'Xây dựng & Vật liệu',
+  '0500': 'Dầu khí',
+  '7500': 'Điện & Nước',
+  '4500': 'Dược phẩm & Y tế',
+}
+
 interface IndustryTableProps {
   sectors: SectorL2Item[]
   quarterLabel?: string
   excludedSymbols?: string[]
+  focusedSector?: { code: string; seq: number } | null
+  stockMetrics?: Record<string, CompactStockMetric>
+  allStocks?: StockSearchItem[]
+  onNeedMeta?: () => void
+  isLoadingMeta?: boolean
+  onToggleExcludeStock?: (symbol: string) => void
 }
 
 type SortColumn = 'name' | 'symbolCount' | 'marketCap' | 'revenue' | 'lnst' | 'pe' | 'pb'
@@ -45,17 +77,53 @@ export function IndustryTable({
   sectors,
   quarterLabel = 'Gần Nhất',
   excludedSymbols = [],
+  focusedSector = null,
+  stockMetrics,
+  allStocks,
+  onNeedMeta,
+  isLoadingMeta = false,
+  onToggleExcludeStock,
 }: IndustryTableProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [sortCol, setSortCol] = useState<SortColumn>('marketCap')
   const [sortDir, setSortDir] = useState<SortDirection>('desc')
   const [expandedSectorCode, setExpandedSectorCode] = useState<string | null>(null)
   const [selectedL4Code, setSelectedL4Code] = useState<string | null>(null)
+  const [stockViewMode, setStockViewMode] = useState<'table' | 'chips'>('table')
+  const [showAllTableRows, setShowAllTableRows] = useState(false)
+  const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({})
 
   const excludedSet = useMemo(
     () => new Set(excludedSymbols.map((s) => s.toUpperCase().trim())),
     [excludedSymbols]
   )
+
+  const stockNameMap = useMemo(() => {
+    const map = new Map<string, string>()
+    if (allStocks) {
+      for (const s of allStocks) {
+        map.set(s.symbol.toUpperCase(), s.name)
+      }
+    }
+    return map
+  }, [allStocks])
+
+  // Khi người dùng click một lát cắt trên Biểu đồ tròn -> mở rộng ngành đó và cuộn mượt tới dòng tương ứng
+  useEffect(() => {
+    if (!focusedSector?.code) return
+    setSearchTerm('')
+    setExpandedSectorCode(focusedSector.code)
+    setSelectedL4Code(null)
+    setShowAllTableRows(false)
+    onNeedMeta?.()
+    const timer = setTimeout(() => {
+      const el = rowRefs.current[focusedSector.code]
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }, 60)
+    return () => clearTimeout(timer)
+  }, [focusedSector, onNeedMeta])
 
   // Xử lý sắp xếp khi click tiêu đề cột
   const handleSort = (col: SortColumn) => {
@@ -67,11 +135,13 @@ export function IndustryTable({
     }
   }
 
-  // Toggle drill-down (reset filter L4 khi đổi ngành)
+  // Toggle drill-down (reset filter L4 khi đổi ngành & nạp lười chỉ số từng mã)
   const toggleExpand = (code: string) => {
     setExpandedSectorCode((prev) => {
       const next = prev === code ? null : code
       setSelectedL4Code(null)
+      setShowAllTableRows(false)
+      if (next) onNeedMeta?.()
       return next
     })
   }
@@ -165,7 +235,7 @@ export function IndustryTable({
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-[#8B98A5]">
-            Bấm vào từng ngành để xem biểu đồ KQKD 35 quý, lọc theo phân nhóm con L4 và toàn bộ danh sách cổ phiếu
+            Bấm vào từng ngành để xem biểu đồ lịch sử KQKD theo quý, lọc theo phân nhóm con L4 và toàn bộ cổ phiếu đang niêm yết
           </p>
         </div>
 
@@ -298,9 +368,12 @@ export function IndustryTable({
                 return (
                   <React.Fragment key={sector.code}>
                     <tr
+                      ref={(el) => {
+                        rowRefs.current[sector.code] = el
+                      }}
                       onClick={() => toggleExpand(sector.code)}
                       className={cn(
-                        'cursor-pointer transition-colors hover:bg-white/[0.04]',
+                        'cursor-pointer transition-colors hover:bg-white/[0.04] scroll-mt-36',
                         isExpanded ? 'bg-emerald-500/[0.06]' : ''
                       )}
                     >
@@ -477,46 +550,265 @@ export function IndustryTable({
                               </div>
                             )}
 
-                            {/* Danh sách các mã cổ phiếu trong ngành */}
-                            <div>
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h4 className="text-xs font-bold text-[#8B98A5] uppercase tracking-wider">
-                                  {activeL4
-                                    ? `Cổ phiếu phân nhóm "${activeL4.name_vi}" (${displayedSymbols.length} mã)`
-                                    : `Danh sách cổ phiếu trong ngành (${displayedSymbols.length} mã)`}
-                                </h4>
-                                <span className="text-[11px] text-[#64748B]">
-                                  Bấm vào mã để xem biểu đồ & BCTC chi tiết
-                                </span>
-                              </div>
+                            {/* Danh sách các mã cổ phiếu trong ngành (Bảng chỉ số mini hoặc Chips + Liên thông Bộ lọc) */}
+                            {(() => {
+                              const sortedRows = displayedSymbols
+                                .map((sym) => {
+                                  const upper = sym.toUpperCase()
+                                  const metric = stockMetrics?.[upper]
+                                  return {
+                                    symbol: upper,
+                                    name: stockNameMap.get(upper) || '',
+                                    cap: metric?.[0] ?? null,
+                                    pe: metric?.[1] ?? null,
+                                    pb: metric?.[2] ?? null,
+                                    rev: metric?.[3] ?? null,
+                                    lnst: metric?.[4] ?? null,
+                                  }
+                                })
+                                .sort((a, b) => (b.cap ?? -1) - (a.cap ?? -1))
 
-                              <div className="mt-2.5 flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-2">
-                                {displayedSymbols.map((sym) => {
-                                  const isSymExcluded = excludedSet.has(sym.toUpperCase())
-                                  return (
-                                    <Link
-                                      key={sym}
-                                      href={`/stock/${sym.toUpperCase()}`}
-                                      prefetch={false}
-                                      className={cn(
-                                        'group inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition-all',
-                                        isSymExcluded
-                                          ? 'border-amber-500/35 bg-amber-500/10 text-amber-300/75 line-through hover:no-underline hover:text-amber-200'
-                                          : 'border-white/10 bg-[#161a23] text-[#F0F3F6] hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-400'
-                                      )}
-                                      title={
-                                        isSymExcluded
-                                          ? `${sym} đang bị loại trừ khỏi tổng hợp ngành`
-                                          : `Xem phân tích ${sym}`
-                                      }
-                                    >
-                                      <span>{sym}</span>
-                                      <ExternalLink className="size-2.5 opacity-40 transition-opacity group-hover:opacity-100" />
-                                    </Link>
-                                  )
-                                })}
-                              </div>
-                            </div>
+                              const mappedScreenerSector = !activeL4
+                                ? ICB_L2_TO_SCREENER_SECTOR[sector.code]
+                                : undefined
+                              const screenerHref = mappedScreenerSector
+                                ? `/bo-loc?sector=${encodeURIComponent(mappedScreenerSector)}`
+                                : `/bo-loc?tickers=${encodeURIComponent(
+                                    sortedRows
+                                      .slice(0, 40)
+                                      .map((r) => r.symbol)
+                                      .join(',')
+                                  )}`
+
+                              const visibleTableRows = showAllTableRows
+                                ? sortedRows
+                                : sortedRows.slice(0, 20)
+
+                              return (
+                                <div>
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 className="text-xs font-bold text-[#8B98A5] uppercase tracking-wider">
+                                      {activeL4
+                                        ? `Cổ phiếu phân nhóm "${activeL4.name_vi}" (${displayedSymbols.length} mã)`
+                                        : `Danh sách cổ phiếu trong ngành (${displayedSymbols.length} mã)`}
+                                    </h4>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      {/* Nút chuyển đổi Bảng chỉ số / Chips */}
+                                      <div className="flex rounded-lg border border-white/10 bg-[#161a23] p-0.5 text-[11px]">
+                                        <button
+                                          type="button"
+                                          onClick={() => setStockViewMode('table')}
+                                          className={cn(
+                                            'inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold transition-colors cursor-pointer',
+                                            stockViewMode === 'table'
+                                              ? 'bg-emerald-500 text-white'
+                                              : 'text-[#8B98A5] hover:text-[#F0F3F6]'
+                                          )}
+                                        >
+                                          <Table2 className="size-3" />
+                                          <span>Bảng chỉ số</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setStockViewMode('chips')}
+                                          className={cn(
+                                            'inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold transition-colors cursor-pointer',
+                                            stockViewMode === 'chips'
+                                              ? 'bg-emerald-500 text-white'
+                                              : 'text-[#8B98A5] hover:text-[#F0F3F6]'
+                                          )}
+                                        >
+                                          <LayoutGrid className="size-3" />
+                                          <span>Danh sách mã</span>
+                                        </button>
+                                      </div>
+
+                                      {/* Nút liên thông sang Bộ lọc cổ phiếu */}
+                                      <Link
+                                        href={screenerHref}
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 transition-colors"
+                                      >
+                                        <SlidersHorizontal className="size-3" />
+                                        <span>Mở trong Bộ lọc →</span>
+                                      </Link>
+                                    </div>
+                                  </div>
+
+                                  {stockViewMode === 'table' ? (
+                                    isLoadingMeta && !stockMetrics ? (
+                                      <div className="mt-2.5 space-y-1.5">
+                                        {[...Array(5)].map((_, idx) => (
+                                          <div
+                                            key={idx}
+                                            className="h-7 w-full animate-pulse rounded bg-white/5"
+                                          />
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <div className="mt-2.5 space-y-2">
+                                        <div className="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-white/8 bg-[#161a23]/80">
+                                          <table className="w-full min-w-[660px] border-collapse text-left text-xs">
+                                            <thead className="sticky top-0 z-10 bg-[#1a1f2c] text-[11px] text-[#8B98A5]">
+                                              <tr className="border-b border-white/10">
+                                                <th className="py-2 pl-3 font-medium">Mã CP</th>
+                                                <th className="px-2.5 py-2 font-medium">Doanh nghiệp</th>
+                                                <th className="px-2.5 py-2 text-right font-medium">Vốn hóa (tỷ)</th>
+                                                <th className="px-2.5 py-2 text-right font-medium">P/E</th>
+                                                <th className="px-2.5 py-2 text-right font-medium">P/B</th>
+                                                <th className="px-2.5 py-2 text-right font-medium">DT {quarterLabel}</th>
+                                                <th className="px-2.5 py-2 text-right font-medium">LNST {quarterLabel}</th>
+                                                {onToggleExcludeStock && (
+                                                  <th className="py-2 pl-2 pr-3 text-right font-medium">Loại trừ</th>
+                                                )}
+                                              </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-white/5">
+                                              {visibleTableRows.map((stk) => {
+                                                const isSymExcluded = excludedSet.has(stk.symbol)
+                                                return (
+                                                  <tr
+                                                    key={stk.symbol}
+                                                    className={cn(
+                                                      'transition-colors hover:bg-white/[0.03]',
+                                                      isSymExcluded && 'bg-amber-500/[0.05] opacity-75'
+                                                    )}
+                                                  >
+                                                    <td className="py-1.5 pl-3">
+                                                      <Link
+                                                        href={`/stock/${stk.symbol}`}
+                                                        prefetch={false}
+                                                        className={cn(
+                                                          'group inline-flex items-center gap-1 rounded px-2 py-0.5 font-bold transition-colors',
+                                                          isSymExcluded
+                                                            ? 'bg-amber-500/15 text-amber-300 line-through hover:no-underline'
+                                                            : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                                                        )}
+                                                      >
+                                                        <span>{stk.symbol}</span>
+                                                        <ExternalLink className="size-2.5 opacity-40 group-hover:opacity-100" />
+                                                      </Link>
+                                                    </td>
+                                                    <td
+                                                      className="px-2.5 py-1.5 text-[#9EACB9] max-w-[220px] truncate"
+                                                      title={stk.name || stk.symbol}
+                                                    >
+                                                      {stk.name || '—'}
+                                                    </td>
+                                                    <td className="px-2.5 py-1.5 text-right font-mono font-medium text-emerald-400">
+                                                      {stk.cap != null && stk.cap > 0
+                                                        ? Math.round(stk.cap).toLocaleString('vi-VN')
+                                                        : '—'}
+                                                    </td>
+                                                    <td className="px-2.5 py-1.5 text-right font-mono text-amber-400">
+                                                      {stk.pe != null ? stk.pe.toFixed(1) : '—'}
+                                                    </td>
+                                                    <td className="px-2.5 py-1.5 text-right font-mono text-purple-400">
+                                                      {stk.pb != null ? stk.pb.toFixed(2) : '—'}
+                                                    </td>
+                                                    <td className="px-2.5 py-1.5 text-right font-mono text-[#F0F3F6]">
+                                                      {stk.rev != null && stk.rev !== 0
+                                                        ? Math.round(stk.rev).toLocaleString('vi-VN')
+                                                        : '—'}
+                                                    </td>
+                                                    <td
+                                                      className={cn(
+                                                        'px-2.5 py-1.5 text-right font-mono font-medium',
+                                                        stk.lnst != null && stk.lnst > 0
+                                                          ? 'text-emerald-400'
+                                                          : stk.lnst != null && stk.lnst < 0
+                                                          ? 'text-rose-400'
+                                                          : 'text-[#8B98A5]'
+                                                      )}
+                                                    >
+                                                      {stk.lnst != null && stk.lnst !== 0
+                                                        ? Math.round(stk.lnst).toLocaleString('vi-VN')
+                                                        : '—'}
+                                                    </td>
+                                                    {onToggleExcludeStock && (
+                                                      <td className="py-1.5 pl-2 pr-3 text-right">
+                                                        <button
+                                                          type="button"
+                                                          onClick={() => onToggleExcludeStock(stk.symbol)}
+                                                          title={
+                                                            isSymExcluded
+                                                              ? `Khôi phục ${stk.symbol} vào tổng hợp ngành`
+                                                              : `Loại trừ ${stk.symbol} khỏi tổng hợp ngành`
+                                                          }
+                                                          className={cn(
+                                                            'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer',
+                                                            isSymExcluded
+                                                              ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                                                              : 'border border-white/10 bg-white/5 text-[#8B98A5] hover:border-amber-500/40 hover:bg-amber-500/15 hover:text-amber-300'
+                                                          )}
+                                                        >
+                                                          {isSymExcluded ? (
+                                                            <>
+                                                              <RotateCcw className="size-2.5" />
+                                                              <span>Khôi phục</span>
+                                                            </>
+                                                          ) : (
+                                                            <>
+                                                              <EyeOff className="size-2.5" />
+                                                              <span>Loại</span>
+                                                            </>
+                                                          )}
+                                                        </button>
+                                                      </td>
+                                                    )}
+                                                  </tr>
+                                                )
+                                              })}
+                                            </tbody>
+                                          </table>
+                                        </div>
+
+                                        {sortedRows.length > 20 && (
+                                          <div className="flex justify-center">
+                                            <button
+                                              type="button"
+                                              onClick={() => setShowAllTableRows((prev) => !prev)}
+                                              className="rounded-lg border border-white/10 bg-[#161a23] px-3 py-1 text-[11px] font-semibold text-[#9EACB9] hover:border-emerald-500/40 hover:text-emerald-300 transition-colors cursor-pointer"
+                                            >
+                                              {showAllTableRows
+                                                ? 'Thu gọn (Top 20 vốn hóa)'
+                                                : `Xem tất cả ${sortedRows.length} mã trong nhóm`}
+                                            </button>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )
+                                  ) : (
+                                    <div className="mt-2.5 flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-2">
+                                      {sortedRows.map((stk) => {
+                                        const isSymExcluded = excludedSet.has(stk.symbol)
+                                        return (
+                                          <Link
+                                            key={stk.symbol}
+                                            href={`/stock/${stk.symbol}`}
+                                            prefetch={false}
+                                            className={cn(
+                                              'group inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold transition-all',
+                                              isSymExcluded
+                                                ? 'border-amber-500/35 bg-amber-500/10 text-amber-300/75 line-through hover:no-underline hover:text-amber-200'
+                                                : 'border-white/10 bg-[#161a23] text-[#F0F3F6] hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-400'
+                                            )}
+                                            title={
+                                              isSymExcluded
+                                                ? `${stk.symbol} đang bị loại trừ khỏi tổng hợp ngành`
+                                                : `Xem phân tích ${stk.symbol}`
+                                            }
+                                          >
+                                            <span>{stk.symbol}</span>
+                                            <ExternalLink className="size-2.5 opacity-40 transition-opacity group-hover:opacity-100" />
+                                          </Link>
+                                        )
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })()}
                           </div>
                         </td>
                       </tr>

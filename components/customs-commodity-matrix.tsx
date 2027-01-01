@@ -31,6 +31,7 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
+  Globe2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { fmtInt, fmtNum } from '@/lib/format'
@@ -38,6 +39,7 @@ import { getStocksForCustomsCommodity } from '@/lib/tier-a-stocks'
 import { TradeBalanceChart, type TradeBalancePoint } from './TradeBalanceChart'
 import { ChartWatermark } from './ChartWatermark'
 import { ChartDownloadButton } from './ChartDownloadButton'
+import { CustomsMarketDrawer } from './CustomsMarketDrawer'
 
 export type CustomsTradeRow = {
   period_type: 'KY_1' | 'KY_2' | 'THANG' | 'QUY'
@@ -74,10 +76,10 @@ const PALETTE = [
 
 type TradeType = 'EXPORT' | 'IMPORT' | 'BALANCE'
 type PeriodType = 'THANG' | 'KY' | 'QUY'
-type ValueDisplayType = 'value' | 'quantity' | 'mom' | 'yoy'
+type ValueDisplayType = 'value' | 'quantity' | 'unit_price' | 'mom' | 'yoy'
 type ChartType = 'line' | 'bar'
-type ChartMode = 'value' | 'pct'
-type DatasetCategory = 'main' | 'fdi' | 'ALL'
+type ChartMode = 'value' | 'quantity' | 'unit_price' | 'pct'
+type DatasetCategory = 'main' | 'fdi'
 type ChartView = 'commodity' | 'balance'
 
 interface PivotCell {
@@ -86,6 +88,8 @@ interface PivotCell {
   balanceValue: number | null
   exportQty: number | null
   importQty: number | null
+  exportUnitPrice: number | null
+  importUnitPrice: number | null
   unit: string | null
   exportMoM: number | null
   importMoM: number | null
@@ -129,7 +133,7 @@ export function CustomsCommodityMatrix({
   rows: CustomsTradeRow[]
   tradeBalanceData?: TradeBalancePoint[]
   initialSearch?: string
-  onSwitchToTierA?: () => void
+  onSwitchToTierA?: (commodityName?: string) => void
 }) {
   // Bộ lọc chính: Mặc định lọc sẵn Cán cân xuất nhập khẩu
   const [tradeType, setTradeType] = useState<TradeType>('BALANCE')
@@ -143,6 +147,7 @@ export function CustomsCommodityMatrix({
   useEffect(() => {
     if (initialSearch) {
       setSearch(initialSearch)
+      setPage(1)
     }
   }, [initialSearch])
 
@@ -156,6 +161,7 @@ export function CustomsCommodityMatrix({
   const [selectedCommodities, setSelectedCommodities] = useState<string[]>([
     'Hàng dệt, may',
   ])
+  const [marketDrawerCommodity, setMarketDrawerCommodity] = useState<string | null>(null)
 
 
   // Phân trang bảng ma trận
@@ -230,7 +236,7 @@ export function CustomsCommodityMatrix({
       if (r.dim_kind && r.dim_kind !== 'commodity') continue
 
       const dsCat = r.dataset_category ?? 'main'
-      if (datasetCategory !== 'ALL' && dsCat !== datasetCategory) continue
+      if (dsCat !== datasetCategory) continue
 
       const name = r.name?.trim()
       if (!name) continue
@@ -461,6 +467,8 @@ export function CustomsCommodityMatrix({
           balanceValue: null,
           exportQty: null,
           importQty: null,
+          exportUnitPrice: null,
+          importUnitPrice: null,
           unit: r.unit ?? null,
           exportMoM: null,
           importMoM: null,
@@ -479,11 +487,19 @@ export function CustomsCommodityMatrix({
         if (cell.exportValue == null || isMain) {
           cell.exportValue = r.value_usd ?? null
           cell.exportQty = r.quantity ?? null
+          cell.exportUnitPrice =
+            r.value_usd != null && r.quantity != null && r.quantity > 0
+              ? r.value_usd / r.quantity
+              : null
         }
       } else if (r.trade_type === 'IMPORT') {
         if (cell.importValue == null || isMain) {
           cell.importValue = r.value_usd ?? null
           cell.importQty = r.quantity ?? null
+          cell.importUnitPrice =
+            r.value_usd != null && r.quantity != null && r.quantity > 0
+              ? r.value_usd / r.quantity
+              : null
         }
       }
 
@@ -670,6 +686,14 @@ export function CustomsCommodityMatrix({
     return map
   }, [selectedCommodities])
 
+  const commodityUnitMap = useMemo(() => {
+    const map = new Map<string, string | null>()
+    for (const r of pivotData) {
+      map.set(r.name, r.unit)
+    }
+    return map
+  }, [pivotData])
+
   // Danh sách các năm có trong dữ liệu (sắp xếp giảm dần)
   const availableYears = useMemo(() => {
     const yrs = new Set<string>()
@@ -744,26 +768,47 @@ export function CustomsCommodityMatrix({
       for (const name of selectedCommodities) {
         const row = pivotData.find((r) => r.name === name)
         const cell = row?.values[col.key]
-        const rawVal =
-          tradeType === 'EXPORT'
-            ? cell?.exportValue
-            : tradeType === 'IMPORT'
-              ? cell?.importValue
-              : cell?.balanceValue
 
-        if (rawVal != null) {
-          if (chartMode === 'pct') {
-            const base = baseValues[name]
-            if (base && base !== 0) {
-              pt[name] = Number((((rawVal - base) / Math.abs(base)) * 100).toFixed(1))
+        if (chartMode === 'quantity') {
+          const qtyVal =
+            tradeType === 'EXPORT'
+              ? cell?.exportQty
+              : tradeType === 'IMPORT'
+                ? cell?.importQty
+                : cell?.exportQty != null || cell?.importQty != null
+                  ? (cell?.exportQty ?? 0) - (cell?.importQty ?? 0)
+                  : null
+          pt[name] = qtyVal != null ? Math.round(qtyVal) : null
+        } else if (chartMode === 'unit_price') {
+          const upVal =
+            tradeType === 'EXPORT'
+              ? cell?.exportUnitPrice
+              : tradeType === 'IMPORT'
+                ? cell?.importUnitPrice
+                : cell?.exportUnitPrice ?? cell?.importUnitPrice ?? null
+          pt[name] = upVal != null && Number.isFinite(upVal) ? Number(upVal.toFixed(1)) : null
+        } else {
+          const rawVal =
+            tradeType === 'EXPORT'
+              ? cell?.exportValue
+              : tradeType === 'IMPORT'
+                ? cell?.importValue
+                : cell?.balanceValue
+
+          if (rawVal != null) {
+            if (chartMode === 'pct') {
+              const base = baseValues[name]
+              if (base && base !== 0) {
+                pt[name] = Number((((rawVal - base) / Math.abs(base)) * 100).toFixed(1))
+              } else {
+                pt[name] = 0
+              }
             } else {
-              pt[name] = 0
+              pt[name] = Number((rawVal / 1e6).toFixed(1))
             }
           } else {
-            pt[name] = Number((rawVal / 1e6).toFixed(1))
+            pt[name] = null
           }
-        } else {
-          pt[name] = null
         }
       }
 
@@ -854,6 +899,14 @@ export function CustomsCommodityMatrix({
                   ? (cell.exportQty ?? 0) - (cell.importQty ?? 0)
                   : null
           rowCells.push(qty != null ? String(qty) : '')
+        } else if (valueType === 'unit_price') {
+          const up =
+            tradeType === 'EXPORT'
+              ? cell.exportUnitPrice
+              : tradeType === 'IMPORT'
+                ? cell.importUnitPrice
+                : cell.exportUnitPrice ?? cell.importUnitPrice ?? null
+          rowCells.push(up != null ? up.toFixed(1) : '')
         } else if (valueType === 'mom') {
           const mom =
             tradeType === 'EXPORT'
@@ -888,12 +941,13 @@ export function CustomsCommodityMatrix({
     URL.revokeObjectURL(url)
   }, [filteredRows, displayColumns, tradeType, valueType])
 
-  // Phân trang
+  // Phân trang (clamp safePage tránh trang trống khi bộ lọc co lại)
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize))
+  const safePage = Math.min(page, totalPages)
   const paginatedRows = useMemo(() => {
-    const start = (page - 1) * pageSize
+    const start = (safePage - 1) * pageSize
     return filteredRows.slice(start, start + pageSize)
-  }, [filteredRows, page, pageSize])
+  }, [filteredRows, safePage, pageSize])
 
   // Tiêu đề bảng hiện tại
   const tableTitle = useMemo(() => {
@@ -907,10 +961,12 @@ export function CustomsCommodityMatrix({
       valueType === 'value'
         ? '(TRIỆU USD)'
         : valueType === 'quantity'
-          ? '(LƯỢNG)'
-          : valueType === 'yoy'
-            ? '(TĂNG TRƯỞNG YoY %)'
-            : '(TĂNG TRƯỞNG MoM %)'
+          ? '(SẢN LƯỢNG)'
+          : valueType === 'unit_price'
+            ? '(ĐƠN GIÁ BQ · USD/ĐVT)'
+            : valueType === 'yoy'
+              ? '(TĂNG TRƯỞNG YoY %)'
+              : '(TĂNG TRƯỞNG MoM %)'
     return `${typeStr} THEO MẶT HÀNG ${unitStr}`
   }, [tradeType, valueType])
 
@@ -1084,7 +1140,15 @@ export function CustomsCommodityMatrix({
                     </h3>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    ({chartMode === 'value' ? 'Trị giá Triệu USD' : '% Biến động'} · Khung {periodType === 'THANG' ? 'Tháng' : periodType === 'QUY' ? 'Quý' : 'Kỳ 15 ngày'})
+                    (
+                    {chartMode === 'value'
+                      ? 'Trị giá Triệu USD'
+                      : chartMode === 'quantity'
+                        ? 'Sản lượng theo ĐVT'
+                        : chartMode === 'unit_price'
+                          ? 'Đơn giá bình quân (USD/ĐVT)'
+                          : '% Biến động'}{' '}
+                    · Khung {periodType === 'THANG' ? 'Tháng' : periodType === 'QUY' ? 'Quý' : 'Kỳ 15 ngày'})
                   </span>
                 </div>
 
@@ -1120,13 +1184,13 @@ export function CustomsCommodityMatrix({
                     </button>
                   </div>
 
-                  {/* Nút chuyển Giá trị ($) / % Biến động */}
+                  {/* Nút chuyển Giá trị ($) / Sản lượng / Đơn giá / % Biến động */}
                   <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
                     <button
                       type="button"
                       onClick={() => setChartMode('value')}
                       className={cn(
-                        'rounded-md px-2.5 py-1 font-medium transition-colors',
+                        'rounded-md px-2 py-1 font-medium transition-colors cursor-pointer',
                         chartMode === 'value'
                           ? 'bg-background text-foreground shadow-xs font-semibold'
                           : 'text-muted-foreground hover:text-foreground',
@@ -1137,18 +1201,56 @@ export function CustomsCommodityMatrix({
                     </button>
                     <button
                       type="button"
+                      onClick={() => setChartMode('quantity')}
+                      className={cn(
+                        'rounded-md px-2 py-1 font-medium transition-colors cursor-pointer',
+                        chartMode === 'quantity'
+                          ? 'bg-background text-foreground shadow-xs font-semibold'
+                          : 'text-muted-foreground hover:text-foreground',
+                      )}
+                      title="Sản lượng xuất/nhập khẩu theo ĐVT (Tấn, Chiếc...)"
+                    >
+                      Sản lượng
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChartMode('unit_price')}
+                      className={cn(
+                        'rounded-md px-2 py-1 font-medium transition-colors cursor-pointer',
+                        chartMode === 'unit_price'
+                          ? 'bg-background text-amber-400 shadow-xs font-semibold'
+                          : 'text-muted-foreground hover:text-foreground',
+                      )}
+                      title="Đơn giá xuất/nhập khẩu bình quân = Trị giá / Sản lượng (USD/ĐVT)"
+                    >
+                      Đơn giá
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setChartMode('pct')}
                       className={cn(
-                        'rounded-md px-2.5 py-1 font-medium transition-colors',
+                        'rounded-md px-2 py-1 font-medium transition-colors cursor-pointer',
                         chartMode === 'pct'
                           ? 'bg-background text-foreground shadow-xs font-semibold'
                           : 'text-muted-foreground hover:text-foreground',
                       )}
-                      title="% Biến động"
+                      title="% Biến động so với đầu kỳ"
                     >
                       %
                     </button>
                   </div>
+
+                  {selectedCommodities.length === 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setMarketDrawerCommodity(selectedCommodities[0])}
+                      className="inline-flex h-7.5 items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 text-xs font-semibold text-sky-400 transition-colors hover:bg-sky-500/20 cursor-pointer"
+                      title="Xem phân bổ thị trường (Mỹ, EU, Trung Quốc, Nhật, Hàn...) của mặt hàng đang chọn"
+                    >
+                      <Globe2 className="size-3.5" />
+                      <span>Thị trường</span>
+                    </button>
+                  )}
 
                   {/* Lọc khung thời gian biểu đồ (Chuẩn WiData: 3Y, 1Y, 6M, YTD, 2Y, 5Y, Tất cả) */}
                   <div className="flex flex-wrap items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
@@ -1203,7 +1305,7 @@ export function CustomsCommodityMatrix({
                           ? `${tradeType === 'EXPORT' ? 'Xuất khẩu' : tradeType === 'IMPORT' ? 'Nhập khẩu' : 'Cán cân'} ${selectedCommodities[0]}`
                           : `So sánh ${selectedCommodities.length} mặt hàng ${tradeType === 'EXPORT' ? 'Xuất khẩu' : tradeType === 'IMPORT' ? 'Nhập khẩu' : 'Cán cân'}`
                       }
-                      subtitle={`Nguồn: Tổng cục Hải quan · ${chartMode === 'value' ? 'Triệu USD' : '% Biến động'} · Khung ${periodType === 'THANG' ? 'Tháng' : periodType === 'QUY' ? 'Quý' : 'Kỳ 15 ngày'}`}
+                      subtitle={`Nguồn: Tổng cục Hải quan · ${chartMode === 'value' ? 'Triệu USD' : chartMode === 'quantity' ? 'Sản lượng' : chartMode === 'unit_price' ? 'Đơn giá BQ (USD/ĐVT)' : '% Biến động'} · Khung ${periodType === 'THANG' ? 'Tháng' : periodType === 'QUY' ? 'Quý' : 'Kỳ 15 ngày'}`}
                       fileName={`xnk-mat-hang-${periodType.toLowerCase()}-${new Date().toISOString().slice(0, 10)}`}
                       size="xs"
                     />
@@ -1264,7 +1366,7 @@ export function CustomsCommodityMatrix({
                           tick={{ fontSize: 11 }}
                         />
                         <Tooltip
-                          content={<MatrixChartTooltip chartMode={chartMode} colorMap={commodityColorMap} />}
+                          content={<MatrixChartTooltip chartMode={chartMode} colorMap={commodityColorMap} unitMap={commodityUnitMap} />}
                           cursor={{ fill: 'currentColor', opacity: 0.05 }}
                         />
                         <ReferenceLine y={0} stroke="currentColor" strokeOpacity={0.25} />
@@ -1315,7 +1417,7 @@ export function CustomsCommodityMatrix({
                           tick={{ fontSize: 11 }}
                         />
                         <Tooltip
-                          content={<MatrixChartTooltip chartMode={chartMode} colorMap={commodityColorMap} />}
+                          content={<MatrixChartTooltip chartMode={chartMode} colorMap={commodityColorMap} unitMap={commodityUnitMap} />}
                           cursor={{ stroke: 'currentColor', strokeDasharray: '3 3', opacity: 0.3 }}
                         />
                         <ReferenceLine y={0} stroke="currentColor" strokeOpacity={0.25} />
@@ -1353,7 +1455,7 @@ export function CustomsCommodityMatrix({
                           tick={{ fontSize: 11 }}
                         />
                         <Tooltip
-                          content={<MatrixChartTooltip chartMode={chartMode} colorMap={commodityColorMap} />}
+                          content={<MatrixChartTooltip chartMode={chartMode} colorMap={commodityColorMap} unitMap={commodityUnitMap} />}
                           cursor={{ stroke: 'currentColor', strokeDasharray: '3 3', opacity: 0.3 }}
                         />
                         <ReferenceLine y={0} stroke="currentColor" strokeOpacity={0.25} />
@@ -1385,6 +1487,22 @@ export function CustomsCommodityMatrix({
                       </div>
                     </div>
                   )}
+
+                  {selectedCommodities.length > 0 &&
+                    (chartMode === 'quantity' || chartMode === 'unit_price') &&
+                    !chartData.some((pt) => selectedCommodities.some((n) => pt[n] != null)) && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <div className="max-w-md rounded-xl border border-dashed border-amber-500/40 bg-background/92 px-4 py-3 text-center shadow-xs backdrop-blur-xs">
+                          <p className="text-xs font-semibold text-amber-400">
+                            Mặt hàng đang chọn không báo cáo sản lượng theo ĐVT
+                          </p>
+                          <p className="mt-1 text-[11px] text-muted-foreground">
+                            TCHQ chỉ công bố sản lượng (Tấn/Chiếc) cho các nhóm hàng hóa cơ bản như{' '}
+                            <b className="text-foreground">Sắt thép, Phân bón, Cao su, Gạo, Cà phê, Xơ sợi, Xi măng, Dầu thô…</b>
+                          </p>
+                        </div>
+                      </div>
+                    )}
                 </div>
               )}
 
@@ -1515,10 +1633,11 @@ export function CustomsCommodityMatrix({
                 onChange={(e) => setValueType(e.target.value as ValueDisplayType)}
                 className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground outline-none focus:border-ring"
               >
-                <option value="value">Value (Triệu USD)</option>
+                <option value="value">Trị giá (Triệu USD)</option>
+                <option value="quantity">Sản lượng (ĐVT)</option>
+                <option value="unit_price">Đơn giá BQ (USD/ĐVT)</option>
                 <option value="mom">Tăng trưởng MoM (%)</option>
                 <option value="yoy">Tăng trưởng cùng kỳ YoY (%)</option>
-                <option value="quantity">Lượng (ĐVT)</option>
               </select>
             </div>
 
@@ -1553,7 +1672,6 @@ export function CustomsCommodityMatrix({
             >
               <option value="main">Tổng thể (Mặt hàng)</option>
               <option value="fdi">Khối FDI</option>
-              <option value="ALL">Tất cả phân loại</option>
             </select>
           </div>
         </div>
@@ -1838,24 +1956,37 @@ export function CustomsCommodityMatrix({
                             />
                           )}
                           <span className="truncate" title={row.name}>{row.name}</span>
-                          {(() => {
-                            const matched = getStocksForCustomsCommodity(row.name)
-                            if (matched.length === 0) return null
-                            return (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  onSwitchToTierA?.()
-                                }}
-                                className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/20"
-                                title={`Có ${matched.length} mã niêm yết liên quan: ${matched.map((s) => s.ticker).join(', ')}. Bấm để xem phân loại.`}
-                              >
-                                <Building2 className="size-2.5" />
-                                <span>{matched.length} mã</span>
-                              </button>
-                            )
-                          })()}
+                          <div className="ml-auto flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setMarketDrawerCommodity(row.name)
+                              }}
+                              className="inline-flex items-center justify-center rounded border border-sky-500/20 bg-sky-500/10 p-1 text-sky-400 opacity-75 transition-all hover:opacity-100 hover:bg-sky-500/20 cursor-pointer"
+                              title={`Xem phân bổ thị trường (Mỹ, EU, Trung Quốc, Nhật...) của ${row.name}`}
+                            >
+                              <Globe2 className="size-3" />
+                            </button>
+                            {(() => {
+                              const matched = getStocksForCustomsCommodity(row.name)
+                              if (matched.length === 0) return null
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    onSwitchToTierA?.(row.name)
+                                  }}
+                                  className="inline-flex shrink-0 items-center gap-0.5 rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/20 cursor-pointer"
+                                  title={`Có ${matched.length} mã niêm yết liên quan: ${matched.map((s) => s.ticker).join(', ')}. Bấm để xem phân loại.`}
+                                >
+                                  <Building2 className="size-2.5" />
+                                  <span>{matched.length} mã</span>
+                                </button>
+                              )
+                            })()}
+                          </div>
                         </div>
                       </td>
 
@@ -1897,31 +2028,31 @@ export function CustomsCommodityMatrix({
         {filteredRows.length > pageSize && (
           <div className="flex flex-col gap-2 border-t border-border bg-card px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <span>
-              Hiển thị {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredRows.length)} trên{' '}
+              Hiển thị {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filteredRows.length)} trên{' '}
               {filteredRows.length} mặt hàng
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+                disabled={safePage === 1}
                 className={cn(
                   'rounded-md border border-border px-2.5 py-1 font-medium transition-colors hover:text-foreground',
-                  page === 1 && 'cursor-not-allowed opacity-40',
+                  safePage === 1 && 'cursor-not-allowed opacity-40',
                 )}
               >
                 ← Trước
               </button>
               <span className="font-medium text-foreground">
-                Trang {page}/{totalPages}
+                Trang {safePage}/{totalPages}
               </span>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
+                disabled={safePage === totalPages}
                 className={cn(
                   'rounded-md border border-border px-2.5 py-1 font-medium transition-colors hover:text-foreground',
-                  page === totalPages && 'cursor-not-allowed opacity-40',
+                  safePage === totalPages && 'cursor-not-allowed opacity-40',
                 )}
               >
                 Sau →
@@ -1930,6 +2061,13 @@ export function CustomsCommodityMatrix({
           </div>
         )}
       </div>
+
+      {/* Modal Phân bổ Thị trường / Quốc gia theo Mặt hàng */}
+      <CustomsMarketDrawer
+        commodity={marketDrawerCommodity}
+        initialTradeType={tradeType === 'IMPORT' ? 'IMPORT' : 'EXPORT'}
+        onClose={() => setMarketDrawerCommodity(null)}
+      />
     </div>
   )
 }
@@ -1992,6 +2130,24 @@ function CellDisplay({
     )
   }
 
+  if (valueType === 'unit_price') {
+    const up =
+      tradeType === 'EXPORT'
+        ? cell.exportUnitPrice
+        : tradeType === 'IMPORT'
+          ? cell.importUnitPrice
+          : cell.exportUnitPrice ?? cell.importUnitPrice ?? null
+    if (up == null || !Number.isFinite(up)) return <span className="text-muted-foreground/50">—</span>
+    return (
+      <span
+        className="text-amber-300 font-medium"
+        title={`Đơn giá bình quân: $${fmtNum(up, 2)} / ${cell.unit || 'ĐVT'}`}
+      >
+        ${fmtNum(up, up >= 100 ? 0 : 1)}
+      </span>
+    )
+  }
+
   if (valueType === 'mom') {
     const mom =
       tradeType === 'EXPORT'
@@ -2003,8 +2159,11 @@ function CellDisplay({
     if (mom == null) return <span className="text-muted-foreground/50">—</span>
 
     const isUp = mom >= 0
+    const isExtreme = Math.abs(mom) > 999
+    const labelText = isExtreme ? (isUp ? '>999%' : '<-999%') : `${isUp ? '+' : ''}${mom.toFixed(1)}%`
     return (
       <span
+        title={isExtreme ? `Biến động thực: ${isUp ? '+' : ''}${mom.toFixed(1)}% (nền kỳ trước nhỏ hoặc đổi dấu)` : undefined}
         className={cn(
           'inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[11px] font-medium',
           isUp
@@ -2012,8 +2171,7 @@ function CellDisplay({
             : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
         )}
       >
-        {isUp ? '+' : ''}
-        {mom.toFixed(1)}%
+        {labelText}
       </span>
     )
   }
@@ -2029,8 +2187,11 @@ function CellDisplay({
     if (yoy == null) return <span className="text-muted-foreground/50">—</span>
 
     const isUp = yoy >= 0
+    const isExtreme = Math.abs(yoy) > 999
+    const labelText = isExtreme ? (isUp ? '>999%' : '<-999%') : `${isUp ? '+' : ''}${yoy.toFixed(1)}%`
     return (
       <span
+        title={isExtreme ? `Biến động thực: ${isUp ? '+' : ''}${yoy.toFixed(1)}% (nền cùng kỳ nhỏ hoặc đổi dấu)` : undefined}
         className={cn(
           'inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[11px] font-medium',
           isUp
@@ -2038,8 +2199,7 @@ function CellDisplay({
             : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
         )}
       >
-        {isUp ? '+' : ''}
-        {yoy.toFixed(1)}%
+        {labelText}
       </span>
     )
   }
@@ -2054,12 +2214,14 @@ function MatrixChartTooltip({
   label,
   chartMode,
   colorMap,
+  unitMap,
 }: {
   active?: boolean
   payload?: any[]
   label?: string
   chartMode: ChartMode
   colorMap: Map<string, string>
+  unitMap: Map<string, string | null>
 }) {
   if (!active || !payload || payload.length === 0) return null
 
@@ -2074,10 +2236,15 @@ function MatrixChartTooltip({
         {payload.map((entry) => {
           if (entry.value == null) return null
           const color = colorMap.get(entry.name) ?? entry.color ?? entry.fill
+          const unit = unitMap.get(entry.name) || 'ĐVT'
           const formattedVal =
             chartMode === 'pct'
               ? `${entry.value >= 0 ? '+' : ''}${entry.value}%`
-              : `${fmtNum(entry.value, 1)} triệu USD`
+              : chartMode === 'quantity'
+                ? `${fmtInt(entry.value)} ${unit}`
+                : chartMode === 'unit_price'
+                  ? `$${fmtNum(entry.value, 1)} / ${unit}`
+                  : `${fmtNum(entry.value, 1)} triệu USD`
 
           return (
             <div key={entry.name} className="flex items-center justify-between gap-4">

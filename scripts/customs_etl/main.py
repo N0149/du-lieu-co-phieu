@@ -276,6 +276,26 @@ def do_export_json(args: argparse.Namespace) -> None:
         rows = rows[: args.limit]
         matrix_rows = matrix_rows[: args.limit]
 
+    # Khử trùng lặp dòng theo (period_type, period_date, trade_type, dataset_category, name):
+    # Ưu tiên CHINH_THUC > SO_BO; nếu cùng trạng thái giữ dòng có value_usd lớn hơn
+    # (tránh trùng file PDF tiền tố và dòng con trùng tên dòng cha như Gỗ và sản phẩm gỗ).
+    dedup_rows: dict[tuple, parser_mod.ParsedRow] = {}
+    for r in rows:
+        key = (r.period_type, r.period_date.isoformat(), r.trade_type, r.dataset_category, (r.name or "").strip())
+        prev = dedup_rows.get(key)
+        if prev is None:
+            dedup_rows[key] = r
+        else:
+            cur_off = r.status == "CHINH_THUC"
+            prev_off = prev.status == "CHINH_THUC"
+            if cur_off and not prev_off:
+                dedup_rows[key] = r
+            elif cur_off == prev_off and (r.value_usd or -1) > (prev.value_usd or -1):
+                dedup_rows[key] = r
+    if len(dedup_rows) < len(rows):
+        log.info("Đã khử trùng lặp %d dòng thừa (%d → %d dòng sạch).", len(rows) - len(dedup_rows), len(rows), len(dedup_rows))
+    rows = list(dedup_rows.values())
+
     clean_rows = [{k: v for k, v in r.to_dict().items() if v is not None} for r in rows]
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -290,19 +310,25 @@ def do_export_json(args: argparse.Namespace) -> None:
     tb_path = out_path.parent / "customs_trade_balance.json"
     tb_path.write_text(json.dumps(payload["trade_balance"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    # 2. Xuất file Commodity snapshot (~7.4 MB raw / 495 KB gzip) phục vụ Ma trận XNK & 57 mã Tier A
+    # 2. Xuất file Commodity snapshot phục vụ Ma trận XNK, Flat List & 61 mã Tier A
     commodity_rows = [
         {
-            "period_type": r["period_type"],
-            "period_date": r["period_date"],
-            "trade_type": r["trade_type"],
-            "name": r["name"],
-            "unit": r.get("unit"),
-            "quantity": r.get("quantity"),
-            "value_usd": r.get("value_usd"),
-            "code": r.get("code"),
-            "category": r.get("category"),
-            "dataset_category": r.get("dataset_category", "main"),
+            k: v
+            for k, v in {
+                "period_type": r["period_type"],
+                "period_date": r["period_date"],
+                "trade_type": r["trade_type"],
+                "status": r.get("status"),
+                "name": r["name"],
+                "unit": r.get("unit"),
+                "quantity": r.get("quantity"),
+                "value_usd": r.get("value_usd"),
+                "value_acc": r.get("value_acc"),
+                "code": r.get("code"),
+                "category": r.get("category"),
+                "dataset_category": r.get("dataset_category", "main"),
+            }.items()
+            if v is not None
         }
         for r in clean_rows
         if r.get("dim_kind") in (None, "commodity")
@@ -322,6 +348,7 @@ def do_export_json(args: argparse.Namespace) -> None:
             "matrix_rows": [{k: v for k, v in r.to_dict().items() if v is not None} for r in matrix_rows],
         }
         matrix_path.write_text(json.dumps(matrix_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        _write_market_breakdown_json(matrix_rows, out_path.parent / "customs_market_breakdown.json", payload["generated_at"], log)
 
     log.info(
         "Đã xuất %d dòng (trong đó %d dòng mặt hàng) + %d kỳ cán cân → %s (%s dòng ma trận tách riêng)",
@@ -333,6 +360,105 @@ def do_export_json(args: argparse.Namespace) -> None:
     )
     print_summary(rows, matrix_rows)
 
+
+
+def _write_market_breakdown_json(
+    matrix_rows: list,
+    dest_path: Path,
+    generated_at: str,
+    log: logging.Logger,
+    keep_months: int = 26,
+) -> None:
+    """Xuất file gọn `customs_market_breakdown.json` (Mặt hàng × Quốc gia cho 26 tháng gần nhất)."""
+    import json
+    from collections import defaultdict
+
+    all_months = sorted({r.period_date.isoformat()[:7] for r in matrix_rows if r.country})
+    target_months = set(all_months[-keep_months:]) if len(all_months) > keep_months else set(all_months)
+
+    # Nested: commodity -> trade_type -> YYYY-MM -> country -> {v, acc, iso}
+    nested: dict[str, dict[str, dict[str, dict[str, dict]]]] = defaultdict(
+        lambda: defaultdict(lambda: defaultdict(dict))
+    )
+    for r in matrix_rows:
+        if not r.country or not r.name or r.value_usd is None:
+            continue
+        ym = r.period_date.isoformat()[:7]
+        if ym not in target_months:
+            continue
+        bucket = nested[r.name][r.trade_type][ym]
+        prev = bucket.get(r.country)
+        if prev is None or (r.value_usd or 0) > (prev.get("v") or 0):
+            entry: dict = {"c": r.country, "v": round(r.value_usd, 2)}
+            if r.iso_code:
+                entry["iso"] = r.iso_code
+            if r.value_acc is not None:
+                entry["acc"] = round(r.value_acc, 2)
+            bucket[r.country] = entry
+
+    commodities_out: dict[str, dict[str, dict[str, list[dict]]]] = {}
+    for comm, flows in sorted(nested.items()):
+        commodities_out[comm] = {}
+        for flow, months_map in flows.items():
+            commodities_out[comm][flow] = {}
+            for ym, ctry_map in sorted(months_map.items()):
+                ranked = sorted(ctry_map.values(), key=lambda x: x["v"], reverse=True)[:25]
+                commodities_out[comm][flow][ym] = ranked
+
+    out_payload = {
+        "generated_at": generated_at,
+        "months": sorted(target_months),
+        "commodities": commodities_out,
+    }
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    dest_path.write_text(json.dumps(out_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log.info(
+        "Đã xuất market breakdown (%d mặt hàng, %d tháng gần nhất) → %s (%.2f MB)",
+        len(commodities_out),
+        len(target_months),
+        dest_path,
+        dest_path.stat().st_size / (1024 * 1024),
+    )
+
+
+def do_export_markets(args: argparse.Namespace) -> None:
+    """Chỉ parse các file *chitiet.pdf gần đây (26 tháng) và xuất customs_market_breakdown.json nhanh."""
+    import parser as parser_mod  # noqa: PLC0415
+
+    log = logging.getLogger("customs_etl.main")
+    commodity_map, country_map = parser_mod.load_all_mappings()
+    data_dir = Path(args.data_dir)
+    matrix_files = sorted(
+        p for p in data_dir.rglob("*.pdf")
+        if p.is_file() and parser_mod.detect_dataset_category(p.name) == "matrix"
+    )
+    # Chỉ lấy các file từ (năm hiện tại - 2) trở về sau để đủ 26 tháng & YoY
+    min_year = max(2020, date.today().year - 3)
+    recent_files = []
+    for p in matrix_files:
+        try:
+            _pt, pdate = parser_mod.parse_period(p)
+            if pdate.year >= min_year:
+                recent_files.append(p)
+        except Exception:
+            continue
+
+    log.info("Parse nhanh %d file chi tiết thị trường (từ %d)...", len(recent_files), min_year)
+    matrix_rows = []
+    for p in recent_files:
+        try:
+            rows, _ = parser_mod.parse_file(p, commodity_map, country_map, include_matrix=True)
+            matrix_rows.extend(rows)
+        except Exception as exc:
+            log.error("Lỗi parse %s: %s", p.name, exc)
+
+    out_dir = Path(args.out_json).parent
+    _write_market_breakdown_json(
+        matrix_rows,
+        out_dir / "customs_market_breakdown.json",
+        datetime.now(timezone.utc).isoformat(),
+        log,
+    )
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
@@ -350,6 +476,7 @@ def build_parser() -> argparse.ArgumentParser:
     actions.add_argument("--parse-only", action="store_true", help="Chỉ parse, in thống kê (không nạp DB)")
     actions.add_argument("--list-files", action="store_true", help="Liệt kê file dữ liệu đã tải")
     actions.add_argument("--export-json", action="store_true", help="Parse và xuất snapshot JSON (không nạp DB)")
+    actions.add_argument("--export-markets", action="store_true", help="Chỉ xuất nhanh customs_market_breakdown.json (Mặt hàng × Quốc gia)")
 
     opts = p.add_argument_group("tùy chọn")
     opts.add_argument("--from-year", type=int, default=None, help="Năm bắt đầu backfill (mặc định 2018)")
@@ -384,7 +511,7 @@ def main(argv: list[str] | None = None) -> int:
     # Hiển thị cảnh báo khi chạy không có hành động nào
     no_action = not (
         args.crawl or args.parse_and_load or args.all
-        or args.parse_only or args.list_files or args.export_json
+        or args.parse_only or args.list_files or args.export_json or args.export_markets
     )
     if no_action:
         args.list_files = True
@@ -403,6 +530,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.export_json:
         do_export_json(args)
+
+    if args.export_markets:
+        do_export_markets(args)
 
     log.info("Pipeline hoàn tất.")
     return 0

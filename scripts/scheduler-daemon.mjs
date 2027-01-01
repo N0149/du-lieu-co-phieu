@@ -44,13 +44,19 @@ let lastRunReports2000 = "";
 let lastRunFunds2100 = "";
 let lastRunShareholdersMonth = "";
 let lastRunPowerDataDate0730 = "";
+let lastRunPowerDataDate1330 = "";
+let lastRunPowerDataDate2100 = "";
 let lastRunCommodities0630 = "";
 let lastRunCommodities1535 = "";
 let lastRunDividendDaily = "";
+let lastRunForeignFlowDaily = "";
+let lastRunPePbDaily = "";
+let lastRunIndustryDaily = "";
 let lastRunPePbWeek = "";
 let lastRunCtckQuarter = "";
 let lastRunIndustryWeek = "";
 let lastRunMacroWeek = "";
+let lastRunMacroMonthly = "";
 let lastRunSeafoodWeek = "";
 
 function getVnNowParts() {
@@ -183,10 +189,18 @@ function checkAndRunSchedule() {
     runCommand("node scripts/sync-commodities.mjs", "BẢNG GIÁ 52 HÀNG HÓA TOÀN CẦU — CHỐT PHIÊN TRUNG QUỐC (15:35 CHIỀU)");
   }
 
-  // 0. Dữ liệu Ngành Điện NSMO & Hồ chứa EAV: 07:30 sáng hàng ngày
+  // 0. Dữ liệu Ngành Điện NSMO, Hồ chứa EAV & NOAA ENSO: 3 lượt/ngày (07:30 sáng chốt T-1, 13:30 bắt Solar Valley, 21:00 chốt SMP đỉnh tối)
   if (hours === 7 && minutes === 30 && lastRunPowerDataDate0730 !== dateStr) {
     lastRunPowerDataDate0730 = dateStr;
-    runCommand(`${PYTHON_CMD} scripts/sync_nganh_dien_offline.py`, "NGÀNH ĐIỆN NSMO & HỒ CHỨA EAV (07:30 SÁNG)");
+    runCommand(`${PYTHON_CMD} scripts/sync_nganh_dien_offline.py`, "NGÀNH ĐIỆN NSMO, EAV & ENSO (07:30 SÁNG)");
+  }
+  if (hours === 13 && minutes === 30 && lastRunPowerDataDate1330 !== dateStr) {
+    lastRunPowerDataDate1330 = dateStr;
+    runCommand(`${PYTHON_CMD} scripts/sync_nganh_dien_offline.py`, "NGÀNH ĐIỆN NSMO SMP SOLAR VALLEY (13:30 CHIỀU)");
+  }
+  if (hours === 21 && minutes === 0 && lastRunPowerDataDate2100 !== dateStr) {
+    lastRunPowerDataDate2100 = dateStr;
+    runCommand(`${PYTHON_CMD} scripts/sync_nganh_dien_offline.py`, "NGÀNH ĐIỆN NSMO CHỐT SMP ĐỈNH TỐI (21:00 TỐI)");
   }
 
   // 1. Giao dịch nội bộ Lần 1: 12:06 trưa hàng ngày (Đón đầu phiên chiều)
@@ -231,10 +245,34 @@ function checkAndRunSchedule() {
     runCommand("node scripts/sync-screener-snapshot.mjs", "SNAPSHOT BỘ LỌC CỔ PHIẾU /BO-LOC (16:32 CHIỀU)");
   }
 
+  // 3d. Khối ngoại 3 sàn & Thanh khoản VN-Index (/thi-truong): 16:40 chiều T2-T6
+  if (dayOfWeek >= 1 && dayOfWeek <= 5 && hours === 16 && minutes === 40 && lastRunForeignFlowDaily !== dateStr) {
+    lastRunForeignFlowDaily = dateStr;
+    runCommand("node scripts/sync-foreign-flow.mjs", "GIAO DỊCH KHỐI NGOẠI & THANH KHOẢN VN-INDEX (16:40 CHIỀU)");
+  }
+
   // 4. Công bố thông tin 3 Sàn Lần 2: 18:00 chiều (Bắt trọn BCTC & Giải trình sau phiên)
   if (hours === 18 && minutes === 0 && lastRunDisclosures1800 !== dateStr) {
     lastRunDisclosures1800 = dateStr;
     runCommand("node scripts/sync-disclosures.mjs", "CÔNG BỐ THÔNG TIN 3 SÀN (18:00 CHIỀU)");
+  }
+
+  // 4b. Định giá P/E & P/B VN-Index hàng ngày sau phiên: 18:10 chiều T2-T6
+  if (dayOfWeek >= 1 && dayOfWeek <= 5 && hours === 18 && minutes === 10 && lastRunPePbDaily !== dateStr) {
+    lastRunPePbDaily = dateStr;
+    runCommand("node scripts/sync-market-stats.mjs --mode=pe-pb", "ĐỊNH GIÁ P/E & P/B VN-INDEX HÀNG NGÀY (18:10)");
+  }
+
+  // 4b2. Đánh giá Ngành ICB & Định giá theo ngành (/nganh) hàng ngày sau phiên: 18:15 chiều T2-T6
+  if (dayOfWeek >= 1 && dayOfWeek <= 5 && hours === 18 && minutes === 15 && lastRunIndustryDaily !== dateStr) {
+    lastRunIndustryDaily = dateStr;
+    runCommand("node scripts/sync-industry-data.mjs", "ĐÁNH GIÁ NGÀNH ICB HÀNG NGÀY (18:15)");
+  }
+
+  // 4c. Kinh tế Vĩ mô ngày công bố TCTK (Ngày 6 & 7 hàng tháng lúc 19:00)
+  if ((dayOfMonth === 6 || dayOfMonth === 7) && hours === 19 && minutes === 0 && lastRunMacroMonthly !== dateStr) {
+    lastRunMacroMonthly = dateStr;
+    runCommand("node scripts/sync-macro-data.mjs", "DỮ LIỆU KINH TẾ VĨ MÔ KỲ CÔNG BỐ TCTK (NGÀY 6-7 HÀNG THÁNG)");
   }
 
   // 5. Giao dịch nội bộ Lần 2: 18:36 tối hàng ngày (Chốt tin chiều & cả ngày)
@@ -317,7 +355,7 @@ console.log("   🚀 MARKET DATA SCHEDULER DAEMON ĐANG HOẠT ĐỘNG (GMT+7)")
 console.log("===================================================================");
 console.log(" Lịch trình đã thiết lập:");
 console.log("   • 06:30 & 15:35 hàng ngày   : Đồng bộ Bảng giá 52 Hàng hóa Toàn cầu (/hang-hoa)");
-console.log("   • 07:30 hàng ngày           : Đồng bộ Ngành Điện NSMO & 16 Hồ chứa EAV");
+console.log("   • 07:30 / 13:30 / 21:00     : Đồng bộ Ngành Điện NSMO (SMP 48 chu kỳ), EAV & NOAA ENSO");
 console.log("   • MÙA BCTC (T1-2/4-5/7-8/10-11): CBTT 6 lần/ngày (09:30/12:00/14:30/16:45/18:00/20:30)");
 console.log("   • MÙA BCTC (Đánh tỉa Delta) : +8 phút sau CBTT chỉ cào mã mới ra (0 nghẽn mạng)");
 console.log("   • MÙA BCTC (01:30 sáng)     : Quét vét tối đa 250 mã chưa có số (thấp điểm)");

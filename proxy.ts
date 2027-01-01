@@ -48,19 +48,27 @@ export function proxy(request: NextRequest) {
   const userAgent = request.headers.get('user-agent') || ''
   const ip = getClientIp(request.headers)
 
-  // 0. Xử lý các giao thức MCP và OAuth (Google Gemini, Claude, ChatGPT kết nối)
+  const isDev = process.env.NODE_ENV !== 'production'
+
+  // 0. Xử lý các giao thức MCP và OAuth (Google Gemini, Claude, ChatGPT, Grok kết nối)
+  // Giữ /api/mcp/usage đi qua lớp bảo vệ Same-Origin như các API web nội bộ khác
   if (
     pathname === '/mcp' ||
     pathname.startsWith('/mcp/') ||
-    pathname === '/api/mcp' ||
-    pathname.startsWith('/api/mcp/')
+    pathname === '/api/mcp'
   ) {
-    const isLocalhost = ip === '127.0.0.1' || ip === '::1' || process.env.NODE_ENV !== 'production'
-    if (!isLocalhost) {
-      const mcpLimiter = checkInMemoryRateLimit(`rl:mcp:${ip}`, {
-        windowMs: 60_000,
-        max: 60,
-      })
+    // Lưu ý: KHÔNG miễn trừ theo ip === 127.0.0.1 trên Production để chặn spoofing header CF-Connecting-IP: 127.0.0.1.
+    // Với request có Bearer token (đến từ dải IP cloud dùng chung của Google/Anthropic/OpenAI/xAI), dùng trần IP cao (600/phút)
+    // và áp dụng burst limit riêng theo userId trong app/mcp/route.ts để không làm 429 hàng loạt khách hàng dùng chung AI platform.
+    if (!isDev && request.method !== 'OPTIONS') {
+      const hasBearer = (request.headers.get('authorization') || '').toLowerCase().startsWith('bearer ')
+      const mcpLimiter = checkInMemoryRateLimit(
+        hasBearer ? `rl:proxy-mcp-auth:${ip}` : `rl:proxy-mcp-anon:${ip}`,
+        {
+          windowMs: 60_000,
+          max: hasBearer ? 600 : 120,
+        }
+      )
       if (!mcpLimiter.success) {
         return new NextResponse(
           JSON.stringify({
@@ -72,7 +80,12 @@ export function proxy(request: NextRequest) {
             status: 429,
             headers: {
               'Content-Type': 'application/json; charset=utf-8',
-              'Retry-After': String(mcpLimiter.reset),
+              'Retry-After': '60',
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, DELETE',
+              'Access-Control-Allow-Headers':
+                'Content-Type, Authorization, Accept, X-Requested-With, mcp-session-id, mcp-protocol-version, last-event-id',
+              'Access-Control-Expose-Headers': 'Content-Type, Authorization, mcp-session-id, WWW-Authenticate',
             },
           }
         )
@@ -165,15 +178,14 @@ export function proxy(request: NextRequest) {
     }
 
     // Rate Limiting cho API Endpoints (tối đa 240 requests / phút / IP cho API dữ liệu)
-    // Miễn trừ honeypot trap, admin, auth, analytics, payment và môi trường localhost/development
-    const isLocalhost = ip === '127.0.0.1' || ip === '::1' || process.env.NODE_ENV !== 'production'
+    // Chỉ miễn trừ trong môi trường development (KHÔNG miễn trừ theo IP 127.0.0.1 trên Production để chống giả mạo header)
     const isExemptApiRateLimit =
       pathname === '/api/security/trap' ||
       pathname.startsWith('/api/admin/') ||
       pathname.startsWith('/api/auth/') ||
       pathname.startsWith('/api/analytics/') ||
       pathname.startsWith('/api/payment/')
-    if (!isExemptApiRateLimit && !isLocalhost) {
+    if (!isExemptApiRateLimit && !isDev) {
       const apiLimiter = checkInMemoryRateLimit(`rl:api:${ip}`, {
         windowMs: 60_000,
         max: 240,
@@ -202,10 +214,9 @@ export function proxy(request: NextRequest) {
   } else {
     // 4. Chống cào hàng loạt trang cổ phiếu (Bulk Stock Scraping)
     // Tách riêng bucket cho request prefetch ngầm để tránh việc Next.js/trình duyệt prefetch danh sách mã làm khóa nhầm lượt truy cập thật của người dùng
-    const isLocalhost = ip === '127.0.0.1' || ip === '::1' || process.env.NODE_ENV !== 'production'
     const isPrefetch = isPrefetchRequest(request, pathname)
 
-    if (pathname.startsWith('/stock/') && !isLocalhost) {
+    if (pathname.startsWith('/stock/') && !isDev) {
       if (isPrefetch) {
         const stockPrefetchLimiter = checkInMemoryRateLimit(`rl:stock:prefetch:${ip}`, {
           windowMs: 60_000,
@@ -254,8 +265,8 @@ export function proxy(request: NextRequest) {
     }
 
     // 5. Rate Limiting chung cho Web Pages (tối đa 150 requests / phút / IP để chống spam reload)
-    // Miễn trừ hoàn toàn cho môi trường phát triển (localhost / 127.0.0.1) và các request prefetch ngầm
-    if (!isLocalhost && !isPrefetch) {
+    // Chỉ miễn trừ trong môi trường development và các request prefetch ngầm
+    if (!isDev && !isPrefetch) {
       const pageLimiter = checkInMemoryRateLimit(`rl:page:${ip}`, {
         windowMs: 60_000,
         max: 150,

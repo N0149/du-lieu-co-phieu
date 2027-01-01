@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { RotateCcw, Save, Filter, X, Calculator, Pencil } from 'lucide-react'
+import { RotateCcw, Save, Filter, X, Calculator, Pencil, Share2, Check } from 'lucide-react'
 import {
   type ActiveCondition,
   type ScreenerCriterion,
@@ -22,10 +22,12 @@ interface ScreenerConditionsBuilderProps {
   onRemoveCondition: (criterionId: string) => void
   onResetConditions: () => void
   onSavePreset: (name: string) => void
+  onShareFilter?: () => Promise<boolean>
   onRunFilter: () => void
   onOpenCustomRatioModal?: () => void
   onEditCustomRatio?: (config: CustomRatioConfig) => void
   matchingCount: number
+  hasAnyFilter?: boolean
 }
 
 /**
@@ -201,6 +203,22 @@ function ConditionRow({
           <span className="text-xs md:text-[13px] font-medium text-[#e2e8f0] truncate" title={meta.label}>
             {meta.label}
           </span>
+          {cond.operator === 'gt' && (
+            <span
+              title="Điều kiện mở đầu trên (không giới hạn trần)"
+              className="shrink-0 rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 text-[10px] font-mono font-semibold text-emerald-300"
+            >
+              ≥ {cond.value1}
+            </span>
+          )}
+          {cond.operator === 'lt' && (
+            <span
+              title="Điều kiện mở đầu dưới (không giới hạn sàn)"
+              className="shrink-0 rounded bg-sky-500/15 border border-sky-500/30 px-1.5 py-0.2 text-[10px] font-mono font-semibold text-sky-300"
+            >
+              ≤ {cond.value1}
+            </span>
+          )}
           {cond.customRatio && (
             <span className="shrink-0 rounded bg-indigo-500/25 border border-indigo-400/30 px-1.5 py-0.2 text-[10px] font-semibold text-indigo-300">
               Tùy chỉnh
@@ -298,13 +316,16 @@ export function ScreenerConditionsBuilder({
   onRemoveCondition,
   onResetConditions,
   onSavePreset,
+  onShareFilter,
   onRunFilter,
   onOpenCustomRatioModal,
   onEditCustomRatio,
   matchingCount,
+  hasAnyFilter,
 }: ScreenerConditionsBuilderProps) {
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false)
   const [saveName, setSaveName] = useState('')
+  const [shareCopied, setShareCopied] = useState(false)
 
   // Tính khoảng trượt thông minh (chống outlier theo phân vị P2-P98 kết hợp giới hạn chuẩn meta.min..meta.max)
   const sliderBoundsMap = useMemo(() => {
@@ -511,8 +532,8 @@ export function ScreenerConditionsBuilder({
         <button
           type="button"
           onClick={onResetConditions}
-          disabled={conditions.length === 0}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          disabled={!(hasAnyFilter ?? conditions.length > 0)}
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
         >
           <RotateCcw className="size-3.5" />
           <span>Đặt lại</span>
@@ -520,12 +541,36 @@ export function ScreenerConditionsBuilder({
 
         {/* Các nút hành động bên phải */}
         <div className="flex items-center gap-2">
+          {/* Nút Chia sẻ liên kết bộ lọc hiện tại */}
+          {onShareFilter && (
+            <button
+              type="button"
+              onClick={async () => {
+                const ok = await onShareFilter()
+                if (ok) {
+                  setShareCopied(true)
+                  setTimeout(() => setShareCopied(false), 2000)
+                }
+              }}
+              disabled={!(hasAnyFilter ?? conditions.length > 0)}
+              title="Sao chép liên kết chia sẻ bộ lọc hiện tại"
+              className="flex h-8 items-center gap-1.5 rounded border border-white/15 bg-[#1c222e] px-3 text-xs font-medium text-foreground hover:bg-[#252c3b] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+            >
+              {shareCopied ? (
+                <Check className="size-3.5 text-emerald-400" />
+              ) : (
+                <Share2 className="size-3.5 text-muted-foreground" />
+              )}
+              <span>{shareCopied ? 'Đã sao chép' : 'Chia sẻ'}</span>
+            </button>
+          )}
+
           {/* Nút Lưu bộ lọc */}
           <button
             type="button"
             onClick={() => setIsSaveModalOpen(true)}
             disabled={conditions.length === 0}
-            className="flex h-8 items-center gap-1.5 rounded border border-white/15 bg-[#1c222e] px-3 text-xs font-medium text-foreground hover:bg-[#252c3b] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+            className="flex h-8 items-center gap-1.5 rounded border border-white/15 bg-[#1c222e] px-3 text-xs font-medium text-foreground hover:bg-[#252c3b] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <Save className="size-3.5 text-muted-foreground" />
             <span>Lưu bộ lọc</span>

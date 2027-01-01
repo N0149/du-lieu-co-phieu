@@ -223,6 +223,9 @@ export function IndustryValuationTable({
           <p className="mt-0.5 text-xs text-[#8B98A5]">
             Bấm vào mỗi ngành để xem danh sách chi tiết các cổ phiếu đang niêm yết · Vạch trắng là trung vị, chấm màu là vị thế hiện tại
           </p>
+          <p className="mt-1 text-[11px] text-[#64748B]">
+            Lưu ý: Tab này thống kê theo <strong className="text-[#9EACB9]">Trung vị (Median)</strong> trên {valuationList.length} nhóm ngành chuyên sâu (tách riêng BĐS KCN, Dệt may, Thủy sản, Cảng biển...), nên sẽ khác với P/E bình quân gia quyền vốn hóa ở tab Cơ cấu ngành ICB.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">

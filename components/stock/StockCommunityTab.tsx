@@ -618,8 +618,11 @@ export function StockCommunityTab({
           ) : (
             <div className="space-y-3.5">
               {posts.map((post) => {
-                const isOwner = currentUser && (currentUser.id === post.userId || currentUser.email === post.userEmail)
-                const initial = (post.userName || post.userEmail || 'U').charAt(0).toUpperCase()
+                const isOwner =
+                  currentUser &&
+                  (currentUser.id === post.userId ||
+                    Boolean(post.userEmail && currentUser.email === post.userEmail))
+                const initial = (post.userName || 'U').charAt(0).toUpperCase()
                 const cmtSlot = expandedComments[post.id]
 
                 return (
@@ -866,7 +869,7 @@ export function StockCommunityTab({
                               const isCommentOwner =
                                 currentUser &&
                                 (currentUser.id === comment.userId ||
-                                  currentUser.email === comment.userEmail)
+                                  Boolean(comment.userEmail && currentUser.email === comment.userEmail))
 
                               return (
                                 <div

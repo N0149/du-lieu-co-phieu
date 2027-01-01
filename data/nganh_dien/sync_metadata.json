@@ -1,16 +1,21 @@
 {
-  "lastSyncTime": "2027-01-01T17:33:55.809311",
+  "lastSyncTime": "2027-01-01T22:05:47.514481",
   "operatingDate": "2026-12-31T00:00:00",
-  "smpLiveCycles": 24,
+  "smpOperatingDate": "2027-01-01",
+  "smpLiveCycles": 44,
+  "smpZeroPriceCycles": 15,
   "reservoirsIsLive": false,
   "reservoirsDataDate": "11/2026",
+  "ensoIsLive": true,
+  "ensoPhaseVi": "El Niño Mạnh (Khô hạn cao)",
+  "ensoAnom": 2.73,
   "status": "SUCCESS_OFFLINE_SAVED",
-  "directory": "d:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
+  "directory": "D:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
   "datasets": [
     {
       "file": "nsmo_chu_so_huu.json",
       "desc": "Sản lượng phát điện theo chủ sở hữu (GENCO 1-2-3, EVN, PVN, BOT, JSC, TKV...)",
-      "sizeBytes": 3442
+      "sizeBytes": 3909
     },
     {
       "file": "nsmo_loai_hinh_nguon.json",
@@ -19,8 +24,8 @@
     },
     {
       "file": "nsmo_smp_48_chu_ky.json",
-      "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO (100% chu kỳ thực)",
-      "sizeBytes": 16399
+      "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO (bao gồm chu kỳ 0đ)",
+      "sizeBytes": 16342
     },
     {
       "file": "nsmo_tong_quan_he_thong.json",
@@ -30,7 +35,12 @@
     {
       "file": "nsmo_daily_history.json",
       "desc": "Chuỗi lịch sử vận hành NSMO & giá SMP bình quân theo ngày (30-60 ngày)",
-      "sizeBytes": 2182
+      "sizeBytes": 2521
+    },
+    {
+      "file": "noaa_enso_oni.json",
+      "desc": "Chỉ số ENSO / Oceanic Niño Index (ONI) trực tiếp từ NOAA CPC",
+      "sizeBytes": 3069
     },
     {
       "file": "eav_quan_trac_ho_chua.json",

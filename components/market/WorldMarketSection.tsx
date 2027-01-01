@@ -69,7 +69,8 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
     setErrorMsg(null)
 
     try {
-      const res = await fetch('/api/market/world', {
+      const url = isRefresh ? '/api/market/world?refresh=1' : '/api/market/world'
+      const res = await fetch(url, {
         cache: 'no-store',
         signal: controller.signal,
       })
@@ -193,7 +194,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
               ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-[#8B98A5]">
-                    Đang tải dữ liệu thị trường...
+                    Chưa có dữ liệu cho mục này.
                   </td>
                 </tr>
               ) : (
@@ -311,7 +312,7 @@ export function WorldMarketSection({ initialData }: WorldMarketSectionProps) {
         </div>
 
         <div className="min-w-0">
-          {renderTable('Giá vàng SJC & Thế giới', data?.goldPrice, 'Thị trường', Coins, 'amber')}
+          {renderTable('Giá vàng SJC & Thế giới (k = nghìn đ/lượng)', data?.goldPrice, 'Thị trường', Coins, 'amber')}
         </div>
       </div>
 

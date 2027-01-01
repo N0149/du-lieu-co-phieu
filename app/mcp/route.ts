@@ -19,6 +19,7 @@ import {
   MCP_VIP_DAILY_LIMIT,
 } from '@/lib/rate-limiter'
 import { verifyLiveMcpVip } from '@/lib/mcp/vip-status'
+import { buildVipRequiredScoringMessage } from '@/lib/mcp/scoring-tools'
 import { sendDiscordNotification } from '@/lib/discord-notify'
 import { isAdminEmail } from '@/lib/admin-auth'
 import { checkInMemoryRateLimit, getClientIp, SCRAPER_USER_AGENTS } from '@/lib/security'
@@ -98,15 +99,45 @@ function extractAuthToken(req: NextRequest): string | null {
   return null
 }
 
-function checkMcpIpBurstLimit(req: NextRequest): NextResponse | null {
+function checkMcpIpBurstLimit(req: NextRequest, hasBearerToken: boolean): NextResponse | null {
   const ip = getClientIp(req.headers)
-  const limiter = checkInMemoryRateLimit(`rl:mcp-endpoint:${ip}`, {
-    windowMs: 60_000,
-    max: 120,
-  })
+  // Client đã có Bearer token đi qua dải IP cloud dùng chung của Google Gemini / Claude / ChatGPT / Grok
+  // nên dùng trần IP cao (600/phút) kết hợp giới hạn riêng theo từng userId ở tầng dưới.
+  const limiter = checkInMemoryRateLimit(
+    hasBearerToken ? `rl:mcp-auth-ip:${ip}` : `rl:mcp-anon-ip:${ip}`,
+    {
+      windowMs: 60_000,
+      max: hasBearerToken ? 600 : 120,
+    }
+  )
   if (!limiter.success) {
     return new NextResponse(
       JSON.stringify({ error: 'too_many_requests', message: 'Tần suất yêu cầu quá cao. Vui lòng thử lại sau 1 phút.' }),
+      {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'Retry-After': '60',
+          ...MCP_CORS_HEADERS,
+        },
+      }
+    )
+  }
+  return null
+}
+
+function checkMcpUserBurstLimit(userIdentifier: string, isAdmin: boolean): NextResponse | null {
+  if (isAdmin) return null
+  const limiter = checkInMemoryRateLimit(`rl:mcp-user:${userIdentifier}`, {
+    windowMs: 60_000,
+    max: 30,
+  })
+  if (!limiter.success) {
+    return new NextResponse(
+      JSON.stringify({
+        error: 'too_many_requests',
+        message: 'Tài khoản của bạn gửi yêu cầu MCP quá nhanh (tối đa 30 yêu cầu/phút). Vui lòng thử lại sau ít giây.',
+      }),
       {
         status: 429,
         headers: {
@@ -143,10 +174,9 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: NextRequest) {
-  const rateLimited = checkMcpIpBurstLimit(req)
-  if (rateLimited) return rateLimited
-
   const token = extractAuthToken(req)
+  const rateLimited = checkMcpIpBurstLimit(req, Boolean(token))
+  if (rateLimited) return rateLimited
 
   // Nếu chưa có token: trả về HTTP 401 kèm WWW-Authenticate OAuth metadata
   // Đây là tín hiệu chuẩn RFC 9728 để Google Gemini Web tự động mở popup "Liên kết tài khoản Google với Dữ Liệu Đầu Tư"
@@ -176,9 +206,12 @@ export async function GET(req: NextRequest) {
     })
   }
 
+  const isAdmin = isAdminEmail(authPayload.email)
+  const userRateLimited = checkMcpUserBurstLimit(authPayload.userId || authPayload.email, isAdmin)
+  if (userRateLimited) return userRateLimited
+
   // Kết nối MCP qua Streamable HTTP / Server-Sent Events
   try {
-    const isAdmin = isAdminEmail(authPayload.email)
     const isVip = await verifyLiveMcpVip(authPayload.userId, authPayload.email, authPayload.scope)
     const server = createDulieudautuMcpServer({
       userId: authPayload.userId,
@@ -211,10 +244,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const rateLimited = checkMcpIpBurstLimit(req)
-  if (rateLimited) return rateLimited
-
   const token = extractAuthToken(req)
+  const rateLimited = checkMcpIpBurstLimit(req, Boolean(token))
+  if (rateLimited) return rateLimited
 
   if (!token) {
     const baseUrl = getBaseUrl(req)
@@ -241,8 +273,17 @@ export async function POST(req: NextRequest) {
     })
   }
 
+  const userAgent = req.headers.get('user-agent') || ''
+  const clientIp = getClientIp(req.headers)
+  const userIdentifier = authPayload.userId || authPayload.email
+  const isAdmin = isAdminEmail(authPayload.email)
+
+  const userRateLimited = checkMcpUserBurstLimit(userIdentifier, isAdmin)
+  if (userRateLimited) return userRateLimited
+
   // 1. Phân tích request để chỉ trừ quota khi người dùng thực sự gọi tool tra cứu (tools/call)
   // Các cuộc gọi handshake (initialize, tools/list, notifications) KHÔNG bị tính vào quota!
+  // CHẶN JSON-RPC batch chứa nhiều lệnh tools/call trong 1 request để chống lách hạn mức ngày & mã cổ phiếu.
   let isToolCall = false
   let jsonRpcId: string | number | null = null
   let toolName = ''
@@ -250,29 +291,74 @@ export async function POST(req: NextRequest) {
   try {
     const clonedReq = req.clone()
     const body = await clonedReq.json().catch(() => null)
-    const toolCallItem = Array.isArray(body)
-      ? body.find((b: any) => b?.method === 'tools/call')
-      : body?.method === 'tools/call'
-        ? body
-        : null
 
-    if (toolCallItem) {
+    if (Array.isArray(body)) {
+      const toolCalls = body.filter((b: any) => b?.method === 'tools/call')
+      if (body.length > 10 || toolCalls.length > 1) {
+        return new NextResponse(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: toolCalls[0]?.id ?? null,
+            error: {
+              code: -32600,
+              message:
+                'Không hỗ trợ gộp nhiều lệnh tra cứu (tools/call) trong cùng 1 JSON-RPC batch request. Vui lòng gửi từng yêu cầu riêng lẻ.',
+            },
+          }),
+          {
+            status: 400,
+            headers: {
+              'Content-Type': 'application/json',
+              ...MCP_CORS_HEADERS,
+            },
+          }
+        )
+      }
+      if (toolCalls.length === 1) {
+        const toolCallItem = toolCalls[0]
+        isToolCall = true
+        jsonRpcId = toolCallItem.id ?? null
+        toolName = String(toolCallItem.params?.name || '')
+        requestedSymbols = extractRequestedSymbols(toolName, toolCallItem.params?.arguments)
+      }
+    } else if (body?.method === 'tools/call') {
       isToolCall = true
-      jsonRpcId = toolCallItem.id ?? null
-      toolName = String(toolCallItem.params?.name || '')
-      requestedSymbols = extractRequestedSymbols(toolName, toolCallItem.params?.arguments)
+      jsonRpcId = body.id ?? null
+      toolName = String(body.params?.name || '')
+      requestedSymbols = extractRequestedSymbols(toolName, body.params?.arguments)
     }
   } catch {
     // Bỏ qua lỗi clone/parse
   }
 
-  const userAgent = req.headers.get('user-agent') || ''
-  const clientIp = getClientIp(req.headers)
-  const userIdentifier = authPayload.userId || authPayload.email
-  const isAdmin = isAdminEmail(authPayload.email)
-
   // 2. Xác định quyền VIP trực tiếp từ Supabase (cache 60s) để đồng bộ nâng cấp / thu hồi tức thì
   const isVip = await verifyLiveMcpVip(authPayload.userId, authPayload.email, authPayload.scope)
+
+  // Không trừ oan 5 lượt dùng thử của khách Free nếu AI gọi nhầm 2 công cụ chấm điểm chỉ dành cho VIP
+  const VIP_ONLY_TOOLS = new Set(['cham_diem_co_phieu', 'tinh_diem_dinh_gia'])
+  if (isToolCall && !isVip && !isAdmin && VIP_ONLY_TOOLS.has(toolName)) {
+    return new NextResponse(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: jsonRpcId,
+        result: {
+          content: [
+            {
+              type: 'text',
+              text: buildVipRequiredScoringMessage(),
+            },
+          ],
+        },
+      }),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          ...MCP_CORS_HEADERS,
+        },
+      }
+    )
+  }
 
   // Phát hiện script cào tự động gọi thẳng /mcp bằng token OAuth (bỏ qua Admin)
   if (isToolCall && !isAdmin && SCRAPER_USER_AGENTS.some((re) => re.test(userAgent))) {
@@ -384,8 +470,11 @@ export async function POST(req: NextRequest) {
     if (isToolCall && limitCheck && limitCheck.success) {
       try {
         const resJson = JSON.parse(finalBody)
-        if (resJson?.result?.content && Array.isArray(resJson.result.content)) {
-          const lastTextItem = resJson.result.content.slice().reverse().find((c: any) => c.type === 'text')
+        const targetItem = Array.isArray(resJson)
+          ? resJson.find((item: any) => Array.isArray(item?.result?.content))
+          : resJson
+        if (targetItem?.result?.content && Array.isArray(targetItem.result.content)) {
+          const lastTextItem = targetItem.result.content.slice().reverse().find((c: any) => c.type === 'text')
           if (lastTextItem) {
             if (!isVip) {
               const remaining = typeof limitCheck.remaining === 'number' ? limitCheck.remaining : 0
@@ -393,9 +482,14 @@ export async function POST(req: NextRequest) {
               lastTextItem.text +=
                 `\n\n---\n` +
                 `💡 **Hạn mức tài khoản dùng thử**: Bạn đã sử dụng ${used}/${MCP_FREE_DAILY_LIMIT} câu hỏi MCP hôm nay (còn lại **${remaining}** lượt).\n` +
-                `👉 *Nâng cấp gói Hội viên VIP (chỉ từ 95.000đ/tháng) tại https://www.dulieudautu.com/nang-cap để mở rộng hạn mức phân tích chuyên sâu.*`
+                `👉 *Nâng cấp gói Hội viên VIP (chỉ từ 74.000đ/tháng) tại https://www.dulieudautu.com/nang-cap để mở rộng hạn mức phân tích chuyên sâu.*`
             } else {
-              lastTextItem.text += `\n\n---\n*Nguồn: dulieudautu.com • Dữ liệu cấp phép cho ${authPayload.email} (nghiêm cấm sao chép tự động).*`
+              const vipRemaining = typeof limitCheck.remaining === 'number' ? limitCheck.remaining : null
+              const vipQuotaStr =
+                vipRemaining != null
+                  ? ` • Hạn mức VIP hôm nay: còn **${vipRemaining}/${MCP_VIP_DAILY_LIMIT}** lượt`
+                  : ''
+              lastTextItem.text += `\n\n---\n*Nguồn: dulieudautu.com • Dữ liệu cấp phép cho ${authPayload.email}${vipQuotaStr} (nghiêm cấm sao chép tự động).*`
             }
             finalBody = JSON.stringify(resJson)
           }

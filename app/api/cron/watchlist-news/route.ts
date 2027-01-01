@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import crypto from 'node:crypto'
 import { Redis } from '@upstash/redis'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getRequestSupabaseUser } from '@/lib/supabase/server'
@@ -56,6 +57,13 @@ function parseFlexibleTime(str?: string): number {
   return Number.isNaN(iso.getTime()) ? 0 : iso.getTime()
 }
 
+function safeSecretEqual(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false
+  const a = Buffer.from(candidate, 'utf8')
+  const b = Buffer.from(expected, 'utf8')
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 async function verifyCronOrAdminAccess(req: NextRequest): Promise<boolean> {
   const expectedSecrets = [
     process.env.CRON_SECRET?.trim(),
@@ -69,11 +77,11 @@ async function verifyCronOrAdminAccess(req: NextRequest): Promise<boolean> {
 
     for (const sec of expectedSecrets) {
       if (
-        authHeader === `Bearer ${sec}` ||
-        authHeader === `Apikey ${sec}` ||
-        authHeader === sec ||
-        xCronSecret === sec ||
-        urlSecret === sec
+        safeSecretEqual(authHeader, `Bearer ${sec}`) ||
+        safeSecretEqual(authHeader, `Apikey ${sec}`) ||
+        safeSecretEqual(authHeader, sec) ||
+        safeSecretEqual(xCronSecret, sec) ||
+        safeSecretEqual(urlSecret, sec)
       ) {
         return true
       }

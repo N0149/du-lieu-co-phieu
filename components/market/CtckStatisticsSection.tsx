@@ -281,7 +281,20 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
     return computeNiceMax(raw, 20)
   }, [filtered4, brokerCodes])
 
-  if (!data || !overview || !brokerageShare) return null
+  if (!data || !overview || !brokerageShare) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-[#14171f] p-8 text-center text-xs text-[#8B98A5]">
+        {loadingFull ? (
+          <div className="inline-flex items-center gap-2 text-emerald-400">
+            <Loader2 className="size-4 animate-spin" />
+            <span>Đang tải dữ liệu thống kê 41 CTCK...</span>
+          </div>
+        ) : (
+          <span>Chưa có dữ liệu thống kê Margin &amp; Thị phần CTCK. Vui lòng tải lại trang.</span>
+        )}
+      </div>
+    )
+  }
 
   const latestTop10 = top10ByPeriod[top10ByPeriod.length - 1]?.companies || []
   const top10LegendSymbols = latestTop10.length > 0
@@ -662,11 +675,11 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                         <td className="py-1 px-2 text-right font-mono font-bold text-amber-400 text-[11px] whitespace-nowrap">
                           {row.margin_vcsh_pct}%
                         </td>
-                        <td className={cn('py-1 px-2 text-right font-mono text-[10.5px] whitespace-nowrap', (row.qoq_growth ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-                          {(row.qoq_growth ?? 0) >= 0 ? '+' : ''}{row.qoq_growth}%
+                        <td className={cn('py-1 px-2 text-right font-mono text-[10.5px] whitespace-nowrap', periodType1 === 'nam' || row.qoq_growth == null ? 'text-[#64748b]' : row.qoq_growth >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          {periodType1 === 'nam' || row.qoq_growth == null ? '—' : `${row.qoq_growth >= 0 ? '+' : ''}${row.qoq_growth}%`}
                         </td>
-                        <td className={cn('py-1 pr-2.5 text-right font-mono text-[10.5px] whitespace-nowrap', (row.yoy_growth ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-                          {(row.yoy_growth ?? 0) >= 0 ? '+' : ''}{row.yoy_growth}%
+                        <td className={cn('py-1 pr-2.5 text-right font-mono text-[10.5px] whitespace-nowrap', row.yoy_growth == null ? 'text-[#64748b]' : row.yoy_growth >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          {row.yoy_growth == null ? '—' : `${row.yoy_growth >= 0 ? '+' : ''}${row.yoy_growth}%`}
                         </td>
                       </tr>
                     ))}
@@ -1089,7 +1102,9 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
               {hoverIdx3 !== null && filtered3[hoverIdx3] && (
                 <div className="pointer-events-none absolute top-2 right-2 rounded-lg border border-white/15 bg-[#1c222e]/95 p-2 text-[11px] shadow-xl backdrop-blur-md min-w-[140px]">
-                  <p className="font-bold text-[#F0F3F6] mb-1">{filtered3[hoverIdx3].period}</p>
+                  <p className="font-bold text-[#F0F3F6] mb-1">
+                    {periodType3 === 'nam' ? ((filtered3[hoverIdx3] as any).label || filtered3[hoverIdx3].period) : filtered3[hoverIdx3].period}
+                  </p>
                   <p className="text-emerald-400 font-mono mb-1">
                     Tổng: <strong>{Math.round(filtered3[hoverIdx3].total_bn).toLocaleString('vi-VN')} tỷ</strong>
                   </p>
@@ -1323,7 +1338,7 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
 
               {/* Legend Top 10 Brokerage */}
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2.5 border-t border-white/8 pt-1 text-[10px] font-medium text-[#9EACB9]">
-                {brokerageShare.brokers.slice(0, 8).map((b) => (
+                {brokerageShare.brokers.slice(0, 10).map((b) => (
                   <div key={b.code} className="flex items-center gap-1">
                     <span className="size-2 rounded-xs" style={{ backgroundColor: CTCK_COLORS[b.code] || '#94a3b8' }} />
                     <span>{b.code}</span>
@@ -1335,7 +1350,7 @@ export function CtckStatisticsSection({ initialData }: CtckStatisticsSectionProp
                 <div className="pointer-events-none absolute top-2 right-2 rounded-lg border border-white/15 bg-[#1c222e]/95 p-2 text-[11px] shadow-xl backdrop-blur-md min-w-[130px]">
                   <p className="font-bold text-[#F0F3F6] mb-0.5">{filtered4[hoverIdx4].label}</p>
                   <div className="space-y-0.5 text-[10px]">
-                    {brokerageShare.brokers.slice(0, 5).map((b) => {
+                    {brokerageShare.brokers.slice(0, 8).map((b) => {
                       const val = filtered4[hoverIdx4][b.code]
                       if (val == null) return null
                       return (

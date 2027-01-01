@@ -46,6 +46,8 @@
     "sync-funds": "node scripts/sync-funds.mjs",
     "sync-cangbien": "python scripts/cangbien/sync_daily.py",
     "sync-cangbien:force": "python scripts/cangbien/sync_daily.py --force",
+    "sync-customs": "node scripts/sync-customs.mjs",
+    "sync-customs:force": "node scripts/sync-customs.mjs --force",
     "sync-r2": "node scripts/sync-to-r2.mjs"
   },
   "dependencies": {

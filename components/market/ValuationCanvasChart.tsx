@@ -52,23 +52,23 @@ export function ValuationCanvasChart({
   isModal = false,
 }: ChartCanvasProps) {
   const isPE = type === 'PE'
-  const containerRef = useRef<HTMLDivElement | null>(null)
+  const canvasWrapRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [dimensions, setDimensions] = useState({ width: 700, height: isModal ? 380 : 350 })
 
-  // Lắng nghe resize container
+  // Lắng nghe resize đúng khung bọc canvas (tránh đo nhầm padding card ngoài làm tràn & lệch hover)
   useEffect(() => {
-    if (!containerRef.current) return
+    if (!canvasWrapRef.current) return
     const updateSize = () => {
-      if (containerRef.current) {
-        const w = containerRef.current.clientWidth || 700
+      if (canvasWrapRef.current) {
+        const w = Math.floor(canvasWrapRef.current.clientWidth) || 700
         setDimensions({ width: w, height: isModal ? 380 : 350 })
       }
     }
     updateSize()
     const ro = new ResizeObserver(updateSize)
-    ro.observe(containerRef.current)
+    ro.observe(canvasWrapRef.current)
     return () => ro.disconnect()
   }, [isModal])
 
@@ -392,15 +392,17 @@ export function ValuationCanvasChart({
     ctx.restore()
   }, [chartCalculations, dimensions, hoverIndex, isPE, padLeft, padRight, padTop, padBottom, plotWidth, plotHeight, stats])
 
-  // Xử lý chuột di chuyển tìm điểm gần nhất
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>) => {
+  // Xử lý chuột / cảm ứng tìm điểm gần nhất
+  const updateHoverByClientX = useCallback(
+    (clientX: number) => {
       const canvas = canvasRef.current
       const coords = chartCalculations.pointsCoord
       if (!canvas || !coords.length) return
 
       const rect = canvas.getBoundingClientRect()
-      const mouseX = e.clientX - rect.left
+      if (rect.width <= 0) return
+      const scaleX = dimensions.width / rect.width
+      const mouseX = (clientX - rect.left) * scaleX
 
       if (mouseX < padLeft || mouseX > padLeft + plotWidth) {
         setHoverIndex(null)
@@ -412,7 +414,22 @@ export function ValuationCanvasChart({
       const clampedIndex = Math.max(0, Math.min(coords.length - 1, approxIndex))
       setHoverIndex(clampedIndex)
     },
-    [chartCalculations.pointsCoord, padLeft, plotWidth]
+    [chartCalculations.pointsCoord, dimensions.width, padLeft, plotWidth]
+  )
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      updateHoverByClientX(e.clientX)
+    },
+    [updateHoverByClientX]
+  )
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLCanvasElement>) => {
+      const touch = e.touches?.[0]
+      if (touch) updateHoverByClientX(touch.clientX)
+    },
+    [updateHoverByClientX]
   )
 
   const activePoint = hoverIndex !== null ? chartCalculations.pointsCoord[hoverIndex] : null
@@ -430,7 +447,6 @@ export function ValuationCanvasChart({
 
   return (
     <div
-      ref={containerRef}
       className={cn(
         'flex flex-col rounded-2xl bg-[#161a23] transition-all duration-200',
         !isModal && 'border border-white/10 p-4 shadow-lg hover:border-white/20 sm:p-5'
@@ -472,20 +488,32 @@ export function ValuationCanvasChart({
       </div>
 
       {/* Canvas Area */}
-      <div className="relative w-full overflow-hidden select-none">
+      <div ref={canvasWrapRef} className="relative w-full overflow-hidden select-none">
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-[#161a23]/60 backdrop-blur-[1px]">
             <RefreshCw className="size-6 animate-spin text-emerald-400" />
           </div>
         )}
 
-        <canvas
-          ref={canvasRef}
-          style={{ width: `${dimensions.width}px`, height: `${dimensions.height}px` }}
-          className="w-full h-auto cursor-crosshair block"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoverIndex(null)}
-        />
+        {!loading && dataPoints.length === 0 ? (
+          <div
+            style={{ height: `${dimensions.height}px` }}
+            className="flex items-center justify-center rounded-lg border border-dashed border-white/10 text-xs text-[#8B98A5]"
+          >
+            Không có dữ liệu định giá {type} trong khoảng thời gian đã chọn.
+          </div>
+        ) : (
+          <canvas
+            ref={canvasRef}
+            style={{ width: `${dimensions.width}px`, height: `${dimensions.height}px` }}
+            className="block max-w-full cursor-crosshair touch-pan-y"
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => setHoverIndex(null)}
+            onTouchStart={handleTouchMove}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={() => setHoverIndex(null)}
+          />
+        )}
 
         {/* TOOLTIP DANH SÁCH CHI TIẾT */}
         {activePoint && (
@@ -614,6 +642,9 @@ export function ValuationCanvasChart({
           <span>-2 StDv</span>
         </div>
       </div>
+      <p className="mt-1.5 text-center text-[10px] text-[#64748b]">
+        * Dải phân vị ±1SD / ±2SD tính quanh Trung vị (Median) nhằm giảm nhiễu các giai đoạn ngoại lai.
+      </p>
     </div>
   )
 }

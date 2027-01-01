@@ -4,14 +4,38 @@ import { TrendingUp, Layers, DollarSign, PieChart, Activity, Building2 } from 'l
 
 interface IndustryOverviewCardsProps {
   summary: MarketSummary
+  baseSummary?: MarketSummary
   isExcluded?: boolean
 }
 
-export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryOverviewCardsProps) {
+export function IndustryOverviewCards({
+  summary,
+  baseSummary,
+  isExcluded = false,
+}: IndustryOverviewCardsProps) {
+  const peDelta =
+    isExcluded && baseSummary && baseSummary.pe > 0
+      ? summary.pe - baseSummary.pe
+      : null
+  const pbDelta =
+    isExcluded && baseSummary && baseSummary.pb > 0
+      ? summary.pb - baseSummary.pb
+      : null
+  const capPctDelta =
+    isExcluded && baseSummary && baseSummary.marketCap > 0
+      ? ((summary.marketCap - baseSummary.marketCap) / baseSummary.marketCap) * 100
+      : null
+  const lnstPctDelta =
+    isExcluded && baseSummary && baseSummary.lnst > 0
+      ? ((summary.lnst - baseSummary.lnst) / baseSummary.lnst) * 100
+      : null
+
   const cards = [
     {
       label: 'SL CỔ PHIẾU',
       value: summary.trackedSymbols.toLocaleString('vi-VN'),
+      deltaBadge: null as string | null,
+      deltaTone: 'neutral' as 'good' | 'warn' | 'neutral',
       subLabel: `Tổng ${summary.totalSymbols.toLocaleString('vi-VN')} mã niêm yết`,
       icon: Layers,
       color: 'text-blue-400',
@@ -21,6 +45,11 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: 'TỔNG VỐN HÓA',
       value: formatBillionVnd(summary.marketCap),
+      deltaBadge:
+        capPctDelta != null && Math.abs(capPctDelta) >= 0.1
+          ? `${capPctDelta > 0 ? '+' : ''}${capPctDelta.toFixed(1)}%`
+          : null,
+      deltaTone: 'warn' as const,
       subLabel: isExcluded ? 'Đã loại trừ cổ phiếu chọn' : 'Toàn bộ 3 sàn (HOSE, HNX, UPCoM)',
       icon: Building2,
       color: 'text-emerald-400',
@@ -30,6 +59,11 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: 'P/E THỊ TRƯỜNG',
       value: summary.pe.toFixed(2),
+      deltaBadge:
+        peDelta != null && Math.abs(peDelta) >= 0.01
+          ? `${peDelta > 0 ? '+' : ''}${peDelta.toFixed(2)}`
+          : null,
+      deltaTone: peDelta != null && peDelta < 0 ? ('good' as const) : ('warn' as const),
       subLabel: isExcluded ? 'P/E Harmonic sau loại trừ' : 'Định giá P/E vốn hóa bình quân',
       icon: Activity,
       color: isExcluded ? 'text-emerald-400' : 'text-amber-400',
@@ -39,6 +73,11 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: 'P/B THỊ TRƯỜNG',
       value: summary.pb.toFixed(2),
+      deltaBadge:
+        pbDelta != null && Math.abs(pbDelta) >= 0.01
+          ? `${pbDelta > 0 ? '+' : ''}${pbDelta.toFixed(2)}`
+          : null,
+      deltaTone: pbDelta != null && pbDelta < 0 ? ('good' as const) : ('warn' as const),
       subLabel: isExcluded ? 'P/B Harmonic sau loại trừ' : 'Định giá P/B vốn hóa bình quân',
       icon: PieChart,
       color: isExcluded ? 'text-emerald-400' : 'text-purple-400',
@@ -48,6 +87,8 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: `DOANH THU KỲ ${summary.latestQuarter || 'GẦN NHẤT'}`,
       value: formatBillionVnd(summary.revenue),
+      deltaBadge: null as string | null,
+      deltaTone: 'neutral' as const,
       subLabel: isExcluded
         ? 'Đã loại trừ cổ phiếu chọn'
         : summary.revenueYoy != null
@@ -61,6 +102,11 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
     {
       label: `LNST KỲ ${summary.latestQuarter || 'GẦN NHẤT'}`,
       value: formatBillionVnd(summary.lnst),
+      deltaBadge:
+        lnstPctDelta != null && Math.abs(lnstPctDelta) >= 0.1
+          ? `${lnstPctDelta > 0 ? '+' : ''}${lnstPctDelta.toFixed(1)}%`
+          : null,
+      deltaTone: 'warn' as const,
       subLabel: isExcluded
         ? 'Đã loại trừ cổ phiếu chọn'
         : summary.lnstYoy != null
@@ -102,8 +148,22 @@ export function IndustryOverviewCards({ summary, isExcluded = false }: IndustryO
               </div>
 
               <div className="mt-2">
-                <div className="text-lg font-extrabold tracking-tight text-[#F0F3F6] sm:text-xl">
-                  {card.value}
+                <div className="flex flex-wrap items-baseline gap-1.5">
+                  <span className="text-lg font-extrabold tracking-tight text-[#F0F3F6] sm:text-xl">
+                    {card.value}
+                  </span>
+                  {card.deltaBadge && (
+                    <span
+                      title="Chênh lệch so với toàn thị trường gốc trước khi loại trừ"
+                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                        card.deltaTone === 'good'
+                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                      }`}
+                    >
+                      {card.deltaBadge}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-0.5 truncate text-[11px] text-[#8B98A5]">{card.subLabel}</p>
               </div>

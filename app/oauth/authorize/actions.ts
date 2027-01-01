@@ -16,6 +16,11 @@ export async function approveOAuthAction(formData: FormData) {
     redirect('/')
   }
 
+  if (codeChallenge && codeChallengeMethod !== 'S256') {
+    console.warn(`[OAuth Security] Chặn code_challenge_method không hợp lệ: "${codeChallengeMethod}"`)
+    redirect('/')
+  }
+
   // BẮT BUỘC đăng nhập trước khi cấp quyền OAuth (chặn tuyệt đối cấp token guest vô hạn)
   const user = await resolveCurrentMcpUser()
   if (!user || !user.userId || !user.email) {

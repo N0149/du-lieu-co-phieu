@@ -62,6 +62,13 @@ export async function POST(
       )
     }
 
+    if (content.length > 2000) {
+      return NextResponse.json(
+        { success: false, error: 'Bình luận không được vượt quá 2000 ký tự.' },
+        { status: 400 }
+      )
+    }
+
     const result = addCommunityPostComment(postId, user, content)
 
     return NextResponse.json({

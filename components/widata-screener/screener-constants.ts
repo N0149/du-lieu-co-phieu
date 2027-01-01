@@ -1127,21 +1127,6 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     description: 'Hệ số giá trên lợi nhuận một cổ phần',
     getter: (s) => s.pe,
   },
-  {
-    id: 'pe_adjusted',
-    label: 'P/E sau KTPL',
-    category: 'chung',
-    subCategory: 'Định giá',
-    unit: 'Lần',
-    min: 0,
-    max: 60,
-    step: 0.5,
-    defaultValue: { operator: 'lt', value1: 15 },
-    description: 'P/E thực tế khi loại bỏ Quỹ khen thưởng & phúc lợi (KTPL) theo Nghị quyết ĐHĐCĐ',
-    info: 'P/E sau KTPL = P/E / (1 - Tỷ lệ KTPL/100). Phản ánh đúng mức giá nhà đầu tư phải trả trên lợi nhuận thực tế thuộc về cổ đông.',
-    isVipOnly: true,
-    getter: (s) => s.peAdjusted,
-  },
 
   {
     id: 'pb',
@@ -1352,15 +1337,15 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
   // --- PHÂN TÍCH KỸ THUẬT ---
   {
     id: 'volume15d',
-    label: 'Khối lượng trung bình 15 ngày (D)',
+    label: 'Khối lượng trung bình 20 phiên (D)',
     category: 'chung',
     subCategory: 'Phân tích kỹ thuật',
     unit: 'Cổ phiếu',
     min: 1000,
     max: 10000000,
     step: 10000,
-    defaultValue: { operator: 'lt', value1: 20000 },
-    description: 'Khối lượng giao dịch khớp lệnh trung bình 15 phiên gần nhất',
+    defaultValue: { operator: 'gt', value1: 50000 },
+    description: 'Khối lượng giao dịch khớp lệnh trung bình 20 phiên gần nhất',
     getter: (s) => s.volume20d,
   },
   {
@@ -1612,19 +1597,6 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
     defaultValue: { operator: 'gt', value1: 5 },
     description: 'Tỷ lệ sở hữu của khối ngoại',
     getter: (s) => s.foreignRate,
-  },
-  {
-    id: 'stateRate',
-    label: 'Tỷ lệ sở hữu nhà nước (D)',
-    category: 'phi_tai_chinh',
-    subCategory: 'Cơ cấu cổ đông',
-    unit: '%',
-    min: 0,
-    max: 100,
-    step: 5,
-    defaultValue: { operator: 'gt', value1: 20 },
-    description: 'Tỷ lệ sở hữu của cổ đông nhà nước',
-    getter: (s) => s.stateRate,
   },
 
   // --- NGÂN HÀNG - BÁO CÁO TÀI CHÍNH ---
@@ -2334,6 +2306,11 @@ export const SCREENER_CRITERIA: ScreenerCriterion[] = [
 export const CRITERIA_MAP = new Map<string, ScreenerCriterion>(
   SCREENER_CRITERIA.map((c) => [c.id, c]),
 )
+// Alias tương thích ngược cho bộ lọc đã lưu / link chia sẻ dùng ID cũ 'pe_adjusted'
+const _peAfterKtpl = CRITERIA_MAP.get('pe_after_ktpl')
+if (_peAfterKtpl) {
+  CRITERIA_MAP.set('pe_adjusted', _peAfterKtpl)
+}
 
 export const PRESET_FILTERS: PresetFilter[] = [
   {
@@ -2492,25 +2469,38 @@ export const POPULAR_SECTORS = [
   'Cao su',
 ]
 
+const SEAFOOD_SECTOR_TICKERS = new Set([
+  'FMC', 'VHC', 'MPC', 'ANV', 'IDI', 'CMX', 'ACL', 'ABT', 'SEA', 'SJ1',
+  'DAT', 'AAM', 'BLF', 'CAD', 'TS4', 'ICF', 'AGF', 'APT', 'AVF', 'CAT',
+  'CCA', 'FDG', 'HVG', 'JOS', 'NGC', 'SPD', 'SPH', 'SPV', 'ASM',
+])
+
+const RUBBER_SECTOR_TICKERS = new Set([
+  'GVR', 'PHR', 'DPR', 'TRC', 'DRI', 'HRC', 'BRR', 'RTB', 'BRC', 'DRG',
+  'VRG', 'TNC', 'CSM', 'DRC', 'SRC', 'VHG', 'RCD',
+])
+
 /**
- * Khớp ngành chính xác giữa danh sách POPULAR_SECTORS và phân ngành ICB thực tế của 1.560+ mã
- * (tránh lỗi 0 kết quả do dấu "&" vs "và", và tránh "Dầu khí" lẫn với nhóm "Điện, nước & xăng dầu khí đốt").
+ * Khớp ngành chính xác giữa danh sách POPULAR_SECTORS và phân ngành ICB thực tế của 1.500+ mã
+ * (tránh lỗi "&" vs "và", mojibake UTF-8 ở CTS/ANV, và tránh lẫn PNJ vào Dệt may, HAG/BAF vào Thủy sản, DGC/BMP vào Cao su, GAS/PLX vào Cảng biển).
  */
 export function matchesSectorFilter(stock: ScreenerStockItem, selectedSector: string): boolean {
   if (!selectedSector) return true
+  const ticker = (stock.ticker || '').toUpperCase().trim()
+  const name = (stock.name || '').toLowerCase()
   const sec = (stock.sector || '').toLowerCase()
   const l1 = (stock.icbL1 || '').toLowerCase()
   const l2 = (stock.icbL2 || '').toLowerCase()
 
   switch (selectedSector) {
     case 'Ngân hàng':
-      return l2 === 'ngân hàng' || sec.includes('ngân hàng')
+      return (l2 === 'ngân hàng' || sec === 'ngân hàng') && !name.includes('công ty tài chính')
     case 'Bất động sản':
       return l2.includes('bất động sản') || sec.includes('bất động sản')
     case 'Chứng khoán':
-      return sec.includes('chứng khoán')
+      return sec.includes('chứng khoán') || name.includes('chứng khoán')
     case 'Bảo hiểm':
-      return l2.includes('bảo hiểm') || sec.includes('bảo hiểm')
+      return l2.includes('bảo hiểm') || sec.includes('bảo hiểm') || ticker === 'PVI'
     case 'Thép':
       return sec === 'thép' || sec.includes('thép')
     case 'Hóa chất':
@@ -2542,7 +2532,7 @@ export function matchesSectorFilter(stock: ScreenerStockItem, selectedSector: st
         sec.includes('phân phối khí đốt')
       )
     case 'Cảng biển & Vận tải':
-      return sec.includes('vận tải') || sec.includes('cảng') || Boolean(stock.isPort)
+      return sec.includes('vận tải') || sec.includes('cảng') || l2.includes('vận tải')
     case 'Điện & Nước':
       return (
         (l2.includes('điện, nước') && !sec.includes('phân phối khí đốt')) ||
@@ -2558,6 +2548,9 @@ export function matchesSectorFilter(stock: ScreenerStockItem, selectedSector: st
         sec.includes('y tế')
       )
     case 'Dệt may':
+      if (ticker === 'PNJ' || name.includes('vàng bạc') || name.includes('đá quý')) {
+        return false
+      }
       return (
         sec.includes('quần áo') ||
         sec.includes('dệt') ||
@@ -2565,9 +2558,17 @@ export function matchesSectorFilter(stock: ScreenerStockItem, selectedSector: st
         sec.includes('da giầy')
       )
     case 'Thủy sản':
-      return sec.includes('thủy sản') || sec.includes('nông sản')
+      return (
+        SEAFOOD_SECTOR_TICKERS.has(ticker) ||
+        name.includes('thủy sản') ||
+        name.includes('hải sản')
+      )
     case 'Cao su':
-      return sec.includes('cao su') || sec === 'lốp'
+      return (
+        RUBBER_SECTOR_TICKERS.has(ticker) ||
+        sec === 'lốp' ||
+        name.includes('cao su')
+      )
     default: {
       const q = selectedSector.toLowerCase()
       return sec.includes(q) || l1.includes(q) || l2.includes(q)

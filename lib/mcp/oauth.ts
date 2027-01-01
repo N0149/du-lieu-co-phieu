@@ -1,12 +1,25 @@
 import crypto from 'node:crypto'
 
-const MCP_SECRET =
-  process.env.MCP_AUTH_SECRET ||
-  process.env.SUPABASE_JWT_SECRET ||
-  'dulieudautu-mcp-secret-key-production-2026'
+let devFallbackMcpSecret: string | null = null
 
-if (process.env.NODE_ENV === 'production' && !process.env.MCP_AUTH_SECRET && !process.env.SUPABASE_JWT_SECRET) {
-  console.warn('[Security Warning] Cần cấu hình biến môi trường MCP_AUTH_SECRET trên Production!')
+/**
+ * Lấy khóa bí mật ký OAuth code/token (fail-closed trên Production, tuyệt đối không hardcode secret).
+ */
+function getMcpSecret(): string {
+  const secret = (process.env.MCP_AUTH_SECRET || process.env.SUPABASE_JWT_SECRET || '').trim()
+  if (secret) return secret
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      '[OAuth Security] Thiếu biến môi trường MCP_AUTH_SECRET (hoặc SUPABASE_JWT_SECRET) trên Production!'
+    )
+  }
+
+  if (!devFallbackMcpSecret) {
+    devFallbackMcpSecret = crypto.randomBytes(32).toString('hex')
+    console.warn('[OAuth Dev] Đang dùng khóa tạm ngẫu nhiên cho MCP OAuth ở môi trường local dev.')
+  }
+  return devFallbackMcpSecret
 }
 
 /** So sánh chuỗi theo thời gian hằng (constant-time) chống timing attack */
@@ -88,7 +101,7 @@ const TRUSTED_REDIRECT_HOSTS = new Set([
   'www.dulieudautu.com',
 ])
 
-function isTrustedRedirectHost(hostname: string): boolean {
+export function isTrustedRedirectHost(hostname: string): boolean {
   const h = hostname.toLowerCase()
   if (TRUSTED_REDIRECT_HOSTS.has(h)) return true
   if (
@@ -97,6 +110,13 @@ function isTrustedRedirectHost(hostname: string): boolean {
     h.endsWith('.openai.com') ||
     h.endsWith('.chatgpt.com') ||
     h.endsWith('.google.com') ||
+    h.endsWith('.grok.com') ||
+    h.endsWith('.x.ai') ||
+    h.endsWith('.perplexity.ai') ||
+    h.endsWith('.cursor.com') ||
+    h.endsWith('.cursor.sh') ||
+    h.endsWith('.windsurf.com') ||
+    h.endsWith('.codeium.com') ||
     h.endsWith('.dulieudautu.com')
   ) {
     return true
@@ -108,6 +128,7 @@ export function isValidRedirectUriSyntax(uri: string): boolean {
   if (!uri || uri.length > 512) return false
   try {
     const parsed = new URL(uri)
+    if (parsed.username || parsed.password || parsed.hash) return false
     if (parsed.protocol === 'https:') return true
     if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
       return true
@@ -119,26 +140,73 @@ export function isValidRedirectUriSyntax(uri: string): boolean {
 }
 
 /**
+ * Kiểm tra redirect_uri hợp lệ để ĐĂNG KÝ động (/oauth/register):
+ * - Phải đúng cú pháp HTTPS (hoặc http://localhost / 127.0.0.1)
+ * - Hostname BẮT BUỘC thuộc danh sách nền tảng AI tin cậy (chặn kẻ tấn công tự đăng ký domain độc hại)
+ */
+export function isAllowedRegistrationRedirectUri(uri: string): boolean {
+  if (!isValidRedirectUriSyntax(uri)) return false
+  try {
+    const parsed = new URL(uri)
+    return isTrustedRedirectHost(parsed.hostname)
+  } catch {
+    return false
+  }
+}
+
+function normalizeCallbackPath(pathname: string): string {
+  if (!pathname || pathname === '/') return '/'
+  return pathname.replace(/\/+$/, '') || '/'
+}
+
+function isMatchingRegisteredUri(target: URL, allowedRaw: string, isPreapproved: boolean): boolean {
+  try {
+    const allowed = new URL(allowedRaw)
+    if (target.protocol !== allowed.protocol) return false
+
+    // Với các pre-approved client chính thức (Gemini/Claude/ChatGPT), khớp chính xác origin tin cậy
+    if (isPreapproved) {
+      return target.origin === allowed.origin
+    }
+
+    // Với localhost/127.0.0.1: RFC 8252 §7.3 cho phép đổi port động, vẫn bắt khớp hostname + pathname
+    const isLoopback =
+      (target.hostname === 'localhost' || target.hostname === '127.0.0.1') &&
+      target.hostname === allowed.hostname
+    if (isLoopback) {
+      return normalizeCallbackPath(target.pathname) === normalizeCallbackPath(allowed.pathname)
+    }
+
+    // Với dynamic client từ internet: BẮT BUỘC khớp chính xác origin và pathname (OAuth 2.1 exact match)
+    return (
+      target.origin === allowed.origin &&
+      normalizeCallbackPath(target.pathname) === normalizeCallbackPath(allowed.pathname)
+    )
+  } catch {
+    return false
+  }
+}
+
+/**
  * Kiểm tra redirect_uri chặt chẽ chống Open Redirect / đánh cắp authorization code:
- * - Bắt buộc HTTPS (hoặc http://localhost / 127.0.0.1)
- * - Nếu client đã đăng ký trong KNOWN_CLIENTS -> origin phải khớp danh sách redirect_uris đã đăng ký
- * - Nếu client chưa có trong RAM (VD sau khi restart VPS) -> chỉ cho phép hostname nằm trong TRUSTED_REDIRECT_HOSTS
+ * - Bắt buộc HTTPS (hoặc http://localhost / 127.0.0.1) và hostname nằm trong TRUSTED_REDIRECT_HOSTS
+ * - Nếu client đã đăng ký trong KNOWN_CLIENTS -> phải khớp redirect_uris đã đăng ký (exact path match với dynamic client)
+ * - Nếu client chưa có trong RAM (VD sau khi restart VPS) -> vẫn bắt buộc hostname nằm trong TRUSTED_REDIRECT_HOSTS
  */
 export function isTrustedOAuthRedirectUri(redirectUri: string, clientId: string): boolean {
   if (!isValidRedirectUriSyntax(redirectUri)) return false
   try {
     const target = new URL(redirectUri)
+    if (!isTrustedRedirectHost(target.hostname)) return false
+
     const registered = KNOWN_CLIENTS.get(clientId)
     if (registered && registered.redirect_uris.length > 0) {
-      return registered.redirect_uris.some((allowed) => {
-        try {
-          return target.origin === new URL(allowed).origin
-        } catch {
-          return false
-        }
-      })
+      const isPreapproved = PREAPPROVED_CLIENT_IDS.has(clientId)
+      return registered.redirect_uris.some((allowed) =>
+        isMatchingRegisteredUri(target, allowed, isPreapproved)
+      )
     }
-    return isTrustedRedirectHost(target.hostname)
+    return true
   } catch {
     return false
   }
@@ -148,7 +216,7 @@ export const MCP_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, DELETE',
   'Access-Control-Allow-Headers':
-    'Content-Type, Authorization, Accept, X-Requested-With, mcp-session-id, last-event-id',
+    'Content-Type, Authorization, Accept, X-Requested-With, mcp-session-id, mcp-protocol-version, last-event-id',
   'Access-Control-Expose-Headers': 'Content-Type, Authorization, mcp-session-id, WWW-Authenticate',
 }
 
@@ -169,13 +237,13 @@ export function getBaseUrl(request?: Request): string {
 export function registerClient(clientName: string, redirectUris: string[]): RegisteredClient {
   const safeName = String(clientName || 'AI Assistant').trim().slice(0, 100) || 'AI Assistant'
   const validUris = (Array.isArray(redirectUris) ? redirectUris : [])
-    .filter((u): u is string => typeof u === 'string' && isValidRedirectUriSyntax(u.trim()))
+    .filter((u): u is string => typeof u === 'string' && isAllowedRegistrationRedirectUri(u.trim()))
     .map((u) => u.trim())
     .slice(0, 10)
 
   const hash = crypto
     .createHash('sha256')
-    .update(safeName + validUris.join(',') + MCP_SECRET)
+    .update(safeName + validUris.join(',') + getMcpSecret())
     .digest('base64url')
     .slice(0, 24)
 
@@ -233,7 +301,7 @@ export function createAuthCode(payload: Omit<AuthCodePayload, 'exp'>): string {
   }
   const json = JSON.stringify(data)
   const b64 = Buffer.from(json).toString('base64url')
-  const sig = crypto.createHmac('sha256', MCP_SECRET).update(b64).digest('base64url')
+  const sig = crypto.createHmac('sha256', getMcpSecret()).update(b64).digest('base64url')
   return `${b64}.${sig}`
 }
 
@@ -241,7 +309,7 @@ export function verifyAuthCode(code: string): AuthCodePayload | null {
   try {
     const [b64, sig] = code.split('.')
     if (!b64 || !sig) return null
-    const expectedSig = crypto.createHmac('sha256', MCP_SECRET).update(b64).digest('base64url')
+    const expectedSig = crypto.createHmac('sha256', getMcpSecret()).update(b64).digest('base64url')
     if (!safeEqual(sig, expectedSig)) return null
     const json = Buffer.from(b64, 'base64url').toString('utf8')
     const payload = JSON.parse(json) as AuthCodePayload
@@ -278,11 +346,10 @@ export function consumeAuthCode(code: string): AuthCodePayload | null {
 
 export function verifyPkce(codeVerifier: string, codeChallenge: string, method = 'S256'): boolean {
   if (!codeChallenge) return true
-  if (method === 'S256') {
-    const computed = crypto.createHash('sha256').update(codeVerifier).digest('base64url')
-    return safeEqual(computed, codeChallenge)
-  }
-  return safeEqual(codeVerifier, codeChallenge)
+  if (method !== 'S256') return false
+  if (!codeVerifier || codeVerifier.length < 43 || codeVerifier.length > 128) return false
+  const computed = crypto.createHash('sha256').update(codeVerifier).digest('base64url')
+  return safeEqual(computed, codeChallenge)
 }
 
 export interface TokenPayload {
@@ -301,7 +368,7 @@ export function createAccessToken(userId: string, email: string, scope = 'mcp'):
   }
   const json = JSON.stringify(data)
   const b64 = Buffer.from(json).toString('base64url')
-  const sig = crypto.createHmac('sha256', MCP_SECRET).update(b64).digest('base64url')
+  const sig = crypto.createHmac('sha256', getMcpSecret()).update(b64).digest('base64url')
   return `mcp_at_${b64}.${sig}`
 }
 
@@ -314,7 +381,7 @@ export function createRefreshToken(userId: string, email: string): string {
   }
   const json = JSON.stringify(data)
   const b64 = Buffer.from(json).toString('base64url')
-  const sig = crypto.createHmac('sha256', MCP_SECRET).update(b64).digest('base64url')
+  const sig = crypto.createHmac('sha256', getMcpSecret()).update(b64).digest('base64url')
   return `mcp_rt_${b64}.${sig}`
 }
 
@@ -334,7 +401,7 @@ export function verifyAccessToken(token: string): TokenPayload | null {
     const raw = clean.slice(7)
     const [b64, sig] = raw.split('.')
     if (!b64 || !sig) return null
-    const expectedSig = crypto.createHmac('sha256', MCP_SECRET).update(b64).digest('base64url')
+    const expectedSig = crypto.createHmac('sha256', getMcpSecret()).update(b64).digest('base64url')
     if (!safeEqual(sig, expectedSig)) return null
     const json = Buffer.from(b64, 'base64url').toString('utf8')
     const payload = JSON.parse(json) as TokenPayload
@@ -360,7 +427,7 @@ export function verifyRefreshToken(token: string): TokenPayload | null {
     const raw = clean.slice(7)
     const [b64, sig] = raw.split('.')
     if (!b64 || !sig) return null
-    const expectedSig = crypto.createHmac('sha256', MCP_SECRET).update(b64).digest('base64url')
+    const expectedSig = crypto.createHmac('sha256', getMcpSecret()).update(b64).digest('base64url')
     if (!safeEqual(sig, expectedSig)) return null
     const json = Buffer.from(b64, 'base64url').toString('utf8')
     const payload = JSON.parse(json) as TokenPayload

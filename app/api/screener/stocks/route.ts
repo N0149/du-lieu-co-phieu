@@ -11,15 +11,21 @@ import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
-const SNAPSHOT_PATH = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'screener_stocks_snapshot.json')
+const TRACKED_STAMP_PATHS = [
+  path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'screener_stocks_snapshot.json'),
+  path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'longlive_manifest.json'),
+  path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'stock_price_changes.json'),
+]
 
 function getSnapshotStamp(): string {
-  try {
-    const st = fs.statSync(SNAPSHOT_PATH)
-    return `${Math.floor(st.mtimeMs)}-${st.size}`
-  } catch {
-    return 'mem'
-  }
+  return TRACKED_STAMP_PATHS.map((p) => {
+    try {
+      const st = fs.statSync(p)
+      return `${Math.floor(st.mtimeMs)}-${st.size}`
+    } catch {
+      return '0'
+    }
+  }).join('_')
 }
 
 export async function GET(request: Request) {

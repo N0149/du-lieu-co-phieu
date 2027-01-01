@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import Link from 'next/link'
 import {
   FileText,
   Download,
@@ -11,12 +12,12 @@ import {
   ChevronLeft,
   ChevronRight,
   BookOpen,
-  Calendar,
   Layers,
-  Sparkles,
+  Globe2,
+  ArrowUpRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { AnalystReportItem, MarketReportsResult } from '@/lib/reports-service'
+import type { MarketReportCategory, MarketReportsResult } from '@/lib/reports-service'
 
 interface MarketReportsSectionProps {
   initialReports?: MarketReportsResult | null
@@ -24,6 +25,7 @@ interface MarketReportsSectionProps {
 
 export function MarketReportsSection({ initialReports }: MarketReportsSectionProps) {
   const [data, setData] = useState<MarketReportsResult | null>(initialReports || null)
+  const [category, setCategory] = useState<MarketReportCategory>(initialReports?.category || 'market')
   const [page, setPage] = useState<number>(initialReports?.page || 1)
   const [search, setSearch] = useState<string>('')
   const [debouncedSearch, setDebouncedSearch] = useState<string>('')
@@ -52,7 +54,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
   }, [search])
 
   const fetchReports = useCallback(
-    async (targetPage: number, searchVal: string, sourceVal: string) => {
+    async (targetPage: number, searchVal: string, sourceVal: string, catVal: MarketReportCategory) => {
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
@@ -62,6 +64,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
         const params = new URLSearchParams({
           page: String(targetPage),
           page_size: '20',
+          category: catVal,
         })
         if (searchVal.trim()) params.append('search', searchVal.trim())
         if (sourceVal && sourceVal !== 'ALL') params.append('source', sourceVal)
@@ -90,10 +93,11 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
     []
   )
 
-  // Trigger fetch khi thay đổi trang, từ khóa hoặc nguồn (bỏ qua lần mount đầu nếu SSR đã truyền initialReports)
+  // Trigger fetch khi thay đổi chuyên mục, trang, từ khóa hoặc nguồn (bỏ qua lần mount đầu nếu SSR đã truyền initialReports)
   useEffect(() => {
     if (
       hasInitialReportsRef.current &&
+      category === (initialReports?.category || 'market') &&
       page === (initialReports?.page || 1) &&
       debouncedSearch === '' &&
       sourceFilter === 'ALL'
@@ -102,13 +106,21 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
       return
     }
     hasInitialReportsRef.current = false
-    fetchReports(page, debouncedSearch, sourceFilter)
-  }, [page, debouncedSearch, sourceFilter, fetchReports, initialReports?.page])
+    fetchReports(page, debouncedSearch, sourceFilter, category)
+  }, [category, page, debouncedSearch, sourceFilter, fetchReports, initialReports?.page, initialReports?.category])
 
   const reports = data?.reports || []
   const total = data?.total || 0
   const totalPages = data?.totalPages || 1
   const sources = data?.availableSources || []
+  const counts = data?.counts
+
+  const handleCategoryChange = (nextCat: MarketReportCategory) => {
+    if (nextCat === category) return
+    setCategory(nextCat)
+    setSourceFilter('ALL')
+    setPage(1)
+  }
 
   // Màu sắc badge nguồn CTCK
   const getSourceBadgeClass = (source: string | null) => {
@@ -126,6 +138,74 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
 
   return (
     <div className="space-y-4">
+      {/* Sub-tabs Chuyên mục Báo cáo: Chiến lược & Vĩ mô | Báo cáo Ngành | Tất cả */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#161a23] p-1">
+          <button
+            type="button"
+            onClick={() => handleCategoryChange('market')}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer',
+              category === 'market'
+                ? 'bg-emerald-500 text-white shadow-sm'
+                : 'text-[#9EACB9] hover:text-[#F0F3F6]'
+            )}
+          >
+            <Globe2 className="size-3.5" />
+            <span>Chiến lược &amp; Vĩ mô</span>
+            {counts && (
+              <span className={cn('rounded-full px-1.5 text-[10px] font-mono', category === 'market' ? 'bg-white/20 text-white' : 'bg-white/8 text-[#9EACB9]')}>
+                {counts.market}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCategoryChange('industry')}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer',
+              category === 'industry'
+                ? 'bg-emerald-500 text-white shadow-sm'
+                : 'text-[#9EACB9] hover:text-[#F0F3F6]'
+            )}
+          >
+            <Layers className="size-3.5" />
+            <span>Báo cáo Ngành</span>
+            {counts && (
+              <span className={cn('rounded-full px-1.5 text-[10px] font-mono', category === 'industry' ? 'bg-white/20 text-white' : 'bg-white/8 text-[#9EACB9]')}>
+                {counts.industry}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCategoryChange('all')}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer',
+              category === 'all'
+                ? 'bg-emerald-500 text-white shadow-sm'
+                : 'text-[#9EACB9] hover:text-[#F0F3F6]'
+            )}
+          >
+            <BookOpen className="size-3.5" />
+            <span>Tất cả</span>
+            {counts && (
+              <span className={cn('rounded-full px-1.5 text-[10px] font-mono', category === 'all' ? 'bg-white/20 text-white' : 'bg-white/8 text-[#9EACB9]')}>
+                {counts.all}
+              </span>
+            )}
+          </button>
+        </div>
+
+        <Link
+          href="/bao-cao"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#161a23] px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:border-emerald-500/40 hover:bg-emerald-500/10 transition-all"
+        >
+          <span>Mở Kho 6.500+ Báo cáo đầy đủ</span>
+          <ArrowUpRight className="size-3.5" />
+        </Link>
+      </div>
+
       {/* Top Filter & Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#161a23] p-3 sm:p-4 shadow-md">
         {/* Search input */}
@@ -183,7 +263,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
           {/* Nút làm mới */}
           <button
             type="button"
-            onClick={() => fetchReports(page, debouncedSearch, sourceFilter)}
+            onClick={() => fetchReports(page, debouncedSearch, sourceFilter, category)}
             disabled={loading}
             className="flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[#9EACB9] hover:bg-white/15 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
             title="Tải lại danh sách"
@@ -198,7 +278,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
           <span>{errorMsg}</span>
           <button
             type="button"
-            onClick={() => fetchReports(page, debouncedSearch, sourceFilter)}
+            onClick={() => fetchReports(page, debouncedSearch, sourceFilter, category)}
             className="rounded border border-rose-400/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25 cursor-pointer"
           >
             Thử lại
@@ -250,9 +330,9 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                     <td className="py-3.5 px-3 align-top">
                       <div className="flex items-start gap-3">
                         {/* Ảnh bìa xem trước (Kích thước chuẩn sách nhỏ 48x64px) */}
-                        {report.thumbnailUrl ? (
+                        {report.thumbnailUrl && report.downloadUrl ? (
                           <a
-                            href={report.downloadUrl || '#'}
+                            href={report.downloadUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
@@ -293,17 +373,40 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                           </div>
                         )}
 
-                        {/* Tên báo cáo */}
-                        <div className="min-w-0 flex-1">
-                          <a
-                            href={report.downloadUrl || '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-[#F0F3F6] hover:text-emerald-400 transition-colors line-clamp-2"
-                            title={report.title}
-                          >
-                            {report.title}
-                          </a>
+                        {/* Tên báo cáo + Badge phân loại */}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          {report.downloadUrl ? (
+                            <a
+                              href={report.downloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-[#F0F3F6] hover:text-emerald-400 transition-colors line-clamp-2 inline-flex items-start gap-1"
+                              title={report.title}
+                            >
+                              <span>{report.title}</span>
+                              <ExternalLink className="size-3 shrink-0 mt-0.5 opacity-0 group-hover:opacity-75 transition-opacity" />
+                            </a>
+                          ) : (
+                            <span className="font-semibold text-[#F0F3F6] line-clamp-2" title={report.title}>
+                              {report.title}
+                            </span>
+                          )}
+                          {(report.categoryLabel || report.sectorName) && (
+                            <div>
+                              <span
+                                className={cn(
+                                  'inline-block rounded px-1.5 py-0.5 text-[10px] font-medium border',
+                                  report.scope === 'macro'
+                                    ? 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+                                    : report.scope === 'strategy'
+                                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+                                    : 'bg-white/5 text-[#9EACB9] border-white/10'
+                                )}
+                              >
+                                {report.categoryLabel || report.sectorName}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -311,7 +414,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                     {/* Mô tả tóm tắt nội dung */}
                     <td className="py-3.5 px-3 align-top text-[#9EACB9] text-[11px] leading-relaxed">
                       <p className="line-clamp-3" title={report.description}>
-                        {report.description || 'Chưa có phần tóm tắt cho báo cáo này.'}
+                        {report.description || 'Báo cáo phân tích PDF đầy đủ — bấm biểu tượng bên phải để mở xem.'}
                       </p>
                     </td>
 
@@ -340,8 +443,7 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[#9EACB9] transition-all hover:bg-emerald-500/20 hover:border-emerald-500/40 hover:text-emerald-300"
-                          title="Tải / Đọc file PDF"
-                          download
+                          title="Mở / Tải file PDF"
                         >
                           <Download className="size-4" />
                         </a>

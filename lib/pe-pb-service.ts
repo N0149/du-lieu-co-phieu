@@ -30,9 +30,6 @@ export interface ValuationFilterResult {
   earliestDate: string
 }
 
-const AES_KEY_HALF1 = '19dd3af428f4cf7d68864cd4c87d8d1c'
-const AES_KEY_HALF2 = '5b489932e84b93ac6528a0dd403a5725'
-
 interface RawPePbData {
   tradingDates: string[]
   PER: number[]

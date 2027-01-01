@@ -278,7 +278,8 @@ function getTtmValInTy(r: any[] | null): number | null {
       if (nums.length === 4) break
     }
   }
-  if (nums.length === 0) return null
+  // Yêu cầu đủ 4 quý thực tế để tránh báo cáo 1-3 quý của mã mới lên sàn thành TTM
+  if (nums.length < 4) return null
   return Math.round(nums.reduce((a, b) => a + b, 0) / 1e8) / 10
 }
 
@@ -489,28 +490,75 @@ export function getEnrichedScreenerStocks(options?: {
             } catch {}
           }
 
-          const merged = snapItems.map((item) => {
+          const merged: ScreenerStockItem[] = []
+          for (const item of snapItems) {
             const sym = item.ticker.toUpperCase()
             const m = manifestByTicker.get(sym)
+            // Loại bỏ mã đã hủy niêm yết / đình chỉ giao dịch nếu manifest đánh dấu
+            if (m?.st && m.st !== 'active') continue
+
             const pc = priceChangesOverlay[sym]
             const px = m?.px != null && Number.isFinite(Number(m.px)) ? Number(m.px) : item.price
             const cap =
               m?.cap != null && Number.isFinite(Number(m.cap)) ? Number(m.cap) : item.marketCap
-            const rawPe = m?.pe != null ? Number(m.pe) : null
-            const pe =
-              rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 1000
-                ? rawPe
-                : item.pe
-            const rawPb = m?.pb != null ? Number(m.pb) : null
-            const pb =
-              rawPb != null && Number.isFinite(rawPb) && rawPb > 0 && rawPb <= 100
-                ? rawPb
-                : item.pb
-            const rawRoe = m?.roe != null ? Number(m.roe) : null
-            const roe =
-              rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 500
-                ? rawRoe
-                : item.roe
+
+            // Đồng bộ chuẩn outlier với full-build (PE <= 500, PB <= 100, |ROE| <= 200) và fallback BCTC cho Bảo hiểm
+            const earningsTtm = item.npmTtm ?? item.npTtm ?? null
+            let pe: number | null = item.pe ?? null
+            if (m) {
+              const rawPe = m.pe != null ? Number(m.pe) : null
+              if (rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 500) {
+                pe = rawPe
+              } else if (rawPe != null && rawPe <= 0) {
+                pe = null
+              } else if (cap != null && cap > 0 && earningsTtm != null && earningsTtm > 0) {
+                const calcPe = Math.round((cap / earningsTtm) * 10) / 10
+                pe = Number.isFinite(calcPe) && calcPe > 0 && calcPe <= 500 ? calcPe : null
+              } else {
+                pe = null
+              }
+            }
+
+            let pb: number | null = item.pb ?? null
+            if (m) {
+              const rawPb = m.pb != null ? Number(m.pb) : null
+              if (rawPb != null && Number.isFinite(rawPb) && rawPb > 0 && rawPb <= 100) {
+                pb = rawPb
+              } else if (rawPb != null && rawPb <= 0) {
+                pb = null
+              } else {
+                pb = item.pb != null && item.pb > 0 && item.pb <= 100 ? item.pb : null
+              }
+            }
+
+            let roe: number | null = item.roe ?? null
+            if (m) {
+              const rawRoe = m.roe != null ? Number(m.roe) : null
+              if (rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 200) {
+                roe = rawRoe
+              } else if (earningsTtm != null && item.equityQ != null && item.equityQ > 0) {
+                const calcRoe = Math.round((earningsTtm / item.equityQ) * 1000) / 10
+                roe = Number.isFinite(calcRoe) && Math.abs(calcRoe) <= 200 ? calcRoe : null
+              } else {
+                roe = null
+              }
+            }
+
+            // Tính lại EPS, BVPS, DY, Upside, P/E sau KTPL, EV & SPS theo giá/vốn hóa mới nhất
+            const eps = px && pe && pe > 0 ? Math.round((px * 1000) / pe) : null
+            const bvps = px && pb && pb > 0 ? Math.round((px * 1000) / pb) : null
+
+            let dy: number | null = item.dy ?? 0
+            if (item.div != null && item.div > 0 && px && px > 0) {
+              const rawDy = Math.round((item.div / (px * 1000)) * 1000) / 10
+              dy = rawDy >= 0 && rawDy <= 100 ? rawDy : null
+            }
+
+            let dy3yAvg = item.dy3yAvg ?? null
+            if (dy3yAvg != null && item.price && item.price > 0 && px && px > 0 && Math.abs(px - item.price) > 0.001) {
+              const scaled = Math.round(dy3yAvg * (item.price / px) * 10) / 10
+              dy3yAvg = Number.isFinite(scaled) && scaled >= 0 && scaled <= 100 ? scaled : dy3yAvg
+            }
 
             const peAdjusted =
               pe != null &&
@@ -519,7 +567,7 @@ export function getEnrichedScreenerStocks(options?: {
               item.ktplRate >= 0 &&
               item.ktplRate < 100
                 ? Math.round((pe / (1 - item.ktplRate / 100)) * 10) / 10
-                : pe ?? item.peAdjusted ?? null
+                : null
 
             let upside = item.upside ?? null
             if (item.targetPrice && px && px > 0) {
@@ -529,7 +577,38 @@ export function getEnrichedScreenerStocks(options?: {
               }
             }
 
-            return {
+            // Cập nhật EV & EV/EBIT(DA) khi vốn hóa thay đổi
+            let evD = item.evD ?? null
+            let evQ = item.evQ ?? null
+            let evTtm = item.evTtm ?? null
+            let evEbitD = item.evEbitD ?? null
+            let evEbitTtm = item.evEbitTtm ?? null
+            let evEbitdaD = item.evEbitdaD ?? null
+            let evEbitdaTtm = item.evEbitdaTtm ?? null
+            if (evD != null && item.marketCap != null && cap != null && Math.abs(cap - item.marketCap) > 0.5) {
+              const nextEv = Math.round(evD + (cap - item.marketCap))
+              const ratio = evD > 0 && nextEv > 0 ? nextEv / evD : null
+              evD = nextEv
+              evQ = nextEv
+              evTtm = nextEv
+              if (ratio != null) {
+                if (evEbitD != null) {
+                  evEbitD = Math.round(evEbitD * ratio * 10) / 10
+                  evEbitTtm = evEbitD
+                }
+                if (evEbitdaD != null) {
+                  evEbitdaD = Math.round(evEbitdaD * ratio * 10) / 10
+                  evEbitdaTtm = evEbitdaD
+                }
+              }
+            }
+
+            const shares = px && px > 0 && cap && cap > 0 ? (cap * 1_000_000_000) / (px * 1000) : null
+            const spsQ = shares && item.revQ ? Math.round((item.revQ * 1_000_000_000) / shares) : (item.spsQ ?? null)
+            const spsTtm = shares && item.revTtm ? Math.round((item.revTtm * 1_000_000_000) / shares) : (item.spsTtm ?? null)
+            const spsY = shares && item.revY ? Math.round((item.revY * 1_000_000_000) / shares) : (item.spsY ?? null)
+
+            merged.push({
               ...item,
               price: px,
               marketCap: cap,
@@ -537,7 +616,21 @@ export function getEnrichedScreenerStocks(options?: {
               peAdjusted,
               pb,
               roe,
+              eps,
+              bvps,
+              dy,
+              dy3yAvg,
               upside,
+              evD,
+              evQ,
+              evTtm,
+              evEbitD,
+              evEbitTtm,
+              evEbitdaD,
+              evEbitdaTtm,
+              spsQ,
+              spsTtm,
+              spsY,
               change1w: pc?.change1w ?? item.change1w ?? null,
               change1m: pc?.change1m ?? item.change1m ?? null,
               change3m: pc?.change3m ?? item.change3m ?? null,
@@ -545,8 +638,8 @@ export function getEnrichedScreenerStocks(options?: {
               change1y: pc?.change1y ?? item.change1y ?? null,
               change3y: pc?.change3y ?? item.change3y ?? null,
               changeYtd: pc?.changeYtd ?? item.changeYtd ?? null,
-            }
-          })
+            })
+          }
 
           cachedScreenerStocks = merged
           cachedSourceSignature = nextSignature
@@ -1669,8 +1762,9 @@ export function getEnrichedScreenerStocks(options?: {
     }
   }
 
-  // 8. Tổng hợp dữ liệu (100% số liệu thật, không bịa công thức fallback)
-  const enriched: ScreenerStockItem[] = rawItems.map((s) => {
+  // 8. Tổng hợp dữ liệu (100% số liệu thật, loại bỏ mã hủy niêm yết / đình chỉ giao dịch)
+  const activeRawItems = rawItems.filter((s) => !s?.st || s.st === 'active')
+  const enriched: ScreenerStockItem[] = activeRawItems.map((s) => {
     const sym = (s.t || '').toUpperCase().trim()
     const exchange = exchangeMap[sym] || (s.e ? (s.e.toUpperCase() as any) : 'UPCOM')
     const ev = evalMap.get(sym)
@@ -1726,19 +1820,34 @@ export function getEnrichedScreenerStocks(options?: {
     const rsi14 = tech?.rsi14 ?? null
     const vol20d = tech?.volume20d ?? null
 
-    // Định giá & sinh lời thực tế (sanitize các giá trị vô nghĩa do VCSH ~ 0 hoặc LN ~ 0)
+    // Định giá & sinh lời thực tế (fallback từ BCTC TTM khi manifest thiếu — khắc phục toàn bộ 13 mã Bảo hiểm)
+    const earningsTtm = fMetrics?.npmTtm ?? fMetrics?.npTtm ?? null
     const rawRoe = s.roe != null ? Number(s.roe) : null
-    const roe = rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 200 ? rawRoe : null
+    let roe = rawRoe != null && Number.isFinite(rawRoe) && Math.abs(rawRoe) <= 200 ? rawRoe : null
+    if (roe == null && earningsTtm != null && fMetrics?.equityQ != null && fMetrics.equityQ > 0) {
+      const calcRoe = Math.round((earningsTtm / fMetrics.equityQ) * 1000) / 10
+      if (Number.isFinite(calcRoe) && Math.abs(calcRoe) <= 200) roe = calcRoe
+    }
 
     const rawPe = s.pe != null ? Number(s.pe) : null
-    const pe = rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 500 ? rawPe : null
+    let pe = rawPe != null && Number.isFinite(rawPe) && rawPe > 0 && rawPe <= 500 ? rawPe : null
+    if (pe == null && rawPe == null && cap != null && cap > 0 && earningsTtm != null && earningsTtm > 0) {
+      const calcPe = Math.round((cap / earningsTtm) * 10) / 10
+      if (Number.isFinite(calcPe) && calcPe > 0 && calcPe <= 500) pe = calcPe
+    }
 
     const rawPb = s.pb != null ? Number(s.pb) : null
     const pb = rawPb != null && Number.isFinite(rawPb) && rawPb > 0 && rawPb <= 100 ? rawPb : null
 
     // Phân loại nhóm Tài chính (Ngân hàng / Bảo hiểm) — EV/EBITDA vô nghĩa với Ngân hàng & Bảo hiểm
     const sectorStr = `${s.s || ''} ${s.s2 || ''} ${s.g || ''}`.toLowerCase()
+    const nameLower = String(s.n || '').toLowerCase()
+    const isPureBank =
+      (String(s.s2 || '').toLowerCase() === 'ngân hàng' ||
+        String(s.s || '').toLowerCase() === 'ngân hàng') &&
+      !nameLower.includes('công ty tài chính')
     const isBankOrIns =
+      isPureBank ||
       sectorStr.includes('ngân hàng') ||
       sectorStr.includes('bảo hiểm') ||
       fMetrics?.toiQ != null ||
@@ -1751,9 +1860,11 @@ export function getEnrichedScreenerStocks(options?: {
     const cashRatio = fMetrics?.cashRatio ?? null
     const capexGrowth = fMetrics?.capexGrowth ?? null
     const netMargin =
-      fMetrics?.toiQ != null && fMetrics.toiQ > 0 && fMetrics?.npQ != null
-        ? Math.round((fMetrics.npQ / fMetrics.toiQ) * 1000) / 10
-        : (fMetrics?.netMargin ?? null)
+      fMetrics?.toiTtm != null && fMetrics.toiTtm > 0 && fMetrics?.npTtm != null
+        ? Math.round((fMetrics.npTtm / fMetrics.toiTtm) * 1000) / 10
+        : fMetrics?.toiQ != null && fMetrics.toiQ > 0 && fMetrics?.npQ != null
+          ? Math.round((fMetrics.npQ / fMetrics.toiQ) * 1000) / 10
+          : (fMetrics?.netMargin ?? null)
     const grossMargin = fMetrics?.grossMargin ?? null
     const revGrowthYoY = fMetrics?.revGrowthYoY ?? null
     const profitGrowthYoY = fMetrics?.profitGrowthYoY ?? null
@@ -1773,10 +1884,11 @@ export function getEnrichedScreenerStocks(options?: {
       ? normalizeKtplVnd(agmKtpl.ktplVnd, agmKtpl.lnstVnd, finalKtplRate, fMetrics?.npY ?? null)
       : null
 
+    // Chỉ tính P/E sau KTPL cho mã có dữ liệu tỷ lệ KTPL xác thực từ ĐHĐCĐ/Báo cáo (tránh gán nhầm P/E gốc)
     const peAdjusted =
       pe != null && pe > 0 && finalKtplRate != null && finalKtplRate >= 0 && finalKtplRate < 100
         ? Math.round((pe / (1 - finalKtplRate / 100)) * 10) / 10
-        : pe ?? null
+        : null
 
     // Định giá mở rộng: Doanh thu / cổ phiếu, EV, EV/EBIT, EV/EBITDA (loại trừ EV cho Ngân hàng & Bảo hiểm)
     const shares = px && px > 0 && cap && cap > 0 ? (cap * 1_000_000_000) / (px * 1000) : null
@@ -1939,27 +2051,27 @@ export function getEnrichedScreenerStocks(options?: {
       receivablesY: fMetrics?.receivablesY ?? null,
       wipY: fMetrics?.wipY ?? null,
 
-      // BCTC Ngân hàng
-      niiQ: fMetrics?.niiQ ?? null,
-      niiTtm: fMetrics?.niiTtm ?? null,
-      niiY: fMetrics?.niiY ?? null,
-      feeIncomeQ: fMetrics?.feeIncomeQ ?? null,
-      feeIncomeTtm: fMetrics?.feeIncomeTtm ?? null,
-      feeIncomeY: fMetrics?.feeIncomeY ?? null,
-      toiQ: fMetrics?.toiQ ?? null,
-      toiTtm: fMetrics?.toiTtm ?? null,
-      toiY: fMetrics?.toiY ?? null,
-      provExpQ: fMetrics?.provExpQ ?? null,
-      provExpTtm: fMetrics?.provExpTtm ?? null,
-      provExpY: fMetrics?.provExpY ?? null,
-      preProvProfitQ: fMetrics?.preProvProfitQ ?? null,
-      preProvProfitTtm: fMetrics?.preProvProfitTtm ?? null,
-      customerLoansQ: fMetrics?.customerLoansQ ?? null,
-      customerLoansY: fMetrics?.customerLoansY ?? null,
-      customerDepositsQ: fMetrics?.customerDepositsQ ?? null,
-      customerDepositsY: fMetrics?.customerDepositsY ?? null,
-      loanLossReserveQ: fMetrics?.loanLossReserveQ ?? null,
-      loanLossReserveY: fMetrics?.loanLossReserveY ?? null,
+      // BCTC Ngân hàng (chỉ gán cho nhóm Ngân hàng thuần để tránh CTTC như EVF/TIN làm méo NIM, LDR)
+      niiQ: isPureBank ? (fMetrics?.niiQ ?? null) : null,
+      niiTtm: isPureBank ? (fMetrics?.niiTtm ?? null) : null,
+      niiY: isPureBank ? (fMetrics?.niiY ?? null) : null,
+      feeIncomeQ: isPureBank ? (fMetrics?.feeIncomeQ ?? null) : null,
+      feeIncomeTtm: isPureBank ? (fMetrics?.feeIncomeTtm ?? null) : null,
+      feeIncomeY: isPureBank ? (fMetrics?.feeIncomeY ?? null) : null,
+      toiQ: isPureBank ? (fMetrics?.toiQ ?? null) : null,
+      toiTtm: isPureBank ? (fMetrics?.toiTtm ?? null) : null,
+      toiY: isPureBank ? (fMetrics?.toiY ?? null) : null,
+      provExpQ: isPureBank ? (fMetrics?.provExpQ ?? null) : null,
+      provExpTtm: isPureBank ? (fMetrics?.provExpTtm ?? null) : null,
+      provExpY: isPureBank ? (fMetrics?.provExpY ?? null) : null,
+      preProvProfitQ: isPureBank ? (fMetrics?.preProvProfitQ ?? null) : null,
+      preProvProfitTtm: isPureBank ? (fMetrics?.preProvProfitTtm ?? null) : null,
+      customerLoansQ: isPureBank ? (fMetrics?.customerLoansQ ?? null) : null,
+      customerLoansY: isPureBank ? (fMetrics?.customerLoansY ?? null) : null,
+      customerDepositsQ: isPureBank ? (fMetrics?.customerDepositsQ ?? null) : null,
+      customerDepositsY: isPureBank ? (fMetrics?.customerDepositsY ?? null) : null,
+      loanLossReserveQ: isPureBank ? (fMetrics?.loanLossReserveQ ?? null) : null,
+      loanLossReserveY: isPureBank ? (fMetrics?.loanLossReserveY ?? null) : null,
 
       // BCTC Chứng khoán
       brokerageRevQ: fMetrics?.brokerageRevQ ?? null,

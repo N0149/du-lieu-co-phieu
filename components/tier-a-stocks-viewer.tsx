@@ -29,12 +29,16 @@ import {
   type TierAGroup,
 } from '@/lib/tier-a-stocks'
 import { CustomsStockProfile } from './customs-stock-profile'
+import { CustomsMarketDrawer } from './CustomsMarketDrawer'
+import type { CustomsTradeRow } from './customs-commodity-matrix'
 import type { CustomsDriverProfile } from '@/lib/customs-profiles'
 import { cn } from '@/lib/utils'
 
 interface TierAStocksViewerProps {
   onSelectCommodity?: (commodityName: string) => void
   initialTicker?: string | null
+  initialSearch?: string | null
+  customsRows?: CustomsTradeRow[]
 }
 
 const EXCHANGE_COLORS: Record<string, string> = {
@@ -58,9 +62,14 @@ const DIRECTION_LABELS: Record<string, { label: string; cls: string }> = {
   },
 }
 
-export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: TierAStocksViewerProps) {
+export function TierAStocksViewer({
+  onSelectCommodity,
+  initialTicker = null,
+  initialSearch = null,
+  customsRows = [],
+}: TierAStocksViewerProps) {
   const [selectedGroup, setSelectedGroup] = useState<string>('ALL')
-  const [searchQuery, setSearchQuery] = useState<string>('')
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearch ?? '')
   const [selectedExchange, setSelectedExchange] = useState<string>('ALL')
   const [selectedDirection, setSelectedDirection] = useState<string>('ALL')
 
@@ -68,9 +77,38 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
   const [activeModalTicker, setActiveModalTicker] = useState<string | null>(initialTicker)
   const [activeProfile, setActiveProfile] = useState<CustomsDriverProfile | null>(null)
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false)
+  const [marketModal, setMarketModal] = useState<{
+    commodity: string
+    tradeType: 'EXPORT' | 'IMPORT'
+  } | null>(null)
 
   // Extra search results from 640+ profiles
   const [extraSearchResults, setExtraSearchResults] = useState<Array<{ ticker: string; profile: CustomsDriverProfile }>>([])
+
+  // Đồng bộ tìm kiếm khi chuyển từ nút "X mã" ở bảng Ma trận
+  useEffect(() => {
+    if (initialSearch != null) {
+      setSearchQuery(initialSearch)
+      setSelectedGroup('ALL')
+      setSelectedExchange('ALL')
+      setSelectedDirection('ALL')
+    }
+  }, [initialSearch])
+
+  // Hỗ trợ đóng Modal bằng phím ESC và khóa cuộn nền khi mở Modal
+  useEffect(() => {
+    if (!activeModalTicker) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveModalTicker(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [activeModalTicker])
 
   // Load profile when activeModalTicker changes
   useEffect(() => {
@@ -203,7 +241,7 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
                 <span>Kho Dữ Liệu Hải Quan & Hồ Sơ BCTN Doanh Nghiệp</span>
               </div>
               <h2 className="mt-3 text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
-                Phân Loại <span className="text-teal-400">57 Mã Niêm Yết</span> & Chuỗi Dữ Liệu Hải Quan
+                Phân Loại <span className="text-teal-400">{TIER_A_STOCKS.length} Mã Niêm Yết</span> & Chuỗi Dữ Liệu Hải Quan
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Tập hợp các doanh nghiệp niêm yết trên sàn (HOSE, HNX, UPCOM) có hoạt động kinh doanh
@@ -563,13 +601,22 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
 
       {/* 4. Full Profile Modal Dialog */}
       {activeModalTicker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-5 backdrop-blur-sm animate-in fade-in">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveModalTicker(null)
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-5 backdrop-blur-sm animate-in fade-in"
+        >
           <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border/80 bg-card p-4 sm:p-7 shadow-2xl space-y-6">
             {/* Close Button */}
             <button
               type="button"
               onClick={() => setActiveModalTicker(null)}
-              className="absolute right-4 top-4 z-20 flex size-8 items-center justify-center rounded-full bg-secondary/80 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              aria-label="Đóng hồ sơ"
+              title="Đóng (ESC)"
+              className="absolute right-4 top-4 z-20 flex size-8 items-center justify-center rounded-full bg-secondary/80 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
             >
               <X className="size-4" />
             </button>
@@ -584,6 +631,10 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
                 <CustomsStockProfile
                   ticker={activeModalTicker}
                   profile={activeProfile}
+                  customsRows={customsRows}
+                  primaryCommodity={activeStockInfo?.customsCommodities[0]}
+                  tradeDirection={activeStockInfo?.tradeDirection}
+                  onOpenMarkets={(comm, flow) => setMarketModal({ commodity: comm, tradeType: flow })}
                   onSelectCommodity={(comm) => {
                     if (onSelectCommodity) {
                       onSelectCommodity(comm)
@@ -622,6 +673,12 @@ export function TierAStocksViewer({ onSelectCommodity, initialTicker = null }: T
           </div>
         </div>
       )}
+
+      <CustomsMarketDrawer
+        commodity={marketModal?.commodity ?? null}
+        initialTradeType={marketModal?.tradeType ?? 'EXPORT'}
+        onClose={() => setMarketModal(null)}
+      />
     </div>
   )
 }

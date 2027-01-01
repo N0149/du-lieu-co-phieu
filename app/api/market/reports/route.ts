@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { fetchMarketReports } from '@/lib/reports-service'
+import { fetchMarketReports, type MarketReportCategory } from '@/lib/reports-service'
 import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -25,8 +25,11 @@ export async function GET(request: NextRequest) {
     const pageSize = Number.isFinite(rawPageSize) ? Math.min(50, Math.max(1, rawPageSize)) : 20
     const search = searchParams.get('search') || ''
     const source = searchParams.get('source') || ''
+    const rawCat = searchParams.get('category') || 'market'
+    const category: MarketReportCategory =
+      rawCat === 'industry' || rawCat === 'all' ? rawCat : 'market'
 
-    const result = await fetchMarketReports(page, pageSize, search, source)
+    const result = await fetchMarketReports(page, pageSize, search, source, category)
 
     return NextResponse.json(
       {

@@ -33,8 +33,11 @@ const SYNC_STATE_FILE = path.join(DATA_DIR, '.last_local_sync.json');
 const TRACKED_DATA_TARGETS = [
   'data/longlive_indices.json',
   'data/longlive_manifest.json',
+  'data/stock_exchanges.json',
   'data/stock_price_changes.json',
   'data/screener_stocks_snapshot.json',
+  'data/dividend_history.db',
+  'data/business_plans.db',
   'data/reports-snapshot.json',
   'data/company_reports_snapshot.json',
   'data/industry_reports_snapshot.json',
@@ -265,9 +268,6 @@ async function main() {
   // Bước 9a: Snapshot Tin tức RSS & Giao dịch nội bộ (fallback tức thì cho VPS)
   runCommand('node', ['scripts/sync-news-snapshots.mjs'], 'Đồng bộ Snapshot Tin tức RSS & Giao dịch nội bộ');
 
-  // Bước 9b: Biên dịch lại Snapshot Bộ lọc Cổ phiếu (/bo-loc & MCP) khớp dữ liệu mới nhất
-  runCommand('node', ['scripts/sync-screener-snapshot.mjs'], 'Biên dịch Snapshot Bộ lọc Cổ phiếu (screener_stocks_snapshot.json)');
-
   // Bước 9b2: Đồng bộ snapshot giá đóng cửa mới nhất cho Kho Nghiên cứu AI (/nghien-cuu-ai SSR)
   runCommand('node', ['scripts/sync-nghien-cuu-ai-prices.mjs'], 'Đồng bộ Snapshot giá Kho Nghiên cứu AI (nghien_cuu_ai_live_prices.json)');
 
@@ -281,9 +281,8 @@ async function main() {
   const pyBin = process.platform === 'win32' ? 'python' : 'python3';
   runCommand(pyBin, ['scripts/sync_nganh_dien_offline.py'], 'Đồng bộ Ngành Điện NSMO & Hồ chứa EAV');
 
-  // Bước 9d: Định giá P/E & P/B VN-Index & Đánh giá Ngành ICB (hàng ngày sau phiên để luôn khớp ngày giao dịch)
+  // Bước 9d: Định giá P/E & P/B VN-Index hàng ngày
   runCommand('node', ['scripts/sync-market-stats.mjs', '--mode=pe-pb'], 'Đồng bộ P/E & P/B VN-Index hàng ngày');
-  runCommand('node', ['scripts/sync-industry-data.mjs'], 'Đồng bộ Đánh giá Ngành ICB hàng ngày');
 
   // Bước 9e: Margin 41 CTCK & Thị phần môi giới HOSE (định kỳ quý, kiểm tra lại nếu file cũ >= 25 ngày)
   if (
@@ -314,6 +313,11 @@ async function main() {
   if (isFileOlderThanDays('data/thuy_san_vasep_snapshot.json', 6)) {
     runCommand('node', ['scripts/sync-thuy-san-vasep.mjs'], 'Đồng bộ Ngành Thủy sản VASEP (định kỳ tuần)');
   }
+
+  // Bước 9g: Chạy cuối cùng sau khi đã cập nhật BCTC Delta, Nến EOD, Cổ tức & Kế hoạch KD
+  // để Ngành ICB (/nganh) và Snapshot Bộ lọc (/bo-loc & MCP) luôn phản ánh 100% dữ liệu tươi nhất
+  runCommand('node', ['scripts/sync-industry-data.mjs', '--skip-manifest'], 'Đồng bộ Đánh giá Ngành ICB & KQKD chuẩn');
+  runCommand('node', ['scripts/sync-screener-snapshot.mjs'], 'Biên dịch Snapshot Bộ lọc Cổ phiếu (screener_stocks_snapshot.json)');
 
   // Bước 10: Đồng bộ kho tài liệu (BCTC, BCTN, AGM, Charts) lên Cloudflare R2
   runCommand('node', ['scripts/sync-to-r2.mjs'], 'Đồng bộ kho tài liệu BCTC, BCTN, AGM & Charts lên Cloudflare R2');

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { SiteHeader } from '@/components/site-header';
 import { MacroDashboard } from '@/components/macro/MacroDashboard';
-import { getMacroCatalog, getMacroSummary, getMacroIndicator } from '@/lib/macro-service';
+import { getMacroCatalog, getEnrichedMacroSummary, getMacroIndicator } from '@/lib/macro-service';
 
 // ISR 15 phút trên VPS: đọc từ RAM cache 0ms, giảm tải CPU và phản hồi tức thì
 export const revalidate = 900;
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default async function MacroPage() {
   const catalog = getMacroCatalog();
-  const summary = getMacroSummary();
+  const summary = getEnrichedMacroSummary();
   const preferredSlug = 'gdp-thuc';
   const defaultRecord = getMacroIndicator(preferredSlug) || getMacroIndicator('dau-tu-toan-xh');
   const defaultSlug = defaultRecord?.meta.slug || preferredSlug;

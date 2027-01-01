@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { registerClient, isValidRedirectUriSyntax, MCP_CORS_HEADERS } from '@/lib/mcp/oauth'
+import {
+  registerClient,
+  isAllowedRegistrationRedirectUri,
+  MCP_CORS_HEADERS,
+} from '@/lib/mcp/oauth'
 import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -22,12 +26,16 @@ export async function POST(req: NextRequest) {
     const clientName = typeof body.client_name === 'string' ? body.client_name : 'Gemini/Claude Assistant'
     const rawRedirectUris = Array.isArray(body.redirect_uris) ? body.redirect_uris : []
     const validRedirectUris = rawRedirectUris.filter(
-      (u: unknown): u is string => typeof u === 'string' && isValidRedirectUriSyntax(u.trim())
+      (u: unknown): u is string => typeof u === 'string' && isAllowedRegistrationRedirectUri(u.trim())
     )
 
-    if (rawRedirectUris.length > 0 && validRedirectUris.length === 0) {
+    if (rawRedirectUris.length === 0 || validRedirectUris.length !== rawRedirectUris.length) {
       return NextResponse.json(
-        { error: 'invalid_redirect_uri', error_description: 'redirect_uris phải sử dụng HTTPS (hoặc http://localhost)' },
+        {
+          error: 'invalid_redirect_uri',
+          error_description:
+            'redirect_uris bắt buộc sử dụng HTTPS thuộc nền tảng AI được hỗ trợ (Claude, ChatGPT, Gemini, Grok, Cursor, VS Code) hoặc http://localhost.',
+        },
         { status: 400, headers: MCP_CORS_HEADERS }
       )
     }

@@ -22,6 +22,7 @@ export interface PowerStockIntel {
   ktplRate?: number | null; // Tỷ lệ trích Quỹ KTPL (%)
   sharesOut?: number | null; // Số CP lưu hành thực tế
   ttmProfit?: number | null; // LNST 4 quý gần nhất (Tỷ VNĐ)
+  grossMarginPct?: number | null; // Biên lợi nhuận gộp BCTC quý gần nhất (%)
   pb: number;
   dividendYield: number; // %
   currentPrice: number; // Nghìn VNĐ

@@ -73,4 +73,7 @@ Day_Len_Web_VPS.bat
 Chay_Trich_Xuat_*.bat
 Kiem_Tra_Han_Muc_*.bat
 *.bak
+data/mcp_scoring_log.jsonl
+data/mcp_scoring_log.jsonl.prev
+
 

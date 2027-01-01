@@ -115,6 +115,56 @@ async function fetchJson(url: string): Promise<any> {
   return res.json()
 }
 
+async function fetchVietcapIndexFallback(
+  symbols: string[]
+): Promise<Record<string, { price: number; chg: number; d: string | null }>> {
+  const out: Record<string, { price: number; chg: number; d: string | null }> = {}
+  if (symbols.length === 0) return out
+  try {
+    const res = await fetch('https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        'User-Agent': SSI_HEADERS['User-Agent'],
+        'Content-Type': 'application/json',
+        Origin: 'https://trading.vietcap.com.vn',
+        Referer: 'https://trading.vietcap.com.vn/',
+      },
+      body: JSON.stringify({
+        timeFrame: 'ONE_DAY',
+        symbols,
+        to: Math.floor(Date.now() / 1000) + 86400,
+        countBack: 3,
+      }),
+      signal: AbortSignal.timeout(8_000),
+    })
+    if (!res.ok) return out
+    const list = await res.json()
+    if (!Array.isArray(list)) return out
+
+    for (const item of list) {
+      const sym = String(item?.symbol || '')
+      const closes: number[] = Array.isArray(item?.c) ? item.c.map(Number) : []
+      const times: number[] = Array.isArray(item?.t) ? item.t.map(Number) : []
+      if (!sym || closes.length === 0) continue
+      const lastClose = closes[closes.length - 1]
+      if (!Number.isFinite(lastClose) || lastClose <= 0) continue
+      const prevClose = closes.length >= 2 ? closes[closes.length - 2] : lastClose
+      const chg = prevClose > 0 ? round2(((lastClose - prevClose) / prevClose) * 100) : 0
+      const lastTs = times[times.length - 1]
+      let isoDate: string | null = null
+      if (Number.isFinite(lastTs) && lastTs > 0) {
+        const dt = new Date(lastTs * 1000 + 7 * 3600 * 1000)
+        isoDate = dt.toISOString().slice(0, 10)
+      }
+      out[sym] = { price: round2(lastClose), chg, d: isoDate }
+    }
+  } catch {
+    // Bỏ qua nếu Vietcap tạm lỗi
+  }
+  return out
+}
+
 export interface SsiSyncResult {
   source: 'ssi-iboard'
   totalQuotes: number
@@ -318,6 +368,20 @@ export async function syncMarketDataFromSsi(): Promise<SsiSyncResult> {
         UPCOMINDEX: upcomIdxRes?.data,
       }
 
+      // Fallback sang Vietcap cho các chỉ số bị SSI trả rỗng (như HNXIndex)
+      const vciSymbolByIdxId: Record<string, string> = {
+        VNINDEX: 'VNIndex',
+        VN30: 'VN30',
+        HNXINDEX: 'HNXIndex',
+        UPCOMINDEX: 'HNXUpcomIndex',
+      }
+      const missingVciSymbols = Object.entries(ssiIndexMap)
+        .filter(([, v]) => !v || !(Number(v.indexValue) > 0))
+        .map(([k]) => vciSymbolByIdxId[k])
+        .filter(Boolean)
+      const vciFallback =
+        missingVciSymbols.length > 0 ? await fetchVietcapIndexFallback(missingVciSymbols) : {}
+
       if (Array.isArray(indicesData.items)) {
         for (const idxItem of indicesData.items) {
           const liveIdx = ssiIndexMap[idxItem.id]
@@ -327,6 +391,16 @@ export async function syncMarketDataFromSsi(): Promise<SsiSyncResult> {
             if (latestIsoDate) idxItem.d = latestIsoDate
             idxItem.stale = false
             updatedIndicesCount++
+          } else {
+            const vciSym = vciSymbolByIdxId[idxItem.id]
+            const fb = vciSym ? vciFallback[vciSym] : null
+            if (fb && fb.price > 0) {
+              idxItem.price = fb.price
+              idxItem.chg = fb.chg
+              if (fb.d) idxItem.d = fb.d
+              idxItem.stale = Boolean(latestIsoDate && fb.d && fb.d < latestIsoDate)
+              updatedIndicesCount++
+            }
           }
         }
         const nowVn = new Date(Date.now() + 7 * 3600 * 1000)

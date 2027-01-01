@@ -29,6 +29,7 @@ export async function POST(req: NextRequest) {
     let grantType = ''
     let code = ''
     let redirectUri = ''
+    let clientId = ''
     let codeVerifier = ''
     let refreshToken = ''
 
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
       grantType = (formData.get('grant_type') as string) || ''
       code = (formData.get('code') as string) || ''
       redirectUri = (formData.get('redirect_uri') as string) || ''
+      clientId = (formData.get('client_id') as string) || ''
       codeVerifier = (formData.get('code_verifier') as string) || ''
       refreshToken = (formData.get('refresh_token') as string) || ''
     } else {
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
       grantType = body.grant_type || ''
       code = body.code || ''
       redirectUri = body.redirect_uri || ''
+      clientId = body.client_id || ''
       codeVerifier = body.code_verifier || ''
       refreshToken = body.refresh_token || ''
     }
@@ -66,10 +69,18 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      // RFC 6749 §4.1.3: redirect_uri gửi kèm phải khớp với redirect_uri lúc cấp code
-      if (redirectUri && authData.redirectUri && redirectUri !== authData.redirectUri) {
+      // RFC 6749 §4.1.3: bắt buộc gửi redirect_uri khớp chính xác với redirect_uri lúc cấp code
+      if (authData.redirectUri && redirectUri !== authData.redirectUri) {
         return NextResponse.json(
-          { error: 'invalid_grant', error_description: 'redirect_uri không khớp với phiên xác thực' },
+          { error: 'invalid_grant', error_description: 'redirect_uri bị thiếu hoặc không khớp với phiên xác thực' },
+          { status: 400, headers: MCP_CORS_HEADERS }
+        )
+      }
+
+      // Ràng buộc client_id với authorization code nếu có client_id
+      if (clientId && authData.clientId && clientId !== authData.clientId) {
+        return NextResponse.json(
+          { error: 'invalid_grant', error_description: 'client_id không khớp với phiên xác thực' },
           { status: 400, headers: MCP_CORS_HEADERS }
         )
       }

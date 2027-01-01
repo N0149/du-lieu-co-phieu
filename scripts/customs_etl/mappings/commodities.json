@@ -270,7 +270,7 @@
     {
       "code": null,
       "canonical_name": "Bánh kẹo và các sản phẩm từ ngũ cốc",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Bánh kẹo và các sản phẩm từ ngũ cốc"
@@ -279,7 +279,7 @@
     {
       "code": null,
       "canonical_name": "Bông các loại",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "Tấn",
       "aliases": [
         "Bông các loại"
@@ -288,7 +288,7 @@
     {
       "code": null,
       "canonical_name": "Chất thơm, mỹ phẩm và chế phẩm vệ sinh",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Chất thơm, mỹ phẩm và chế phẩm vệ sinh"
@@ -297,7 +297,7 @@
     {
       "code": null,
       "canonical_name": "Chè",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Chè"
@@ -306,7 +306,7 @@
     {
       "code": null,
       "canonical_name": "Chế phẩm thực phẩm khác",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Chế phẩm thực phẩm khác"
@@ -315,7 +315,7 @@
     {
       "code": null,
       "canonical_name": "Clanhke và xi măng",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "Tấn",
       "aliases": [
         "Clanhke và xi măng"
@@ -324,7 +324,7 @@
     {
       "code": null,
       "canonical_name": "Đá quý, kim loại quý và sản phẩm",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "USD",
       "aliases": [
         "Đá quý, kim loại quý và sản phẩm"
@@ -333,7 +333,7 @@
     {
       "code": null,
       "canonical_name": "Dầu mỡ động thực vật",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Dầu mỡ động thực vật"
@@ -342,7 +342,7 @@
     {
       "code": null,
       "canonical_name": "Đậu tương",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Đậu tương"
@@ -351,7 +351,7 @@
     {
       "code": null,
       "canonical_name": "Dây điện và dây cáp điện",
-      "category": null,
+      "category": "Điện tử, máy tính",
       "unit": "USD",
       "aliases": [
         "Dây điện và dây cáp điện"
@@ -360,7 +360,7 @@
     {
       "code": null,
       "canonical_name": "Diesel",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Diesel",
@@ -370,7 +370,7 @@
     {
       "code": null,
       "canonical_name": "Đồ chơi, dụng cụ thể thao và bộ phận",
-      "category": null,
+      "category": "Hàng hóa khác",
       "unit": "USD",
       "aliases": [
         "Đồ chơi, dụng cụ thể thao và bộ phận"
@@ -379,7 +379,7 @@
     {
       "code": null,
       "canonical_name": "Đồng",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "Tấn",
       "aliases": [
         "Đồng",
@@ -389,7 +389,7 @@
     {
       "code": null,
       "canonical_name": "Dược phẩm",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Dược phẩm"
@@ -398,7 +398,7 @@
     {
       "code": null,
       "canonical_name": "Giấy các loại",
-      "category": null,
+      "category": "Nông lâm sản",
       "unit": "Tấn",
       "aliases": [
         "Giấy các loại"
@@ -407,7 +407,7 @@
     {
       "code": null,
       "canonical_name": "Giấy và các sản phẩm từ giấy",
-      "category": null,
+      "category": "Nông lâm sản",
       "unit": "USD",
       "aliases": [
         "Giấy và các sản phẩm từ giấy"
@@ -416,7 +416,7 @@
     {
       "code": null,
       "canonical_name": "Hàng điện gia dụng và linh kiện",
-      "category": null,
+      "category": "Điện tử, máy tính",
       "unit": "USD",
       "aliases": [
         "Hàng điện gia dụng và linh kiện",
@@ -426,7 +426,7 @@
     {
       "code": null,
       "canonical_name": "Hàng hóa khác",
-      "category": null,
+      "category": "Hàng hóa khác",
       "unit": "USD",
       "aliases": [
         "Hàng hóa khác"
@@ -435,7 +435,7 @@
     {
       "code": null,
       "canonical_name": "Hàng rau quả",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Hàng rau quả"
@@ -444,7 +444,7 @@
     {
       "code": null,
       "canonical_name": "Hạt tiêu",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Hạt tiêu"
@@ -453,7 +453,7 @@
     {
       "code": null,
       "canonical_name": "Khí đốt hóa lỏng",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Khí đốt hóa lỏng"
@@ -462,7 +462,7 @@
     {
       "code": null,
       "canonical_name": "Kim loại thường khác",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "Tấn",
       "aliases": [
         "Kim loại thường khác",
@@ -472,7 +472,7 @@
     {
       "code": null,
       "canonical_name": "Linh kiện, phụ tùng ô tô",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "USD",
       "aliases": [
         "Linh kiện, phụ tùng ô tô"
@@ -481,7 +481,7 @@
     {
       "code": null,
       "canonical_name": "Lúa mì",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Lúa mì"
@@ -490,7 +490,7 @@
     {
       "code": null,
       "canonical_name": "Máy ảnh, máy quay phim và linh kiện",
-      "category": null,
+      "category": "Điện tử, máy tính",
       "unit": "USD",
       "aliases": [
         "Máy ảnh, máy quay phim và linh kiện"
@@ -499,7 +499,7 @@
     {
       "code": null,
       "canonical_name": "Máy móc, thiết bị, dụng cụ phụ tùng khác",
-      "category": null,
+      "category": "Điện tử, máy tính",
       "unit": "USD",
       "aliases": [
         "Máy móc, thiết bị, dụng cụ phụ tùng khác",
@@ -509,7 +509,7 @@
     {
       "code": null,
       "canonical_name": "Mazut",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Mazut",
@@ -519,7 +519,7 @@
     {
       "code": null,
       "canonical_name": "Ngô",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Ngô"
@@ -528,7 +528,7 @@
     {
       "code": null,
       "canonical_name": "Nguyên phụ liệu dệt, may, da, giày",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "USD",
       "aliases": [
         "Nguyên phụ liệu dệt, may, da, giày"
@@ -537,7 +537,7 @@
     {
       "code": null,
       "canonical_name": "Nguyên phụ liệu dược phẩm",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Nguyên phụ liệu dược phẩm"
@@ -546,7 +546,7 @@
     {
       "code": null,
       "canonical_name": "Nguyên phụ liệu thuốc lá",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Nguyên phụ liệu thuốc lá"
@@ -555,7 +555,7 @@
     {
       "code": null,
       "canonical_name": "Nhiên liệu bay",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Nhiên liệu bay",
@@ -565,7 +565,7 @@
     {
       "code": null,
       "canonical_name": "Ô tô 9 chỗ ngồi trở xuống",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "Chiếc",
       "aliases": [
         "Ô tô 9 chỗ ngồi trở xuống",
@@ -575,7 +575,7 @@
     {
       "code": null,
       "canonical_name": "Ô tô trên 9 chỗ ngồi",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "Chiếc",
       "aliases": [
         "Ô tô trên 9 chỗ ngồi",
@@ -585,7 +585,7 @@
     {
       "code": null,
       "canonical_name": "Ô tô vận tải",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "Chiếc",
       "aliases": [
         "Ô tô vận tải",
@@ -595,7 +595,7 @@
     {
       "code": null,
       "canonical_name": "Phân bón các loại",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "Tấn",
       "aliases": [
         "Phân bón các loại",
@@ -605,7 +605,7 @@
     {
       "code": null,
       "canonical_name": "Phân DAP",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "Tấn",
       "aliases": [
         "Phân DAP",
@@ -615,7 +615,7 @@
     {
       "code": null,
       "canonical_name": "Phân Kali",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "Tấn",
       "aliases": [
         "Phân Kali",
@@ -625,7 +625,7 @@
     {
       "code": null,
       "canonical_name": "Phân NPK",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "Tấn",
       "aliases": [
         "Phân NPK",
@@ -635,7 +635,7 @@
     {
       "code": null,
       "canonical_name": "Phân SA",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "Tấn",
       "aliases": [
         "Phân SA",
@@ -645,7 +645,7 @@
     {
       "code": null,
       "canonical_name": "Phân Ure",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "Tấn",
       "aliases": [
         "Phân Ure",
@@ -655,7 +655,7 @@
     {
       "code": null,
       "canonical_name": "Phôi thép",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "Tấn",
       "aliases": [
         "Phôi thép",
@@ -665,7 +665,7 @@
     {
       "code": null,
       "canonical_name": "Phụ tùng ô tô",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "USD",
       "aliases": [
         "Phụ tùng ô tô",
@@ -675,7 +675,7 @@
     {
       "code": null,
       "canonical_name": "Phương tiện vận tải khác và phụ tùng",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "USD",
       "aliases": [
         "Phương tiện vận tải khác và phụ tùng"
@@ -684,7 +684,7 @@
     {
       "code": null,
       "canonical_name": "Phương tiện vận tải và phụ tùng",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "USD",
       "aliases": [
         "Phương tiện vận tải và phụ tùng",
@@ -694,7 +694,7 @@
     {
       "code": null,
       "canonical_name": "Quặng và khoáng sản khác",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Quặng và khoáng sản khác"
@@ -703,7 +703,7 @@
     {
       "code": null,
       "canonical_name": "Quế và hoa quế",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Quế và hoa quế"
@@ -712,7 +712,7 @@
     {
       "code": null,
       "canonical_name": "Sắn",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Sắn",
@@ -722,7 +722,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm dệt đã hoàn thiện khác",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "USD",
       "aliases": [
         "Sản phẩm dệt đã hoàn thiện khác"
@@ -731,7 +731,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm gốm, sứ",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "USD",
       "aliases": [
         "Sản phẩm gốm, sứ"
@@ -740,7 +740,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm hóa chất",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Sản phẩm hóa chất"
@@ -749,7 +749,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm khác từ dầu mỏ",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "USD",
       "aliases": [
         "Sản phẩm khác từ dầu mỏ"
@@ -758,7 +758,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm mây, tre, cói và thảm",
-      "category": null,
+      "category": "Nông lâm sản",
       "unit": "USD",
       "aliases": [
         "Sản phẩm mây, tre, cói và thảm"
@@ -767,7 +767,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm nội thất từ chất liệu khác gỗ",
-      "category": null,
+      "category": "Hàng hóa khác",
       "unit": "USD",
       "aliases": [
         "Sản phẩm nội thất từ chất liệu khác gỗ"
@@ -776,7 +776,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm từ cao su",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Sản phẩm từ cao su"
@@ -785,7 +785,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm từ chất dẻo",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Sản phẩm từ chất dẻo"
@@ -794,7 +794,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm từ giấy",
-      "category": null,
+      "category": "Nông lâm sản",
       "unit": "USD",
       "aliases": [
         "Sản phẩm từ giấy"
@@ -803,7 +803,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm từ kim loại thường khác",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "USD",
       "aliases": [
         "Sản phẩm từ kim loại thường khác"
@@ -812,7 +812,7 @@
     {
       "code": null,
       "canonical_name": "Sản phẩm từ sắt thép",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "USD",
       "aliases": [
         "Sản phẩm từ sắt thép"
@@ -821,7 +821,7 @@
     {
       "code": null,
       "canonical_name": "Sắn và các sản phẩm từ sắn",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "Tấn",
       "aliases": [
         "Sắn và các sản phẩm từ sắn",
@@ -831,7 +831,7 @@
     {
       "code": null,
       "canonical_name": "Sữa và sản phẩm sữa",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Sữa và sản phẩm sữa"
@@ -840,7 +840,7 @@
     {
       "code": null,
       "canonical_name": "Tàu thuyền các loại",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "USD",
       "aliases": [
         "Tàu thuyền các loại",
@@ -850,7 +850,7 @@
     {
       "code": null,
       "canonical_name": "Than các loại",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Than các loại"
@@ -859,7 +859,7 @@
     {
       "code": null,
       "canonical_name": "Thịt lợn và các sản phẩm từ thịt lợn",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Thịt lợn và các sản phẩm từ thịt lợn",
@@ -869,7 +869,7 @@
     {
       "code": null,
       "canonical_name": "Thịt và các sản phẩm từ thịt",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Thịt và các sản phẩm từ thịt",
@@ -879,7 +879,7 @@
     {
       "code": null,
       "canonical_name": "Thức ăn gia súc và nguyên liệu",
-      "category": null,
+      "category": "Nông lâm thủy sản",
       "unit": "USD",
       "aliases": [
         "Thức ăn gia súc và nguyên liệu"
@@ -888,7 +888,7 @@
     {
       "code": null,
       "canonical_name": "Thuốc trừ sâu và nguyên liệu",
-      "category": null,
+      "category": "Hóa chất, nhựa",
       "unit": "USD",
       "aliases": [
         "Thuốc trừ sâu và nguyên liệu"
@@ -897,7 +897,7 @@
     {
       "code": null,
       "canonical_name": "Thủy tinh và các sản phẩm từ thủy tinh",
-      "category": null,
+      "category": "Vật liệu xây dựng, kim loại",
       "unit": "USD",
       "aliases": [
         "Thủy tinh và các sản phẩm từ thủy tinh"
@@ -906,7 +906,7 @@
     {
       "code": null,
       "canonical_name": "Túi xách, ví,vali, mũ, ô, dù",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "USD",
       "aliases": [
         "Túi xách, ví,vali, mũ, ô, dù"
@@ -915,7 +915,7 @@
     {
       "code": null,
       "canonical_name": "Vải các loại",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "USD",
       "aliases": [
         "Vải các loại",
@@ -925,7 +925,7 @@
     {
       "code": null,
       "canonical_name": "Vải mành, vải kỹ thuật khác",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "USD",
       "aliases": [
         "Vải mành, vải kỹ thuật khác"
@@ -934,7 +934,7 @@
     {
       "code": null,
       "canonical_name": "Xăng",
-      "category": null,
+      "category": "Nhiên liệu, khoáng sản",
       "unit": "Tấn",
       "aliases": [
         "Xăng",
@@ -944,7 +944,7 @@
     {
       "code": null,
       "canonical_name": "Xe máy và linh kiện, phụ tùng",
-      "category": null,
+      "category": "Phương tiện vận tải",
       "unit": "USD",
       "aliases": [
         "Xe máy và linh kiện, phụ tùng"
@@ -953,7 +953,7 @@
     {
       "code": null,
       "canonical_name": "Xơ, sợi dệt các loại",
-      "category": null,
+      "category": "Dệt may, da giày",
       "unit": "Tấn",
       "aliases": [
         "Xơ, sợi dệt các loại"

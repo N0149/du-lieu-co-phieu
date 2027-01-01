@@ -29,22 +29,46 @@ export const NGANH_DIEN_OFFLINE_FILES = [
   'nsmo_smp_48_chu_ky.json',
   'nsmo_tong_quan_he_thong.json',
   'nsmo_daily_history.json',
+  'noaa_enso_oni.json',
   'eav_quan_trac_ho_chua.json',
   'eav_bieu_gia_act_tranh_duoc.json',
   'sync_metadata.json',
 ] as const;
 
+export interface EnsoOniPoint {
+  season: string;
+  year: number;
+  label: string;
+  totalSst: number;
+  anom: number;
+}
+
+export interface EnsoOniSnapshot {
+  source: string;
+  url?: string;
+  isLive: boolean;
+  updatedAt: string;
+  latest: EnsoOniPoint;
+  phase: 'EL_NINO_STRONG' | 'EL_NINO' | 'NEUTRAL' | 'LA_NINA' | 'LA_NINA_STRONG';
+  phaseVi: string;
+  tone: 'amber' | 'cyan' | 'emerald';
+  impactNote: string;
+  history: EnsoOniPoint[];
+}
+
 export interface NsmoDailyHistoryPoint {
   date: string;
-  pMaxMW: number;
-  totalGenerationMillionKWh: number;
-  hydroPct: number;
-  coalPct: number;
-  gasPct: number;
-  renewablePct: number;
+  pMaxMW: number | null;
+  totalGenerationMillionKWh: number | null;
+  hydroPct: number | null;
+  coalPct: number | null;
+  gasPct: number | null;
+  renewablePct: number | null;
   avgSmp: number | null;
   maxSmp: number | null;
+  minSmp?: number | null;
   liveSmpCycles: number;
+  zeroPriceCycles?: number;
 }
 
 export interface PowerInputCommodity {
@@ -64,6 +88,7 @@ export interface PowerSmpMeta {
   operatingDate: string;
   isLive: boolean;
   liveCyclesCount: number;
+  zeroPriceCyclesCount: number;
   totalCycles: number;
   maxSmp: number | null;
   maxTime: string;
@@ -148,6 +173,7 @@ export interface PowerDashboardBundle {
   ownerDistribution: any[];
   systemSummary: PowerSystemSummary;
   dailyHistory: NsmoDailyHistoryPoint[];
+  ensoOni: EnsoOniSnapshot | null;
   inputCommodities: PowerInputCommodity[];
   avoidedCostAct: AvoidedCostActData | null;
   regulations: typeof EAV_REGULATION_DOCS;
@@ -159,6 +185,7 @@ interface KqkdSummary {
   profitBn: number;
   revenueGrowthYoY: number;
   profitGrowthYoY: number;
+  grossMarginPct: number | null;
   ttmProfitBn: number | null;
   equityBn: number | null;
   cdktShares: number | null;
@@ -218,6 +245,10 @@ function loadFinancialMap(): Map<string, KqkdSummary> {
         'doanh thu thuần',
         'doanh thu bán hàng và cung cấp dịch vụ',
       ]);
+      const gpRow = findRowByKeywords(kqkd, [
+        'lợi nhuận gộp về bán hàng và cung cấp dịch vụ',
+        'lợi nhuận gộp',
+      ]);
 
       // BCTC rows have 3 metadata columns [name, level, code, ...values] matching fiscalDates 1:1
       let profitVals: Array<number | null> = meRow ? meRow.slice(3) : hnRow ? hnRow.slice(3) : [];
@@ -253,6 +284,14 @@ function loadFinancialMap(): Map<string, KqkdSummary> {
       const yoyProfitVnd = yoyIdx >= 0 ? Number(profitVals[yoyIdx]) || 0 : 0;
       const latestRevVnd = Number(revVals[lastIdx]) || 0;
       const yoyRevVnd = yoyIdx >= 0 ? Number(revVals[yoyIdx]) || 0 : 0;
+      const gpVals: Array<number | null> = gpRow ? gpRow.slice(3) : [];
+      const latestGpRaw = gpVals[lastIdx];
+      const grossMarginPct =
+        latestGpRaw != null &&
+        !isNaN(Number(latestGpRaw)) &&
+        latestRevVnd > 0
+          ? Math.round((Number(latestGpRaw) / latestRevVnd) * 1000) / 10
+          : null;
 
       const profitGrowthYoY =
         yoyProfitVnd !== 0
@@ -301,6 +340,7 @@ function loadFinancialMap(): Map<string, KqkdSummary> {
         profitBn: roundBillion(latestProfitVnd),
         revenueGrowthYoY,
         profitGrowthYoY,
+        grossMarginPct,
         ttmProfitBn,
         equityBn,
         cdktShares,
@@ -490,6 +530,7 @@ export async function getEnrichedPowerStocks(): Promise<PowerStockIntel[]> {
       marketCap,
       sharesOut,
       ttmProfit,
+      grossMarginPct: fin?.grossMarginPct ?? base.grossMarginPct ?? null,
       pe,
       peAdjusted,
       ktplRate,
@@ -619,6 +660,11 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
     { items: [] },
   );
 
+  const offlineEnsoOni = readOfflineJson<EnsoOniSnapshot | null>(
+    'noaa_enso_oni.json',
+    null,
+  );
+
   const offlineAct = readOfflineJson<AvoidedCostActData | null>(
     'eav_bieu_gia_act_tranh_duoc.json',
     null,
@@ -657,11 +703,19 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
         ) / 10
       : null;
 
+  const zeroPriceCyclesCount =
+    typeof offlineSmp?.zeroPriceCyclesCount === 'number'
+      ? offlineSmp.zeroPriceCyclesCount
+      : typeof smpSummary.zeroPriceCyclesCount === 'number'
+        ? smpSummary.zeroPriceCyclesCount
+        : liveCycles.filter((c: any) => Number(c.smpHT ?? c.smpAvg) === 0).length;
+
   const smpMeta: PowerSmpMeta = {
     operatingDate: normalizeOperatingDate(offlineSmp?.operatingDate || offlineSystem?.operatingDate),
     isLive: Boolean(offlineSmp?.isLive ?? liveCycles.length > 0),
     liveCyclesCount:
       typeof offlineSmp?.liveCyclesCount === 'number' ? offlineSmp.liveCyclesCount : liveCycles.length,
+    zeroPriceCyclesCount,
     totalCycles: typeof offlineSmp?.totalCycles === 'number' ? offlineSmp.totalCycles : 48,
     maxSmp:
       typeof smpSummary.maxSmp === 'number'
@@ -723,6 +777,7 @@ export async function getPowerDashboardBundle(): Promise<PowerDashboardBundle> {
       updatedAt: offlineSystem?.updatedAt,
     },
     dailyHistory: Array.isArray(offlineDailyHistory?.items) ? offlineDailyHistory.items : [],
+    ensoOni: offlineEnsoOni,
     inputCommodities: loadPowerInputCommodities(),
     avoidedCostAct: offlineAct,
     regulations: EAV_REGULATION_DOCS,

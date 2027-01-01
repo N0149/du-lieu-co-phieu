@@ -112,32 +112,49 @@ async function main() {
 
   const asOf = hoseHistory[hoseHistory.length - 1].date
 
-  const [topBuyRes, topSellRes] = await Promise.all([
-    fetchJson(
-      `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:desc&size=15&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${asOf}`
-    ),
-    fetchJson(
-      `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:asc&size=15&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${asOf}`
-    ),
-  ])
+  const candidateDates = Array.from(
+    new Set(hoseHistory.slice(-5).map((pt) => pt.date).reverse())
+  )
+  let topStocksAsOf = asOf
+  let topBuy = []
+  let topSell = []
 
-  const topBuy = (Array.isArray(topBuyRes?.data) ? topBuyRes.data : [])
-    .map(toForeignStockItem)
-    .filter((x) => x && x.netValBn > 0)
-    .slice(0, 12)
+  for (const d of candidateDates) {
+    const [topBuyRes, topSellRes] = await Promise.all([
+      fetchJson(
+        `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:desc&size=20&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${d}`
+      ),
+      fetchJson(
+        `https://api-finfo.vndirect.com.vn/v4/foreigns?sort=netVal:asc&size=20&q=type:STOCK~floor:HOSE,HNX,UPCOM~tradingDate:${d}`
+      ),
+    ])
 
-  const topSell = (Array.isArray(topSellRes?.data) ? topSellRes.data : [])
-    .map(toForeignStockItem)
-    .filter((x) => x && x.netValBn < 0)
-    .slice(0, 12)
+    const buyList = (Array.isArray(topBuyRes?.data) ? topBuyRes.data : [])
+      .map(toForeignStockItem)
+      .filter((x) => x && x.netValBn > 0)
+      .slice(0, 12)
+
+    const sellList = (Array.isArray(topSellRes?.data) ? topSellRes.data : [])
+      .map(toForeignStockItem)
+      .filter((x) => x && x.netValBn < 0)
+      .slice(0, 12)
+
+    if (buyList.length > 0 || sellList.length > 0) {
+      topBuy = buyList
+      topSell = sellList
+      topStocksAsOf = d
+      break
+    }
+  }
 
   const rawLiq = (Array.isArray(liqRes?.data) ? liqRes.data : [])
     .filter((r) => r && r.date && Number(r.close) > 0)
     .map((r) => {
       const totalValBn = round2((Number(r.accumulatedVal) || 0) / 1e9)
       const matchedValBn = round2((Number(r.nmValue) || 0) / 1e9)
+      const hasValidPt = r.ptValue != null && r.ptValue !== '' && Number.isFinite(Number(r.ptValue))
       const putThroughValBn = round2(
-        Number.isFinite(Number(r.ptValue)) ? Number(r.ptValue) / 1e9 : Math.max(0, totalValBn - matchedValBn)
+        hasValidPt ? Number(r.ptValue) / 1e9 : Math.max(0, totalValBn - matchedValBn)
       )
       return {
         date: String(r.date).slice(0, 10),
@@ -169,6 +186,7 @@ async function main() {
 
   const snapshot = {
     asOf,
+    topStocksAsOf,
     updatedAt: new Date().toISOString(),
     source: 'VNDIRECT Finfo / HOSE-HNX-UPCoM',
     history: {

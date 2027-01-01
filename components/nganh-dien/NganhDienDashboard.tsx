@@ -19,6 +19,7 @@ import type {
   PowerSmpMeta,
   PowerReservoirsMeta,
   NsmoDailyHistoryPoint,
+  EnsoOniSnapshot,
   PowerInputCommodity,
 } from '@/lib/nganh-dien-live-service';
 import { cn } from '@/lib/utils';
@@ -237,6 +238,9 @@ export function NganhDienDashboard({
   const [selectedExchange, setSelectedExchange] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [ratingFilter, setRatingFilter] = useState<string>('ALL');
+  const [activePreset, setActivePreset] = useState<
+    'NONE' | 'HYDRO_VALUE' | 'ACT_SMALL' | 'THERMAL' | 'CASCADE'
+  >('NONE');
   const [sortField, setSortField] = useState<'profitGrowthYoY' | 'capacity' | 'marketCap' | 'pe'>('profitGrowthYoY');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
@@ -244,18 +248,23 @@ export function NganhDienDashboard({
   const [selectedStock, setSelectedStock] = useState<PowerStockIntel | null>(initialStocksList[0] ?? POWER_STOCKS[0]);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  // Compare State (2 stocks)
+  // Compare State (2 stocks — collapsible to keep table above the fold)
+  const [isCompareOpen, setIsCompareOpen] = useState<boolean>(false);
   const [compareStock1, setCompareStock1] = useState<string>('VSH');
   const [compareStock2, setCompareStock2] = useState<string>('QTP');
 
-  // Hydro Region Filter
+  // Hydro Region Filter & NSMO History Chart Mode
   const [hydroRegion, setHydroRegion] = useState<string>('ALL');
+  const [historyChartMode, setHistoryChartMode] = useState<'GEN_SMP' | 'FUEL_MIX'>('GEN_SMP');
 
   // Simulator State
   const [simTicker, setSimTicker] = useState<string>('VSH');
-  const [simHydrologyScenario, setSimHydrologyScenario] = useState<'LA_NINA' | 'NEUTRAL' | 'EL_NINO'>('LA_NINA');
-  const [simSmpPrice, setSimSmpPrice] = useState<number>(1850); // đ/kWh
+  const [simHydrologyScenario, setSimHydrologyScenario] = useState<'LA_NINA' | 'NEUTRAL' | 'EL_NINO'>('NEUTRAL');
+  const [simSmpPrice, setSimSmpPrice] = useState<number>(1650); // đ/kWh
   const [simAlpha, setSimAlpha] = useState<number>(75); // %
+  const [simFuelShockPct, setSimFuelShockPct] = useState<number>(0); // % biến động giá nhiên liệu (-20% -> +20%)
+  const simUserTouchedSmpRef = useRef<boolean>(false);
+  const simUserTouchedHydroRef = useRef<boolean>(false);
 
   // Dynamic Live / Offline Data States (hydrated from SSR bundle or authenticated /api/nganh-dien)
   const [fuelData, setFuelData] = useState<any[]>(
@@ -277,6 +286,7 @@ export function NganhDienDashboard({
   const [dailyHistory, setDailyHistory] = useState<NsmoDailyHistoryPoint[]>(
     initialBundle?.dailyHistory ?? [],
   );
+  const [ensoOni, setEnsoOni] = useState<EnsoOniSnapshot | null>(initialBundle?.ensoOni ?? null);
   const [inputCommodities, setInputCommodities] = useState<PowerInputCommodity[]>(
     initialBundle?.inputCommodities ?? [],
   );
@@ -327,7 +337,16 @@ export function NganhDienDashboard({
     }
     if (json.reservoirsMeta) setReservoirsMeta(json.reservoirsMeta);
     if (Array.isArray(json.dailyHistory)) setDailyHistory(json.dailyHistory);
+    if (json.ensoOni !== undefined) setEnsoOni(json.ensoOni);
     if (Array.isArray(json.inputCommodities)) setInputCommodities(json.inputCommodities);
+    if (json.smpMeta?.avgDaySmp != null && !simUserTouchedSmpRef.current) {
+      const snapped = Math.min(2300, Math.max(1000, Math.round(json.smpMeta.avgDaySmp / 25) * 25));
+      setSimSmpPrice(snapped);
+    }
+    if (json.ensoOni?.phase && !simUserTouchedHydroRef.current) {
+      const ph = String(json.ensoOni.phase);
+      setSimHydrologyScenario(ph.startsWith('EL_NINO') ? 'EL_NINO' : ph.startsWith('LA_NINA') ? 'LA_NINA' : 'NEUTRAL');
+    }
     if (json.systemSummary) {
       setSystemInfo({
         operatingDate: json.systemSummary.operatingDate || '',
@@ -410,17 +429,66 @@ export function NganhDienDashboard({
     [stocksData],
   );
 
+  // Đóng Modal chi tiết bằng phím Escape
+  useEffect(() => {
+    if (!isDetailOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDetailOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDetailOpen]);
+
+  const handleHeaderSort = useCallback(
+    (field: 'profitGrowthYoY' | 'capacity' | 'marketCap' | 'pe') => {
+      if (sortField === field) {
+        setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));
+      } else {
+        setSortField(field);
+        setSortOrder(field === 'pe' ? 'asc' : 'desc');
+      }
+    },
+    [sortField],
+  );
+
+  const handleQuickCompare = useCallback((ticker: string) => {
+    setIsCompareOpen(true);
+    setCompareStock2((prev2) => {
+      if (ticker === prev2) return prev2;
+      setCompareStock1(prev2);
+      return ticker;
+    });
+  }, []);
+
   const resetFilters = useCallback(() => {
     setSelectedCategory('ALL');
     setSelectedExchange('ALL');
     setSearchQuery('');
     setRatingFilter('ALL');
+    setActivePreset('NONE');
   }, []);
 
   // Filtered Stocks Memo
   const filteredStocks = useMemo(() => {
+    const actTickers = new Set((avoidedCostAct?.affectedStocks || []).map((t) => t.toUpperCase()));
     return stocksData
       .filter((stock) => {
+        if (activePreset === 'HYDRO_VALUE') {
+          const effPe = stock.peAdjusted || stock.pe || 0;
+          if (!stock.category.includes('Thủy điện') || effPe <= 0 || effPe >= 10 || stock.dividendYield < 5) {
+            return false;
+          }
+        } else if (activePreset === 'ACT_SMALL') {
+          if (!actTickers.has(stock.ticker.toUpperCase()) && !(stock.category === 'Thủy điện vừa & nhỏ' && stock.totalCapacityMW <= 35)) {
+            return false;
+          }
+        } else if (activePreset === 'THERMAL') {
+          if (stock.category !== 'Nhiệt điện Than' && stock.category !== 'Nhiệt điện Khí/Dầu') {
+            return false;
+          }
+        } else if (activePreset === 'CASCADE') {
+          if (!stock.cascadeRole) return false;
+        }
         if (selectedCategory !== 'ALL' && stock.category !== selectedCategory) return false;
         if (selectedExchange !== 'ALL' && stock.exchange !== selectedExchange) return false;
         if (ratingFilter !== 'ALL' && stock.q3Forecast.rating !== ratingFilter) return false;
@@ -458,7 +526,7 @@ export function NganhDienDashboard({
         }
         return sortOrder === 'desc' ? valB - valA : valA - valB;
       });
-  }, [stocksData, selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
+  }, [stocksData, activePreset, avoidedCostAct, selectedCategory, selectedExchange, ratingFilter, searchQuery, sortField, sortOrder]);
 
   // Dynamic list of all reservoir regions (bao gồm cả Tây Bắc Bộ - Sơn La, Hòa Bình)
   const reservoirRegions = useMemo(() => {
@@ -553,14 +621,16 @@ export function NganhDienDashboard({
     );
   }, [filteredReservoirs]);
 
-  // Normalized Display Arrays for Recharts
+  // Normalized Display Arrays for Recharts (ẩn các loại nguồn sản lượng = 0 MWh để biểu đồ gọn đẹp)
   const displayFuelData = useMemo(() => {
-    return fuelData.map((item: any) => ({
-      name: item.fuel || item.category || 'Khác',
-      generationMWh: item.generationMWh || 0,
-      percentage: item.percentage ?? item.sharePercent ?? 0,
-      color: item.color || '#3b82f6',
-    }));
+    return fuelData
+      .map((item: any) => ({
+        name: item.fuel || item.category || 'Khác',
+        generationMWh: item.generationMWh || 0,
+        percentage: item.percentage ?? item.sharePercent ?? 0,
+        color: item.color || '#3b82f6',
+      }))
+      .filter((item) => item.generationMWh > 0 || item.percentage > 0);
   }, [fuelData]);
 
   const displayOwnerData = useMemo(() => {
@@ -594,14 +664,14 @@ export function NganhDienDashboard({
     const allVals: number[] = [];
     for (const d of displaySmpData) {
       for (const v of [d.smpHT, d.smpMB, d.smpMT, d.smpMN]) {
-        if (typeof v === 'number' && Number.isFinite(v) && v > 0) allVals.push(v);
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 0) allVals.push(v);
       }
     }
-    if (allVals.length === 0) return [1200, 2300];
+    if (allVals.length === 0) return [0, 2300];
     const minVal = Math.min(...allVals);
     const maxVal = Math.max(...allVals);
     return [
-      Math.max(0, Math.floor((minVal - 150) / 100) * 100),
+      minVal === 0 ? 0 : Math.max(0, Math.floor((minVal - 150) / 100) * 100),
       Math.ceil((maxVal + 150) / 100) * 100,
     ];
   }, [displaySmpData]);
@@ -638,57 +708,103 @@ export function NganhDienDashboard({
   const comp1 = useMemo(() => stocksData.find((s) => s.ticker === compareStock1) || stocksData[0], [stocksData, compareStock1]);
   const comp2 = useMemo(() => stocksData.find((s) => s.ticker === compareStock2) || stocksData[3], [stocksData, compareStock2]);
 
-  // Simulator Output Memo
+  // Simulator Output Memo (dùng giá bán bình quân thực tế từng nhà máy, biên gộp BCTC, tách riêng ACT ≤ 30MW & biến động nhiên liệu)
   const simStockObj = useMemo(() => stocksData.find((s) => s.ticker === simTicker) || stocksData[0], [stocksData, simTicker]);
   const simResults = useMemo(() => {
+    const actTickers = new Set((avoidedCostAct?.affectedStocks || []).map((t) => t.toUpperCase()));
+    const isHydro = simStockObj.category.includes('Thủy điện');
+    const isThermalCoal = simStockObj.category === 'Nhiệt điện Than';
+    const isThermalGas = simStockObj.category === 'Nhiệt điện Khí/Dầu';
+    const isThermal = isThermalCoal || isThermalGas;
+    const isMultiSector = simStockObj.category.includes('Đa ngành') || ['REE', 'HDG', 'PC1', 'TV2'].includes(simStockObj.ticker);
+    const isActSmallHydro =
+      isHydro &&
+      (actTickers.has(simStockObj.ticker.toUpperCase()) ||
+        (simStockObj.totalCapacityMW <= 30 && simStockObj.pricingMechanism.toUpperCase().includes('ACT')));
+
     // Base quarter production (MWh) based on MW and capacity factor
-    let baseCapacityFactor = 0.55; // 55%
-    if (simStockObj.category === 'Nhiệt điện Than') baseCapacityFactor = 0.72;
-    if (simStockObj.category === 'Nhiệt điện Khí/Dầu') baseCapacityFactor = 0.50;
+    let baseCapacityFactor = 0.50;
+    if (isThermalCoal) baseCapacityFactor = 0.72;
+    else if (isThermalGas) baseCapacityFactor = 0.50;
+    else if (simStockObj.category.includes('Năng lượng tái tạo')) baseCapacityFactor = 0.34;
 
     let scenarioMultiplier = 1.0;
     if (simHydrologyScenario === 'LA_NINA') {
-      scenarioMultiplier = simStockObj.category.includes('Thủy điện') ? 1.25 : 0.9;
+      scenarioMultiplier = isHydro ? 1.22 : isThermal ? 0.90 : 1.0;
     } else if (simHydrologyScenario === 'EL_NINO') {
-      scenarioMultiplier = simStockObj.category.includes('Thủy điện') ? 0.75 : 1.15;
+      scenarioMultiplier = isHydro ? 0.78 : isThermal ? 1.15 : 1.02;
     }
 
     const hoursInQuarter = 2190;
     const estTotalGenMWh = simStockObj.totalCapacityMW * hoursInQuarter * baseCapacityFactor * scenarioMultiplier;
-    const qcMWh = estTotalGenMWh * (simAlpha / 100);
+
+    // Tính giá bán bình quân có trọng số từ danh mục nhà máy thực tế của cổ phiếu
+    const weightedPlants = simStockObj.powerPlants.filter(
+      (p) => typeof p.estSellingPrice === 'number' && p.estSellingPrice > 0 && p.capacityMW > 0,
+    );
+    const weightedMw = weightedPlants.reduce((acc, p) => acc + p.capacityMW, 0);
+    const weightedPlantPrice =
+      weightedMw > 0
+        ? Math.round(weightedPlants.reduce((acc, p) => acc + p.capacityMW * (p.estSellingPrice || 0), 0) / weightedMw)
+        : null;
+
+    let ppaPrice = weightedPlantPrice ?? 1100;
+    if (weightedPlantPrice == null) {
+      if (isThermalGas) ppaPrice = 2100;
+      else if (isThermalCoal) ppaPrice = 1450;
+      else if (simStockObj.category.includes('Năng lượng tái tạo')) ppaPrice = 1750;
+    }
+
+    // Thủy điện nhỏ <= 30MW áp dụng 100% biểu giá Chi phí tránh được (ACT), không chào giá SMP
+    const effectiveAlpha = isActSmallHydro ? 100 : simAlpha;
+    const qcMWh = estTotalGenMWh * (effectiveAlpha / 100);
     const qmMWh = Math.max(0, estTotalGenMWh - qcMWh);
 
-    // Ppa price assumption
-    let ppaPrice = 1100;
-    if (simStockObj.category === 'Nhiệt điện Khí/Dầu') ppaPrice = 2100;
-    if (simStockObj.category === 'Nhiệt điện Than') ppaPrice = 1450;
-    if (simStockObj.category.includes('Năng lượng tái tạo')) ppaPrice = 1750;
-
-    const revPpaBillion = (qcMWh * ppaPrice) / 1000000;
-    const revSmpBillion = (qmMWh * simSmpPrice) / 1000000;
+    const revPpaBillion = (qcMWh * ppaPrice) / 1_000_000;
+    const revSmpBillion = (qmMWh * simSmpPrice) / 1_000_000;
     const totalRevBillion = revPpaBillion + revSmpBillion;
 
-    // Gross margin estimate
-    let grossMargin = 0.55;
-    if (simStockObj.category === 'Nhiệt điện Than') grossMargin = 0.16;
-    if (simStockObj.category === 'Nhiệt điện Khí/Dầu') grossMargin = 0.12;
-    if (simStockObj.category.includes('Năng lượng tái tạo')) grossMargin = 0.60;
+    // Ưu tiên biên lãi gộp thực tế từ BCTC (nếu hợp lý trong biên 5%–85%), fallback theo loại hình
+    let baseGrossMargin = 0.55;
+    if (isThermalCoal) baseGrossMargin = 0.16;
+    else if (isThermalGas) baseGrossMargin = 0.12;
+    else if (simStockObj.category.includes('Năng lượng tái tạo')) baseGrossMargin = 0.52;
+
+    const usingLiveMargin =
+      typeof simStockObj.grossMarginPct === 'number' &&
+      Number.isFinite(simStockObj.grossMarginPct) &&
+      simStockObj.grossMarginPct >= 5 &&
+      simStockObj.grossMarginPct <= 85 &&
+      !isMultiSector;
+    if (usingLiveMargin) {
+      baseGrossMargin = (simStockObj.grossMarginPct as number) / 100;
+    }
+
+    // Nhiệt điện chịu tác động trực tiếp khi giá than/khí biến động (phần không pass-through hoàn toàn trên Qm & suất hao nhiệt)
+    const fuelImpactOnMargin = isThermal ? -(simFuelShockPct / 100) * 0.35 : 0;
+    const grossMargin = Math.min(0.85, Math.max(0.02, baseGrossMargin + fuelImpactOnMargin));
 
     const grossProfitBillion = totalRevBillion * grossMargin;
-    const netProfitBillion = grossProfitBillion * 0.72; // after opex, tax, interest
+    const netProfitBillion = grossProfitBillion * 0.72; // sau chi phí vận hành, lãi vay & thuế TNDN
 
     return {
       estTotalGenMWh,
       qcMWh,
       qmMWh,
+      ppaPrice,
+      effectiveAlpha,
       revPpaBillion,
       revSmpBillion,
       totalRevBillion,
       grossProfitBillion,
       netProfitBillion,
-      grossMargin: grossMargin * 100,
+      grossMargin: Math.round(grossMargin * 1000) / 10,
+      usingLiveMargin,
+      isActSmallHydro,
+      isThermal,
+      isMultiSector,
     };
-  }, [simStockObj, simHydrologyScenario, simSmpPrice, simAlpha]);
+  }, [simStockObj, simHydrologyScenario, simSmpPrice, simAlpha, simFuelShockPct, avoidedCostAct]);
 
   const syncButtonLabel =
     isSyncing
@@ -1007,15 +1123,41 @@ export function NganhDienDashboard({
               </div>
             </div>
 
-            {/* Quick Filter Tags */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/5 text-xs text-slate-400">
-              <span className="font-semibold text-slate-500">Đánh giá triển vọng:</span>
+            {/* Quick Filter Tags & 1-Click Investor Presets */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5 text-xs text-slate-400">
+              <span className="font-semibold text-amber-400">Bộ lọc nhanh:</span>
+              {(
+                [
+                  { id: 'NONE', label: 'Mặc định' },
+                  { id: 'HYDRO_VALUE', label: '⚡ Thủy điện P/E < 10 & Cổ tức ≥ 5%' },
+                  { id: 'ACT_SMALL', label: '💧 Thủy điện nhỏ ACT ≤ 30MW' },
+                  { id: 'THERMAL', label: '🔥 Nhiệt điện Than & Khí' },
+                  { id: 'CASCADE', label: '🌊 Hạ lưu bậc thang' },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setActivePreset(activePreset === p.id ? 'NONE' : p.id)}
+                  className={cn(
+                    'rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer',
+                    activePreset === p.id
+                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                      : 'bg-white/5 text-slate-400 hover:text-slate-200'
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+              <span className="text-slate-700 hidden sm:inline">|</span>
+              <span className="font-semibold text-slate-500">Triển vọng:</span>
               {(['ALL', 'TĂNG TRƯỞNG MẠNH', 'TĂNG TRƯỞNG TÍCH CỰC', 'KHẢ QUAN', 'ĐI NGANG', 'SUY GIẢM'] as const).map((r) => (
                 <button
                   key={r}
+                  type="button"
                   onClick={() => setRatingFilter(r)}
                   className={cn(
-                    'rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors',
+                    'rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer',
                     ratingFilter === r
                       ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
                       : 'bg-white/5 text-slate-400 hover:text-slate-200'
@@ -1027,41 +1169,54 @@ export function NganhDienDashboard({
             </div>
           </div>
 
-          {/* Head-to-Head Compare Bar */}
-          <div className="rounded-xl border border-white/10 bg-[#161a23] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
+          {/* Head-to-Head Compare Bar (Collapsible to keep stock table above the fold) */}
+          <div className="rounded-xl border border-white/10 bg-[#161a23] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setIsCompareOpen((v) => !v)}
+                className="flex items-center gap-2 text-left cursor-pointer group"
+              >
                 <Scale className="size-4 text-amber-400" />
-                <span className="text-xs font-bold text-white uppercase tracking-wider">So sánh trực diện 2 mã:</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  value={compareStock1}
-                  onChange={(e) => setCompareStock1(e.target.value)}
-                  className="rounded-lg border border-white/10 bg-[#0f1218] px-3 py-1.5 text-xs font-bold text-cyan-400 focus:outline-none"
-                >
-                  {stocksData.map((s) => (
-                    <option key={s.ticker} value={s.ticker}>
-                      {s.ticker} - {s.name.slice(0, 25)}...
-                    </option>
-                  ))}
-                </select>
-                <span className="text-xs font-black text-slate-500">VS</span>
-                <select
-                  value={compareStock2}
-                  onChange={(e) => setCompareStock2(e.target.value)}
-                  className="rounded-lg border border-white/10 bg-[#0f1218] px-3 py-1.5 text-xs font-bold text-amber-400 focus:outline-none"
-                >
-                  {stocksData.map((s) => (
-                    <option key={s.ticker} value={s.ticker}>
-                      {s.ticker} - {s.name.slice(0, 25)}...
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <span className="text-xs font-bold text-white uppercase tracking-wider group-hover:text-amber-300 transition-colors">
+                  So sánh trực diện 2 mã ({comp1.ticker} vs {comp2.ticker})
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-400 group-hover:text-white">
+                  {isCompareOpen ? 'Thu gọn' : 'Mở so sánh'}
+                  {isCompareOpen ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
+                </span>
+              </button>
+              {isCompareOpen && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <select
+                    value={compareStock1}
+                    onChange={(e) => setCompareStock1(e.target.value)}
+                    className="rounded-lg border border-white/10 bg-[#0f1218] px-3 py-1.5 text-xs font-bold text-cyan-400 focus:outline-none"
+                  >
+                    {stocksData.map((s) => (
+                      <option key={s.ticker} value={s.ticker}>
+                        {s.ticker} - {s.name.slice(0, 25)}...
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-xs font-black text-slate-500">VS</span>
+                  <select
+                    value={compareStock2}
+                    onChange={(e) => setCompareStock2(e.target.value)}
+                    className="rounded-lg border border-white/10 bg-[#0f1218] px-3 py-1.5 text-xs font-bold text-amber-400 focus:outline-none"
+                  >
+                    {stocksData.map((s) => (
+                      <option key={s.ticker} value={s.ticker}>
+                        {s.ticker} - {s.name.slice(0, 25)}...
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             {/* Quick Comparison Card */}
+            {isCompareOpen && (
             <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-white/5 text-xs">
               <div className="rounded-lg bg-[#0f1218] p-3 border border-cyan-500/20 space-y-2">
                 <div className="flex justify-between items-center">
@@ -1129,6 +1284,7 @@ export function NganhDienDashboard({
                 </div>
               </div>
             </div>
+            )}
           </div>
 
           {/* Header Bar for Stocks Row List */}
@@ -1210,13 +1366,49 @@ export function NganhDienDashboard({
                     <tr>
                       <th className="py-3.5 px-4">Mã CP</th>
                       <th className="py-3.5 px-3 min-w-[200px]">Doanh Nghiệp &amp; Loại Hình</th>
-                      <th className="py-3.5 px-3 text-right">Công Suất</th>
-                      <th className="py-3.5 px-3 text-right">Vốn Hóa</th>
-                      <th className="py-3.5 px-3 text-right" title="P/E thực tế sau khi trừ trích lập Quỹ Khen thưởng Phúc lợi &amp; Thù lao HĐQT/BKS">
-                        P/E Thực Tế <span className="text-[9px] text-amber-400 font-normal block font-sans lowercase">(trừ trích quỹ)</span>
+                      <th className="py-3.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleHeaderSort('capacity')}
+                          className="inline-flex items-center gap-1 hover:text-amber-300 transition-colors cursor-pointer uppercase"
+                        >
+                          <span>Công Suất</span>
+                          {sortField === 'capacity' && <span className="text-amber-400">{sortOrder === 'desc' ? '↓' : '↑'}</span>}
+                        </button>
                       </th>
-                      <th className="py-3.5 px-3 text-right" title="Lợi nhuận sau thuế theo BCTC thực tế">LNST Thực Tế <span className="text-[9px] text-amber-400 font-normal block font-sans lowercase">(BCTC quý gần nhất)</span></th>
-                      <th className="py-3.5 px-3 text-center">Tăng Trưởng</th>
+                      <th className="py-3.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleHeaderSort('marketCap')}
+                          className="inline-flex items-center gap-1 hover:text-amber-300 transition-colors cursor-pointer uppercase"
+                        >
+                          <span>Vốn Hóa</span>
+                          {sortField === 'marketCap' && <span className="text-amber-400">{sortOrder === 'desc' ? '↓' : '↑'}</span>}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-3 text-right" title="P/E thực tế sau khi trừ trích lập Quỹ Khen thưởng Phúc lợi &amp; Thù lao HĐQT/BKS">
+                        <button
+                          type="button"
+                          onClick={() => handleHeaderSort('pe')}
+                          className="inline-flex flex-col items-end hover:text-amber-300 transition-colors cursor-pointer uppercase"
+                        >
+                          <span>
+                            P/E Thực Tế {sortField === 'pe' && <span className="text-amber-400">{sortOrder === 'desc' ? '↓' : '↑'}</span>}
+                          </span>
+                          <span className="text-[9px] text-amber-400 font-normal block font-sans lowercase">(trừ trích quỹ)</span>
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-3 text-right" title="Lợi nhuận sau thuế cổ đông công ty mẹ theo BCTC thực tế">LNST Thực Tế <span className="text-[9px] text-amber-400 font-normal block font-sans lowercase">(BCTC quý gần nhất)</span></th>
+                      <th className="py-3.5 px-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleHeaderSort('profitGrowthYoY')}
+                          className="inline-flex items-center gap-1 hover:text-amber-300 transition-colors cursor-pointer uppercase"
+                        >
+                          <span>Tăng Trưởng</span>
+                          {sortField === 'profitGrowthYoY' && <span className="text-amber-400">{sortOrder === 'desc' ? '↓' : '↑'}</span>}
+                        </button>
+                      </th>
                       <th className="py-3.5 px-3 text-center">Đánh Giá</th>
                       <th className="py-3.5 px-4 min-w-[220px]">Nhà Máy Chủ Lực</th>
                       <th className="py-3.5 px-3 text-center">Thao Tác</th>
@@ -1245,7 +1437,7 @@ export function NganhDienDashboard({
                                 title={`Mở tab Doanh nghiệp & BCTC cho mã ${stock.ticker}`}
                               >
                                 <div
-                                  className="flex size-7 shrink-0 items-center justify-center rounded-md font-black text-white text-xs shadow group-hover/ticker:scale-105 transition-transform"
+                                  className="flex h-7 min-w-9 px-1.5 shrink-0 items-center justify-center rounded-md font-black text-white text-[11px] shadow group-hover/ticker:scale-105 transition-transform"
                                   style={{ backgroundColor: stock.avatarColor }}
                                 >
                                   {stock.ticker}
@@ -1381,11 +1573,19 @@ export function NganhDienDashboard({
                                 </Link>
                                 <button
                                   type="button"
+                                  onClick={() => handleQuickCompare(stock.ticker)}
+                                  className="rounded p-1.5 text-slate-400 hover:bg-cyan-500/20 hover:text-cyan-300 transition-colors cursor-pointer"
+                                  title={`Đưa ${stock.ticker} vào khung So sánh trực diện`}
+                                >
+                                  <Scale className="size-3.5" />
+                                </button>
+                                <button
+                                  type="button"
                                   onClick={() => {
                                     setSelectedStock(stock);
                                     setIsDetailOpen(true);
                                   }}
-                                  className="rounded p-1.5 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 transition-colors"
+                                  className="rounded p-1.5 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 transition-colors cursor-pointer"
                                   title="Xem toàn bộ nhà máy & kịch bản"
                                 >
                                   <Sparkles className="size-4" />
@@ -1724,7 +1924,9 @@ export function NganhDienDashboard({
                         </div>
 
                         <div className="space-y-1 text-xs">
-                          <span className="font-bold text-emerald-400 block text-[11px]">Động Lực Tăng Trưởng Q3-Q4:</span>
+                          <span className="font-bold text-emerald-400 block text-[11px]">
+                            Động Lực Tăng Trưởng ({stock.q3Forecast.periodLabel || 'Kỳ gần nhất'}):
+                          </span>
                           <ul className="list-disc list-inside space-y-0.5 text-slate-300">
                             {stock.q3Forecast.drivers.map((d, dIdx) => (
                               <li key={dIdx}>{d}</li>
@@ -1810,9 +2012,87 @@ export function NganhDienDashboard({
               <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200/95">
                 <AlertTriangle className="size-4 shrink-0 text-amber-400 mt-0.5" />
                 <p className="leading-relaxed">
-                  <strong className="text-amber-300">Lưu ý minh bạch nguồn dữ liệu ({reservoirsMeta.dataDate}):</strong>{' '}
+                  <strong className="text-amber-300">Lưu ý minh bạch nguồn dữ liệu hồ chứa ({reservoirsMeta.dataDate}):</strong>{' '}
                   {reservoirsMeta.sourceNote}
                 </p>
+              </div>
+            )}
+
+            {/* Live NOAA ENSO ONI Card (Chỉ báo thủy văn La Niña / El Niño chuẩn quốc tế) */}
+            {ensoOni?.latest && (
+              <div className="rounded-xl border border-white/10 bg-[#0b0e14] p-4 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                        <Radio className="size-3" />
+                        <span>CHỈ BÁO THỦY VĂN SỐNG — NOAA ENSO ONI (LIVE)</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        Kỳ {ensoOni.latest.label} · Chuẩn khí hậu 3 tháng
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <span
+                        className={cn(
+                          'text-xl sm:text-2xl font-black font-mono',
+                          ensoOni.tone === 'amber'
+                            ? 'text-amber-400'
+                            : ensoOni.tone === 'emerald'
+                              ? 'text-emerald-400'
+                              : 'text-cyan-400',
+                        )}
+                      >
+                        {ensoOni.latest.anom > 0 ? '+' : ''}
+                        {ensoOni.latest.anom.toFixed(2)}°C
+                      </span>
+                      <span
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 text-xs font-bold',
+                          ensoOni.tone === 'amber'
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                            : ensoOni.tone === 'emerald'
+                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                              : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30',
+                        )}
+                      >
+                        {ensoOni.phaseVi}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
+                      <strong className="text-white">Tác động cổ phiếu điện:</strong> {ensoOni.impactNote}
+                    </p>
+                  </div>
+                  <div className="text-[10px] text-slate-400 space-y-0.5 text-right shrink-0">
+                    <div>≥ +0.5°C: <strong className="text-amber-400">El Niño (Nhiệt điện lợi)</strong></div>
+                    <div>-0.5 đến +0.5°C: <strong className="text-cyan-300">Trung tính</strong></div>
+                    <div>≤ -0.5°C: <strong className="text-emerald-400">La Niña (Thủy điện lợi)</strong></div>
+                  </div>
+                </div>
+
+                {Array.isArray(ensoOni.history) && ensoOni.history.length >= 4 && (
+                  <div className="h-36 w-full pt-1">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={ensoOni.history} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                        <XAxis dataKey="label" stroke="#64748b" tick={{ fontSize: 10 }} interval={2} />
+                        <YAxis stroke="#64748b" tick={{ fontSize: 10 }} tickFormatter={(v) => `${v > 0 ? '+' : ''}${v}°`} />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: '#0f1218', borderColor: '#334155', borderRadius: '8px', fontSize: '11px' }}
+                          formatter={(val: any) => [`${Number(val) > 0 ? '+' : ''}${Number(val).toFixed(2)}°C`, 'Chỉ số ONI']}
+                        />
+                        <Bar dataKey="anom" radius={[3, 3, 0, 0]} maxBarSize={24}>
+                          {ensoOni.history.map((pt, i) => (
+                            <Cell
+                              key={i}
+                              fill={pt.anom >= 0.5 ? '#f59e0b' : pt.anom <= -0.5 ? '#10b981' : '#38bdf8'}
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1987,6 +2267,11 @@ export function NganhDienDashboard({
                       {smpMeta.operatingDate ? ` · ${formatOperatingDateVN(smpMeta.operatingDate)}` : ''}
                     </span>
                   )}
+                  {smpMeta && smpMeta.zeroPriceCyclesCount > 0 && (
+                    <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+                      {smpMeta.zeroPriceCyclesCount} chu kỳ 0đ (Solar Valley)
+                    </span>
+                  )}
                 </h3>
                 <span className="text-xs text-slate-400 block">
                   Phân tách Hệ thống vs Miền Bắc (QTP, HND, PPC, DTK, NBP) vs Miền Trung (VSH, SBH, CHP) vs Miền Nam (NT2, BTP, Phú Mỹ)
@@ -2069,21 +2354,56 @@ export function NganhDienDashboard({
                   Theo dõi diễn biến Sản lượng quốc gia A ngày (triệu kWh), Phụ tải đỉnh Pmax (MW), tỷ trọng Thủy điện và Giá SMP bình quân theo ngày
                 </span>
               </div>
-              {displayDailyHistory.length >= 2 && (
-                <ChartDownloadButton
-                  targetRef={historyChartRef}
-                  title="Xu Hướng Vận Hành NSMO & Giá SMP Bình Quân"
-                  subtitle={`Nguồn: NSMO · ${displayDailyHistory.length} ngày dữ liệu thực`}
-                  fileName={`nsmo-xu-huong-van-hanh-${new Date().toISOString().slice(0, 10)}`}
-                  size="xs"
-                />
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {displayDailyHistory.length >= 2 && (
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#0f1218] p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setHistoryChartMode('GEN_SMP')}
+                      className={cn(
+                        'rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer',
+                        historyChartMode === 'GEN_SMP'
+                          ? 'bg-cyan-500/20 text-cyan-300 font-bold'
+                          : 'text-slate-400 hover:text-white',
+                      )}
+                    >
+                      Sản lượng &amp; SMP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryChartMode('FUEL_MIX')}
+                      className={cn(
+                        'rounded-md px-2.5 py-1 font-semibold transition-colors cursor-pointer',
+                        historyChartMode === 'FUEL_MIX'
+                          ? 'bg-amber-500/20 text-amber-300 font-bold'
+                          : 'text-slate-400 hover:text-white',
+                      )}
+                    >
+                      Cơ cấu nguồn (%)
+                    </button>
+                  </div>
+                )}
+                {displayDailyHistory.length >= 2 && (
+                  <ChartDownloadButton
+                    targetRef={historyChartRef}
+                    title={
+                      historyChartMode === 'GEN_SMP'
+                        ? 'Xu Hướng Vận Hành NSMO & Giá SMP Bình Quân'
+                        : 'Diễn Biến Cơ Cấu Huy Động Nguồn Điện NSMO (%)'
+                    }
+                    subtitle={`Nguồn: NSMO · ${displayDailyHistory.length} ngày dữ liệu thực`}
+                    fileName={`nsmo-xu-huong-van-hanh-${new Date().toISOString().slice(0, 10)}`}
+                    size="xs"
+                  />
+                )}
+              </div>
             </div>
 
             {displayDailyHistory.length >= 2 ? (
               <div ref={historyChartRef} className="relative h-64 w-full">
                 <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="sm" />
                 <ResponsiveContainer width="100%" height="100%">
+                  {historyChartMode === 'GEN_SMP' ? (
                   <ComposedChart data={displayDailyHistory} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#2a324b" vertical={false} />
                     <XAxis dataKey="label" stroke="#64748b" tick={{ fontSize: 11 }} />
@@ -2128,9 +2448,31 @@ export function NganhDienDashboard({
                       stroke="#a855f7"
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
-                      connectNulls={false}
+                      connectNulls={true}
                     />
                   </ComposedChart>
+                  ) : (
+                  <LineChart
+                    data={displayDailyHistory.filter((d) => d.coalPct != null || d.hydroPct != null)}
+                    margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#2a324b" vertical={false} />
+                    <XAxis dataKey="label" stroke="#64748b" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="#64748b" tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                    <Tooltip
+                      contentStyle={{ backgroundColor: '#0f1218', borderColor: '#334155', borderRadius: '8px' }}
+                      labelStyle={{ color: '#fff', fontWeight: 'bold' }}
+                      formatter={(val: any, name: any) =>
+                        val == null ? ['—', name] : [`${Number(val).toLocaleString('vi-VN')}%`, name]
+                      }
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Line type="monotone" dataKey="coalPct" name="Nhiệt điện Than (%)" stroke="#f97316" strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
+                    <Line type="monotone" dataKey="hydroPct" name="Thủy điện (%)" stroke="#0ea5e9" strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
+                    <Line type="monotone" dataKey="gasPct" name="Điện Khí (%)" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                    <Line type="monotone" dataKey="renewablePct" name="NLTT (Gió + ĐMT) (%)" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                  </LineChart>
+                  )}
                 </ResponsiveContainer>
               </div>
             ) : (
@@ -2143,16 +2485,16 @@ export function NganhDienDashboard({
                     </div>
                     <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
                       <span className="text-[10px] text-slate-400 font-sans block">Phụ tải Pmax</span>
-                      <strong className="text-amber-400">{displayDailyHistory[0].pMaxMW.toLocaleString('vi-VN')} MW</strong>
+                      <strong className="text-amber-400">{displayDailyHistory[0].pMaxMW != null ? `${displayDailyHistory[0].pMaxMW.toLocaleString('vi-VN')} MW` : '—'}</strong>
                     </div>
                     <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
                       <span className="text-[10px] text-slate-400 font-sans block">Sản lượng A ngày</span>
-                      <strong className="text-cyan-400">{displayDailyHistory[0].totalGenerationMillionKWh.toLocaleString('vi-VN')} tr kWh</strong>
+                      <strong className="text-cyan-400">{displayDailyHistory[0].totalGenerationMillionKWh != null ? `${displayDailyHistory[0].totalGenerationMillionKWh.toLocaleString('vi-VN')} tr kWh` : '—'}</strong>
                     </div>
                     <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
                       <span className="text-[10px] text-slate-400 font-sans block">Thủy điện / Than</span>
                       <strong className="text-emerald-400">
-                        {displayDailyHistory[0].hydroPct}% / {displayDailyHistory[0].coalPct}%
+                        {displayDailyHistory[0].hydroPct ?? '—'}% / {displayDailyHistory[0].coalPct ?? '—'}%
                       </strong>
                     </div>
                     <div className="rounded bg-[#161a23] p-2.5 border border-white/5">
@@ -2463,13 +2805,23 @@ export function NganhDienDashboard({
 
               {/* Climate / Hydrology Scenario */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-400">Kịch Bản Thủy Văn &amp; Mùa Vụ:</label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-400">Kịch Bản Thủy Văn &amp; Mùa Vụ:</label>
+                  {ensoOni?.latest && (
+                    <span className="text-[10px] font-mono text-amber-300">
+                      NOAA: {ensoOni.latest.anom > 0 ? '+' : ''}{ensoOni.latest.anom}°C
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => setSimHydrologyScenario('LA_NINA')}
+                    onClick={() => {
+                      simUserTouchedHydroRef.current = true;
+                      setSimHydrologyScenario('LA_NINA');
+                    }}
                     className={cn(
-                      'rounded-lg py-2 px-1 text-center text-xs font-bold transition-all border',
+                      'rounded-lg py-2 px-1 text-center text-xs font-bold transition-all border cursor-pointer',
                       simHydrologyScenario === 'LA_NINA'
                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
                         : 'bg-[#0f1218] text-slate-400 border-white/5 hover:text-white'
@@ -2479,9 +2831,12 @@ export function NganhDienDashboard({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSimHydrologyScenario('NEUTRAL')}
+                    onClick={() => {
+                      simUserTouchedHydroRef.current = true;
+                      setSimHydrologyScenario('NEUTRAL');
+                    }}
                     className={cn(
-                      'rounded-lg py-2 px-1 text-center text-xs font-bold transition-all border',
+                      'rounded-lg py-2 px-1 text-center text-xs font-bold transition-all border cursor-pointer',
                       simHydrologyScenario === 'NEUTRAL'
                         ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50'
                         : 'bg-[#0f1218] text-slate-400 border-white/5 hover:text-white'
@@ -2491,9 +2846,12 @@ export function NganhDienDashboard({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSimHydrologyScenario('EL_NINO')}
+                    onClick={() => {
+                      simUserTouchedHydroRef.current = true;
+                      setSimHydrologyScenario('EL_NINO');
+                    }}
                     className={cn(
-                      'rounded-lg py-2 px-1 text-center text-xs font-bold transition-all border',
+                      'rounded-lg py-2 px-1 text-center text-xs font-bold transition-all border cursor-pointer',
                       simHydrologyScenario === 'EL_NINO'
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
                         : 'bg-[#0f1218] text-slate-400 border-white/5 hover:text-white'
@@ -2504,62 +2862,121 @@ export function NganhDienDashboard({
                 </div>
               </div>
 
-              {/* SMP Price Slider */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-slate-400">Giá Thị Trường SMP Bình Quân:</span>
-                  <strong className="text-purple-400 font-mono text-sm">{simSmpPrice.toLocaleString('vi-VN')} đ/kWh</strong>
+              {simResults.isActSmallHydro ? (
+                <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-3 text-xs text-cyan-200 space-y-1">
+                  <div className="font-bold text-cyan-300">Chế độ Biểu giá Chi phí tránh được (ACT ≤ 30MW)</div>
+                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                    {simStockObj.ticker} là thủy điện nhỏ bán 100% sản lượng theo khung giá ACT của EAV (giá bán ước tính bình quân{' '}
+                    <strong className="text-white">{simResults.ppaPrice.toLocaleString('vi-VN')} đ/kWh</strong>), không chào giá trực tiếp trên sàn SMP.
+                  </p>
                 </div>
-                <input
-                  type="range"
-                  min={1200}
-                  max={2300}
-                  step={25}
-                  value={simSmpPrice}
-                  onChange={(e) => setSimSmpPrice(Number(e.target.value))}
-                  className="w-full accent-purple-500"
-                />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>1.200 đ</span>
-                  <span>1.750 đ (TB)</span>
-                  <span>2.300 đ (Đỉnh)</span>
-                </div>
-              </div>
+              ) : (
+                <>
+                  {/* SMP Price Slider */}
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="font-semibold text-slate-400">Giá Thị Trường SMP Bình Quân:</span>
+                      <strong className="text-purple-400 font-mono text-sm">{simSmpPrice.toLocaleString('vi-VN')} đ/kWh</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min={1000}
+                      max={2300}
+                      step={25}
+                      value={simSmpPrice}
+                      onChange={(e) => {
+                        simUserTouchedSmpRef.current = true;
+                        setSimSmpPrice(Number(e.target.value));
+                      }}
+                      className="w-full accent-purple-500"
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                      <span>1.000 đ</span>
+                      <span>
+                        {smpMeta?.avgDaySmp != null
+                          ? `Live: ${smpMeta.avgDaySmp.toLocaleString('vi-VN')} đ`
+                          : '1.650 đ (TB)'}
+                      </span>
+                      <span>2.300 đ (Đỉnh)</span>
+                    </div>
+                  </div>
 
-              {/* Alpha Ratio Slider */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-slate-400">Tỷ Lệ Sản Lượng Hợp Đồng (α):</span>
-                  <strong className="text-cyan-400 font-mono text-sm">{simAlpha}%</strong>
+                  {/* Alpha Ratio Slider */}
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="font-semibold text-slate-400">Tỷ Lệ Sản Lượng Hợp Đồng (α):</span>
+                      <strong className="text-cyan-400 font-mono text-sm">{simAlpha}%</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={95}
+                      step={5}
+                      value={simAlpha}
+                      onChange={(e) => setSimAlpha(Number(e.target.value))}
+                      className="w-full accent-cyan-500"
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                      <span>60% (Thị trường tự do)</span>
+                      <span>75% (Tiêu chuẩn EAV)</span>
+                      <span>95% (Bao tiêu cao)</span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Fuel Price Shock Slider for Thermal Coal / Gas */}
+              {simResults.isThermal && (
+                <div className="space-y-1.5 pt-2 border-t border-white/5">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="font-semibold text-slate-400">Biến Động Giá Nhiên Liệu (Than/Khí):</span>
+                    <strong
+                      className={cn(
+                        'font-mono text-sm',
+                        simFuelShockPct > 0 ? 'text-rose-400' : simFuelShockPct < 0 ? 'text-emerald-400' : 'text-slate-300',
+                      )}
+                    >
+                      {simFuelShockPct > 0 ? `+${simFuelShockPct}%` : `${simFuelShockPct}%`}
+                    </strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={-20}
+                    max={20}
+                    step={2}
+                    value={simFuelShockPct}
+                    onChange={(e) => setSimFuelShockPct(Number(e.target.value))}
+                    className="w-full accent-orange-500"
+                  />
+                  <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                    <span>-20% (Chi phí giảm)</span>
+                    <span>0% (Nền)</span>
+                    <span>+20% (Chi phí tăng)</span>
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min={60}
-                  max={95}
-                  step={5}
-                  value={simAlpha}
-                  onChange={(e) => setSimAlpha(Number(e.target.value))}
-                  className="w-full accent-cyan-500"
-                />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>60% (Thị trường tự do)</span>
-                  <span>75% (Tiêu chuẩn EAV)</span>
-                  <span>95% (Bao tiêu cao)</span>
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Simulation Results Output */}
             <div className="lg:col-span-2 rounded-xl border border-white/10 bg-[#161a23] p-5 space-y-5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Sparkles className="size-4 text-emerald-400" />
                   <span>Kết Quả Dự Phóng Tài Chính Quý Cho {simStockObj.ticker}</span>
                 </h3>
                 <span className="rounded bg-emerald-500/20 text-emerald-300 px-2 py-0.5 text-xs font-bold">
-                  {simStockObj.name} ({simStockObj.totalCapacityMW} MW)
+                  {simStockObj.name} ({simStockObj.totalCapacityMW} MW · Giá nền {simResults.ppaPrice.toLocaleString('vi-VN')} đ/kWh)
                 </span>
               </div>
+
+              {simResults.isMultiSector && (
+                <div className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+                  <AlertTriangle className="size-3.5 shrink-0 text-amber-400 mt-0.5" />
+                  <span>
+                    <strong>Lưu ý doanh nghiệp đa ngành:</strong> {simStockObj.ticker} còn có doanh thu từ xây lắp điện, M&amp;E, bất động sản hoặc cho thuê văn phòng. Kết quả bên dưới chỉ ước tính riêng <strong>mảng phát điện ({simStockObj.totalCapacityMW} MW)</strong>.
+                  </span>
+                </div>
+              )}
 
               {/* Top Output Metrics Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2618,11 +3035,11 @@ export function NganhDienDashboard({
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-cyan-400 flex items-center gap-1.5">
                     <span className="size-2 rounded-full bg-cyan-400" />
-                    Doanh thu Hợp đồng PPA ({simAlpha}%): <strong>{simResults.revPpaBillion.toFixed(0)} Tỷ VNĐ</strong>
+                    {simResults.isActSmallHydro ? 'Doanh thu Biểu giá ACT (100%)' : `Doanh thu Hợp đồng PPA (${simResults.effectiveAlpha}%)`}: <strong>{simResults.revPpaBillion.toFixed(0)} Tỷ VNĐ</strong>
                   </span>
                   <span className="text-purple-400 flex items-center gap-1.5">
                     <span className="size-2 rounded-full bg-purple-400" />
-                    Doanh thu Thị trường SMP ({100 - simAlpha}%): <strong>{simResults.revSmpBillion.toFixed(0)} Tỷ VNĐ</strong>
+                    Doanh thu Thị trường SMP ({100 - simResults.effectiveAlpha}%): <strong>{simResults.revSmpBillion.toFixed(0)} Tỷ VNĐ</strong>
                   </span>
                 </div>
               </div>
@@ -2764,11 +3181,18 @@ export function NganhDienDashboard({
 
               {avoidedCostAct.timeSlots && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
-                  {Object.entries(avoidedCostAct.timeSlots).map(([k, v]) => (
-                    <div key={k} className="rounded bg-[#0f1218] border border-white/5 px-3 py-2">
-                      <strong className="text-cyan-300">{k}:</strong> {v}
-                    </div>
-                  ))}
+                  {Object.entries(avoidedCostAct.timeSlots).map(([k, v]) => {
+                    const labelMap: Record<string, string> = {
+                      CaoDiem: 'Giờ Cao điểm',
+                      BinhThuong: 'Giờ Bình thường',
+                      ThapDiem: 'Giờ Thấp điểm',
+                    };
+                    return (
+                      <div key={k} className="rounded bg-[#0f1218] border border-white/5 px-3 py-2">
+                        <strong className="text-cyan-300">{labelMap[k] || k}:</strong> {v}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
@@ -2844,10 +3268,19 @@ export function NganhDienDashboard({
         </div>
       )}
 
-      {/* Stock Detail Modal / Drawer */}
+      {/* Stock Detail Modal / Drawer (hỗ trợ bấm nền ngoài hoặc phím Esc để đóng) */}
       {isDetailOpen && selectedStock && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#141824] p-6 shadow-2xl space-y-5 text-slate-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Chi tiết cổ phiếu ${selectedStock.ticker}`}
+          onClick={() => setIsDetailOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#141824] p-6 shadow-2xl space-y-5 text-slate-200"
+          >
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">
@@ -2945,7 +3378,9 @@ export function NganhDienDashboard({
               </div>
 
               <div className="rounded-lg bg-[#0f1218] p-3.5 border border-white/5 space-y-2">
-                <span className="font-bold text-emerald-400 block uppercase tracking-wider text-[11px]">Động Lực Tăng Trưởng Q3-Q4:</span>
+                <span className="font-bold text-emerald-400 block uppercase tracking-wider text-[11px]">
+                  Động Lực Tăng Trưởng ({selectedStock.q3Forecast.periodLabel || 'Kỳ gần nhất'}):
+                </span>
                 <ul className="list-disc list-inside space-y-1 text-slate-300">
                   {selectedStock.q3Forecast.drivers.map((d, dIdx) => (
                     <li key={dIdx}>{d}</li>

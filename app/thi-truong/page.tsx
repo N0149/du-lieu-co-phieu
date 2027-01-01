@@ -26,7 +26,7 @@ export default async function MarketPage() {
   const [worldDataRes, rawPePbRes, reportsRes, ctckDataRes, foreignRes] = await Promise.allSettled([
     fetchWorldMarketData(),
     getPePbRawData(),
-    fetchMarketReports(1, 20),
+    fetchMarketReports(1, 20, '', '', 'market'),
     Promise.resolve().then(() => getCtckPreviewData()),
     getForeignFlowData(false),
   ])

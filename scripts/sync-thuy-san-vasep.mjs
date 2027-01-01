@@ -19,22 +19,123 @@ const dataDir = path.join(rootDir, 'data');
 const snapshotPath = path.join(dataDir, 'thuy_san_vasep_snapshot.json');
 
 console.log('================================================================');
-console.log('🐠 BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU THỦY SẢN VASEP - ĐẦU THÁNG 12/2026');
+console.log('🐠 BẮT ĐẦU ĐỒNG BỘ DỮ LIỆU & BẢN TIN THỦY SẢN VASEP');
 console.log('================================================================');
+
+function decodeXmlEntities(str) {
+  return String(str || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function classifyVasepTag(title) {
+  const t = title.toLowerCase();
+  if (t.includes('cá tra') || t.includes('basa')) return 'Cá tra';
+  if (t.includes('tôm')) return 'Tôm';
+  if (t.includes('cá ngừ') || t.includes('iuu') || t.includes('thẻ vàng')) return 'Cá ngừ & IUU';
+  if (t.includes('thuế') || t.includes('por') || t.includes('cvd') || t.includes('mỹ') || t.includes('eu')) return 'Thuế & Thị trường';
+  return 'Toàn ngành';
+}
+
+function formatPubDateVN(raw) {
+  try {
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  } catch {
+    return '';
+  }
+}
+
+async function fetchLiveVasepNews() {
+  const rssUrl =
+    'https://news.google.com/rss/search?q=site:vasep.com.vn+(thuy+san+OR+ca+tra+OR+tom+OR+xuat+khau)&hl=vi&gl=VN&ceid=VN:vi';
+  try {
+    const res = await fetch(rssUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const xml = await res.text();
+    const items = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+    let m;
+    while ((m = itemRegex.exec(xml)) !== null) {
+      const block = m[1];
+      const titleMatch = block.match(/<title>([\s\S]*?)<\/title>/);
+      const linkMatch = block.match(/<link>([\s\S]*?)<\/link>/);
+      const pubMatch = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
+      const rawTitle = decodeXmlEntities(titleMatch?.[1] || '');
+      const cleanTitle = rawTitle.replace(/\s*-\s*VASEP.*$/i, '').trim();
+      const link = decodeXmlEntities(linkMatch?.[1] || '');
+      const pubDateRaw = decodeXmlEntities(pubMatch?.[1] || '');
+      const ts = pubDateRaw ? new Date(pubDateRaw).getTime() : 0;
+      if (cleanTitle && link) {
+        items.push({
+          title: cleanTitle,
+          link,
+          pubDate: Number.isFinite(ts) && ts > 0 ? new Date(ts).toISOString() : '',
+          dateFormatted: formatPubDateVN(pubDateRaw),
+          tag: classifyVasepTag(cleanTitle),
+          source: 'VASEP',
+          _ts: Number.isFinite(ts) ? ts : 0,
+        });
+      }
+    }
+    items.sort((a, b) => b._ts - a._ts);
+    const dedup = [];
+    const seen = new Set();
+    for (const it of items) {
+      const key = it.title.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const { _ts, ...clean } = it;
+      dedup.push(clean);
+      if (dedup.length >= 12) break;
+    }
+    if (dedup.length > 0) {
+      console.log(`📰 Đã tải ${dedup.length} bản tin VASEP mới nhất (mới nhất: ${dedup[0].dateFormatted || 'N/A'})`);
+      return dedup;
+    }
+  } catch (err) {
+    console.warn(`⚠️ Không thể tải RSS bản tin VASEP: ${err.message}`);
+  }
+
+  // Fallback giữ nguyên bản tin đã lưu trước đó nếu mất kết nối
+  if (fs.existsSync(snapshotPath)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8'));
+      if (Array.isArray(prev.latestNews) && prev.latestNews.length > 0) {
+        return prev.latestNews;
+      }
+    } catch {}
+  }
+  return [];
+}
+
+const latestNews = await fetchLiveVasepNews();
 
 // Dữ liệu tham chiếu VASEP mốc Tháng 11 & 11 Tháng 2026 (bảng giá tuần đến 27/11/2026)
 // Lưu ý minh bạch: giữ nguyên dataAsOf cố định theo mốc công bố VASEP, không giả mạo thành ngày hiện tại.
 const thuySanSnapshot = {
   isLive: false,
+  newsIsLive: latestNews.length > 0,
   dataAsOf: '27/11/2026',
   exportPeriodLabel: '11T/2026',
   exportMonthLabel: 'Tháng 11',
   sourceNote:
-    'VASEP công bố bảng giá nguyên liệu tuần & tổng hợp ngành dưới dạng bản tin thành viên (mốc tham chiếu gần nhất 27/11/2026). Số liệu kim ngạch xuất khẩu theo tháng được nối trực tiếp với Tổng cục Hải quan Việt Nam.',
+    'VASEP công bố bảng giá nguyên liệu tuần & tổng hợp ngành dưới dạng bản tin thành viên (mốc tham chiếu gần nhất 27/11/2026). Số liệu kim ngạch xuất khẩu theo tháng được nối trực tiếp với Tổng cục Hải quan Việt Nam; bản tin VASEP được cập nhật tự động.',
   lastUpdated: '2026-11-27T17:00:00+07:00',
   syncedAt: new Date().toISOString(),
   period: '11M_2026',
   month: '11/2026',
+  latestNews,
   macroOverview: {
     totalExport11mUSD: 11500, // 11.5 tỷ USD
     growth11mYoY: 11.7, // +11.7%

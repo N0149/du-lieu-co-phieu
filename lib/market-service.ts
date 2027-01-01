@@ -210,7 +210,7 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
           }
         })
 
-      // 2. Commodity (Hàng hóa từ 24hMoney, chuẩn hóa symbol STEEL -> STEEL_SHFE để khớp đúng đơn vị CNY/T)
+      // 2. Commodity (Hàng hóa cơ bản từ 24hMoney; bảng 52 hàng hóa chuyên sâu đã tách sang /hang-hoa)
       const commodity = (d.commodity || [])
         .slice(0, 14)
         .map((item: any, idx: number) => {
@@ -232,78 +232,8 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
           }
         })
 
-      // Bổ sung 4 mặt hàng chu kỳ quan trọng + Lợi suất TPCP Mỹ 10Y (^TNX) từ Yahoo Finance
-      const [hrcQuote, ironQuote, cornQuote, soyQuote, us10yQuote] = await Promise.all([
-        fetchYahooFuturesQuote('HRC=F'),
-        fetchYahooFuturesQuote('TIO=F'),
-        fetchYahooFuturesQuote('ZC=F'),
-        fetchYahooFuturesQuote('ZS=F'),
-        fetchYahooFuturesQuote('^TNX'),
-      ])
-
-      const extraLiveSpecs: Array<{
-        base: Omit<MarketItem, 'price' | 'change' | 'percent' | 'date' | 'direction'>
-        quote: { price: number; change: number; changePercent: number; tradeDate: number | null } | null
-      }> = [
-        {
-          base: {
-            id: 'com-hrc',
-            symbol: 'HRC=F',
-            code: 'HRC',
-            fullName: 'Thép cuộn nóng HRC (Mỹ - CME)',
-            market: 'USD/T',
-            name: 'Thép HRC (Mỹ)',
-          },
-          quote: hrcQuote,
-        },
-        {
-          base: {
-            id: 'com-iron',
-            symbol: 'TIO=F',
-            code: 'Iron Ore',
-            fullName: 'Quặng sắt 62% Fe (SGX/CME)',
-            market: 'USD/T',
-            name: 'Quặng sắt 62%',
-          },
-          quote: ironQuote,
-        },
-        {
-          base: {
-            id: 'com-corn',
-            symbol: 'ZC=F',
-            code: 'Corn',
-            fullName: 'Ngô (Corn Futures - ZC=F)',
-            market: 'USd/Bu',
-            name: 'Ngô (Corn)',
-          },
-          quote: cornQuote,
-        },
-        {
-          base: {
-            id: 'com-soybeans',
-            symbol: 'ZS=F',
-            code: 'Soybeans',
-            fullName: 'Đậu tương (Soybeans Futures - ZS=F)',
-            market: 'USd/Bu',
-            name: 'Đậu tương (Soybeans)',
-          },
-          quote: soyQuote,
-        },
-      ]
-
-      for (const { base, quote } of extraLiveSpecs) {
-        if (!quote) continue
-        if (!commodity.some((c: any) => c.symbol === base.symbol)) {
-          commodity.push({
-            ...base,
-            price: formatPrice(quote.price),
-            change: formatChange(quote.change),
-            percent: formatPercent(quote.changePercent),
-            date: quote.tradeDate ? formatDate(quote.tradeDate) : '—',
-            direction: quote.change > 0 ? 'up' : quote.change < 0 ? 'down' : 'flat',
-          })
-        }
-      }
+      // Bổ sung Lợi suất TPCP Mỹ 10Y (^TNX) từ Yahoo Finance (không gọi 4 hàng hóa thừa nữa)
+      const us10yQuote = await fetchYahooFuturesQuote('^TNX')
 
       // 3. Change Rate (Tỷ giá & Lợi suất TPCP Mỹ 10Y)
       const changeRate: MarketItem[] = (d.change_rate || []).slice(0, 14).map((item: any, idx: number) => {
@@ -361,25 +291,33 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
               ? changeRaw
               : Number(String(changeRaw).replace(/,/g, ''))
           const percentRaw = item.Percent ?? item.change_percent
+          const percentNum =
+            typeof percentRaw === 'number'
+              ? percentRaw
+              : Number(String(percentRaw ?? '').replace(/[%,+\s]/g, ''))
+          const rawPriceStr = item.Last ? String(item.Last) : formatPrice(item.last_price)
+          // Chuẩn hóa ký hiệu "133,100 N" (nghìn đồng/lượng từ 24hMoney) thành "133,100k" dễ hiểu hơn
+          const normalizedPrice = rawPriceStr.replace(/\s*N$/i, 'k')
+
+          let direction: 'up' | 'down' | 'flat' = 'flat'
+          if (Number.isFinite(changeNum) && changeNum !== 0) {
+            direction = changeNum > 0 ? 'up' : 'down'
+          } else if (Number.isFinite(percentNum) && percentNum !== 0) {
+            direction = percentNum > 0 ? 'up' : 'down'
+          }
+
           return {
             id: item.symbol || item.text || `gold-${idx}`,
             market: isDomestic ? 'VN' : 'TG',
             name: item.text || item.footer,
-            fullName: item.footer || item.text,
-            price: item.Last ? String(item.Last) : formatPrice(item.last_price),
+            fullName: isDomestic
+              ? `${item.footer || item.text} (nghìn đồng/lượng)`
+              : item.footer || item.text,
+            price: normalizedPrice,
             change: formatChange(changeRaw),
             percent: formatPercent(percentRaw),
             date: formatDate(item.last_update || item.trade_date),
-            direction:
-              changeNum > 0
-                ? 'up'
-                : changeNum < 0
-                ? 'down'
-                : item.Css === 'up'
-                ? 'up'
-                : item.Css === 'dn'
-                ? 'down'
-                : 'flat',
+            direction,
           }
         })
 
@@ -430,13 +368,19 @@ async function refreshWorldMarketDataFromRemote(snapshotPath: string): Promise<W
   return inFlightWorldPromise
 }
 
-export async function fetchWorldMarketData(): Promise<WorldMarketData | null> {
+const WORLD_FORCE_REFRESH_COOLDOWN_MS = 60 * 1000 // Chống spam upstream: tối đa ép refresh mỗi 60s
+
+export async function fetchWorldMarketData(forceRefresh = false): Promise<WorldMarketData | null> {
   const now = Date.now()
+  const snapshotPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'world_market_snapshot.json')
+
+  if (forceRefresh && (!cachedWorldData || now - lastWorldDataTime >= WORLD_FORCE_REFRESH_COOLDOWN_MS)) {
+    return (await refreshWorldMarketDataFromRemote(snapshotPath)) ?? cachedWorldData
+  }
+
   if (cachedWorldData && now - lastWorldDataTime < WORLD_DATA_TTL) {
     return cachedWorldData
   }
-
-  const snapshotPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'world_market_snapshot.json')
 
   // Stale-While-Revalidate có ngưỡng hard-expiry 30 phút:
   // Nếu dữ liệu cũ dưới 30 phút -> trả ngay (<1ms) và làm mới nền; nếu quá 30 phút -> await làm mới để tránh kẹt giá cũ nhiều giờ.

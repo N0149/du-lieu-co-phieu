@@ -1,6 +1,9 @@
 import path from 'node:path'
 import { getReadOnlyDb } from './sqlite-cache'
 import { readLiveJsonFile } from './live-json-cache'
+import { readWidataReportJson } from './analyst-reports-stats'
+
+export type MarketReportCategory = 'market' | 'industry' | 'all'
 
 export interface AnalystReportItem {
   id: string
@@ -11,6 +14,7 @@ export interface AnalystReportItem {
   rawDate: string // YYYY-MM-DD
   symbol: string | null
   scope: string
+  categoryLabel?: string
   sectorName: string | null
   description: string
   recommendation: string | null
@@ -25,6 +29,12 @@ export interface MarketReportsResult {
   page: number
   pageSize: number
   totalPages: number
+  category: MarketReportCategory
+  counts?: {
+    market: number
+    industry: number
+    all: number
+  }
   reports: AnalystReportItem[]
   availableSources: string[]
 }
@@ -33,6 +43,43 @@ const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
 const DB_REPORTS_PATH = path.join(DATA_DIR, 'industry_reports.db')
 const JSON_REPORTS_PATH = path.join(DATA_DIR, 'industry-reports.json')
 const JSON_SNAPSHOT_PATH = path.join(DATA_DIR, 'industry_reports_snapshot.json')
+
+function formatIsoToDmy(iso: string): string {
+  if (!iso) return ''
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/)
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso)
+}
+
+function loadMacroStrategyReports(): AnalystReportItem[] {
+  const macroList = readWidataReportJson('macro_reports.json')
+  const strategyList = readWidataReportJson('strategy_reports.json')
+  const combined = [
+    ...strategyList.map((r: any) => ({ ...r, _scope: 'strategy', _label: r.category || 'Chiến lược thị trường' })),
+    ...macroList.map((r: any) => ({ ...r, _scope: 'macro', _label: r.category || 'Kinh tế vĩ mô' })),
+  ]
+
+  return combined.map((r: any, idx: number) => {
+    const rawDate = String(r.date || '').slice(0, 10)
+    return {
+      id: `ms_${r._scope}_${r.id ?? idx}`,
+      slug: '',
+      title: r.title || 'Báo cáo Chiến lược & Vĩ mô',
+      source: r.source || 'Khác',
+      date: formatIsoToDmy(rawDate),
+      rawDate,
+      symbol: null,
+      scope: r._scope,
+      categoryLabel: r._label,
+      sectorName: r._label,
+      description: r.description || '',
+      recommendation: null,
+      targetPrice: null,
+      pageCount: Number(r.pageCount ?? r.page_count) || 0,
+      downloadUrl: r.url || r.downloadUrl || r.download_url || '',
+      thumbnailUrl: r.thumbnailUrl || r.thumbnail_url || '',
+    }
+  })
+}
 
 function loadReportsFromJsonFallback(): AnalystReportItem[] {
   const primary = readLiveJsonFile<{ reports?: any[] } | any[] | null>(JSON_REPORTS_PATH, null)
@@ -47,12 +94,13 @@ function loadReportsFromJsonFallback(): AnalystReportItem[] {
   return rawList.map((r: any, idx: number) => ({
     id: String(r.id || `rep_${idx}`),
     slug: r.slug || '',
-    title: r.title || 'Báo cáo phân tích thị trường',
+    title: r.title || 'Báo cáo phân tích ngành',
     source: r.source || 'Khác',
-    date: r.displayDate || r.display_date || r.date || '',
-    rawDate: r.date || '',
+    date: r.displayDate || r.display_date || formatIsoToDmy(r.date || ''),
+    rawDate: String(r.date || '').slice(0, 10),
     symbol: r.symbol || null,
     scope: r.scope || 'sector',
+    categoryLabel: r.sectorName || r.sector_name || 'Báo cáo ngành',
     sectorName: r.sectorName || r.sector_name || null,
     description: r.description || '',
     recommendation: r.recommendation || null,
@@ -63,72 +111,30 @@ function loadReportsFromJsonFallback(): AnalystReportItem[] {
   }))
 }
 
-/** Lấy danh sách báo cáo thị trường với bộ lọc và phân trang (SQLite ưu tiên, tự động fallback sang industry-reports.json 0ms trên VPS) */
-export async function fetchMarketReports(
-  page = 1,
-  pageSize = 20,
-  search = '',
-  sourceFilter = '',
-): Promise<MarketReportsResult> {
-  const safePage = Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1
-  const safeSize = Number.isFinite(pageSize) ? Math.min(100, Math.max(1, Math.floor(pageSize))) : 20
-
+function loadAllIndustryReports(): AnalystReportItem[] {
   const db = getReadOnlyDb(DB_REPORTS_PATH)
   if (db) {
     try {
-      const conditions: string[] = []
-      const params: any[] = []
-
-      if (search && search.trim()) {
-        conditions.push('(title LIKE ? OR description LIKE ? OR source LIKE ?)')
-        const q = `%${search.trim()}%`
-        params.push(q, q, q)
-      }
-
-      if (sourceFilter && sourceFilter !== 'ALL') {
-        conditions.push('source = ?')
-        params.push(sourceFilter)
-      }
-
-      const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
-
-      const countRow = db
-        .prepare(`SELECT COUNT(1) as total FROM industry_reports ${whereSql}`)
-        .get(...params) as any
-      const total = countRow?.total || 0
-
-      if (total > 0 || conditions.length > 0) {
-        const totalPages = Math.max(1, Math.ceil(total / safeSize))
-        const offset = (safePage - 1) * safeSize
-
-        const rows = db
-          .prepare(
-            `SELECT id, slug, title, source, date, display_date, scope, sector_name,
-                    symbol, description, page_count, download_url, thumbnail_url,
-                    recommendation, target_price
-             FROM industry_reports
-             ${whereSql}
-             ORDER BY date DESC
-             LIMIT ? OFFSET ?`,
-          )
-          .all(...params, safeSize, offset) as any[]
-
-        const sourceRows = db
-          .prepare(
-            `SELECT DISTINCT source FROM industry_reports WHERE source IS NOT NULL AND source != ''`,
-          )
-          .all() as any[]
-        const availableSources = sourceRows.map((r) => r.source).sort()
-
-        const reports: AnalystReportItem[] = rows.map((r) => ({
+      const rows = db
+        .prepare(
+          `SELECT id, slug, title, source, date, display_date, scope, sector_name,
+                  symbol, description, page_count, download_url, thumbnail_url,
+                  recommendation, target_price
+           FROM industry_reports
+           ORDER BY date DESC`,
+        )
+        .all() as any[]
+      if (rows.length > 0) {
+        return rows.map((r) => ({
           id: String(r.id),
           slug: r.slug || '',
-          title: r.title || 'Báo cáo phân tích thị trường',
+          title: r.title || 'Báo cáo phân tích ngành',
           source: r.source || 'Khác',
-          date: r.display_date || r.date || '',
-          rawDate: r.date || '',
+          date: r.display_date || formatIsoToDmy(r.date || ''),
+          rawDate: String(r.date || '').slice(0, 10),
           symbol: r.symbol || null,
           scope: r.scope || 'sector',
+          categoryLabel: r.sector_name || 'Báo cáo ngành',
           sectorName: r.sector_name || null,
           description: r.description || '',
           recommendation: r.recommendation || null,
@@ -137,39 +143,62 @@ export async function fetchMarketReports(
           downloadUrl: r.download_url || '',
           thumbnailUrl: r.thumbnail_url || '',
         }))
-
-        return {
-          total,
-          page: safePage,
-          pageSize: safeSize,
-          totalPages,
-          reports,
-          availableSources,
-        }
       }
     } catch (err) {
       console.error('[fetchMarketReports] Lỗi đọc SQLite, chuyển sang JSON fallback:', err)
     }
   }
+  return loadReportsFromJsonFallback()
+}
 
-  // Fallback 0ms RAM cache từ data/industry-reports.json (luôn có sẵn trên VPS)
-  const allReports = loadReportsFromJsonFallback()
-  if (allReports.length === 0) {
+/**
+ * Lấy danh sách báo cáo thị trường (Chiến lược & Vĩ mô / Báo cáo Ngành / Tất cả) với bộ lọc và phân trang
+ */
+export async function fetchMarketReports(
+  page = 1,
+  pageSize = 20,
+  search = '',
+  sourceFilter = '',
+  category: MarketReportCategory = 'market',
+): Promise<MarketReportsResult> {
+  const safePage = Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1
+  const safeSize = Number.isFinite(pageSize) ? Math.min(100, Math.max(1, Math.floor(pageSize))) : 20
+  const safeCategory: MarketReportCategory =
+    category === 'industry' || category === 'all' ? category : 'market'
+
+  const marketReports = loadMacroStrategyReports()
+  const industryReports = loadAllIndustryReports()
+  const counts = {
+    market: marketReports.length,
+    industry: industryReports.length,
+    all: marketReports.length + industryReports.length,
+  }
+
+  const baseList =
+    safeCategory === 'market'
+      ? marketReports
+      : safeCategory === 'industry'
+      ? industryReports
+      : [...marketReports, ...industryReports]
+
+  if (baseList.length === 0) {
     return {
       total: 0,
       page: safePage,
       pageSize: safeSize,
       totalPages: 1,
+      category: safeCategory,
+      counts,
       reports: [],
       availableSources: [],
     }
   }
 
   const availableSources = Array.from(
-    new Set(allReports.map((r) => r.source).filter((s): s is string => Boolean(s && s.trim())))
-  ).sort()
+    new Set(baseList.map((r) => r.source).filter((s): s is string => Boolean(s && s.trim()))),
+  ).sort((a, b) => a.localeCompare(b, 'vi'))
 
-  let filtered = allReports
+  let filtered = baseList
   if (sourceFilter && sourceFilter !== 'ALL') {
     filtered = filtered.filter((r) => r.source === sourceFilter)
   }
@@ -180,20 +209,24 @@ export async function fetchMarketReports(
         r.title.toLowerCase().includes(q) ||
         r.description.toLowerCase().includes(q) ||
         (r.source && r.source.toLowerCase().includes(q)) ||
-        (r.sectorName && r.sectorName.toLowerCase().includes(q))
+        (r.sectorName && r.sectorName.toLowerCase().includes(q)) ||
+        (r.categoryLabel && r.categoryLabel.toLowerCase().includes(q)),
     )
   }
 
   filtered = [...filtered].sort((a, b) => (b.rawDate || '').localeCompare(a.rawDate || ''))
   const total = filtered.length
   const totalPages = Math.max(1, Math.ceil(total / safeSize))
-  const offset = (safePage - 1) * safeSize
+  const clampedPage = Math.min(safePage, totalPages)
+  const offset = (clampedPage - 1) * safeSize
 
   return {
     total,
-    page: safePage,
+    page: clampedPage,
     pageSize: safeSize,
     totalPages,
+    category: safeCategory,
+    counts,
     reports: filtered.slice(offset, offset + safeSize),
     availableSources,
   }

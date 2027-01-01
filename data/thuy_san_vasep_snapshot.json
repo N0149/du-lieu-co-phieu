@@ -1,13 +1,112 @@
 {
   "isLive": false,
+  "newsIsLive": true,
   "dataAsOf": "27/11/2026",
   "exportPeriodLabel": "11T/2026",
   "exportMonthLabel": "Tháng 11",
-  "sourceNote": "VASEP công bố bảng giá nguyên liệu tuần & tổng hợp ngành dưới dạng bản tin thành viên (mốc tham chiếu gần nhất 27/11/2026). Số liệu kim ngạch xuất khẩu theo tháng được nối trực tiếp với Tổng cục Hải quan Việt Nam.",
+  "sourceNote": "VASEP công bố bảng giá nguyên liệu tuần & tổng hợp ngành dưới dạng bản tin thành viên (mốc tham chiếu gần nhất 27/11/2026). Số liệu kim ngạch xuất khẩu theo tháng được nối trực tiếp với Tổng cục Hải quan Việt Nam; bản tin VASEP được cập nhật tự động.",
   "lastUpdated": "2026-11-27T17:00:00+07:00",
-  "syncedAt": "2027-01-01T10:34:23.836Z",
+  "syncedAt": "2027-01-01T15:05:48.606Z",
   "period": "11M_2026",
   "month": "11/2026",
+  "latestNews": [
+    {
+      "title": "Bản tin tuần Thương mại Thủy sản số 48-2026",
+      "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPQk1nOS1FalNLS0NFalhzd1luX3pDQk1qU0dxbEwtT3FITXhfU1JTejgtdUFMN3VXZkp5dUdQV1Jvc0RiUS1VTnZPNE1KUXViajFLTHU1R0lQVFpVNUhONU9JU2FzWWZPZEhnd1F3b05ieFBFWTU1UFB5NGJHNkZTMmd6WjN1dV9VMFlsWkVZSVBZZWFJYjhmV3J0YkI1X09HUm84dUNUX1pQSjh0ZVdidmc1VEZRbUpTWlpBTU5MVHljWmFqcUhEUGNPMjBTbVJFOVJPenY3eGdBOE5KemhSZDlGZEo?oc=5",
+      "pubDate": "2026-12-31T04:32:03.000Z",
+      "dateFormatted": "31/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "Xuất khẩu thủy sản của Ireland ra ngoài EU tăng 39% năm 2025",
+      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxORWZzMUZFTGlKb0YzTTBkWVptU1JIb2dfRTdLUTYwT180RS03WnpWREhnVGNQT2tZUEVFMGYybTExT0VzSm82emRtTWVZZXJtay1Pc3lMZmNCZklRMGVQaEROWWFGWW94dUxTSlBqQ0lTVFI1Q3VIQ041ME9FdzFKZkVMSzFaU0cySTZNSlUyQkxQSDNuVXNETjBrb9IBmwFBVV95cUxORWZzMUZFTGlKb0YzTTBkWVptU1JIb2dfRTdLUTYwT180RS03WnpWREhnVGNQT2tZUEVFMGYybTExT0VzSm82emRtTWVZZXJtay1Pc3lMZmNCZklRMGVQaEROWWFGWW94dUxTSlBqQ0lTVFI1Q3VIQ041ME9FdzFKZkVMSzFaU0cySTZNSlUyQkxQSDNuVXNETjBrbw?oc=5",
+      "pubDate": "2026-12-31T01:43:00.000Z",
+      "dateFormatted": "31/12/2026",
+      "tag": "Thuế & Thị trường",
+      "source": "VASEP"
+    },
+    {
+      "title": "Trung Quốc chiếm gần một nửa giá trị xuất khẩu thủy sản của Nga",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPZ3MwUjNvOXJJcjJPbC1IY2dUcllrSS11RE55bzAyVmgxaEdGZ01lX2ZpWm5ILWFTeVBIWVR3MmFldVVuUlNCaXY2TFVvaXRKejVjX2Q2Wm40bm8talhPeF9EV1g5RV9BRWVVVU9VUmVXUzJBWXlncnFfaXRGdmlaYUE0eVQ3djUyTGI5TTN6V00wMTFwMUVMRnJxZFZVMzNM0gGgAUFVX3lxTE9nczBSM285cklyMk9sLUhjZ1RyWWtJLXVETnlvMDJWaDFoR0ZnTWVfZmlabkgtYVN5UEhZVHcyYWV1VW5SU0JpdjZMVW9pdEp6NWNfZDZabjRuby1qWE94X0RXWDlFX0FFZVVVT1VSZVdTMkFZeWdycV9pdEZ2aVphQTR5VDd2NTJMYjlNM3pXTTAxMXAxRUxGcnFkVlUzM0w?oc=5",
+      "pubDate": "2026-12-30T01:35:00.000Z",
+      "dateFormatted": "30/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "VASEP - Vươn ra biển lớn",
+      "link": "https://news.google.com/rss/articles/CBMiP0FVX3lxTE9QZ0dKVHlkVHpLSkJQTzBNajBhVFNEOHhlLXdudmxMZGs1SndmT3N3TTRzb1FsX3EzdEo2dDZlZw?oc=5",
+      "pubDate": "2026-12-26T08:00:00.000Z",
+      "dateFormatted": "26/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "VASEP vinh danh 52 doanh nghiệp xuất khẩu thủy sản xuất sắc năm 2026",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNbnNxOUNYREdLdVJpd3JkVmRDX2k4OEcyU09Mc2gtR3VMYVV1cmlGUUhqMzh6aW9lYVV3NmtHbE94Nk8yT0N4MkE5d2o5ejRzaVh2N09sMVVPbnJ1ZTFCb0xSXzhZM2owTGdLM2NBZkN0blRFbkwycU9yN3lvNkVycURhbEpLN0hHbnhYTlUtNGFUTko0NkUxVmllWE9xR0c2aVVTa3RsQnJpX0RoSGfSAacBQVVfeXFMTmtvX1NoeWhyQXgwa1htUHVLVWwzaE1DX0dVY1c4TGhqUFk0ZDZXZnVXRWVhemxudEYtaHVwRzBUalNlM2FWRzBNVDlkcUxFaF9QQkhFTVdsLXVWM1RxbVEzZ0VOZmxFUG1RbHVrYzgyRDIyNHRHb3ZZXzJWX21tdmowMDEwQjBmSnZ0Q2paRVh5QWZKUHVYRFJpXzhEcmprU0JCRWN3Q2c?oc=5",
+      "pubDate": "2026-12-25T04:54:01.000Z",
+      "dateFormatted": "25/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "VASEP tổng kết xuất khẩu thủy sản năm 2026: Dấu mốc 12,5 tỷ USD – Tôn vinh vị thế, kiến tạo tương lai",
+      "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxORDdfaE5EQVJiQnFyclp0dTJDNlNHUjlZOW5aVDlxV1VteHJ0b2ZrRTJlUUJMSEtRTXlNLVpwbTM3dW5fYmM3LVY0aVVvcW9oRjlkNTNHRERzYWxWVDZDQlBVbUdpZjVMQmg5cTJYX0k3X0Fab1dLY202aF90NENrNnV1T2dWdm9pV3hXUzJSUEcyZjB3N2ZXeGw4X0otb3dWSURhTXpwOFZjMDJnZG1mRVZuTURKRXZyY2wtejJQNWk4LXVXYjEzZ1BhN1Y0SG5nSnNIQnZn0gHOAUFVX3lxTFBMSk9aNDMzbjh5VnJ2eTNsaXg1SWNMRTBaODFSbGpLbjZGU21zTGxkYUdwQks2UVlIbkxGdE5KRDB0YlBGUjFQZWVvWGpCUTc4SER2SFl5QXpkeHhQMV84OURoRU5hQmRfb292R19qN0tFUHFYaU5oZXN3bDNnQng1dk42Zm8zUG8zeEp4SmVyU0YyaHdpcWRXMi1FVXdQdWp6RThYRk1UUG12VTVFb000Y0t2c0x5WUxPZ1JxZVVsd0c3REgwbkRRNVpZaV9n?oc=5",
+      "pubDate": "2026-12-25T03:52:10.000Z",
+      "dateFormatted": "25/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "Xuất khẩu Thủy sản năm 2026 và dự báo năm 2027",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNZ3I2U1V1ekFhcGRmeWZNaVhVbG1PenpLd1hBZUx3MVNNRTA5ZlBab0ktRWt6T0x0T2NsTGVCZU1STjQySDF6UmZqMXVFdmVqaHgtaENEOFdGcFhrWXhjVHBwUkZQcXM1Z3Ytc29GNTJWUFdyaGRZSG9KRmdNVVFEenBHS0VENWVubkJ3cmZjN3g0b3Q1WEdRag?oc=5",
+      "pubDate": "2026-12-25T02:16:43.000Z",
+      "dateFormatted": "25/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "Thông cáo báo chí: Hội nghị Toàn thể và Tổng kết xuất khẩu thủy sản năm 2026: Tôn vinh vị thế – Kiến tạo tương lai",
+      "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOWjM4TmczRGc0eFBLYl9HZkVzdGdscnZmaGc0bWFJZXB4dXRyX25KbEduSkxrQTBHT0JHTFhYQ3ZMUzFoWlRTM3Atc08tWHhkTXRSVE5lVXI5M1FiMlpnY2hEZkw4R0ZGeERfdDlKaUJfQWh6YlA0VWR3d3lHY0pUd0UxVjBVVjJRWnJnLVphbFJibHVOOWh2TjkteXRGalU5Ml9mbkhOWFZaX3JMMi1kV1B5UzJhNHNtTXN5RjI5VFFKX2ptRFZxVHNpNkw5SnpfUndic0t0UVlnSkVMNktVUC1wdDlweHPSAd8BQVVfeXFMTmJSTWgzWDdYSC04YXJ1QXlwMTJHY2hLOFFTSUtLUEpRcVJuYUlqZW9MV0dpYXkwdngzU1NwYVgzZllhQVkzT3NfOUJnUEVlNF9hTmhxWUlYeV9kRkJ2Mm15YlFZaUtXVkdXTXdCT0R3Z0NmY3ZwbDBxbml4YWxvYlZGMF9sakFFNU9DM2hOY0pGZHM3Sy0wb1QxU1hQamFIdHJhUXQ3cjdnaEdhcVFKNWx5NHJFN2xFZk96QlNUUUpaZjZNa0g1UGRSZXlGdjlpQWtVQzJGdlRvcVNXUHpORQ?oc=5",
+      "pubDate": "2026-12-23T22:51:54.000Z",
+      "dateFormatted": "24/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "Xuất khẩu thủy sản thiết lập mốc mới 12,4 tỷ USD",
+      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOQ2wyTjlHMFZJWUkzQ0RjRzFMb3pLeFNHNkE2VHNiTGRFUXpNMEVkdTNVWHdJUHJ0RU1YOXBkOEkzc1FxVVBpdWpqTFNFU0t0OHBxRHd2LXBqeXJGUHN6TWdUeDFOajlMa2E4VGZkLTR1SFBYSll3cjlWcUhwMk1nd3JVR2dDX1poMV9XcDkxUTB0SXp2VF9vOU9nTTF1NHFqS24yR2Fn?oc=5",
+      "pubDate": "2026-12-16T08:00:00.000Z",
+      "dateFormatted": "16/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "Xuất khẩu thủy sản Ấn Độ 7 tháng tài khóa 2026–2027 tăng 13%",
+      "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNaGFQS0xMVGVmdF9wYWVKS2R2YTBPc3I3ZFpwNjJCRmlscjVWUFlhVzlvaUlXUjlWQ0I4Q3BkY19ZNW1nSE9ENm5yY0ZMWW16RVQ3aEU0SUR3ZVBEZGZsdm1wU0JSQU5nOFIxdjNVcTNSSEtnZGh2Nk9BMzlvZ1NnVE5FZTQ4eXliaWF5TjBQVkRrdHlSakxLVjBwWUFabEgtZmJNUGhDRklWRWI3SmxZRnlYaVRBYnViQ1FGWHFtd0d4V05TYXZERUJPNUEyNy15YkNjQnFoYzNRRlHSAZsBQVVfeXFMTXo4dVdYNDdkTFBReVdOWnNLVTAtSW5UQk1jSUNYcnFQTkw2WVh6TjY1d3pNdm5yTm9hQVhIVGV4b1ZSM1A5aVRObmtnUWJ4cDdVRVY2UDVuZmZVQUdVRmFTeXRlNGo0YTIxR0RucksxcmJ2bmNXZjFyVUxmQlFSdVVTOXc2NXJva0F3QXAzUzlhUGVoZVFvVUFmUk0?oc=5",
+      "pubDate": "2026-12-15T01:00:00.000Z",
+      "dateFormatted": "15/12/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "Xuất khẩu thủy sản New Zealand sang Trung Quốc tăng trong tháng 9",
+      "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOY0RlbTNzS0ZOVkpqZ2NEbUF3b1FSM0JrSTZUakZ2aVpoT0pnN3pyREI3NGhiYWNVbkhBckgtWjNZODZuWENmekowamxrRjBNdE1FVzVQSHZfalU2TWVveWREUHJvMUtZdWxMUmE5Nlk0TlRmS1FHd3llUklWLS13V1J2NFFIMFZMbXJRRlpybHY3bEhPUGE1eXphTDhYdTEwZXpkdXllb05GS3M3aVV4bW5yM1ZPUXNTeFVURUw3ZWt0d3BGVXE1RGxfa2hCRGdLMHA0YVJ0NnR6eGdEOE5hY2pYRdIBowFBVV95cUxQMVVXVUxqRUV4UVpHU1ZwZWc5SVd1RnBEdjEtem5wcDVIV3pBanBtNW0wcUZFVzhYMXBMOXpyaC1uVjdwQlZoN080M1dKV0cxVFNpVmVLNWh6V2IzT3NaYTMzYkFJVWt1bnhjUHM0enowNHFLX2RlcENZTEY5TXM5cXFrdDcxRzc3bjhZeUtNQ0M3QkRBU000WWRXNHBhWTB0YzEw?oc=5",
+      "pubDate": "2026-10-29T07:00:00.000Z",
+      "dateFormatted": "29/10/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    },
+    {
+      "title": "New Zealand thúc đẩy xuất khẩu thủy sản sang Ấn Độ",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNbWV4R0NXTGN0ckdidjFnSzlOYXk2WXZjcGZkOTFTMWNYblplX0hHMEY5eFJUYWplM0U5R2R4Z2JBQl9XMWRucWdsOUtwaG5xbnF4YnJjZWFkeXlIdDRDaEJGX25DdjdMWno5NWpiWWRnbXJGbW0zZEQ2YkJWR0JkNVI2REhORFRsdW5VR3JxVzZYQ0Z5WkhfMUlCVWswcFphTkpJbHVHNWgwaUE1d213QWJOX19SdXN0MWRyeE50eEhQekRBbVBWQWtxcEtoM0XSAY8BQVVfeXFMTUw5ZFdoS21BVFB4NTRJU2NRTmlaR1VLbVpYRzNRZDE2WnQzYnZwVXFiVGsxbjA1WXJhUVduaFk1VVhkRmx5cllQS0pveVdhN1d0SVFDT1RScEtpbzJCLVZuN0RYd09yTlhRZkFpSjdfYU5IN0FDOHVYcF9iY1Rwb05tS09lZWdOVGhKZW9BMnM?oc=5",
+      "pubDate": "2026-10-27T07:00:00.000Z",
+      "dateFormatted": "27/10/2026",
+      "tag": "Toàn ngành",
+      "source": "VASEP"
+    }
+  ],
   "macroOverview": {
     "totalExport11mUSD": 11500,
     "growth11mYoY": 11.7,

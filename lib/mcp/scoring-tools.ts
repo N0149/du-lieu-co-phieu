@@ -103,6 +103,12 @@ export function appendMcpScoringLog(entry: {
     const logDir = path.join(process.cwd(), 'data')
     if (!fs.existsSync(logDir)) return
     const logPath = path.join(logDir, 'mcp_scoring_log.jsonl')
+    // Tự xoay vòng file log nếu vượt quá 5MB để tránh đầy ổ đĩa VPS
+    try {
+      if (fs.existsSync(logPath) && fs.statSync(logPath).size > 5 * 1024 * 1024) {
+        fs.renameSync(logPath, `${logPath}.prev`)
+      }
+    } catch {}
     const line = JSON.stringify({
       ts: new Date().toISOString(),
       ...entry,
@@ -119,7 +125,9 @@ export function buildVipRequiredScoringMessage(): string {
     '',
     'Hệ thống Chấm điểm Định giá Lãi kép 5 Năm (Mốc chuẩn 10%/năm = 100 điểm) và Động cơ Định giá Trực tuyến là đặc quyền dành riêng cho Hội viên VIP của **dulieudautu.com**.',
     '',
-    '👉 Vui lòng nâng cấp tài khoản VIP (chỉ từ 95.000đ/tháng) tại: https://www.dulieudautu.com/ket-noi-mcp để mở khóa toàn bộ công cụ chấm điểm cổ phiếu trên Google Gemini, Claude và ChatGPT.',
+    '👉 Vui lòng nâng cấp tài khoản VIP (chỉ từ 74.000đ/tháng với gói 1 năm) tại: https://www.dulieudautu.com/nang-cap để mở khóa toàn bộ công cụ chấm điểm cổ phiếu trên Google Gemini, Claude, ChatGPT và Grok.',
+    '',
+    '💡 *Lưu ý: Yêu cầu này không bị trừ vào hạn mức 5 câu hỏi MCP miễn phí hôm nay của bạn.*',
   ].join('\n')
 }
 

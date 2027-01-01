@@ -106,6 +106,7 @@ export function getAttachedDocumentsForStock(tickerSymbol: string): AttachedStoc
   const seenFilenames = new Set<string>()
 
   const targetDirs = [
+    { dir: path.join(process.cwd(), 'content', 'bctc', 'Quy_4_2026'), cat: 'Thuyết minh BCTC Quý 4/2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Quy_3_2026'), cat: 'Thuyết minh BCTC Quý 3/2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Ban_Nien_2026'), cat: 'Thuyết minh BCTC Bán Niên 2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'BCTC_2025'), cat: 'Thuyết minh BCTC Năm 2025 (Kiểm toán)' },
@@ -133,12 +134,12 @@ export function getAttachedDocumentsForStock(tickerSymbol: string): AttachedStoc
     }
   }
 
-  // Quét thêm thư mục ngoài nếu có (môi trường máy trạm nội bộ)
-  const externalBctnDir = 'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat\\BCTN_2026'
-  if (fs.existsSync(/*turbopackIgnore: true*/ externalBctnDir)) {
+  // Quét thêm thư mục BCTN ngoài nếu cấu hình qua biến môi trường EXTERNAL_BCTN_DIR (không hardcode ổ đĩa cục bộ)
+  const externalBctnDir = process.env.EXTERNAL_BCTN_DIR?.trim()
+  if (externalBctnDir && fs.existsSync(/*turbopackIgnore: true*/ externalBctnDir)) {
     targetDirs.push({
       dir: externalBctnDir,
-      cat: 'Báo Cáo Thường Niên Năm 2025 (BCTN)',
+      cat: 'Báo Cáo Thường Niên (BCTN)',
     })
   }
 
@@ -237,12 +238,34 @@ export async function getAttachedDocumentsForStockAsync(tickerSymbol: string): P
   return docs
 }
 
+export type AiBundleDocType = 'TAT_CA' | 'BCTC' | 'BCTN' | 'AGM' | 'AI_RESEARCH'
+
+export interface AiBundleOptions {
+  docType?: AiBundleDocType
+  maxTotalChars?: number
+}
+
+function matchesDocType(doc: AttachedStockDoc, docType: AiBundleDocType): boolean {
+  if (docType === 'TAT_CA') return true
+  const cat = doc.category.toUpperCase()
+  if (docType === 'BCTC') return cat.includes('BCTC')
+  if (docType === 'BCTN') return cat.includes('BCTN') || cat.includes('THƯỜNG NIÊN')
+  if (docType === 'AGM') return cat.includes('AGM') || cat.includes('ĐHĐCĐ')
+  if (docType === 'AI_RESEARCH') return cat.includes('NGHIÊN CỨU')
+  return true
+}
+
 /**
  * Hàm chính: Tạo gói dữ liệu AI đính kèm trực tiếp các tài liệu bóc tách của mã cổ phiếu
  * Mô phỏng trải nghiệm kéo thả/đính kèm trực tiếp file vào khung chat Gemini
  */
-export async function buildStockAiBundle(tickerSymbol: string): Promise<AiBundleResult> {
+export async function buildStockAiBundle(
+  tickerSymbol: string,
+  options: AiBundleOptions = {}
+): Promise<AiBundleResult> {
   const sym = tickerSymbol.toUpperCase().trim()
+  const docType: AiBundleDocType = options.docType || 'TAT_CA'
+  const maxTotalChars = options.maxTotalChars ?? (docType === 'TAT_CA' ? 180_000 : 240_000)
   const todayStr = new Date().toLocaleDateString('vi-VN')
 
   // 1. Dữ liệu thông tin cơ bản & định giá từ cơ sở dữ liệu
@@ -266,24 +289,47 @@ export async function buildStockAiBundle(tickerSymbol: string): Promise<AiBundle
 
   const quarterKqkdTable = formatQuarterKqkdTable(sym)
 
-  // 2. Quét chính xác các tài liệu mang tên mã cổ phiếu đó (Local -> R2 CDN fallback)
-  const attachedDocs = await getAttachedDocumentsForStockAsync(sym)
+  // 2. Quét chính xác các tài liệu mang tên mã cổ phiếu đó (Local -> R2 CDN fallback) & lọc theo docType
+  const allDocs = await getAttachedDocumentsForStockAsync(sym)
+  const attachedDocs = docType === 'TAT_CA' ? allDocs : allDocs.filter((d) => matchesDocType(d, docType))
 
   // 3. Danh sách tài liệu đính kèm
+  const availableOtherNote =
+    docType !== 'TAT_CA' && attachedDocs.length === 0 && allDocs.length > 0
+      ? `\n\n> **Các tài liệu khác hiện có cho ${sym}**: ${allDocs.map((d) => `${d.filename} (${d.category})`).join(', ')}. Hãy gọi lại với \`docType: "TAT_CA"\` hoặc đúng loại tài liệu tương ứng.`
+      : ''
+
   const docListSummary =
     attachedDocs.length > 0
       ? attachedDocs.map((d, i) => `${i + 1}. 📄 **${d.filename}** (${d.category} · ${d.sizeKb} KB)`).join('\n')
-      : `_Hệ thống hiện chưa có tài liệu bóc tách văn bản (.md) mang tên mã ${sym} trong các kho BCTC Quý 3/2026, BCTC Bán Niên 2026, Báo Cáo Thường Niên (BCTN), AGM 2026 hay Nghiên cứu AI._`
+      : `_Hệ thống hiện chưa có tài liệu bóc tách văn bản (.md) khớp loại **${docType}** cho mã ${sym}._${availableOtherNote}`
 
-  // 4. Nội dung chi tiết từng file đính kèm
+  // 4. Nội dung chi tiết từng file đính kèm (có trần dung lượng chống tràn context AI)
+  let remainingBudget = maxTotalChars
   const docSections = attachedDocs
     .map((doc, idx) => {
+      const docsLeft = Math.max(1, attachedDocs.length - idx)
+      const perDocBudget = Math.max(12_000, Math.floor(remainingBudget / docsLeft))
+      let body = doc.rawMarkdown
+      let truncatedNote = ''
+
+      if (remainingBudget <= 0) {
+        body = ''
+        truncatedNote = `\n_[Tài liệu này được lược gọn để tối ưu bộ nhớ ngữ cảnh AI. Hãy gọi lại \`tra_cuu_ho_so_tai_chinh(symbol="${sym}", docType="...")\` với đúng loại \`BCTC\`, \`BCTN\`, \`AGM\` hoặc \`AI_RESEARCH\` để đọc trọn vẹn.]_`
+      } else if (body.length > perDocBudget && body.length > remainingBudget) {
+        const cutLen = Math.min(remainingBudget, perDocBudget)
+        body = body.slice(0, cutLen)
+        truncatedNote = `\n\n_[... Đã rút gọn phần cuối tài liệu ${doc.filename} (${doc.sizeKb} KB) để không vượt giới hạn phản hồi AI. Gọi lại với \`docType\` cụ thể (\`BCTC\` / \`BCTN\` / \`AGM\` / \`AI_RESEARCH\`) để đọc trọn vẹn tài liệu này.]_`
+      }
+
+      remainingBudget = Math.max(0, remainingBudget - body.length)
+
       return [
         `================================================================================`,
         `📎 [TÀI LIỆU ĐÍNH KÈM ${idx + 1}/${attachedDocs.length}]: ${doc.filename}`,
         `📁 Phân loại: ${doc.category} (${doc.sizeKb} KB)`,
         `================================================================================`,
-        doc.rawMarkdown,
+        body + truncatedNote,
       ].join('\n')
     })
     .join('\n\n')

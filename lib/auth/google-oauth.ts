@@ -28,13 +28,30 @@ export function getRequestOrigin(request: Request): string {
 }
 
 /**
- * Chỉ cho phép điều hướng về đường dẫn nội bộ hợp lệ để tránh Open Redirect.
+ * Chỉ cho phép điều hướng về đường dẫn nội bộ hợp lệ để tránh Open Redirect
+ * (chặn //evil.com, /\evil.com, @evil.com, control chars).
  */
 export function sanitizeNextPath(next: string | null | undefined, fallback = '/danh-muc'): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//')) {
+  if (!next || typeof next !== 'string') return fallback
+  const trimmed = next.trim()
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    trimmed.includes('\\') ||
+    /[\r\n\t\0]/.test(trimmed)
+  ) {
     return fallback
   }
-  return next
+  try {
+    const parsed = new URL(trimmed, 'https://internal.invalid')
+    if (parsed.origin !== 'https://internal.invalid') {
+      return fallback
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`
+  } catch {
+    return fallback
+  }
 }
 
 export function createOAuthChallenge() {

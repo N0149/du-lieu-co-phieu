@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { StockLink } from '@/components/stock-link'
 import {
   ArrowUpDown,
@@ -15,9 +15,13 @@ import {
   Lock,
   Sparkles,
   Crown,
+  Star,
 } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
 import { AuthModal } from '@/components/auth/AuthModal'
+import { createClient } from '@/lib/supabase/client'
+import { getGuestWatchlist, addGuestTicker, removeGuestTicker } from '@/lib/guest-watchlist'
+import { addTickerToWatchlist, removeTickerFromWatchlist } from '@/lib/watchlist-service'
 import type { ScreenerStockItem } from '@/lib/screener-data-service'
 import { cn } from '@/lib/utils'
 import {
@@ -145,6 +149,15 @@ function getCriterionColor(
   return 'text-foreground font-mono'
 }
 
+function escapeCsvCell(val: string | number | null | undefined): string {
+  if (val == null) return ''
+  const s = String(val)
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return `"${s.replace(/"/g, '""')}"`
+  }
+  return s
+}
+
 export function ScreenerResultsTable({
   stocks,
   conditions,
@@ -153,10 +166,12 @@ export function ScreenerResultsTable({
   displayTotalCount,
   isHydratingPool = false,
 }: ScreenerResultsTableProps) {
-  const [sortCriterionId, setSortCriterionId] = useState<string>('ticker')
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
+  const [sortCriterionId, setSortCriterionId] = useState<string>('marketCap')
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
   const [currentPage, setCurrentPage] = useState(1)
-  const { isLoggedIn, isVip } = useAuth()
+  const { user, isLoggedIn, isVip } = useAuth()
+  const [watchedSet, setWatchedSet] = useState<Set<string>>(() => new Set())
+  const [togglingTicker, setTogglingTicker] = useState<string | null>(null)
   const [authModalConfig, setAuthModalConfig] = useState<{
     open: boolean
     title: string
@@ -167,6 +182,83 @@ export function ScreenerResultsTable({
     subtitle: '',
   })
   const [copied, setCopied] = useState(false)
+
+  // Nạp 1 lần danh sách Watchlist (1 query duy nhất cho toàn bảng thay vì N query theo từng dòng)
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadWatchlist() {
+      if (isLoggedIn && user?.id) {
+        const supabase = createClient()
+        if (supabase) {
+          const { data } = await supabase
+            .from('watchlist_items')
+            .select('ticker')
+            .eq('user_id', user.id)
+          if (!cancelled && Array.isArray(data)) {
+            setWatchedSet(new Set(data.map((r: any) => String(r.ticker || '').toUpperCase().trim())))
+            return
+          }
+        }
+      }
+      if (!cancelled) {
+        setWatchedSet(new Set(getGuestWatchlist()))
+      }
+    }
+
+    loadWatchlist()
+    const onUpdated = () => {
+      loadWatchlist()
+    }
+    window.addEventListener('watchlist-updated', onUpdated)
+    return () => {
+      cancelled = true
+      window.removeEventListener('watchlist-updated', onUpdated)
+    }
+  }, [isLoggedIn, user?.id])
+
+  const handleToggleWatchlist = useCallback(
+    async (ticker: string, e: React.MouseEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      const sym = ticker.toUpperCase().trim()
+      const currentlyWatched = watchedSet.has(sym)
+
+      // Optimistic update tức thì
+      setWatchedSet((prev) => {
+        const next = new Set(prev)
+        if (currentlyWatched) next.delete(sym)
+        else next.add(sym)
+        return next
+      })
+
+      if (isLoggedIn && user?.id) {
+        setTogglingTicker(sym)
+        try {
+          const res = currentlyWatched
+            ? await removeTickerFromWatchlist(sym)
+            : await addTickerToWatchlist(sym)
+          if (!res.success) {
+            // Rollback nếu lỗi
+            setWatchedSet((prev) => {
+              const next = new Set(prev)
+              if (currentlyWatched) next.add(sym)
+              else next.delete(sym)
+              return next
+            })
+          } else {
+            window.dispatchEvent(new Event('watchlist-updated'))
+          }
+        } finally {
+          setTogglingTicker(null)
+        }
+      } else {
+        if (currentlyWatched) removeGuestTicker(sym)
+        else addGuestTicker(sym)
+      }
+    },
+    [watchedSet, isLoggedIn, user?.id],
+  )
 
   // Luôn reset về trang 1 khi kết quả lọc hoặc điều kiện lọc thay đổi
   useEffect(() => {
@@ -299,15 +391,19 @@ export function ScreenerResultsTable({
     const exportCriteria = activeCriteria.filter((c) => !(c.isVipOnly && !isVip))
     const headers = [
       'Mã CK',
+      'Tên công ty',
       'Sàn',
-      ...exportCriteria.map(
-        (c) => `"${c.label}${c.unit ? ` (${c.unit})` : ''}"`,
-      ),
+      'Ngành',
+      'Giá (k đ)',
+      ...exportCriteria.map((c) => `${c.label}${c.unit ? ` (${c.unit})` : ''}`),
     ]
 
     const rows = sortedStocks.map((s) => [
       s.ticker,
+      s.name,
       s.exchange,
+      s.icbL2 || s.sector || '',
+      s.price != null ? s.price : '',
       ...exportCriteria.map((c) => {
         const val = c.getter(s)
         return val != null ? val : ''
@@ -315,7 +411,8 @@ export function ScreenerResultsTable({
     ])
 
     const csvContent =
-      '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
+      '\uFEFF' +
+      [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n')
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -415,9 +512,17 @@ export function ScreenerResultsTable({
               {/* Cột Mã CK (Cố định bên trái) */}
               <th
                 onClick={() => handleSort('ticker')}
-                className="sticky left-0 z-20 bg-[#1a1f2c] cursor-pointer px-4 py-3 hover:text-foreground whitespace-nowrap shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[160px] min-w-[160px]"
+                className="sticky left-0 z-20 bg-[#1a1f2c] cursor-pointer px-3.5 py-3 hover:text-foreground whitespace-nowrap shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[178px] min-w-[178px]"
               >
                 Mã CK {renderSortIcon('ticker')}
+              </th>
+
+              {/* Cột Giá hiện tại luôn hiển thị để có ngữ cảnh trực quan */}
+              <th
+                onClick={() => handleSort('price')}
+                className="cursor-pointer px-3 py-3 text-right hover:text-foreground whitespace-nowrap min-w-[100px]"
+              >
+                Giá (k đ) {renderSortIcon('price')}
               </th>
 
               {/* Các cột tiêu chí lọc đã chọn */}
@@ -451,7 +556,7 @@ export function ScreenerResultsTable({
             {pageRows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={activeCriteria.length + 1}
+                  colSpan={activeCriteria.length + 2}
                   className="p-8 text-center text-muted-foreground"
                 >
                   Không có mã cổ phiếu nào thỏa mãn các điều kiện lọc.
@@ -465,12 +570,35 @@ export function ScreenerResultsTable({
                     key={s.ticker}
                     className="group transition-colors hover:bg-white/[0.03] fast-table-row"
                   >
-                    {/* Mã CK + Sàn + Tên công ty */}
+                    {/* Mã CK + Watchlist Star + Sàn + Tên công ty */}
                     <td
                       title={`${s.ticker} (${s.exchange}) — ${s.name}`}
-                      className="sticky left-0 z-10 bg-[#161a23] group-hover:bg-[#1d222e] px-4 py-2 font-bold shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[160px] min-w-[160px] max-w-[190px]"
+                      className="sticky left-0 z-10 bg-[#161a23] group-hover:bg-[#1d222e] px-3.5 py-2 font-bold shadow-[2px_0_4px_rgba(0,0,0,0.3)] w-[178px] min-w-[178px] max-w-[205px]"
                     >
                       <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => handleToggleWatchlist(s.ticker, e)}
+                          disabled={togglingTicker === s.ticker}
+                          title={
+                            watchedSet.has(s.ticker)
+                              ? `Bỏ theo dõi ${s.ticker}`
+                              : `Thêm ${s.ticker} vào Danh mục theo dõi`
+                          }
+                          className={cn(
+                            'flex size-5 shrink-0 items-center justify-center rounded transition-colors cursor-pointer disabled:opacity-50',
+                            watchedSet.has(s.ticker)
+                              ? 'text-amber-400 hover:bg-amber-500/15'
+                              : 'text-slate-600 hover:text-amber-400 hover:bg-white/8',
+                          )}
+                        >
+                          <Star
+                            className={cn(
+                              'size-3.5',
+                              watchedSet.has(s.ticker) && 'fill-amber-400',
+                            )}
+                          />
+                        </button>
                         <StockLink
                           ticker={s.ticker}
                           href={stockHref}
@@ -487,9 +615,32 @@ export function ScreenerResultsTable({
                           </span>
                         )}
                       </div>
-                      <div className="truncate text-[10px] font-normal text-muted-foreground/80 mt-0.5">
+                      <div className="truncate text-[10px] font-normal text-muted-foreground/80 mt-0.5 pl-6">
                         {s.name}
                       </div>
+                    </td>
+
+                    {/* Giá hiện tại (k đ) + biến động 1W gọn */}
+                    <td className="px-3 py-2 text-right whitespace-nowrap font-mono min-w-[100px]">
+                      <div className="font-semibold text-foreground">
+                        {s.price != null ? s.price.toFixed(2) : '—'}
+                      </div>
+                      {s.change1w != null && (
+                        <div
+                          title="Biến động giá 1 tuần"
+                          className={cn(
+                            'text-[10px] font-medium',
+                            s.change1w > 0
+                              ? 'text-positive'
+                              : s.change1w < 0
+                                ? 'text-negative'
+                                : 'text-muted-foreground',
+                          )}
+                        >
+                          {s.change1w > 0 ? '+' : ''}
+                          {s.change1w.toFixed(1)}% 1W
+                        </div>
+                      )}
                     </td>
 
                     {/* Dữ liệu từng tiêu chí lọc */}

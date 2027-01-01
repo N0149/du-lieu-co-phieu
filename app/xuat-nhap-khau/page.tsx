@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/site-header'
 import { AuthGate } from '@/components/auth/AuthGate'
 import type { TradeBalancePoint } from '@/components/TradeBalanceChart'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
+import { TIER_A_STOCKS } from '@/lib/tier-a-stocks'
 
 export const revalidate = 1800
 
@@ -35,6 +36,8 @@ interface CustomsGuestPreviewData {
   latestImportBn: number
   latestBalanceBn: number
   latestFdiSharePct: number
+  totalPeriods: number
+  tradeBalance: TradeBalancePoint[]
   recentMonths: Array<{
     label: string
     exportBn: number
@@ -44,8 +47,9 @@ interface CustomsGuestPreviewData {
 }
 
 function getCustomsGuestPreview(): CustomsGuestPreviewData {
-  const all = readLiveJsonFile<TradeBalancePoint[]>(TRADE_BALANCE_PATH, [], 30_000)
-  const months = (Array.isArray(all) ? all : [])
+  const rawAll = readLiveJsonFile<TradeBalancePoint[]>(TRADE_BALANCE_PATH, [], 30_000)
+  const all = Array.isArray(rawAll) ? rawAll : []
+  const months = all
     .filter((p) => p?.period_type === 'THANG')
     .sort((a, b) => String(a.period_date).localeCompare(String(b.period_date)))
 
@@ -62,6 +66,8 @@ function getCustomsGuestPreview(): CustomsGuestPreviewData {
     latestImportBn: impBn,
     latestBalanceBn: balBn,
     latestFdiSharePct: fdiPct,
+    totalPeriods: all.length,
+    tradeBalance: all,
     recentMonths: months.slice(-6).reverse().map((m) => ({
       label: m.label,
       exportBn: Number((m.export / 1e9).toFixed(2)),
@@ -151,7 +157,7 @@ function CustomsGuestPreview({ preview }: { preview: CustomsGuestPreviewData }) 
 export const metadata: Metadata = {
   title: 'Thống Kê Xuất Nhập Khẩu - Phân Tích Chuyên Sâu Cổ Phiếu',
   description:
-    'Số liệu thống kê xuất nhập khẩu hàng hóa Việt Nam theo kỳ/tháng/quý (nguồn Tổng cục Hải quan) — ma trận so sánh mặt hàng, cán cân thương mại và hồ sơ chuỗi giá trị 57+ cổ phiếu niêm yết.',
+    `Số liệu thống kê xuất nhập khẩu hàng hóa Việt Nam theo kỳ/tháng/quý (nguồn Tổng cục Hải quan) — ma trận so sánh mặt hàng, cán cân thương mại và hồ sơ chuỗi giá trị ${TIER_A_STOCKS.length} cổ phiếu niêm yết.`,
   alternates: {
     canonical: '/xuat-nhap-khau',
   },
@@ -159,6 +165,7 @@ export const metadata: Metadata = {
 
 export default async function XuatNhapKhauPage() {
   const preview = getCustomsGuestPreview()
+  const tierACount = TIER_A_STOCKS.length
 
   return (
     <div className="min-h-screen">
@@ -175,7 +182,7 @@ export default async function XuatNhapKhauPage() {
               Thống Kê Xuất Nhập Khẩu
             </h1>
             <p className="mt-2 max-w-3xl text-pretty text-sm text-muted-foreground">
-              Số liệu xuất nhập khẩu hàng hóa theo kỳ 15 ngày / tháng / quý của Tổng cục Hải quan Việt Nam, liên kết chuỗi giá trị 57+ mã cổ phiếu niêm yết.
+              Số liệu xuất nhập khẩu hàng hóa theo kỳ 15 ngày / tháng / quý của Tổng cục Hải quan Việt Nam, liên kết chuỗi giá trị {tierACount} mã cổ phiếu niêm yết.
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-500 self-start sm:self-auto">
@@ -188,11 +195,11 @@ export default async function XuatNhapKhauPage() {
           variant="blur"
           blurHeight={380}
           title="Mở khóa Thống Kê Hải Quan & Chuỗi Giá Trị Cổ Phiếu"
-          subtitle="Đăng nhập tài khoản miễn phí để xem ma trận xuất nhập khẩu theo tháng/quý, cán cân thương mại 249 kỳ và hồ sơ chuỗi giá trị 57+ mã niêm yết."
+          subtitle={`Đăng nhập tài khoản miễn phí để xem ma trận xuất nhập khẩu theo tháng/quý, cán cân thương mại ${preview.totalPeriods} kỳ và hồ sơ chuỗi giá trị ${tierACount} mã niêm yết.`}
           features={[
             'Ma trận xuất nhập khẩu chi tiết theo tháng/quý/kỳ 15 ngày & Top mặt hàng tăng trưởng YoY',
             'Biểu đồ Cán cân thương mại Tổng thể, Trong nước vs FDI từ Tổng cục Hải quan',
-            'Bóc tách chuỗi giá trị liên kết trực tiếp với 57+ cổ phiếu xuất nhập khẩu',
+            `Bóc tách chuỗi giá trị liên kết trực tiếp với ${tierACount} cổ phiếu xuất nhập khẩu`,
           ]}
           ctaText="Đăng nhập để xem dữ liệu xuất nhập khẩu"
           preview={<CustomsGuestPreview preview={preview} />}
@@ -204,7 +211,7 @@ export default async function XuatNhapKhauPage() {
               </div>
             }
           >
-            <CustomsTradeViewer />
+            <CustomsTradeViewer tradeBalanceData={preview.tradeBalance} />
           </Suspense>
         </AuthGate>
 

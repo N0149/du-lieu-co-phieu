@@ -45,7 +45,10 @@ export function ValuationChartsSection({ initialValuation }: ValuationChartsSect
     if (initialValuation?.current?.ymd && initialValuation?.points?.length) {
       setFromDate(initialValuation.points[0]?.ymd || '')
       setToDate(initialValuation.current.ymd || '')
+    } else if (!initialValuation) {
+      handlePeriodChange('10y')
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialValuation])
 
   useEffect(() => {
