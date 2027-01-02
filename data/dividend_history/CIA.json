@@ -2,6 +2,30 @@
   "symbol": "CIA",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 5900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 5,900 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 4,000 VND"
+      ]
+    },
+    {
       "date": "2018-01-31",
       "cashVnd": 1500,
       "stockPct": null,
@@ -32,6 +56,14 @@
       "stockPct": 10,
       "texts": [
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:10"
+      ]
+    },
+    {
+      "date": "2021-02-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 1,000 VND"
       ]
     }
   ]

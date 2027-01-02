@@ -2,6 +2,14 @@
   "symbol": "TVD",
   "events": [
     {
+      "date": "2011-05-13",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,800 VND"
+      ]
+    },
+    {
       "date": "2012-02-22",
       "cashVnd": null,
       "stockPct": 17,
@@ -95,6 +103,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8%"
+      ]
+    },
+    {
+      "date": "2021-05-17",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 700 VND"
       ]
     },
     {

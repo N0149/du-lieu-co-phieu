@@ -2,6 +2,22 @@
   "symbol": "IDJ",
   "events": [
     {
+      "date": "2010-04-16",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2011-09-20",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 600 VND"
+      ]
+    },
+    {
       "date": "2020-11-12",
       "cashVnd": 500,
       "stockPct": null,

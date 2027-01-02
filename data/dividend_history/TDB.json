@@ -200,6 +200,14 @@
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 25%"
       ]
+    },
+    {
+      "date": "2026-12-24",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2026 - 1,500 VND"
+      ]
     }
   ]
 }

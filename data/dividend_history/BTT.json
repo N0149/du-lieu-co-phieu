@@ -2,11 +2,43 @@
   "symbol": "BTT",
   "events": [
     {
+      "date": "2007-05-31",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 40.0%"
+      ]
+    },
+    {
+      "date": "2010-04-20",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2009 - 500 VND"
+      ]
+    },
+    {
+      "date": "2010-08-11",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 700 VND"
+      ]
+    },
+    {
       "date": "2010-12-29",
       "cashVnd": 1000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2011-04-28",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2010 - 1,300 VND"
       ]
     },
     {
@@ -18,11 +50,27 @@
       ]
     },
     {
+      "date": "2011-12-20",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 800 VND"
+      ]
+    },
+    {
       "date": "2012-04-23",
       "cashVnd": 1200,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 12%"
+      ]
+    },
+    {
+      "date": "2012-07-23",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
       ]
     },
     {
@@ -123,6 +171,30 @@
       ]
     },
     {
+      "date": "2017-08-14",
+      "cashVnd": null,
+      "stockPct": 21.5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 21.5%"
+      ]
+    },
+    {
+      "date": "2017-08-14",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 800 VND"
+      ]
+    },
+    {
+      "date": "2017-08-14",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2018-09-06",
       "cashVnd": 1700,
       "stockPct": null,
@@ -144,6 +216,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8%"
+      ]
+    },
+    {
+      "date": "2020-08-26",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2019 - 1,000 VND"
       ]
     },
     {

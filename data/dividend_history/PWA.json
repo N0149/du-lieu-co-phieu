@@ -2,6 +2,14 @@
   "symbol": "PWA",
   "events": [
     {
+      "date": "2019-04-09",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 300 VND"
+      ]
+    },
+    {
       "date": "2019-12-01",
       "cashVnd": 350,
       "stockPct": null,

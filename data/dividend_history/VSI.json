@@ -10,6 +10,30 @@
       ]
     },
     {
+      "date": "2011-09-12",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2012-05-29",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2013-10-17",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 600 VND"
+      ]
+    },
+    {
       "date": "2014-06-15",
       "cashVnd": 250,
       "stockPct": null,

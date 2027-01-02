@@ -2,11 +2,35 @@
   "symbol": "BKC",
   "events": [
     {
+      "date": "2009-10-27",
+      "cashVnd": null,
+      "stockPct": 61,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 61.0%"
+      ]
+    },
+    {
+      "date": "2010-08-05",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2009 - 800 VND"
+      ]
+    },
+    {
       "date": "2011-06-15",
       "cashVnd": 1500,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2012-04-26",
+      "cashVnd": null,
+      "stockPct": 12,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 12.0%"
       ]
     },
     {

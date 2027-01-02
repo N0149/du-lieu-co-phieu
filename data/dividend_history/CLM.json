@@ -2,6 +2,22 @@
   "symbol": "CLM",
   "events": [
     {
+      "date": "2015-01-30",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,600 VND"
+      ]
+    },
+    {
+      "date": "2015-05-19",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2014 - 400 VND"
+      ]
+    },
+    {
       "date": "2016-03-22",
       "cashVnd": 1000,
       "stockPct": null,

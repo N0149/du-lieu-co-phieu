@@ -2,6 +2,22 @@
   "symbol": "SBH",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 1650,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,650 VND"
+      ]
+    },
+    {
+      "date": "2018-05-22",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 1,300 VND"
+      ]
+    },
+    {
       "date": "2018-12-19",
       "cashVnd": 1500,
       "stockPct": null,

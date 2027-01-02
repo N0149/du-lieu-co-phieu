@@ -2,6 +2,14 @@
   "symbol": "STT",
   "events": [
     {
+      "date": "2009-03-31",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2013-01-22",
       "cashVnd": 300,
       "stockPct": null,

@@ -2,6 +2,22 @@
   "symbol": "ARM",
   "events": [
     {
+      "date": "2011-06-29",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-06-13",
+      "cashVnd": 2400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 2,400 VND"
+      ]
+    },
+    {
       "date": "2013-06-26",
       "cashVnd": 3000,
       "stockPct": null,
@@ -95,6 +111,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2020-10-20",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
       ]
     },
     {

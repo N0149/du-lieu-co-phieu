@@ -2,6 +2,14 @@
   "symbol": "SAF",
   "events": [
     {
+      "date": "2007-04-12",
+      "cashVnd": 1700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 1,700 VND"
+      ]
+    },
+    {
       "date": "2008-04-22",
       "cashVnd": 2000,
       "stockPct": null,
@@ -10,11 +18,67 @@
       ]
     },
     {
+      "date": "2008-12-10",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2009-03-04",
       "cashVnd": 200,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 2%"
+      ]
+    },
+    {
+      "date": "2009-12-07",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2010-05-31",
+      "cashVnd": null,
+      "stockPct": 12,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 12.0%"
+      ]
+    },
+    {
+      "date": "2011-05-18",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2011-05-18",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2012-04-25",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2013-04-22",
+      "cashVnd": 3450,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 3,450 VND"
       ]
     },
     {

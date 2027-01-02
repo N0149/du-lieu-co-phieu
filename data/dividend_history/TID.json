@@ -2,6 +2,22 @@
   "symbol": "TID",
   "events": [
     {
+      "date": "2017-04-27",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 700 VND"
+      ]
+    },
+    {
+      "date": "2018-02-01",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2019-01-28",
       "cashVnd": 500,
       "stockPct": null,

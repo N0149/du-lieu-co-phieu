@@ -2,6 +2,30 @@
   "symbol": "STP",
   "events": [
     {
+      "date": "2007-01-25",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 1,600 VND"
+      ]
+    },
+    {
+      "date": "2007-06-20",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T đầu năm 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2008-03-14",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 800 VND"
+      ]
+    },
+    {
       "date": "2009-05-05",
       "cashVnd": 2000,
       "stockPct": null,
@@ -31,6 +55,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2012-05-16",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,500 VND"
       ]
     },
     {
@@ -74,6 +106,14 @@
       ]
     },
     {
+      "date": "2018-05-29",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2019-06-17",
       "cashVnd": 800,
       "stockPct": null,
@@ -95,6 +135,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8%"
+      ]
+    },
+    {
+      "date": "2022-03-14",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 800 VND"
       ]
     },
     {

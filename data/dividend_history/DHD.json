@@ -10,6 +10,38 @@
       ]
     },
     {
+      "date": "2015-01-23",
+      "cashVnd": 2300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 2,300 VND"
+      ]
+    },
+    {
+      "date": "2015-10-26",
+      "cashVnd": 2300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 2,300 VND"
+      ]
+    },
+    {
+      "date": "2016-06-02",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 300 VND"
+      ]
+    },
+    {
+      "date": "2016-08-31",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 100.0%"
+      ]
+    },
+    {
       "date": "2018-05-10",
       "cashVnd": 700,
       "stockPct": null,

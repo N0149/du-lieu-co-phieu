@@ -2,6 +2,38 @@
   "symbol": "SJ1",
   "events": [
     {
+      "date": "2007-06-19",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 800 VND"
+      ]
+    },
+    {
+      "date": "2007-07-25",
+      "cashVnd": 1290,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2006 - 1,290 VND"
+      ]
+    },
+    {
+      "date": "2007-08-10",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2008-02-27",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 800 VND"
+      ]
+    },
+    {
       "date": "2008-07-09",
       "cashVnd": 800,
       "stockPct": null,
@@ -42,6 +74,14 @@
       ]
     },
     {
+      "date": "2011-03-08",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2011-11-14",
       "cashVnd": null,
       "stockPct": 50,
@@ -51,6 +91,30 @@
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:10",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:10",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:10"
+      ]
+    },
+    {
+      "date": "2012-09-21",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 500 VND"
+      ]
+    },
+    {
+      "date": "2012-09-21",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 500 VND"
+      ]
+    },
+    {
+      "date": "2013-08-01",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2012 - 1,000 VND"
       ]
     },
     {
@@ -116,6 +180,30 @@
       "stockPct": 6,
       "texts": [
         "Cổ tức bằng Cổ phiếu, tỷ lệ 50:3"
+      ]
+    },
+    {
+      "date": "2018-07-30",
+      "cashVnd": null,
+      "stockPct": 3,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 3.0%"
+      ]
+    },
+    {
+      "date": "2018-07-30",
+      "cashVnd": null,
+      "stockPct": 3,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 3.0%"
+      ]
+    },
+    {
+      "date": "2018-07-30",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 700 VND"
       ]
     },
     {

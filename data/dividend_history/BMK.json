@@ -2,6 +2,46 @@
   "symbol": "BMK",
   "events": [
     {
+      "date": "2021-12-07",
+      "cashVnd": null,
+      "stockPct": 8.215,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 8.2%"
+      ]
+    },
+    {
+      "date": "2021-12-31",
+      "cashVnd": 6000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2021 - 6,000 VND"
+      ]
+    },
+    {
+      "date": "2022-12-31",
+      "cashVnd": 588,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2022 - 588 VND"
+      ]
+    },
+    {
+      "date": "2023-06-05",
+      "cashVnd": null,
+      "stockPct": 117.47,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 117.5%"
+      ]
+    },
+    {
+      "date": "2023-12-31",
+      "cashVnd": 2100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 2,100 VND"
+      ]
+    },
+    {
       "date": "2025-07-14",
       "cashVnd": 500,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "VTQ",
   "events": [
     {
+      "date": "2021-05-07",
+      "cashVnd": 100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2020 - 100 VND"
+      ]
+    },
+    {
       "date": "2022-09-29",
       "cashVnd": 560,
       "stockPct": null,

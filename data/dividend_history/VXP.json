@@ -2,6 +2,30 @@
   "symbol": "VXP",
   "events": [
     {
+      "date": "2017-11-24",
+      "cashVnd": 331,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 331 VND"
+      ]
+    },
+    {
+      "date": "2018-08-24",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 700 VND"
+      ]
+    },
+    {
+      "date": "2019-07-18",
+      "cashVnd": 1140,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 1,140 VND"
+      ]
+    },
+    {
       "date": "2020-07-16",
       "cashVnd": 1250,
       "stockPct": null,

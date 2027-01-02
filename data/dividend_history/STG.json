@@ -2,11 +2,59 @@
   "symbol": "STG",
   "events": [
     {
+      "date": "2007-12-31",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2008-12-31",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 1,800 VND"
+      ]
+    },
+    {
+      "date": "2009-05-30",
+      "cashVnd": null,
+      "stockPct": 37.5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 37.5%"
+      ]
+    },
+    {
+      "date": "2009-11-20",
+      "cashVnd": null,
+      "stockPct": 16,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 16.0%"
+      ]
+    },
+    {
       "date": "2010-05-23",
       "cashVnd": 200,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 2%"
+      ]
+    },
+    {
+      "date": "2010-11-23",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2011-06-08",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 300 VND"
       ]
     },
     {
@@ -18,11 +66,35 @@
       ]
     },
     {
+      "date": "2012-03-13",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-08-30",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2013-04-07",
       "cashVnd": 800,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8%"
+      ]
+    },
+    {
+      "date": "2013-10-03",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 800 VND"
       ]
     },
     {

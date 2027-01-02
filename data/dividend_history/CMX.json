@@ -2,6 +2,22 @@
   "symbol": "CMX",
   "events": [
     {
+      "date": "2011-04-26",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2013-06-26",
+      "cashVnd": null,
+      "stockPct": 16.7,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 16.7%"
+      ]
+    },
+    {
       "date": "2020-08-25",
       "cashVnd": null,
       "stockPct": 10,

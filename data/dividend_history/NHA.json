@@ -2,6 +2,14 @@
   "symbol": "NHA",
   "events": [
     {
+      "date": "2011-03-22",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 50.0%"
+      ]
+    },
+    {
       "date": "2015-10-07",
       "cashVnd": 1000,
       "stockPct": null,

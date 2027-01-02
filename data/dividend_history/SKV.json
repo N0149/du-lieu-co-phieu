@@ -2,6 +2,22 @@
   "symbol": "SKV",
   "events": [
     {
+      "date": "2017-06-09",
+      "cashVnd": 514,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 514 VND"
+      ]
+    },
+    {
+      "date": "2018-03-29",
+      "cashVnd": 1930,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,930 VND"
+      ]
+    },
+    {
       "date": "2019-05-29",
       "cashVnd": 2340,
       "stockPct": null,

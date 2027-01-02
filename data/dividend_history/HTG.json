@@ -2,6 +2,46 @@
   "symbol": "HTG",
   "events": [
     {
+      "date": "2014-06-02",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2015-03-25",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2016-03-17",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2017-01-04",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2017-01-04",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2018-03-18",
       "cashVnd": 2000,
       "stockPct": null,

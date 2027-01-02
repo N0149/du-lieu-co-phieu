@@ -2,6 +2,30 @@
   "symbol": "FSO",
   "events": [
     {
+      "date": "2008-08-10",
+      "cashVnd": null,
+      "stockPct": 10.5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.5%"
+      ]
+    },
+    {
+      "date": "2010-06-30",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 350 VND"
+      ]
+    },
+    {
       "date": "2017-07-02",
       "cashVnd": 750,
       "stockPct": null,

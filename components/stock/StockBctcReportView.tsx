@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useRef, useEffect, useCallback } from "react"
+import { useState, useMemo, useRef, useEffect, useCallback, useDeferredValue } from "react"
 import Link from "next/link"
 import { sanitizeHtml } from "@/lib/sanitize-html"
 import {
@@ -12,6 +12,7 @@ import {
   ChevronUp,
   ChevronDown,
   ArrowUpRight,
+  ArrowUp,
   Layers,
   Building2,
   PieChart,
@@ -28,6 +29,9 @@ import {
   FolderDown,
   Sparkles,
   X,
+  ListTree,
+  BarChart3,
+  Vote,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { BctcReportData, BctcPeriodOption } from "@/lib/bctc-service"
@@ -35,6 +39,11 @@ import { BctcDocumentModal } from "./BctcDocumentModal"
 import type { BctcCompanyDocumentsPayload } from "@/lib/bctc-document-service"
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
 import { useAuth } from "@/lib/use-auth"
+
+type BctcFontSize = "compact" | "normal" | "large"
+const BCTC_FONT_SIZE_KEY = "dulieudautu_bctc_font_size"
+const EMPTY_TICKERS_DEFAULT_LIMIT = 60
+const SUB_HEADINGS_DEFAULT_LIMIT = 12
 
 interface StockBctcReportViewProps {
   bctcDataHopNhat?: BctcReportData | null
@@ -45,6 +54,7 @@ interface StockBctcReportViewProps {
   bctcDocuments?: BctcCompanyDocumentsPayload | null
   targetPeriod?: "Ban_Nien_2026" | "Quy_3_2026" | "BCTC_2025" | string
   onSwitchPeriod?: (period: any) => void
+  onNavigateTab?: (tab: "financials" | "agm" | "dividends") => void
 }
 
 const FORENSIC_QUICK_CHIPS = [
@@ -95,16 +105,54 @@ function buildVietnameseSearchRegex(query: string): RegExp | null {
 function highlightSafeHtml(safeHtml: string, regex: RegExp | null): { html: string; count: number } {
   if (!regex || !safeHtml) return { html: safeHtml, count: 0 }
   let count = 0
+  // Chỉ thay thế bên ngoài thẻ HTML và tránh làm vỡ HTML entities (&amp;, &nbsp;, &#39;...)
   const parts = safeHtml.split(/(<[^>]+>)/g)
   for (let i = 0; i < parts.length; i += 2) {
     if (!parts[i]) continue
-    regex.lastIndex = 0
-    parts[i] = parts[i].replace(regex, (match) => {
-      count++
-      return `<mark class="agm-search-mark">${match}</mark>`
-    })
+    const subParts = parts[i].split(/(&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)/g)
+    for (let j = 0; j < subParts.length; j += 2) {
+      if (!subParts[j]) continue
+      regex.lastIndex = 0
+      subParts[j] = subParts[j].replace(regex, (match) => {
+        count++
+        return `<mark class="agm-search-mark">${match}</mark>`
+      })
+    }
+    parts[i] = subParts.join("")
   }
   return { html: parts.join(""), count }
+}
+
+interface SubHeadingItem {
+  id: string
+  text: string
+}
+
+function injectSubHeadingIds(
+  safeHtml: string,
+  sectionId: string
+): { html: string; headings: SubHeadingItem[] } {
+  if (!safeHtml || !safeHtml.includes("<h3")) {
+    return { html: safeHtml, headings: [] }
+  }
+  const headings: SubHeadingItem[] = []
+  let idx = 0
+  const html = safeHtml.replace(/<h3([^>]*)>([\s\S]*?)<\/h3>/gi, (full, attrs: string, inner: string) => {
+    const plain = inner
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim()
+    if (!plain || plain.length < 3) return full
+    const id = `${sectionId}-h3-${idx++}`
+    headings.push({ id, text: plain })
+    const cleanAttrs = attrs.replace(/\s+id="[^"]*"/gi, "")
+    return `<h3 id="${id}" style="scroll-margin-top: 7.5rem"${cleanAttrs}>${inner}</h3>`
+  })
+  return { html, headings }
 }
 
 function formatPeriodDisplayName(periodId: string): string {
@@ -125,8 +173,9 @@ export function StockBctcReportView({
   bctcDocuments = null,
   targetPeriod = "Quy_3_2026",
   onSwitchPeriod,
+  onNavigateTab,
 }: StockBctcReportViewProps) {
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, loading: authLoading } = useAuth()
   const [selectedPeriod, setSelectedPeriod] = useState<string>(targetPeriod)
   const [dataHopNhat, setDataHopNhat] = useState<BctcReportData | null>(() => {
     if (bctcDataHopNhat && (!targetPeriod || bctcDataHopNhat.periodKey === targetPeriod)) return bctcDataHopNhat
@@ -167,8 +216,34 @@ export function StockBctcReportView({
   const [searchKeyword, setSearchKeyword] = useState<string>("")
   const [activeMatchIdx, setActiveMatchIdx] = useState<number>(0)
   const [tickerSearch, setTickerSearch] = useState<string>("")
+  const [showAllEmptyTickers, setShowAllEmptyTickers] = useState<boolean>(false)
+  const [expandedTocSections, setExpandedTocSections] = useState<Record<string, boolean>>({})
   const [isCompactLayout, setIsCompactLayout] = useState<boolean>(true)
+  const [fontSize, setFontSize] = useState<BctcFontSize>("normal")
+  const topAnchorRef = useRef<HTMLDivElement>(null)
   const contentContainerRef = useRef<HTMLDivElement>(null)
+  const shouldScrollMatchRef = useRef<boolean>(false)
+
+  // Khôi phục cỡ chữ ưa thích từ localStorage
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(BCTC_FONT_SIZE_KEY)
+      if (saved === "compact" || saved === "normal" || saved === "large") {
+        setFontSize(saved)
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const handleChangeFontSize = useCallback((next: BctcFontSize) => {
+    setFontSize(next)
+    try {
+      window.localStorage.setItem(BCTC_FONT_SIZE_KEY, next)
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
 
   // Đồng bộ khi đổi mã hoặc đổi targetPeriod từ bên ngoài
   useEffect(() => {
@@ -177,6 +252,8 @@ export function StockBctcReportView({
     setSearchKeyword("")
     setActiveMatchIdx(0)
     setTickerSearch("")
+    setShowAllEmptyTickers(false)
+    setExpandedTocSections({})
     setDocs(bctcDocuments)
     setTickers(availableTickers)
     setAvailablePeriods(bctcDataHopNhat?.availablePeriods || bctcDataCongTyMe?.availablePeriods || [])
@@ -204,6 +281,9 @@ export function StockBctcReportView({
 
   // Một luồng fetch duy nhất có AbortController cho cả nạp đầu, chuyển kỳ & nút Thử tải lại
   useEffect(() => {
+    // Chờ trạng thái xác thực ổn định trước khi gọi API để tránh bắn 2 request (guest -> member)
+    if (authLoading) return
+
     const initialHasUnlocked =
       !isLoggedIn ||
       Boolean(bctcDataHopNhat?.sections?.some((s) => s.hasContent && s.contentHtml && s.contentHtml.length > 400)) ||
@@ -217,6 +297,24 @@ export function StockBctcReportView({
     if (matchesInitial) {
       setDataHopNhat(bctcDataHopNhat || null)
       setDataCongTyMe(bctcDataCongTyMe || null)
+      setTickers(availableTickers)
+      setDocs(bctcDocuments)
+      setFetchError(null)
+      setIsLoading(false)
+      return
+    }
+
+    // Nếu danh sách từ SSR đã xác nhận mã này chưa có BCTC số hóa ở bất kỳ kỳ nào, hiển thị ngay Empty State (0ms)
+    const upperTicker = ticker.toUpperCase().trim()
+    if (
+      retryTick === 0 &&
+      !bctcDataHopNhat &&
+      !bctcDataCongTyMe &&
+      availableTickers.length > 0 &&
+      !availableTickers.includes(upperTicker)
+    ) {
+      setDataHopNhat(null)
+      setDataCongTyMe(null)
       setTickers(availableTickers)
       setDocs(bctcDocuments)
       setFetchError(null)
@@ -293,7 +391,7 @@ export function StockBctcReportView({
       })
 
     return () => controller.abort()
-  }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, selectedPeriod, retryTick, isLoggedIn])
+  }, [bctcDataHopNhat, bctcDataCongTyMe, availableTickers, bctcDocuments, ticker, selectedPeriod, retryTick, isLoggedIn, authLoading])
 
   const hasHopNhat = Boolean(dataHopNhat?.hasReport && dataHopNhat.reportType === "HopNhat")
   const hasCongTyMe = Boolean(dataCongTyMe?.hasReport && dataCongTyMe.reportType === "CongTyMe")
@@ -413,6 +511,7 @@ export function StockBctcReportView({
   const currentData = selectedType === "HopNhat" ? dataHopNhat : dataCongTyMe
   const title = currentData?.title || ""
   const tableCount = currentData?.tableCount ?? 0
+  const hasArchivedPdfFiles = Boolean(docs?.hasArchivedPdfs && (docs?.totalFiles ?? 0) > 0)
 
   const renderSubTabsBar = () => (
     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 sm:gap-3 p-1.5 sm:p-2 rounded-2xl border border-border/80 bg-card/90 backdrop-blur-xs shadow-xs">
@@ -473,13 +572,19 @@ export function StockBctcReportView({
             type="button"
             onClick={() => setIsDocsModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-2xs"
-            title={`Xem & tải danh mục ${docs.totalFiles} file scan BCTC gốc có dấu đỏ`}
+            title={
+              hasArchivedPdfFiles
+                ? `Xem & tải danh mục ${docs.totalFiles} file scan BCTC gốc có dấu đỏ`
+                : "Mở cổng công bố thông tin chính thức (UBCKNN, Vietstock, CafeF) để tải BCTC gốc"
+            }
           >
             <FolderDown className="size-3.5" />
-            <span>Tải BCTC gốc</span>
-            <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.2 text-[10px] font-mono font-bold">
-              {docs.totalFiles}
-            </span>
+            <span>{hasArchivedPdfFiles ? "Tải BCTC gốc" : "Cổng BCTC gốc"}</span>
+            {hasArchivedPdfFiles && (
+              <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.2 text-[10px] font-mono font-bold">
+                {docs.totalFiles}
+              </span>
+            )}
           </button>
         )}
       </div>
@@ -549,20 +654,44 @@ export function StockBctcReportView({
     })
   }
 
-  // Kính hiển vi tìm kiếm không dấu & Highlight
-  const searchRegex = useMemo(() => buildVietnameseSearchRegex(searchKeyword), [searchKeyword])
+  const handleTabsWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = tabsContainerRef.current
+    if (!el) return
+    if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > 0) {
+      el.scrollLeft += e.deltaY * 0.85
+    }
+  }
+
+  const jumpToSubHeading = useCallback((headingId: string) => {
+    const el = document.getElementById(headingId)
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }, [])
+
+  // Bước 1: Sanitize HTML + gắn ID mục lục con <h3> CHỈ chạy 1 lần khi đổi báo cáo (không chạy lại khi gõ tìm kiếm)
+  const sanitizedSections = useMemo(() => {
+    return sections.map((sec) => {
+      const cleanHtml = sanitizeHtml(sec.contentHtml)
+      const { html, headings } = injectSubHeadingIds(cleanHtml, sec.id)
+      return { ...sec, cleanHtml: html, headings }
+    })
+  }, [sections])
+
+  // Bước 2: Kính hiển vi tìm kiếm không dấu & Highlight dùng useDeferredValue để gõ mượt 60fps trên file 60-231 KB
+  const deferredSearchKeyword = useDeferredValue(searchKeyword)
+  const searchRegex = useMemo(() => buildVietnameseSearchRegex(deferredSearchKeyword), [deferredSearchKeyword])
   const isSearchActive = searchRegex !== null
 
   const processedSections = useMemo(() => {
-    return sections.map((sec) => {
-      const cleanHtml = sanitizeHtml(sec.contentHtml)
+    return sanitizedSections.map((sec) => {
       if (!searchRegex) {
-        return { ...sec, renderedHtml: cleanHtml, matchCount: 0 }
+        return { ...sec, renderedHtml: sec.cleanHtml, matchCount: 0 }
       }
-      const { html, count } = highlightSafeHtml(cleanHtml, searchRegex)
+      const { html, count } = highlightSafeHtml(sec.cleanHtml, searchRegex)
       return { ...sec, renderedHtml: html, matchCount: count }
     })
-  }, [sections, searchRegex])
+  }, [sanitizedSections, searchRegex])
 
   const totalSearchMatches = useMemo(
     () => processedSections.reduce((sum, s) => sum + s.matchCount, 0),
@@ -585,9 +714,9 @@ export function StockBctcReportView({
 
   useEffect(() => {
     setActiveMatchIdx(0)
-  }, [searchKeyword, selectedSectionId, selectedPeriod, selectedType])
+  }, [deferredSearchKeyword, selectedSectionId, selectedPeriod, selectedType])
 
-  // Highlight và cuộn mượt tới đúng kết quả đang chọn (▲ / ▼)
+  // Highlight và cuộn mượt tới đúng kết quả đang chọn (▲ / ▼ / Enter / chip Soi nhanh)
   const focusMatchByIndex = useCallback((idx: number, shouldScroll: boolean) => {
     const root = contentContainerRef.current
     if (!root) return
@@ -605,9 +734,11 @@ export function StockBctcReportView({
 
   useEffect(() => {
     if (!isSearchActive || visibleMatchCount === 0) return
-    const raf = requestAnimationFrame(() => focusMatchByIndex(activeMatchIdx, false))
+    const shouldScroll = shouldScrollMatchRef.current
+    shouldScrollMatchRef.current = false
+    const raf = requestAnimationFrame(() => focusMatchByIndex(activeMatchIdx, shouldScroll))
     return () => cancelAnimationFrame(raf)
-  }, [isSearchActive, visibleMatchCount, activeMatchIdx, focusMatchByIndex])
+  }, [isSearchActive, visibleMatchCount, activeMatchIdx, deferredSearchKeyword, selectedSectionId, focusMatchByIndex])
 
   const navigateMatch = (delta: 1 | -1) => {
     if (visibleMatchCount === 0) return
@@ -668,6 +799,13 @@ export function StockBctcReportView({
 
   // Khi chưa có dữ liệu Thuyết minh BCTC ở kỳ đang chọn
   if (!currentData || !currentData.hasReport) {
+    const isFilteringTickers = tickerSearch.trim().length > 0
+    const displayedEmptyTickers =
+      isFilteringTickers || showAllEmptyTickers
+        ? filteredTickers
+        : filteredTickers.slice(0, EMPTY_TICKERS_DEFAULT_LIMIT)
+    const remainingCount = Math.max(0, filteredTickers.length - displayedEmptyTickers.length)
+
     return (
       <div className="space-y-6">
         {renderSubTabsBar()}
@@ -693,10 +831,14 @@ export function StockBctcReportView({
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer"
               >
                 <FolderDown className="size-4" />
-                <span>Xem & Tải {docs.totalFiles} file BCTC gốc (PDF)</span>
+                <span>
+                  {hasArchivedPdfFiles
+                    ? `Xem & Tải ${docs.totalFiles} file BCTC gốc (PDF)`
+                    : "Mở cổng tải BCTC gốc (UBCKNN / Vietstock)"}
+                </span>
               </button>
             )}
-            {alternativeAvailablePeriod && (
+            {alternativeAvailablePeriod && availablePeriods.length > 0 && (
               <button
                 type="button"
                 onClick={() => handlePeriodChange(alternativeAvailablePeriod.id)}
@@ -727,31 +869,36 @@ export function StockBctcReportView({
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
-                {filteredTickers.length === 0 ? (
+                {displayedEmptyTickers.length === 0 ? (
                   <span className="text-xs text-muted-foreground py-1">Không tìm thấy mã &quot;{tickerSearch}&quot;</span>
                 ) : (
-                  filteredTickers.map((sym) => (
-                    <Link
-                      key={sym}
-                      href={`/stock/${sym}?tab=${
-                        selectedPeriod === "Quy_3_2026"
-                          ? "bctc-q3"
-                          : selectedPeriod === "BCTC_2025"
-                            ? "bctc-2025"
-                            : "bctc-ban-nien"
-                      }`}
-                      prefetch={false}
-                      className={cn(
-                        "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors",
-                        sym === ticker
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted/80 text-foreground/80 hover:bg-primary/20 hover:text-primary"
-                      )}
-                    >
-                      <span>{sym}</span>
-                      <ArrowUpRight className="size-3 opacity-60" />
-                    </Link>
-                  ))
+                  <>
+                    {displayedEmptyTickers.map((sym) => (
+                      <Link
+                        key={sym}
+                        href={`/stock/${sym}?tab=bctc`}
+                        prefetch={false}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors",
+                          sym === ticker
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted/80 text-foreground/80 hover:bg-primary/20 hover:text-primary"
+                        )}
+                      >
+                        <span>{sym}</span>
+                        <ArrowUpRight className="size-3 opacity-60" />
+                      </Link>
+                    ))}
+                    {remainingCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllEmptyTickers(true)}
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold border border-primary/35 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                      >
+                        <span>Xem thêm +{remainingCount} mã</span>
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -794,9 +941,15 @@ export function StockBctcReportView({
   }
 
   const hopNhatLabel = dataHopNhat?.isStandalone ? "BCTC Riêng" : "BCTC Hợp nhất"
+  const fontSizeClass =
+    fontSize === "compact"
+      ? "[font-size:0.82rem] leading-[1.6]"
+      : fontSize === "large"
+        ? "[font-size:1.02rem] leading-[1.8]"
+        : ""
 
   return (
-    <div className="space-y-5">
+    <div ref={topAnchorRef} className="space-y-5 scroll-mt-20">
       {/* ── 0. THANH ĐIỀU HƯỚNG CÁC KỲ BCTC ── */}
       {renderSubTabsBar()}
 
@@ -864,11 +1017,38 @@ export function StockBctcReportView({
                 type="button"
                 onClick={() => setIsDocsModalOpen(true)}
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer shadow-2xs"
-                title={`Xem và tải toàn bộ ${docs.totalFiles} file PDF/ZIP BCTC gốc`}
+                title={
+                  hasArchivedPdfFiles
+                    ? `Xem và tải toàn bộ ${docs.totalFiles} file PDF/ZIP BCTC gốc`
+                    : "Mở cổng công bố thông tin chính thức (UBCKNN, Vietstock, CafeF)"
+                }
               >
                 <FolderDown className="size-3.5" />
-                <span>File gốc ({docs.totalFiles})</span>
+                <span>{hasArchivedPdfFiles ? `File gốc (${docs.totalFiles})` : "Cổng BCTC gốc"}</span>
               </button>
+            )}
+
+            {onNavigateTab && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("financials")}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-border bg-background/80 hover:border-sky-500/40 hover:text-foreground text-[11px] sm:text-xs font-semibold text-muted-foreground transition-colors cursor-pointer"
+                  title="Chuyển sang tab Báo cáo Tài chính (Bảng số hóa 16 năm) để xem xu hướng đa năm"
+                >
+                  <BarChart3 className="size-3.5 text-sky-400" />
+                  <span className="hidden md:inline">BCTC 16 năm</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("agm")}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-border bg-background/80 hover:border-purple-500/40 hover:text-foreground text-[11px] sm:text-xs font-semibold text-muted-foreground transition-colors cursor-pointer"
+                  title="Chuyển sang tab ĐHĐCĐ để đối chiếu kế hoạch năm với kết quả thực hiện"
+                >
+                  <Vote className="size-3.5 text-purple-400" />
+                  <span className="hidden md:inline">ĐHĐCĐ</span>
+                </button>
+              </>
             )}
 
             <Link
@@ -902,9 +1082,9 @@ export function StockBctcReportView({
         </div>
       </div>
 
-      {/* ── 2. KÍNH HIỂN VI TÌM KIẾM KHÔNG DẤU + CHIP SOI FORENSIC + ĐIỀU HƯỚNG KẾT QUẢ ── */}
+      {/* ── 2. KÍNH HIỂN VI TÌM KIẾM KHÔNG DẤU + CHIP SOI FORENSIC + ĐIỀU HƯỚNG KẾT QUẢ + CỠ CHỮ ── */}
       <div className="rounded-2xl border border-border/80 bg-card/70 p-3.5 shadow-2xs space-y-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div className="relative flex-1">
             <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <input
@@ -916,6 +1096,9 @@ export function StockBctcReportView({
                 if (e.key === "Enter" && visibleMatchCount > 0) {
                   e.preventDefault()
                   navigateMatch(e.shiftKey ? -1 : 1)
+                } else if (e.key === "Escape" && searchKeyword) {
+                  e.preventDefault()
+                  setSearchKeyword("")
                 }
               }}
               className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-9 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-primary transition-colors"
@@ -925,7 +1108,7 @@ export function StockBctcReportView({
                 type="button"
                 onClick={() => setSearchKeyword("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground cursor-pointer"
-                title="Xóa tìm kiếm"
+                title="Xóa tìm kiếm (Esc)"
                 aria-label="Xóa tìm kiếm"
               >
                 <X className="size-3.5" />
@@ -933,44 +1116,84 @@ export function StockBctcReportView({
             )}
           </div>
 
-          {isSearchActive && (
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
-                {visibleMatchCount > 0 ? (
-                  <>
-                    Khớp{" "}
-                    <strong className="font-mono font-bold text-amber-500 dark:text-amber-400">
-                      {Math.min(activeMatchIdx + 1, visibleMatchCount)} / {visibleMatchCount}
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2 shrink-0">
+            {isSearchActive && (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                  {visibleMatchCount > 0 ? (
+                    <>
+                      Khớp{" "}
+                      <strong className="font-mono font-bold text-amber-500 dark:text-amber-400">
+                        {Math.min(activeMatchIdx + 1, visibleMatchCount)} / {visibleMatchCount}
+                      </strong>
+                      {selectedSectionId !== "all" && totalSearchMatches > visibleMatchCount && (
+                        <span className="ml-1 text-[11px] text-muted-foreground">
+                          (toàn bài: {totalSearchMatches})
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <strong className="text-rose-400">
+                      0 kết quả
+                      {selectedSectionId !== "all" && totalSearchMatches > 0 ? ` (${totalSearchMatches} ở phần khác)` : ""}
                     </strong>
-                  </>
-                ) : (
-                  <strong className="text-rose-400">0 kết quả</strong>
+                  )}
+                </span>
+                {visibleMatchCount > 0 && (
+                  <div className="inline-flex items-center rounded-lg border border-border bg-background overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => navigateMatch(-1)}
+                      className="p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                      title="Kết quả trước (Shift + Enter)"
+                      aria-label="Kết quả trước"
+                    >
+                      <ChevronUp className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateMatch(1)}
+                      className="p-1.5 border-l border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                      title="Kết quả tiếp theo (Enter)"
+                      aria-label="Kết quả tiếp theo"
+                    >
+                      <ChevronDown className="size-3.5" />
+                    </button>
+                  </div>
                 )}
-              </span>
-              {visibleMatchCount > 0 && (
-                <div className="inline-flex items-center rounded-lg border border-border bg-background overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => navigateMatch(-1)}
-                    className="p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
-                    title="Kết quả trước (Shift + Enter)"
-                    aria-label="Kết quả trước"
-                  >
-                    <ChevronUp className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateMatch(1)}
-                    className="p-1.5 border-l border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
-                    title="Kết quả tiếp theo (Enter)"
-                    aria-label="Kết quả tiếp theo"
-                  >
-                    <ChevronDown className="size-3.5" />
-                  </button>
-                </div>
-              )}
+              </div>
+            )}
+
+            {/* Bộ chỉnh cỡ chữ đọc bảng & thuyết minh dài */}
+            <div
+              className="inline-flex items-center rounded-xl border border-border bg-background/80 p-0.5"
+              role="group"
+              aria-label="Cỡ chữ BCTC"
+            >
+              {(
+                [
+                  { id: "compact", label: "A-", title: "Cỡ chữ nhỏ gọn" },
+                  { id: "normal", label: "A", title: "Cỡ chữ tiêu chuẩn" },
+                  { id: "large", label: "A+", title: "Cỡ chữ lớn dễ đọc" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleChangeFontSize(opt.id)}
+                  title={opt.title}
+                  className={cn(
+                    "rounded-lg px-2 py-1 font-mono text-[11px] font-bold transition-colors cursor-pointer",
+                    fontSize === opt.id
+                      ? "bg-primary text-primary-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -981,7 +1204,14 @@ export function StockBctcReportView({
               <button
                 key={chip}
                 type="button"
-                onClick={() => setSearchKeyword(active ? "" : chip)}
+                onClick={() => {
+                  if (active) {
+                    setSearchKeyword("")
+                  } else {
+                    shouldScrollMatchRef.current = true
+                    setSearchKeyword(chip)
+                  }
+                }}
                 className={cn(
                   "rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
                   active
@@ -1010,7 +1240,11 @@ export function StockBctcReportView({
             </button>
           )}
 
-          <div ref={tabsContainerRef} className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 scroll-smooth">
+          <div
+            ref={tabsContainerRef}
+            onWheel={handleTabsWheel}
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"
+          >
             <button
               ref={(el) => {
                 tabButtonRefs.current["all"] = el
@@ -1114,70 +1348,134 @@ export function StockBctcReportView({
           </div>
         </div>
       ) : (
-        <div ref={contentContainerRef}>
+        <div ref={contentContainerRef} className="space-y-5">
           <ProtectedReportContent documentLabel="BCTC chi tiết" className="space-y-5 sm:space-y-8">
-            {visibleSections.map((sec, idx) => (
-              <div
-                key={sec.id || `sec-${idx}`}
-                className="rounded-2xl border border-border/80 bg-card/50 p-3 sm:p-6 shadow-xs space-y-3 sm:space-y-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-border/60 pb-2.5 sm:pb-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {getSectionIcon(sec.number, sec.shortTitle)}
-                    <h3 className="text-sm sm:text-lg font-bold text-foreground leading-snug">{sec.title}</h3>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    {isSearchActive && sec.matchCount > 0 && (
-                      <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-300">
-                        {sec.matchCount} khớp
-                      </span>
-                    )}
-                    {sec.hasAttachedNotes && (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <a
-                          href={`#bang-chinh-${sec.id}`}
-                          className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-muted/80 hover:bg-muted text-foreground border border-border/60 transition-colors shadow-2xs"
-                          title="Cuộn tới Bảng số liệu chính"
-                        >
-                          <span>📊 Bảng chính</span>
-                        </a>
-                        <a
-                          href={`#thuyet-minh-${sec.id}`}
-                          className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition-colors shadow-2xs"
-                          title="Cuộn tới Thuyết minh chi tiết"
-                        >
-                          <span>📑 Thuyết minh</span>
-                          <span className="text-[10px] font-mono opacity-80 font-bold">
-                            ({sec.tableCount > 1 ? `${sec.tableCount - 1} bảng` : "Đầy đủ"})
-                          </span>
-                        </a>
-                      </div>
-                    )}
-                    {sec.tableCount > 0 && (
-                      <span className="text-[11px] sm:text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
-                        {sec.tableCount} bảng
-                      </span>
-                    )}
-                  </div>
-                </div>
+            {visibleSections.map((sec, idx) => {
+              const isTocExpanded = Boolean(expandedTocSections[sec.id])
+              const shownHeadings = isTocExpanded
+                ? sec.headings
+                : sec.headings.slice(0, SUB_HEADINGS_DEFAULT_LIMIT)
+              const hiddenHeadingCount = Math.max(0, sec.headings.length - shownHeadings.length)
 
-                {sec.tableCount > 0 && (
-                  <div className="flex sm:hidden items-center justify-between text-[10.5px] text-muted-foreground bg-muted/30 rounded-lg px-2.5 py-1 border border-border/40">
-                    <span>Cột khoản mục được ghim bên trái</span>
-                    <span className="font-semibold text-sky-400">← Vuốt ngang bảng →</span>
-                  </div>
-                )}
-
+              return (
                 <div
-                  className={cn(
-                    "agm-markdown-content text-xs sm:text-sm leading-relaxed text-foreground/90 space-y-3 sm:space-y-4",
-                    isCompactLayout ? "agm-compact-layout" : "agm-wide-layout"
+                  key={sec.id || `sec-${idx}`}
+                  className="rounded-2xl border border-border/80 bg-card/50 p-3 sm:p-6 shadow-xs space-y-3 sm:space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-border/60 pb-2.5 sm:pb-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {getSectionIcon(sec.number, sec.shortTitle)}
+                      <h3 className="text-sm sm:text-lg font-bold text-foreground leading-snug">{sec.title}</h3>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      {isSearchActive && sec.matchCount > 0 && (
+                        <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-300">
+                          {sec.matchCount} khớp
+                        </span>
+                      )}
+                      {sec.hasAttachedNotes && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <a
+                            href={`#bang-chinh-${sec.id}`}
+                            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-muted/80 hover:bg-muted text-foreground border border-border/60 transition-colors shadow-2xs"
+                            title="Cuộn tới Bảng số liệu chính"
+                          >
+                            <span>📊 Bảng chính</span>
+                          </a>
+                          <a
+                            href={`#thuyet-minh-${sec.id}`}
+                            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition-colors shadow-2xs"
+                            title="Cuộn tới Thuyết minh chi tiết"
+                          >
+                            <span>📑 Thuyết minh</span>
+                            <span className="text-[10px] font-mono opacity-80 font-bold">
+                              ({sec.tableCount > 1 ? `${sec.tableCount - 1} bảng` : "Đầy đủ"})
+                            </span>
+                          </a>
+                        </div>
+                      )}
+                      {sec.tableCount > 0 && (
+                        <span className="text-[11px] sm:text-xs font-mono text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
+                          {sec.tableCount} bảng
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Mục lục con (h3) giúp nhảy thẳng tới từng thuyết minh khoản mục */}
+                  {!isSearchActive && sec.headings.length >= 2 && (
+                    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border/60 bg-background/50 p-2.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground mr-1">
+                        <ListTree className="size-3.5 text-emerald-500" />
+                        <span>Khoản mục ({sec.headings.length}):</span>
+                      </span>
+                      {shownHeadings.map((h) => (
+                        <button
+                          key={h.id}
+                          type="button"
+                          onClick={() => jumpToSubHeading(h.id)}
+                          className="max-w-[240px] truncate rounded-lg border border-border/70 bg-card/80 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-emerald-500/40 hover:text-foreground cursor-pointer"
+                          title={h.text}
+                        >
+                          {h.text}
+                        </button>
+                      ))}
+                      {hiddenHeadingCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedTocSections((prev) => ({ ...prev, [sec.id]: true }))
+                          }
+                          className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                        >
+                          +{hiddenHeadingCount} mục con
+                        </button>
+                      )}
+                      {isTocExpanded && sec.headings.length > SUB_HEADINGS_DEFAULT_LIMIT && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedTocSections((prev) => ({ ...prev, [sec.id]: false }))
+                          }
+                          className="rounded-lg border border-border/70 bg-muted/60 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        >
+                          Thu gọn
+                        </button>
+                      )}
+                    </div>
                   )}
-                  dangerouslySetInnerHTML={{ __html: sec.renderedHtml }}
-                />
-              </div>
-            ))}
+
+                  {sec.tableCount > 0 && (
+                    <div className="flex sm:hidden items-center justify-between text-[10.5px] text-muted-foreground bg-muted/30 rounded-lg px-2.5 py-1 border border-border/40">
+                      <span>Cột khoản mục được ghim bên trái</span>
+                      <span className="font-semibold text-sky-400">← Vuốt ngang bảng →</span>
+                    </div>
+                  )}
+
+                  <div
+                    className={cn(
+                      "agm-markdown-content text-xs sm:text-sm leading-relaxed text-foreground/90 space-y-3 sm:space-y-4",
+                      isCompactLayout ? "agm-compact-layout" : "agm-wide-layout",
+                      fontSizeClass
+                    )}
+                    dangerouslySetInnerHTML={{ __html: sec.renderedHtml }}
+                  />
+                </div>
+              )
+            })}
           </ProtectedReportContent>
+
+          {/* Nút về đầu báo cáo BCTC */}
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => topAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card/80 px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-emerald-500/40 hover:text-foreground cursor-pointer shadow-2xs"
+            >
+              <ArrowUp className="size-3.5" />
+              <span>Về đầu BCTC chi tiết {ticker}</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -1193,7 +1491,9 @@ export function StockBctcReportView({
                 Cần đối chiếu bản scan BCTC gốc có dấu đỏ & kiểm toán?
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Hệ thống lưu trữ đầy đủ {docs.totalFiles} file PDF/ZIP chính thức của {companyName || ticker} từ các kỳ trước tới nay.
+                {hasArchivedPdfFiles
+                  ? `Hệ thống lưu trữ đầy đủ ${docs.totalFiles} file PDF/ZIP chính thức của ${companyName || ticker} từ các kỳ trước tới nay.`
+                  : `Tra cứu nhanh bản scan BCTC chính thức của ${companyName || ticker} qua cổng UBCKNN, Vietstock, CafeF và website doanh nghiệp.`}
               </p>
             </div>
           </div>
@@ -1203,7 +1503,7 @@ export function StockBctcReportView({
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm shadow-xs hover:bg-emerald-400 transition-all cursor-pointer"
           >
             <Download className="size-4" />
-            <span>Mở danh mục {docs.totalFiles} file gốc</span>
+            <span>{hasArchivedPdfFiles ? `Mở danh mục ${docs.totalFiles} file gốc` : "Mở cổng tải BCTC gốc"}</span>
           </button>
         </div>
       )}

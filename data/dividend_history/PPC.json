@@ -2,6 +2,54 @@
   "symbol": "PPC",
   "events": [
     {
+      "date": "2006-06-13",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2006 - 500 VND"
+      ]
+    },
+    {
+      "date": "2006-11-13",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 700 VND"
+      ]
+    },
+    {
+      "date": "2007-03-16",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2006 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2007-06-18",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2007-09-26",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2008-03-05",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 500 VND"
+      ]
+    },
+    {
       "date": "2010-01-31",
       "cashVnd": 1200,
       "stockPct": null,
@@ -15,6 +63,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 3%"
+      ]
+    },
+    {
+      "date": "2013-05-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 1,000 VND"
       ]
     },
     {
@@ -95,6 +151,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2018-12-11",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 1,500 VND"
       ]
     },
     {
@@ -223,6 +287,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 5%"
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "cashVnd": 450,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 4.5%"
       ]
     }
   ]

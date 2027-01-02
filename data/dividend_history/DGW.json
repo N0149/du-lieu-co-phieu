@@ -2,6 +2,14 @@
   "symbol": "DGW",
   "events": [
     {
+      "date": "2015-05-22",
+      "cashVnd": null,
+      "stockPct": 120,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 120.0%"
+      ]
+    },
+    {
       "date": "2015-10-08",
       "cashVnd": 1000,
       "stockPct": 30,

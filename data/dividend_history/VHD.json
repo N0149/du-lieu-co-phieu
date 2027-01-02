@@ -2,6 +2,14 @@
   "symbol": "VHD",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 500 VND"
+      ]
+    },
+    {
       "date": "2017-07-03",
       "cashVnd": 800,
       "stockPct": null,

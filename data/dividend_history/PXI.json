@@ -2,6 +2,38 @@
   "symbol": "PXI",
   "events": [
     {
+      "date": "2010-12-24",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2011-05-17",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 200 VND"
+      ]
+    },
+    {
+      "date": "2011-11-28",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-06-15",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 300 VND"
+      ]
+    },
+    {
       "date": "2015-10-21",
       "cashVnd": 1000,
       "stockPct": null,

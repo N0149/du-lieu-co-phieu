@@ -2,6 +2,38 @@
   "symbol": "NCT",
   "events": [
     {
+      "date": "2007-09-14",
+      "cashVnd": null,
+      "stockPct": 80,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 80.0%"
+      ]
+    },
+    {
+      "date": "2008-10-21",
+      "cashVnd": null,
+      "stockPct": 35,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 35.0%"
+      ]
+    },
+    {
+      "date": "2008-10-21",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2014-10-30",
+      "cashVnd": null,
+      "stockPct": 160,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 160.0%"
+      ]
+    },
+    {
       "date": "2015-01-21",
       "cashVnd": 4000,
       "stockPct": null,

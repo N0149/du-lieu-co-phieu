@@ -2,6 +2,14 @@
   "symbol": "NRC",
   "events": [
     {
+      "date": "2018-11-15",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2019-11-27",
       "cashVnd": 500,
       "stockPct": null,

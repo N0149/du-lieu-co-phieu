@@ -10,6 +10,14 @@
       ]
     },
     {
+      "date": "2014-12-31",
+      "cashVnd": null,
+      "stockPct": 9.68,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 9.7%"
+      ]
+    },
+    {
       "date": "2016-01-22",
       "cashVnd": null,
       "stockPct": 5,
@@ -18,11 +26,35 @@
       ]
     },
     {
+      "date": "2016-12-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 500 VND"
+      ]
+    },
+    {
       "date": "2017-12-19",
       "cashVnd": null,
       "stockPct": 5,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 100:5"
+      ]
+    },
+    {
+      "date": "2019-12-31",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2020-12-31",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
       ]
     },
     {

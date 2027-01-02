@@ -2,6 +2,14 @@
   "symbol": "VCG",
   "events": [
     {
+      "date": "2009-06-17",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 300 VND"
+      ]
+    },
+    {
       "date": "2010-06-13",
       "cashVnd": 1200,
       "stockPct": null,

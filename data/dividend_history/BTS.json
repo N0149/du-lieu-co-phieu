@@ -2,11 +2,43 @@
   "symbol": "BTS",
   "events": [
     {
+      "date": "2007-09-26",
+      "cashVnd": 466,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 466 VND"
+      ]
+    },
+    {
+      "date": "2008-09-04",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 700 VND"
+      ]
+    },
+    {
       "date": "2009-05-26",
       "cashVnd": 850,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8.5%"
+      ]
+    },
+    {
+      "date": "2010-07-01",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2009 - 900 VND"
+      ]
+    },
+    {
+      "date": "2011-09-16",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 500 VND"
       ]
     },
     {

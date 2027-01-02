@@ -2,11 +2,27 @@
   "symbol": "HHN",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 200 VND"
+      ]
+    },
+    {
       "date": "2017-12-20",
       "cashVnd": 600,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 6%"
+      ]
+    },
+    {
+      "date": "2018-10-05",
+      "cashVnd": 225,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 225 VND"
       ]
     },
     {

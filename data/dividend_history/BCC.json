@@ -2,6 +2,46 @@
   "symbol": "BCC",
   "events": [
     {
+      "date": "2007-03-29",
+      "cashVnd": 467,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 8 tháng 2006 - 467 VND"
+      ]
+    },
+    {
+      "date": "2008-03-13",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2009-03-27",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2010-03-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2009 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-03-23",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2015-03-15",
       "cashVnd": 300,
       "stockPct": null,

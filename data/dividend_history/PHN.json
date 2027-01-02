@@ -2,6 +2,62 @@
   "symbol": "PHN",
   "events": [
     {
+      "date": "2008-10-14",
+      "cashVnd": null,
+      "stockPct": 41,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 41.0%"
+      ]
+    },
+    {
+      "date": "2015-10-01",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2016-11-25",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2017-07-19",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2017-12-11",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 40.0%"
+      ]
+    },
+    {
+      "date": "2018-01-18",
+      "cashVnd": 1100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 1,100 VND"
+      ]
+    },
+    {
+      "date": "2018-06-15",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 1,400 VND"
+      ]
+    },
+    {
       "date": "2019-04-23",
       "cashVnd": 2000,
       "stockPct": null,
@@ -31,6 +87,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2021-01-19",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2020 - 1,500 VND"
       ]
     },
     {

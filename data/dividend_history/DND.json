@@ -2,6 +2,22 @@
   "symbol": "DND",
   "events": [
     {
+      "date": "2014-05-15",
+      "cashVnd": 150,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 150 VND"
+      ]
+    },
+    {
+      "date": "2016-05-12",
+      "cashVnd": 360,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 360 VND"
+      ]
+    },
+    {
       "date": "2017-06-13",
       "cashVnd": 480,
       "stockPct": null,

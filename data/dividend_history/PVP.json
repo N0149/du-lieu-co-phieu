@@ -2,6 +2,14 @@
   "symbol": "PVP",
   "events": [
     {
+      "date": "2011-06-10",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2019-06-25",
       "cashVnd": 1000,
       "stockPct": null,

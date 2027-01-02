@@ -2,6 +2,22 @@
   "symbol": "X20",
   "events": [
     {
+      "date": "2016-04-26",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2017-05-10",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2018-07-03",
       "cashVnd": 1200,
       "stockPct": null,

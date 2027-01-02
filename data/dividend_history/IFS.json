@@ -2,6 +2,38 @@
   "symbol": "IFS",
   "events": [
     {
+      "date": "2007-02-12",
+      "cashVnd": 933,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 7 tháng 2006 - 933 VND"
+      ]
+    },
+    {
+      "date": "2007-07-02",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2007-07-27",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2007-12-17",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 800 VND"
+      ]
+    },
+    {
       "date": "2022-08-08",
       "cashVnd": 190,
       "stockPct": null,

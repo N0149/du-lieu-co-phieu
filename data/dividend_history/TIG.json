@@ -2,6 +2,14 @@
   "symbol": "TIG",
   "events": [
     {
+      "date": "2011-07-06",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2015-07-02",
       "cashVnd": null,
       "stockPct": 10,

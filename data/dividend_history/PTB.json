@@ -2,12 +2,44 @@
   "symbol": "PTB",
   "events": [
     {
+      "date": "2008-04-18",
+      "cashVnd": null,
+      "stockPct": 87.5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 87.5%"
+      ]
+    },
+    {
+      "date": "2010-04-29",
+      "cashVnd": null,
+      "stockPct": 43.33,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 43.3%"
+      ]
+    },
+    {
       "date": "2011-12-19",
       "cashVnd": null,
       "stockPct": 0,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 1:0,2455",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2012-04-10",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-11-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
       ]
     },
     {

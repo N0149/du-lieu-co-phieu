@@ -2,6 +2,22 @@
   "symbol": "KST",
   "events": [
     {
+      "date": "2011-07-18",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2013-06-26",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 800 VND"
+      ]
+    },
+    {
       "date": "2014-06-04",
       "cashVnd": 800,
       "stockPct": null,

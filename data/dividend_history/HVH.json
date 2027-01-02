@@ -2,6 +2,14 @@
   "symbol": "HVH",
   "events": [
     {
+      "date": "2019-03-18",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2020-01-20",
       "cashVnd": 500,
       "stockPct": null,

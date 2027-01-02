@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCompanyFullProfile } from '@/lib/company-profile-service'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,14 +16,36 @@ export async function GET(
   }
 
   try {
-    const profile = await getCompanyFullProfile(ticker)
+    const [authUser, profile] = await Promise.all([
+      getAuthenticatedUser(request),
+      getCompanyFullProfile(ticker),
+    ])
     const trades = profile?.insiderTrades || []
 
+    // Bảo vệ tầng Server: khách chưa đăng nhập chỉ nhận 3 giao dịch xem trước đồng bộ AuthGate
+    if (!authUser) {
+      return NextResponse.json(
+        {
+          symbol: ticker,
+          trades: trades.slice(0, 3),
+          totalCount: trades.length,
+          isLockedPreview: true,
+        },
+        {
+          headers: {
+            'Cache-Control': 'private, no-store',
+            Vary: 'Cookie, Authorization',
+          },
+        }
+      )
+    }
+
     return NextResponse.json(
-      { symbol: ticker, trades },
+      { symbol: ticker, trades, totalCount: trades.length },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+          'Cache-Control': 'private, max-age=120',
+          Vary: 'Cookie, Authorization',
         },
       }
     )

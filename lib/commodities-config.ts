@@ -1000,3 +1000,42 @@ export interface CommodityHistoryPayload {
   overlay?: CommodityOverlaySeries | null
   overlayError?: string | null
 }
+
+export type CommodityStockRole = 'beneficiary' | 'cost_pressure'
+export type CommodityImpactTone = 'positive' | 'negative' | 'neutral'
+
+export interface StockCommodityExposureItem {
+  id: string
+  symbol: string
+  nameVi: string
+  nameEn: string
+  category: CommodityCategory
+  unit: string
+  exchange: string
+  frequency: 'daily' | 'weekly'
+  role: CommodityStockRole
+  price: number | null
+  pct1d: number | null
+  pct1w: number | null
+  pct1m: number | null
+  pctYtd: number | null
+  pct1y: number | null
+  latestDate: string | null
+  sparkline30d: CommoditySparkPoint[]
+  beneficiaryStocks: string[]
+  costPressureStocks: string[]
+  impactNote: string
+  shortTermTone: CommodityImpactTone
+  driverPct: number | null
+  driverLabel: '1T' | '1W' | '1D' | null
+}
+
+export interface StockCommoditiesPayload {
+  ticker: string
+  updatedAt: string | null
+  beneficiaryCount: number
+  costPressureCount: number
+  overallTone: CommodityImpactTone
+  overallLabel: string
+  items: StockCommodityExposureItem[]
+}

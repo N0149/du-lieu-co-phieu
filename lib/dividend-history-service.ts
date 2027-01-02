@@ -1,11 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
-import crypto from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getReadOnlyDb, createLruCache } from './sqlite-cache'
 
-const LOCAL_DIV_LRU = createLruCache<DividendHistoryPayload>(200, 15 * 60 * 1000)
+const LOCAL_DIV_LRU = createLruCache<DividendHistoryPayload>(300, 15 * 60 * 1000)
+const DIV_NEGATIVE_LRU = createLruCache<boolean>(500, 60 * 1000)
 
 export interface DividendEventItem {
   date: string
@@ -22,28 +21,25 @@ export interface DividendHistoryPayload {
   events: DividendEventItem[]
 }
 
-export function formatEventTitle(text: string, cashVnd: number | null, stockPct: number | null): string {
-  if (!text) {
-    if (cashVnd && cashVnd > 0) return `Cổ tức bằng tiền, tỷ lệ ${cashVnd.toLocaleString('vi-VN')}đ/CP`
-    if (stockPct && stockPct > 0) {
-      const p = stockPct <= 1 ? stockPct * 100 : stockPct
-      return `Cổ tức bằng cổ phiếu, tỷ lệ ${Math.round(p)}%`
-    }
-    return 'Sự kiện doanh nghiệp'
-  }
+const RIGHTS_RE = /quyền mua|cđhh|cổ đông hiện hữu|chào bán|esop|riêng lẻ|phát hành thêm/i
+const STOCK_DIV_RE = /cổ tức bằng cổ phiếu|thưởng bằng cổ|cổ phiếu thưởng/i
+
+function formatSingleEventPart(part: string): string {
+  const text = part.trim()
+  if (!text) return ''
 
   // Khớp mẫu: "Trả cổ tức bằng tiền mặt - Đợt 2 2025 - 500 VND"
-  const m1 = text.match(/Trả cổ tức bằng tiền mặt\s*-\s*Đợt\s*(\d+)\s*(\d{4})\s*-\s*([\d,.]+)\s*VND/i)
+  const m1 = text.match(/^Trả cổ tức bằng tiền mặt\s*-\s*Đợt\s*(\d+)\s*(\d{4})\s*-\s*([\d,.]+)\s*VND$/i)
   if (m1) {
     const val = m1[3].replace(/,/g, '.')
-    return `Cổ tức đợt ${m1[1]}/${m1[2]} bằng tiền, tỷ lệ ${val}đ/CP`
+    return `Cổ tức đợt ${m1[1]}/${m1[2]} bằng tiền, ${val}đ/CP`
   }
 
   // Khớp mẫu: "Trả cổ tức bằng tiền mặt - Cả năm 2024 - 2,000 VND"
-  const m2 = text.match(/Trả cổ tức bằng tiền mặt\s*-\s*Cả năm\s*(\d{4})\s*-\s*([\d,.]+)\s*VND/i)
+  const m2 = text.match(/^Trả cổ tức bằng tiền mặt\s*-\s*Cả năm\s*(\d{4})\s*-\s*([\d,.]+)\s*VND$/i)
   if (m2) {
     const val = m2[2].replace(/,/g, '.')
-    return `Cổ tức năm ${m2[1]} bằng tiền, tỷ lệ ${val}đ/CP`
+    return `Cổ tức năm ${m2[1]} bằng tiền, ${val}đ/CP`
   }
 
   // Khớp mẫu quyền mua: "Phát hành cổ phiếu - Quyền mua CP cho Cổ đông hiện hữu tỉ lệ 50.0%"
@@ -55,11 +51,20 @@ export function formatEventTitle(text: string, cashVnd: number | null, stockPct:
     else if (Math.abs(pct - 100) < 0.1) ratio = '1:1'
     else if (Math.abs(pct - 20) < 0.1) ratio = '5:1'
     else if (Math.abs(pct - 25) < 0.1) ratio = '4:1'
-    return `Phát hành CP cho CĐHH, tỷ lệ ${ratio}, giá 10000đ/CP`
+    const priceMatch = text.match(/giá\s*([\d.,]+)\s*(?:đ|vnd)/i)
+    return priceMatch
+      ? `Phát hành CP cho CĐHH, tỷ lệ ${ratio}, giá ${priceMatch[1]}đ/CP`
+      : `Phát hành CP cho CĐHH, tỷ lệ ${ratio}`
+  }
+
+  // Khớp mẫu: "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 200.0%"
+  const mStockIssue = text.match(/^Phát hành cổ phiếu\s*-\s*(Trả\s+)?(Cổ tức bằng Cổ phiếu|Cổ phiếu thưởng)\s*(.*)/i)
+  if (mStockIssue) {
+    return `${mStockIssue[2]} ${mStockIssue[3].trim()}`.trim()
   }
 
   // Khớp mẫu: "Trả cổ tức bằng cổ phiếu - Tỷ lệ 10%"
-  const m4 = text.match(/Trả cổ tức bằng cổ phiếu\s*-\s*(.*)/i)
+  const m4 = text.match(/^Trả cổ tức bằng cổ phiếu\s*-\s*(.*)/i)
   if (m4) {
     return `Cổ tức bằng cổ phiếu, ${m4[1].trim()}`
   }
@@ -68,6 +73,57 @@ export function formatEventTitle(text: string, cashVnd: number | null, stockPct:
     .replace(/^Trả cổ tức bằng tiền mặt - /i, 'Cổ tức bằng tiền: ')
     .replace(/^Trả cổ tức bằng cổ phiếu - /i, 'Cổ tức bằng cổ phiếu: ')
     .replace(/^Phát hành cổ phiếu - /i, 'Phát hành CP: ')
+}
+
+export function formatEventTitle(
+  text: string | string[],
+  cashVnd: number | null,
+  stockPct: number | null
+): string {
+  const parts = Array.isArray(text)
+    ? text.map((t) => String(t || '').trim()).filter(Boolean)
+    : String(text || '')
+        .split(/\s+&\s+/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+
+  if (parts.length === 0) {
+    if (cashVnd && cashVnd > 0) return `Cổ tức bằng tiền, ${cashVnd.toLocaleString('vi-VN')}đ/CP`
+    if (stockPct && stockPct > 0) {
+      const p = stockPct < 1 ? Math.round(stockPct * 100) / 100 : Math.round(stockPct * 10) / 10
+      return `Cổ tức bằng cổ phiếu, tỷ lệ ${p}%`
+    }
+    return 'Sự kiện doanh nghiệp'
+  }
+
+  return parts.map(formatSingleEventPart).filter(Boolean).join(' & ')
+}
+
+function extractStockPctFromTexts(texts: string[]): number | null {
+  if (!Array.isArray(texts) || texts.length === 0) return null
+  for (const raw of texts) {
+    const t = String(raw || '').trim()
+    if (!t || RIGHTS_RE.test(t) || !STOCK_DIV_RE.test(t)) continue
+    // Mẫu: "tỷ lệ 13%" hoặc "tỉ lệ 12.5%"
+    const pctMatch = t.match(/t[ỷỉ]\s*lệ\s*([\d.,]+)\s*%/i)
+    if (pctMatch) {
+      const v = parseFloat(pctMatch[1].replace(',', '.'))
+      if (Number.isFinite(v) && v > 0 && v <= 1000) return v
+    }
+    // Mẫu: "tỷ lệ 100:15" hoặc "tỷ lệ 5:1"
+    const ratioMatch = t.match(/t[ỷỉ]\s*lệ\s*([\d.,]+)\s*:\s*([\d.,]+)/i)
+    if (ratioMatch) {
+      const base = parseFloat(ratioMatch[1].replace(',', '.'))
+      const bonus = parseFloat(ratioMatch[2].replace(',', '.'))
+      if (Number.isFinite(base) && base > 0 && Number.isFinite(bonus) && bonus > 0) {
+        const pct = (bonus / base) * 100
+        if (pct > 0 && pct <= 1000) {
+          return pct < 1 ? Math.round(pct * 1000) / 1000 : Math.round(pct * 10) / 10
+        }
+      }
+    }
+  }
+  return null
 }
 
 let corporateEventsCache: Record<string, Array<{ gd_khq?: string; ngay_thuc_hien?: string | null; title_event?: string }>> | null = null
@@ -92,8 +148,13 @@ function enrichEvents(sym: string, rawEvents: DividendEventItem[]): DividendEven
   const corpList = corpMap ? corpMap[sym.toUpperCase()] : null
 
   return rawEvents.map((e) => {
-    const rawText = Array.isArray(e.texts) && e.texts.length > 0 ? e.texts.join(' & ') : (e.texts?.[0] || '')
-    const title = e.eventTitle || formatEventTitle(rawText, e.cashVnd, e.stockPct)
+    const textsArr = Array.isArray(e.texts) ? e.texts.filter(Boolean) : []
+    const resolvedStockPct =
+      e.stockPct != null && Number.isFinite(Number(e.stockPct)) && Number(e.stockPct) > 0
+        ? Number(e.stockPct)
+        : extractStockPctFromTexts(textsArr)
+
+    const title = formatEventTitle(textsArr, e.cashVnd, resolvedStockPct)
 
     let exec = e.execDate || null
     if (!exec && corpList && corpList.length > 0) {
@@ -104,13 +165,11 @@ function enrichEvents(sym: string, rawEvents: DividendEventItem[]): DividendEven
     }
 
     const hasCash = e.cashVnd != null && e.cashVnd > 0
-    const hasStock = e.stockPct != null && e.stockPct > 0
-    const isRights =
-      rawText.toLowerCase().includes('quyền mua') ||
-      rawText.toLowerCase().includes('phát hành') ||
-      rawText.toLowerCase().includes('cđhh')
+    const hasStock = resolvedStockPct != null && resolvedStockPct > 0
+    // Chỉ phân loại 'rights' khi thực sự là quyền mua / phát hành tăng vốn, không quét nhầm "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu"
+    const isRights = textsArr.some((t) => RIGHTS_RE.test(t) && !STOCK_DIV_RE.test(t))
 
-    let type: 'cash' | 'stock' | 'rights' | 'other' = 'cash'
+    let type: 'cash' | 'stock' | 'rights' | 'other' = 'other'
     if (isRights) type = 'rights'
     else if (hasCash && hasStock) type = 'cash'
     else if (hasStock) type = 'stock'
@@ -118,6 +177,7 @@ function enrichEvents(sym: string, rawEvents: DividendEventItem[]): DividendEven
 
     return {
       ...e,
+      stockPct: resolvedStockPct,
       eventTitle: title,
       execDate: exec,
       eventType: type,
@@ -128,86 +188,37 @@ function enrichEvents(sym: string, rawEvents: DividendEventItem[]): DividendEven
 let supabaseInstance: SupabaseClient | null = null
 function getSupabase(): SupabaseClient | null {
   if (supabaseInstance) return supabaseInstance
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pxtmuwrpuywrkclobfpa.supabase.co'
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_Jjx3eb2edh-gxHZKYEZIog_UyWNqV9Z'
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) return null
   supabaseInstance = createClient(url, key)
   return supabaseInstance
 }
 
-const DIV_MEMORY_CACHE = new Map<string, { data: DividendHistoryPayload; expiresAt: number }>()
-const DIV_CACHE_TTL_MS = 10 * 60 * 1000 // 10 phút RAM cache
-
-const DATA_DIR = path.join(process.cwd(), 'data')
-const DIV_DIR = path.join(DATA_DIR, 'dividend_history')
-const CIPHER_KEY_HEX = 'fa4abc75c049cac6b2d58d501f183a3f4eeace7d3f79f37724b1737d095371e5'
-
-const RTZ1_MAGIC = [82, 84, 90, 49];
-
-function isRtz1Compressed(buf: Uint8Array): boolean {
-  if (!buf || buf.length < RTZ1_MAGIC.length) return false;
-  return RTZ1_MAGIC.every((b, i) => buf[i] === b);
-}
-
-async function decompressRtz1Gzip(buf: Uint8Array): Promise<Uint8Array> {
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(buf);
-      controller.close();
-    }
-  }).pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-async function decryptApiResponse(res: Response): Promise<any> {
-  if (res.headers.get('X-Encrypted') !== '1') {
-    return await res.json()
-  }
-  const buf = await res.arrayBuffer()
-  const bytes = new Uint8Array(CIPHER_KEY_HEX.match(/.{2}/g)!.map((h) => parseInt(h, 16)))
-  const key = await crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['decrypt'])
-  const rawBytes = new Uint8Array(buf)
-  const iv = rawBytes.slice(0, 12)
-  const ciphertext = rawBytes.slice(12)
-  const decryptedBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext)
-  const decryptedBytes = new Uint8Array(decryptedBuf)
-  const finalBytes = isRtz1Compressed(decryptedBytes)
-    ? await decompressRtz1Gzip(decryptedBytes.subarray(RTZ1_MAGIC.length))
-    : decryptedBytes
-  return JSON.parse(new TextDecoder().decode(finalBytes))
-}
-
-const DB_DIV_PATH = path.join(DATA_DIR, 'dividend_history.db')
+const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
+const DIV_DIR = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'dividend_history')
+const DB_DIV_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'dividend_history.db')
 
 export async function getDividendHistory(symbol: string): Promise<DividendHistoryPayload | null> {
   const sym = symbol.toUpperCase().trim()
-  const cacheFile = path.join(DIV_DIR, `${sym}.json`)
+  if (!sym) return null
 
-  // 1. Đọc cache đĩa cục bộ
-  if (fs.existsSync(cacheFile)) {
-    try {
-      const raw = fs.readFileSync(cacheFile, 'utf-8')
-      const data = JSON.parse(raw)
-      if (data && Array.isArray(data.events)) {
-        return {
-          symbol: sym,
-          events: enrichEvents(sym, data.events),
-        }
-      }
-    } catch {}
-  }
-
-  // 2. Đọc từ SQLite dividend_history.db (Singleton pool + LRU cache < 0.01ms)
+  // 1. Đọc từ LRU Cache RAM (< 0.005ms)
   const lruDiv = LOCAL_DIV_LRU.get(sym)
   if (lruDiv) return lruDiv
+  if (DIV_NEGATIVE_LRU.get(sym)) return null
+
+  // 2. Đọc từ SQLite dividend_history.db (Singleton pool < 0.05ms, nhanh hơn đọc từng file JSON)
   try {
     const db = getReadOnlyDb(DB_DIV_PATH)
     if (db) {
-      const row = db.prepare('SELECT events_json FROM dividend_history WHERE symbol = ?').get(sym) as any
+      const row = db.prepare('SELECT events_json FROM dividend_history WHERE symbol = ?').get(sym) as
+        | { events_json?: string }
+        | undefined
       if (row?.events_json) {
         const events = JSON.parse(row.events_json)
         if (Array.isArray(events)) {
-          const payload = {
+          const payload: DividendHistoryPayload = {
             symbol: sym,
             events: enrichEvents(sym, events),
           }
@@ -218,13 +229,24 @@ export async function getDividendHistory(symbol: string): Promise<DividendHistor
     }
   } catch {}
 
-  // 3. Đọc từ Supabase Cloud Database (<25ms, Vercel 24/7 khi tắt máy)
-  const now = Date.now()
-  const cachedDiv = DIV_MEMORY_CACHE.get(sym)
-  if (cachedDiv && cachedDiv.expiresAt > now) {
-    return cachedDiv.data
+  // 3. Dự phòng đọc từ file JSON cục bộ (cũng lưu vào LRU để tránh đọc đĩa lặp lại)
+  const cacheFile = path.join(DIV_DIR, `${sym}.json`)
+  if (fs.existsSync(cacheFile)) {
+    try {
+      const raw = fs.readFileSync(cacheFile, 'utf-8')
+      const data = JSON.parse(raw)
+      if (data && Array.isArray(data.events)) {
+        const payload: DividendHistoryPayload = {
+          symbol: sym,
+          events: enrichEvents(sym, data.events),
+        }
+        LOCAL_DIV_LRU.set(sym, payload)
+        return payload
+      }
+    } catch {}
   }
 
+  // 4. Đọc từ Supabase Cloud Database (< 25ms trên môi trường cloud/Vercel)
   try {
     const supabase = getSupabase()
     if (supabase) {
@@ -236,40 +258,21 @@ export async function getDividendHistory(symbol: string): Promise<DividendHistor
       if (!error && data?.events_json) {
         const events = Array.isArray(data.events_json)
           ? data.events_json
-          : (typeof data.events_json === 'string' ? JSON.parse(data.events_json) : [])
+          : typeof data.events_json === 'string'
+            ? JSON.parse(data.events_json)
+            : []
         if (events.length > 0) {
           const payload: DividendHistoryPayload = {
             symbol: sym,
             events: enrichEvents(sym, events),
           }
-          DIV_MEMORY_CACHE.set(sym, { data: payload, expiresAt: now + DIV_CACHE_TTL_MS })
+          LOCAL_DIV_LRU.set(sym, payload)
           return payload
         }
       }
     }
   } catch {}
 
-  // 4. Fallback trực tiếp từ API Ruatichsan khi chưa có trong DB
-  try {
-    const res = await fetch(`https://api.ruatichsan.com/api/v1/data/public/dividend-history/${sym}`, {
-      headers: {
-        Origin: 'https://ruatichsan.com',
-        Referer: 'https://ruatichsan.com/',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-      },
-    })
-    if (res.ok) {
-      const liveData = await decryptApiResponse(res)
-      if (liveData && Array.isArray(liveData.events) && liveData.events.length > 0) {
-        const payload: DividendHistoryPayload = {
-          symbol: sym,
-          events: enrichEvents(sym, liveData.events),
-        }
-        DIV_MEMORY_CACHE.set(sym, { data: payload, expiresAt: now + DIV_CACHE_TTL_MS })
-        return payload
-      }
-    }
-  } catch {}
-
+  DIV_NEGATIVE_LRU.set(sym, true)
   return null
 }

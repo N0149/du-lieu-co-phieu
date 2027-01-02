@@ -2,6 +2,22 @@
   "symbol": "VIC",
   "events": [
     {
+      "date": "2009-07-14",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 500 VND"
+      ]
+    },
+    {
+      "date": "2010-05-07",
+      "cashVnd": null,
+      "stockPct": 60.1,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 60.1%"
+      ]
+    },
+    {
       "date": "2011-06-15",
       "cashVnd": 800,
       "stockPct": null,

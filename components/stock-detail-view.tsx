@@ -53,9 +53,11 @@ import { StockEvaluationHeader } from '@/components/stock/StockEvaluationHeader'
 import { QuickTickerSwitcher } from '@/components/stock/QuickTickerSwitcher'
 import { StockRedFlagScanner } from '@/components/stock/StockRedFlagScanner'
 import { StockNowcastCard } from '@/components/stock/StockNowcastCard'
+import { StockCommoditiesCard } from '@/components/stock/StockCommoditiesCard'
 import { StockSmartMoneyRadar } from '@/components/stock/StockSmartMoneyRadar'
 import type { RedFlagScanResult } from '@/lib/red-flag-scanner'
 import type { StockNowcastSignal } from '@/lib/nowcast-service'
+import type { StockCommoditiesPayload } from '@/lib/commodities-config'
 import type { SmartMoneyRadarResult } from '@/lib/smart-money-radar'
 import { TradingViewCandleChart } from '@/components/stock/TradingViewCandleChart'
 import { StockOrderBookCard } from '@/components/stock/StockOrderBookCard'
@@ -169,6 +171,7 @@ interface StockDetailViewProps {
   initialCandles?: CandleDataPoint[]
   redFlagScan?: RedFlagScanResult | null
   nowcastSignal?: StockNowcastSignal | null
+  commodityExposure?: StockCommoditiesPayload | null
   smartMoneyRadar?: SmartMoneyRadarResult | null
   initialCompanyReportsCount?: number
   isLoggedIn?: boolean
@@ -423,7 +426,10 @@ function resolveValidTab(tab: StockDetailTab | string | null | undefined): Stock
     raw === 'bctc-6t' ||
     raw === 'bctc-2025' ||
     raw === 'nam-2025' ||
-    raw === 'bctc-nam-2025'
+    raw === 'bctc-nam-2025' ||
+    raw === 'bctc-2026' ||
+    raw === 'nam-2026' ||
+    raw === 'bctc-nam-2026'
   ) {
     return 'bctc'
   }
@@ -431,6 +437,7 @@ function resolveValidTab(tab: StockDetailTab | string | null | undefined): Stock
     raw === 'bctn' ||
     raw === 'bao-cao-thuong-nien' ||
     raw === 'bctn-2025' ||
+    raw === 'bctn-2026' ||
     raw === 'annual-report'
   ) {
     return 'bctn'
@@ -518,6 +525,7 @@ export function StockDetailView({
   initialCandles = [],
   redFlagScan = null,
   nowcastSignal = null,
+  commodityExposure = null,
   smartMoneyRadar = null,
   initialCompanyReportsCount = 0,
   isLoggedIn = false,
@@ -573,6 +581,7 @@ export function StockDetailView({
     seq: number
   } | null>(null)
   const [lazyProfileData, setLazyProfileData] = useState<CompanyFullProfileData | null>(companyProfileData)
+  const [profileIsLockedPreview, setProfileIsLockedPreview] = useState<boolean>(false)
   const profileFetchedRef = useRef<string | null>(companyProfileData ? stockData.ticker : null)
 
   // ── NGUỒN GIÁ & NẾN THỐNG NHẤT (SINGLE SOURCE OF TRUTH) ──
@@ -666,26 +675,30 @@ export function StockDetailView({
 
   useEffect(() => {
     setLazyProfileData(companyProfileData)
+    setProfileIsLockedPreview(false)
     profileFetchedRef.current = companyProfileData ? stockData.ticker : null
   }, [companyProfileData, stockData.ticker])
 
   useEffect(() => {
     const needsProfile = activeTab === 'overview' || activeTab === 'dividends' || activeTab === 'profile'
-    if (!needsProfile || lazyProfileData || profileFetchedRef.current === stockData.ticker) return
+    const shouldUpgradeAfterLogin = Boolean(effectiveIsLoggedIn && profileIsLockedPreview)
+    if (!needsProfile) return
+    if (!shouldUpgradeAfterLogin && (lazyProfileData || profileFetchedRef.current === stockData.ticker)) return
     profileFetchedRef.current = stockData.ticker
-    let cancelled = false
-    fetch(`/api/stock/${encodeURIComponent(stockData.ticker)}/profile`)
+    const controller = new AbortController()
+    fetch(`/api/stock/${encodeURIComponent(stockData.ticker)}/profile`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
-        if (!cancelled && json?.data) {
+        if (!controller.signal.aborted && json?.data) {
           setLazyProfileData(json.data)
+          setProfileIsLockedPreview(Boolean(json.isLockedPreview))
         }
       })
       .catch(() => {})
     return () => {
-      cancelled = true
+      controller.abort()
     }
-  }, [activeTab, lazyProfileData, stockData.ticker])
+  }, [activeTab, lazyProfileData, stockData.ticker, effectiveIsLoggedIn, profileIsLockedPreview])
 
   const effectiveProfileData = companyProfileData || lazyProfileData
   const [expandedSvgChart, setExpandedSvgChart] = useState<'price' | 'revenue' | 'throughput' | null>(null)
@@ -1444,7 +1457,9 @@ export function StockDetailView({
         shortLabel: 'ĐHĐCĐ',
         icon: Vote,
         iconColor: 'text-purple-400',
-        badge: (agmData?.hasReport || availableAgmTickers?.includes(ticker)) ? '2026' : undefined,
+        badge: (agmData?.hasReport || availableAgmTickers?.includes(ticker))
+          ? String(agmData?.year ?? 2026)
+          : undefined,
       },
       {
         id: 'bctc' as StockDetailTab,
@@ -1730,7 +1745,7 @@ export function StockDetailView({
               </span>
               {[
                 { id: 'overview-chart', label: 'Đồ thị & Sổ lệnh' },
-                ...(nowcastSignal || redFlagScan || smartMoneyRadar
+                ...(nowcastSignal || commodityExposure || redFlagScan || smartMoneyRadar
                   ? [{ id: 'overview-signals', label: 'Tín hiệu & Rủi ro' }]
                   : []),
                 { id: 'overview-financials', label: 'Tài chính nhanh' },
@@ -1807,12 +1822,18 @@ export function StockDetailView({
             </div>
           </div>
 
-          {/* HÀNG 1B: TÍN HIỆU THÔNG MINH & SỨC KHỎE NHANH (NOWCAST THỰC ĐỊA + 6 CỜ RỦI RO + RADAR DÒNG TIỀN) */}
-          {(nowcastSignal || redFlagScan || smartMoneyRadar) && (
+          {/* HÀNG 1B: TÍN HIỆU THÔNG MINH & SỨC KHỎE NHANH (NOWCAST THỰC ĐỊA + HÀNG HÓA TÁC ĐỘNG + 6 CỜ RỦI RO + RADAR DÒNG TIỀN) */}
+          {(nowcastSignal || commodityExposure || redFlagScan || smartMoneyRadar) && (
             <div id="overview-signals" className="scroll-mt-28 space-y-2.5">
               {nowcastSignal && (
                 <StockNowcastCard
                   signal={nowcastSignal}
+                  companyName={company.name}
+                />
+              )}
+              {commodityExposure && (
+                <StockCommoditiesCard
+                  exposure={commodityExposure}
                   companyName={company.name}
                 />
               )}
@@ -2683,6 +2704,8 @@ export function StockDetailView({
               }
               currentPrice={currentPrice ?? undefined}
               companyProfileData={effectiveProfileData}
+              sharedCandles={unifiedCandles}
+              skipProfileSelfFetch={true}
             />
           </AuthGate>
         </div>
@@ -3171,27 +3194,38 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('agm') && (
         <div className={cn("animate-in fade-in-50 duration-200", activeTab !== 'agm' && "hidden")}>
-          <AuthGate
-            isLoggedIn={effectiveIsLoggedIn}
-            requiredTier="member"
-            variant="blur"
-            blurHeight={360}
-            title="Đăng nhập để xem Toàn Bộ Nghị Quyết ĐHĐCĐ & Kế Hoạch 2026"
-            subtitle="Đăng nhập tài khoản miễn phí để tra cứu toàn bộ nội dung nghị quyết ĐHĐCĐ chi tiết, kế hoạch cổ tức, thù lao HĐQT và bóc tách tỷ lệ trích ngoài cổ đông."
-            features={[
-              'Toàn bộ các tờ trình, nghị quyết và tỷ lệ biểu quyết ĐHĐCĐ chi tiết',
-              'Kế hoạch chia cổ tức tiền mặt & cổ phiếu năm 2026',
-              'Bóc tách chi tiết tỷ lệ trích quỹ khen thưởng phúc lợi & thưởng ban điều hành',
-            ]}
-            ctaText="Đăng nhập để xem ĐHĐCĐ chi tiết"
-          >
+          {Boolean(agmData?.hasReport || availableAgmTickers?.includes(ticker)) ? (
+            <AuthGate
+              isLoggedIn={effectiveIsLoggedIn}
+              requiredTier="member"
+              variant="blur"
+              blurHeight={360}
+              title="Đăng nhập để xem Toàn Bộ Nghị Quyết ĐHĐCĐ & Kế Hoạch 2026"
+              subtitle="Đăng nhập tài khoản miễn phí để tra cứu toàn bộ nội dung nghị quyết ĐHĐCĐ chi tiết, kế hoạch cổ tức, thù lao HĐQT và bóc tách tỷ lệ trích ngoài cổ đông."
+              features={[
+                'Toàn bộ các tờ trình, nghị quyết và tỷ lệ biểu quyết ĐHĐCĐ chi tiết',
+                'Kế hoạch chia cổ tức tiền mặt & cổ phiếu năm 2026',
+                'Bóc tách chi tiết tỷ lệ trích quỹ khen thưởng phúc lợi & thưởng ban điều hành',
+              ]}
+              ctaText="Đăng nhập để xem ĐHĐCĐ chi tiết"
+            >
+              <StockAgmReportView
+                agmData={agmData}
+                ticker={ticker}
+                companyName={company.name}
+                availableTickers={availableAgmTickers}
+                onNavigateTab={(tab) => handleTabChange(tab, { scrollToTop: true })}
+              />
+            </AuthGate>
+          ) : (
             <StockAgmReportView
               agmData={agmData}
               ticker={ticker}
               companyName={company.name}
               availableTickers={availableAgmTickers}
+              onNavigateTab={(tab) => handleTabChange(tab, { scrollToTop: true })}
             />
-          </AuthGate>
+          )}
         </div>
       )}
 
@@ -3200,59 +3234,93 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {(mountedTabs.has('bctc') || mountedTabs.has('bctc-q4') || mountedTabs.has('bctc-q3') || mountedTabs.has('bctc-ban-nien')) && (
         <div className={cn("animate-in fade-in-50 duration-200", (activeTab !== 'bctc' && activeTab !== 'bctc-q4' && activeTab !== 'bctc-q3' && activeTab !== 'bctc-ban-nien') && "hidden")}>
-          <AuthGate
-            isLoggedIn={effectiveIsLoggedIn}
-            requiredTier="member"
-            variant="blur"
-            blurHeight={340}
-            title="Đăng nhập để xem BCTC Đầy Đủ & Chi Tiết"
-            subtitle="Đăng nhập tài khoản miễn phí để tra cứu chi tiết từng khoản mục nợ vay, dự án dở dang, người mua trả tiền trước không cần đọc PDF."
-            features={[
-              'Chi tiết danh mục hàng tồn kho, dự án xây dựng dở dang và trích lập dự phòng',
-              'Bóc tách người mua trả tiền trước và nợ phải trả theo từng ngân hàng/đối tác',
-              'Đầy đủ dữ liệu Hợp nhất & Công ty mẹ',
-            ]}
-            ctaText="Đăng nhập để xem BCTC đầy đủ và chi tiết"
-          >
+          {Boolean(
+            hasBctc2026 ||
+            hasBctcQ4 ||
+            hasBctcQ3 ||
+            hasBctcBanNien ||
+            hasBctc2025 ||
+            bctcDataHopNhat?.hasReport ||
+            bctcDataCongTyMe?.hasReport ||
+            availableBctcTickers?.includes(ticker)
+          ) ? (
+            <AuthGate
+              isLoggedIn={effectiveIsLoggedIn}
+              requiredTier="member"
+              variant="blur"
+              blurHeight={340}
+              title="Đăng nhập để xem BCTC Đầy Đủ & Chi Tiết"
+              subtitle="Đăng nhập tài khoản miễn phí để tra cứu chi tiết từng khoản mục nợ vay, dự án dở dang, người mua trả tiền trước không cần đọc PDF."
+              features={[
+                'Chi tiết danh mục hàng tồn kho, dự án xây dựng dở dang và trích lập dự phòng',
+                'Bóc tách người mua trả tiền trước và nợ phải trả theo từng ngân hàng/đối tác',
+                'Đầy đủ dữ liệu Hợp nhất & Công ty mẹ',
+              ]}
+              ctaText="Đăng nhập để xem BCTC đầy đủ và chi tiết"
+            >
+              <StockBctcReportView
+                ticker={ticker}
+                companyName={company.name}
+                availableTickers={availableBctcTickers}
+                bctcDocuments={bctcDocuments}
+                targetPeriod={requestedBctcPeriod || (hasBctc2026 ? 'BCTC_2026' : (hasBctcQ4 ? 'Quy_4_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026')))))}
+                bctcDataHopNhat={bctcDataHopNhat}
+                bctcDataCongTyMe={bctcDataCongTyMe}
+                onNavigateTab={(tab) => handleTabChange(tab, { scrollToTop: true })}
+              />
+            </AuthGate>
+          ) : (
             <StockBctcReportView
-            ticker={ticker}
-            companyName={company.name}
-            availableTickers={availableBctcTickers}
-            bctcDocuments={bctcDocuments}
-            targetPeriod={requestedBctcPeriod || (hasBctc2026 ? 'BCTC_2026' : (hasBctcQ4 ? 'Quy_4_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_4_2026')))))}
-            bctcDataHopNhat={bctcDataHopNhat}
-            bctcDataCongTyMe={bctcDataCongTyMe}
-          />
-          </AuthGate>
+              ticker={ticker}
+              companyName={company.name}
+              availableTickers={availableBctcTickers}
+              bctcDocuments={bctcDocuments}
+              targetPeriod={requestedBctcPeriod || 'Quy_3_2026'}
+              bctcDataHopNhat={bctcDataHopNhat}
+              bctcDataCongTyMe={bctcDataCongTyMe}
+              onNavigateTab={(tab) => handleTabChange(tab, { scrollToTop: true })}
+            />
+          )}
         </div>
       )}
 
       {/* ══════════════════════════════════════════════════════════ */}
-      {/* TAB: BÁO CÁO THƯỜNG NIÊN (BCTN 2025)                      */}
+      {/* TAB: BÁO CÁO THƯỜNG NIÊN (BCTN)                           */}
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('bctn') && (
         <div className={cn("animate-in fade-in-50 duration-200", activeTab !== 'bctn' && "hidden")}>
-          <AuthGate
-            isLoggedIn={effectiveIsLoggedIn}
-            requiredTier="member"
-            variant="blur"
-            blurHeight={360}
-            title="Đăng nhập để xem Báo Cáo Thường Niên 2025"
-            subtitle="Đăng nhập tài khoản miễn phí để tra cứu toàn bộ nội dung Báo Cáo Thường Niên bóc tách chi tiết từng mục hoạt động, kế hoạch kinh doanh, quản trị và chiến lược ESG."
-            features={[
-              'Toàn bộ các chương mục bóc tách thông minh từ Báo Cáo Thường Niên 2025 gốc',
-              'Bảng số liệu chi tiết về năng lực sản xuất, dự án đầu tư và kế hoạch tương lai',
-              'Đầy đủ thông tin cơ cấu quản trị, thù lao ban lãnh đạo và báo cáo phát triển bền vững ESG',
-            ]}
-            ctaText="Đăng nhập để xem Báo Cáo Thường Niên"
-          >
+          {Boolean(bctnData?.hasReport || availableBctnTickers?.includes(ticker)) ? (
+            <AuthGate
+              isLoggedIn={effectiveIsLoggedIn}
+              requiredTier="member"
+              variant="blur"
+              blurHeight={360}
+              title={`Đăng nhập để xem Báo Cáo Thường Niên${bctnData?.year ? ` ${bctnData.year}` : ''}`}
+              subtitle="Đăng nhập tài khoản miễn phí để tra cứu toàn bộ nội dung Báo Cáo Thường Niên bóc tách chi tiết từng mục hoạt động, kế hoạch kinh doanh, quản trị và chiến lược ESG."
+              features={[
+                'Toàn bộ các chương mục bóc tách thông minh từ Báo Cáo Thường Niên gốc',
+                'Bảng số liệu chi tiết về năng lực sản xuất, dự án đầu tư và kế hoạch tương lai',
+                'Đầy đủ thông tin cơ cấu quản trị, thù lao ban lãnh đạo và báo cáo phát triển bền vững ESG',
+              ]}
+              ctaText="Đăng nhập để xem Báo Cáo Thường Niên"
+            >
+              <StockBctnReportView
+                bctnData={bctnData}
+                ticker={ticker}
+                companyName={company.name}
+                availableTickers={availableBctnTickers}
+                onNavigateTab={(tab) => handleTabChange(tab, { scrollToTop: true })}
+              />
+            </AuthGate>
+          ) : (
             <StockBctnReportView
               bctnData={bctnData}
               ticker={ticker}
               companyName={company.name}
               availableTickers={availableBctnTickers}
+              onNavigateTab={(tab) => handleTabChange(tab, { scrollToTop: true })}
             />
-          </AuthGate>
+          )}
         </div>
       )}
 

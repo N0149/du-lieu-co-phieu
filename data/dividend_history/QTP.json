@@ -2,6 +2,14 @@
   "symbol": "QTP",
   "events": [
     {
+      "date": "2013-06-20",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 500 VND"
+      ]
+    },
+    {
       "date": "2020-11-17",
       "cashVnd": 200,
       "stockPct": null,
@@ -15,6 +23,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2022-03-18",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 800 VND"
       ]
     },
     {
@@ -95,6 +111,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 7%"
       ]
     }
   ]

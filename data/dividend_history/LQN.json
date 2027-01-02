@@ -2,6 +2,22 @@
   "symbol": "LQN",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 400 VND"
+      ]
+    },
+    {
+      "date": "2015-12-16",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 300 VND"
+      ]
+    },
+    {
       "date": "2017-04-12",
       "cashVnd": 500,
       "stockPct": null,

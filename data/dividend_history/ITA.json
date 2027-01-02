@@ -2,12 +2,92 @@
   "symbol": "ITA",
   "events": [
     {
+      "date": "2007-03-02",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2008-01-30",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2008-01-30",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2008-10-01",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2008-10-01",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2009-05-20",
+      "cashVnd": null,
+      "stockPct": 14,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 14.0%"
+      ]
+    },
+    {
+      "date": "2009-05-20",
+      "cashVnd": null,
+      "stockPct": 36,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 36.0%"
+      ]
+    },
+    {
+      "date": "2010-06-09",
+      "cashVnd": null,
+      "stockPct": 35,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 35.0%"
+      ]
+    },
+    {
+      "date": "2010-06-09",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
       "date": "2012-04-09",
       "cashVnd": null,
       "stockPct": null,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 20%",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2012-04-27",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 30.0%"
       ]
     },
     {

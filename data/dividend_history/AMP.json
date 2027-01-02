@@ -2,6 +2,14 @@
   "symbol": "AMP",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 900 VND"
+      ]
+    },
+    {
       "date": "2017-08-08",
       "cashVnd": 1000,
       "stockPct": null,

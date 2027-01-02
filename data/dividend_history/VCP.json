@@ -2,6 +2,46 @@
   "symbol": "VCP",
   "events": [
     {
+      "date": "2014-08-06",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2013 - 900 VND"
+      ]
+    },
+    {
+      "date": "2014-12-29",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2015-05-28",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2014 - 1,300 VND"
+      ]
+    },
+    {
+      "date": "2015-10-07",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-10-28",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 1,300 VND"
+      ]
+    },
+    {
       "date": "2017-11-21",
       "cashVnd": 1500,
       "stockPct": null,

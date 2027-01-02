@@ -2,6 +2,38 @@
   "symbol": "CBS",
   "events": [
     {
+      "date": "2011-11-01",
+      "cashVnd": null,
+      "stockPct": 320,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 320.0%"
+      ]
+    },
+    {
+      "date": "2016-12-21",
+      "cashVnd": null,
+      "stockPct": 28,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 28.0%"
+      ]
+    },
+    {
+      "date": "2016-12-21",
+      "cashVnd": null,
+      "stockPct": 12,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 12.0%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 600 VND"
+      ]
+    },
+    {
       "date": "2017-12-07",
       "cashVnd": 1200,
       "stockPct": 40,

@@ -2,6 +2,30 @@
   "symbol": "CMD",
   "events": [
     {
+      "date": "2009-01-31",
+      "cashVnd": null,
+      "stockPct": 12.5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 12.5%"
+      ]
+    },
+    {
+      "date": "2019-01-22",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2018 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2019-06-19",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2019-11-28",
       "cashVnd": 1500,
       "stockPct": null,

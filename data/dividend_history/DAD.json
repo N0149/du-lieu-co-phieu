@@ -2,6 +2,14 @@
   "symbol": "DAD",
   "events": [
     {
+      "date": "2010-02-24",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2009 - 800 VND"
+      ]
+    },
+    {
       "date": "2010-09-07",
       "cashVnd": 700,
       "stockPct": null,
@@ -10,11 +18,67 @@
       ]
     },
     {
+      "date": "2011-02-09",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 800 VND"
+      ]
+    },
+    {
+      "date": "2011-10-05",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 700 VND"
+      ]
+    },
+    {
+      "date": "2011-12-20",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 800 VND"
+      ]
+    },
+    {
+      "date": "2012-10-08",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 900 VND"
+      ]
+    },
+    {
+      "date": "2012-12-05",
+      "cashVnd": 100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2011 - 100 VND"
+      ]
+    },
+    {
+      "date": "2012-12-05",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2012 - 700 VND"
+      ]
+    },
+    {
       "date": "2013-12-04",
       "cashVnd": 1700,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 17%"
+      ]
+    },
+    {
+      "date": "2014-12-26",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,500 VND"
       ]
     },
     {
@@ -63,6 +127,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2022-03-02",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,500 VND"
       ]
     },
     {

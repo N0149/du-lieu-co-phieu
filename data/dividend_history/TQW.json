@@ -2,6 +2,14 @@
   "symbol": "TQW",
   "events": [
     {
+      "date": "2019-08-01",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 200 VND"
+      ]
+    },
+    {
       "date": "2020-09-08",
       "cashVnd": 220.00000000000003,
       "stockPct": null,

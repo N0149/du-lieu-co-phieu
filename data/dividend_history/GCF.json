@@ -2,6 +2,30 @@
   "symbol": "GCF",
   "events": [
     {
+      "date": "2020-12-31",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 200 VND"
+      ]
+    },
+    {
+      "date": "2020-12-31",
+      "cashVnd": null,
+      "stockPct": 17.4,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 17.4%"
+      ]
+    },
+    {
+      "date": "2020-12-31",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 200 VND"
+      ]
+    },
+    {
       "date": "2022-12-21",
       "cashVnd": null,
       "stockPct": 18,

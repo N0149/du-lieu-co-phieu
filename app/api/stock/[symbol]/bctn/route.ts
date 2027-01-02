@@ -39,6 +39,19 @@ export async function GET(
 
     const bctnData = await getBctnReportAsync(ticker, year)
 
+    // Không trừ oan hạn mức tài liệu (quota) và không khóa preview nếu mã chưa có Báo Cáo Thường Niên
+    if (!bctnData || !bctnData.hasReport) {
+      const availableTickers = getAvailableBctnTickers()
+      return NextResponse.json(
+        {
+          bctnData: null,
+          availableTickers,
+          isLockedPreview: false,
+        },
+        { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
+      )
+    }
+
     if (!authUser) {
       return NextResponse.json(
         {

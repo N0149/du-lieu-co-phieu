@@ -2,6 +2,30 @@
   "symbol": "TDF",
   "events": [
     {
+      "date": "2017-01-24",
+      "cashVnd": null,
+      "stockPct": 15.8,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.8%"
+      ]
+    },
+    {
+      "date": "2017-12-29",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2020-08-31",
       "cashVnd": 2000,
       "stockPct": null,

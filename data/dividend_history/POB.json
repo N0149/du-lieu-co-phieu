@@ -2,6 +2,14 @@
   "symbol": "POB",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 116,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 116 VND"
+      ]
+    },
+    {
       "date": "2019-06-04",
       "cashVnd": 180,
       "stockPct": null,

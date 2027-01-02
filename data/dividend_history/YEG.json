@@ -2,6 +2,70 @@
   "symbol": "YEG",
   "events": [
     {
+      "date": "2010-12-02",
+      "cashVnd": null,
+      "stockPct": 473.28,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 473.3%"
+      ]
+    },
+    {
+      "date": "2013-11-18",
+      "cashVnd": null,
+      "stockPct": 46.77,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 46.8%"
+      ]
+    },
+    {
+      "date": "2014-04-08",
+      "cashVnd": null,
+      "stockPct": 44.44,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 44.4%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": null,
+      "stockPct": 2.67,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 2.7%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": null,
+      "stockPct": 51.14,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 51.1%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 410,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 410 VND"
+      ]
+    },
+    {
+      "date": "2017-11-30",
+      "cashVnd": null,
+      "stockPct": 3.97,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 4.0%"
+      ]
+    },
+    {
+      "date": "2018-04-20",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
       "date": "2023-12-13",
       "cashVnd": null,
       "stockPct": 72.2,

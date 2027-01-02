@@ -2,11 +2,35 @@
   "symbol": "HT1",
   "events": [
     {
+      "date": "2008-05-05",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2009-05-05",
+      "cashVnd": 550,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 550 VND"
+      ]
+    },
+    {
       "date": "2010-04-12",
       "cashVnd": 1000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2011-09-27",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 500 VND"
       ]
     },
     {
@@ -23,6 +47,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2018-10-10",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,500 VND"
       ]
     },
     {

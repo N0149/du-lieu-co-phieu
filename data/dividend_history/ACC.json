@@ -26,6 +26,22 @@
       ]
     },
     {
+      "date": "2011-07-13",
+      "cashVnd": 3500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 3,500 VND"
+      ]
+    },
+    {
+      "date": "2012-05-17",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 4,000 VND"
+      ]
+    },
+    {
       "date": "2013-06-06",
       "cashVnd": 4000,
       "stockPct": null,

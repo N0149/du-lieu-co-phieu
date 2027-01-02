@@ -2,6 +2,22 @@
   "symbol": "VPI",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2017-07-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 600 VND"
+      ]
+    },
+    {
       "date": "2017-12-20",
       "cashVnd": 1100,
       "stockPct": null,
@@ -59,6 +75,14 @@
     },
     {
       "date": "2026-09-06",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Cổ tức bằng Cổ phiếu, tỷ lệ 10:1"
+      ]
+    },
+    {
+      "date": "2026-11-09",
       "cashVnd": null,
       "stockPct": 10,
       "texts": [

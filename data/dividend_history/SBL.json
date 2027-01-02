@@ -2,6 +2,62 @@
   "symbol": "SBL",
   "events": [
     {
+      "date": "2010-04-27",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2011-01-28",
+      "cashVnd": null,
+      "stockPct": 60,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 60.0%"
+      ]
+    },
+    {
+      "date": "2011-08-31",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2015-06-18",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 3500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 3,500 VND"
+      ]
+    },
+    {
+      "date": "2016-07-13",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
       "date": "2017-02-22",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "SHN",
   "events": [
     {
+      "date": "2009-06-11",
+      "cashVnd": null,
+      "stockPct": 9,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 9.0%"
+      ]
+    },
+    {
       "date": "2010-07-04",
       "cashVnd": 1000,
       "stockPct": null,

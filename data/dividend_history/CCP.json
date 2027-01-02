@@ -2,6 +2,30 @@
   "symbol": "CCP",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 700 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 800 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 900 VND"
+      ]
+    },
+    {
       "date": "2017-05-24",
       "cashVnd": 900,
       "stockPct": null,

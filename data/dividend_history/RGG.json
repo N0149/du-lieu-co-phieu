@@ -2,6 +2,14 @@
   "symbol": "RGG",
   "events": [
     {
+      "date": "2025-09-04",
+      "cashVnd": 1170,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2024 - 1,170 VND"
+      ]
+    },
+    {
       "date": "2026-06-18",
       "cashVnd": null,
       "stockPct": 10,

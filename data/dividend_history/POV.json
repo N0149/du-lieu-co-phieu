@@ -2,6 +2,14 @@
   "symbol": "POV",
   "events": [
     {
+      "date": "2012-05-10",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,800 VND"
+      ]
+    },
+    {
       "date": "2013-05-09",
       "cashVnd": 900,
       "stockPct": null,

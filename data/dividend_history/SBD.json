@@ -2,6 +2,38 @@
   "symbol": "SBD",
   "events": [
     {
+      "date": "2009-07-18",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 1100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,100 VND"
+      ]
+    },
+    {
+      "date": "2015-06-30",
+      "cashVnd": null,
+      "stockPct": 3.6,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 3.6%"
+      ]
+    },
+    {
+      "date": "2017-01-20",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2017-05-14",
       "cashVnd": 500,
       "stockPct": null,

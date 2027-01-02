@@ -2,6 +2,78 @@
   "symbol": "HNI",
   "events": [
     {
+      "date": "2008-01-04",
+      "cashVnd": null,
+      "stockPct": 34.622,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 34.6%"
+      ]
+    },
+    {
+      "date": "2012-10-25",
+      "cashVnd": null,
+      "stockPct": 42.16,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 42.2%"
+      ]
+    },
+    {
+      "date": "2013-10-11",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2015-08-18",
+      "cashVnd": null,
+      "stockPct": 50.1,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.1%"
+      ]
+    },
+    {
+      "date": "2015-11-12",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2015-12-11",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-09",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2017-03-15",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2017-10-04",
+      "cashVnd": null,
+      "stockPct": 26.387,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 26.4%"
+      ]
+    },
+    {
       "date": "2018-01-15",
       "cashVnd": 2000,
       "stockPct": null,

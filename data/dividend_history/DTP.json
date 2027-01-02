@@ -2,6 +2,14 @@
   "symbol": "DTP",
   "events": [
     {
+      "date": "2019-06-28",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 500 VND"
+      ]
+    },
+    {
       "date": "2020-09-22",
       "cashVnd": 300,
       "stockPct": null,

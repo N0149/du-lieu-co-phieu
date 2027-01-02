@@ -2,6 +2,22 @@
   "symbol": "APL",
   "events": [
     {
+      "date": "2012-10-10",
+      "cashVnd": null,
+      "stockPct": 172.727,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 172.7%"
+      ]
+    },
+    {
+      "date": "2016-02-19",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 100.0%"
+      ]
+    },
+    {
       "date": "2017-04-11",
       "cashVnd": 1200,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "VIB",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 900 VND"
+      ]
+    },
+    {
       "date": "2015-12-10",
       "cashVnd": null,
       "stockPct": 14.000000000000002,
@@ -10,11 +18,35 @@
       ]
     },
     {
+      "date": "2015-12-31",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 850,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 850 VND"
+      ]
+    },
+    {
       "date": "2016-10-23",
       "cashVnd": null,
       "stockPct": 16.5,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 1000:165"
+      ]
+    },
+    {
+      "date": "2016-10-31",
+      "cashVnd": null,
+      "stockPct": 16.5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 16.5%"
       ]
     },
     {

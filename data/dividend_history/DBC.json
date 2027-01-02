@@ -2,6 +2,14 @@
   "symbol": "DBC",
   "events": [
     {
+      "date": "2008-11-06",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2009-10-25",
       "cashVnd": 1000,
       "stockPct": null,
@@ -23,6 +31,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2011-12-16",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-12-05",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,500 VND"
       ]
     },
     {

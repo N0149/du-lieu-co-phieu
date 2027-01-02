@@ -2,6 +2,46 @@
   "symbol": "BVS",
   "events": [
     {
+      "date": "2007-03-02",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2007-09-06",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2008-01-21",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2008-05-13",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2007 - 500 VND"
+      ]
+    },
+    {
+      "date": "2009-11-18",
+      "cashVnd": null,
+      "stockPct": 60,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 60.0%"
+      ]
+    },
+    {
       "date": "2018-07-12",
       "cashVnd": 700,
       "stockPct": null,

@@ -2,6 +2,30 @@
   "symbol": "BSP",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2017-06-13",
       "cashVnd": 2500,
       "stockPct": null,

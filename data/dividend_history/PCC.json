@@ -2,6 +2,30 @@
   "symbol": "PCC",
   "events": [
     {
+      "date": "2007-05-14",
+      "cashVnd": null,
+      "stockPct": 80,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 80.0%"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2018-04-04",
       "cashVnd": 1000,
       "stockPct": null,

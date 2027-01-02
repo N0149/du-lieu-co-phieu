@@ -2,6 +2,22 @@
   "symbol": "HHB",
   "events": [
     {
+      "date": "2023-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "cashVnd": 950,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2024 - 950 VND"
+      ]
+    },
+    {
       "date": "2026-05-24",
       "cashVnd": 1200,
       "stockPct": null,

@@ -2,6 +2,22 @@
   "symbol": "NQN",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 325,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 325 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 420,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 420 VND"
+      ]
+    },
+    {
       "date": "2018-12-16",
       "cashVnd": 412,
       "stockPct": null,

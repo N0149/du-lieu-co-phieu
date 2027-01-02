@@ -2,6 +2,22 @@
   "symbol": "L14",
   "events": [
     {
+      "date": "2011-08-08",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 700 VND"
+      ]
+    },
+    {
+      "date": "2012-05-10",
+      "cashVnd": 880,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 880 VND"
+      ]
+    },
+    {
       "date": "2013-06-16",
       "cashVnd": 900,
       "stockPct": null,

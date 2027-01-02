@@ -2,6 +2,38 @@
   "symbol": "PBT",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 508,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 508 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 599,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 599 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 657,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 657 VND"
+      ]
+    },
+    {
+      "date": "2018-09-06",
+      "cashVnd": 283,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T đầu năm 2018 - 283 VND"
+      ]
+    },
+    {
       "date": "2019-06-26",
       "cashVnd": 483,
       "stockPct": null,

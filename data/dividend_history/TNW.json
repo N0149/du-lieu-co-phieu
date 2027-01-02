@@ -2,11 +2,43 @@
   "symbol": "TNW",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 601,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 601 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 725,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 725 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 682,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 682 VND"
+      ]
+    },
+    {
       "date": "2017-09-25",
       "cashVnd": 600,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 6%"
+      ]
+    },
+    {
+      "date": "2018-10-11",
+      "cashVnd": 650,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 650 VND"
       ]
     },
     {

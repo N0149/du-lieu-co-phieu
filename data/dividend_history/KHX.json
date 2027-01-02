@@ -2,6 +2,62 @@
   "symbol": "KHX",
   "events": [
     {
+      "date": "2018-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 600 VND"
+      ]
+    },
+    {
+      "date": "2019-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2020-12-31",
+      "cashVnd": 930,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 930 VND"
+      ]
+    },
+    {
+      "date": "2021-12-31",
+      "cashVnd": 480,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2021 - 480 VND"
+      ]
+    },
+    {
+      "date": "2022-12-31",
+      "cashVnd": 775,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2022 - 775 VND"
+      ]
+    },
+    {
+      "date": "2023-12-31",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 700 VND"
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "cashVnd": 750,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2024 - 750 VND"
+      ]
+    },
+    {
       "date": "2026-05-20",
       "cashVnd": 780,
       "stockPct": null,

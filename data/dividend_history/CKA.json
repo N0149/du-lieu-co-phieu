@@ -2,6 +2,30 @@
   "symbol": "CKA",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2018-08-30",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2019-05-12",
       "cashVnd": 2000,
       "stockPct": null,

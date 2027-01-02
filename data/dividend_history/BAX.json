@@ -2,6 +2,14 @@
   "symbol": "BAX",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 2200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,200 VND"
+      ]
+    },
+    {
       "date": "2017-03-14",
       "cashVnd": 1900,
       "stockPct": null,

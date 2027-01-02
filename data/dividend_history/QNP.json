@@ -2,6 +2,46 @@
   "symbol": "QNP",
   "events": [
     {
+      "date": "2017-09-19",
+      "cashVnd": 1062,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,062 VND"
+      ]
+    },
+    {
+      "date": "2018-05-21",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,600 VND"
+      ]
+    },
+    {
+      "date": "2018-09-13",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 800 VND"
+      ]
+    },
+    {
+      "date": "2019-04-24",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2018 - 800 VND"
+      ]
+    },
+    {
+      "date": "2020-12-09",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 1,600 VND"
+      ]
+    },
+    {
       "date": "2024-06-10",
       "cashVnd": 1200,
       "stockPct": null,

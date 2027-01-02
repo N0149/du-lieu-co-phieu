@@ -2,6 +2,30 @@
   "symbol": "HD8",
   "events": [
     {
+      "date": "2014-06-30",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 100.0%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 2200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,200 VND"
+      ]
+    },
+    {
       "date": "2019-09-12",
       "cashVnd": 1000,
       "stockPct": null,

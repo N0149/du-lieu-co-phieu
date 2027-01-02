@@ -62,6 +62,33 @@ export async function GET(
       getBctcReportAsync(ticker, 'CongTyMe', period, true, { includeNotes }),
     ])
 
+    const hasAnyReport = Boolean(bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport)
+
+    // Không trừ oan hạn mức tài liệu (quota) và không khóa preview nếu kỳ/mã này chưa có BCTC số hóa
+    if (!hasAnyReport) {
+      if (notesOnly) {
+        return NextResponse.json(
+          { bctcDataHopNhat: null, bctcDataCongTyMe: null },
+          { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
+        )
+      }
+      const availablePeriods = getAvailableBctcPeriods(ticker)
+      const websiteMeta = getCompanyWebsiteMeta(ticker)
+      const bctcDocuments = getCompanyBctcDocuments(ticker, websiteMeta?.website)
+      const availableTickers = getAvailableBctcTickers()
+      return NextResponse.json(
+        {
+          bctcDataHopNhat: null,
+          bctcDataCongTyMe: null,
+          availableTickers,
+          availablePeriods,
+          bctcDocuments,
+          isLockedPreview: false,
+        },
+        { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
+      )
+    }
+
     // Bảo vệ tầng Server: khách chưa đăng nhập chỉ nhận mục lục & xem trước rút gọn, không trả toàn văn & danh sách toàn bộ mã
     if (!authUser) {
       if (notesOnly) {

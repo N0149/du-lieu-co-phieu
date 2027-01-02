@@ -2,6 +2,30 @@
   "symbol": "DP1",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 800 VND"
+      ]
+    },
+    {
+      "date": "2017-12-28",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 800 VND"
+      ]
+    },
+    {
+      "date": "2018-06-11",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 400 VND"
+      ]
+    },
+    {
       "date": "2019-07-29",
       "cashVnd": 1500,
       "stockPct": null,

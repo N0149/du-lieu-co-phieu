@@ -2,6 +2,30 @@
   "symbol": "SHE",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2018-05-18",
+      "cashVnd": null,
+      "stockPct": 4,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 4.0%"
+      ]
+    },
+    {
+      "date": "2018-05-18",
+      "cashVnd": null,
+      "stockPct": 46,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 46.0%"
+      ]
+    },
+    {
       "date": "2019-02-24",
       "cashVnd": 1000,
       "stockPct": null,

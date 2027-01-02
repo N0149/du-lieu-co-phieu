@@ -2,6 +2,14 @@
   "symbol": "HHP",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 1111,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,111 VND"
+      ]
+    },
+    {
       "date": "2019-08-06",
       "cashVnd": null,
       "stockPct": 15,

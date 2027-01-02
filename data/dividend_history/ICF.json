@@ -2,6 +2,14 @@
   "symbol": "ICF",
   "events": [
     {
+      "date": "2008-05-28",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,400 VND"
+      ]
+    },
+    {
       "date": "2009-06-28",
       "cashVnd": 1000,
       "stockPct": null,

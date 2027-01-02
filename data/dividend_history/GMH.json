@@ -2,6 +2,30 @@
   "symbol": "GMH",
   "events": [
     {
+      "date": "2015-07-21",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2020-09-30",
+      "cashVnd": null,
+      "stockPct": 64.4,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 64.4%"
+      ]
+    },
+    {
+      "date": "2022-03-24",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2022-05-09",
       "cashVnd": 600,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "TCW",
   "events": [
     {
+      "date": "2015-01-20",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
       "date": "2017-07-03",
       "cashVnd": 1800,
       "stockPct": null,

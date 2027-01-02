@@ -2,6 +2,22 @@
   "symbol": "VTI",
   "events": [
     {
+      "date": "2011-04-13",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,300 VND"
+      ]
+    },
+    {
+      "date": "2012-06-13",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,300 VND"
+      ]
+    },
+    {
       "date": "2013-06-03",
       "cashVnd": 1200,
       "stockPct": null,

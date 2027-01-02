@@ -2,6 +2,22 @@
   "symbol": "KLB",
   "events": [
     {
+      "date": "2006-12-31",
+      "cashVnd": null,
+      "stockPct": 16,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 16.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 400 VND"
+      ]
+    },
+    {
       "date": "2018-09-13",
       "cashVnd": null,
       "stockPct": 8,

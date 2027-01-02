@@ -2,11 +2,35 @@
   "symbol": "CCV",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 930,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 930 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1042,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,042 VND"
+      ]
+    },
+    {
       "date": "2017-05-25",
       "cashVnd": 869.9999999999999,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8.7%"
+      ]
+    },
+    {
+      "date": "2018-05-22",
+      "cashVnd": 1976,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,976 VND"
       ]
     },
     {

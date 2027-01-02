@@ -2,6 +2,22 @@
   "symbol": "NVL",
   "events": [
     {
+      "date": "2009-05-31",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2016-08-31",
+      "cashVnd": null,
+      "stockPct": 11.064,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 11.1%"
+      ]
+    },
+    {
       "date": "2018-03-26",
       "cashVnd": null,
       "stockPct": 31,

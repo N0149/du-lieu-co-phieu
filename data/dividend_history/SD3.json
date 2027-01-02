@@ -2,6 +2,14 @@
   "symbol": "SD3",
   "events": [
     {
+      "date": "2007-12-12",
+      "cashVnd": null,
+      "stockPct": 13,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 13.0%"
+      ]
+    },
+    {
       "date": "2008-06-17",
       "cashVnd": 600,
       "stockPct": null,

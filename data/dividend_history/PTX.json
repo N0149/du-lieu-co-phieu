@@ -2,6 +2,22 @@
   "symbol": "PTX",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2018-07-20",
+      "cashVnd": null,
+      "stockPct": 13,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 13.0%"
+      ]
+    },
+    {
       "date": "2019-06-18",
       "cashVnd": 1300,
       "stockPct": null,

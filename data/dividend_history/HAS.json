@@ -2,6 +2,118 @@
   "symbol": "HAS",
   "events": [
     {
+      "date": "2003-01-08",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2002 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2003-01-08",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2002 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2004-02-25",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2003 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2004-12-23",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2004 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2005-03-07",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2004 - 300 VND"
+      ]
+    },
+    {
+      "date": "2006-02-15",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2005 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2006-07-25",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2006-07-25",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2006 - 800 VND"
+      ]
+    },
+    {
+      "date": "2007-03-02",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 700 VND"
+      ]
+    },
+    {
+      "date": "2007-09-14",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2007-12-17",
+      "cashVnd": null,
+      "stockPct": 33.33,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 33.3%"
+      ]
+    },
+    {
+      "date": "2007-12-17",
+      "cashVnd": null,
+      "stockPct": 33.33,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 33.3%"
+      ]
+    },
+    {
+      "date": "2008-03-19",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2009-03-18",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2009-07-14",
       "cashVnd": 600,
       "stockPct": null,
@@ -15,6 +127,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 4%"
+      ]
+    },
+    {
+      "date": "2011-04-07",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 500 VND"
       ]
     },
     {

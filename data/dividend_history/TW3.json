@@ -2,6 +2,14 @@
   "symbol": "TW3",
   "events": [
     {
+      "date": "2015-04-13",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 800 VND"
+      ]
+    },
+    {
       "date": "2017-05-29",
       "cashVnd": 900,
       "stockPct": null,

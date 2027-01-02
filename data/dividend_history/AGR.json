@@ -2,6 +2,14 @@
   "symbol": "AGR",
   "events": [
     {
+      "date": "2010-06-17",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2011-10-05",
       "cashVnd": 700,
       "stockPct": null,

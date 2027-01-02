@@ -2,6 +2,14 @@
   "symbol": "THN",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 136,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 136 VND"
+      ]
+    },
+    {
       "date": "2020-08-03",
       "cashVnd": 558,
       "stockPct": null,

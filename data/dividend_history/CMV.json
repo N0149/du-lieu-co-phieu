@@ -2,6 +2,22 @@
   "symbol": "CMV",
   "events": [
     {
+      "date": "2010-08-31",
+      "cashVnd": null,
+      "stockPct": 19,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 19.0%"
+      ]
+    },
+    {
+      "date": "2010-08-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2011-04-19",
       "cashVnd": 1000,
       "stockPct": null,
@@ -31,6 +47,14 @@
       "stockPct": 12,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 100:12"
+      ]
+    },
+    {
+      "date": "2012-08-13",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 700 VND"
       ]
     },
     {

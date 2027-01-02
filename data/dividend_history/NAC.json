@@ -2,6 +2,38 @@
   "symbol": "NAC",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2016-01-28",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-05-25",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 200 VND"
+      ]
+    },
+    {
+      "date": "2016-12-26",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2017-05-24",
       "cashVnd": 200,
       "stockPct": null,

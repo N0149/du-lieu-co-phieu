@@ -2,6 +2,46 @@
   "symbol": "MTB",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 150,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 150 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 200 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 300 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 300 VND"
+      ]
+    },
+    {
+      "date": "2019-12-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 300 VND"
+      ]
+    },
+    {
       "date": "2021-07-08",
       "cashVnd": 150,
       "stockPct": null,

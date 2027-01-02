@@ -21,6 +21,12 @@ import {
   Crown,
   Activity,
   Users,
+  ShieldAlert,
+  ShieldCheck,
+  Radio,
+  Flame,
+  Landmark,
+  Lock,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -110,6 +116,7 @@ interface MetricRowDef {
   hint?: string
   better: BetterMode
   vipOnly?: boolean
+  hasVipData?: (s: CompareStockItem) => boolean
   showAvg?: boolean
   getValue: (s: CompareStockItem) => number | null
   format: (v: number | null, s: CompareStockItem) => string
@@ -449,6 +456,101 @@ const METRIC_GROUPS: MetricGroupDef[] = [
         getValue: (s) => s.volume20d,
         format: (v) => (v != null ? fmtNum(v, 0) : '—'),
         formatAvg: (v) => (v != null ? fmtNum(v, 0) : '—'),
+      },
+    ],
+  },
+  {
+    id: 'signals',
+    shortLabel: 'Tín hiệu & Dòng tiền',
+    title: 'Dòng Tiền Thông Minh, Cờ Rủi Ro & Nghiên Cứu AI',
+    rows: [
+      {
+        id: 'redFlagFailCount',
+        label: 'Cờ đỏ rủi ro BCTC',
+        hint: 'Số cờ rủi ro mức độ nặng phát hiện tự động từ dòng tiền CFO, đòn bẩy, kiểm toán, pha loãng & cổ tức (càng thấp càng an toàn)',
+        better: 'lower_nonneg',
+        showAvg: true,
+        getValue: (s) => (s.redFlag ? s.redFlag.failCount : null),
+        format: (v, s) => {
+          if (!s.redFlag || v == null) return '—'
+          if (v === 0 && s.redFlag.warnCount === 0) return '0 (An toàn)'
+          if (v === 0) return `0 (${s.redFlag.warnCount} lưu ý)`
+          return `${v} cờ đỏ`
+        },
+        formatAvg: (v) => (v != null ? `${fmtNum(v, 1)} cờ` : '—'),
+      },
+      {
+        id: 'fundCount',
+        label: 'Số Quỹ mở nắm giữ',
+        hint: 'Số quỹ mở tại Việt Nam đang nắm giữ cổ phiếu trong danh mục Top Holdings (/quy-mo)',
+        better: 'higher',
+        showAvg: true,
+        getValue: (s) => (s.smartMoney ? s.smartMoney.fundCount : null),
+        format: (v, s) => {
+          if (v == null) return '—'
+          if (v === 0) return '0 quỹ'
+          const w = s.smartMoney?.avgFundWeightPct
+          return w != null ? `${v} quỹ (${fmtNum(w, 1)}%)` : `${v} quỹ`
+        },
+        formatAvg: (v) => (v != null ? `${fmtNum(v, 1)} quỹ` : '—'),
+      },
+      {
+        id: 'brokerUpsidePct',
+        label: 'Upside đồng thuận CTCK (90N)',
+        hint: 'Biên độ tăng giá so với giá mục tiêu bình quân các CTCK phát hành trong 90 ngày gần nhất',
+        better: 'higher',
+        showAvg: true,
+        colorBySign: true,
+        getValue: (s) => s.smartMoney?.brokerUpsidePct ?? null,
+        format: (v, s) => {
+          if (v == null) return '—'
+          const tpK = s.smartMoney?.brokerAvgTargetVnd ? Math.round(s.smartMoney.brokerAvgTargetVnd / 100) / 10 : null
+          return tpK != null ? `${fmtPct(v, true)} (${fmtNum(tpK, 1)}k)` : fmtPct(v, true)
+        },
+        formatAvg: (v) => fmtPct(v, true),
+      },
+      {
+        id: 'brokerRaised90d',
+        label: 'CTCK nâng giá mục tiêu (90N)',
+        hint: 'Số CTCK nâng giá mục tiêu so với lần khuyến nghị liền trước trong 90 ngày qua',
+        better: 'higher',
+        showAvg: true,
+        getValue: (s) => (s.smartMoney ? s.smartMoney.brokerRaised90d : null),
+        format: (v, s) => {
+          if (!s.smartMoney || v == null) return '—'
+          const low = s.smartMoney.brokerLowered90d
+          if (v === 0 && low === 0) return '0'
+          return low > 0 ? `+${v} / -${low}` : `+${v} nâng`
+        },
+        formatAvg: (v) => (v != null ? fmtNum(v, 1) : '—'),
+      },
+      {
+        id: 'aiScore',
+        label: 'Điểm Nghiên cứu AI (3-Engine)',
+        hint: 'Đặc quyền Hội viên VIP: Điểm định giá động hàng ngày tại thị giá hôm nay (/nghien-cuu-ai)',
+        better: 'higher',
+        vipOnly: true,
+        hasVipData: (s) => Boolean(s.aiResearch),
+        showAvg: true,
+        getValue: (s) => s.aiResearch?.currentScore ?? null,
+        format: (v, s) =>
+          v != null
+            ? `${fmtNum(v, 1)}đ${s.aiResearch?.currentClassification ? ` (${s.aiResearch.currentClassification})` : ''}`
+            : '—',
+        formatAvg: (v) => (v != null ? `${fmtNum(v, 1)}đ` : '—'),
+      },
+      {
+        id: 'aiUpside',
+        label: 'Upside SOTP / RNAV (AI)',
+        hint: 'Đặc quyền Hội viên VIP: Tiềm năng tăng giá so với định giá tài sản SOTP/FV5 trong Nghiên cứu AI',
+        better: 'higher',
+        vipOnly: true,
+        hasVipData: (s) => Boolean(s.aiResearch),
+        showAvg: true,
+        colorBySign: true,
+        getValue: (s) => s.aiResearch?.upside ?? null,
+        format: (v) => fmtPct(v, true),
+        formatAvg: (v) => fmtPct(v, true),
       },
     ],
   },
@@ -1688,6 +1790,226 @@ export function StockCompareClient({ initialPayload }: StockCompareClientProps) 
         </div>
       </div>
 
+      {/* 5B. Cross-Tab Signals Side-by-Side (Red Flag · Smart Money · Nowcast · Commodities · AI Research) */}
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <Radio className="size-4 text-emerald-500 dark:text-emerald-400" />
+              <span>Đối Chiếu Tín Hiệu Liên Tab (Rủi Ro · Dòng Tiền · Thực Địa · Hàng Hóa · AI)</span>
+            </h2>
+            <p className="text-[11px] text-muted-foreground">
+              Tổng hợp song song dữ liệu từ Quét 6 Cờ Rủi Ro, Quỹ Mở, CTCK 90 ngày, Nowcast, Hàng Hóa &amp; Nghiên cứu AI.
+            </p>
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-3',
+            stocks.length === 2
+              ? 'md:grid-cols-2'
+              : stocks.length === 3
+              ? 'md:grid-cols-3'
+              : 'md:grid-cols-2 xl:grid-cols-4'
+          )}
+        >
+          {stocks.map((s) => {
+            const color = colorMap.get(s.ticker) || SLOT_COLORS[0]
+            const rf = s.redFlag
+            const sm = s.smartMoney
+            const nc = s.nowcast
+            const cm = s.commodity
+            const ai = s.aiResearch
+
+            return (
+              <div
+                key={s.ticker}
+                className="rounded-xl border border-border/80 bg-muted/20 p-3 flex flex-col gap-2.5"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className={cn('size-2.5 rounded-full shrink-0', color.dot)} />
+                    <StockLink
+                      href={`/stock/${s.ticker}`}
+                      ticker={s.ticker}
+                      className="font-mono text-sm font-black text-foreground hover:text-emerald-500"
+                    >
+                      {s.ticker}
+                    </StockLink>
+                  </div>
+                  {rf && (
+                    <span
+                      title={rf.topIssue || `Đạt ${rf.passCount} tiêu chí an toàn`}
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold',
+                        rf.failCount > 0
+                          ? 'border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                          : rf.warnCount > 0
+                          ? 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                          : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                      )}
+                    >
+                      {rf.failCount > 0 || rf.warnCount > 0 ? (
+                        <ShieldAlert className="size-3 shrink-0" />
+                      ) : (
+                        <ShieldCheck className="size-3 shrink-0" />
+                      )}
+                      <span>
+                        {rf.failCount > 0
+                          ? `${rf.failCount} cờ đỏ`
+                          : rf.warnCount > 0
+                          ? `${rf.warnCount} lưu ý`
+                          : '0 cờ đỏ'}
+                      </span>
+                    </span>
+                  )}
+                </div>
+
+                {/* Smart Money: Quỹ mở + CTCK */}
+                <div className="space-y-1.5 text-[11.5px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <Landmark className="size-3 text-sky-500" />
+                      Quỹ mở nắm giữ
+                    </span>
+                    <span className="font-mono font-bold text-foreground">
+                      {sm ? `${sm.fundCount} quỹ` : '—'}
+                      {sm?.avgFundWeightPct != null && sm.fundCount > 0 && (
+                        <span className="ml-1 font-normal text-muted-foreground">
+                          ({fmtNum(sm.avgFundWeightPct, 1)}%)
+                        </span>
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">CTCK 90N / Upside</span>
+                    <span className="font-mono font-bold">
+                      {sm?.brokerUpsidePct != null ? (
+                        <span
+                          className={
+                            sm.brokerUpsidePct > 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }
+                        >
+                          {fmtPct(sm.brokerUpsidePct, true)}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                      {sm && (sm.brokerRaised90d > 0 || sm.brokerLowered90d > 0) && (
+                        <span className="ml-1 text-[10px] text-muted-foreground">
+                          ({sm.brokerRaised90d > 0 ? `+${sm.brokerRaised90d}` : '0'}/
+                          {sm.brokerLowered90d > 0 ? `-${sm.brokerLowered90d}` : '0'})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+
+                  {/* Nowcast */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <Radio className="size-3 text-cyan-500" />
+                      Nowcast
+                    </span>
+                    {nc ? (
+                      <Link
+                        href={nc.hubHref}
+                        prefetch={false}
+                        title={nc.headline}
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded border px-1.5 py-0.2 text-[10.5px] font-bold hover:opacity-85',
+                          nc.verdict === 'positive'
+                            ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'
+                            : nc.verdict === 'caution'
+                            ? 'border-rose-500/35 bg-rose-500/12 text-rose-600 dark:text-rose-300'
+                            : 'border-sky-500/35 bg-sky-500/12 text-sky-600 dark:text-sky-300'
+                        )}
+                      >
+                        {nc.domainLabel} · {nc.verdictLabel}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground/70 text-[11px]">—</span>
+                    )}
+                  </div>
+
+                  {/* Hàng hóa */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <Flame className="size-3 text-orange-500" />
+                      Hàng hóa
+                    </span>
+                    {cm ? (
+                      <Link
+                        href={`/stock/${s.ticker}#overview-signals`}
+                        prefetch={false}
+                        title={`${cm.overallLabel} (${cm.count} mặt hàng): ${cm.topName}`}
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded border px-1.5 py-0.2 text-[10.5px] font-bold truncate max-w-[165px] hover:opacity-85',
+                          cm.overallTone === 'positive'
+                            ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'
+                            : cm.overallTone === 'negative'
+                            ? 'border-rose-500/35 bg-rose-500/12 text-rose-600 dark:text-rose-300'
+                            : 'border-orange-500/35 bg-orange-500/12 text-orange-600 dark:text-orange-300'
+                        )}
+                      >
+                        <span className="truncate">{cm.topName}</span>
+                        {cm.topPct != null && (
+                          <span className="font-mono shrink-0">
+                            {cm.topPct > 0 ? '+' : ''}
+                            {cm.topPct.toFixed(1)}%
+                          </span>
+                        )}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground/70 text-[11px]">—</span>
+                    )}
+                  </div>
+
+                  {/* Nghiên cứu AI */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <Sparkles className="size-3 text-violet-500" />
+                      Nghiên cứu AI
+                    </span>
+                    {ai ? (
+                      effectiveIsVip && ai.currentScore != null ? (
+                        <Link
+                          href={`/nghien-cuu-ai/${ai.slug}`}
+                          prefetch={false}
+                          className="inline-flex items-center gap-1 rounded border border-violet-500/35 bg-violet-500/12 px-1.5 py-0.2 font-mono text-[10.5px] font-bold text-violet-600 dark:text-violet-300 hover:bg-violet-500/20"
+                        >
+                          <span>{fmtNum(ai.currentScore, 1)}đ</span>
+                          {ai.upside != null && (
+                            <span className="text-[10px]">
+                              ({ai.upside > 0 ? '+' : ''}
+                              {Math.round(ai.upside)}%)
+                            </span>
+                          )}
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/nghien-cuu-ai/${ai.slug}`}
+                          prefetch={false}
+                          className="inline-flex items-center gap-1 rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.2 text-[10.5px] font-bold text-amber-600 dark:text-amber-300 hover:bg-amber-500/20"
+                        >
+                          <Lock className="size-2.5" />
+                          <span>Bài AI (VIP)</span>
+                        </Link>
+                      )
+                    ) : (
+                      <span className="text-muted-foreground/70 text-[11px]">—</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
       {/* 6. Comprehensive Side-by-Side Comparison Table */}
       <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
         <div className="flex flex-col gap-3 border-b border-border bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1799,9 +2121,10 @@ export function StockCompareClient({ initialPayload }: StockCompareClientProps) 
                         </td>
                         {stocks.map((s) => {
                           if (row.vipOnly && !effectiveIsVip) {
+                            const hasVip = row.hasVipData ? row.hasVipData(s) : s.hasKtplInfo
                             return (
                               <td key={s.ticker} className="py-2.5 px-4 text-right font-mono">
-                                {s.hasKtplInfo ? (
+                                {hasVip ? (
                                   <Link
                                     href="/nang-cap"
                                     className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"

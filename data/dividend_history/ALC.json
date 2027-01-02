@@ -2,6 +2,30 @@
   "symbol": "ALC",
   "events": [
     {
+      "date": "2019-10-31",
+      "cashVnd": null,
+      "stockPct": 8,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 8.0%"
+      ]
+    },
+    {
+      "date": "2023-12-31",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 800 VND"
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2024 - 600 VND"
+      ]
+    },
+    {
       "date": "2026-10-13",
       "cashVnd": null,
       "stockPct": 49,

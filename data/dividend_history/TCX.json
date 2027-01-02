@@ -2,6 +2,14 @@
   "symbol": "TCX",
   "events": [
     {
+      "date": "2024-12-31",
+      "cashVnd": 5500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 5,500 VND"
+      ]
+    },
+    {
       "date": "2026-04-06",
       "cashVnd": 500,
       "stockPct": null,

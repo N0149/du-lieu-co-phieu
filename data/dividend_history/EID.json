@@ -2,6 +2,14 @@
   "symbol": "EID",
   "events": [
     {
+      "date": "2009-07-16",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 900 VND"
+      ]
+    },
+    {
       "date": "2010-01-24",
       "cashVnd": 600,
       "stockPct": null,
@@ -23,6 +31,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 6%"
+      ]
+    },
+    {
+      "date": "2011-12-22",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,500 VND"
       ]
     },
     {

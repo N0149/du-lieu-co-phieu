@@ -2,6 +2,30 @@
   "symbol": "PAS",
   "events": [
     {
+      "date": "2019-12-12",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 800 VND"
+      ]
+    },
+    {
+      "date": "2019-12-12",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 600 VND"
+      ]
+    },
+    {
+      "date": "2019-12-12",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 600 VND"
+      ]
+    },
+    {
       "date": "2021-02-22",
       "cashVnd": 500,
       "stockPct": 10,

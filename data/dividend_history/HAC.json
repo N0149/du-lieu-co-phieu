@@ -2,6 +2,54 @@
   "symbol": "HAC",
   "events": [
     {
+      "date": "2007-03-16",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2007-07-27",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2008-03-28",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2008-09-24",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2009-04-10",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2010-08-18",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 30.0%"
+      ]
+    },
+    {
       "date": "2016-11-02",
       "cashVnd": 500,
       "stockPct": null,

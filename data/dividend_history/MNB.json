@@ -2,6 +2,78 @@
   "symbol": "MNB",
   "events": [
     {
+      "date": "2008-12-30",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2008-12-30",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2011-03-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-03-15",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2013-04-15",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2014-03-20",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2015-03-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2016-03-18",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2017-03-29",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2018-05-08",
       "cashVnd": 2500,
       "stockPct": null,

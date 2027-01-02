@@ -2,6 +2,38 @@
   "symbol": "PBC",
   "events": [
     {
+      "date": "2014-06-18",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 300 VND"
+      ]
+    },
+    {
+      "date": "2015-06-22",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 500 VND"
+      ]
+    },
+    {
+      "date": "2017-01-03",
+      "cashVnd": 61,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 61 VND"
+      ]
+    },
+    {
+      "date": "2017-01-03",
+      "cashVnd": 61,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 61 VND"
+      ]
+    },
+    {
       "date": "2020-12-06",
       "cashVnd": 111.00000000000001,
       "stockPct": null,

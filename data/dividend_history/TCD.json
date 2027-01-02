@@ -2,6 +2,14 @@
   "symbol": "TCD",
   "events": [
     {
+      "date": "2016-03-18",
+      "cashVnd": null,
+      "stockPct": 6.5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 6.5%"
+      ]
+    },
+    {
       "date": "2017-07-04",
       "cashVnd": null,
       "stockPct": 6,

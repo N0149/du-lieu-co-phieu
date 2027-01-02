@@ -2,6 +2,30 @@
   "symbol": "VW3",
   "events": [
     {
+      "date": "2017-06-30",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2018-06-29",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2019-06-28",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2020-09-07",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,22 @@
   "symbol": "DSE",
   "events": [
     {
+      "date": "2023-08-03",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2022 - 200 VND"
+      ]
+    },
+    {
+      "date": "2024-05-20",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 500 VND"
+      ]
+    },
+    {
       "date": "2024-11-27",
       "cashVnd": 500,
       "stockPct": null,

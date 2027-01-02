@@ -2,6 +2,22 @@
   "symbol": "TMG",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T cuối năm 2014 - 200 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,100 VND"
+      ]
+    },
+    {
       "date": "2017-07-10",
       "cashVnd": 4000,
       "stockPct": null,

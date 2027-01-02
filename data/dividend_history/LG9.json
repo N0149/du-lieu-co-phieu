@@ -2,6 +2,30 @@
   "symbol": "LG9",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 1350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,350 VND"
+      ]
+    },
+    {
       "date": "2018-12-13",
       "cashVnd": 1000,
       "stockPct": null,

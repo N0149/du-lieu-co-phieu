@@ -2,6 +2,38 @@
   "symbol": "POS",
   "events": [
     {
+      "date": "2013-04-17",
+      "cashVnd": 1250,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 1,250 VND"
+      ]
+    },
+    {
+      "date": "2014-05-26",
+      "cashVnd": 3500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 3,500 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 5000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 5,000 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2017-07-27",
       "cashVnd": 2500,
       "stockPct": null,

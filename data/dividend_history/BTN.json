@@ -2,6 +2,30 @@
   "symbol": "BTN",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 500 VND"
+      ]
+    },
+    {
       "date": "2018-01-11",
       "cashVnd": 600,
       "stockPct": null,

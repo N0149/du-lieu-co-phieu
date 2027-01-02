@@ -2,6 +2,14 @@
   "symbol": "CAV",
   "events": [
     {
+      "date": "2012-07-06",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
       "date": "2015-04-22",
       "cashVnd": 3000,
       "stockPct": null,
@@ -39,6 +47,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2018-12-11",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 1,500 VND"
       ]
     },
     {

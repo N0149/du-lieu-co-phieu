@@ -2,6 +2,174 @@
   "symbol": "ICT",
   "events": [
     {
+      "date": "2008-07-08",
+      "cashVnd": null,
+      "stockPct": 270.59,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 270.6%"
+      ]
+    },
+    {
+      "date": "2011-01-05",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-01-05",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-05-16",
+      "cashVnd": 734,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 734 VND"
+      ]
+    },
+    {
+      "date": "2012-01-11",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-08-08",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 800 VND"
+      ]
+    },
+    {
+      "date": "2012-12-20",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2013-06-10",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2012 - 300 VND"
+      ]
+    },
+    {
+      "date": "2014-01-06",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2014-06-10",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2013 - 500 VND"
+      ]
+    },
+    {
+      "date": "2015-01-05",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2015-01-05",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2015-05-20",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2014 - 500 VND"
+      ]
+    },
+    {
+      "date": "2016-01-04",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-09-20",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 100.0%"
+      ]
+    },
+    {
+      "date": "2018-01-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 500 VND"
+      ]
+    },
+    {
+      "date": "2018-06-29",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 700 VND"
+      ]
+    },
+    {
+      "date": "2019-01-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 500 VND"
+      ]
+    },
+    {
+      "date": "2019-05-29",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2018 - 500 VND"
+      ]
+    },
+    {
+      "date": "2020-01-03",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 500 VND"
+      ]
+    },
+    {
+      "date": "2020-01-03",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 500 VND"
+      ]
+    },
+    {
       "date": "2020-07-13",
       "cashVnd": 1000,
       "stockPct": null,

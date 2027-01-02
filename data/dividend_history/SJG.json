@@ -40,6 +40,14 @@
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 12%"
       ]
+    },
+    {
+      "date": "2026-12-17",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2026 - 1,000 VND"
+      ]
     }
   ]
 }

@@ -2,6 +2,22 @@
   "symbol": "BMS",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 600 VND"
+      ]
+    },
+    {
+      "date": "2018-10-08",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 600 VND"
+      ]
+    },
+    {
       "date": "2021-07-28",
       "cashVnd": null,
       "stockPct": 14.000000000000002,

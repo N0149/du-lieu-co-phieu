@@ -2,6 +2,22 @@
   "symbol": "TKU",
   "events": [
     {
+      "date": "2007-07-27",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2008-06-20",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 500 VND"
+      ]
+    },
+    {
       "date": "2010-07-13",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,22 @@
   "symbol": "BSL",
   "events": [
     {
+      "date": "2015-05-25",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 500 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2017-08-03",
       "cashVnd": 1200,
       "stockPct": null,
@@ -55,6 +71,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 4%"
+      ]
+    },
+    {
+      "date": "2022-12-14",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2022 - 400 VND"
       ]
     },
     {

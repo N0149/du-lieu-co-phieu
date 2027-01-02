@@ -2,6 +2,54 @@
   "symbol": "CKG",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2016-02-04",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2016-03-09",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,800 VND"
+      ]
+    },
+    {
+      "date": "2017-03-10",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2018-03-08",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2019-04-17",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 1,300 VND"
+      ]
+    },
+    {
       "date": "2020-06-28",
       "cashVnd": 1000,
       "stockPct": null,

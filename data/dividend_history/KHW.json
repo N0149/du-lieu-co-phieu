@@ -2,6 +2,14 @@
   "symbol": "KHW",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 650,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 650 VND"
+      ]
+    },
+    {
       "date": "2017-06-07",
       "cashVnd": 700,
       "stockPct": null,

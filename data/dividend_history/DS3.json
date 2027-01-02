@@ -2,6 +2,38 @@
   "symbol": "DS3",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 1350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,350 VND"
+      ]
+    },
+    {
+      "date": "2016-07-08",
+      "cashVnd": null,
+      "stockPct": 35,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 35.0%"
+      ]
+    },
+    {
+      "date": "2016-07-08",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 600 VND"
+      ]
+    },
+    {
       "date": "2018-07-11",
       "cashVnd": 700,
       "stockPct": null,

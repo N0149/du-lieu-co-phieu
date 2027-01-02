@@ -2,6 +2,38 @@
   "symbol": "BSH",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2018-07-11",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2018-10-16",
       "cashVnd": 1000,
       "stockPct": null,

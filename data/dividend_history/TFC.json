@@ -10,6 +10,14 @@
       ]
     },
     {
+      "date": "2014-06-16",
+      "cashVnd": null,
+      "stockPct": 66.66,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 66.7%"
+      ]
+    },
+    {
       "date": "2014-06-28",
       "cashVnd": null,
       "stockPct": 66.66666666666666,
@@ -40,6 +48,14 @@
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 4:1",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 4:1"
+      ]
+    },
+    {
+      "date": "2018-10-17",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 300 VND"
       ]
     },
     {

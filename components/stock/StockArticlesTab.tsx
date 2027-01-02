@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import {
   Search,
@@ -10,11 +11,7 @@ import {
   FileText,
   ThumbsUp,
   MessageSquare,
-  Building2,
-  Filter,
-  Sparkles,
   ArrowUpRight,
-  ShieldAlert,
   Eye,
   Calendar,
   Share2,
@@ -24,6 +21,9 @@ import {
   LogIn,
   AlertCircle,
   RotateCcw,
+  Zap,
+  RefreshCw,
+  Loader2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { removeVietnameseAccents } from '@/lib/stock-utils'
@@ -137,6 +137,39 @@ function ArticleThumbnail({
   )
 }
 
+type TopicFilter = 'all' | 'bctc' | 'dividend' | 'governance' | 'insider'
+
+function matchTopic(item: CompanyArticleItem, topic: TopicFilter): boolean {
+  if (topic === 'all') return true
+  const hay = `${item.categoryLabel || ''} ${item.title || ''}`.toLowerCase()
+  if (topic === 'bctc') {
+    return (
+      hay.includes('bctc') ||
+      hay.includes('báo cáo tài chính') ||
+      hay.includes('soát xét') ||
+      hay.includes('kiểm toán') ||
+      hay.includes('giải trình') ||
+      hay.includes('kqkd') ||
+      hay.includes('lợi nhuận')
+    )
+  }
+  if (topic === 'dividend') {
+    return hay.includes('cổ tức') || hay.includes('đkcc') || hay.includes('quyền mua') || hay.includes('chi trả')
+  }
+  if (topic === 'governance') {
+    return hay.includes('hđqt') || hay.includes('đhđcđ') || hay.includes('đhcđ') || hay.includes('đại hội') || hay.includes('bổ nhiệm')
+  }
+  if (topic === 'insider') {
+    return hay.includes('nội bộ') || hay.includes('cổ đông lớn') || hay.includes('giao dịch cổ phiếu') || hay.includes('người có liên quan')
+  }
+  return true
+}
+
+function cleanPlainSummary(text?: string): string {
+  if (!text) return ''
+  return text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 export function StockArticlesTab({
   symbol,
   companyName,
@@ -144,11 +177,27 @@ export function StockArticlesTab({
   onArticlesLoaded,
 }: StockArticlesTabProps) {
   const { user: authUser } = useAuth()
-  const [filterType, setFilterType] = useState<'all' | 'disclosure' | 'news'>('all')
+  const [filterType, setFilterType] = useState<'all' | 'important' | 'disclosure' | 'news'>('all')
+  const [topicFilter, setTopicFilter] = useState<TopicFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const deferredSearchQuery = useDeferredValue(searchQuery)
   const [visibleCount, setVisibleCount] = useState(15)
   const [selectedArticle, setSelectedArticle] = useState<CompanyArticleItem | null>(null)
+  const [resolvingLink, setResolvingLink] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    setMounted(true)
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current)
+    }
+  }, [])
 
   // Quản lý thông tin xác thực User
   const [currentUser, setCurrentUser] = useState<any>(null)
@@ -176,6 +225,7 @@ export function StockArticlesTab({
   // Reset sạch trạng thái khi đổi sang mã cổ phiếu khác (tránh dính tin cũ)
   useEffect(() => {
     setFilterType('all')
+    setTopicFilter('all')
     setSearchQuery('')
     setVisibleCount(15)
     setSelectedArticle(null)
@@ -190,6 +240,31 @@ export function StockArticlesTab({
       setArticlesData(null)
     }
   }, [symbol, initialArticles, onArticlesLoaded])
+
+  // Tự reset phân trang về 15 bài khi đổi bộ lọc hoặc từ khóa tìm kiếm
+  useEffect(() => {
+    setVisibleCount(15)
+  }, [filterType, topicFilter, deferredSearchQuery])
+
+  // Làm mới tin thủ công từ live CafeF + Vietcap IQ (?refresh=1)
+  const handleManualRefresh = async () => {
+    if (refreshing || isLoading) return
+    setRefreshing(true)
+    setFetchError(null)
+    try {
+      const r = await fetch(`/api/stock/${encodeURIComponent(symbol)}/articles?refresh=1`)
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      const res = await r.json()
+      if (res?.success && res?.data) {
+        setArticlesData(res.data)
+        onArticlesLoaded?.(res.data.total ?? res.data.items?.length ?? 0)
+      }
+    } catch (err) {
+      console.error('[StockArticlesTab] Lỗi làm mới tin:', err)
+    } finally {
+      setRefreshing(false)
+    }
+  }
 
   // Client-side fallback: Tự động fetch từ /api/stock/[symbol]/articles (có AbortController + Error/Retry)
   useEffect(() => {
@@ -246,20 +321,27 @@ export function StockArticlesTab({
     }
   }, [authUser])
 
-  // Lọc theo loại bài và từ khóa tìm kiếm (hỗ trợ tiếng Việt không dấu)
+  // Lọc theo loại bài, chủ đề phụ và từ khóa tìm kiếm (useDeferredValue chống lag khi gõ nhanh)
   const filteredItems = useMemo(() => {
     let list = items
 
     // 1. Lọc theo danh mục bài
-    if (filterType === 'disclosure') {
+    if (filterType === 'important') {
+      list = list.filter((it) => Boolean(it.isImportant))
+    } else if (filterType === 'disclosure') {
       list = list.filter((it) => it.type === 'disclosure')
     } else if (filterType === 'news') {
       list = list.filter((it) => it.type === 'news')
     }
 
-    // 2. Lọc theo từ khóa tìm kiếm không dấu
-    if (searchQuery.trim()) {
-      const q = removeVietnameseAccents(searchQuery.toLowerCase().trim())
+    // 2. Lọc theo chủ đề phụ
+    if (topicFilter !== 'all') {
+      list = list.filter((it) => matchTopic(it, topicFilter))
+    }
+
+    // 3. Lọc theo từ khóa tìm kiếm không dấu
+    if (deferredSearchQuery.trim()) {
+      const q = removeVietnameseAccents(deferredSearchQuery.toLowerCase().trim())
       list = list.filter((it) => {
         const hay = removeVietnameseAccents(
           `${it.title} ${it.summary || ''} ${it.source} ${it.categoryLabel} ${it.tickers
@@ -271,7 +353,7 @@ export function StockArticlesTab({
     }
 
     return list
-  }, [items, filterType, searchQuery])
+  }, [items, filterType, topicFilter, deferredSearchQuery])
 
   const displayedItems = useMemo(() => {
     return filteredItems.slice(0, visibleCount)
@@ -324,9 +406,14 @@ export function StockArticlesTab({
 
   const counts = useMemo(() => {
     const total = items.length
+    const important = items.filter((it) => Boolean(it.isImportant)).length
     const disclosures = items.filter((it) => it.type === 'disclosure').length
     const news = items.filter((it) => it.type === 'news').length
-    return { total, disclosures, news }
+    const bctc = items.filter((it) => matchTopic(it, 'bctc')).length
+    const dividend = items.filter((it) => matchTopic(it, 'dividend')).length
+    const governance = items.filter((it) => matchTopic(it, 'governance')).length
+    const insider = items.filter((it) => matchTopic(it, 'insider')).length
+    return { total, important, disclosures, news, bctc, dividend, governance, insider }
   }, [items])
 
   // Xử lý phím ESC và khóa cuộn nền khi mở Modal chi tiết bài viết
@@ -344,15 +431,16 @@ export function StockArticlesTab({
     }
   }, [selectedArticle])
 
-  // Nạp bình luận & tương tác chi tiết khi mở Modal bài viết
+  // Nạp bình luận & tương tác chi tiết khi mở Modal bài viết (có AbortController + trạng thái resolvingLink)
   useEffect(() => {
     if (!selectedArticle) {
       setComments([])
       setCommentText('')
+      setResolvingLink(false)
       return
     }
 
-    let cancelled = false
+    const controller = new AbortController()
     setLoadingComments(true)
 
     async function fetchDetails() {
@@ -360,14 +448,16 @@ export function StockArticlesTab({
         const supabase = createClient()
         const session = (await supabase?.auth.getSession())?.data?.session
         const token = session?.access_token
+        if (controller.signal.aborted) return
 
         const res = await fetch(`/api/articles/${encodeURIComponent(selectedArticle!.id)}/engagement`, {
+          signal: controller.signal,
           headers: {
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
         })
 
-        if (!cancelled && res.ok) {
+        if (!controller.signal.aborted && res.ok) {
           const data = await res.json()
           if (data.success && data.data) {
             setComments(data.data.comments || [])
@@ -382,10 +472,12 @@ export function StockArticlesTab({
             }))
           }
         }
-      } catch (err) {
-        console.error('[StockArticlesTab] Lỗi tải chi tiết bình luận:', err)
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.error('[StockArticlesTab] Lỗi tải chi tiết bình luận:', err)
+        }
       } finally {
-        if (!cancelled) setLoadingComments(false)
+        if (!controller.signal.aborted) setLoadingComments(false)
       }
     }
 
@@ -395,10 +487,13 @@ export function StockArticlesTab({
     if (selectedArticle.resolveId && !selectedArticle.link) {
       const targetId = selectedArticle.id
       const resolveId = selectedArticle.resolveId
-      fetch(`/api/articles/resolve-link?id=${encodeURIComponent(resolveId)}`)
+      setResolvingLink(true)
+      fetch(`/api/articles/resolve-link?id=${encodeURIComponent(resolveId)}`, {
+        signal: controller.signal,
+      })
         .then((r) => (r.ok ? r.json() : null))
         .then((res) => {
-          if (cancelled || !res?.success || !res?.data) return
+          if (controller.signal.aborted || !res?.success || !res?.data) return
           const { link, source, summary } = res.data
           setSelectedArticle((prev) =>
             prev && prev.id === targetId
@@ -431,18 +526,28 @@ export function StockArticlesTab({
           )
         })
         .catch(() => {})
+        .finally(() => {
+          if (!controller.signal.aborted) setResolvingLink(false)
+        })
+    } else {
+      setResolvingLink(false)
     }
 
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [selectedArticle?.id])
 
   const handleCopy = (link: string) => {
     if (!link) return
-    navigator.clipboard.writeText(link)
-    setCopiedLink(true)
-    setTimeout(() => setCopiedLink(false), 2000)
+    navigator.clipboard
+      ?.writeText(link)
+      .then(() => {
+        setCopiedLink(true)
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+        copyTimerRef.current = setTimeout(() => setCopiedLink(false), 2000)
+      })
+      .catch(() => {})
   }
 
   // Xử lý Thích / Bỏ thích (Optimistic Update)
@@ -643,81 +748,147 @@ export function StockArticlesTab({
 
   return (
     <div className="space-y-4">
-      {/* ── 1. THANH CÔNG CỤ TÌM KIẾM & BỘ LỌC ── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3 shadow-xs">
-        {/* Nhóm Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          <button
-            type="button"
-            onClick={() => setFilterType('all')}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              filterType === 'all'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <span>Tất cả</span>
-            <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
-              {counts.total}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterType('disclosure')}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              filterType === 'disclosure'
-                ? 'bg-sky-500 text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <FileText className="size-3.5" />
-            <span>Công bố thông tin</span>
-            <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
-              {counts.disclosures}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterType('news')}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              filterType === 'news'
-                ? 'bg-indigo-500 text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <Newspaper className="size-3.5" />
-            <span>Báo chí & Tin tức</span>
-            <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
-              {counts.news}
-            </span>
-          </button>
-        </div>
-
-        {/* Ô Tìm kiếm nhanh */}
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tiêu đề, nguồn tin..."
-            className="w-full rounded-xl border border-border bg-background py-1.5 pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-          {searchQuery && (
+      {/* ── 1. THANH CÔNG CỤ TÌM KIẾM, BỘ LỌC NHẠY CẢM GIÁ & CHỦ ĐỀ ── */}
+      <div className="space-y-2.5 rounded-2xl border border-border bg-card p-3 shadow-xs">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          {/* Nhóm Filter Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              onClick={() => setFilterType('all')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                filterType === 'all'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              )}
             >
-              <X className="size-3" />
+              <span>Tất cả</span>
+              <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
+                {counts.total}
+              </span>
             </button>
-          )}
+
+            {counts.important > 0 && (
+              <button
+                type="button"
+                onClick={() => setFilterType('important')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                  filterType === 'important'
+                    ? 'bg-amber-500 text-white shadow-xs'
+                    : 'text-amber-600 dark:text-amber-400 hover:bg-amber-500/10'
+                )}
+                title="Lọc nhanh các tin nhạy cảm giá (BCTC, Cổ tức, Giải trình, Cảnh báo)"
+              >
+                <Zap className="size-3.5" />
+                <span>Nhạy cảm giá</span>
+                <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
+                  {counts.important}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setFilterType('disclosure')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                filterType === 'disclosure'
+                  ? 'bg-sky-500 text-white shadow-xs'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              )}
+            >
+              <FileText className="size-3.5" />
+              <span>Công bố thông tin</span>
+              <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
+                {counts.disclosures}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFilterType('news')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                filterType === 'news'
+                  ? 'bg-indigo-500 text-white shadow-xs'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              )}
+            >
+              <Newspaper className="size-3.5" />
+              <span>Báo chí &amp; Tin tức</span>
+              <span className="rounded-md bg-background/20 px-1.5 py-0.5 text-[10px] font-bold">
+                {counts.news}
+              </span>
+            </button>
+          </div>
+
+          {/* Ô Tìm kiếm nhanh + Nút Làm mới tin */}
+          <div className="flex items-center gap-1.5 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-56">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm theo tiêu đề, nguồn tin..."
+                className="w-full rounded-xl border border-border bg-background py-1.5 pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  title="Xóa từ khóa"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              disabled={refreshing || isLoading}
+              title="Làm mới tin tức & công bố mới nhất từ Sở GDCK và báo chí"
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-background hover:bg-muted px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+            >
+              <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin text-primary')} />
+              <span className="hidden md:inline">{refreshing ? 'Đang cập nhật' : 'Làm mới'}</span>
+            </button>
+          </div>
         </div>
+
+        {/* Hàng chip lọc chủ đề phụ (chỉ hiện các chủ đề thực sự có bài) */}
+        {(counts.bctc > 0 || counts.dividend > 0 || counts.governance > 0 || counts.insider > 0) && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/50 text-[11px]">
+            <span className="text-muted-foreground font-medium mr-0.5">Chủ đề:</span>
+            {[
+              { id: 'all' as TopicFilter, label: 'Mọi chủ đề', count: counts.total },
+              { id: 'bctc' as TopicFilter, label: 'BCTC & KQKD', count: counts.bctc },
+              { id: 'dividend' as TopicFilter, label: 'Cổ tức & Quyền', count: counts.dividend },
+              { id: 'governance' as TopicFilter, label: 'HĐQT & ĐHĐCĐ', count: counts.governance },
+              { id: 'insider' as TopicFilter, label: 'GD Nội bộ', count: counts.insider },
+            ]
+              .filter((c) => c.id === 'all' || c.count > 0)
+              .map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setTopicFilter(chip.id)}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 font-semibold transition-colors cursor-pointer',
+                    topicFilter === chip.id
+                      ? 'border-primary/40 bg-primary/15 text-primary'
+                      : 'border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/70'
+                  )}
+                >
+                  <span>{chip.label}</span>
+                  {chip.id !== 'all' && <span className="font-mono text-[10px] opacity-80">({chip.count})</span>}
+                </button>
+              ))}
+          </div>
+        )}
       </div>
 
       {/* ── 2. DANH SÁCH BÀI VIẾT (CHUẨN GIAO DIỆN FIREANT) ── */}
@@ -746,7 +917,7 @@ export function StockArticlesTab({
             <button
               type="button"
               onClick={() => setRetryTick((t) => t + 1)}
-              className="mt-1 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors cursor-pointer"
+              className="mt-1 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/25 transition-colors cursor-pointer"
             >
               <RotateCcw className="size-3.5" />
               Thử lại
@@ -804,21 +975,27 @@ export function StockArticlesTab({
                             <Link
                               key={`${t.ticker}-${idx}`}
                               href={`/stock/${encodeURIComponent(t.ticker)}`}
+                              title={
+                                t.changePercent != null
+                                  ? `${t.name || t.ticker} · Biến động 1 tuần (1W): ${isPositive ? '+' : ''}${t.changePercent}%`
+                                  : t.name || t.ticker
+                              }
                               className="inline-flex items-center gap-1 rounded-md bg-secondary/80 hover:bg-secondary px-1.5 py-0.5 font-mono text-[11px] sm:text-xs font-bold text-foreground transition-colors"
                             >
                               <span>{t.ticker}</span>
                               {t.changePercent != null && (
                                 <span
                                   className={cn(
-                                    'font-semibold text-[10.5px] sm:text-[11px]',
+                                    'font-semibold text-[10px] sm:text-[10.5px]',
                                     isNegative
-                                      ? 'text-rose-500 dark:text-rose-400'
+                                      ? 'text-rose-600 dark:text-rose-400'
                                       : isPositive
                                       ? 'text-emerald-600 dark:text-emerald-400'
                                       : 'text-muted-foreground'
                                   )}
                                 >
                                   {isPositive ? `+${t.changePercent}%` : `${t.changePercent}%`}
+                                  <span className="ml-0.5 text-[8.5px] opacity-65">1W</span>
                                 </span>
                               )}
                             </Link>
@@ -848,8 +1025,8 @@ export function StockArticlesTab({
                       )}
                     </div>
 
-                    {/* Dòng 2: Tiêu đề bài viết */}
-                    <div>
+                    {/* Dòng 2: Tiêu đề bài viết + Trích yếu ngắn (nếu có) */}
+                    <div className="space-y-1">
                       {item.link && item.link.startsWith('http') ? (
                         <a
                           href={item.link}
@@ -870,6 +1047,15 @@ export function StockArticlesTab({
                           {item.title}
                         </button>
                       )}
+                      {(() => {
+                        const plainSummary = cleanPlainSummary(item.summary)
+                        if (!plainSummary || plainSummary.toLowerCase() === item.title.toLowerCase()) return null
+                        return (
+                          <p className="text-[11.5px] sm:text-xs text-muted-foreground/90 leading-relaxed line-clamp-2">
+                            {plainSummary}
+                          </p>
+                        )
+                      })()}
                     </div>
 
                     {/* Dòng 3: Thời gian, Nguồn tin, Lượt tương tác (Like & Comment) & Nút mở */}
@@ -915,7 +1101,8 @@ export function StockArticlesTab({
                           onClick={(e) => {
                             e.stopPropagation()
                             setSelectedArticle(item)
-                            setTimeout(() => {
+                            if (focusTimerRef.current) clearTimeout(focusTimerRef.current)
+                            focusTimerRef.current = setTimeout(() => {
                               commentInputRef.current?.focus()
                             }, 250)
                           }}
@@ -984,8 +1171,8 @@ export function StockArticlesTab({
         )}
       </div>
 
-      {/* ── 3. POPUP MODAL ĐỌC NHANH CHI TIẾT BÀI VIẾT + KHU VỰC BÌNH LUẬN & LIKE (FIREANT STYLE) ── */}
-      {selectedArticle && (() => {
+      {/* ── 3. POPUP MODAL ĐỌC NHANH CHI TIẾT BÀI VIẾT (PORTAL RA BODY CHỐNG CLIP/Z-INDEX) ── */}
+      {selectedArticle && mounted && (() => {
         const currentEng = engagements[selectedArticle.id] || {
           articleId: selectedArticle.id,
           likesCount: selectedArticle.engagement?.likes ?? 0,
@@ -993,13 +1180,15 @@ export function StockArticlesTab({
           isLiked: false,
         }
 
-        return (
+        return createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in-50 duration-150"
+            className="portal-modal-overlay fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in-50 duration-150"
             onClick={() => setSelectedArticle(null)}
           >
             <div
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
+              role="dialog"
+              aria-modal="true"
+              className="portal-modal-content relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header Modal */}
@@ -1133,15 +1322,15 @@ export function StockArticlesTab({
                 </div>
 
                 {commentError && (
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">
                     <div className="flex items-center gap-1.5">
-                      <AlertCircle className="size-3.5 shrink-0 text-rose-400" />
+                      <AlertCircle className="size-3.5 shrink-0 text-rose-500 dark:text-rose-400" />
                       <span>{commentError}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setCommentError(null)}
-                      className="text-rose-200 hover:text-white cursor-pointer"
+                      className="text-rose-500 hover:text-rose-700 dark:text-rose-200 dark:hover:text-white cursor-pointer"
                     >
                       <X className="size-3.5" />
                     </button>
@@ -1278,7 +1467,7 @@ export function StockArticlesTab({
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteComment(cmt.id)}
-                                      className="rounded bg-rose-500/20 border border-rose-500/40 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                                      className="rounded bg-rose-500/20 border border-rose-500/40 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-500/30 cursor-pointer"
                                     >
                                       Xóa
                                     </button>
@@ -1338,25 +1527,33 @@ export function StockArticlesTab({
                     Đóng
                   </button>
 
-                  {selectedArticle.link && selectedArticle.link.startsWith('http') && (
-                    <a
-                      href={selectedArticle.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
-                    >
-                      <span>
-                        {selectedArticle.type === 'disclosure'
-                          ? 'Mở văn bản gốc (Sở GDCK)'
-                          : 'Đọc bài gốc trên báo'}
-                      </span>
-                      <ExternalLink className="size-3.5" />
-                    </a>
+                  {resolvingLink ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary">
+                      <Loader2 className="size-3.5 animate-spin" />
+                      <span>Đang tìm liên kết gốc...</span>
+                    </span>
+                  ) : (
+                    selectedArticle.link && selectedArticle.link.startsWith('http') && (
+                      <a
+                        href={selectedArticle.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
+                      >
+                        <span>
+                          {selectedArticle.type === 'disclosure'
+                            ? 'Mở văn bản gốc (Sở GDCK)'
+                            : 'Đọc bài gốc trên báo'}
+                        </span>
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                    )
                   )}
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )
       })()}
 

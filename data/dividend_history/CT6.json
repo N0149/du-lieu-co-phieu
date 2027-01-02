@@ -2,6 +2,30 @@
   "symbol": "CT6",
   "events": [
     {
+      "date": "2010-04-14",
+      "cashVnd": null,
+      "stockPct": 16.67,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 16.7%"
+      ]
+    },
+    {
+      "date": "2011-05-09",
+      "cashVnd": null,
+      "stockPct": 18,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 18.0%"
+      ]
+    },
+    {
+      "date": "2012-05-08",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,800 VND"
+      ]
+    },
+    {
       "date": "2013-05-07",
       "cashVnd": 1200,
       "stockPct": null,

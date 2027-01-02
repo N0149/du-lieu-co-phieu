@@ -2,6 +2,22 @@
   "symbol": "ADG",
   "events": [
     {
+      "date": "2018-03-30",
+      "cashVnd": null,
+      "stockPct": 41.46,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 41.5%"
+      ]
+    },
+    {
+      "date": "2019-06-28",
+      "cashVnd": null,
+      "stockPct": 48,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 48.0%"
+      ]
+    },
+    {
       "date": "2020-07-15",
       "cashVnd": null,
       "stockPct": 114,

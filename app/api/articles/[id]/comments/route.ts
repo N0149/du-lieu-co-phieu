@@ -5,6 +5,7 @@ import {
   deleteArticleComment,
 } from '@/lib/article-interactions-service'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+import { checkInMemoryRateLimit, getClientIp } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,6 +51,18 @@ export async function POST(
       return NextResponse.json(
         { success: false, error: 'UNAUTHORIZED', message: 'Vui lòng đăng nhập để bình luận bài viết này.' },
         { status: 401 }
+      )
+    }
+
+    const ip = getClientIp(request.headers)
+    const rl = checkInMemoryRateLimit(`rl:article-comment:${user.id}:${ip}`, {
+      windowMs: 60_000,
+      max: 15,
+    })
+    if (!rl.success) {
+      return NextResponse.json(
+        { success: false, error: 'Bạn gửi bình luận quá nhanh. Vui lòng thử lại sau 1 phút.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
       )
     }
 

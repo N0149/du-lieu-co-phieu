@@ -2,6 +2,30 @@
   "symbol": "VIR",
   "events": [
     {
+      "date": "2010-10-01",
+      "cashVnd": 350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 350 VND"
+      ]
+    },
+    {
+      "date": "2012-11-01",
+      "cashVnd": 317,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 317 VND"
+      ]
+    },
+    {
+      "date": "2012-11-01",
+      "cashVnd": 235,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 235 VND"
+      ]
+    },
+    {
       "date": "2013-10-28",
       "cashVnd": 800,
       "stockPct": null,

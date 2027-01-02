@@ -2,6 +2,14 @@
   "symbol": "TPB",
   "events": [
     {
+      "date": "2010-08-24",
+      "cashVnd": null,
+      "stockPct": 14.2857,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 14.3%"
+      ]
+    },
+    {
       "date": "2018-12-06",
       "cashVnd": null,
       "stockPct": 8.577,

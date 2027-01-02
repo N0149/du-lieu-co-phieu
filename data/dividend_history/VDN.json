@@ -2,11 +2,27 @@
   "symbol": "VDN",
   "events": [
     {
+      "date": "2016-02-22",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2017-05-09",
       "cashVnd": 2000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2018-05-10",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
       ]
     },
     {

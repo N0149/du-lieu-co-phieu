@@ -2,6 +2,46 @@
   "symbol": "THP",
   "events": [
     {
+      "date": "2012-03-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2013-12-17",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2014-01-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2013 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 2300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,300 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2020-02-16",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,70 @@
   "symbol": "ASG",
   "events": [
     {
+      "date": "2016-06-20",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2016-12-27",
+      "cashVnd": null,
+      "stockPct": 35,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 35.0%"
+      ]
+    },
+    {
+      "date": "2017-06-22",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2018-02-07",
+      "cashVnd": null,
+      "stockPct": 70,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 70.0%"
+      ]
+    },
+    {
+      "date": "2019-02-27",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2019-07-17",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
+      "date": "2020-02-12",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2021-07-06",
       "cashVnd": null,
       "stockPct": 20,

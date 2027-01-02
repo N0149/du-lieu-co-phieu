@@ -110,7 +110,7 @@ export function getCompanyBctcDocuments(
     },
     {
       name: 'CafeF (Báo Cáo Tài Chính Gốc)',
-      url: `https://s.cafef.vn/bao-cao-tai-chinh/${sym}/IncSta/2025/4/0/0/ket-qua-hoat-dong-kinh-doanh.chn`,
+      url: `https://s.cafef.vn/bao-cao-tai-chinh/${sym}/IncSta/${groups[0]?.nam || '2026'}/4/0/0/ket-qua-hoat-dong-kinh-doanh.chn`,
       description: 'Bản quét BCTC có chữ ký kiểm toán viên & sở giao dịch chứng khoán',
     },
     {

@@ -2,6 +2,86 @@
   "symbol": "PRE",
   "events": [
     {
+      "date": "2014-04-04",
+      "cashVnd": 350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 350 VND"
+      ]
+    },
+    {
+      "date": "2014-06-30",
+      "cashVnd": 470,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 470 VND"
+      ]
+    },
+    {
+      "date": "2015-01-08",
+      "cashVnd": 730,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2014 - 730 VND"
+      ]
+    },
+    {
+      "date": "2015-08-31",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 900 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,600 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2019-09-24",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 900 VND"
+      ]
+    },
+    {
+      "date": "2020-01-02",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2019 - 500 VND"
+      ]
+    },
+    {
+      "date": "2020-01-02",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2019 - 500 VND"
+      ]
+    },
+    {
+      "date": "2020-05-07",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2019 - 200 VND"
+      ]
+    },
+    {
       "date": "2021-01-03",
       "cashVnd": 900,
       "stockPct": null,

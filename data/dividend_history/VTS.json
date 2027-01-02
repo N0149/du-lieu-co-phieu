@@ -80,6 +80,14 @@
       "texts": [
         "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
       ]
+    },
+    {
+      "date": "2013-02-23",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.0%"
+      ]
     }
   ]
 }

@@ -56,6 +56,14 @@
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
       ]
+    },
+    {
+      "date": "2018-09-25",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 500 VND"
+      ]
     }
   ]
 }

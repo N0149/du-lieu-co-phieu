@@ -2,6 +2,22 @@
   "symbol": "DXS",
   "events": [
     {
+      "date": "2018-12-31",
+      "cashVnd": 3940,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 3,940 VND"
+      ]
+    },
+    {
+      "date": "2019-12-31",
+      "cashVnd": 3380,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 3,380 VND"
+      ]
+    },
+    {
       "date": "2022-05-25",
       "cashVnd": null,
       "stockPct": 15,

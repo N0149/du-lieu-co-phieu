@@ -2,6 +2,14 @@
   "symbol": "PFL",
   "events": [
     {
+      "date": "2011-08-26",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2012-01-04",
       "cashVnd": 600,
       "stockPct": null,

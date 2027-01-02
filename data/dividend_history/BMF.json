@@ -2,6 +2,46 @@
   "symbol": "BMF",
   "events": [
     {
+      "date": "2008-03-31",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2015-08-31",
+      "cashVnd": null,
+      "stockPct": 60,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 60.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 4,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-30",
+      "cashVnd": 5000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 5,000 VND"
+      ]
+    },
+    {
+      "date": "2017-12-29",
+      "cashVnd": 13000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 13,000 VND"
+      ]
+    },
+    {
       "date": "2023-09-26",
       "cashVnd": null,
       "stockPct": 281,

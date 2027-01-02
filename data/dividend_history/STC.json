@@ -2,6 +2,54 @@
   "symbol": "STC",
   "events": [
     {
+      "date": "2007-02-22",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-01-16",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-01-16",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-03-12",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-09-04",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-12-03",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 600 VND"
+      ]
+    },
+    {
       "date": "2010-02-07",
       "cashVnd": 1200,
       "stockPct": null,
@@ -10,11 +58,27 @@
       ]
     },
     {
+      "date": "2011-03-02",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,300 VND"
+      ]
+    },
+    {
       "date": "2012-02-28",
       "cashVnd": 1300,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 13%"
+      ]
+    },
+    {
+      "date": "2012-10-29",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 800 VND"
       ]
     },
     {
@@ -87,6 +151,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 13%"
+      ]
+    },
+    {
+      "date": "2022-03-31",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,400 VND"
       ]
     },
     {

@@ -2,6 +2,54 @@
   "symbol": "VJC",
   "events": [
     {
+      "date": "2015-03-31",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2015-03-31",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2015-10-31",
+      "cashVnd": null,
+      "stockPct": 45,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 45.0%"
+      ]
+    },
+    {
+      "date": "2016-06-30",
+      "cashVnd": null,
+      "stockPct": 33,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 33.0%"
+      ]
+    },
+    {
+      "date": "2016-09-30",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2016-11-30",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
       "date": "2017-05-08",
       "cashVnd": 1000,
       "stockPct": null,
@@ -47,6 +95,14 @@
       "stockPct": 20,
       "texts": [
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:20"
+      ]
+    },
+    {
+      "date": "2018-09-05",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 2,000 VND"
       ]
     },
     {

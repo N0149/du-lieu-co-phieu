@@ -2,6 +2,30 @@
   "symbol": "DNA",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2017-06-27",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2018-06-03",
       "cashVnd": 1500,
       "stockPct": null,

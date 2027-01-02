@@ -2,6 +2,22 @@
   "symbol": "TDW",
   "events": [
     {
+      "date": "2011-05-18",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2012-05-04",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2013-04-25",
       "cashVnd": 1200,
       "stockPct": null,

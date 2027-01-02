@@ -2,6 +2,46 @@
   "symbol": "TTL",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 700 VND"
+      ]
+    },
+    {
+      "date": "2016-05-30",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 600 VND"
+      ]
+    },
+    {
+      "date": "2016-09-30",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 600 VND"
+      ]
+    },
+    {
+      "date": "2017-06-14",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 600 VND"
+      ]
+    },
+    {
+      "date": "2017-09-21",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 600 VND"
+      ]
+    },
+    {
       "date": "2018-06-13",
       "cashVnd": 500,
       "stockPct": null,

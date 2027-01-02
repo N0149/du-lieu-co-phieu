@@ -2,6 +2,14 @@
   "symbol": "XMP",
   "events": [
     {
+      "date": "2021-06-22",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 500 VND"
+      ]
+    },
+    {
       "date": "2022-10-06",
       "cashVnd": 1000,
       "stockPct": null,

@@ -90,8 +90,113 @@ export function getSectionShortTitle(num: number, fullTitle: string): string {
   return `Phần ${num}`
 }
 
+function stripBctcAiPreamble(raw: string): string {
+  const trimmed = String(raw || '').replace(/^\uFEFF/, '')
+  const lines = trimmed.split('\n')
+  const firstHeadingIdx = lines.findIndex((l) => /^#\s+/.test(l.trim()))
+  if (firstHeadingIdx > 0 && firstHeadingIdx <= 10) {
+    const preamble = lines.slice(0, firstHeadingIdx).join(' ').trim()
+    if (
+      /an analysis of|below is the detailed|structured report in vietnamese/i.test(preamble) ||
+      /^(?:dưới\s*đây\s*là|dựa\s*trên\s*(?:toàn\s*bộ\s*)?tài\s*liệu|sau\s*đây\s*là|trên\s*đây\s*là|toàn\s*(?:bộ|văn)\s*báo\s*cáo)/i.test(
+        preamble
+      )
+    ) {
+      return lines.slice(firstHeadingIdx).join('\n')
+    }
+  }
+  return trimmed
+}
+
+function readBalancedBraces(src: string, openIdx: number): { content: string; endIdx: number } | null {
+  if (src[openIdx] !== '{') return null
+  let depth = 0
+  for (let i = openIdx; i < src.length; i++) {
+    if (src[i] === '{') depth++
+    else if (src[i] === '}') {
+      depth--
+      if (depth === 0) return { content: src.slice(openIdx + 1, i), endIdx: i }
+    }
+  }
+  return null
+}
+
+function formatBctcLatexExpr(expr: string): string {
+  let out = expr.trim()
+  out = out
+    .replace(/\\left\s*([(\[|])/g, '$1')
+    .replace(/\\right\s*([)\]|])/g, '$1')
+    .replace(/\\times(?![a-z])/g, ' × ')
+    .replace(/\\cdot(?![a-z])/g, ' · ')
+    .replace(/\\div(?![a-z])/g, ' ÷ ')
+    .replace(/\\pm(?![a-z])/g, ' ± ')
+    .replace(/\\approx(?![a-z])/g, ' ≈ ')
+    .replace(/\\(?:le|leq)(?![a-z])/g, ' ≤ ')
+    .replace(/\\(?:ge|geq)(?![a-z])/g, ' ≥ ')
+    .replace(/\\(?:ne|neq)(?![a-z])/g, ' ≠ ')
+    .replace(/\\(?:rightarrow|to)(?![a-z])/g, ' → ')
+    .replace(/\\%/g, '%')
+    .replace(/\\_/g, '_')
+    .replace(/\\[,;:!]/g, ' ')
+    .replace(/\\\{/g, '{')
+    .replace(/\\\}/g, '}')
+
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false
+    out = out.replace(/\\(?:text|mathrm|mathbf|textbf|textit|operatorname)\s*\{([^{}]*)\}/g, (_m, inner) => {
+      changed = true
+      return inner
+    })
+    if (!changed) break
+  }
+
+  let guard = 0
+  while (out.includes('\\frac') && guard < 10) {
+    guard++
+    const idx = out.indexOf('\\frac')
+    let cursor = idx + 5
+    while (cursor < out.length && /\s/.test(out[cursor])) cursor++
+    const num = readBalancedBraces(out, cursor)
+    if (!num) break
+    cursor = num.endIdx + 1
+    while (cursor < out.length && /\s/.test(out[cursor])) cursor++
+    const den = readBalancedBraces(out, cursor)
+    if (!den) break
+    const numStr = formatBctcLatexExpr(num.content)
+    const denStr = formatBctcLatexExpr(den.content)
+    const wrapNum = /\s|[+\-]/.test(numStr) ? `(${numStr})` : numStr
+    const wrapDen = /\s|[+\-]/.test(denStr) ? `(${denStr})` : denStr
+    out = out.slice(0, idx) + `${wrapNum} / ${wrapDen}` + out.slice(den.endIdx + 1)
+  }
+
+  out = out
+    .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
+    .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+
+  return out.replace(/\s{2,}/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+%/g, '%').trim()
+}
+
+function normalizeBctcLatex(markdown: string): string {
+  if (!markdown || (!markdown.includes('$') && !markdown.includes('\\times') && !markdown.includes('\\frac'))) {
+    return markdown
+  }
+  let res = markdown.replace(/\$\$([\s\S]+?)\$\$/g, (_m, inner: string) => {
+    return `<span class="inline-block rounded-md bg-muted/60 px-2 py-0.5 font-mono text-[0.88em] font-medium text-foreground">${formatBctcLatexExpr(inner)}</span>`
+  })
+  res = res.replace(/\$([^\n$]{2,180})\$/g, (full, inner: string) => {
+    const trimmed = inner.trim()
+    if (!trimmed) return full
+    const hasLatexCmd = /\\(?:times|frac|text|mathrm|mathbf|cdot|div|pm|approx|le|leq|ge|geq|ne|neq|rightarrow|to|%)/.test(trimmed)
+    const hasSubSup = /[_^]\{[^}]+\}/.test(trimmed)
+    if (!hasLatexCmd && !hasSubSup) return full
+    return formatBctcLatexExpr(trimmed)
+  })
+  return res.replace(/\\times(?![a-z])/g, '×').replace(/\\%/g, '%')
+}
+
 function formatMarkdownToHtml(markdown: string): string {
-  let html = marked.parse(markdown, { gfm: true, breaks: true }) as string
+  const normalized = normalizeBctcLatex(markdown)
+  let html = marked.parse(normalized, { gfm: true, breaks: true }) as string
 
   // Xử lý bảng biểu: Tự động phân loại cột số liệu vs cột văn bản
   html = html.replace(/<table>([\s\S]*?)<\/table>/gi, (match, tableInner) => {
@@ -319,45 +424,45 @@ export function getAvailableBctcTickers(): string[] {
   }
 
   const tickerSet = new Set<string>()
+  const officialDirSet = new Set(PERIOD_SUBDIRS.filter(Boolean))
 
-  const scanDir = (dir: string) => {
-    if (!fs.existsSync(dir)) return
-    try {
-      const entries = fs.readdirSync(dir)
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry)
-        try {
-          const stat = fs.statSync(fullPath)
-          if (stat.isFile() && entry.endsWith('.md')) {
-            const t = entry.split('_')[0].toUpperCase()
-            if (t && t.length >= 3 && t.length <= 5) tickerSet.add(t)
-          } else if (stat.isDirectory()) {
-            const subEntries = fs.readdirSync(fullPath)
-            for (const subF of subEntries) {
-              if (subF.endsWith('.md')) {
-                const t = subF.split('_')[0].toUpperCase()
-                if (t && t.length >= 3 && t.length <= 5) tickerSet.add(t)
-              }
-            }
+  // Chỉ quét đúng các thư mục kỳ BCTC chính thức (tránh lẫn AGM_2026, BCTN_*, Quy_3_2026_ban_cu_rut_gon)
+  const scanOfficialPeriods = (baseDir: string) => {
+    if (!fs.existsSync(/*turbopackIgnore: true*/ baseDir)) return
+    for (const sub of PERIOD_SUBDIRS) {
+      const targetDir = sub ? path.join(/*turbopackIgnore: true*/ baseDir, sub) : baseDir
+      if (!fs.existsSync(/*turbopackIgnore: true*/ targetDir)) continue
+      try {
+        const entries = fs.readdirSync(/*turbopackIgnore: true*/ targetDir)
+        for (const entry of entries) {
+          if (!entry.endsWith('.md')) continue
+          const t = entry.split('_')[0].toUpperCase()
+          if (t && t.length >= 2 && t.length <= 6 && /^[A-Z0-9]+$/.test(t)) {
+            tickerSet.add(t)
           }
-        } catch {}
-      }
-    } catch {}
+        }
+      } catch {}
+    }
   }
 
-  // 1. Quét từ LOCAL_DIR (bao gồm các thư mục con)
-  scanDir(LOCAL_DIR)
+  // 1. Quét từ LOCAL_DIR
+  scanOfficialPeriods(LOCAL_DIR)
 
-  // 2. Quét từ EXTERNAL_DIR (bao gồm các thư mục con)
+  // 2. Quét từ EXTERNAL_DIR (chỉ các thư mục kỳ BCTC hợp lệ)
   if (EXTERNAL_DIR) {
-    scanDir(EXTERNAL_DIR)
+    scanOfficialPeriods(EXTERNAL_DIR)
   }
 
-  // 3. Fallback: quét từ R2 manifest
+  // 3. Fallback: quét từ R2 manifest (chỉ các thư mục kỳ BCTC hợp lệ)
   for (const key of listR2KeysByPrefix('content/bctc/')) {
     if (!key.endsWith('.md')) continue
+    const parts = key.split('/')
+    // content/bctc/{sub}/{file}.md hoặc content/bctc/{file}.md
+    if (parts.length >= 4 && !officialDirSet.has(parts[2])) continue
     const t = path.basename(key).split('_')[0].toUpperCase()
-    if (t && t.length >= 3 && t.length <= 5) tickerSet.add(t)
+    if (t && t.length >= 2 && t.length <= 6 && /^[A-Z0-9]+$/.test(t)) {
+      tickerSet.add(t)
+    }
   }
 
   const result = Array.from(tickerSet).sort((a, b) => a.localeCompare(b))
@@ -667,6 +772,36 @@ export interface BctcParseOptions {
   includeNotes?: boolean
 }
 
+const BCTC_REPORT_CACHE_MAX = 40
+const BCTC_REPORT_CACHE_TTL_MS = 5 * 60 * 1000
+const _parsedBctcCache = new Map<string, { data: BctcReportData; time: number; mtimeMs?: number }>()
+
+function getCachedBctcReport(cacheKey: string, mtimeMs?: number): BctcReportData | null {
+  const entry = _parsedBctcCache.get(cacheKey)
+  if (!entry) return null
+  if (Date.now() - entry.time > BCTC_REPORT_CACHE_TTL_MS) {
+    _parsedBctcCache.delete(cacheKey)
+    return null
+  }
+  if (mtimeMs !== undefined && entry.mtimeMs !== mtimeMs) {
+    _parsedBctcCache.delete(cacheKey)
+    return null
+  }
+  _parsedBctcCache.delete(cacheKey)
+  _parsedBctcCache.set(cacheKey, entry)
+  return entry.data
+}
+
+function setCachedBctcReport(cacheKey: string, data: BctcReportData, mtimeMs?: number): void {
+  if (_parsedBctcCache.has(cacheKey)) {
+    _parsedBctcCache.delete(cacheKey)
+  } else if (_parsedBctcCache.size >= BCTC_REPORT_CACHE_MAX) {
+    const oldestKey = _parsedBctcCache.keys().next().value
+    if (oldestKey) _parsedBctcCache.delete(oldestKey)
+  }
+  _parsedBctcCache.set(cacheKey, { data, time: Date.now(), mtimeMs })
+}
+
 export function getBctcReport(
   ticker: string,
   preferredType: 'HopNhat' | 'CongTyMe' = 'HopNhat',
@@ -729,8 +864,16 @@ export function getBctcReport(
     return null
   }
 
+  const includeNotes = options?.includeNotes !== false
+  const mtimeMs = fs.statSync(activeFilePath).mtimeMs
+  const cacheKey = `local:${activeFilePath}:${selectedType}:${availableTypes.join(',')}:${includeNotes ? 1 : 0}`
+  const cached = getCachedBctcReport(cacheKey, mtimeMs)
+  if (cached) return cached
+
   const raw = fs.readFileSync(activeFilePath, 'utf-8')
-  return parseBctcMarkdown(sym, selectedType, availableTypes, activeFilePath, raw, options)
+  const parsed = parseBctcMarkdown(sym, selectedType, availableTypes, activeFilePath, raw, options)
+  setCachedBctcReport(cacheKey, parsed, mtimeMs)
+  return parsed
 }
 
 export async function getBctcReportAsync(
@@ -778,10 +921,17 @@ export async function getBctcReportAsync(
   const activeKey = selectedType === 'HopNhat' ? hopNhatKey : congTyMeKey
   if (!activeKey) return null
 
+  const includeNotes = options?.includeNotes !== false
+  const cacheKey = `r2:${activeKey}:${selectedType}:${availableTypes.join(',')}:${includeNotes ? 1 : 0}`
+  const cached = getCachedBctcReport(cacheKey)
+  if (cached) return cached
+
   const raw = await fetchR2Text(activeKey)
   if (!raw) return null
 
-  return parseBctcMarkdown(sym, selectedType, availableTypes, activeKey, raw, options)
+  const parsed = parseBctcMarkdown(sym, selectedType, availableTypes, activeKey, raw, options)
+  setCachedBctcReport(cacheKey, parsed)
+  return parsed
 }
 
 export function parseBctcMarkdown(
@@ -789,9 +939,10 @@ export function parseBctcMarkdown(
   selectedType: 'HopNhat' | 'CongTyMe',
   availableTypes: ('HopNhat' | 'CongTyMe')[],
   activeFilePath: string,
-  raw: string,
+  rawInput: string,
   options?: BctcParseOptions
 ): BctcReportData {
+  const raw = stripBctcAiPreamble(rawInput)
   // Xác định kỳ báo cáo thực tế
   let periodKey = 'Quy_3_2026'
   let periodLabel = 'Báo cáo tài chính quý 3'
@@ -832,10 +983,19 @@ export function parseBctcMarkdown(
     const l = lines[i].trim()
     if (l.startsWith('# ')) {
       let rawH1 = l.replace(/^#\s+/, '').replace(/\*\*/g, '').trim()
-      // Chuẩn hóa tiêu đề: loại bỏ văn bản OCR nhầm lẫn như "(Báo cáo tài chính Giữa niên độ)" cho file Quý 3
+      // Chuẩn hóa tiêu đề: loại bỏ văn bản OCR nhầm lẫn "Giữa niên độ" cho file Quý 3 mà không gây lặp "Quý 3/2026 QUÝ III"
       if (periodKey === 'Quy_3_2026' && /giữa niên độ/i.test(rawH1)) {
-        rawH1 = rawH1.replace(/\(Báo cáo tài chính Giữa niên độ\)/i, '(Báo cáo Quý 3/2026)')
-                     .replace(/giữa niên độ/i, 'Quý 3/2026')
+        if (/quý\s*(?:3|iii)/i.test(rawH1)) {
+          rawH1 = rawH1
+            .replace(/\(\s*báo\s*cáo\s*tài\s*chính\s*giữa\s*niên\s*độ\s*\)/gi, '')
+            .replace(/\bgiữa\s*niên\s*độ\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
+        } else {
+          rawH1 = rawH1
+            .replace(/\(Báo cáo tài chính Giữa niên độ\)/i, '(Báo cáo Quý 3/2026)')
+            .replace(/giữa niên độ/i, 'Quý 3/2026')
+        }
       }
       title = rawH1
       break
@@ -871,13 +1031,18 @@ export function parseBctcMarkdown(
   }
 
   // Fallback cho BCTC không ghi chữ "PHẦN X:" mà dùng heading cấp 2 (## BÁO CÁO TÌNH HÌNH TÀI CHÍNH, ## BẢNG CÂN ĐỐI...)
+  // Khử trùng lặp tiêu đề lặp lại theo trang PDF (VD: MBS_Q3_2026.md tránh bị tách thành 27 tab)
   if (matches.length === 0) {
     const h2Regex = /^##\s+([^\n]+)/gm
+    const seenFallbackTitles = new Set<string>()
     let h2Match: RegExpExecArray | null
     while ((h2Match = h2Regex.exec(raw)) !== null) {
       const headingTitle = h2Match[1].replace(/\*\*/g, '').trim()
       const upper = headingTitle.toUpperCase()
       if (upper === 'MỤC LỤC' || upper.startsWith('CÔNG BỐ THÔNG TIN')) continue
+      const normKey = upper.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
+      if (seenFallbackTitles.has(normKey)) continue
+      seenFallbackTitles.add(normKey)
       // Đánh số tuần tự 1, 2, 3... khớp hoàn toàn giữa tiêu đề và nút tab
       const secNum = matches.length + 1
       matches.push({

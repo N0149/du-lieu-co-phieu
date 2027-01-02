@@ -50,9 +50,10 @@ export function getInteractionsDb(): DatabaseSync {
 
   const db = new DatabaseSync(DB_PATH)
 
-  // Bật WAL mode cho SQLite để xử lý ghi/đọc đồng thời nhanh và mượt mà
+  // Bật WAL mode & busy_timeout cho SQLite để xử lý ghi/đọc đồng thời mượt mà không lỗi SQLITE_BUSY
   try {
     db.exec(`PRAGMA journal_mode = WAL;`)
+    db.exec(`PRAGMA busy_timeout = 5000;`)
   } catch {}
 
   // 1. Bảng lưu lượt Like bài viết

@@ -2,6 +2,30 @@
   "symbol": "SDN",
   "events": [
     {
+      "date": "2007-01-15",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 900 VND"
+      ]
+    },
+    {
+      "date": "2008-08-14",
+      "cashVnd": null,
+      "stockPct": 18.4,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 18.4%"
+      ]
+    },
+    {
+      "date": "2008-08-14",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T đầu năm 2008 - 800 VND"
+      ]
+    },
+    {
       "date": "2008-12-14",
       "cashVnd": 800,
       "stockPct": null,
@@ -10,11 +34,83 @@
       ]
     },
     {
+      "date": "2009-08-13",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T đầu năm 2009 - 700 VND"
+      ]
+    },
+    {
+      "date": "2010-02-10",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2009 - 700 VND"
+      ]
+    },
+    {
+      "date": "2010-07-22",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2009 - 600 VND"
+      ]
+    },
+    {
+      "date": "2010-07-22",
+      "cashVnd": null,
+      "stockPct": 12.5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 12.5%"
+      ]
+    },
+    {
       "date": "2010-10-17",
       "cashVnd": 700,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2011-03-14",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 800 VND"
+      ]
+    },
+    {
+      "date": "2011-05-16",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2010 - 500 VND"
+      ]
+    },
+    {
+      "date": "2011-09-12",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 700 VND"
+      ]
+    },
+    {
+      "date": "2012-05-30",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,300 VND"
+      ]
+    },
+    {
+      "date": "2012-09-06",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
       ]
     },
     {
@@ -135,6 +231,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 17%"
+      ]
+    },
+    {
+      "date": "2021-01-15",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2020 - 800 VND"
       ]
     },
     {

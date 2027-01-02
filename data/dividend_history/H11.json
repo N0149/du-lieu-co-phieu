@@ -2,6 +2,22 @@
   "symbol": "H11",
   "events": [
     {
+      "date": "2011-06-01",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2012-03-19",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 500 VND"
+      ]
+    },
+    {
       "date": "2017-03-28",
       "cashVnd": 300,
       "stockPct": null,

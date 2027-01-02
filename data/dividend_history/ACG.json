@@ -2,6 +2,22 @@
   "symbol": "ACG",
   "events": [
     {
+      "date": "2019-01-02",
+      "cashVnd": null,
+      "stockPct": 82,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 82.0%"
+      ]
+    },
+    {
+      "date": "2020-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 3,000 VND"
+      ]
+    },
+    {
       "date": "2022-03-06",
       "cashVnd": 500,
       "stockPct": null,

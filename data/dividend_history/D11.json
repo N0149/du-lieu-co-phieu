@@ -2,6 +2,22 @@
   "symbol": "D11",
   "events": [
     {
+      "date": "2010-09-09",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2011-08-30",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 40.0%"
+      ]
+    },
+    {
       "date": "2013-09-26",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "PVB",
   "events": [
     {
+      "date": "2011-09-26",
+      "cashVnd": null,
+      "stockPct": 8,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 8.0%"
+      ]
+    },
+    {
       "date": "2014-05-15",
       "cashVnd": 2000,
       "stockPct": null,
@@ -43,6 +51,14 @@
     },
     {
       "date": "2021-10-28",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2026-11-17",
       "cashVnd": 1000,
       "stockPct": null,
       "texts": [

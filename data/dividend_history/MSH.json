@@ -2,6 +2,62 @@
   "symbol": "MSH",
   "events": [
     {
+      "date": "2009-12-31",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 100.0%"
+      ]
+    },
+    {
+      "date": "2011-05-31",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2015-08-31",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 100.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 4500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 4,500 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 4500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 4,500 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 4500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 4,500 VND"
+      ]
+    },
+    {
+      "date": "2018-06-30",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 100.0%"
+      ]
+    },
+    {
       "date": "2018-12-10",
       "cashVnd": 4000,
       "stockPct": null,
@@ -15,6 +71,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 45%"
+      ]
+    },
+    {
+      "date": "2021-05-13",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 3,000 VND"
       ]
     },
     {
@@ -79,6 +143,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2026 - 4,000 VND"
       ]
     }
   ]

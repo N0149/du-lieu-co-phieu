@@ -2,6 +2,70 @@
   "symbol": "VCI",
   "events": [
     {
+      "date": "2012-06-12",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2014-05-15",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2013 - 500 VND"
+      ]
+    },
+    {
+      "date": "2014-05-15",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 500 VND"
+      ]
+    },
+    {
+      "date": "2015-05-04",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2014 - 900 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2016-06-24",
+      "cashVnd": null,
+      "stockPct": 60,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 60.0%"
+      ]
+    },
+    {
+      "date": "2016-12-30",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2018-07-09",
       "cashVnd": 1000,
       "stockPct": 30,

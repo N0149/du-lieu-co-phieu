@@ -2,6 +2,14 @@
   "symbol": "SKN",
   "events": [
     {
+      "date": "2017-12-31",
+      "cashVnd": 68,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 68 VND"
+      ]
+    },
+    {
       "date": "2019-05-22",
       "cashVnd": 484,
       "stockPct": null,

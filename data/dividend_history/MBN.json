@@ -2,6 +2,14 @@
   "symbol": "MBN",
   "events": [
     {
+      "date": "2018-07-25",
+      "cashVnd": 150,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 150 VND"
+      ]
+    },
+    {
       "date": "2019-08-22",
       "cashVnd": 600,
       "stockPct": null,

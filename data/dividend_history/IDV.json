@@ -2,11 +2,43 @@
   "symbol": "IDV",
   "events": [
     {
+      "date": "2008-08-29",
+      "cashVnd": null,
+      "stockPct": 28.8,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 28.8%"
+      ]
+    },
+    {
+      "date": "2008-12-05",
+      "cashVnd": null,
+      "stockPct": 1.39,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 1.4%"
+      ]
+    },
+    {
       "date": "2010-10-28",
       "cashVnd": 1000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2011-02-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-08-17",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,000 VND"
       ]
     },
     {
@@ -23,6 +55,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 3%"
+      ]
+    },
+    {
+      "date": "2012-08-16",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-11-27",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2012 - 800 VND"
       ]
     },
     {

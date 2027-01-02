@@ -2,6 +2,30 @@
   "symbol": "CMC",
   "events": [
     {
+      "date": "2007-02-05",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 600 VND"
+      ]
+    },
+    {
+      "date": "2007-09-18",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2008-04-24",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 400 VND"
+      ]
+    },
+    {
       "date": "2011-07-31",
       "cashVnd": null,
       "stockPct": 50,
@@ -15,6 +39,14 @@
       "stockPct": 12,
       "texts": [
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:12"
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "cashVnd": null,
+      "stockPct": 17,
+      "texts": [
+        "Cổ tức bằng Cổ phiếu, tỷ lệ 100:17"
       ]
     }
   ]

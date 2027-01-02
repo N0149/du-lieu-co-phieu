@@ -2,6 +2,14 @@
   "symbol": "DSP",
   "events": [
     {
+      "date": "2018-05-16",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 500 VND"
+      ]
+    },
+    {
       "date": "2019-07-28",
       "cashVnd": 500,
       "stockPct": null,

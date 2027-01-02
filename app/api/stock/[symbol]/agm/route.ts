@@ -39,6 +39,19 @@ export async function GET(
     const authUser = await getAuthenticatedUser(request)
     const agmData = await getAgmReportAsync(ticker, targetYear)
 
+    // Không trừ hạn mức tài liệu (quota) và không khóa preview nếu mã chưa có báo cáo ĐHĐCĐ
+    if (!agmData || !agmData.hasReport) {
+      const availableTickers = getAvailableAgmTickers(targetYear)
+      return NextResponse.json(
+        {
+          agmData: null,
+          availableTickers,
+          isLockedPreview: false,
+        },
+        { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
+      )
+    }
+
     if (!authUser) {
       return NextResponse.json(
         {

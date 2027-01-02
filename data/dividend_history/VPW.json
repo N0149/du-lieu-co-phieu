@@ -2,6 +2,22 @@
   "symbol": "VPW",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 89,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 89 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 167,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 167 VND"
+      ]
+    },
+    {
       "date": "2020-07-19",
       "cashVnd": 225.2,
       "stockPct": null,

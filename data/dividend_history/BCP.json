@@ -2,6 +2,14 @@
   "symbol": "BCP",
   "events": [
     {
+      "date": "2015-08-27",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 700 VND"
+      ]
+    },
+    {
       "date": "2016-06-08",
       "cashVnd": 400,
       "stockPct": null,

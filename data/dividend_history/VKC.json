@@ -2,6 +2,30 @@
   "symbol": "VKC",
   "events": [
     {
+      "date": "2007-06-30",
+      "cashVnd": null,
+      "stockPct": 15.7407,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.7%"
+      ]
+    },
+    {
+      "date": "2011-10-19",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-10-26",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 500 VND"
+      ]
+    },
+    {
       "date": "2013-10-17",
       "cashVnd": 500,
       "stockPct": null,

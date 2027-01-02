@@ -2,6 +2,14 @@
   "symbol": "FRT",
   "events": [
     {
+      "date": "2017-12-29",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 100.0%"
+      ]
+    },
+    {
       "date": "2018-05-23",
       "cashVnd": null,
       "stockPct": 70,

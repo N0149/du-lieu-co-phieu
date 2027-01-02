@@ -2,6 +2,14 @@
   "symbol": "CVN",
   "events": [
     {
+      "date": "2011-01-19",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
       "date": "2020-12-06",
       "cashVnd": 2000,
       "stockPct": 40,

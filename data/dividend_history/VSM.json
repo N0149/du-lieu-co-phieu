@@ -2,6 +2,14 @@
   "symbol": "VSM",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2017-08-20",
       "cashVnd": 1200,
       "stockPct": null,

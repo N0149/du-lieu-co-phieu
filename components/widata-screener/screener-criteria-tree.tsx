@@ -41,6 +41,8 @@ const CATEGORY_GROUPS = [
       'Kế hoạch kinh doanh',
       'Tỷ lệ LNST không thuộc cổ đông',
       'Báo cáo phân tích',
+      'Dòng tiền thông minh & Rủi ro',
+      'Nghiên cứu AI & Nowcast',
       'Phân tích kỹ thuật',
     ],
   },

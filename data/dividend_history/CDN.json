@@ -2,6 +2,14 @@
   "symbol": "CDN",
   "events": [
     {
+      "date": "2015-10-20",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 400 VND"
+      ]
+    },
+    {
       "date": "2016-05-31",
       "cashVnd": 500,
       "stockPct": null,

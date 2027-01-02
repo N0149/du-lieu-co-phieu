@@ -158,15 +158,157 @@ function getBctnShortTitle(title: string, index: number, category: BctnSectionCa
   }
 }
 
-function formatMarkdownToHtml(markdown: string): string {
-  let html = marked.parse(markdown, { gfm: true, breaks: true }) as string
+function readBalancedBraces(src: string, openIdx: number): { content: string; endIdx: number } | null {
+  if (src[openIdx] !== '{') return null
+  let depth = 0
+  for (let i = openIdx; i < src.length; i++) {
+    if (src[i] === '{') depth++
+    else if (src[i] === '}') {
+      depth--
+      if (depth === 0) return { content: src.slice(openIdx + 1, i), endIdx: i }
+    }
+  }
+  return null
+}
 
-  // Bao bọc các bảng số liệu để có thể cuộn ngang mượt mà, viền bo tròn, đổ bóng đẹp mắt
-  html = html.replace(
-    /<table>/gi,
-    '<div class="agm-table-wrapper overflow-x-auto rounded-xl border border-border/80 my-4 shadow-2xs"><table>'
-  )
-  html = html.replace(/<\/table>/gi, '</table></div>')
+function formatBctnLatexExpr(expr: string): string {
+  let out = expr.trim()
+  out = out
+    .replace(/\\left\s*([(\[|])/g, '$1')
+    .replace(/\\right\s*([)\]|])/g, '$1')
+    .replace(/\\times(?![a-z])/g, ' × ')
+    .replace(/\\cdot(?![a-z])/g, ' · ')
+    .replace(/\\div(?![a-z])/g, ' ÷ ')
+    .replace(/\\pm(?![a-z])/g, ' ± ')
+    .replace(/\\approx(?![a-z])/g, ' ≈ ')
+    .replace(/\\(?:le|leq)(?![a-z])/g, ' ≤ ')
+    .replace(/\\(?:ge|geq)(?![a-z])/g, ' ≥ ')
+    .replace(/\\(?:ne|neq)(?![a-z])/g, ' ≠ ')
+    .replace(/\\(?:rightarrow|to)(?![a-z])/g, ' → ')
+    .replace(/\\%/g, '%')
+    .replace(/\\_/g, '_')
+    .replace(/\\[,;:!]/g, ' ')
+    .replace(/\\\{/g, '{')
+    .replace(/\\\}/g, '}')
+
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false
+    out = out.replace(/\\(?:text|mathrm|mathbf|textbf|textit|operatorname)\s*\{([^{}]*)\}/g, (_m, inner) => {
+      changed = true
+      return inner
+    })
+    if (!changed) break
+  }
+
+  let guard = 0
+  while (out.includes('\\frac') && guard < 10) {
+    guard++
+    const idx = out.indexOf('\\frac')
+    let cursor = idx + 5
+    while (cursor < out.length && /\s/.test(out[cursor])) cursor++
+    const num = readBalancedBraces(out, cursor)
+    if (!num) break
+    cursor = num.endIdx + 1
+    while (cursor < out.length && /\s/.test(out[cursor])) cursor++
+    const den = readBalancedBraces(out, cursor)
+    if (!den) break
+    const numStr = formatBctnLatexExpr(num.content)
+    const denStr = formatBctnLatexExpr(den.content)
+    const wrapNum = /\s|[+\-]/.test(numStr) ? `(${numStr})` : numStr
+    const wrapDen = /\s|[+\-]/.test(denStr) ? `(${denStr})` : denStr
+    out = out.slice(0, idx) + `${wrapNum} / ${wrapDen}` + out.slice(den.endIdx + 1)
+  }
+
+  out = out
+    .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
+    .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+
+  return out.replace(/\s{2,}/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+%/g, '%').trim()
+}
+
+function normalizeBctnLatex(markdown: string): string {
+  if (!markdown || (!markdown.includes('$') && !markdown.includes('\\times') && !markdown.includes('\\frac'))) {
+    return markdown
+  }
+  let res = markdown.replace(/\$\$([\s\S]+?)\$\$/g, (_m, inner: string) => {
+    return `<span class="inline-block rounded-md bg-muted/60 px-2 py-0.5 font-mono text-[0.88em] font-medium text-foreground">${formatBctnLatexExpr(inner)}</span>`
+  })
+  res = res.replace(/\$([^\n$]{2,180})\$/g, (full, inner: string) => {
+    const trimmed = inner.trim()
+    if (!trimmed) return full
+    const hasLatexCmd = /\\(?:times|frac|text|mathrm|mathbf|cdot|div|pm|approx|le|leq|ge|geq|ne|neq|rightarrow|to|%)/.test(trimmed)
+    const hasSubSup = /[_^]\{[^}]+\}/.test(trimmed)
+    if (!hasLatexCmd && !hasSubSup) return full
+    return formatBctnLatexExpr(trimmed)
+  })
+  return res.replace(/\\times(?![a-z])/g, '×').replace(/\\%/g, '%')
+}
+
+function formatMarkdownToHtml(markdown: string): string {
+  const normalized = normalizeBctnLatex(markdown)
+  let html = marked.parse(normalized, { gfm: true, breaks: true }) as string
+
+  // Xử lý bảng biểu: phân loại cột số liệu / tỷ lệ % / văn bản và bao bọc khung cuộn ngang mượt
+  html = html.replace(/<table>([\s\S]*?)<\/table>/gi, (_match, tableInner: string) => {
+    const theadMatch = tableInner.match(/<thead>([\s\S]*?)<\/thead>/i)
+    const tbodyMatch = tableInner.match(/<tbody>([\s\S]*?)<\/tbody>/i)
+    const numRegex = /^[\s\d.,()%\-–—+*]+$/
+
+    const colIsNumeric: boolean[] = []
+    const colIsPct: boolean[] = []
+    if (tbodyMatch) {
+      const rows = tbodyMatch[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || []
+      rows.forEach((r: string) => {
+        const cells = r.match(/<td[^>]*>[\s\S]*?<\/td>/gi) || []
+        cells.forEach((c: string, colIdx: number) => {
+          const rawText = c.replace(/<[^>]+>/g, '').trim()
+          if (rawText.length > 0) {
+            const isNum = numRegex.test(rawText)
+            const isPct = /%$/.test(rawText) || /^\d+([.,]\d+)?\s*%$/.test(rawText)
+            if (colIsNumeric[colIdx] === undefined) {
+              colIsNumeric[colIdx] = isNum
+              colIsPct[colIdx] = isPct
+            } else {
+              if (!isNum) colIsNumeric[colIdx] = false
+              if (!isPct) colIsPct[colIdx] = false
+            }
+          }
+        })
+      })
+    }
+
+    let newTable = tableInner
+    if (theadMatch) {
+      let colIdx = 0
+      const newThead = theadMatch[1].replace(/<th([^>]*)>([\s\S]*?)<\/th>/gi, (_m: string, attrs: string, content: string) => {
+        const isNumCol = colIsNumeric[colIdx] === true
+        const isPctCol = colIsPct[colIdx] === true
+        colIdx++
+        const cls = isNumCol ? (isPctCol ? 'agm-th-num agm-th-pct' : 'agm-th-num') : 'agm-th-text'
+        return `<th${attrs} class="${cls}">${content}</th>`
+      })
+      newTable = newTable.replace(theadMatch[1], newThead)
+    }
+
+    if (tbodyMatch) {
+      const newTbody = tbodyMatch[1].replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/gi, (_trM: string, trAttrs: string, trContent: string) => {
+        let colIdx = 0
+        const newTr = trContent.replace(/<td([^>]*)>([\s\S]*?)<\/td>/gi, (_tdM: string, tdAttrs: string, tdContent: string) => {
+          const rawText = tdContent.replace(/<[^>]+>/g, '').trim()
+          const isNum = rawText.length > 0 && numRegex.test(rawText)
+          const isNumCol = colIsNumeric[colIdx] === true
+          const isPctCol = colIsPct[colIdx] === true
+          colIdx++
+          const cls = isNum || isNumCol ? (isPctCol ? 'agm-td-num agm-td-pct' : 'agm-td-num') : 'agm-td-text'
+          return `<td${tdAttrs} class="${cls}">${tdContent}</td>`
+        })
+        return `<tr${trAttrs}>${newTr}</tr>`
+      })
+      newTable = newTable.replace(tbodyMatch[1], newTbody)
+    }
+
+    return `<div class="agm-table-wrapper overflow-x-auto rounded-xl border border-border/80 my-4 shadow-2xs"><table>${newTable}</table></div>`
+  })
 
   return html
 }
@@ -268,42 +410,88 @@ export function getAvailableBctnTickers(year?: number): string[] {
   return result
 }
 
+const BCTN_REPORT_CACHE_MAX = 30
+const BCTN_REPORT_CACHE_TTL_MS = 5 * 60 * 1000
+const _parsedBctnCache = new Map<string, { data: BctnReportData; time: number; mtimeMs?: number; yearsKey: string }>()
+
+function getCachedBctnReport(cacheKey: string, mtimeMs: number | undefined, yearsKey: string): BctnReportData | null {
+  const entry = _parsedBctnCache.get(cacheKey)
+  if (!entry) return null
+  if (Date.now() - entry.time > BCTN_REPORT_CACHE_TTL_MS) {
+    _parsedBctnCache.delete(cacheKey)
+    return null
+  }
+  if (entry.yearsKey !== yearsKey) {
+    _parsedBctnCache.delete(cacheKey)
+    return null
+  }
+  if (mtimeMs !== undefined && entry.mtimeMs !== mtimeMs) {
+    _parsedBctnCache.delete(cacheKey)
+    return null
+  }
+  _parsedBctnCache.delete(cacheKey)
+  _parsedBctnCache.set(cacheKey, entry)
+  return entry.data
+}
+
+function setCachedBctnReport(cacheKey: string, data: BctnReportData, mtimeMs: number | undefined, yearsKey: string): void {
+  if (_parsedBctnCache.has(cacheKey)) {
+    _parsedBctnCache.delete(cacheKey)
+  } else if (_parsedBctnCache.size >= BCTN_REPORT_CACHE_MAX) {
+    const oldestKey = _parsedBctnCache.keys().next().value
+    if (oldestKey) _parsedBctnCache.delete(oldestKey)
+  }
+  _parsedBctnCache.set(cacheKey, { data, time: Date.now(), mtimeMs, yearsKey })
+}
+
+function findLocalBctnYears(sym: string): Map<number, string> {
+  const yearFileMap = new Map<number, string>()
+  const baseDir = path.join(process.cwd(), 'content', 'bctn')
+
+  if (fs.existsSync(/*turbopackIgnore: true*/ baseDir)) {
+    try {
+      const yearDirs = fs
+        .readdirSync(/*turbopackIgnore: true*/ baseDir)
+        .filter((d) => {
+          const full = path.join(/*turbopackIgnore: true*/ baseDir, d)
+          return fs.statSync(/*turbopackIgnore: true*/ full).isDirectory() && !isNaN(Number(d))
+        })
+        .map(Number)
+
+      for (const y of yearDirs) {
+        const p = path.join(/*turbopackIgnore: true*/ baseDir, String(y), `${sym}_BCTN_${y}.md`)
+        if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
+          yearFileMap.set(y, p)
+        }
+      }
+    } catch {}
+  }
+
+  // Kiểm tra EXTERNAL_DIRS (ưu tiên đọc file mới nhất trên dev Windows)
+  if (IS_LOCAL_DEV) {
+    const extRegex = new RegExp(`^${sym}_BCTN_(\\d{4})\\.md$`, 'i')
+    for (const extDir of EXTERNAL_DIRS) {
+      if (!fs.existsSync(/*turbopackIgnore: true*/ extDir)) continue
+      try {
+        for (const f of fs.readdirSync(/*turbopackIgnore: true*/ extDir)) {
+          const m = f.match(extRegex)
+          if (!m) continue
+          const y = Number(m[1])
+          yearFileMap.set(y, path.join(/*turbopackIgnore: true*/ extDir, f))
+        }
+      } catch {}
+    }
+  }
+
+  return yearFileMap
+}
+
 export function getBctnReport(ticker: string, targetYear?: number): BctnReportData | null {
   if (!ticker) return null
   const sym = ticker.toUpperCase().trim()
 
-  const availableYearsSet = new Set<number>()
-
-  // Tìm các năm có dữ liệu trong content/bctn
-  const baseDir = path.join(process.cwd(), 'content', 'bctn')
-  if (fs.existsSync(baseDir)) {
-    const yearDirs = fs
-      .readdirSync(baseDir)
-      .filter((d) => fs.statSync(path.join(baseDir, d)).isDirectory() && !isNaN(Number(d)))
-      .map(Number)
-
-    for (const y of yearDirs) {
-      const p = path.join(baseDir, String(y), `${sym}_BCTN_${y}.md`)
-      if (fs.existsSync(p)) {
-        availableYearsSet.add(y)
-      }
-    }
-  }
-
-  // Kiểm tra tất cả EXTERNAL_DIRS
-  if (IS_LOCAL_DEV) {
-    for (const extDir of EXTERNAL_DIRS) {
-      if (!fs.existsSync(/*turbopackIgnore: true*/ extDir)) continue
-      for (const y of [2026, 2025]) {
-        const extPath = path.join(extDir, `${sym}_BCTN_${y}.md`)
-        if (fs.existsSync(/*turbopackIgnore: true*/ extPath)) {
-          availableYearsSet.add(y)
-        }
-      }
-    }
-  }
-
-  const availableYears = Array.from(availableYearsSet).sort((a, b) => b - a)
+  const localMap = findLocalBctnYears(sym)
+  const availableYears = Array.from(localMap.keys()).sort((a, b) => b - a)
   if (availableYears.length === 0) {
     return null
   }
@@ -311,59 +499,81 @@ export function getBctnReport(ticker: string, targetYear?: number): BctnReportDa
   const selectedYear =
     targetYear && availableYears.includes(targetYear) ? targetYear : availableYears[0]
 
-  // Tìm file path ưu tiên: EXTERNAL_DIRS -> local content
-  let filePath = path.join(baseDir, String(selectedYear), `${sym}_BCTN_${selectedYear}.md`)
-  if (IS_LOCAL_DEV) {
-    for (const extDir of EXTERNAL_DIRS) {
-      if (!fs.existsSync(/*turbopackIgnore: true*/ extDir)) continue
-      const extPath = path.join(extDir, `${sym}_BCTN_${selectedYear}.md`)
-      if (fs.existsSync(/*turbopackIgnore: true*/ extPath)) {
-        filePath = extPath
-        break
+  const filePath = localMap.get(selectedYear)
+  if (!filePath || !fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
+    return null
+  }
+
+  const mtimeMs = fs.statSync(/*turbopackIgnore: true*/ filePath).mtimeMs
+  const yearsKey = availableYears.join(',')
+  const cacheKey = `local:${sym}:${selectedYear}`
+  const cached = getCachedBctnReport(cacheKey, mtimeMs, yearsKey)
+  if (cached) return cached
+
+  const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf-8')
+  const parsed = parseBctnMarkdown(sym, selectedYear, availableYears, raw)
+  setCachedBctnReport(cacheKey, parsed, mtimeMs, yearsKey)
+  return parsed
+}
+
+export async function getBctnReportAsync(ticker: string, targetYear?: number): Promise<BctnReportData | null> {
+  if (!ticker) return null
+  const sym = ticker.toUpperCase().trim()
+
+  const localMap = findLocalBctnYears(sym)
+  const r2YearKeyMap = new Map<number, string>()
+
+  const collectR2Years = () => {
+    for (const key of listR2KeysByPrefix('content/bctn/')) {
+      const m = key.match(/^content\/bctn\/(\d+)\/([^/]+)$/)
+      if (!m) continue
+      const y = Number(m[1])
+      if (m[2].toUpperCase() === `${sym}_BCTN_${y}.MD`) {
+        r2YearKeyMap.set(y, key)
       }
     }
   }
 
-  if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
-    return null
+  collectR2Years()
+  if (localMap.size === 0 && r2YearKeyMap.size === 0) {
+    await ensureFreshR2Manifest()
+    collectR2Years()
   }
 
-  const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, 'utf-8')
-  return parseBctnMarkdown(sym, selectedYear, availableYears, raw)
-}
-
-export async function getBctnReportAsync(ticker: string, targetYear?: number): Promise<BctnReportData | null> {
-  const local = getBctnReport(ticker, targetYear)
-  if (local) return local
-
-  if (!ticker) return null
-  const sym = ticker.toUpperCase().trim()
-  await ensureFreshR2Manifest()
-
-  const r2Keys = listR2KeysByPrefix('content/bctn/')
-  const availableYears: number[] = []
-  const yearKeyMap = new Map<number, string>()
-
-  for (const key of r2Keys) {
-    const m = key.match(/^content\/bctn\/(\d+)\/([^/]+)$/)
-    if (!m) continue
-    const y = Number(m[1])
-    if (m[2].toUpperCase() === `${sym}_BCTN_${y}.MD`) {
-      if (!availableYears.includes(y)) availableYears.push(y)
-      yearKeyMap.set(y, key)
-    }
-  }
-  availableYears.sort((a, b) => b - a)
+  const availableYears = Array.from(new Set([...localMap.keys(), ...r2YearKeyMap.keys()])).sort((a, b) => b - a)
   if (availableYears.length === 0) return null
 
   const selectedYear =
     targetYear && availableYears.includes(targetYear) ? targetYear : availableYears[0]
-  const key = yearKeyMap.get(selectedYear)
+  const yearsKey = availableYears.join(',')
+
+  // 1. Ưu tiên file local nếu có cho năm được chọn
+  const localFilePath = localMap.get(selectedYear)
+  if (localFilePath && fs.existsSync(/*turbopackIgnore: true*/ localFilePath)) {
+    const mtimeMs = fs.statSync(/*turbopackIgnore: true*/ localFilePath).mtimeMs
+    const cacheKey = `local:${sym}:${selectedYear}`
+    const cached = getCachedBctnReport(cacheKey, mtimeMs, yearsKey)
+    if (cached) return cached
+
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ localFilePath, 'utf-8')
+    const parsed = parseBctnMarkdown(sym, selectedYear, availableYears, raw)
+    setCachedBctnReport(cacheKey, parsed, mtimeMs, yearsKey)
+    return parsed
+  }
+
+  // 2. Fallback tải từ R2
+  const key = r2YearKeyMap.get(selectedYear)
   if (!key) return null
+
+  const cacheKey = `r2:${sym}:${selectedYear}`
+  const cached = getCachedBctnReport(cacheKey, undefined, yearsKey)
+  if (cached) return cached
 
   const raw = await fetchR2Text(key)
   if (!raw) return null
-  return parseBctnMarkdown(sym, selectedYear, availableYears, raw)
+  const parsed = parseBctnMarkdown(sym, selectedYear, availableYears, raw)
+  setCachedBctnReport(cacheKey, parsed, undefined, yearsKey)
+  return parsed
 }
 
 export function parseBctnMarkdown(
@@ -426,11 +636,11 @@ export function parseBctnMarkdown(
   }
 
   const chapterPattern =
-    '(?:(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\\s+[0-9A-Z]+[.:\-–\\s]+|[IVXLCDM]+[.:\-–]\\s+|[A-F][.:\-–]\\s+|\\d{1,2}[.:\-–\\s]+\\s*[A-ZÀ-Ỹ])\\s*[^\\n]+|THÔNG ĐIỆP[^\\n]+|THƯ GỬI[^\\n]+|THƯ NGỎ[^\\n]+|KHÁT VỌNG[^\\n]+|CHAIRMAN[\x27’]S\\s+MESSAGE[^\\n]*|CEO[\x27’]S\\s+MESSAGE[^\\n]*|20\\d{2}\\s+HIGHLIGHT[^\\n]*'
+    '(?:(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\\s+[0-9A-Z]+[.:\\-–—\\s]+|[IVXLCDM]+[.:\\-–—]\\s+|[A-F][.:\\-–—]\\s+|\\d{1,2}[.:\\-–—\\s]+\\s*[A-ZÀ-Ỹ])\\s*[^\\n]+|THÔNG ĐIỆP[^\\n]+|THƯ GỬI[^\\n]+|THƯ NGỎ[^\\n]+|KHÁT VỌNG[^\\n]+|CHAIRMAN[\x27’]S\\s+MESSAGE[^\\n]*|CEO[\x27’]S\\s+MESSAGE[^\\n]*|20\\d{2}\\s+HIGHLIGHT[^\\n]*'
 
   const h1Regex = new RegExp(`^#\\s+(?:\\*\\*)?(${chapterPattern})`, 'i')
   const h2Regex = new RegExp(`^##\\s+(?:\\*\\*)?(${chapterPattern})`, 'i')
-  const h3Regex = new RegExp(`^###\\s+(?:\\*\\*)?((?:(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\\s+[0-9A-Z]+[.:\-–\\s]+|[IVXLCDM]+[.:\-–]\\s+|[A-F][.:\-–]\\s+|\\d{1,2}[.:\-–\\s]+\\s*[A-ZÀ-Ỹ])\\s*[^\\n]+)`, 'i')
+  const h3Regex = new RegExp(`^###\\s+(?:\\*\\*)?((?:(?:CHƯƠNG|PHẦN|MỤC|PART|CHAPTER)\\s+[0-9A-Z]+[.:\\-–—\\s]+|[IVXLCDM]+[.:\\-–—]\\s+|[A-F][.:\\-–—]\\s+|\\d{1,2}[.:\\-–—\\s]+\\s*[A-ZÀ-Ỹ])\\s*[^\\n]+)`, 'i')
 
   const h1Matches = findTierMatches(h1Regex)
   const h2Matches = findTierMatches(h2Regex)
@@ -540,8 +750,13 @@ export function parseBctnMarkdown(
     })
   }
 
-  // Cộng tổng chính xác số thẻ <table> HTML thực tế từ các chương (tránh đếm nhầm số cột |---|)
+  // Cộng tổng chính xác số thẻ <table> HTML thực tế từ các chương & đếm ký tự văn bản thuần (bỏ cú pháp bảng |---|)
   const totalTableCount = sections.reduce((sum, sec) => sum + sec.tableCount, 0)
+  const readableCharCount = raw
+    .replace(/^\s*\|[\s-:|]+\|\s*$/gm, '')
+    .replace(/[|*_#`~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim().length
 
   return {
     ticker: sym,
@@ -554,7 +769,7 @@ export function parseBctnMarkdown(
     stats: {
       tableCount: totalTableCount,
       sectionCount: sections.length,
-      charCount: raw.length,
+      charCount: readableCharCount,
     },
   }
 }

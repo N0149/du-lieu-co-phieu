@@ -2,6 +2,70 @@
   "symbol": "PMW",
   "events": [
     {
+      "date": "2009-05-31",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2014-05-31",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2015-09-30",
+      "cashVnd": null,
+      "stockPct": 36.75,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 36.8%"
+      ]
+    },
+    {
+      "date": "2016-10-17",
+      "cashVnd": null,
+      "stockPct": 23,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 23.0%"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2019-03-31",
+      "cashVnd": null,
+      "stockPct": 15.38,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.4%"
+      ]
+    },
+    {
+      "date": "2019-06-30",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2019-08-08",
       "cashVnd": 800,
       "stockPct": null,
@@ -91,6 +155,14 @@
     },
     {
       "date": "2025-11-19",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2026-11-18",
       "cashVnd": 1000,
       "stockPct": null,
       "texts": [

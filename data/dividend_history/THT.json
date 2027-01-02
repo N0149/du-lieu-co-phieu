@@ -2,6 +2,14 @@
   "symbol": "THT",
   "events": [
     {
+      "date": "2008-12-05",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 1,400 VND"
+      ]
+    },
+    {
       "date": "2009-05-14",
       "cashVnd": 200,
       "stockPct": null,

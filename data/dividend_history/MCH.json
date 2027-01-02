@@ -2,11 +2,59 @@
   "symbol": "MCH",
   "events": [
     {
+      "date": "2007-02-28",
+      "cashVnd": null,
+      "stockPct": 33.4,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 33.4%"
+      ]
+    },
+    {
+      "date": "2011-07-09",
+      "cashVnd": null,
+      "stockPct": 70,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 70.0%"
+      ]
+    },
+    {
+      "date": "2012-06-08",
+      "cashVnd": null,
+      "stockPct": 100,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 100.0%"
+      ]
+    },
+    {
+      "date": "2014-05-12",
+      "cashVnd": 11000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 11,000 VND"
+      ]
+    },
+    {
+      "date": "2015-06-25",
+      "cashVnd": 6000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 6,000 VND"
+      ]
+    },
+    {
       "date": "2017-05-29",
       "cashVnd": 4500,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 45%"
+      ]
+    },
+    {
+      "date": "2018-06-15",
+      "cashVnd": 4500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 4,500 VND"
       ]
     },
     {

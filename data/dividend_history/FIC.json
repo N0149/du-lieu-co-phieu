@@ -2,6 +2,22 @@
   "symbol": "FIC",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 115,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 3 Tháng 2016 - 115 VND"
+      ]
+    },
+    {
+      "date": "2018-05-07",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 500 VND"
+      ]
+    },
+    {
       "date": "2019-07-30",
       "cashVnd": 250,
       "stockPct": null,

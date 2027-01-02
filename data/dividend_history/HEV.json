@@ -2,6 +2,22 @@
   "symbol": "HEV",
   "events": [
     {
+      "date": "2008-04-23",
+      "cashVnd": 1830,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,830 VND"
+      ]
+    },
+    {
+      "date": "2008-07-29",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T đầu năm 2008 - 800 VND"
+      ]
+    },
+    {
       "date": "2009-03-09",
       "cashVnd": 900,
       "stockPct": null,
@@ -23,6 +39,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 8%"
+      ]
+    },
+    {
+      "date": "2011-03-17",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-08-18",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 900 VND"
       ]
     },
     {
@@ -103,6 +135,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 13%"
+      ]
+    },
+    {
+      "date": "2022-03-07",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,400 VND"
       ]
     },
     {

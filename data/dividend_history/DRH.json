@@ -2,6 +2,30 @@
   "symbol": "DRH",
   "events": [
     {
+      "date": "2010-10-04",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2010-10-04",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2011-05-10",
+      "cashVnd": null,
+      "stockPct": 9,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 9.0%"
+      ]
+    },
+    {
       "date": "2018-07-02",
       "cashVnd": null,
       "stockPct": 20,

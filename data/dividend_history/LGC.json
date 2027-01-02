@@ -2,6 +2,30 @@
   "symbol": "LGC",
   "events": [
     {
+      "date": "2007-09-12",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2008-03-17",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2008-09-26",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 900 VND"
+      ]
+    },
+    {
       "date": "2009-03-17",
       "cashVnd": 800,
       "stockPct": null,
@@ -23,6 +47,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2010-03-22",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2009 - 800 VND"
+      ]
+    },
+    {
+      "date": "2010-12-29",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,600 VND"
       ]
     },
     {

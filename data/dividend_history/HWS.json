@@ -2,6 +2,14 @@
   "symbol": "HWS",
   "events": [
     {
+      "date": "2018-07-19",
+      "cashVnd": 575,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 575 VND"
+      ]
+    },
+    {
       "date": "2018-08-30",
       "cashVnd": 300,
       "stockPct": null,

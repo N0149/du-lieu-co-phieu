@@ -2,6 +2,54 @@
   "symbol": "MHC",
   "events": [
     {
+      "date": "2006-01-09",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2005 - 800 VND"
+      ]
+    },
+    {
+      "date": "2006-01-09",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2005 - 800 VND"
+      ]
+    },
+    {
+      "date": "2006-04-10",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2005 - 700 VND"
+      ]
+    },
+    {
+      "date": "2007-05-18",
+      "cashVnd": null,
+      "stockPct": 35,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 35.0%"
+      ]
+    },
+    {
+      "date": "2008-01-29",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2009-10-07",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.0%"
+      ]
+    },
+    {
       "date": "2016-10-16",
       "cashVnd": 1000,
       "stockPct": 15,

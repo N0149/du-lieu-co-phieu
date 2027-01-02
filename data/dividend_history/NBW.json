@@ -18,6 +18,14 @@
       ]
     },
     {
+      "date": "2012-05-09",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2013-05-19",
       "cashVnd": 1300,
       "stockPct": null,
@@ -55,6 +63,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2018-05-29",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 800 VND"
       ]
     },
     {

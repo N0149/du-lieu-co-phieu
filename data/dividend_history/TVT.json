@@ -2,6 +2,62 @@
   "symbol": "TVT",
   "events": [
     {
+      "date": "2009-12-10",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-04-18",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2011-05-20",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2012-11-15",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2015-05-08",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2016-05-20",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2017-05-15",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2018-04-03",
       "cashVnd": 2500,
       "stockPct": null,

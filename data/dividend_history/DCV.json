@@ -2,6 +2,30 @@
   "symbol": "DCV",
   "events": [
     {
+      "date": "2024-12-18",
+      "cashVnd": 3600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2023 - 3,600 VND"
+      ]
+    },
+    {
+      "date": "2025-07-29",
+      "cashVnd": 4200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2024 - 4,200 VND"
+      ]
+    },
+    {
+      "date": "2025-12-08",
+      "cashVnd": 1700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2024 - 1,700 VND"
+      ]
+    },
+    {
       "date": "2026-07-02",
       "cashVnd": 3000,
       "stockPct": null,

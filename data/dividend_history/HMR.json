@@ -2,6 +2,14 @@
   "symbol": "HMR",
   "events": [
     {
+      "date": "2020-12-31",
+      "cashVnd": 1650,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 1,650 VND"
+      ]
+    },
+    {
       "date": "2023-03-02",
       "cashVnd": 1140,
       "stockPct": null,

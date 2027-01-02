@@ -2,6 +2,22 @@
   "symbol": "CMG",
   "events": [
     {
+      "date": "2008-12-31",
+      "cashVnd": 1700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 1,700 VND"
+      ]
+    },
+    {
+      "date": "2009-05-31",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 200 VND"
+      ]
+    },
+    {
       "date": "2010-02-22",
       "cashVnd": 1000,
       "stockPct": null,
@@ -15,6 +31,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2011-09-20",
+      "cashVnd": null,
+      "stockPct": 6,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 6.0%"
       ]
     },
     {

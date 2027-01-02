@@ -2,6 +2,14 @@
   "symbol": "SPB",
   "events": [
     {
+      "date": "2015-10-31",
+      "cashVnd": null,
+      "stockPct": 254.61,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 254.6%"
+      ]
+    },
+    {
       "date": "2017-05-29",
       "cashVnd": 5500,
       "stockPct": null,

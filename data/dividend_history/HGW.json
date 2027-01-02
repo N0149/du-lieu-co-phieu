@@ -2,6 +2,22 @@
   "symbol": "HGW",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 108,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 108 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 145,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 145 VND"
+      ]
+    },
+    {
       "date": "2017-05-25",
       "cashVnd": 192,
       "stockPct": null,

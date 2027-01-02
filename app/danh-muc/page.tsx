@@ -9,6 +9,8 @@ import { getAllStocks } from '@/lib/longlivestock'
 import { getLocalSsiQuote } from '@/lib/ssi-market-sync'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
 import { getUserWatchlist } from '@/lib/watchlist-service'
+import { getWatchlistSignalsForTickers } from '@/lib/watchlist-signals-service'
+import type { WatchlistSignalsPayload } from '@/lib/watchlist-signals-types'
 import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 import { isVipUser } from '@/lib/admin-auth'
 import { getReadOnlyDb } from '@/lib/sqlite-cache'
@@ -260,6 +262,16 @@ export default async function WatchlistPage() {
     ? { email: serverWatchlist.userEmail || '', id: serverWatchlist.userId || '' }
     : null
 
+  // Nạp sẵn 5 lớp tín hiệu liên tab (Red Flag + Nowcast + KQKD + Hàng hóa + Nghiên cứu AI) cho các mã trong Watchlist
+  let initialSignals: WatchlistSignalsPayload | null = null
+  if (isAuthenticated && initialTickers.length > 0) {
+    try {
+      initialSignals = await getWatchlistSignalsForTickers(initialTickers, { isVip })
+    } catch {
+      initialSignals = null
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground pb-16">
       <SiteHeader />
@@ -298,6 +310,7 @@ export default async function WatchlistPage() {
             initialTickers={initialTickers}
             initialUser={initialUser}
             initialIsVip={isVip}
+            initialSignals={initialSignals}
           />
         </AuthGate>
       </main>

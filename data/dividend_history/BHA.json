@@ -72,6 +72,14 @@
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 5%"
       ]
+    },
+    {
+      "date": "2026-11-09",
+      "cashVnd": 750,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 7.5%"
+      ]
     }
   ]
 }

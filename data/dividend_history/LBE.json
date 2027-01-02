@@ -2,6 +2,54 @@
   "symbol": "LBE",
   "events": [
     {
+      "date": "2008-04-08",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 500 VND"
+      ]
+    },
+    {
+      "date": "2008-05-22",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2007 - 200 VND"
+      ]
+    },
+    {
+      "date": "2009-03-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 600 VND"
+      ]
+    },
+    {
+      "date": "2010-04-05",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2009 - 800 VND"
+      ]
+    },
+    {
+      "date": "2011-03-23",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-03-21",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2013-03-12",
       "cashVnd": 1500,
       "stockPct": null,

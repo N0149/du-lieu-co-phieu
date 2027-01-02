@@ -2,6 +2,54 @@
   "symbol": "DTT",
   "events": [
     {
+      "date": "2007-07-16",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2008-03-19",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2008-08-19",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 500 VND"
+      ]
+    },
+    {
+      "date": "2009-04-24",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 500 VND"
+      ]
+    },
+    {
+      "date": "2009-09-21",
+      "cashVnd": null,
+      "stockPct": 26,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 26.0%"
+      ]
+    },
+    {
+      "date": "2011-03-17",
+      "cashVnd": 220,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 220 VND"
+      ]
+    },
+    {
       "date": "2015-09-10",
       "cashVnd": 300,
       "stockPct": null,
@@ -26,6 +74,14 @@
       ]
     },
     {
+      "date": "2018-06-11",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 500 VND"
+      ]
+    },
+    {
       "date": "2019-07-22",
       "cashVnd": 600,
       "stockPct": null,
@@ -39,6 +95,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2021-05-28",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 700 VND"
       ]
     },
     {

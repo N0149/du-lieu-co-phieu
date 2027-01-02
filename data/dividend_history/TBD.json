@@ -2,6 +2,14 @@
   "symbol": "TBD",
   "events": [
     {
+      "date": "2014-06-30",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.0%"
+      ]
+    },
+    {
       "date": "2015-07-16",
       "cashVnd": 1500,
       "stockPct": null,

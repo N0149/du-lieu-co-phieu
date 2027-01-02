@@ -2,6 +2,14 @@
   "symbol": "AAV",
   "events": [
     {
+      "date": "2016-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2018-10-03",
       "cashVnd": null,
       "stockPct": 15,

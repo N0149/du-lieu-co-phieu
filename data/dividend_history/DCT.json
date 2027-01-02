@@ -2,6 +2,38 @@
   "symbol": "DCT",
   "events": [
     {
+      "date": "2006-12-12",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2006 - 800 VND"
+      ]
+    },
+    {
+      "date": "2007-03-19",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-02-14",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2008-12-15",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 800 VND"
+      ]
+    },
+    {
       "date": "2009-09-15",
       "cashVnd": 700,
       "stockPct": null,

@@ -10,23 +10,21 @@ import type {
   InsiderTradeItem,
 } from './company-profile-types'
 import { fetchDirectCompanyProfile } from './direct-market-bot'
-import { getInsiderActions, type InsiderActionRecord } from './insider-actions-service'
-import { getReadOnlyDb } from './sqlite-cache'
+import { getInsiderActions, translatePosition, type InsiderActionRecord } from './insider-actions-service'
+import { getReadOnlyDb, createLruCache } from './sqlite-cache'
 
 let supabaseInstance: SupabaseClient | null = null
 function getSupabase(): SupabaseClient | null {
   if (supabaseInstance) return supabaseInstance
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pxtmuwrpuywrkclobfpa.supabase.co'
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_Jjx3eb2edh-gxHZKYEZIog_UyWNqV9Z'
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) return null
   supabaseInstance = createClient(url, key)
   return supabaseInstance
 }
 
-const PROFILE_MEMORY_CACHE = new Map<string, { data: CompanyFullProfileData; expiresAt: number }>()
-const PROFILE_CACHE_TTL_MS = 10 * 60 * 1000 // 10 phút RAM cache
-
-const CIPHER_KEY_HEX = 'fa4abc75c049cac6b2d58d501f183a3f4eeace7d3f79f37724b1737d095371e5'
+const PROFILE_LRU = createLruCache<CompanyFullProfileData>(300, 10 * 60 * 1000)
+const PROFILE_NEGATIVE_LRU = createLruCache<boolean>(500, 60 * 1000)
 
 const SLICE_COLORS = [
   '#3b82f6', // blue
@@ -41,49 +39,7 @@ const SLICE_COLORS = [
   '#6366f1', // indigo
 ]
 
-let cryptoKeyCache: CryptoKey | null = null
-const RTZ1_MAGIC = [82, 84, 90, 49];
-
-function isRtz1Compressed(buf: Uint8Array): boolean {
-  if (!buf || buf.length < RTZ1_MAGIC.length) return false;
-  return RTZ1_MAGIC.every((b, i) => buf[i] === b);
-}
-
-async function decompressRtz1Gzip(buf: Uint8Array): Promise<Uint8Array> {
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(buf);
-      controller.close();
-    }
-  }).pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-async function getCryptoKey() {
-  if (cryptoKeyCache) return cryptoKeyCache
-  const bytes = new Uint8Array(CIPHER_KEY_HEX.match(/.{2}/g)!.map((h) => parseInt(h, 16)))
-  cryptoKeyCache = await crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, ['decrypt'])
-  return cryptoKeyCache
-}
-
-async function decryptApiResponse(res: Response): Promise<any> {
-  if (res.headers.get('X-Encrypted') !== '1') {
-    return await res.json()
-  }
-  const buf = await res.arrayBuffer()
-  const key = await getCryptoKey()
-  const rawBytes = new Uint8Array(buf)
-  const iv = rawBytes.slice(0, 12)
-  const ciphertext = rawBytes.slice(12)
-  const decryptedBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext)
-  const decryptedBytes = new Uint8Array(decryptedBuf)
-  const finalBytes = isRtz1Compressed(decryptedBytes)
-    ? await decompressRtz1Gzip(decryptedBytes.subarray(RTZ1_MAGIC.length))
-    : decryptedBytes
-  return JSON.parse(new TextDecoder().decode(finalBytes))
-}
-
-const CACHE_DIR = path.join(process.cwd(), 'data', 'shareholder_cache')
+const CACHE_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'shareholder_cache')
 
 function parseAnyDateToVn(dateStr: string | null | undefined): string {
   if (!dateStr) return ''
@@ -221,6 +177,57 @@ function sanitizeCompanyProfile(profile: CompanyFullProfileData): CompanyFullPro
     }
   })
 
+  const ENGLISH_POS_RE = /\b(chairman|director|board|member|chief|accountant|spokesman|secretary|supervisory|related|shareholder|ceo|cfo)\b/i
+
+  const dedupMap = new Map<string, InsiderTradeItem>()
+  for (const raw of profile.insiderTrades || []) {
+    const volTraded = Number.isFinite(Number(raw?.volumeTraded)) ? Math.max(0, Number(raw.volumeTraded)) : 0
+    const volReg = Number.isFinite(Number(raw?.volumeRegistered)) ? Math.max(0, Number(raw.volumeRegistered)) : 0
+    // Loại bỏ các dòng rác không có khối lượng thực hiện lẫn khối lượng đăng ký
+    if (volTraded === 0 && volReg === 0) continue
+
+    const volAfter = Number.isFinite(Number(raw?.volumeAfter)) ? Math.max(0, Number(raw.volumeAfter)) : 0
+    const rawRate = raw?.ownershipRate
+    const rateNum = rawRate != null && rawRate !== ('' as any) ? Number(rawRate) : NaN
+    // Chặn ownershipRate lỗi nguồn (< 0 hoặc > 100%, VD F88 335% / DGW -4.5e-7)
+    const ownershipRate = Number.isFinite(rateNum) && rateNum >= 0 && rateNum <= 100 ? rateNum : undefined
+
+    const rawPos = (raw?.traderPosition || '').trim()
+    const traderPosition = rawPos && ENGLISH_POS_RE.test(rawPos) ? translatePosition(rawPos) : rawPos
+    const tradeDate = parseAnyDateToVn(raw?.tradeDate || '')
+    const traderName = (raw?.traderName || '—').replace(/<[^>]+>/g, '').trim()
+
+    const cleaned: InsiderTradeItem = {
+      ...raw,
+      traderName,
+      traderPosition,
+      tradeDate,
+      volumeTraded: volTraded,
+      volumeRegistered: volReg,
+      volumeAfter: volAfter,
+      ownershipRate,
+    }
+
+    const dedupKey = `${cleanTraderName(traderName)}|${tradeDate}|${cleaned.action}|${volTraded}|${volReg}`
+    const prev = dedupMap.get(dedupKey)
+    if (!prev) {
+      dedupMap.set(dedupKey, cleaned)
+    } else {
+      // Giữ bản ghi giàu thông tin hơn (có chức vụ, tỷ lệ sở hữu, số CP sau GD)
+      const prevScore =
+        (prev.traderPosition ? 2 : 0) + (prev.ownershipRate != null ? 2 : 0) + (prev.volumeAfter > 0 ? 1 : 0)
+      const curScore =
+        (cleaned.traderPosition ? 2 : 0) + (cleaned.ownershipRate != null ? 2 : 0) + (cleaned.volumeAfter > 0 ? 1 : 0)
+      if (curScore > prevScore) {
+        dedupMap.set(dedupKey, cleaned)
+      }
+    }
+  }
+
+  const insiderTrades = Array.from(dedupMap.values()).sort(
+    (a, b) => getTradeTimestamp(b.tradeDate) - getTradeTimestamp(a.tradeDate)
+  )
+
   return {
     ...profile,
     ownership: {
@@ -231,7 +238,7 @@ function sanitizeCompanyProfile(profile: CompanyFullProfileData): CompanyFullPro
       pieChartData: buildPieChartData(shareholders),
     },
     subsidiaries,
-    insiderTrades: profile.insiderTrades || [],
+    insiderTrades,
   }
 }
 
@@ -685,10 +692,12 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
   const sym = symbol.toUpperCase().trim()
   if (!sym) return null
 
-  const now = Date.now()
-  const cachedProfile = PROFILE_MEMORY_CACHE.get(sym)
-  if (cachedProfile && cachedProfile.expiresAt > now) {
-    return cachedProfile.data
+  const cachedProfile = PROFILE_LRU.get(sym)
+  if (cachedProfile) {
+    return cachedProfile
+  }
+  if (PROFILE_NEGATIVE_LRU.get(sym)) {
+    return null
   }
 
   // 1. Đọc trực tiếp từ SQLite company_profiles.db dùng chung connection (< 0.05ms)
@@ -707,7 +716,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
 
         if (finalData) {
           finalData = await finalizeCompanyProfile(sym, finalData)
-          PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
+          PROFILE_LRU.set(sym, finalData)
           return finalData
         }
       }
@@ -727,7 +736,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
       }
       if (finalData) {
         finalData = await finalizeCompanyProfile(sym, finalData)
-        PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
+        PROFILE_LRU.set(sym, finalData)
         return finalData
       }
     } catch {}
@@ -752,7 +761,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
         }
         if (finalData) {
           finalData = await finalizeCompanyProfile(sym, finalData)
-          PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
+          PROFILE_LRU.set(sym, finalData)
           return finalData
         }
       }
@@ -764,10 +773,11 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
     const directProfile = await fetchDirectCompanyProfile(sym)
     if (directProfile) {
       const enriched = await finalizeCompanyProfile(sym, directProfile)
-      PROFILE_MEMORY_CACHE.set(sym, { data: enriched, expiresAt: now + PROFILE_CACHE_TTL_MS })
+      PROFILE_LRU.set(sym, enriched)
       return enriched
     }
   } catch {}
 
+  PROFILE_NEGATIVE_LRU.set(sym, true)
   return null
 }

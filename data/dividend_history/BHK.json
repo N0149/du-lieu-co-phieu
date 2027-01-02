@@ -2,6 +2,22 @@
   "symbol": "BHK",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-04-28",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2018-06-28",
       "cashVnd": 1200,
       "stockPct": null,

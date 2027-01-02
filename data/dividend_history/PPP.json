@@ -2,6 +2,14 @@
   "symbol": "PPP",
   "events": [
     {
+      "date": "2009-07-24",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 300 VND"
+      ]
+    },
+    {
       "date": "2010-03-21",
       "cashVnd": 500,
       "stockPct": null,
@@ -15,6 +23,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 3%"
+      ]
+    },
+    {
+      "date": "2012-05-28",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 500 VND"
+      ]
+    },
+    {
+      "date": "2012-07-26",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 200 VND"
       ]
     },
     {
@@ -74,6 +98,14 @@
       ]
     },
     {
+      "date": "2022-03-18",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2022-05-18",
       "cashVnd": 200,
       "stockPct": null,
@@ -103,6 +135,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 12%"
+      ]
+    },
+    {
+      "date": "2025-03-21",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2024 - 1,500 VND"
       ]
     },
     {

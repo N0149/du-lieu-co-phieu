@@ -2,6 +2,22 @@
   "symbol": "DDM",
   "events": [
     {
+      "date": "2008-09-11",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2008-10-22",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
       "date": "2009-07-12",
       "cashVnd": 360,
       "stockPct": null,

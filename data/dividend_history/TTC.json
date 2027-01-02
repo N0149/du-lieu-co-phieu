@@ -2,6 +2,14 @@
   "symbol": "TTC",
   "events": [
     {
+      "date": "2007-08-27",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
       "date": "2007-12-25",
       "cashVnd": 2500,
       "stockPct": null,

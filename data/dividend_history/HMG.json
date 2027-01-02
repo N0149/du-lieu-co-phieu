@@ -2,6 +2,22 @@
   "symbol": "HMG",
   "events": [
     {
+      "date": "2012-03-21",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 500 VND"
+      ]
+    },
+    {
+      "date": "2013-05-07",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 500 VND"
+      ]
+    },
+    {
       "date": "2023-04-26",
       "cashVnd": 700,
       "stockPct": null,

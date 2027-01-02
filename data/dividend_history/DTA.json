@@ -2,6 +2,22 @@
   "symbol": "DTA",
   "events": [
     {
+      "date": "2010-12-15",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 500 VND"
+      ]
+    },
+    {
+      "date": "2011-03-23",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2019-12-29",
       "cashVnd": null,
       "stockPct": 5,

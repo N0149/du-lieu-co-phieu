@@ -2,6 +2,30 @@
   "symbol": "MML",
   "events": [
     {
+      "date": "2017-12-31",
+      "cashVnd": 6935,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 6,935 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 328,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 328 VND"
+      ]
+    },
+    {
+      "date": "2019-08-29",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
       "date": "2021-12-14",
       "cashVnd": 4900,
       "stockPct": null,

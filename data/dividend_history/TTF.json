@@ -2,6 +2,62 @@
   "symbol": "TTF",
   "events": [
     {
+      "date": "2008-06-11",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2009-01-02",
+      "cashVnd": null,
+      "stockPct": 33,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 33.0%"
+      ]
+    },
+    {
+      "date": "2009-01-02",
+      "cashVnd": null,
+      "stockPct": 33,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 33.0%"
+      ]
+    },
+    {
+      "date": "2009-06-18",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2010-04-05",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2009 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2010-05-10",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2011-10-24",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
       "date": "2012-06-18",
       "cashVnd": null,
       "stockPct": null,

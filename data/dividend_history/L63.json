@@ -2,6 +2,14 @@
   "symbol": "L63",
   "events": [
     {
+      "date": "2014-09-30",
+      "cashVnd": null,
+      "stockPct": 27,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 27.0%"
+      ]
+    },
+    {
       "date": "2017-09-17",
       "cashVnd": 300,
       "stockPct": null,

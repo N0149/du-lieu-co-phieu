@@ -2,6 +2,38 @@
   "symbol": "TOS",
   "events": [
     {
+      "date": "2015-04-29",
+      "cashVnd": null,
+      "stockPct": 63.3333,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 63.3%"
+      ]
+    },
+    {
+      "date": "2016-04-27",
+      "cashVnd": null,
+      "stockPct": 6,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 6.0%"
+      ]
+    },
+    {
+      "date": "2021-05-24",
+      "cashVnd": 2300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 2,300 VND"
+      ]
+    },
+    {
+      "date": "2022-03-29",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2022-05-23",
       "cashVnd": null,
       "stockPct": 15,

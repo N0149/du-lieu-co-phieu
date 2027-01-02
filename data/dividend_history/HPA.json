@@ -2,11 +2,43 @@
   "symbol": "HPA",
   "events": [
     {
+      "date": "2023-12-31",
+      "cashVnd": 50,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2022 - 50 VND"
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "cashVnd": 3720,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 3,720 VND"
+      ]
+    },
+    {
+      "date": "2025-12-31",
+      "cashVnd": 5360,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2024 - 5,360 VND"
+      ]
+    },
+    {
       "date": "2026-05-17",
       "cashVnd": 2100,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 21%"
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 18%"
       ]
     }
   ]

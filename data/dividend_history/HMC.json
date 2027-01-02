@@ -2,6 +2,38 @@
   "symbol": "HMC",
   "events": [
     {
+      "date": "2007-03-16",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2006 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2007-09-04",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 500 VND"
+      ]
+    },
+    {
+      "date": "2008-01-23",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2008-07-07",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2009-02-22",
       "cashVnd": 400,
       "stockPct": null,
@@ -31,6 +63,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 5%"
+      ]
+    },
+    {
+      "date": "2011-08-19",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,000 VND"
       ]
     },
     {

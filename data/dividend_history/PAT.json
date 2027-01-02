@@ -2,6 +2,22 @@
   "symbol": "PAT",
   "events": [
     {
+      "date": "2021-12-06",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2022-04-19",
+      "cashVnd": 7600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2021 - 7,600 VND"
+      ]
+    },
+    {
       "date": "2022-08-03",
       "cashVnd": 10000,
       "stockPct": null,

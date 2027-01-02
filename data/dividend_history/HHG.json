@@ -2,6 +2,14 @@
   "symbol": "HHG",
   "events": [
     {
+      "date": "2010-02-11",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
       "date": "2015-06-16",
       "cashVnd": null,
       "stockPct": 2.5,

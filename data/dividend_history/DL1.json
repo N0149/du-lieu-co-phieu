@@ -2,6 +2,14 @@
   "symbol": "DL1",
   "events": [
     {
+      "date": "2010-11-10",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
       "date": "2011-11-21",
       "cashVnd": null,
       "stockPct": 15,

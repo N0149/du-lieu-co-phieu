@@ -2,6 +2,30 @@
   "symbol": "DPP",
   "events": [
     {
+      "date": "2011-04-23",
+      "cashVnd": null,
+      "stockPct": 10.4,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.4%"
+      ]
+    },
+    {
+      "date": "2011-05-11",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-05-18",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2013-05-19",
       "cashVnd": 1500,
       "stockPct": null,

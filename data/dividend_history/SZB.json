@@ -2,6 +2,30 @@
   "symbol": "SZB",
   "events": [
     {
+      "date": "2016-12-30",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2017-12-29",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2020-05-27",
       "cashVnd": 2500,
       "stockPct": null,
@@ -31,6 +55,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 12%"
+      ]
+    },
+    {
+      "date": "2023-07-14",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2022 - 1,800 VND"
       ]
     },
     {
@@ -79,6 +111,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 45%"
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 10%"
       ]
     }
   ]

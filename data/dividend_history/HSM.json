@@ -2,6 +2,54 @@
   "symbol": "HSM",
   "events": [
     {
+      "date": "2012-07-04",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 600 VND"
+      ]
+    },
+    {
+      "date": "2013-07-10",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2012 - 600 VND"
+      ]
+    },
+    {
+      "date": "2014-06-23",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2015-06-23",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-06-17",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-05-30",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2018-07-18",
       "cashVnd": 1000,
       "stockPct": null,

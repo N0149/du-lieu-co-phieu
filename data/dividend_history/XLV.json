@@ -2,6 +2,22 @@
   "symbol": "XLV",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-30",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2018-06-27",
       "cashVnd": 1000,
       "stockPct": null,

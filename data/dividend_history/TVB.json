@@ -41,6 +41,14 @@
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 9.6%"
       ]
+    },
+    {
+      "date": "2022-03-30",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2021 - 1,000 VND"
+      ]
     }
   ]
 }

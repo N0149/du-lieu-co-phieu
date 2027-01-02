@@ -2,6 +2,14 @@
   "symbol": "HTL",
   "events": [
     {
+      "date": "2010-07-02",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2011-09-27",
       "cashVnd": 500,
       "stockPct": null,
@@ -15,6 +23,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2012-07-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 300 VND"
       ]
     },
     {

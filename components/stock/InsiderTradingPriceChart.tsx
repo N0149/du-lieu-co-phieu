@@ -2,7 +2,11 @@
 
 import React, { useState, useMemo, useEffect } from 'react'
 import type { InsiderTradeItem } from '@/lib/company-profile-types'
-import type { StockPriceHistoryPayload } from '@/lib/stock-price-history-service'
+import type {
+  StockPriceHistoryPayload,
+  CandleDataPoint,
+  DailyPricePoint,
+} from '@/lib/stock-price-history-service'
 import { History, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { InsiderTradingCanvas } from './InsiderTradingCanvas'
@@ -11,6 +15,7 @@ interface InsiderTradingPriceChartProps {
   symbol: string
   trades?: InsiderTradeItem[]
   initialPricePayload?: StockPriceHistoryPayload | null
+  sharedCandles?: CandleDataPoint[]
 }
 
 type Timeframe = '6M' | '1Y' | '2Y' | '3Y' | 'ALL'
@@ -41,28 +46,45 @@ export function InsiderTradingPriceChart({
   symbol,
   trades = [],
   initialPricePayload,
+  sharedCandles,
 }: InsiderTradingPriceChartProps) {
   const [tradeList, setTradeList] = useState<InsiderTradeItem[]>(trades)
   const [pricePayload, setPricePayload] = useState<StockPriceHistoryPayload | null>(
     initialPricePayload || null
   )
-  const [loading, setLoading] = useState(!initialPricePayload || (!trades || trades.length === 0))
+  const hasSharedCandles = Array.isArray(sharedCandles) && sharedCandles.length > 0
+  const [loading, setLoading] = useState(!initialPricePayload && !hasSharedCandles)
   const [timeframe, setTimeframe] = useState<Timeframe>('2Y')
   const [tradeFilter, setTradeFilter] = useState<TradeFilter>('ALL')
+
+  // Chuyển đổi nến 5 năm dùng chung (từ stock-detail-view) sang DailyPricePoint[] để khỏi phải fetch lại API giá
+  const sharedPricePoints = useMemo<DailyPricePoint[]>(() => {
+    if (!sharedCandles || sharedCandles.length === 0) return []
+    return sharedCandles
+      .filter((c) => c && c.close > 0 && c.timestamp > 0)
+      .map((c) => ({
+        time: c.timestamp,
+        date: c.dateStr,
+        close: Math.round(c.close * 1000),
+        volume: c.volume,
+      }))
+  }, [sharedCandles])
 
   useEffect(() => {
     if (trades && trades.length > 0) {
       setTradeList(trades)
-    } else {
-      fetch(`/api/stock/${encodeURIComponent(symbol)}/insider`)
-        .then((res) => res.json())
-        .then((d) => {
-          if (Array.isArray(d?.trades)) {
-            setTradeList(d.trades)
-          }
-        })
-        .catch(() => {})
+      return
     }
+    const controller = new AbortController()
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/insider`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (!controller.signal.aborted && Array.isArray(d?.trades)) {
+          setTradeList(d.trades)
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
   }, [symbol, trades])
 
   useEffect(() => {
@@ -71,26 +93,35 @@ export function InsiderTradingPriceChart({
       setLoading(false)
       return
     }
+    if (sharedPricePoints.length > 0) {
+      setLoading(false)
+      return
+    }
 
+    const controller = new AbortController()
     setLoading(true)
-    fetch(`/api/stock/${encodeURIComponent(symbol)}/prices?years=3`)
+    fetch(`/api/stock/${encodeURIComponent(symbol)}/prices?years=5`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error('Không lấy được giá')
         return res.json()
       })
       .then((data) => {
+        if (controller.signal.aborted) return
         setPricePayload(data)
         setLoading(false)
       })
-      .catch(() => {
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return
         setLoading(false)
       })
-  }, [symbol, initialPricePayload])
+
+    return () => controller.abort()
+  }, [symbol, initialPricePayload, sharedPricePoints.length])
 
   // Lọc chuỗi giá theo timeframe - GIỮ NGUYÊN 100% ĐỘ PHÂN GIẢI DỮ LIỆU
   const filteredPrices = useMemo(() => {
-    if (!pricePayload?.points || pricePayload.points.length === 0) return []
-    const pts = pricePayload.points
+    const pts = sharedPricePoints.length > 0 ? sharedPricePoints : pricePayload?.points || []
+    if (pts.length === 0) return []
     const lastSec = pts[pts.length - 1].time
 
     let cutoffSec = 0
@@ -101,13 +132,14 @@ export function InsiderTradingPriceChart({
     else cutoffSec = 0
 
     return pts.filter((p) => p.time >= cutoffSec)
-  }, [pricePayload, timeframe])
+  }, [sharedPricePoints, pricePayload, timeframe])
 
   // Ghép các giao dịch nội bộ vào các điểm ngày trên biểu đồ giá
   const tradesWithPoints = useMemo(() => {
     if (!tradeList || tradeList.length === 0 || filteredPrices.length === 0) return []
 
     const validTrades = tradeList.filter((t) => {
+      if ((t.volumeTraded || 0) <= 0 && (t.volumeRegistered || 0) <= 0) return false
       if (tradeFilter === 'BUY') return t.action === 'BUY'
       if (tradeFilter === 'SELL') return t.action === 'SELL'
       return t.action === 'BUY' || t.action === 'SELL'
@@ -150,11 +182,32 @@ export function InsiderTradingPriceChart({
     return results
   }, [tradeList, filteredPrices, tradeFilter])
 
-  // Thống kê nhanh giao dịch nội bộ
-  const buyTrades = tradeList.filter((t) => t.action === 'BUY')
-  const sellTrades = tradeList.filter((t) => t.action === 'SELL')
-  const totalBuyVol = buyTrades.reduce((acc, c) => acc + (c.volumeTraded || c.volumeRegistered || 0), 0)
-  const totalSellVol = sellTrades.reduce((acc, c) => acc + (c.volumeTraded || c.volumeRegistered || 0), 0)
+  // Thống kê nhanh CHỈ tính khối lượng đã thực hiện (volumeTraded > 0), đồng bộ 100% với KPI & Bảng
+  const { buyTrades, sellTrades, totalBuyVol, totalSellVol, planCount } = useMemo(() => {
+    const buys: InsiderTradeItem[] = []
+    const sells: InsiderTradeItem[] = []
+    let bVol = 0
+    let sVol = 0
+    let plans = 0
+    for (const t of tradeList) {
+      if (t.volumeTraded === 0 && t.volumeRegistered > 0) {
+        plans++
+      } else if (t.action === 'BUY' && t.volumeTraded > 0) {
+        buys.push(t)
+        bVol += t.volumeTraded
+      } else if (t.action === 'SELL' && t.volumeTraded > 0) {
+        sells.push(t)
+        sVol += t.volumeTraded
+      }
+    }
+    return {
+      buyTrades: buys,
+      sellTrades: sells,
+      totalBuyVol: bVol,
+      totalSellVol: sVol,
+      planCount: plans,
+    }
+  }, [tradeList])
 
   if (loading) {
     return (
@@ -298,7 +351,8 @@ export function InsiderTradingPriceChart({
             )}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            Tổng {trades.length} giao dịch gần nhất
+            {tradesWithPoints.length} điểm khớp trên khung {timeframe} · Tổng {tradeList.length} GD
+            {planCount > 0 ? ` (${planCount} ĐK)` : ''}
           </div>
         </div>
       </div>

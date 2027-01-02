@@ -2,6 +2,14 @@
   "symbol": "HPX",
   "events": [
     {
+      "date": "2017-11-24",
+      "cashVnd": null,
+      "stockPct": 60,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 60.0%"
+      ]
+    },
+    {
       "date": "2018-10-31",
       "cashVnd": null,
       "stockPct": 15,

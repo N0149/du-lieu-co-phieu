@@ -2,6 +2,62 @@
   "symbol": "SIV",
   "events": [
     {
+      "date": "2007-06-30",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 40.0%"
+      ]
+    },
+    {
+      "date": "2009-06-30",
+      "cashVnd": null,
+      "stockPct": 129.5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 129.5%"
+      ]
+    },
+    {
+      "date": "2014-10-31",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2016-08-31",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2017-02-09",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2017-03-17",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2018-01-15",
       "cashVnd": 1500,
       "stockPct": null,

@@ -1,4 +1,29 @@
 {
   "symbol": "NSH",
-  "events": []
+  "events": [
+    {
+      "date": "2011-12-31",
+      "cashVnd": null,
+      "stockPct": 93,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 93.0%"
+      ]
+    },
+    {
+      "date": "2011-12-31",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "cashVnd": 100,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 1%"
+      ]
+    }
+  ]
 }

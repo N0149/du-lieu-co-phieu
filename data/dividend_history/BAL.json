@@ -2,6 +2,30 @@
   "symbol": "BAL",
   "events": [
     {
+      "date": "2015-04-08",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2016-04-07",
+      "cashVnd": 1250,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,250 VND"
+      ]
+    },
+    {
+      "date": "2017-05-15",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2018-05-14",
       "cashVnd": 1300,
       "stockPct": null,

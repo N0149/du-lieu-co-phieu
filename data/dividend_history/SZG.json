@@ -2,6 +2,14 @@
   "symbol": "SZG",
   "events": [
     {
+      "date": "2020-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2022-04-20",
       "cashVnd": 500,
       "stockPct": null,

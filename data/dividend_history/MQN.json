@@ -2,6 +2,30 @@
   "symbol": "MQN",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 6380,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 6,380 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 5977,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 5,977 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 11280,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 11,280 VND"
+      ]
+    },
+    {
       "date": "2018-10-15",
       "cashVnd": 2500,
       "stockPct": null,

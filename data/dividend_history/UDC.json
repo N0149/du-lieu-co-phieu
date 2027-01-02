@@ -2,6 +2,14 @@
   "symbol": "UDC",
   "events": [
     {
+      "date": "2011-10-06",
+      "cashVnd": 785,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 785 VND"
+      ]
+    },
+    {
       "date": "2018-11-27",
       "cashVnd": 100,
       "stockPct": null,

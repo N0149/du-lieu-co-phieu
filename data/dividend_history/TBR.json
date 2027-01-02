@@ -2,6 +2,46 @@
   "symbol": "TBR",
   "events": [
     {
+      "date": "2018-12-27",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2020-01-09",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2018 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2020-01-09",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2018 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2020-12-22",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2021-11-25",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2020 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2022-08-23",
       "cashVnd": 500,
       "stockPct": null,

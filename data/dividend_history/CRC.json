@@ -2,6 +2,14 @@
   "symbol": "CRC",
   "events": [
     {
+      "date": "2018-10-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 500 VND"
+      ]
+    },
+    {
       "date": "2019-11-19",
       "cashVnd": 500,
       "stockPct": null,

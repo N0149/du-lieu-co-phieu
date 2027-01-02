@@ -2,6 +2,30 @@
   "symbol": "BVN",
   "events": [
     {
+      "date": "2011-12-13",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2012-05-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2013-04-17",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2013-06-11",
       "cashVnd": 500,
       "stockPct": null,

@@ -33,6 +33,7 @@ import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
 import { scanStockRedFlags } from '@/lib/red-flag-scanner'
 import { getStockNowcast } from '@/lib/nowcast-service'
 import { getSmartMoneyRadar } from '@/lib/smart-money-radar'
+import { getStockCommoditiesExposure } from '@/lib/commodities-service'
 
 // Tối ưu hóa bộ nhớ đệm ISR 5 phút trên VPS (khớp chu kỳ giá live, TTFB < 50ms):
 // KHÔNG đọc searchParams ở Server Component để Next.js thật sự cache ISR.
@@ -316,6 +317,9 @@ export default async function StockDetailPage({
   // Tín hiệu sớm trước BCTC (Nowcast 4 ngành thực địa: Cảng biển, Điện, Thủy sản, Hải quan)
   const nowcastSignal = getStockNowcast(ticker)
 
+  // Hàng hóa tác động trực tiếp (Đầu ra hưởng lợi & Đầu vào chi phí từ /hang-hoa, 0ms RAM cache)
+  const commodityExposure = getStockCommoditiesExposure(ticker)
+
   // Radar Dòng tiền Thông minh 90 ngày (CTCK Target Revision + Quỹ Mở + Giao dịch Nội bộ)
   const currentPriceVnd =
     evaluationData?.price != null && evaluationData.price > 0
@@ -406,6 +410,7 @@ export default async function StockDetailPage({
             initialCandles={initialCandles}
             redFlagScan={redFlagScan}
             nowcastSignal={nowcastSignal}
+            commodityExposure={commodityExposure}
             smartMoneyRadar={smartMoneyRadar}
             initialCompanyReportsCount={companyReportsCount}
           />

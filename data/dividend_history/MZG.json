@@ -2,6 +2,22 @@
   "symbol": "MZG",
   "events": [
     {
+      "date": "2020-12-31",
+      "cashVnd": null,
+      "stockPct": 7.2656,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 7.3%"
+      ]
+    },
+    {
+      "date": "2022-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2021 - 600 VND"
+      ]
+    },
+    {
       "date": "2024-11-14",
       "cashVnd": null,
       "stockPct": 6,

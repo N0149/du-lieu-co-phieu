@@ -2,6 +2,22 @@
   "symbol": "CTF",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 460,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 460 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 500 VND"
+      ]
+    },
+    {
       "date": "2017-10-26",
       "cashVnd": 1000,
       "stockPct": null,

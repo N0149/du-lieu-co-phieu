@@ -34,6 +34,11 @@ import {
   GitCompareArrows,
   Copy,
   Undo2,
+  ShieldAlert,
+  ShieldCheck,
+  Radio,
+  Flame,
+  Lock,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getGuestWatchlist, addGuestTicker, removeGuestTicker, addBulkGuestTickers } from '@/lib/guest-watchlist'
@@ -52,6 +57,14 @@ import {
 } from '@/lib/watchlist-service'
 import { WatchlistNewsFeedTab } from '@/components/watchlist/WatchlistNewsFeedTab'
 import { WatchlistReportsTab } from '@/components/watchlist/WatchlistReportsTab'
+import {
+  WatchlistSignalsStrip,
+  type WatchlistSignalFilter,
+} from '@/components/watchlist/WatchlistSignalsStrip'
+import type {
+  WatchlistSignalsPayload,
+  WatchlistStockSignals,
+} from '@/lib/watchlist-signals-types'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { useAuth } from '@/lib/use-auth'
 import { fmtPrice, fmtNum, fmtPct, fmtBillion } from '@/lib/format'
@@ -75,6 +88,11 @@ export type CriteriaKey =
   | 'dy'
   | 'rec'
   | 'upside'
+  | 'kqkd'
+  | 'redFlag'
+  | 'nowcast'
+  | 'commodity'
+  | 'aiScore'
   | 'targetPrice'
   | 'note'
 
@@ -82,7 +100,7 @@ export interface CriteriaItem {
   key: CriteriaKey
   label: string
   shortLabel: string
-  group: 'valuation' | 'price' | 'performance' | 'personal'
+  group: 'valuation' | 'price' | 'performance' | 'signals' | 'personal'
   description: string
 }
 
@@ -107,13 +125,20 @@ export const ALL_CRITERIA: CriteriaItem[] = [
   { key: 'dy', label: 'Cổ Tức', shortLabel: 'Cổ Tức', group: 'performance', description: 'Tỷ suất cổ tức tiền mặt hàng năm (%)' },
   { key: 'rec', label: 'Khuyến nghị CTCK', shortLabel: 'CTCK', group: 'performance', description: 'Khuyến nghị chủ đạo gần nhất từ các CTCK' },
   { key: 'upside', label: 'Upside CTCK', shortLabel: 'Upside', group: 'performance', description: 'Biên định giá so với giá mục tiêu đồng thuận CTCK (%)' },
+  // Radar tín hiệu liên tab
+  { key: 'kqkd', label: 'KQKD mới nhất', shortLabel: 'KQKD', group: 'signals', description: 'Tăng trưởng LNST YoY & tiến độ kế hoạch kỳ BCTC gần nhất' },
+  { key: 'redFlag', label: 'Cờ rủi ro BCTC', shortLabel: 'Rủi ro', group: 'signals', description: 'Quét 6 cờ rủi ro tài chính, dòng tiền, kiểm toán & cổ tức' },
+  { key: 'nowcast', label: 'Nowcast thực địa', shortLabel: 'Nowcast', group: 'signals', description: 'Tín hiệu sớm trước BCTC từ Cảng biển, Điện, Thủy sản & Hải quan' },
+  { key: 'commodity', label: 'Hàng hóa tác động', shortLabel: 'Hàng hóa', group: 'signals', description: 'Biến động giá hàng hóa đầu ra/đầu vào tác động biên lợi nhuận' },
+  { key: 'aiScore', label: 'Nghiên cứu AI', shortLabel: 'Điểm AI', group: 'signals', description: 'Điểm động 3-Engine & bài định giá chuyên sâu RNAV/SOTP' },
   // Cá nhân hóa
   { key: 'targetPrice', label: 'Vùng mua cá nhân', shortLabel: 'Vùng mua', group: 'personal', description: 'Giá mục tiêu / vùng mua tự đặt (tự báo khi thị giá chạm ngưỡng)' },
   { key: 'note', label: 'Ghi chú', shortLabel: 'Ghi chú', group: 'personal', description: 'Ghi chú luận điểm đầu tư cá nhân cho từng mã' },
 ]
 
-export const DEFAULT_COLUMNS: CriteriaKey[] = ['d1', 'cap', 'peAdj', 'pb', 'ytd', 'upside', 'targetPrice']
-export const DEFAULT_FREE_COLUMNS: CriteriaKey[] = ['d1', 'cap', 'pe', 'pb', 'ytd', 'upside', 'targetPrice']
+export const DEFAULT_COLUMNS: CriteriaKey[] = ['d1', 'cap', 'peAdj', 'ytd', 'upside', 'kqkd', 'redFlag', 'targetPrice']
+export const DEFAULT_FREE_COLUMNS: CriteriaKey[] = ['d1', 'cap', 'pe', 'ytd', 'upside', 'kqkd', 'redFlag', 'targetPrice']
+export const RADAR_COLUMNS: CriteriaKey[] = ['d1', 'kqkd', 'redFlag', 'nowcast', 'commodity', 'aiScore', 'upside']
 
 const REC_BADGE_CLASS: Record<string, string> = {
   MUA: 'border-emerald-500/35 bg-emerald-500/15 text-emerald-400',
@@ -151,6 +176,13 @@ export type StockInfo = {
   targetPrice?: number | null
   note?: string | null
   hitBuyZone: boolean
+  signals?: WatchlistStockSignals | null
+  // Giá trị số/chuỗi chuẩn hóa phục vụ sắp xếp & xuất CSV cho 5 cột tín hiệu liên tab
+  kqkd?: number | null
+  redFlag?: number | null
+  nowcast?: number | null
+  commodity?: number | null
+  aiScore?: number | null
 }
 
 function renderCriteriaCell(
@@ -315,6 +347,211 @@ function renderCriteriaCell(
       ) : (
         <span className="text-[#64748b] font-normal">—</span>
       )
+    case 'kqkd': {
+      const e = s.signals?.earnings
+      if (!e) return <span className="text-[#64748b]">—</span>
+      const isTurnaround = e.npTrend === 'turnaround'
+      const isToLoss = e.npTrend === 'to_loss'
+      const mainLabel = isTurnaround
+        ? 'Lỗ→Lãi'
+        : isToLoss
+        ? 'Lãi→Lỗ'
+        : e.npYoY != null
+        ? `${e.npYoY > 0 ? '+' : ''}${fmtNum(e.npYoY, 1)}%`
+        : e.status === 'radar_only'
+        ? 'Đã ra BC'
+        : '—'
+      const mainTone = isTurnaround
+        ? 'text-emerald-400'
+        : isToLoss
+        ? 'text-rose-400'
+        : e.npYoY != null
+        ? e.npYoY > 0
+          ? 'text-emerald-400'
+          : e.npYoY < 0
+          ? 'text-rose-400'
+          : 'text-[#cbd5e1]'
+        : 'text-sky-300'
+      const tooltipParts = [
+        `${e.periodShortLabel}${e.reportDate ? ` (${e.reportDate.slice(0, 10)})` : ''}`,
+        e.npQ != null ? `LNST: ${fmtNum(e.npQ, 0)} tỷ` : null,
+        e.npYoY != null ? `LNST YoY: ${e.npYoY > 0 ? '+' : ''}${fmtNum(e.npYoY, 1)}%` : null,
+        e.revYoY != null ? `DT YoY: ${e.revYoY > 0 ? '+' : ''}${fmtNum(e.revYoY, 1)}%` : null,
+        e.npPlanPct != null ? `Hoàn thành KH: ${fmtNum(e.npPlanPct, 0)}%` : null,
+      ].filter(Boolean)
+      return (
+        <Link
+          href="/ket-qua-kinh-doanh"
+          prefetch={false}
+          title={tooltipParts.join(' · ')}
+          className="inline-flex flex-col items-end leading-tight hover:opacity-85 transition-opacity"
+        >
+          <span className={cn('font-mono text-xs font-bold whitespace-nowrap', mainTone)}>
+            {mainLabel}
+          </span>
+          <span className="text-[10px] font-mono text-[#8B949E] whitespace-nowrap">
+            {e.periodShortLabel}
+            {e.npPlanPct != null ? ` · KH ${Math.round(e.npPlanPct)}%` : ''}
+          </span>
+        </Link>
+      )
+    }
+    case 'redFlag': {
+      const rf = s.signals?.redFlag
+      if (!rf) return <span className="text-[#64748b]">—</span>
+      const isDanger = rf.failCount > 0
+      const isWarn = !isDanger && rf.warnCount > 0
+      return (
+        <Link
+          href={`/stock/${s.ticker}#overview-signals`}
+          prefetch={false}
+          title={
+            rf.topIssue
+              ? `${rf.failCount} cờ đỏ, ${rf.warnCount} lưu ý — ${rf.topIssue}`
+              : `Đạt ${rf.passCount} tiêu chí an toàn BCTC`
+          }
+          className={cn(
+            'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap transition-opacity hover:opacity-85',
+            isDanger
+              ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+              : isWarn
+              ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+              : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-400'
+          )}
+        >
+          {isDanger || isWarn ? (
+            <ShieldAlert className="size-3 shrink-0" />
+          ) : (
+            <ShieldCheck className="size-3 shrink-0" />
+          )}
+          <span>
+            {isDanger
+              ? `${rf.failCount} cờ đỏ`
+              : isWarn
+              ? `${rf.warnCount} lưu ý`
+              : 'An toàn'}
+          </span>
+        </Link>
+      )
+    }
+    case 'nowcast': {
+      const nc = s.signals?.nowcast
+      if (!nc) return <span className="text-[#64748b]">—</span>
+      const badgeCls =
+        nc.verdict === 'positive'
+          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+          : nc.verdict === 'caution'
+          ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+          : 'border-sky-500/35 bg-sky-500/12 text-sky-300'
+      return (
+        <Link
+          href={nc.hubHref}
+          prefetch={false}
+          title={`${nc.domainLabel} (${nc.periodLabel}): ${nc.headline}`}
+          className="inline-flex flex-col items-end leading-tight hover:opacity-85 transition-opacity"
+        >
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap',
+              badgeCls
+            )}
+          >
+            <Radio className="size-2.5 shrink-0" />
+            <span>{nc.verdictLabel}</span>
+          </span>
+          <span className="mt-0.5 text-[10px] text-[#8B949E] whitespace-nowrap">
+            {nc.domainLabel}
+          </span>
+        </Link>
+      )
+    }
+    case 'commodity': {
+      const cm = s.signals?.commodity
+      if (!cm) return <span className="text-[#64748b]">—</span>
+      const badgeCls =
+        cm.overallTone === 'positive'
+          ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
+          : cm.overallTone === 'negative'
+          ? 'border-rose-500/40 bg-rose-500/12 text-rose-300'
+          : 'border-orange-500/35 bg-orange-500/10 text-orange-300'
+      return (
+        <Link
+          href={`/stock/${s.ticker}#overview-signals`}
+          prefetch={false}
+          title={`${cm.overallLabel} (${cm.count} mặt hàng) · Nổi bật: ${cm.topName}${cm.topPct != null ? ` (${cm.topLabel} ${cm.topPct > 0 ? '+' : ''}${cm.topPct.toFixed(1)}%)` : ''}`}
+          className="inline-flex flex-col items-end leading-tight hover:opacity-85 transition-opacity max-w-[155px]"
+        >
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap',
+              badgeCls
+            )}
+          >
+            <Flame className="size-2.5 shrink-0" />
+            <span className="truncate max-w-[92px]">{cm.topName}</span>
+            {cm.topPct != null && (
+              <span className="font-mono">
+                {cm.topPct > 0 ? '+' : ''}
+                {cm.topPct.toFixed(1)}%
+              </span>
+            )}
+          </span>
+          <span className="mt-0.5 text-[10px] text-[#8B949E] whitespace-nowrap">
+            {cm.overallLabel}
+            {cm.count > 1 ? ` · ${cm.count} MH` : ''}
+          </span>
+        </Link>
+      )
+    }
+    case 'aiScore': {
+      const ai = s.signals?.aiResearch
+      if (!ai) return <span className="text-[#64748b]">—</span>
+      if (!isVip) {
+        return (
+          <Link
+            href={`/nghien-cuu-ai/${ai.slug}`}
+            prefetch={false}
+            title="Có báo cáo Nghiên cứu chuyên sâu AI (nâng cấp VIP để xem điểm 3-Engine & định giá RNAV)"
+            className="inline-flex items-center gap-1 rounded-md border border-violet-500/35 bg-violet-500/12 px-1.5 py-0.5 text-[10.5px] font-bold text-violet-300 hover:bg-violet-500/20 whitespace-nowrap transition-colors"
+          >
+            <Lock className="size-2.5 shrink-0" />
+            <span>Bài AI (VIP)</span>
+          </Link>
+        )
+      }
+      const score = ai.currentScore
+      const scoreCls =
+        score != null && score >= 80
+          ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300'
+          : score != null && score >= 70
+          ? 'border-violet-500/45 bg-violet-500/15 text-violet-300'
+          : 'border-amber-500/40 bg-amber-500/12 text-amber-300'
+      return (
+        <Link
+          href={`/nghien-cuu-ai/${ai.slug}`}
+          prefetch={false}
+          title={`${ai.currentClassification || 'Nghiên cứu AI'}${ai.reportPeriod ? ` (${ai.reportPeriod})` : ''}${ai.upside != null ? ` · Upside SOTP: ${ai.upside > 0 ? '+' : ''}${ai.upside.toFixed(1)}%` : ''}`}
+          className="inline-flex flex-col items-end leading-tight hover:opacity-85 transition-opacity"
+        >
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-bold whitespace-nowrap',
+              scoreCls
+            )}
+          >
+            <Sparkles className="size-2.5 shrink-0" />
+            <span>{score != null ? `${score.toFixed(1)}đ` : 'Xem AI'}</span>
+          </span>
+          {(ai.upside != null || ai.currentClassification) && (
+            <span className="mt-0.5 text-[10px] font-mono text-[#8B949E] whitespace-nowrap">
+              {ai.upside != null
+                ? `SOTP ${ai.upside > 0 ? '+' : ''}${Math.round(ai.upside)}%`
+                : ai.currentClassification}
+            </span>
+          )}
+        </Link>
+      )
+    }
     case 'targetPrice': {
       const diffPct =
         s.targetPrice != null && s.price != null && s.price > 0
@@ -418,6 +655,7 @@ type WatchlistManagerProps = {
   initialTickers?: string[]
   initialUser?: { email: string; id: string } | null
   initialIsVip?: boolean
+  initialSignals?: WatchlistSignalsPayload | null
 }
 
 export function WatchlistManager({
@@ -428,6 +666,7 @@ export function WatchlistManager({
   initialTickers = [],
   initialUser = null,
   initialIsVip = false,
+  initialSignals = null,
 }: WatchlistManagerProps) {
   const { isVip: clientIsVip } = useAuth()
   const isVip = Boolean(initialIsVip) || clientIsVip
@@ -491,6 +730,19 @@ export function WatchlistManager({
   const [bulkInput, setBulkInput] = useState('')
   const [bulkSubmitting, setBulkSubmitting] = useState(false)
   const [bulkMessage, setBulkMessage] = useState('')
+
+  // 5 lớp tín hiệu liên tab (Red Flag + Nowcast + KQKD + Hàng hóa + Nghiên cứu AI)
+  const [signalsMap, setSignalsMap] = useState<Record<string, WatchlistStockSignals>>(
+    () => initialSignals?.signals || {}
+  )
+  const [signalsPeriodLabel, setSignalsPeriodLabel] = useState<string | null>(
+    () => initialSignals?.periodLabel || null
+  )
+  const [signalsLoading, setSignalsLoading] = useState(false)
+  const [signalFilter, setSignalFilter] = useState<WatchlistSignalFilter>('all')
+  const requestedSignalsRef = useRef<Set<string>>(
+    new Set(Object.keys(initialSignals?.signals || {}).map((t) => t.toUpperCase()))
+  )
 
   useEffect(() => {
     itemsRef.current = items
@@ -584,6 +836,38 @@ export function WatchlistManager({
   }, [items, activeGroupId])
 
   const scopedTickers = useMemo(() => scopedItems.map((it) => it.ticker.toUpperCase()), [scopedItems])
+
+  // Tự động đồng bộ tín hiệu liên tab cho các mã mới thêm vào danh mục (chỉ gọi phần còn thiếu)
+  useEffect(() => {
+    if (!user || scopedTickers.length === 0) return
+    const missing = scopedTickers.filter((t) => !requestedSignalsRef.current.has(t))
+    if (missing.length === 0) return
+
+    missing.forEach((t) => requestedSignalsRef.current.add(t))
+    const controller = new AbortController()
+    setSignalsLoading(true)
+
+    fetch(`/api/watchlist/signals?symbols=${encodeURIComponent(missing.join(','))}`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (controller.signal.aborted || !json?.success) return
+        if (json.periodLabel) setSignalsPeriodLabel(json.periodLabel)
+        if (json.signals && typeof json.signals === 'object') {
+          setSignalsMap((prev) => ({ ...prev, ...json.signals }))
+        }
+      })
+      .catch(() => {
+        // Nếu lỗi mạng thì bỏ khỏi set để có thể thử lại lần sau
+        missing.forEach((t) => requestedSignalsRef.current.delete(t))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSignalsLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [user, scopedTickers])
 
   // Đếm số mã theo từng nhóm
   const groupCounts = useMemo(() => {
@@ -693,6 +977,26 @@ export function WatchlistManager({
     setVisibleColumns(defaults)
     try {
       localStorage.setItem('app_watchlist_columns', JSON.stringify(defaults))
+    } catch {}
+  }
+
+  const isRadarPresetActive = useMemo(
+    () =>
+      ['kqkd', 'redFlag', 'nowcast', 'commodity', 'aiScore'].every((k) =>
+        visibleColumns.includes(k as CriteriaKey)
+      ),
+    [visibleColumns]
+  )
+
+  const handleToggleRadarPreset = () => {
+    const next = isRadarPresetActive
+      ? isVip
+        ? DEFAULT_COLUMNS
+        : DEFAULT_FREE_COLUMNS
+      : RADAR_COLUMNS
+    setVisibleColumns(next)
+    try {
+      localStorage.setItem('app_watchlist_columns', JSON.stringify(next))
     } catch {}
   }
 
@@ -1018,9 +1322,40 @@ export function WatchlistManager({
       const t = it.ticker.toUpperCase()
       const manifest = stockMap.get(t)
       const consensus = consensusStocks[t]
+      const sig = signalsMap[t] ?? null
       const price = manifest?.px != null ? manifest.px * 1000 : null
       const targetPrice = it.target_price ?? null
       const hitBuyZone = Boolean(targetPrice != null && price != null && price > 0 && price <= targetPrice)
+
+      const kqkdSort =
+        sig?.earnings?.npYoY != null
+          ? sig.earnings.npYoY
+          : sig?.earnings?.npTrend === 'turnaround'
+          ? 9999
+          : sig?.earnings?.npTrend === 'to_loss'
+          ? -9999
+          : null
+      const redFlagSort = sig?.redFlag ? sig.redFlag.failCount * 10 + sig.redFlag.warnCount : null
+      const nowcastSort = sig?.nowcast
+        ? sig.nowcast.verdict === 'positive'
+          ? 2
+          : sig.nowcast.verdict === 'neutral'
+          ? 1
+          : 0
+        : null
+      const commoditySort =
+        sig?.commodity?.topPct != null
+          ? sig.commodity.overallTone === 'positive'
+            ? Math.abs(sig.commodity.topPct)
+            : sig.commodity.overallTone === 'negative'
+            ? -Math.abs(sig.commodity.topPct)
+            : 0
+          : null
+      const aiScoreSort = sig?.aiResearch
+        ? isVip && sig.aiResearch.currentScore != null
+          ? sig.aiResearch.currentScore
+          : 0
+        : null
 
       return {
         ticker: t,
@@ -1051,8 +1386,35 @@ export function WatchlistManager({
         targetPrice,
         note: it.note ?? null,
         hitBuyZone,
+        signals: sig,
+        kqkd: kqkdSort,
+        redFlag: redFlagSort,
+        nowcast: nowcastSort,
+        commodity: commoditySort,
+        aiScore: aiScoreSort,
       }
     })
+
+    if (signalFilter !== 'all') {
+      list = list.filter((s) => {
+        const sig = s.signals
+        if (!sig) return false
+        switch (signalFilter) {
+          case 'redFlag':
+            return Boolean(sig.redFlag && (sig.redFlag.failCount > 0 || sig.redFlag.warnCount > 0))
+          case 'kqkd':
+            return Boolean(sig.earnings)
+          case 'nowcast':
+            return Boolean(sig.nowcast)
+          case 'commodity':
+            return Boolean(sig.commodity)
+          case 'aiScore':
+            return Boolean(sig.aiResearch)
+          default:
+            return true
+        }
+      })
+    }
 
     if (filterQuery.trim()) {
       const fq = filterQuery.trim().toLowerCase()
@@ -1080,7 +1442,7 @@ export function WatchlistManager({
     }
 
     return list
-  }, [scopedItems, stockMap, consensusStocks, isVip, filterQuery, sortField, sortAsc])
+  }, [scopedItems, stockMap, consensusStocks, signalsMap, signalFilter, isVip, filterQuery, sortField, sortAsc])
 
   // Tổng quan định giá, vùng mua & hiệu suất
   const portfolioSummary = useMemo(() => {
@@ -1118,12 +1480,46 @@ export function WatchlistManager({
       .map((k) => ALL_CRITERIA.find((c) => c.key === k))
       .filter(Boolean) as CriteriaItem[]
     const headers = ['Mã CP', 'Sàn', 'Tên doanh nghiệp', 'Thị giá (VNĐ)', ...colDefs.map((c) => c.label)]
+    const formatCsvCell = (s: StockInfo, key: CriteriaKey): string | number => {
+      if (key === 'kqkd') {
+        const e = s.signals?.earnings
+        if (!e) return ''
+        if (e.npTrend === 'turnaround') return `${e.periodShortLabel}: Lo->Lai`
+        if (e.npTrend === 'to_loss') return `${e.periodShortLabel}: Lai->Lo`
+        return e.npYoY != null ? `${e.periodShortLabel}: ${e.npYoY.toFixed(1)}%` : e.periodShortLabel
+      }
+      if (key === 'redFlag') {
+        const rf = s.signals?.redFlag
+        if (!rf) return ''
+        return rf.failCount > 0
+          ? `${rf.failCount} co do`
+          : rf.warnCount > 0
+          ? `${rf.warnCount} luu y`
+          : 'An toan'
+      }
+      if (key === 'nowcast') {
+        const nc = s.signals?.nowcast
+        return nc ? `${nc.domainLabel}: ${nc.verdictLabel}` : ''
+      }
+      if (key === 'commodity') {
+        const cm = s.signals?.commodity
+        return cm ? `${cm.topName} (${cm.overallLabel})` : ''
+      }
+      if (key === 'aiScore') {
+        const ai = s.signals?.aiResearch
+        if (!ai) return ''
+        return isVip && ai.currentScore != null ? `${ai.currentScore.toFixed(1)}d` : 'Co bai AI (VIP)'
+      }
+      const v = s[key]
+      return v != null ? (v as string | number) : ''
+    }
+
     const csvRows = watchlistDetails.map((s) => [
       s.ticker,
       s.exchange,
       s.name,
       s.price != null ? Math.round(s.price) : '',
-      ...colDefs.map((c) => (s[c.key] != null ? s[c.key] : '')),
+      ...colDefs.map((c) => formatCsvCell(s, c.key)),
     ])
     const lines = [headers.map(escapeCell).join(','), ...csvRows.map((r) => r.map(escapeCell).join(','))]
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })
@@ -1461,6 +1857,20 @@ export function WatchlistManager({
             </div>
           )}
 
+          {/* Radar Tín Hiệu Liên Tab (Red Flag + KQKD + Nowcast + Hàng hóa + Nghiên cứu AI) */}
+          {scopedTickers.length > 0 && allManifestStocks.length > 0 && (
+            <WatchlistSignalsStrip
+              tickers={scopedTickers}
+              signalsMap={signalsMap}
+              periodLabel={signalsPeriodLabel}
+              loading={signalsLoading}
+              activeFilter={signalFilter}
+              onFilterChange={setSignalFilter}
+              isRadarPresetActive={isRadarPresetActive}
+              onToggleRadarPreset={handleToggleRadarPreset}
+            />
+          )}
+
           {/* Thanh công cụ */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#14171f] p-2.5">
             <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
@@ -1632,7 +2042,7 @@ export function WatchlistManager({
                           className="flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
                         >
                           <RotateCcw className="size-3" />
-                          <span>Mặc định (7 cột)</span>
+                          <span>Mặc định (8 cột)</span>
                         </button>
                         <div className="flex items-center gap-2 text-[#9EACB9]">
                           <button
@@ -1652,6 +2062,7 @@ export function WatchlistManager({
                       <div className="mt-2 space-y-3 max-h-72 overflow-y-auto pr-1">
                         {(
                           [
+                            { id: 'signals', label: 'Radar tín hiệu liên tab' },
                             { id: 'personal', label: 'Cá nhân hóa & Cảnh báo' },
                             { id: 'valuation', label: 'Quy mô & Định giá' },
                             { id: 'price', label: 'Biến động giá & Thanh khoản' },
@@ -1719,18 +2130,28 @@ export function WatchlistManager({
             <div className="rounded-2xl border border-dashed border-white/15 bg-card/40 p-12 text-center">
               <FolderHeart className="mx-auto size-12 text-[#64748b] mb-3 opacity-60" />
               <h3 className="text-base font-bold text-white">
-                {filterQuery
+                {filterQuery || signalFilter !== 'all'
                   ? 'Không tìm thấy mã nào khớp bộ lọc'
                   : activeGroupObj
                     ? `Danh mục "${activeGroupObj.name}" đang trống`
                     : 'Danh mục của bạn đang trống'}
               </h3>
               <p className="mt-1 text-xs text-[#9EACB9] max-w-sm mx-auto">
-                {filterQuery
-                  ? 'Hãy xóa ô lọc hoặc thêm mã mới vào danh mục.'
+                {filterQuery || signalFilter !== 'all'
+                  ? 'Hãy xóa bộ lọc tín hiệu hoặc ô tìm kiếm để xem lại toàn bộ danh mục.'
                   : 'Hãy nhập mã vào ô tìm kiếm phía trên để bắt đầu theo dõi.'}
               </p>
-              {!filterQuery && (
+              {signalFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setSignalFilter('all')}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                >
+                  <X className="size-3.5" />
+                  <span>Xóa bộ lọc tín hiệu</span>
+                </button>
+              )}
+              {!filterQuery && signalFilter === 'all' && (
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {['FPT', 'MWG', 'HPG', 'VCB', 'SSI', 'GMD', 'LHG'].map((m) => (
                     <button

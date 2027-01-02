@@ -2,6 +2,14 @@
   "symbol": "CTG",
   "events": [
     {
+      "date": "2010-09-06",
+      "cashVnd": null,
+      "stockPct": 6.8,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 6.8%"
+      ]
+    },
+    {
       "date": "2011-01-13",
       "cashVnd": 4700,
       "stockPct": null,

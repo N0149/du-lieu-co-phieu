@@ -18,6 +18,14 @@
       ]
     },
     {
+      "date": "2008-12-29",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
       "date": "2009-12-28",
       "cashVnd": 1500,
       "stockPct": null,

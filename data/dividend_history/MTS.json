@@ -2,6 +2,22 @@
   "symbol": "MTS",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 667,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 667 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2017-06-06",
       "cashVnd": 700,
       "stockPct": null,

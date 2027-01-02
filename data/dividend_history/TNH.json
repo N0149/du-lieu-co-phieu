@@ -2,6 +2,38 @@
   "symbol": "TNH",
   "events": [
     {
+      "date": "2017-02-28",
+      "cashVnd": null,
+      "stockPct": 116,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 116.0%"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": null,
+      "stockPct": 72,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 72.0%"
+      ]
+    },
+    {
+      "date": "2018-03-31",
+      "cashVnd": null,
+      "stockPct": 29.63,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 29.6%"
+      ]
+    },
+    {
+      "date": "2019-03-31",
+      "cashVnd": null,
+      "stockPct": 18.57,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 18.6%"
+      ]
+    },
+    {
       "date": "2022-01-26",
       "cashVnd": null,
       "stockPct": 25,

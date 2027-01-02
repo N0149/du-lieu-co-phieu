@@ -2,6 +2,38 @@
   "symbol": "BBH",
   "events": [
     {
+      "date": "2013-07-17",
+      "cashVnd": null,
+      "stockPct": 33.35,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 33.4%"
+      ]
+    },
+    {
+      "date": "2017-07-06",
+      "cashVnd": null,
+      "stockPct": 28,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 28.0%"
+      ]
+    },
+    {
+      "date": "2017-12-29",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2020-07-14",
       "cashVnd": 1200,
       "stockPct": null,

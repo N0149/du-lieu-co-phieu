@@ -2,6 +2,30 @@
   "symbol": "NAG",
   "events": [
     {
+      "date": "2010-05-21",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2011-06-21",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 5.0%"
+      ]
+    },
+    {
+      "date": "2011-06-21",
+      "cashVnd": null,
+      "stockPct": 5,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.0%"
+      ]
+    },
+    {
       "date": "2016-08-14",
       "cashVnd": 300,
       "stockPct": null,

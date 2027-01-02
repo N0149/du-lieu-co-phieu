@@ -26,6 +26,14 @@
       ]
     },
     {
+      "date": "2023-07-14",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2024-05-01",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "PXM",
   "events": [
     {
+      "date": "2010-11-02",
+      "cashVnd": 750,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 750 VND"
+      ]
+    },
+    {
       "date": "2011-03-30",
       "cashVnd": 500,
       "stockPct": null,

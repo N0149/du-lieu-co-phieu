@@ -2,6 +2,22 @@
   "symbol": "VSE",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 600 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 650,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 650 VND"
+      ]
+    },
+    {
       "date": "2019-05-29",
       "cashVnd": 500,
       "stockPct": null,

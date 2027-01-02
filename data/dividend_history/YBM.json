@@ -2,6 +2,22 @@
   "symbol": "YBM",
   "events": [
     {
+      "date": "2017-06-30",
+      "cashVnd": null,
+      "stockPct": 29,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 29.0%"
+      ]
+    },
+    {
+      "date": "2018-05-15",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
       "date": "2019-09-16",
       "cashVnd": 1000,
       "stockPct": 10,

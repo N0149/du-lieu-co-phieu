@@ -2,6 +2,22 @@
   "symbol": "DKC",
   "events": [
     {
+      "date": "2017-12-29",
+      "cashVnd": 242,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 242 VND"
+      ]
+    },
+    {
+      "date": "2018-12-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 300 VND"
+      ]
+    },
+    {
       "date": "2020-10-13",
       "cashVnd": 300,
       "stockPct": null,

@@ -2,6 +2,22 @@
   "symbol": "TDC",
   "events": [
     {
+      "date": "2011-02-18",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 4,000 VND"
+      ]
+    },
+    {
+      "date": "2012-06-06",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2013-06-02",
       "cashVnd": 1300,
       "stockPct": null,

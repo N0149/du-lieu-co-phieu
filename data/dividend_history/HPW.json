@@ -2,6 +2,14 @@
   "symbol": "HPW",
   "events": [
     {
+      "date": "2016-05-04",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 600 VND"
+      ]
+    },
+    {
       "date": "2017-05-15",
       "cashVnd": 700,
       "stockPct": null,

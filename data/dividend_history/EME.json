@@ -2,6 +2,22 @@
   "symbol": "EME",
   "events": [
     {
+      "date": "2016-07-01",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2018-07-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2019-08-01",
       "cashVnd": 500,
       "stockPct": null,

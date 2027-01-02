@@ -2,6 +2,14 @@
   "symbol": "PVT",
   "events": [
     {
+      "date": "2008-05-15",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 200 VND"
+      ]
+    },
+    {
       "date": "2014-06-11",
       "cashVnd": null,
       "stockPct": 10,
@@ -24,6 +32,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2018-08-22",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,000 VND"
       ]
     },
     {

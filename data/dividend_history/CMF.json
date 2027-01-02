@@ -2,6 +2,30 @@
   "symbol": "CMF",
   "events": [
     {
+      "date": "2014-04-10",
+      "cashVnd": 1700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 1,700 VND"
+      ]
+    },
+    {
+      "date": "2015-03-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2016-05-05",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2017-04-03",
       "cashVnd": 2000,
       "stockPct": null,
@@ -39,6 +63,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 50%"
+      ]
+    },
+    {
+      "date": "2022-03-23",
+      "cashVnd": 5000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 5,000 VND"
       ]
     },
     {

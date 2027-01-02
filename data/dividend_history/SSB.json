@@ -2,6 +2,46 @@
   "symbol": "SSB",
   "events": [
     {
+      "date": "2010-12-31",
+      "cashVnd": null,
+      "stockPct": 5.25,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.3%"
+      ]
+    },
+    {
+      "date": "2013-12-31",
+      "cashVnd": null,
+      "stockPct": 2.46,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 2.5%"
+      ]
+    },
+    {
+      "date": "2018-12-17",
+      "cashVnd": null,
+      "stockPct": 1.2673,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 1.3%"
+      ]
+    },
+    {
+      "date": "2018-12-17",
+      "cashVnd": null,
+      "stockPct": 8.7866,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 8.8%"
+      ]
+    },
+    {
+      "date": "2020-09-21",
+      "cashVnd": null,
+      "stockPct": 14,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 14.0%"
+      ]
+    },
+    {
       "date": "2021-07-22",
       "cashVnd": null,
       "stockPct": 9,

@@ -2,6 +2,38 @@
   "symbol": "DHP",
   "events": [
     {
+      "date": "2010-06-30",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 40.0%"
+      ]
+    },
+    {
+      "date": "2012-06-30",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 40.0%"
+      ]
+    },
+    {
+      "date": "2012-06-30",
+      "cashVnd": null,
+      "stockPct": 60,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 60.0%"
+      ]
+    },
+    {
+      "date": "2012-07-15",
+      "cashVnd": null,
+      "stockPct": 80,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 80.0%"
+      ]
+    },
+    {
       "date": "2014-05-27",
       "cashVnd": 300,
       "stockPct": null,
@@ -15,6 +47,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2015-09-10",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 500 VND"
       ]
     },
     {

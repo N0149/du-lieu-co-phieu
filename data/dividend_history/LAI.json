@@ -2,6 +2,14 @@
   "symbol": "LAI",
   "events": [
     {
+      "date": "2010-08-18",
+      "cashVnd": null,
+      "stockPct": 14,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 14.0%"
+      ]
+    },
+    {
       "date": "2015-12-15",
       "cashVnd": 600,
       "stockPct": null,

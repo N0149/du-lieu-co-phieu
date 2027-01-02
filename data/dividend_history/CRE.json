@@ -2,6 +2,14 @@
   "symbol": "CRE",
   "events": [
     {
+      "date": "2017-07-21",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
       "date": "2019-02-13",
       "cashVnd": null,
       "stockPct": 60,

@@ -2,12 +2,60 @@
   "symbol": "VPB",
   "events": [
     {
+      "date": "2006-12-31",
+      "cashVnd": null,
+      "stockPct": 35,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 35.0%"
+      ]
+    },
+    {
+      "date": "2010-12-31",
+      "cashVnd": null,
+      "stockPct": 16.01,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 16.0%"
+      ]
+    },
+    {
+      "date": "2011-12-31",
+      "cashVnd": null,
+      "stockPct": 10.85,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.9%"
+      ]
+    },
+    {
+      "date": "2011-12-31",
+      "cashVnd": null,
+      "stockPct": 13.89,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 13.9%"
+      ]
+    },
+    {
+      "date": "2012-12-31",
+      "cashVnd": null,
+      "stockPct": 14.25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 14.3%"
+      ]
+    },
+    {
       "date": "2014-03-09",
       "cashVnd": null,
       "stockPct": null,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 0.477%",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 9.53%"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": null,
+      "stockPct": 10.007,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.0%"
       ]
     },
     {
@@ -20,6 +68,14 @@
       ]
     },
     {
+      "date": "2015-05-30",
+      "cashVnd": null,
+      "stockPct": 15.39,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.4%"
+      ]
+    },
+    {
       "date": "2016-01-28",
       "cashVnd": null,
       "stockPct": null,
@@ -29,12 +85,44 @@
       ]
     },
     {
+      "date": "2017-01-13",
+      "cashVnd": null,
+      "stockPct": 5.69,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 5.7%"
+      ]
+    },
+    {
+      "date": "2017-01-13",
+      "cashVnd": null,
+      "stockPct": 13.07,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 13.1%"
+      ]
+    },
+    {
       "date": "2017-06-23",
       "cashVnd": null,
       "stockPct": null,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 0.99%",
         "Cổ tức bằng Cổ phiếu, tỷ lệ 31.84%"
+      ]
+    },
+    {
+      "date": "2017-07-10",
+      "cashVnd": null,
+      "stockPct": 31.84,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 31.8%"
+      ]
+    },
+    {
+      "date": "2017-07-10",
+      "cashVnd": null,
+      "stockPct": 0.99,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 1.0%"
       ]
     },
     {

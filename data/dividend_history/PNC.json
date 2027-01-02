@@ -2,6 +2,70 @@
   "symbol": "PNC",
   "events": [
     {
+      "date": "2005-10-12",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2005 - 600 VND"
+      ]
+    },
+    {
+      "date": "2006-04-13",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2005 - 600 VND"
+      ]
+    },
+    {
+      "date": "2006-08-29",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2006 - 600 VND"
+      ]
+    },
+    {
+      "date": "2007-08-21",
+      "cashVnd": null,
+      "stockPct": 6,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 6.0%"
+      ]
+    },
+    {
+      "date": "2007-12-24",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 600 VND"
+      ]
+    },
+    {
+      "date": "2008-04-08",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 500 VND"
+      ]
+    },
+    {
+      "date": "2009-06-23",
+      "cashVnd": null,
+      "stockPct": 24,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 24.0%"
+      ]
+    },
+    {
+      "date": "2009-06-23",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 400 VND"
+      ]
+    },
+    {
       "date": "2010-05-11",
       "cashVnd": 300,
       "stockPct": null,
@@ -23,6 +87,14 @@
       "stockPct": 10,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 10:1"
+      ]
+    },
+    {
+      "date": "2018-11-08",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 2,000 VND"
       ]
     },
     {

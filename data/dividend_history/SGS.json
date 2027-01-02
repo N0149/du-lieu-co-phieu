@@ -2,6 +2,14 @@
   "symbol": "SGS",
   "events": [
     {
+      "date": "2009-09-04",
+      "cashVnd": null,
+      "stockPct": 3,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 3.0%"
+      ]
+    },
+    {
       "date": "2017-11-07",
       "cashVnd": 1000,
       "stockPct": null,

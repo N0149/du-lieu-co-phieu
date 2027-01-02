@@ -2,6 +2,22 @@
   "symbol": "DOC",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 300 VND"
+      ]
+    },
+    {
+      "date": "2016-04-12",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 400 VND"
+      ]
+    },
+    {
       "date": "2017-05-29",
       "cashVnd": 600,
       "stockPct": null,

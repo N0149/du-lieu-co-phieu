@@ -2,6 +2,46 @@
   "symbol": "XDH",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 2700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,700 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2017-07-19",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2018-08-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2018-09-11",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2018-12-05",
       "cashVnd": 2000,
       "stockPct": null,

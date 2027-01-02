@@ -2,6 +2,30 @@
   "symbol": "SHP",
   "events": [
     {
+      "date": "2011-05-04",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 300 VND"
+      ]
+    },
+    {
+      "date": "2012-05-08",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 500 VND"
+      ]
+    },
+    {
+      "date": "2013-08-14",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 700 VND"
+      ]
+    },
+    {
       "date": "2014-09-15",
       "cashVnd": 800,
       "stockPct": null,

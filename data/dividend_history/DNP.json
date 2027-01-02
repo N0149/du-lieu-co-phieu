@@ -2,6 +2,38 @@
   "symbol": "DNP",
   "events": [
     {
+      "date": "2007-02-07",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2007-09-04",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2007-12-26",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2008-12-05",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2009-09-08",
       "cashVnd": 500,
       "stockPct": null,
@@ -26,11 +58,27 @@
       ]
     },
     {
+      "date": "2011-04-20",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2011-12-13",
       "cashVnd": 600,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 6%"
+      ]
+    },
+    {
+      "date": "2012-05-23",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,000 VND"
       ]
     },
     {

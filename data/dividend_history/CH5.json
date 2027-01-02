@@ -2,6 +2,30 @@
   "symbol": "CH5",
   "events": [
     {
+      "date": "2015-05-13",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2016-08-11",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,400 VND"
+      ]
+    },
+    {
+      "date": "2017-05-24",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,400 VND"
+      ]
+    },
+    {
       "date": "2018-05-23",
       "cashVnd": 1500,
       "stockPct": null,

@@ -57,6 +57,18 @@ function formatCriterionValue(
     return `${val.toFixed(2)} lần`
   }
 
+  if (criterion.id === 'nowcastScore') {
+    if (val > 0) return 'Tích cực'
+    if (val < 0) return 'Thận trọng'
+    return 'Trung tính'
+  }
+  if (criterion.id === 'redFlagCount') {
+    return val === 0 ? '0 (An toàn)' : `${Math.round(val)} cờ`
+  }
+  if (criterion.unit === 'Quỹ' || criterion.unit === 'CTCK' || criterion.unit === 'Cờ' || criterion.unit === 'Bài') {
+    const prefix = criterion.id === 'brokerNetRev90d' && val > 0 ? '+' : ''
+    return `${prefix}${Math.round(val)}`
+  }
   if (criterion.id === 'pb') {
     return val.toFixed(2)
   }
@@ -64,7 +76,8 @@ function formatCriterionValue(
     const isGrowth =
       criterion.id.includes('Growth') ||
       criterion.id.includes('change') ||
-      criterion.id.includes('upside')
+      criterion.id.includes('upside') ||
+      criterion.id === 'aiUpside'
     const prefix = isGrowth && val > 0 ? '+' : ''
     return `${prefix}${val.toFixed(1)}%`
   }
@@ -138,6 +151,37 @@ function getCriterionColor(
     if (val >= 8.0) return 'text-emerald-400 font-bold'
     if (val >= 6.5) return 'text-amber-400 font-bold'
     return 'text-foreground font-mono'
+  }
+
+  if (criterion.id === 'aiScore') {
+    if (val >= 80) return 'text-emerald-400 font-bold'
+    if (val >= 70) return 'text-violet-400 font-bold'
+    if (val >= 55) return 'text-amber-400 font-semibold'
+    return 'text-rose-400 font-semibold'
+  }
+
+  if (criterion.id === 'redFlagCount') {
+    if (val === 0) return 'text-emerald-400 font-semibold'
+    if (val >= 2) return 'text-rose-400 font-bold'
+    return 'text-amber-400 font-semibold'
+  }
+
+  if (criterion.id === 'nowcastScore') {
+    if (val > 0) return 'text-emerald-400 font-bold'
+    if (val < 0) return 'text-rose-400 font-bold'
+    return 'text-amber-400 font-semibold'
+  }
+
+  if (criterion.id === 'fundCount') {
+    if (val >= 5) return 'text-emerald-400 font-bold'
+    if (val >= 2) return 'text-sky-400 font-semibold'
+    return 'text-foreground font-mono'
+  }
+
+  if (criterion.id === 'brokerRaised90d' || criterion.id === 'brokerNetRev90d' || criterion.id === 'foreignNet1dBn' || criterion.id === 'aiUpside') {
+    if (val > 0) return 'text-emerald-400 font-bold'
+    if (val < 0) return 'text-rose-400 font-semibold'
+    return 'text-muted-foreground'
   }
 
   if (criterion.unit === '%') {

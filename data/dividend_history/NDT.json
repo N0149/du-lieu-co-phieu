@@ -2,6 +2,22 @@
   "symbol": "NDT",
   "events": [
     {
+      "date": "2017-12-31",
+      "cashVnd": 550,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 550 VND"
+      ]
+    },
+    {
+      "date": "2018-05-30",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 600 VND"
+      ]
+    },
+    {
       "date": "2019-05-08",
       "cashVnd": 500,
       "stockPct": null,

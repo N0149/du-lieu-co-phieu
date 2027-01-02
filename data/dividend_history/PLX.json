@@ -2,6 +2,30 @@
   "symbol": "PLX",
   "events": [
     {
+      "date": "2014-06-20",
+      "cashVnd": 1214,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 1,214 VND"
+      ]
+    },
+    {
+      "date": "2014-06-20",
+      "cashVnd": 580,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 580 VND"
+      ]
+    },
+    {
+      "date": "2016-07-27",
+      "cashVnd": null,
+      "stockPct": 15,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 15.0%"
+      ]
+    },
+    {
       "date": "2017-07-19",
       "cashVnd": 3224,
       "stockPct": null,

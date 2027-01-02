@@ -2,6 +2,46 @@
   "symbol": "SBM",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 550,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 550 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 500 VND"
+      ]
+    },
+    {
+      "date": "2016-06-30",
+      "cashVnd": 1250,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 1,250 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-06-30",
+      "cashVnd": 1450,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 1,450 VND"
+      ]
+    },
+    {
       "date": "2017-12-06",
       "cashVnd": 1000,
       "stockPct": null,

@@ -2,6 +2,46 @@
   "symbol": "HD6",
   "events": [
     {
+      "date": "2016-08-31",
+      "cashVnd": null,
+      "stockPct": 80,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 80.0%"
+      ]
+    },
+    {
+      "date": "2017-10-19",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2018-07-11",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2019-08-15",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2020-09-24",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2021-10-05",
       "cashVnd": 500,
       "stockPct": null,

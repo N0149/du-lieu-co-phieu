@@ -2,6 +2,30 @@
   "symbol": "TBW",
   "events": [
     {
+      "date": "2022-07-14",
+      "cashVnd": 1170,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2021 - 1,170 VND"
+      ]
+    },
+    {
+      "date": "2022-07-14",
+      "cashVnd": 410,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2020 - 410 VND"
+      ]
+    },
+    {
+      "date": "2023-07-06",
+      "cashVnd": 1170,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2022 - 1,170 VND"
+      ]
+    },
+    {
       "date": "2024-06-16",
       "cashVnd": 1380,
       "stockPct": null,

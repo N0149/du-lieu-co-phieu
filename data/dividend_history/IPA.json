@@ -2,6 +2,22 @@
   "symbol": "IPA",
   "events": [
     {
+      "date": "2013-10-25",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 800 VND"
+      ]
+    },
+    {
+      "date": "2014-11-07",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 500 VND"
+      ]
+    },
+    {
       "date": "2017-01-19",
       "cashVnd": null,
       "stockPct": 50,

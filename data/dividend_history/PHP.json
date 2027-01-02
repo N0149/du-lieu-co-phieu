@@ -2,6 +2,14 @@
   "symbol": "PHP",
   "events": [
     {
+      "date": "2015-05-29",
+      "cashVnd": 250,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 250 VND"
+      ]
+    },
+    {
       "date": "2015-09-22",
       "cashVnd": 300,
       "stockPct": null,

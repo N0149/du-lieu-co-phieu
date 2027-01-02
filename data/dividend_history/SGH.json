@@ -2,6 +2,54 @@
   "symbol": "SGH",
   "events": [
     {
+      "date": "2006-01-10",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2005 - 500 VND"
+      ]
+    },
+    {
+      "date": "2006-08-01",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2006 - 500 VND"
+      ]
+    },
+    {
+      "date": "2007-01-29",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 700 VND"
+      ]
+    },
+    {
+      "date": "2007-08-17",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2008-06-16",
+      "cashVnd": 1050,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 1,050 VND"
+      ]
+    },
+    {
+      "date": "2008-08-12",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 800 VND"
+      ]
+    },
+    {
       "date": "2009-03-04",
       "cashVnd": 1200,
       "stockPct": null,
@@ -15,6 +63,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2011-03-11",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-04-11",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 2,000 VND"
       ]
     },
     {
@@ -47,6 +111,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 2%"
+      ]
+    },
+    {
+      "date": "2018-07-20",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 600 VND"
       ]
     },
     {

@@ -2,6 +2,62 @@
   "symbol": "PC1",
   "events": [
     {
+      "date": "2013-06-30",
+      "cashVnd": null,
+      "stockPct": 9.2857,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 9.3%"
+      ]
+    },
+    {
+      "date": "2013-06-30",
+      "cashVnd": null,
+      "stockPct": 19.2857,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 19.3%"
+      ]
+    },
+    {
+      "date": "2014-04-25",
+      "cashVnd": 833,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 833 VND"
+      ]
+    },
+    {
+      "date": "2014-07-31",
+      "cashVnd": null,
+      "stockPct": 11.6667,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 11.7%"
+      ]
+    },
+    {
+      "date": "2015-11-03",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2016-06-20",
+      "cashVnd": null,
+      "stockPct": 66.6667,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 66.7%"
+      ]
+    },
+    {
+      "date": "2016-06-20",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
       "date": "2017-06-04",
       "cashVnd": null,
       "stockPct": 30,

@@ -34,6 +34,14 @@
       ]
     },
     {
+      "date": "2012-03-02",
+      "cashVnd": 1600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,600 VND"
+      ]
+    },
+    {
       "date": "2013-03-06",
       "cashVnd": 1600,
       "stockPct": null,
@@ -103,6 +111,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 9%"
+      ]
+    },
+    {
+      "date": "2022-04-05",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2021 - 1,200 VND"
       ]
     },
     {

@@ -2,6 +2,22 @@
   "symbol": "BSQ",
   "events": [
     {
+      "date": "2015-05-05",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 900 VND"
+      ]
+    },
+    {
+      "date": "2016-05-25",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2017-05-16",
       "cashVnd": 1500,
       "stockPct": null,

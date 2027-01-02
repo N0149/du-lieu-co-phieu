@@ -2,6 +2,30 @@
   "symbol": "MSB",
   "events": [
     {
+      "date": "2004-04-29",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2006-12-31",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 40.0%"
+      ]
+    },
+    {
+      "date": "2011-11-30",
+      "cashVnd": null,
+      "stockPct": 14.286,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 14.3%"
+      ]
+    },
+    {
       "date": "2021-10-06",
       "cashVnd": null,
       "stockPct": 30,

@@ -2,6 +2,54 @@
   "symbol": "VTP",
   "events": [
     {
+      "date": "2016-05-25",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2016-08-11",
+      "cashVnd": null,
+      "stockPct": 25.8,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 25.8%"
+      ]
+    },
+    {
+      "date": "2017-05-19",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2017-06-23",
+      "cashVnd": null,
+      "stockPct": 29.7,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 29.7%"
+      ]
+    },
+    {
+      "date": "2018-06-19",
+      "cashVnd": null,
+      "stockPct": 39.4,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 39.4%"
+      ]
+    },
+    {
+      "date": "2018-06-19",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2019-06-03",
       "cashVnd": 1500,
       "stockPct": 41,

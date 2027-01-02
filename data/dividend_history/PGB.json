@@ -2,6 +2,14 @@
   "symbol": "PGB",
   "events": [
     {
+      "date": "2011-12-31",
+      "cashVnd": null,
+      "stockPct": 18,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 18.0%"
+      ]
+    },
+    {
       "date": "2024-02-21",
       "cashVnd": null,
       "stockPct": 40,

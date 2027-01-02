@@ -1,6 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { getStockNowcast } from './nowcast-service'
+import { getAllNghienCuuAiReports } from './nghien-cuu-ai-service'
 
 function openReadOnlySqlite(dbPath: string): DatabaseSync {
   const db = new DatabaseSync(dbPath, { readOnly: true })
@@ -196,6 +198,19 @@ export interface ScreenerStockItem {
   finRevTtm?: number | null
   insInvestmentsQ?: number | null
   insInvestmentsY?: number | null
+
+  // Tín hiệu liên tab (Smart Money · Red Flag · Nghiên cứu AI · Nowcast)
+  fundCount?: number | null // Số quỹ mở đang nắm giữ (/quy-mo)
+  fundAvgWeight?: number | null // Tỷ trọng trung bình trong các quỹ mở (%)
+  brokerRaised90d?: number | null // Số CTCK nâng giá mục tiêu trong 90 ngày (/bao-cao)
+  brokerLowered90d?: number | null // Số CTCK hạ giá mục tiêu trong 90 ngày
+  brokerNetRev90d?: number | null // Ròng CTCK nâng trừ hạ giá mục tiêu 90 ngày
+  foreignNet1dBn?: number | null // Khối ngoại mua/bán ròng phiên gần nhất (tỷ VND)
+  redFlagCount?: number | null // Số cờ rủi ro BCTC nhanh (0 = An toàn, 1..5 = Có rủi ro)
+  hasAiReport?: number | null // 1 nếu có báo cáo Nghiên cứu chuyên sâu AI (/nghien-cuu-ai)
+  aiScore?: number | null // Điểm động 3-Engine hôm nay (VIP only, thang 100)
+  aiUpside?: number | null // Upside SOTP/FV5 theo thị giá hôm nay (VIP only, %)
+  nowcastScore?: number | null // Tín hiệu Nowcast thực địa (+1 Tích cực, 0 Trung tính, -1 Thận trọng)
 }
 
 const VN30_TICKERS = new Set([
@@ -381,7 +396,9 @@ export function prepareClientScreenerStocks(
           k === 'ktplRate' ||
           k === 'ktplVnd' ||
           k === 'score360' ||
-          k === 'score360Rating')
+          k === 'score360Rating' ||
+          k === 'aiScore' ||
+          k === 'aiUpside')
       ) {
         continue
       }
@@ -410,6 +427,9 @@ function computeScreenerSourceSignature(baseDir: string): string {
     path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'company_profiles.db'),
     path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'business_plans.db'),
     path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'screener_stocks_snapshot.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'funds_snapshot.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'nghien_cuu_ai_snapshot.json'),
+    path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'foreign_flow_snapshot.json'),
     path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'price_history'),
   ]
   return trackedPaths
@@ -422,6 +442,241 @@ function computeScreenerSourceSignature(baseDir: string): string {
       }
     })
     .join('|')
+}
+
+function isFinancialSectorStock(s: ScreenerStockItem): boolean {
+  const sec = (s.sector || '').toLowerCase()
+  const l1 = (s.icbL1 || '').toLowerCase()
+  const l2 = (s.icbL2 || '').toLowerCase()
+  return (
+    l1.includes('ngân hàng') ||
+    l1.includes('tài chính') ||
+    l2.includes('ngân hàng') ||
+    l2.includes('bảo hiểm') ||
+    l2.includes('dịch vụ tài chính') ||
+    sec.includes('ngân hàng') ||
+    sec.includes('chứng khoán') ||
+    sec.includes('bảo hiểm')
+  )
+}
+
+/**
+ * Bổ sung đồng bộ các chỉ số liên tab cho toàn bộ 1.560+ mã bộ lọc trong ~8-15ms (và cache trong RAM):
+ * - Quỹ mở nắm giữ (/quy-mo): fundCount, fundAvgWeight
+ * - CTCK nâng/hạ giá mục tiêu 90 ngày (/bao-cao): brokerRaised90d, brokerLowered90d, brokerNetRev90d
+ * - Khối ngoại mua/bán ròng 1D (/thi-truong): foreignNet1dBn
+ * - Cờ rủi ro BCTC nhanh (0..5 cờ): redFlagCount
+ * - Nghiên cứu AI 3-Engine (/nghien-cuu-ai): hasAiReport, aiScore (VIP), aiUpside (VIP)
+ * - Tín hiệu Nowcast thực địa (+1/0/-1): nowcastScore
+ */
+function attachCrossTabSignalsToScreener(
+  items: ScreenerStockItem[],
+  baseDir: string,
+): ScreenerStockItem[] {
+  // 1. Quỹ mở (funds_snapshot.json)
+  const fundMap = new Map<string, { count: number; avgWeight: number }>()
+  try {
+    const fundsPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'funds_snapshot.json')
+    if (fs.existsSync(fundsPath)) {
+      const raw = JSON.parse(fs.readFileSync(fundsPath, 'utf-8'))
+      const acc = new Map<string, number[]>()
+      for (const f of raw?.funds || []) {
+        const seenInFund = new Set<string>()
+        const holdingsList = Array.isArray(f?.holdings)
+          ? f.holdings
+          : Array.isArray(f?.topHoldings)
+          ? f.topHoldings
+          : []
+        for (const h of holdingsList) {
+          if (h?.assetType === 'bond') continue
+          const sym = String(h?.symbol || '').toUpperCase().trim()
+          const w = Number(h?.weight)
+          if (!sym || !/^[A-Z0-9]{2,6}$/.test(sym) || seenInFund.has(sym)) continue
+          seenInFund.add(sym)
+          const arr = acc.get(sym) || []
+          if (Number.isFinite(w) && w > 0) arr.push(w)
+          else arr.push(0)
+          acc.set(sym, arr)
+        }
+      }
+      for (const [sym, weights] of acc.entries()) {
+        const posW = weights.filter((w) => w > 0)
+        const avg = posW.length > 0 ? posW.reduce((a, b) => a + b, 0) / posW.length : 0
+        fundMap.set(sym, {
+          count: weights.length,
+          avgWeight: Math.round(avg * 10) / 10,
+        })
+      }
+    }
+  } catch {}
+
+  // 2. CTCK nâng/hạ giá mục tiêu trong 90 ngày gần nhất (company_reports.db)
+  const brokerRevMap = new Map<string, { raised: number; lowered: number }>()
+  try {
+    const ctckDbPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'company_reports.db')
+    if (fs.existsSync(ctckDbPath)) {
+      let db: DatabaseSync | null = null
+      try {
+        db = openReadOnlySqlite(ctckDbPath)
+        const nowMs = Date.now()
+        const cutoff90Iso = new Date(nowMs - 90 * 86400 * 1000).toISOString().slice(0, 10)
+        const cutoff365Iso = new Date(nowMs - 365 * 86400 * 1000).toISOString().slice(0, 10)
+        const rows = db
+          .prepare(
+            `SELECT symbol, source, date, target_price FROM company_reports
+             WHERE target_price IS NOT NULL AND target_price > 0 AND date >= ?
+             ORDER BY symbol ASC, date DESC, id DESC`,
+          )
+          .all(cutoff365Iso) as Array<{
+          symbol: string
+          source: string
+          date: string
+          target_price: number
+        }>
+
+        const bySymSource = new Map<string, Array<{ date: string; tp: number }>>()
+        for (const r of rows) {
+          const sym = String(r.symbol || '').toUpperCase().trim()
+          const src = String(r.source || '').toUpperCase().trim()
+          const tp = Number(r.target_price)
+          if (!sym || !src || !Number.isFinite(tp) || tp <= 0) continue
+          const key = `${sym}|${src}`
+          const list = bySymSource.get(key)
+          if (list) {
+            if (list.length < 2) list.push({ date: r.date, tp })
+          } else {
+            bySymSource.set(key, [{ date: r.date, tp }])
+          }
+        }
+
+        for (const [key, list] of bySymSource.entries()) {
+          if (list.length < 2) continue
+          const latest = list[0]
+          const prev = list[1]
+          if (latest.date < cutoff90Iso) continue
+          const deltaPct = ((latest.tp - prev.tp) / prev.tp) * 100
+          const sym = key.split('|')[0]
+          const cur = brokerRevMap.get(sym) || { raised: 0, lowered: 0 }
+          if (deltaPct >= 2.0) cur.raised++
+          else if (deltaPct <= -2.0) cur.lowered++
+          brokerRevMap.set(sym, cur)
+        }
+      } finally {
+        try {
+          db?.close()
+        } catch {}
+      }
+    }
+  } catch {}
+
+  // 3. Khối ngoại mua/bán ròng 1D (foreign_flow_snapshot.json)
+  const foreignMap = new Map<string, number>()
+  try {
+    const ffPath = path.join(/*turbopackIgnore: true*/ baseDir, 'data', 'foreign_flow_snapshot.json')
+    if (fs.existsSync(ffPath)) {
+      const raw = JSON.parse(fs.readFileSync(ffPath, 'utf-8'))
+      for (const list of [raw?.topBuy || [], raw?.topSell || []]) {
+        for (const row of list) {
+          const sym = String(row?.symbol || '').toUpperCase().trim()
+          const net = Number(row?.netValBn)
+          if (sym && Number.isFinite(net)) {
+            foreignMap.set(sym, Math.round(net * 10) / 10)
+          }
+        }
+      }
+    }
+  } catch {}
+
+  // 4. Nghiên cứu chuyên sâu AI (0ms RAM cache)
+  const aiMap = new Map<string, { score: number | null; upside: number | null }>()
+  try {
+    const reports = getAllNghienCuuAiReports()
+    for (const r of reports) {
+      const sym = String(r.ticker || '').toUpperCase().trim()
+      if (!sym || sym === 'MACRO') continue
+      const score = r.currentScore ?? r.score ?? null
+      const upside = r.upside ?? null
+      const existing = aiMap.get(sym)
+      if (!existing || (r.isPrimaryForTicker && score != null)) {
+        aiMap.set(sym, {
+          score: score != null && Number.isFinite(score) ? Math.round(score * 10) / 10 : null,
+          upside: upside != null && Number.isFinite(upside) ? Math.round(upside * 10) / 10 : null,
+        })
+      }
+    }
+  } catch {}
+
+  return items.map((s) => {
+    const sym = s.ticker.toUpperCase()
+    const fund = fundMap.get(sym)
+    const rev = brokerRevMap.get(sym)
+    const foreignNet1dBn = foreignMap.has(sym) ? foreignMap.get(sym)! : null
+    const ai = aiMap.get(sym)
+
+    // Tính nhanh số cờ rủi ro BCTC (0..5) từ dữ liệu đã có sẵn trên item
+    const isFin = isFinancialSectorStock(s)
+    let flags = 0
+    if (!isFin) {
+      if (
+        s.npTtm != null &&
+        s.npTtm > 0 &&
+        s.cfoOpTtm != null &&
+        (s.cfoOpTtm < 0 || s.cfoOpTtm / s.npTtm < 0.3)
+      ) {
+        flags++
+      }
+      if (
+        (s.financialDebtToEquity != null && s.financialDebtToEquity > 2.0) ||
+        (s.shortTermDebtToCash != null &&
+          s.shortTermDebtToCash > 3.0 &&
+          s.interestCoverageQ != null &&
+          s.interestCoverageQ < 1.5)
+      ) {
+        flags++
+      }
+      if (
+        s.receivablesQ != null &&
+        s.assetsQ != null &&
+        s.assetsQ > 0 &&
+        s.receivablesQ / s.assetsQ > 0.35
+      ) {
+        flags++
+      }
+    }
+    if (s.ktplRate != null && s.ktplRate >= 10) {
+      flags++
+    }
+    if ((s.roe != null && s.roe < 0) || (s.npTtm != null && s.npTtm < 0)) {
+      flags++
+    }
+
+    let nowcastScore: number | null = null
+    try {
+      const nc = getStockNowcast(sym)
+      if (nc) {
+        nowcastScore = nc.verdict === 'positive' ? 1 : nc.verdict === 'caution' ? -1 : 0
+      }
+    } catch {}
+
+    const brokerRaised90d = rev ? rev.raised : 0
+    const brokerLowered90d = rev ? rev.lowered : 0
+    const brokerNetRev90d = rev ? rev.raised - rev.lowered : null
+
+    return {
+      ...s,
+      fundCount: fund ? fund.count : 0,
+      fundAvgWeight: fund ? fund.avgWeight : null,
+      brokerRaised90d,
+      brokerLowered90d,
+      brokerNetRev90d,
+      foreignNet1dBn,
+      redFlagCount: flags,
+      hasAiReport: ai ? 1 : 0,
+      aiScore: ai?.score ?? null,
+      aiUpside: ai?.upside ?? null,
+      nowcastScore,
+    }
+  })
 }
 
 export function getEnrichedScreenerStocks(options?: {
@@ -641,10 +896,11 @@ export function getEnrichedScreenerStocks(options?: {
             })
           }
 
-          cachedScreenerStocks = merged
+          const enrichedMerged = attachCrossTabSignalsToScreener(merged, baseDir)
+          cachedScreenerStocks = enrichedMerged
           cachedSourceSignature = nextSignature
           lastStatCheckTime = now
-          return merged
+          return enrichedMerged
         }
       }
     } catch (err) {
@@ -2106,8 +2362,9 @@ export function getEnrichedScreenerStocks(options?: {
     }
   })
 
-  cachedScreenerStocks = enriched
+  const finalEnriched = attachCrossTabSignalsToScreener(enriched, baseDir)
+  cachedScreenerStocks = finalEnriched
   cachedSourceSignature = nextSignature
   lastStatCheckTime = now
-  return enriched
+  return finalEnriched
 }

@@ -2,6 +2,30 @@
   "symbol": "BHH",
   "events": [
     {
+      "date": "2022-12-31",
+      "cashVnd": 900,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2022 - 900 VND"
+      ]
+    },
+    {
+      "date": "2023-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2023 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2024-12-31",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2024 - 500 VND"
+      ]
+    },
+    {
       "date": "2025-06-30",
       "cashVnd": 700,
       "stockPct": null,

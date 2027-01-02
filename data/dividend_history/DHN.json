@@ -2,6 +2,38 @@
   "symbol": "DHN",
   "events": [
     {
+      "date": "2012-11-06",
+      "cashVnd": null,
+      "stockPct": 200,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 200.0%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-30",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-12-29",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2018-07-23",
       "cashVnd": 500,
       "stockPct": null,

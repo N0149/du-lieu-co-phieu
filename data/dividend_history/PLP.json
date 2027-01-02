@@ -2,6 +2,14 @@
   "symbol": "PLP",
   "events": [
     {
+      "date": "2017-03-31",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 700 VND"
+      ]
+    },
+    {
       "date": "2019-02-17",
       "cashVnd": null,
       "stockPct": 10,

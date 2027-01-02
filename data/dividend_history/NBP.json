@@ -2,6 +2,14 @@
   "symbol": "NBP",
   "events": [
     {
+      "date": "2009-10-13",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 800 VND"
+      ]
+    },
+    {
       "date": "2010-05-11",
       "cashVnd": 1700,
       "stockPct": null,
@@ -23,6 +31,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 17%"
+      ]
+    },
+    {
+      "date": "2012-07-25",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2012 - 1,300 VND"
       ]
     },
     {
@@ -71,6 +87,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2018-08-29",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2018-08-29",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 300 VND"
       ]
     },
     {

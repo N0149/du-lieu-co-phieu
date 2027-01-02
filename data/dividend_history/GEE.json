@@ -2,6 +2,14 @@
   "symbol": "GEE",
   "events": [
     {
+      "date": "2021-12-31",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 400 VND"
+      ]
+    },
+    {
       "date": "2022-05-03",
       "cashVnd": 1000,
       "stockPct": null,

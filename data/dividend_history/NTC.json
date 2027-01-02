@@ -2,6 +2,38 @@
   "symbol": "NTC",
   "events": [
     {
+      "date": "2015-02-12",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2015-12-10",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2016-06-10",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 1,800 VND"
+      ]
+    },
+    {
+      "date": "2016-12-09",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2016 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2017-05-23",
       "cashVnd": 3000,
       "stockPct": null,
@@ -108,6 +140,14 @@
     },
     {
       "date": "2025-08-21",
+      "cashVnd": 6000,
+      "stockPct": null,
+      "texts": [
+        "Cổ tức bằng Tiền, tỷ lệ 60%"
+      ]
+    },
+    {
+      "date": "2026-10-22",
       "cashVnd": 6000,
       "stockPct": null,
       "texts": [

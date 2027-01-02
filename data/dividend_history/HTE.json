@@ -2,6 +2,30 @@
   "symbol": "HTE",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 750,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 750 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 800 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 840,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 840 VND"
+      ]
+    },
+    {
       "date": "2018-05-30",
       "cashVnd": 850,
       "stockPct": null,

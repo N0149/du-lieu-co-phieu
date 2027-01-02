@@ -2,6 +2,62 @@
   "symbol": "PVD",
   "events": [
     {
+      "date": "2007-06-15",
+      "cashVnd": null,
+      "stockPct": 14,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 14.0%"
+      ]
+    },
+    {
+      "date": "2008-05-08",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2008-05-08",
+      "cashVnd": 1851,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,851 VND"
+      ]
+    },
+    {
+      "date": "2008-12-03",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2009-12-18",
+      "cashVnd": null,
+      "stockPct": 33.33,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 33.3%"
+      ]
+    },
+    {
+      "date": "2011-02-23",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-09-21",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2013-12-01",
       "cashVnd": 1000,
       "stockPct": null,

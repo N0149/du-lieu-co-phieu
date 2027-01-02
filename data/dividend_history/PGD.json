@@ -2,6 +2,14 @@
   "symbol": "PGD",
   "events": [
     {
+      "date": "2009-12-09",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2010-04-12",
       "cashVnd": 1500,
       "stockPct": null,
@@ -10,11 +18,43 @@
       ]
     },
     {
+      "date": "2010-09-01",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2011-03-24",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2011-08-18",
       "cashVnd": 1500,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2012-08-06",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2012-11-20",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,000 VND"
       ]
     },
     {

@@ -2,6 +2,22 @@
   "symbol": "HEP",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 525,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 525 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 523,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 523 VND"
+      ]
+    },
+    {
       "date": "2018-05-16",
       "cashVnd": 581.4,
       "stockPct": null,

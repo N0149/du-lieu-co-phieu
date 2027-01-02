@@ -2,6 +2,14 @@
   "symbol": "PVM",
   "events": [
     {
+      "date": "2016-07-11",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 400 VND"
+      ]
+    },
+    {
       "date": "2017-07-18",
       "cashVnd": 500,
       "stockPct": null,

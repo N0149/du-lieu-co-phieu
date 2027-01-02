@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useRef, useEffect, useCallback } from "react"
+import { useState, useMemo, useRef, useEffect, useCallback, useDeferredValue } from "react"
 import Link from "next/link"
 import { sanitizeHtml } from "@/lib/sanitize-html"
 import {
@@ -16,34 +16,48 @@ import {
   Table as TableIcon,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Layers,
   ArrowUpRight,
+  ArrowUp,
   Loader2,
   Crown,
   ShieldCheck,
   AlertTriangle,
   X,
+  ListTree,
+  BarChart3,
+  CircleDollarSign,
+  Info,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { AgmReportData } from "@/lib/agm-service"
 import { ProtectedReportContent } from "@/components/security/ProtectedReportContent"
 import { useAuth } from "@/lib/use-auth"
 
+type AgmFontSize = "compact" | "normal" | "large"
+const AGM_FONT_SIZE_KEY = "dulieudautu_agm_font_size"
+const EMPTY_TICKERS_DEFAULT_LIMIT = 60
+
 interface StockAgmReportViewProps {
   agmData: AgmReportData | null
   ticker: string
   companyName?: string
   availableTickers?: string[]
+  onNavigateTab?: (tab: "financials" | "dividends" | "reports") => void
 }
 
-const QUICK_SEARCH_CHIPS = [
-  "Cổ tức",
-  "Kế hoạch 2026",
-  "ESOP",
-  "Quỹ KTPL",
-  "Thù lao",
-  "Dự án",
-] as const
+function buildQuickSearchChips(year: number): string[] {
+  return [
+    "Cổ tức",
+    `Kế hoạch ${year}`,
+    "ESOP",
+    "Quỹ KTPL",
+    "Thù lao",
+    "Dự án",
+  ]
+}
 
 const VI_CHAR_MAP: Record<string, string> = {
   a: "[aàáảãạăằắẳẵặâầấẩẫậ]",
@@ -84,17 +98,54 @@ function buildVietnameseSearchRegex(query: string): RegExp | null {
 function highlightSafeHtml(safeHtml: string, regex: RegExp | null): { html: string; count: number } {
   if (!regex || !safeHtml) return { html: safeHtml, count: 0 }
   let count = 0
-  // Chỉ thay thế bên ngoài thẻ HTML (các phần tử ở chỉ số chẵn)
+  // Chỉ thay thế bên ngoài thẻ HTML (chỉ số chẵn) và tránh phá vỡ HTML entities (&amp;, &nbsp;, &#39;...)
   const parts = safeHtml.split(/(<[^>]+>)/g)
   for (let i = 0; i < parts.length; i += 2) {
     if (!parts[i]) continue
-    regex.lastIndex = 0
-    parts[i] = parts[i].replace(regex, (match) => {
-      count++
-      return `<mark class="agm-search-mark">${match}</mark>`
-    })
+    const subParts = parts[i].split(/(&(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)/g)
+    for (let j = 0; j < subParts.length; j += 2) {
+      if (!subParts[j]) continue
+      regex.lastIndex = 0
+      subParts[j] = subParts[j].replace(regex, (match) => {
+        count++
+        return `<mark class="agm-search-mark">${match}</mark>`
+      })
+    }
+    parts[i] = subParts.join("")
   }
   return { html: parts.join(""), count }
+}
+
+interface SubHeadingItem {
+  id: string
+  text: string
+}
+
+function injectSubHeadingIds(
+  safeHtml: string,
+  sectionId: string
+): { html: string; headings: SubHeadingItem[] } {
+  if (!safeHtml || !safeHtml.includes("<h3")) {
+    return { html: safeHtml, headings: [] }
+  }
+  const headings: SubHeadingItem[] = []
+  let idx = 0
+  const html = safeHtml.replace(/<h3([^>]*)>([\s\S]*?)<\/h3>/gi, (_full, attrs: string, inner: string) => {
+    const plain = inner
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim()
+    if (!plain) return _full
+    const id = `${sectionId}-h3-${idx++}`
+    headings.push({ id, text: plain })
+    const cleanAttrs = attrs.replace(/\s+id="[^"]*"/gi, "")
+    return `<h3 id="${id}" style="scroll-margin-top: 7.5rem"${cleanAttrs}>${inner}</h3>`
+  })
+  return { html, headings }
 }
 
 function formatKtplVnd(vnd: number | null | undefined): string | null {
@@ -112,8 +163,9 @@ export function StockAgmReportView({
   ticker,
   companyName,
   availableTickers = [],
+  onNavigateTab,
 }: StockAgmReportViewProps) {
-  const { isLoggedIn, isVip } = useAuth()
+  const { isLoggedIn, isVip, loading: authLoading } = useAuth()
   const [data, setData] = useState<AgmReportData | null>(agmData)
   const [tickers, setTickers] = useState<string[]>(availableTickers)
   const [selectedYear, setSelectedYear] = useState<number>(agmData?.year ?? 2026)
@@ -123,22 +175,72 @@ export function StockAgmReportView({
 
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all")
   const [searchKeyword, setSearchKeyword] = useState<string>("")
+  const [activeMatchIndex, setActiveMatchIndex] = useState<number>(0)
   const [tickerSearch, setTickerSearch] = useState<string>("")
+  const [showAllEmptyTickers, setShowAllEmptyTickers] = useState<boolean>(false)
+  const [fontSize, setFontSize] = useState<AgmFontSize>("normal")
+
+  const topAnchorRef = useRef<HTMLDivElement>(null)
+  const contentAnchorRef = useRef<HTMLDivElement>(null)
+  const contentContainerRef = useRef<HTMLDivElement>(null)
+  const shouldScrollMatchRef = useRef<boolean>(false)
+
+  // Khôi phục cỡ chữ ưa thích từ localStorage
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(AGM_FONT_SIZE_KEY)
+      if (saved === "compact" || saved === "normal" || saved === "large") {
+        setFontSize(saved)
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const handleChangeFontSize = useCallback((next: AgmFontSize) => {
+    setFontSize(next)
+    try {
+      window.localStorage.setItem(AGM_FONT_SIZE_KEY, next)
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
 
   // Reset trạng thái sạch khi đổi mã cổ phiếu
   useEffect(() => {
     setSelectedSectionId("all")
     setSearchKeyword("")
+    setActiveMatchIndex(0)
     setTickerSearch("")
+    setShowAllEmptyTickers(false)
     setSelectedYear(agmData?.year ?? 2026)
   }, [ticker, agmData?.year])
 
   useEffect(() => {
+    // Chờ trạng thái xác thực ổn định trước khi gọi API để tránh bắn 2 request (guest -> member)
+    if (authLoading) return
+
     const initialMatchesAuth =
       (!isLoggedIn || Boolean(agmData?.sections?.some((s) => s.hasContent && s.contentHtml && s.contentHtml.length > 400))) &&
       (!isVip || agmData?.ktplRate !== undefined)
     if (retryTick === 0 && agmData && agmData.year === selectedYear && initialMatchesAuth) {
       setData(agmData)
+      setTickers(availableTickers)
+      setFetchError(null)
+      setIsLoading(false)
+      return
+    }
+
+    // Nếu danh sách mã 2026 từ SSR đã xác nhận mã này chưa có báo cáo năm 2026, hiển thị ngay Empty State (0ms, không gọi API thừa)
+    const upperTicker = ticker.toUpperCase().trim()
+    if (
+      retryTick === 0 &&
+      !agmData &&
+      selectedYear === 2026 &&
+      availableTickers.length > 0 &&
+      !availableTickers.includes(upperTicker)
+    ) {
+      setData(null)
       setTickers(availableTickers)
       setFetchError(null)
       setIsLoading(false)
@@ -187,7 +289,7 @@ export function StockAgmReportView({
       })
 
     return () => controller.abort()
-  }, [agmData, availableTickers, ticker, selectedYear, retryTick, isLoggedIn, isVip])
+  }, [agmData, availableTickers, ticker, selectedYear, retryTick, isLoggedIn, isVip, authLoading])
 
   const filteredTickers = useMemo(() => {
     if (!tickerSearch.trim()) return tickers
@@ -261,20 +363,29 @@ export function StockAgmReportView({
     }
   }
 
-  // Tiền xử lý sanitize + tìm kiếm không dấu & tô sáng từ khóa
-  const searchRegex = useMemo(() => buildVietnameseSearchRegex(searchKeyword), [searchKeyword])
+  // Bước 1: Sanitize + gắn ID mục lục con <h3> CHỈ chạy 1 lần khi đổi báo cáo (không chạy lại khi gõ tìm kiếm)
+  const sanitizedSections = useMemo(() => {
+    return sections.map((sec) => {
+      const cleanHtml = sanitizeHtml(sec.contentHtml)
+      const { html, headings } = injectSubHeadingIds(cleanHtml, sec.id)
+      return { ...sec, cleanHtml: html, headings }
+    })
+  }, [sections])
+
+  // Bước 2: Tìm kiếm không dấu & tô sáng từ khóa dùng useDeferredValue để gõ mượt 60fps trên file dài
+  const deferredSearchKeyword = useDeferredValue(searchKeyword)
+  const searchRegex = useMemo(() => buildVietnameseSearchRegex(deferredSearchKeyword), [deferredSearchKeyword])
   const isSearchActive = searchRegex !== null
 
   const processedSections = useMemo(() => {
-    return sections.map((sec) => {
-      const cleanHtml = sanitizeHtml(sec.contentHtml)
+    return sanitizedSections.map((sec) => {
       if (!searchRegex) {
-        return { ...sec, renderedHtml: cleanHtml, matchCount: 0 }
+        return { ...sec, renderedHtml: sec.cleanHtml, matchCount: 0 }
       }
-      const { html, count } = highlightSafeHtml(cleanHtml, searchRegex)
+      const { html, count } = highlightSafeHtml(sec.cleanHtml, searchRegex)
       return { ...sec, renderedHtml: html, matchCount: count }
     })
-  }, [sections, searchRegex])
+  }, [sanitizedSections, searchRegex])
 
   const totalSearchMatches = useMemo(
     () => processedSections.reduce((sum, s) => sum + s.matchCount, 0),
@@ -290,11 +401,80 @@ export function StockAgmReportView({
     return byTab.filter((s) => s.matchCount > 0)
   }, [processedSections, selectedSectionId, isSearchActive])
 
-  const jumpToSection = (sectionId: string) => {
-    if (!sections.some((s) => s.id === sectionId)) return
-    setSelectedSectionId(sectionId)
-    setSearchKeyword("")
-  }
+  const visibleMatchesCount = useMemo(
+    () => visibleSections.reduce((sum, s) => sum + s.matchCount, 0),
+    [visibleSections]
+  )
+
+  // Reset vị trí khớp khi đổi từ khóa hoặc đổi mục
+  useEffect(() => {
+    setActiveMatchIndex(0)
+  }, [deferredSearchKeyword, selectedSectionId])
+
+  // Tô sáng vị trí khớp đang chọn (.agm-search-mark-active) và cuộn tới khi người dùng bấm Prev/Next/Enter
+  useEffect(() => {
+    const root = contentContainerRef.current
+    if (!root || !isSearchActive || visibleMatchesCount === 0) return
+
+    const marks = root.querySelectorAll<HTMLElement>("mark.agm-search-mark")
+    if (marks.length === 0) return
+
+    const clampedIdx = ((activeMatchIndex % marks.length) + marks.length) % marks.length
+    marks.forEach((m, idx) => {
+      if (idx === clampedIdx) m.classList.add("agm-search-mark-active")
+      else m.classList.remove("agm-search-mark-active")
+    })
+
+    if (shouldScrollMatchRef.current) {
+      shouldScrollMatchRef.current = false
+      marks[clampedIdx]?.scrollIntoView({ behavior: "smooth", block: "center" })
+    }
+  }, [isSearchActive, visibleMatchesCount, activeMatchIndex, deferredSearchKeyword, selectedSectionId])
+
+  const stepSearchMatch = useCallback(
+    (delta: 1 | -1) => {
+      if (visibleMatchesCount === 0) return
+      shouldScrollMatchRef.current = true
+      setActiveMatchIndex((prev) => (prev + delta + visibleMatchesCount) % visibleMatchesCount)
+    },
+    [visibleMatchesCount]
+  )
+
+  const resolveSectionId = useCallback(
+    (kind: "plan" | "profit" | "qa" | "cap"): string | null => {
+      if (sections.length === 0) return null
+      switch (kind) {
+        case "plan":
+          return sections.find((s) => s.number === 1)?.id ?? sections[0]?.id ?? null
+        case "profit":
+          return sections.find((s) => s.number === 2)?.id ?? sections[1]?.id ?? null
+        case "qa":
+          return sections.find((s) => s.isQa)?.id ?? sections.find((s) => s.number === 3)?.id ?? null
+        case "cap":
+          return sections.find((s) => s.isCapitalIncrease)?.id ?? sections.find((s) => s.number === 4)?.id ?? null
+      }
+    },
+    [sections]
+  )
+
+  const jumpToSection = useCallback(
+    (sectionId: string | null) => {
+      if (!sectionId || !sections.some((s) => s.id === sectionId)) return
+      setSelectedSectionId(sectionId)
+      setSearchKeyword("")
+      requestAnimationFrame(() => {
+        contentAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      })
+    },
+    [sections]
+  )
+
+  const jumpToSubHeading = useCallback((headingId: string) => {
+    const el = document.getElementById(headingId)
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }, [])
 
   if (isLoading) {
     return (
@@ -338,6 +518,13 @@ export function StockAgmReportView({
 
   // Empty state khi mã chưa có dữ liệu ĐHĐCĐ
   if (!data || !data.hasReport) {
+    const isFilteringTickers = tickerSearch.trim().length > 0
+    const displayedEmptyTickers =
+      isFilteringTickers || showAllEmptyTickers
+        ? filteredTickers
+        : filteredTickers.slice(0, EMPTY_TICKERS_DEFAULT_LIMIT)
+    const remainingCount = Math.max(0, filteredTickers.length - displayedEmptyTickers.length)
+
     return (
       <div className="rounded-2xl border border-border/70 bg-card/60 p-6 sm:p-10 text-center space-y-6">
         <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
@@ -368,25 +555,36 @@ export function StockAgmReportView({
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
-              {filteredTickers.length === 0 ? (
+              {displayedEmptyTickers.length === 0 ? (
                 <span className="text-xs text-muted-foreground py-1">Không tìm thấy mã &quot;{tickerSearch}&quot;</span>
               ) : (
-                filteredTickers.map((sym) => (
-                  <Link
-                    key={sym}
-                    href={`/stock/${sym}?tab=agm`}
-                    prefetch={false}
-                    className={cn(
-                      "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors",
-                      sym === ticker
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted/80 text-foreground/80 hover:bg-primary/20 hover:text-primary"
-                    )}
-                  >
-                    <span>{sym}</span>
-                    <ArrowUpRight className="size-3 opacity-60" />
-                  </Link>
-                ))
+                <>
+                  {displayedEmptyTickers.map((sym) => (
+                    <Link
+                      key={sym}
+                      href={`/stock/${sym}?tab=agm`}
+                      prefetch={false}
+                      className={cn(
+                        "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors",
+                        sym === ticker
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted/80 text-foreground/80 hover:bg-primary/20 hover:text-primary"
+                      )}
+                    >
+                      <span>{sym}</span>
+                      <ArrowUpRight className="size-3 opacity-60" />
+                    </Link>
+                  ))}
+                  {remainingCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllEmptyTickers(true)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold border border-primary/35 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                    >
+                      <span>Xem thêm +{remainingCount} mã</span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -397,6 +595,15 @@ export function StockAgmReportView({
 
   const { title, subtitle, year, stats, availableYears = [] } = data
   const isResolution = data.isResolution !== false
+  const quickSearchChips = buildQuickSearchChips(year)
+  const isPartialExtraction =
+    sections.length === 1 && sections[0].number === 1 && /^MỤC\s+1:/i.test(sections[0].title)
+  const fontSizeClass =
+    fontSize === "compact"
+      ? "[font-size:0.84rem] leading-[1.62]"
+      : fontSize === "large"
+        ? "[font-size:1.03rem] leading-[1.82]"
+        : ""
   const ktplVndText = formatKtplVnd(data.ktplVnd)
   const hasKtplInfo = Boolean(data.hasKtplInfo || data.ktplRate != null)
   const ktplRating =
@@ -424,7 +631,7 @@ export function StockAgmReportView({
   }
 
   return (
-    <div className="space-y-5">
+    <div ref={topAnchorRef} className="space-y-5 scroll-mt-20">
       {/* ── 1. HEADER HERO CARD ── */}
       <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-br from-card via-card/90 to-muted/20 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -479,6 +686,29 @@ export function StockAgmReportView({
               </div>
             )}
 
+            {onNavigateTab && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("financials")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background/80 px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-sky-500/40 hover:text-foreground cursor-pointer"
+                  title="Chuyển sang tab Báo cáo Tài chính để đối chiếu Kế hoạch vs Thực hiện"
+                >
+                  <BarChart3 className="size-3.5 text-sky-400" />
+                  <span className="hidden sm:inline">Đối chiếu BCTC</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("dividends")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background/80 px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-amber-500/40 hover:text-foreground cursor-pointer"
+                  title="Chuyển sang tab Cổ tức & Nội bộ để xem lịch sử chi trả cổ tức thực tế"
+                >
+                  <CircleDollarSign className="size-3.5 text-amber-400" />
+                  <span className="hidden sm:inline">Lịch sử Cổ tức</span>
+                </button>
+              </>
+            )}
+
             <Link
               href="/ket-noi-mcp"
               className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-600 dark:text-sky-400 transition-colors hover:bg-sky-500/20 shadow-2xs"
@@ -495,7 +725,7 @@ export function StockAgmReportView({
           {/* Thẻ 1: Kế hoạch & Số liệu */}
           <button
             type="button"
-            onClick={() => jumpToSection("muc-1")}
+            onClick={() => jumpToSection(resolveSectionId("plan"))}
             className="flex flex-col justify-between gap-1.5 rounded-xl border border-border/70 bg-background/70 p-3 text-left transition-colors hover:border-sky-500/40 cursor-pointer"
           >
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
@@ -534,7 +764,7 @@ export function StockAgmReportView({
                   <div className="text-sm font-bold text-muted-foreground">Không ghi nhận trích</div>
                   <button
                     type="button"
-                    onClick={() => jumpToSection("muc-2")}
+                    onClick={() => jumpToSection(resolveSectionId("profit"))}
                     className="w-fit text-[11px] text-amber-500 dark:text-amber-400 font-medium hover:underline cursor-pointer"
                   >
                     Xem Mục phân phối LN →
@@ -559,7 +789,7 @@ export function StockAgmReportView({
                 <div className="text-sm font-bold text-muted-foreground">Không ghi nhận</div>
                 <button
                   type="button"
-                  onClick={() => jumpToSection("muc-2")}
+                  onClick={() => jumpToSection(resolveSectionId("profit"))}
                   className="w-fit text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Xem phân phối LN →
@@ -571,7 +801,7 @@ export function StockAgmReportView({
           {/* Thẻ 3: Thảo luận & Q&A */}
           <button
             type="button"
-            onClick={() => jumpToSection("muc-3")}
+            onClick={() => jumpToSection(resolveSectionId("qa"))}
             className="flex flex-col justify-between gap-1.5 rounded-xl border border-border/70 bg-background/70 p-3 text-left transition-colors hover:border-emerald-500/40 cursor-pointer"
           >
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
@@ -594,7 +824,7 @@ export function StockAgmReportView({
           {/* Thẻ 4: Tăng vốn & ESOP */}
           <button
             type="button"
-            onClick={() => jumpToSection("muc-4")}
+            onClick={() => jumpToSection(resolveSectionId("cap"))}
             className={cn(
               "flex flex-col justify-between gap-1.5 rounded-xl border p-3 text-left transition-colors cursor-pointer",
               stats.hasCapitalIncrease
@@ -623,17 +853,35 @@ export function StockAgmReportView({
             </span>
           </button>
         </div>
+
+        {isPartialExtraction && (
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+            <Info className="size-4 shrink-0 mt-0.5" />
+            <span>
+              Tài liệu ĐHĐCĐ {year} của {ticker} hiện mới ghi nhận Mục 1 (Kế hoạch & KQKD). Các mục Phân phối lợi nhuận, Thảo luận và Tăng vốn đang được tiếp tục bổ sung.
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* ── 2. THANH TÌM KIẾM TỪ KHÓA TRONG VĂN BẢN ĐHĐCĐ + CHIP NHANH ── */}
+      {/* ── 2. THANH TÌM KIẾM TỪ KHÓA + ĐIỀU HƯỚNG KẾT QUẢ + CỠ CHỮ ── */}
       <div className="rounded-2xl border border-border/80 bg-card/70 p-3.5 shadow-2xs space-y-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && isSearchActive && visibleMatchesCount > 0) {
+                  e.preventDefault()
+                  stepSearchMatch(e.shiftKey ? -1 : 1)
+                } else if (e.key === "Escape" && searchKeyword) {
+                  e.preventDefault()
+                  setSearchKeyword("")
+                }
+              }}
               placeholder={`Tìm nhanh trong ĐHĐCĐ ${ticker} (hỗ trợ không dấu: co tuc, esop, thu lao, du an...)`}
               className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-9 text-xs sm:text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60 focus:ring-2 focus:ring-primary/15"
             />
@@ -642,7 +890,7 @@ export function StockAgmReportView({
                 type="button"
                 onClick={() => setSearchKeyword("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground cursor-pointer"
-                title="Xóa từ khóa tìm kiếm"
+                title="Xóa từ khóa tìm kiếm (Esc)"
                 aria-label="Xóa từ khóa tìm kiếm"
               >
                 <X className="size-3.5" />
@@ -650,26 +898,96 @@ export function StockAgmReportView({
             )}
           </div>
 
-          {isSearchActive && (
-            <div className="shrink-0 text-xs font-medium text-muted-foreground">
-              Tìm thấy{" "}
-              <strong className={cn("font-mono font-bold", totalSearchMatches > 0 ? "text-amber-500 dark:text-amber-400" : "text-rose-400")}>
-                {totalSearchMatches}
-              </strong>{" "}
-              vị trí khớp
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2 shrink-0">
+            {isSearchActive && (
+              <div className="flex items-center gap-1.5 rounded-xl border border-border bg-background/80 px-2.5 py-1">
+                {visibleMatchesCount > 0 ? (
+                  <>
+                    <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                      {Math.min(activeMatchIndex + 1, visibleMatchesCount)} / {visibleMatchesCount}
+                    </span>
+                    {selectedSectionId !== "all" && totalSearchMatches > visibleMatchesCount && (
+                      <span className="text-[11px] text-muted-foreground">
+                        (toàn bài: {totalSearchMatches})
+                      </span>
+                    )}
+                    <div className="ml-1 flex items-center gap-0.5 border-l border-border/70 pl-1.5">
+                      <button
+                        type="button"
+                        onClick={() => stepSearchMatch(-1)}
+                        className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                        title="Kết quả trước (Shift + Enter)"
+                        aria-label="Kết quả trước"
+                      >
+                        <ChevronUp className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stepSearchMatch(1)}
+                        className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                        title="Kết quả tiếp theo (Enter)"
+                        aria-label="Kết quả tiếp theo"
+                      >
+                        <ChevronDown className="size-3.5" />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-xs font-semibold text-rose-500 dark:text-rose-400">
+                    0 khớp{selectedSectionId !== "all" && totalSearchMatches > 0 ? ` (${totalSearchMatches} ở mục khác)` : ""}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Bộ chỉnh cỡ chữ đọc tài liệu dài */}
+            <div
+              className="inline-flex items-center rounded-xl border border-border bg-background/80 p-0.5"
+              role="group"
+              aria-label="Cỡ chữ tài liệu"
+            >
+              {(
+                [
+                  { id: "compact", label: "A-", title: "Cỡ chữ nhỏ gọn" },
+                  { id: "normal", label: "A", title: "Cỡ chữ tiêu chuẩn" },
+                  { id: "large", label: "A+", title: "Cỡ chữ lớn dễ đọc" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleChangeFontSize(opt.id)}
+                  title={opt.title}
+                  className={cn(
+                    "rounded-lg px-2 py-1 font-mono text-[11px] font-bold transition-colors cursor-pointer",
+                    fontSize === opt.id
+                      ? "bg-primary text-primary-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] text-muted-foreground mr-0.5">Tra nhanh:</span>
-          {QUICK_SEARCH_CHIPS.map((chip) => {
+          {quickSearchChips.map((chip) => {
             const active = searchKeyword.trim().toLowerCase() === chip.toLowerCase()
             return (
               <button
                 key={chip}
                 type="button"
-                onClick={() => setSearchKeyword(active ? "" : chip)}
+                onClick={() => {
+                  if (active) {
+                    setSearchKeyword("")
+                  } else {
+                    shouldScrollMatchRef.current = true
+                    setSearchKeyword(chip)
+                  }
+                }}
                 className={cn(
                   "rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
                   active
@@ -685,7 +1003,7 @@ export function StockAgmReportView({
       </div>
 
       {/* ── 3. SECTION TABS BAR (TƯƠNG THÍCH MỌI MÀN HÌNH TỪ LAPTOP ĐẾN DESKTOP) ── */}
-      <div className="sticky top-14 sm:top-16 z-20 group">
+      <div ref={contentAnchorRef} className="sticky top-14 sm:top-16 z-20 group scroll-mt-16">
         {canScrollLeft && (
           <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-card via-card/95 to-transparent rounded-l-2xl">
             <button
@@ -808,49 +1126,84 @@ export function StockAgmReportView({
           </div>
         </div>
       ) : (
-        <ProtectedReportContent documentLabel="tài liệu ĐHĐCĐ" className="space-y-6">
-          {visibleSections.map((sec) => (
-            <div
-              key={sec.id}
-              id={sec.id}
-              className="rounded-2xl border border-border/70 bg-card/60 p-5 sm:p-7 shadow-xs backdrop-blur-xs transition-all hover:border-border"
-            >
-              {/* Section Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-xl bg-background/80 border border-border">
-                    {getSectionIcon(sec.number)}
-                  </div>
-                  <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground">{sec.title}</h3>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {isSearchActive && sec.matchCount > 0 && (
-                    <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-600 dark:text-amber-300">
-                      {sec.matchCount} khớp
-                    </span>
-                  )}
-                  {sec.isQa && !stats.hasQa && (
-                    <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                      Không có chất vấn
-                    </span>
-                  )}
-                  {sec.isCapitalIncrease && !stats.hasCapitalIncrease && (
-                    <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                      Không có tờ trình
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Section Body (HTML Rendered via Marked + Highlight) */}
+        <div ref={contentContainerRef} className="space-y-6">
+          <ProtectedReportContent documentLabel="tài liệu ĐHĐCĐ" className="space-y-6">
+            {visibleSections.map((sec) => (
               <div
-                className="agm-markdown-content text-foreground/90 space-y-3"
-                dangerouslySetInnerHTML={{ __html: sec.renderedHtml }}
-              />
-            </div>
-          ))}
-        </ProtectedReportContent>
+                key={sec.id}
+                id={sec.id}
+                className="rounded-2xl border border-border/70 bg-card/60 p-5 sm:p-7 shadow-xs backdrop-blur-xs transition-all hover:border-border"
+              >
+                {/* Section Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4 mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex size-8 items-center justify-center rounded-xl bg-background/80 border border-border">
+                      {getSectionIcon(sec.number)}
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground">{sec.title}</h3>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {isSearchActive && sec.matchCount > 0 && (
+                      <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-600 dark:text-amber-300">
+                        {sec.matchCount} khớp
+                      </span>
+                    )}
+                    {sec.isQa && !stats.hasQa && (
+                      <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                        Không có chất vấn
+                      </span>
+                    )}
+                    {sec.isCapitalIncrease && !stats.hasCapitalIncrease && (
+                      <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                        Không có tờ trình
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Mục lục con (h3) giúp nhảy thẳng tới từng tờ trình / câu hỏi Q&A trong mục dài */}
+                {!isSearchActive && sec.headings.length >= 2 && (
+                  <div className="mb-5 flex flex-wrap items-center gap-1.5 rounded-xl border border-border/60 bg-background/50 p-2.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground mr-1">
+                      <ListTree className="size-3.5 text-primary" />
+                      <span>Mục con:</span>
+                    </span>
+                    {sec.headings.map((h) => (
+                      <button
+                        key={h.id}
+                        type="button"
+                        onClick={() => jumpToSubHeading(h.id)}
+                        className="max-w-[260px] truncate rounded-lg border border-border/70 bg-card/80 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground cursor-pointer"
+                        title={h.text}
+                      >
+                        {h.text}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Section Body (HTML Rendered via Marked + Highlight) */}
+                <div
+                  className={cn("agm-markdown-content text-foreground/90 space-y-3", fontSizeClass)}
+                  dangerouslySetInnerHTML={{ __html: sec.renderedHtml }}
+                />
+              </div>
+            ))}
+          </ProtectedReportContent>
+
+          {/* Nút về đầu báo cáo tiện đọc tài liệu dài trên Desktop & Mobile */}
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => topAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card/80 px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground cursor-pointer shadow-2xs"
+            >
+              <ArrowUp className="size-3.5" />
+              <span>Về đầu báo cáo ĐHĐCĐ {ticker}</span>
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )

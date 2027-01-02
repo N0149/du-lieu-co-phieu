@@ -40,6 +40,22 @@ function fmtNum(n: number | null | undefined): string {
   return Number(n).toLocaleString('vi-VN')
 }
 
+function fmtEstValue(vol: number, priceVnd: number | null | undefined): string | null {
+  if (!vol || vol <= 0 || !priceVnd || priceVnd <= 0) return null
+  const bil = (vol * priceVnd) / 1_000_000_000
+  if (bil >= 1) return `~${bil.toLocaleString('vi-VN', { maximumFractionDigits: bil >= 100 ? 0 : 1 })} tỷ`
+  const mil = (vol * priceVnd) / 1_000_000
+  if (mil >= 1) return `~${Math.round(mil).toLocaleString('vi-VN')} tr`
+  return null
+}
+
+function fmtYmdToVn(ymd: string): string {
+  if (!ymd) return ''
+  const m = ymd.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`
+  return ymd
+}
+
 // Chuyển chuỗi ngày DD/MM/YYYY hoặc timestamp sang YYYY-MM-DD
 function toYmd(dateStr: string, timeSec?: number): string {
   if (dateStr && dateStr.includes('/')) {
@@ -70,6 +86,17 @@ export function InsiderTradingCanvas({
 
   const [activeDate, setActiveDate] = useState<string | null>(null)
   const [activePrice, setActivePrice] = useState<number | null>(null)
+  const [isDark, setIsDark] = useState<boolean>(true)
+
+  // Theo dõi chế độ Sáng/Tối để cập nhật màu lưới & chữ Lightweight Charts mượt mà
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const syncTheme = () => setIsDark(document.documentElement.classList.contains('dark'))
+    syncTheme()
+    const observer = new MutationObserver(syncTheme)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
 
   // Map theo YYYY-MM-DD để tra cứu giao dịch và giá
   const dateTradeMap = useMemo(() => {
@@ -167,42 +194,48 @@ export function InsiderTradingCanvas({
     const el = containerRef.current
     if (!el) return
 
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.08)'
+    const borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.15)'
+    const textColor = isDark ? '#9EACB9' : '#475569'
+    const crosshairColor = isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(15, 23, 42, 0.35)'
+    const labelBg = isDark ? '#1f2937' : '#0f172a'
+
     const chart = createChart(el, {
       width: el.clientWidth || 600,
       height,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#9EACB9',
+        textColor,
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
-        horzLines: { color: 'rgba(255, 255, 255, 0.05)' },
+        vertLines: { color: gridColor },
+        horzLines: { color: gridColor },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
-          color: 'rgba(255, 255, 255, 0.4)',
+          color: crosshairColor,
           width: 1,
           style: 3,
-          labelBackgroundColor: '#1f2937',
+          labelBackgroundColor: labelBg,
         },
         horzLine: {
-          color: 'rgba(255, 255, 255, 0.4)',
+          color: crosshairColor,
           width: 1,
           style: 3,
-          labelBackgroundColor: '#1f2937',
+          labelBackgroundColor: labelBg,
         },
       },
       rightPriceScale: {
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderColor,
         scaleMargins: {
           top: 0.12,
           bottom: 0.12,
         },
       },
       timeScale: {
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderColor,
         timeVisible: false,
         secondsVisible: false,
       },
@@ -213,7 +246,11 @@ export function InsiderTradingCanvas({
       lineWidth: 2,
       priceFormat: {
         type: 'custom',
-        formatter: (val: number) => `${Math.round(val / 1000)}k`,
+        formatter: (val: number) => {
+          if (Math.abs(val) < 1000) return `${Math.round(val)}`
+          if (Math.abs(val) < 10_000) return `${(val / 1000).toFixed(1)}k`
+          return `${Math.round(val / 1000)}k`
+        },
       },
     })
 
@@ -261,12 +298,13 @@ export function InsiderTradingCanvas({
       chart.remove()
       chartRef.current = null
     }
-  }, [sortedPriceData, markers, height])
+  }, [sortedPriceData, markers, height, isDark])
 
   // Giao dịch phát sinh vào ngày đang active
   const activeDayTrades = activeDate ? dateTradeMap.get(activeDate) || [] : []
   const lastPoint = sortedPriceData.length > 0 ? sortedPriceData[sortedPriceData.length - 1] : null
   const displayDate = activeDate || (lastPoint ? String(lastPoint.time) : '')
+  const displayDateVn = fmtYmdToVn(displayDate)
   const displayPrice = activePrice ?? (lastPoint ? lastPoint.value : null)
 
   return (
@@ -274,9 +312,9 @@ export function InsiderTradingCanvas({
       {/* Header trạng thái tương tác */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/50 bg-muted/20 px-3.5 py-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-mono font-bold text-foreground">{displayDate}</span>
+          <span className="font-mono font-bold text-foreground">{displayDateVn}</span>
           {activeDayTrades.length > 0 && (
-            <span className="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-black text-amber-400">
+            <span className="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-black text-amber-600 dark:text-amber-400">
               {activeDayTrades.length} Giao dịch nội bộ
             </span>
           )}
@@ -286,7 +324,7 @@ export function InsiderTradingCanvas({
           <div className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-[#0ea5e9]" />
             <span className="text-muted-foreground">Thị giá {symbol}:</span>
-            <span className="font-bold text-[#0ea5e9]">{fmtPrice(displayPrice)}</span>
+            <span className="font-bold text-sky-600 dark:text-[#0ea5e9]">{fmtPrice(displayPrice)}</span>
           </div>
         </div>
       </div>
@@ -294,32 +332,36 @@ export function InsiderTradingCanvas({
       {/* Hiển thị chi tiết giao dịch nội bộ nếu trỏ trúng ngày đó */}
       {activeDayTrades.length > 0 && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs space-y-1.5">
-          <div className="font-extrabold uppercase tracking-wider text-amber-400 text-[11px]">
-            Chi tiết giao dịch nội bộ ngày {displayDate}:
+          <div className="font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 text-[11px]">
+            Chi tiết giao dịch nội bộ ngày {displayDateVn}:
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {activeDayTrades.map((item, idx) => {
               const t = item.trade
+              const isPlan = t.volumeTraded === 0 && t.volumeRegistered > 0
+              const vol = isPlan ? t.volumeRegistered : t.volumeTraded
+              const estVal = fmtEstValue(vol, item.price)
               return (
-                <div key={idx} className="rounded-lg bg-card/80 border border-border/80 p-2 space-y-1">
-                  <div className="flex items-center justify-between font-bold">
+                <div key={idx} className="rounded-lg bg-card/90 border border-border/80 p-2 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
                     <span className="text-foreground">{t.traderName}</span>
                     <span
                       className={cn(
-                        'px-1.5 py-0.2 rounded text-[10.5px] font-black',
+                        'px-1.5 py-0.5 rounded text-[10.5px] font-black',
                         item.isBuy
-                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                       )}
                     >
-                      {item.isBuy ? 'MUA' : 'BÁN'}: {fmtNum(t.volumeTraded || t.volumeRegistered)} CP
+                      {isPlan ? (item.isBuy ? 'ĐK MUA' : 'ĐK BÁN') : item.isBuy ? 'MUA' : 'BÁN'}: {fmtNum(vol)} CP
+                      {estVal ? ` (${estVal})` : ''}
                     </span>
                   </div>
                   {t.traderPosition && (
                     <div className="text-[10px] text-muted-foreground">{t.traderPosition}</div>
                   )}
                   <div className="text-[10px] font-mono text-muted-foreground">
-                    Ngày công bố: {t.tradeDate}
+                    Ngày GD: {t.tradeDate}
                   </div>
                 </div>
               )

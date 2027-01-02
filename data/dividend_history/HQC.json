@@ -2,6 +2,14 @@
   "symbol": "HQC",
   "events": [
     {
+      "date": "2011-04-29",
+      "cashVnd": null,
+      "stockPct": 13.49,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 13.5%"
+      ]
+    },
+    {
       "date": "2012-03-21",
       "cashVnd": null,
       "stockPct": 50,

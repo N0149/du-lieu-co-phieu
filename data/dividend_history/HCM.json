@@ -2,6 +2,14 @@
   "symbol": "HCM",
   "events": [
     {
+      "date": "2009-05-10",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 300 VND"
+      ]
+    },
+    {
       "date": "2009-12-28",
       "cashVnd": 1000,
       "stockPct": null,
@@ -39,6 +47,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2012-06-06",
+      "cashVnd": 600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 600 VND"
+      ]
+    },
+    {
+      "date": "2012-10-08",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 500 VND"
       ]
     },
     {

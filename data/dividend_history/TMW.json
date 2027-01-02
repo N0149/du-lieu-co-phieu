@@ -2,11 +2,27 @@
   "symbol": "TMW",
   "events": [
     {
+      "date": "2011-06-16",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2011-11-27",
       "cashVnd": 2000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2012-12-18",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 2,000 VND"
       ]
     },
     {
@@ -26,6 +42,14 @@
       ]
     },
     {
+      "date": "2016-05-17",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2017-06-13",
       "cashVnd": 1000,
       "stockPct": null,
@@ -39,6 +63,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 15%"
+      ]
+    },
+    {
+      "date": "2018-12-11",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 3,000 VND"
       ]
     },
     {

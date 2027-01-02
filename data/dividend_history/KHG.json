@@ -2,6 +2,14 @@
   "symbol": "KHG",
   "events": [
     {
+      "date": "2016-04-07",
+      "cashVnd": null,
+      "stockPct": 33.3333,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 33.3%"
+      ]
+    },
+    {
       "date": "2022-04-20",
       "cashVnd": null,
       "stockPct": 39,

@@ -2,6 +2,14 @@
   "symbol": "TT6",
   "events": [
     {
+      "date": "2023-11-24",
+      "cashVnd": null,
+      "stockPct": 21,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 21.0%"
+      ]
+    },
+    {
       "date": "2025-10-21",
       "cashVnd": null,
       "stockPct": 11,

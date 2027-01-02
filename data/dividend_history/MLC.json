@@ -2,6 +2,22 @@
   "symbol": "MLC",
   "events": [
     {
+      "date": "2017-10-11",
+      "cashVnd": 277,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 277 VND"
+      ]
+    },
+    {
+      "date": "2018-07-12",
+      "cashVnd": 739,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 739 VND"
+      ]
+    },
+    {
       "date": "2019-11-21",
       "cashVnd": 716.8000000000001,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "PMP",
   "events": [
     {
+      "date": "2015-06-25",
+      "cashVnd": 1700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,700 VND"
+      ]
+    },
+    {
       "date": "2016-06-14",
       "cashVnd": 1800,
       "stockPct": null,

@@ -2,6 +2,22 @@
   "symbol": "MPY",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 886,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 886 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 946,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 946 VND"
+      ]
+    },
+    {
       "date": "2017-11-16",
       "cashVnd": 642,
       "stockPct": null,

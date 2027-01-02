@@ -4,6 +4,14 @@ import { createLiveJsonReader } from '@/lib/live-json-cache'
 import { getAllStocks } from '@/lib/longlivestock'
 import { getPeersComparisonData, type PeerMetricItem } from '@/lib/peers-service'
 import { getStockPriceHistory, type DailyPricePoint } from '@/lib/stock-price-history-service'
+import { getFinancialStatements } from '@/lib/financial-statements-db'
+import { getStockEvaluation } from '@/lib/stock-evaluation-service'
+import { getDividendHistory } from '@/lib/dividend-history-service'
+import { scanStockRedFlags } from '@/lib/red-flag-scanner'
+import { getSmartMoneyRadar } from '@/lib/smart-money-radar'
+import { getStockNowcast } from '@/lib/nowcast-service'
+import { getStockCommoditiesExposure } from '@/lib/commodities-service'
+import { getAllNghienCuuAiReports, type NghienCuuAiReport } from '@/lib/nghien-cuu-ai-service'
 
 interface ScreenerSnapshotRow {
   ticker: string
@@ -75,6 +83,53 @@ export interface CompareRadarScores {
   overall: number
 }
 
+export interface CompareRedFlagSummary {
+  overallLevel: 'safe' | 'caution' | 'danger'
+  failCount: number
+  warnCount: number
+  passCount: number
+  topIssue: string | null
+}
+
+export interface CompareSmartMoneySummary {
+  overallTone: 'bullish' | 'neutral' | 'bearish' | 'none'
+  overallLabel: string
+  fundCount: number
+  avgFundWeightPct: number | null
+  brokerReports90d: number
+  brokerRaised90d: number
+  brokerLowered90d: number
+  brokerAvgTargetVnd: number | null
+  brokerUpsidePct: number | null
+  insiderNetShares: number
+}
+
+export interface CompareNowcastSummary {
+  domainLabel: string
+  verdict: 'positive' | 'neutral' | 'caution'
+  verdictLabel: string
+  headline: string
+  hubHref: string
+}
+
+export interface CompareCommoditySummary {
+  overallTone: 'positive' | 'negative' | 'neutral'
+  overallLabel: string
+  count: number
+  topName: string
+  topPct: number | null
+  topLabel: '1T' | '1W' | '1D' | null
+}
+
+export interface CompareAiResearchSummary {
+  slug: string
+  reportPeriod: string | null
+  hasScore: boolean
+  currentScore: number | null
+  currentClassification: string | null
+  upside: number | null
+}
+
 export interface CompareStockItem {
   ticker: string
   name: string
@@ -136,6 +191,13 @@ export interface CompareStockItem {
   // Multi-period history & radar
   history: CompareStockHistoryPoint[]
   radar: CompareRadarScores
+
+  // Tín hiệu liên tab (Red Flag · Smart Money · Nowcast · Hàng hóa · Nghiên cứu AI)
+  redFlag?: CompareRedFlagSummary | null
+  smartMoney?: CompareSmartMoneySummary | null
+  nowcast?: CompareNowcastSummary | null
+  commodity?: CompareCommoditySummary | null
+  aiResearch?: CompareAiResearchSummary | null
 }
 
 export interface ComparePriceSeriesPoint {
@@ -601,6 +663,62 @@ export async function getStockComparePayload(
   )
   const historiesBySymbol = new Map<string, DailyPricePoint[]>(priceHistories)
 
+  // Nạp chỉ mục Nghiên cứu AI (0ms RAM cache) + quét song song Red Flags cho 2-4 mã so sánh
+  const aiByTicker = new Map<string, NghienCuuAiReport>()
+  try {
+    for (const r of getAllNghienCuuAiReports()) {
+      const tk = String(r.ticker || '').toUpperCase().trim()
+      if (!tk || tk === 'MACRO') continue
+      const existing = aiByTicker.get(tk)
+      if (!existing || (r.isPrimaryForTicker && !existing.isPrimaryForTicker)) {
+        aiByTicker.set(tk, r)
+      }
+    }
+  } catch {}
+
+  const redFlagEntries = await Promise.all(
+    symbols.map(async (sym): Promise<[string, CompareRedFlagSummary | null]> => {
+      try {
+        const man = manifestMap.get(sym)
+        const scr = screenerMap.get(sym)
+        const [fsQ, fsA, evData, divHist] = await Promise.all([
+          getFinancialStatements(sym, 'quarter'),
+          getFinancialStatements(sym, 'annual'),
+          getStockEvaluation(sym),
+          getDividendHistory(sym),
+        ])
+        const scanned = scanStockRedFlags({
+          ticker: sym,
+          companyName: scr?.name || man?.n || sym,
+          sector: scr?.sector || man?.s || '',
+          icbL1: scr?.icbL1 || man?.s2 || null,
+          fsQuarter: fsQ,
+          fsAnnual: fsA,
+          evaluationData: evData,
+          dividendHistory: divHist,
+          roe: scr?.roe ?? man?.roe ?? null,
+        })
+        const topCheck =
+          scanned.checks.find((c) => c.status === 'fail') ||
+          scanned.checks.find((c) => c.status === 'warn') ||
+          null
+        return [
+          sym,
+          {
+            overallLevel: scanned.overallLevel,
+            failCount: scanned.failCount,
+            warnCount: scanned.warnCount,
+            passCount: scanned.passCount,
+            topIssue: topCheck ? `${topCheck.shortLabel}: ${topCheck.summary}` : null,
+          },
+        ]
+      } catch {
+        return [sym, null]
+      }
+    })
+  )
+  const redFlagBySym = new Map<string, CompareRedFlagSummary | null>(redFlagEntries)
+
   const stocks: CompareStockItem[] = symbols.map((sym) => {
     const scr = screenerMap.get(sym)
     const man = manifestMap.get(sym)
@@ -625,10 +743,81 @@ export async function getStockComparePayload(
     const rawKtpl = scr?.ktplRate ?? null
     const rawPeAdj = scr?.peAdjusted ?? null
     const hasKtplInfo = rawKtpl != null
+    const currentPxK = scr?.price ?? man?.px ?? peer?.price ?? null
+    const currentPxVnd = currentPxK != null && currentPxK > 0 ? currentPxK * 1000 : null
+    const companyName = scr?.name || peer?.name || man?.n || sym
+
+    // Smart Money Radar (CTCK 90N + Quỹ Mở + Nội bộ)
+    let smartMoney: CompareSmartMoneySummary | null = null
+    try {
+      const sm = getSmartMoneyRadar(sym, companyName, currentPxVnd)
+      if (sm) {
+        smartMoney = {
+          overallTone: sm.overallTone,
+          overallLabel: sm.overallLabel,
+          fundCount: sm.funds.fundCount,
+          avgFundWeightPct: sm.funds.avgWeightPct,
+          brokerReports90d: sm.broker.reports90dCount,
+          brokerRaised90d: sm.broker.raisedCount,
+          brokerLowered90d: sm.broker.loweredCount,
+          brokerAvgTargetVnd: sm.broker.avgTarget90d,
+          brokerUpsidePct: sm.broker.upsidePct,
+          insiderNetShares: sm.insiders.netShares,
+        }
+      }
+    } catch {}
+
+    // Nowcast thực địa
+    let nowcast: CompareNowcastSummary | null = null
+    try {
+      const nc = getStockNowcast(sym)
+      if (nc) {
+        nowcast = {
+          domainLabel: nc.domainLabel,
+          verdict: nc.verdict,
+          verdictLabel: nc.verdictLabel,
+          headline: nc.headline,
+          hubHref: nc.hubHref,
+        }
+      }
+    } catch {}
+
+    // Hàng hóa tác động
+    let commodity: CompareCommoditySummary | null = null
+    try {
+      const cm = getStockCommoditiesExposure(sym)
+      if (cm && cm.items.length > 0) {
+        const top = cm.items[0]
+        commodity = {
+          overallTone: cm.overallTone,
+          overallLabel: cm.overallLabel,
+          count: cm.items.length,
+          topName: top.nameVi,
+          topPct: top.driverPct,
+          topLabel: top.driverLabel,
+        }
+      }
+    } catch {}
+
+    // Nghiên cứu chuyên sâu AI (bảo mật VIP)
+    const aiRep = aiByTicker.get(sym)
+    const aiScoreRaw = aiRep ? (aiRep.currentScore ?? aiRep.score ?? null) : null
+    const aiResearch: CompareAiResearchSummary | null = aiRep
+      ? {
+          slug: aiRep.slug,
+          reportPeriod: aiRep.reportPeriod || aiRep.date || null,
+          hasScore: Boolean(aiRep.hasScore || aiScoreRaw != null),
+          currentScore: isVip ? aiScoreRaw : null,
+          currentClassification: isVip
+            ? (aiRep.currentClassification || aiRep.classification || null)
+            : null,
+          upside: isVip ? (aiRep.upside ?? null) : null,
+        }
+      : null
 
     const baseItem: Omit<CompareStockItem, 'radar'> = {
       ticker: sym,
-      name: scr?.name || peer?.name || man?.n || sym,
+      name: companyName,
       exchange: scr?.exchange || man?.e || '—',
       sector: scr?.sector || peer?.sector || man?.s || 'Khác',
       icbL2: scr?.icbL2 || man?.s2 || man?.g || 'Khác',
@@ -636,7 +825,7 @@ export async function getStockComparePayload(
       isPort: Boolean(scr?.isPort ?? man?.port),
       periodLabel: peer?.periodLabel || (period === 'annual' ? 'Năm gần nhất' : 'Quý gần nhất'),
 
-      price: scr?.price ?? man?.px ?? peer?.price ?? null,
+      price: currentPxK,
       marketCap: scr?.marketCap ?? man?.cap ?? peer?.marketCap ?? null,
       pe: scr?.pe ?? man?.pe ?? peer?.pe ?? null,
       peAdjusted: isVip ? rawPeAdj : null,
@@ -691,6 +880,12 @@ export async function getStockComparePayload(
         equity: h.equity,
         assets: h.assets,
       })),
+
+      redFlag: redFlagBySym.get(sym) ?? null,
+      smartMoney,
+      nowcast,
+      commodity,
+      aiResearch,
     }
 
     return {

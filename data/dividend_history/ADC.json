@@ -2,6 +2,22 @@
   "symbol": "ADC",
   "events": [
     {
+      "date": "2011-02-09",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2011-12-28",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2013-02-24",
       "cashVnd": 1000,
       "stockPct": null,
@@ -74,6 +90,14 @@
       ]
     },
     {
+      "date": "2020-03-10",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 1,400 VND"
+      ]
+    },
+    {
       "date": "2021-05-26",
       "cashVnd": 1500,
       "stockPct": null,
@@ -87,6 +111,14 @@
       "stockPct": 30,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 100:30"
+      ]
+    },
+    {
+      "date": "2022-03-14",
+      "cashVnd": 1400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,400 VND"
       ]
     },
     {

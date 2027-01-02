@@ -2,6 +2,14 @@
   "symbol": "PSN",
   "events": [
     {
+      "date": "2017-06-15",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 500 VND"
+      ]
+    },
+    {
       "date": "2018-06-18",
       "cashVnd": 500,
       "stockPct": null,

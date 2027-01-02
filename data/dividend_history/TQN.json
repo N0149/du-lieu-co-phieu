@@ -2,6 +2,46 @@
   "symbol": "TQN",
   "events": [
     {
+      "date": "2008-07-04",
+      "cashVnd": null,
+      "stockPct": 42.8571,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 42.9%"
+      ]
+    },
+    {
+      "date": "2011-06-08",
+      "cashVnd": null,
+      "stockPct": 140,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 140.0%"
+      ]
+    },
+    {
+      "date": "2013-05-14",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 5038,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 5,038 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 4003,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 4,003 VND"
+      ]
+    },
+    {
       "date": "2020-12-15",
       "cashVnd": 873.5,
       "stockPct": null,

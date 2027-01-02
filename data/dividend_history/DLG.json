@@ -2,6 +2,30 @@
   "symbol": "DLG",
   "events": [
     {
+      "date": "2011-02-11",
+      "cashVnd": null,
+      "stockPct": 6.6,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 6.6%"
+      ]
+    },
+    {
+      "date": "2011-02-11",
+      "cashVnd": null,
+      "stockPct": 3.4,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 3.4%"
+      ]
+    },
+    {
+      "date": "2011-08-26",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2014-08-04",
       "cashVnd": null,
       "stockPct": 14,

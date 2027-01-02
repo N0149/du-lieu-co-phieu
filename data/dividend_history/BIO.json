@@ -2,6 +2,14 @@
   "symbol": "BIO",
   "events": [
     {
+      "date": "2019-08-12",
+      "cashVnd": 200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2018 - 200 VND"
+      ]
+    },
+    {
       "date": "2020-11-03",
       "cashVnd": 300,
       "stockPct": null,

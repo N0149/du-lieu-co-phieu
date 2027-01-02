@@ -2,6 +2,14 @@
   "symbol": "CMI",
   "events": [
     {
+      "date": "2011-03-25",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2014-10-20",
       "cashVnd": 1000,
       "stockPct": null,

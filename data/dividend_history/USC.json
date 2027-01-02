@@ -2,6 +2,14 @@
   "symbol": "USC",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 423,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 423 VND"
+      ]
+    },
+    {
       "date": "2017-11-12",
       "cashVnd": 459.99999999999994,
       "stockPct": null,

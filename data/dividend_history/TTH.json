@@ -2,6 +2,14 @@
   "symbol": "TTH",
   "events": [
     {
+      "date": "2014-09-12",
+      "cashVnd": null,
+      "stockPct": 110.295,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 110.3%"
+      ]
+    },
+    {
       "date": "2016-12-27",
       "cashVnd": null,
       "stockPct": 30,

@@ -2,11 +2,35 @@
   "symbol": "SCJ",
   "events": [
     {
+      "date": "2008-05-07",
+      "cashVnd": 4600,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 4,600 VND"
+      ]
+    },
+    {
+      "date": "2008-08-13",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 2,500 VND"
+      ]
+    },
+    {
       "date": "2009-03-05",
       "cashVnd": 1100,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 11%"
+      ]
+    },
+    {
+      "date": "2009-11-23",
+      "cashVnd": null,
+      "stockPct": 40,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 40.0%"
       ]
     },
     {
@@ -23,6 +47,22 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2013-09-03",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2013-09-03",
+      "cashVnd": null,
+      "stockPct": 90,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 90.0%"
       ]
     },
     {

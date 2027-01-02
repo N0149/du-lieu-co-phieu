@@ -26,6 +26,7 @@ interface CommodityCorrelationModalProps {
   beneficiaryStocks?: string[]
   costPressureStocks?: string[]
   impactNote?: string
+  initialOverlayTicker?: string | null
   onClose: () => void
 }
 
@@ -100,10 +101,12 @@ export function CommodityCorrelationModal({
   beneficiaryStocks = [],
   costPressureStocks = [],
   impactNote,
+  initialOverlayTicker = null,
   onClose,
 }: CommodityCorrelationModalProps) {
+  const normalizedInitialOverlay = initialOverlayTicker?.trim().toUpperCase() || null
   const [range, setRange] = useState<string>('1y')
-  const [overlayTicker, setOverlayTicker] = useState<string | null>(null)
+  const [overlayTicker, setOverlayTicker] = useState<string | null>(normalizedInitialOverlay)
   const [customTickerInput, setCustomTickerInput] = useState<string>('')
   const [lagMonths, setLagMonths] = useState<number>(0)
   const [data, setData] = useState<CommodityHistoryPayload | null>(null)
@@ -120,12 +123,12 @@ export function CommodityCorrelationModal({
     setMounted(true)
   }, [])
 
-  // Reset trạng thái chồng CP khi đổi mặt hàng
+  // Reset trạng thái chồng CP khi đổi mặt hàng (giữ initialOverlayTicker nếu mở từ trang cổ phiếu)
   useEffect(() => {
-    setOverlayTicker(null)
+    setOverlayTicker(normalizedInitialOverlay)
     setLagMonths(0)
     setCustomTickerInput('')
-  }, [symbol])
+  }, [symbol, normalizedInitialOverlay])
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {

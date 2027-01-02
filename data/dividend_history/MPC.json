@@ -2,11 +2,35 @@
   "symbol": "MPC",
   "events": [
     {
+      "date": "2007-06-04",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
+      "date": "2008-03-26",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2007 - 1,500 VND"
+      ]
+    },
+    {
       "date": "2009-11-19",
       "cashVnd": 1400,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 14%"
+      ]
+    },
+    {
+      "date": "2012-12-25",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 2,500 VND"
       ]
     },
     {

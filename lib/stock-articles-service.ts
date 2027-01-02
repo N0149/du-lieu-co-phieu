@@ -1,10 +1,9 @@
-import fs from 'node:fs'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
 import manifestRaw from '@/data/longlive_manifest.json'
 import type { CorporateDisclosure } from '@/lib/disclosures'
 import { getDisclosuresBySymbol, fetchLiveDisclosuresForSymbol } from '@/lib/disclosures'
 import { getCachedNews, type RawNewsItem } from '@/lib/rss-news-service'
+import { readLiveJsonFile } from '@/lib/live-json-cache'
 
 export type ArticleTickerTag = {
   ticker: string
@@ -42,8 +41,8 @@ export type StockArticlesPayload = {
   items: CompanyArticleItem[]
 }
 
-// Bảng tra cứu thông tin giá và tên cổ phiếu từ manifest
-let stockPriceMap: Map<string, { name: string; px: number | null; w1: number | null }> | null = null
+// Bảng tra cứu thông tin giá, sàn và tên cổ phiếu từ manifest
+let stockPriceMap: Map<string, { name: string; px: number | null; w1: number | null; exchange: string }> | null = null
 
 function getStockPriceMap() {
   if (!stockPriceMap) {
@@ -55,6 +54,7 @@ function getStockPriceMap() {
           name: it.n || it.t,
           px: it.px ?? null,
           w1: it.w1 ?? null,
+          exchange: (it.e || 'HOSE').toUpperCase(),
         })
       }
     }
@@ -74,6 +74,18 @@ function getTickerTag(tickerCode: string): ArticleTickerTag {
   }
 }
 
+function getCurrentVnYear(): number {
+  try {
+    const y = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+    }).format(new Date())
+    return parseInt(y, 10) || new Date().getFullYear()
+  } catch {
+    return new Date().getFullYear()
+  }
+}
+
 function toTimestampMs(isoDate: string): number {
   if (!isoDate) return 0
   const trimmed = isoDate.trim()
@@ -87,44 +99,82 @@ function toTimestampMs(isoDate: string): number {
 }
 
 /**
- * Định dạng thời gian chuẩn tiếng Việt theo phong cách bài viết: "4/9 lúc 17:43"
+ * Định dạng thời gian chuẩn tiếng Việt:
+ * - Cùng năm hiện tại: "31/12 · 19:36"
+ * - Khác năm hiện tại: "24/08/2025 · 13:48" (tránh nhầm bài năm cũ thành năm nay)
  */
 export function formatArticleTime(isoDate: string): string {
   if (!isoDate) return ''
   try {
     const trimmed = isoDate.trim()
+    const currentYear = getCurrentVnYear()
+
     // Nếu là chuỗi giờ địa phương VN không có timezone, đọc trực tiếp để không lệch giờ trên server UTC
     const naiveMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
     if (naiveMatch && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(trimmed)) {
-      return `${parseInt(naiveMatch[3], 10)}/${parseInt(naiveMatch[2], 10)} lúc ${naiveMatch[4]}:${naiveMatch[5]}`
+      const yr = parseInt(naiveMatch[1], 10)
+      const datePart =
+        yr !== currentYear
+          ? `${naiveMatch[3]}/${naiveMatch[2]}/${naiveMatch[1]}`
+          : `${naiveMatch[3]}/${naiveMatch[2]}`
+      return naiveMatch[4] === '00' && naiveMatch[5] === '00'
+        ? datePart
+        : `${datePart} · ${naiveMatch[4]}:${naiveMatch[5]}`
     }
 
     const d = new Date(trimmed.includes(' ') ? trimmed.replace(' ', 'T') : trimmed)
     if (isNaN(d.getTime())) {
-      const m = trimmed.match(/(\d{1,2})\/(\d{1,2})(?:\/\d{4})?\s+(\d{1,2}):(\d{1,2})/)
+      const m = trimmed.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s+(\d{1,2}):(\d{1,2})/)
       if (m) {
-        return `${parseInt(m[1], 10)}/${parseInt(m[2], 10)} lúc ${m[3].padStart(2, '0')}:${m[4].padStart(2, '0')}`
+        const dd = m[1].padStart(2, '0')
+        const mm = m[2].padStart(2, '0')
+        const yr = m[3] ? parseInt(m[3], 10) : currentYear
+        const datePart = yr !== currentYear ? `${dd}/${mm}/${yr}` : `${dd}/${mm}`
+        return `${datePart} · ${m[4].padStart(2, '0')}:${m[5].padStart(2, '0')}`
       }
       return isoDate
     }
 
     const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Ho_Chi_Minh',
-      day: 'numeric',
-      month: 'numeric',
+      year: 'numeric',
+      day: '2-digit',
+      month: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
     }).formatToParts(d)
     const get = (t: string) => parts.find((p) => p.type === t)?.value || ''
-    return `${get('day')}/${get('month')} lúc ${get('hour')}:${get('minute')}`
+    const yr = parseInt(get('year'), 10)
+    const datePart =
+      yr && yr !== currentYear
+        ? `${get('day')}/${get('month')}/${yr}`
+        : `${get('day')}/${get('month')}`
+    return `${datePart} · ${get('hour')}:${get('minute')}`
   } catch {
     return isoDate
   }
 }
 
+// Tập các mã 3 chữ cái trùng từ tiếng Anh / viết tắt tài chính phổ biến -> cần ngữ cảnh mã CK rõ ràng mới khớp
+const AMBIGUOUS_TICKERS = new Set([
+  'USD', 'VND', 'GDP', 'CPI', 'FDI', 'CEO', 'CFO', 'COO', 'CTO', 'BOD', 'AGM', 'IPO', 'ETF',
+  'TOP', 'ONE', 'NET', 'BIG', 'VIP', 'APP', 'COM', 'FIT', 'BCT', 'GAS', 'OIL', 'AIR', 'ART',
+  'NEW', 'NOW', 'MAX', 'MIN', 'PRO', 'HOT', 'WIN', 'SUN', 'SKY', 'SEA', 'CAR', 'HUB', 'LAB',
+  'LAW', 'TAX', 'PAY', 'BUY', 'FOX', 'MAN', 'RED', 'YES', 'ALL', 'ADD', 'FOR', 'THE', 'ARE',
+  'NOT', 'CAN', 'GET', 'HAS', 'MAY', 'OUT', 'OWN', 'SEE', 'TWO', 'USE', 'WAY', 'BIT', 'BOT',
+  'DOC', 'KEY', 'LOG', 'MAP', 'PEN', 'PIN', 'PIT', 'POS', 'PUB', 'RUN', 'SET', 'SUB', 'TAB',
+  'TAG', 'TIN', 'TIP', 'TON', 'VAN', 'VAT', 'WEB', 'ZIP', 'ABS', 'BTT', 'VTV', 'Q1', 'Q2', 'Q3', 'Q4',
+])
+
+// Các từ viết tắt vĩ mô/chức danh tuyệt đối không gắn làm tag mã phụ từ tiêu đề báo
+const NON_TICKER_ACRONYMS = new Set([
+  'USD', 'VND', 'EUR', 'JPY', 'CNY', 'GDP', 'CPI', 'PMI', 'FDI', 'ODA', 'FED', 'IMF', 'WTO',
+  'CEO', 'CFO', 'COO', 'CTO', 'BOD', 'AGM', 'IPO', 'ETF', 'BCT', 'UBC', 'VSD', 'HNX', 'HSX', 'SSC',
+])
+
 /**
- * Trích xuất các mã cổ phiếu xuất hiện trong tiêu đề/nội dung
+ * Trích xuất các mã cổ phiếu xuất hiện trong tiêu đề/nội dung (chống gắn nhầm USD, CEO, TOP, NET...)
  */
 function extractMentionedTickers(text: string, primaryTicker: string): ArticleTickerTag[] {
   if (!text) return [getTickerTag(primaryTicker)]
@@ -138,34 +188,33 @@ function extractMentionedTickers(text: string, primaryTicker: string): ArticleTi
 
   const map = getStockPriceMap()
 
-  // Tìm các mã viết hoa 3 chữ cái trong ngoặc hoặc trước dấu hai chấm
+  // Tìm các mã viết hoa 3-4 chữ cái trong ngoặc (case-sensitive)
   const bracketMatches = text.matchAll(/[\(\[\{]([A-Z0-9]{3,4})[\)\]\}]/g)
   for (const m of bracketMatches) {
-    const t = m[1].toUpperCase()
-    if (!seen.has(t) && map.has(t)) {
+    const t = m[1]
+    if (!seen.has(t) && !NON_TICKER_ACRONYMS.has(t) && map.has(t)) {
       result.push(getTickerTag(t))
       seen.add(t)
     }
   }
 
-  // Tìm các mã đứng trước dấu : hoặc - (ví dụ: LHG: ..., DIG: ...)
-  const prefixMatches = text.matchAll(/\b([A-Z0-9]{3,4})\s*[:\-]/g)
+  // Tìm các mã đứng trước dấu : (ví dụ: LHG: ..., DIG: ...)
+  const prefixMatches = text.matchAll(/(?:^|\s)([A-Z0-9]{3,4})\s*:/g)
   for (const m of prefixMatches) {
-    const t = m[1].toUpperCase()
-    if (!seen.has(t) && map.has(t)) {
+    const t = m[1]
+    if (!seen.has(t) && !NON_TICKER_ACRONYMS.has(t) && map.has(t)) {
       result.push(getTickerTag(t))
       seen.add(t)
     }
   }
 
-  // Khớp tối đa 4 mã phụ nếu có trong văn bản
+  // Khớp tối đa 4 mã phụ nếu có trong văn bản (bỏ qua toàn bộ AMBIGUOUS_TICKERS)
   if (result.length < 3) {
     const tokens = text.match(/\b[A-Z0-9]{3}\b/g) || []
     for (const tok of tokens) {
-      const t = tok.toUpperCase()
-      if (!seen.has(t) && map.has(t)) {
-        result.push(getTickerTag(t))
-        seen.add(t)
+      if (!seen.has(tok) && !AMBIGUOUS_TICKERS.has(tok) && map.has(tok)) {
+        result.push(getTickerTag(tok))
+        seen.add(tok)
         if (result.length >= 4) break
       }
     }
@@ -174,185 +223,51 @@ function extractMentionedTickers(text: string, primaryTicker: string): ArticleTi
   return result
 }
 
-// Bộ dữ liệu bài viết chuẩn cao cấp cho các mã nòng cốt (khớp chuẩn 100% với ảnh mẫu chụp từ ứng dụng thực tế)
-const SEED_SPECIAL_ARTICLES: Record<string, CompanyArticleItem[]> = {
-  LHG: [
-    {
-      id: 'lhg_seed_1',
-      type: 'disclosure',
-      title: 'LHG: Thông báo nhận được Bản án số 16/2026 ngày 29/06/2026 của Tòa án Nhân dân Khu vực 4 - Đà Nẵng',
-      link: '',
-      publishedAt: '2026-09-04 17:43:00',
-      formattedTime: '4/9 lúc 17:43',
-      source: 'Sở GDCK HOSE',
-      categoryLabel: 'Công bố thông tin',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127889/I/2024/11/29/14472084022990700_LHG.png',
-      summary: 'Công ty Cổ phần Long Hậu (LHG) công bố thông tin nhận được Bản án số 16/2026 của Tòa án Nhân dân Khu vực 4 - Đà Nẵng liên quan đến việc giải quyết tranh chấp hợp đồng kinh tế theo quy định của pháp luật.',
-      isImportant: true,
-      tickers: [
-        { ticker: 'LHG', name: 'Long Hậu', price: 35.8, changePercent: -0.56 },
-      ],
-    },
-    {
-      id: 'lhg_seed_2',
-      type: 'news',
-      title: 'Bất động sản báo lãi lớn: "Nguồn thu khác" có đủ sức kéo cổ phiếu?',
-      link: 'https://www.tinnhanhchungkhoan.vn/su-thay-doi-cua-dong-von-dau-tu-bat-dong-san-tai-viet-nam-post397415.html',
-      publishedAt: '2026-08-24 13:48:00',
-      formattedTime: '24/8 lúc 13:48',
-      source: 'Tin Nhanh CK',
-      categoryLabel: 'Báo chí',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/24/0121021525_14323259626640700.jpg',
-      summary: 'Nhiều doanh nghiệp bất động sản khu công nghiệp và thương mại ghi nhận kết quả kinh doanh đột biến từ các nguồn thu tài chính và hoạt động khác. Liệu đây có phải động lực bền vững hỗ trợ thị giá cổ phiếu?',
-      isImportant: false,
-      tickers: [
-        { ticker: 'DIG', name: 'DIC Corp', price: 25.2, changePercent: -1.95 },
-        { ticker: 'HDG', name: 'Hà Đô', price: 27.8, changePercent: -1.24 },
-        { ticker: 'LHG', name: 'Long Hậu', price: 35.8, changePercent: -0.56 },
-      ],
-      engagement: { likes: 4, comments: 2 },
-    },
-    {
-      id: 'lhg_seed_3',
-      type: 'news',
-      title: 'Cổ phiếu đáng chú ý 24/8: Điểm nhấn VNM và tiềm năng từ LHG',
-      link: 'https://www.tinnhanhchungkhoan.vn/lua-chon-co-hoi-moi-chuyen-gia-diem-ten-nhom-co-phieu-con-du-dia-tang-post397082.html',
-      publishedAt: '2026-08-24 08:28:00',
-      formattedTime: '24/8 lúc 08:28',
-      source: 'Tin Nhanh CK',
-      categoryLabel: 'Phân tích',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/24/0114683165_15084405658100700.jpg',
-      summary: 'Báo cáo nhận định chiến lược đầu tư: Điểm nhấn hồi phục xuất khẩu và biên lợi nhuận của VNM cùng tiềm năng cho thuê đất công nghiệp mới của Long Hậu (LHG).',
-      isImportant: false,
-      tickers: [
-        { ticker: 'LHG', name: 'Long Hậu', price: 35.8, changePercent: -0.56 },
-        { ticker: 'VNM', name: 'Vinamilk', price: 67.2, changePercent: -2.76 },
-      ],
-      engagement: { likes: 4, comments: 1 },
-    },
-    {
-      id: 'lhg_seed_4',
-      type: 'news',
-      title: 'LHG: Một doanh nghiệp chốt ngày chia cổ tức tiền mặt tỷ lệ 21%',
-      link: 'https://stockbiz.vn/tin-tuc/lich-chot-quyen-co-tuc-tuan-14-18-9-co-tuc-tien-mat-cao-nhat-12-000-dong-cp/41762201',
-      publishedAt: '2026-08-19 16:18:00',
-      formattedTime: '19/8 lúc 16:18',
-      source: 'Stockbiz',
-      categoryLabel: 'Cổ tức & Quyền',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127889/I/2024/11/29/14472084022990700_LHG.png',
-      summary: 'CTCP Long Hậu (LHG) thông báo chốt danh sách cổ đông thực hiện quyền chi trả cổ tức bằng tiền mặt tỷ lệ 21% (2.100 đồng/cổ phiếu) cho năm tài chính vừa qua.',
-      isImportant: true,
-      tickers: [
-        { ticker: 'LHG', name: 'Long Hậu', price: 35.8, changePercent: -0.56 },
-      ],
-      engagement: { likes: 3 },
-    },
-    {
-      id: 'lhg_seed_5',
-      type: 'news',
-      title: 'Nhiều doanh nghiệp sắp trả cổ tức tiền mặt, Điện Máy Xanh chi lớn nhất',
-      link: 'https://www.tinnhanhchungkhoan.vn/khong-mo-them-cua-hang-dien-may-xanh-van-tang-doanh-thu-29-sau-8-thang-post397213.html',
-      publishedAt: '2026-08-15 11:46:00',
-      formattedTime: '15/8 lúc 11:46',
-      source: 'Tin Nhanh CK',
-      categoryLabel: 'Thị trường',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/15/0114683165_15084405658100700.jpg',
-      summary: 'Danh sách các doanh nghiệp niêm yết chốt quyền trả cổ tức tiền mặt cao trong tuần tới, ghi nhận Thế Giới Di Động (MWG) và CTI chi đậm cho cổ đông.',
-      isImportant: false,
-      tickers: [
-        { ticker: 'CTI', name: 'Cường Thuận', price: 16.1, changePercent: -1.83 },
-        { ticker: 'MWG', name: 'Thế Giới Di Động', price: 63.5, changePercent: -3.21 },
-        { ticker: 'LHG', name: 'Long Hậu', price: 35.8, changePercent: -0.56 },
-      ],
-      engagement: { likes: 1 },
-    },
-  ],
-  MWG: [
-    {
-      id: 'mwg_seed_1',
-      type: 'disclosure',
-      title: 'MWG: Báo cáo kết quả kinh doanh 7 tháng đầu năm 2026 - Doanh thu chuỗi Điện Máy Xanh và Bách Hóa Xanh tăng trưởng ấn tượng',
-      link: '',
-      publishedAt: '2026-08-28 17:30:00',
-      formattedTime: '28/8 lúc 17:30',
-      source: 'Sở GDCK HOSE',
-      categoryLabel: 'Công bố thông tin',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/15/0114683165_15084405658100700.jpg',
-      summary: 'Doanh thu lũy kế 7 tháng của MWG ước đạt 77.200 tỷ đồng, tăng trưởng 15% so với cùng kỳ. Động lực chính đến từ chuỗi Bách Hóa Xanh đạt điểm hòa vốn toàn diện và tối ưu hóa hệ thống cửa hàng Thế Giới Di Động.',
-      isImportant: true,
-      tickers: [
-        { ticker: 'MWG', name: 'Thế Giới Di Động', price: 71.3, changePercent: 2.19 },
-      ],
-      engagement: { likes: 12, comments: 5 },
-    },
-    {
-      id: 'mwg_seed_2',
-      type: 'news',
-      title: 'Không mở thêm cửa hàng, Điện Máy Xanh vẫn tăng doanh thu 29% sau 8 tháng',
-      link: 'https://www.tinnhanhchungkhoan.vn/khong-mo-them-cua-hang-dien-may-xanh-van-tang-doanh-thu-29-sau-8-thang-post397213.html',
-      publishedAt: '2026-09-02 09:15:00',
-      formattedTime: '2/9 lúc 09:15',
-      source: 'Tin Nhanh CK',
-      categoryLabel: 'Báo chí',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/15/0114683165_15084405658100700.jpg',
-      summary: 'Chiến lược tái cơ cấu, đóng bớt các điểm bán kém hiệu quả và nâng cao doanh thu trên từng mét vuông đã giúp Điện Máy Xanh ghi nhận bước tăng trưởng ấn tượng trong 8 tháng đầu năm.',
-      isImportant: false,
-      tickers: [
-        { ticker: 'MWG', name: 'Thế Giới Di Động', price: 71.3, changePercent: 2.19 },
-      ],
-      engagement: { likes: 8, comments: 3 },
-    },
-    {
-      id: 'mwg_seed_3',
-      type: 'news',
-      title: 'Ông Đoàn Văn Hiểu Em bán 1 triệu cổ phiếu MWG để chuyển vốn sang Điện Máy Xanh',
-      link: 'https://vietnamfinance.vn/ong-doan-van-hieu-em-ban-1-trieu-co-phieu-mwg-de-chuyen-von-sang-dien-may-xanh-d149774.html',
-      publishedAt: '2026-08-20 15:40:00',
-      formattedTime: '20/8 lúc 15:40',
-      source: 'VietnamFinance',
-      categoryLabel: 'Giao dịch nội bộ',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/24/0121021525_14323259626640700.jpg',
-      summary: 'Lãnh đạo chủ chốt của chuỗi bán lẻ công nghệ đăng ký bán 1 triệu cổ phiếu theo phương thức thỏa thuận nhằm tái cơ cấu danh mục tài chính cá nhân.',
-      isImportant: true,
-      tickers: [
-        { ticker: 'MWG', name: 'Thế Giới Di Động', price: 71.3, changePercent: 2.19 },
-      ],
-      engagement: { likes: 6, comments: 2 },
-    },
-    {
-      id: 'mwg_seed_4',
-      type: 'news',
-      title: 'iPhone 18 vừa ra mắt, hơn 100.000 người Việt đã làm một việc chỉ sau hơn 24 giờ',
-      link: 'https://cafef.vn/iphone-18-vua-ra-mat-hon-100000-nguoi-viet-da-lam-mot-viec-chi-sau-hon-24-gio-188260911152850494.chn',
-      publishedAt: '2026-08-15 11:46:00',
-      formattedTime: '15/8 lúc 11:46',
-      source: 'CafeF',
-      categoryLabel: 'Báo chí',
-      imageUrl: 'https://cdn.fiingroup.vn/medialib/127379/I/2026/08/15/0114683165_15084405658100700.jpg',
-      summary: 'Sức nóng của iPhone mới kích thích nhu cầu mua sắm thiết bị công nghệ dịp cuối năm, chuỗi Thế Giới Di Động ghi nhận lượng đặt cọc kỷ lục.',
-      isImportant: false,
-      tickers: [
-        { ticker: 'MWG', name: 'Thế Giới Di Động', price: 71.3, changePercent: 2.19 },
-      ],
-      engagement: { likes: 5, comments: 1 },
-    },
-    {
-      id: 'mwg_seed_5',
-      type: 'disclosure',
-      title: 'MWG: Nghị quyết HĐQT về việc tạm ứng cổ tức đợt 1 năm 2025 bằng tiền tỷ lệ 5%',
-      link: '',
-      publishedAt: '2026-08-10 16:20:00',
-      formattedTime: '10/8 lúc 16:20',
-      source: 'Sở GDCK HOSE',
-      categoryLabel: 'Cổ tức & Quyền',
-      summary: 'Nghị quyết Hội đồng Quản trị CTCP Đầu tư Thế Giới Di Động thông qua việc thực hiện chi trả cổ tức tiền mặt tỷ lệ 5% (500 đồng/cổ phiếu).',
-      isImportant: true,
-      tickers: [
-        { ticker: 'MWG', name: 'Thế Giới Di Động', price: 71.3, changePercent: 2.19 },
-      ],
-      engagement: { likes: 4 },
-    },
-  ],
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Kiểm tra bài báo RSS/snapshot có thực sự nói về mã `sym` không (diệt false-positive cho CEO, ONE, NET, TOP, GAS, COM, USD...)
+ */
+function matchesNewsItemForSymbol(
+  item: RawNewsItem,
+  sym: string,
+  companyName: string
+): boolean {
+  const title = item.title || ''
+  const summary = item.summary || ''
+  const itemTicker = (item.ticker || '').toUpperCase().trim()
+  const itemTickers = (item.tickers || []).map((t) =>
+    (typeof t === 'string' ? t : (t as any)?.ticker || (t as any)?.symbol || '').toUpperCase().trim()
+  )
+
+  if (itemTicker === sym || itemTickers.includes(sym)) return true
+
+  const esc = escapeRegExp(sym)
+  // Làm sạch tên công ty (bỏ tiền tố CTCP / Công ty Cổ phần / Tổng Công ty...) để so khớp tên thương hiệu thực sự
+  const brandName = (companyName || '')
+    .replace(/^(tổng\s+công\s+ty|công\s+ty\s+cổ\s+phần|công\s+ty\s+tnhh|ctcp|ngân\s+hàng\s+tmcp|ngân\s+hàng\s+thương\s+mại\s+cổ\s+phần|tập\s+đoàn)\s+/i, '')
+    .trim()
+    .toLowerCase()
+
+  if (AMBIGUOUS_TICKERS.has(sym)) {
+    // Với mã trùng từ phổ thông (CEO, ONE, NET, TOP, GAS, COM, USD...): chỉ nhận khi có ngữ cảnh mã CK rõ ràng (case-sensitive)
+    const strictContextRe = new RegExp(
+      `[\\(\\[\\{]${esc}[\\)\\]\\}]|^${esc}\\s*[:\\-–]|(?:cổ\\s+phiếu|mã\\s+(?:ck|cp)?|ctcp|tập\\s+đoàn)\\s+${esc}\\b`
+    )
+    if (strictContextRe.test(title)) return true
+    if (brandName.length >= 6 && title.toLowerCase().includes(brandName)) return true
+    return false
+  }
+
+  // Mã bình thường (HPG, FPT, VCB, MWG...): khớp case-sensitive theo ranh giới từ trên tiêu đề
+  const exactTickerRe = new RegExp(`(?<![A-Z0-9])${esc}(?![A-Z0-9])`)
+  if (exactTickerRe.test(title)) return true
+  if (brandName.length >= 6 && (title.toLowerCase().includes(brandName) || summary.toLowerCase().includes(brandName))) {
+    return true
+  }
+  return false
 }
 
 /**
@@ -673,6 +588,8 @@ export async function resolveVietcapArticleDetail(
  *  1. Công bố thông tin: getDisclosuresBySymbol() + live CafeF (2 trang ~60 tin)
  *  2. Tin tức báo chí: getCachedNews() + news_snapshot.json + Vietcap IQ theo mã
  */
+const NEWS_SNAPSHOT_PATH = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'data', 'news_snapshot.json')
+
 export function getStockArticles(
   ticker: string,
   companyName = '',
@@ -680,23 +597,14 @@ export function getStockArticles(
   vietcapItems?: VietcapListItem[]
 ): StockArticlesPayload {
   const sym = ticker.toUpperCase().trim()
-  const nameLower = (companyName || '').toLowerCase()
   const articlesMap = new Map<string, CompanyArticleItem>()
   const stockMeta = getStockPriceMap().get(sym)
-  const defaultExchange = (stockMeta as any)?.e || 'HOSE'
+  const resolvedCompanyName = companyName || stockMeta?.name || sym
+  const defaultExchange = stockMeta?.exchange || 'HOSE'
 
-  // 1. Nạp các bài viết mẫu đặc biệt (nếu có)
-  const specialSeed = SEED_SPECIAL_ARTICLES[sym] || []
-  for (const item of specialSeed) {
-    articlesMap.set(normalizeKey(item.title), {
-      ...item,
-      link: cleanArticleLink(item.link),
-    })
-  }
-
-  // 2. Lấy thông tin công bố (Corporate Disclosures) từ cơ sở dữ liệu dự án hoặc live disclosures
+  // 1. Lấy thông tin công bố (Corporate Disclosures) chính chủ theo mã (dùng singleton SQLite pool + live disclosures)
   try {
-    const dbDisclosures = getDisclosuresBySymbol(sym, 100)
+    const dbDisclosures = getDisclosuresBySymbol(sym, 120)
     const allDisclosures = [...(liveDisclosures || []), ...dbDisclosures]
     for (const d of allDisclosures) {
       upsertDisclosureIntoMap(articlesMap, d, sym)
@@ -705,68 +613,21 @@ export function getStockArticles(
     console.warn(`[StockArticlesService] Error loading disclosures for ${sym}:`, err)
   }
 
-  // 2.1 Quét thêm SQLite disclosures tìm theo mã và tiêu đề (chỉ chạy ở môi trường có file SQLite)
-  let readDb: DatabaseSync | null = null
-  try {
-    const dbPath = path.resolve(process.cwd(), 'data/corporate_disclosures.db')
-    if (fs.existsSync(dbPath)) {
-      readDb = new DatabaseSync(dbPath, { readOnly: true })
-      const stmt = readDb.prepare(`
-        SELECT id, symbol, exchange, company_name, title, doc_type, doc_type_label,
-               published_at, file_url, source, is_important
-        FROM disclosures
-        WHERE symbol = ? OR title LIKE ?
-        ORDER BY
-          CASE WHEN file_url LIKE '%cafef.vn/du-lieu/%' OR file_url LIKE '%.pdf%' THEN 0 ELSE 1 END,
-          published_at DESC
-        LIMIT 100
-      `)
-      const rows = stmt.all(sym, `%${sym}%`) as CorporateDisclosure[]
-      for (const d of rows) {
-        upsertDisclosureIntoMap(articlesMap, d, sym)
-      }
-    }
-  } catch {
-  } finally {
-    try {
-      readDb?.close()
-    } catch {}
-  }
-
-  // 3. Lấy tin tức báo chí (News) từ kho tin tức dự án (chính là nguồn nạp của tab Tin Tức)
+  // 2. Lấy tin tức báo chí (News) từ kho tin tức dự án (dùng readLiveJsonFile cache + khớp mã chính xác chống false-positive)
   try {
     const cachedNews = getCachedNews() || []
-
     let snapshotNews: RawNewsItem[] = []
     if (cachedNews.length === 0) {
-      const newsSnapPath = path.resolve(process.cwd(), 'data/news_snapshot.json')
-      if (fs.existsSync(newsSnapPath)) {
-        try {
-          snapshotNews = JSON.parse(fs.readFileSync(newsSnapPath, 'utf-8'))
-        } catch {}
-      }
+      const raw = readLiveJsonFile<RawNewsItem[] | { items?: RawNewsItem[] }>(NEWS_SNAPSHOT_PATH, [])
+      snapshotNews = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : []
     }
 
     const allNewsPool = [...cachedNews, ...snapshotNews]
-    const tickerRegex = new RegExp(`\\b${sym}\\b`, 'i')
 
     for (const item of allNewsPool) {
-      const title = item.title || ''
-      const summary = item.summary || ''
-      const itemTicker = (item.ticker || '').toUpperCase().trim()
-      const itemTickers = (item.tickers || []).map((t) =>
-        (typeof t === 'string' ? t : (t as any)?.ticker || (t as any)?.symbol || '').toUpperCase().trim()
-      )
+      if (!matchesNewsItemForSymbol(item, sym, resolvedCompanyName)) continue
 
-      const isMatch =
-        itemTicker === sym ||
-        itemTickers.includes(sym) ||
-        tickerRegex.test(title) ||
-        (nameLower && nameLower.length >= 4 && (title.toLowerCase().includes(nameLower) || summary.toLowerCase().includes(nameLower)))
-
-      if (!isMatch) continue
-
-      const titleClean = title.trim()
+      const titleClean = (item.title || '').trim()
       const key = normalizeKey(titleClean)
       if (!key || articlesMap.has(key)) continue
 
@@ -918,9 +779,10 @@ export async function getStockArticlesAsync(
             .slice(0, MAX_PRE_RESOLVE_DETAILS)
 
       if (candidates.length > 0) {
+        const defaultExchange = getStockPriceMap().get(sym)?.exchange || 'HOSE'
         await Promise.allSettled(
           candidates.map(async (item) => {
-            const resolved = await resolveVietcapArticleDetail(item.resolveId!)
+            const resolved = await resolveVietcapArticleDetail(item.resolveId!, defaultExchange)
             if (!resolved) return
             if (resolved.link) {
               item.link = resolved.link

@@ -2,6 +2,22 @@
   "symbol": "FT1",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 5000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 5,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 4660,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 4,660 VND"
+      ]
+    },
+    {
       "date": "2018-08-26",
       "cashVnd": 3500,
       "stockPct": null,

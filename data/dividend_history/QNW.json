@@ -2,6 +2,22 @@
   "symbol": "QNW",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 554,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 554 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 864,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 864 VND"
+      ]
+    },
+    {
       "date": "2017-06-25",
       "cashVnd": 357,
       "stockPct": null,

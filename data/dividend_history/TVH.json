@@ -2,6 +2,46 @@
   "symbol": "TVH",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 15190,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 15,190 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 4000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 4,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": null,
+      "stockPct": 420,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 420.0%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 1640,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,640 VND"
+      ]
+    },
+    {
+      "date": "2018-09-30",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2019-08-22",
       "cashVnd": 2191,
       "stockPct": null,

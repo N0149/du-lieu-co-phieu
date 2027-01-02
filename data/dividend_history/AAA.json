@@ -2,11 +2,35 @@
   "symbol": "AAA",
   "events": [
     {
+      "date": "2011-09-13",
+      "cashVnd": 914,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 914 VND"
+      ]
+    },
+    {
+      "date": "2012-08-13",
+      "cashVnd": 1096,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2011 - 1,096 VND"
+      ]
+    },
+    {
       "date": "2013-06-12",
       "cashVnd": 1000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2013-06-30",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 30.0%"
       ]
     },
     {

@@ -2,11 +2,107 @@
   "symbol": "APF",
   "events": [
     {
+      "date": "2012-07-31",
+      "cashVnd": null,
+      "stockPct": 30,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 30.0%"
+      ]
+    },
+    {
+      "date": "2013-05-24",
+      "cashVnd": 5965,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2012 - 5,965 VND"
+      ]
+    },
+    {
+      "date": "2013-07-10",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2014-01-09",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2014-01-09",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2013 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2014-08-01",
+      "cashVnd": 3041,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2013 - 3,041 VND"
+      ]
+    },
+    {
+      "date": "2014-12-03",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2015-10-28",
+      "cashVnd": 3695,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 3,695 VND"
+      ]
+    },
+    {
+      "date": "2016-01-14",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2016-04-27",
+      "cashVnd": 4120,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2015 - 4,120 VND"
+      ]
+    },
+    {
       "date": "2016-12-26",
       "cashVnd": 2000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2017-05-23",
+      "cashVnd": 1510,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2016 - 1,510 VND"
+      ]
+    },
+    {
+      "date": "2017-05-23",
+      "cashVnd": 1510,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 1,510 VND"
       ]
     },
     {
@@ -95,6 +191,14 @@
       "stockPct": 10,
       "texts": [
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:10"
+      ]
+    },
+    {
+      "date": "2022-03-25",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,500 VND"
       ]
     },
     {

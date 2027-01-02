@@ -2,6 +2,22 @@
   "symbol": "ABB",
   "events": [
     {
+      "date": "2006-11-30",
+      "cashVnd": null,
+      "stockPct": 14.34,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 14.3%"
+      ]
+    },
+    {
+      "date": "2011-01-31",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2014-05-14",
       "cashVnd": 246,
       "stockPct": null,

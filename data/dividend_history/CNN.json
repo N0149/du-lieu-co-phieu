@@ -2,6 +2,30 @@
   "symbol": "CNN",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 1030,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 1,030 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 1256,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,256 VND"
+      ]
+    },
+    {
+      "date": "2016-05-12",
+      "cashVnd": 1100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,100 VND"
+      ]
+    },
+    {
       "date": "2017-05-21",
       "cashVnd": 1023,
       "stockPct": null,

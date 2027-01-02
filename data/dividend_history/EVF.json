@@ -2,6 +2,22 @@
   "symbol": "EVF",
   "events": [
     {
+      "date": "2016-10-01",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 300 VND"
+      ]
+    },
+    {
+      "date": "2017-12-29",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 500 VND"
+      ]
+    },
+    {
       "date": "2020-02-17",
       "cashVnd": null,
       "stockPct": 6,

@@ -34,6 +34,22 @@
       ]
     },
     {
+      "date": "2017-06-30",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2017 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-06-30",
+      "cashVnd": 100,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2016 - 100 VND"
+      ]
+    },
+    {
       "date": "2018-02-01",
       "cashVnd": 1000,
       "stockPct": null,

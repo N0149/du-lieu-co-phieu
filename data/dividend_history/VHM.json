@@ -2,6 +2,30 @@
   "symbol": "VHM",
   "events": [
     {
+      "date": "2014-09-26",
+      "cashVnd": 5000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 5,000 VND"
+      ]
+    },
+    {
+      "date": "2017-12-31",
+      "cashVnd": 4500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 4,500 VND"
+      ]
+    },
+    {
+      "date": "2018-01-31",
+      "cashVnd": null,
+      "stockPct": 200,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 200.0%"
+      ]
+    },
+    {
       "date": "2018-10-07",
       "cashVnd": null,
       "stockPct": 25,

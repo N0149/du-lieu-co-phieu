@@ -2,6 +2,22 @@
   "symbol": "MGG",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 3500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 3,500 VND"
+      ]
+    },
+    {
       "date": "2018-05-30",
       "cashVnd": 3500,
       "stockPct": null,

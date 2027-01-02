@@ -2,11 +2,59 @@
   "symbol": "SCD",
   "events": [
     {
+      "date": "2007-02-28",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2006 - 700 VND"
+      ]
+    },
+    {
+      "date": "2007-08-13",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2007 - 500 VND"
+      ]
+    },
+    {
+      "date": "2008-03-13",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 700 VND"
+      ]
+    },
+    {
+      "date": "2008-09-24",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 500 VND"
+      ]
+    },
+    {
       "date": "2009-02-24",
       "cashVnd": 700,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 7%"
+      ]
+    },
+    {
+      "date": "2009-04-28",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 3 2008 - 300 VND"
+      ]
+    },
+    {
+      "date": "2009-09-29",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 700 VND"
       ]
     },
     {
@@ -31,6 +79,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2011-04-13",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 500 VND"
       ]
     },
     {

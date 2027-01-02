@@ -2,6 +2,14 @@
   "symbol": "DWS",
   "events": [
     {
+      "date": "2018-10-01",
+      "cashVnd": 160,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 160 VND"
+      ]
+    },
+    {
       "date": "2019-07-17",
       "cashVnd": 400,
       "stockPct": null,

@@ -2,6 +2,14 @@
   "symbol": "VCA",
   "events": [
     {
+      "date": "2011-05-18",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2012-04-17",
       "cashVnd": 300,
       "stockPct": null,

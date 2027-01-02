@@ -2,6 +2,14 @@
   "symbol": "GIC",
   "events": [
     {
+      "date": "2020-07-23",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2019 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2021-05-12",
       "cashVnd": 1200,
       "stockPct": null,

@@ -2,6 +2,46 @@
   "symbol": "TJC",
   "events": [
     {
+      "date": "2008-04-16",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - 6T cuối năm 2007 - 800 VND"
+      ]
+    },
+    {
+      "date": "2008-12-02",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2010-03-01",
+      "cashVnd": null,
+      "stockPct": 25,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.0%"
+      ]
+    },
+    {
+      "date": "2011-04-23",
+      "cashVnd": null,
+      "stockPct": 20,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 20.0%"
+      ]
+    },
+    {
+      "date": "2011-08-25",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 500 VND"
+      ]
+    },
+    {
       "date": "2015-03-01",
       "cashVnd": null,
       "stockPct": 20,

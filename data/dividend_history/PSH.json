@@ -2,6 +2,22 @@
   "symbol": "PSH",
   "events": [
     {
+      "date": "2017-01-31",
+      "cashVnd": null,
+      "stockPct": 62.32,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 62.3%"
+      ]
+    },
+    {
+      "date": "2019-05-31",
+      "cashVnd": null,
+      "stockPct": 7.67,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 7.7%"
+      ]
+    },
+    {
       "date": "2021-06-08",
       "cashVnd": 150,
       "stockPct": null,

@@ -18,6 +18,14 @@
       ]
     },
     {
+      "date": "2010-12-16",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 50.0%"
+      ]
+    },
+    {
       "date": "2011-11-17",
       "cashVnd": 2000,
       "stockPct": null,

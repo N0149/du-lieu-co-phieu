@@ -2,6 +2,14 @@
   "symbol": "HKB",
   "events": [
     {
+      "date": "2014-09-29",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 10.0%"
+      ]
+    },
+    {
       "date": "2016-03-15",
       "cashVnd": null,
       "stockPct": 8,

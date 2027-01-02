@@ -2,6 +2,30 @@
   "symbol": "KHS",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2016-04-01",
+      "cashVnd": null,
+      "stockPct": 25.05,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 25.1%"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2018-03-28",
       "cashVnd": 1500,
       "stockPct": null,
@@ -39,6 +63,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 12%"
+      ]
+    },
+    {
+      "date": "2022-03-03",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2021 - 1,500 VND"
       ]
     },
     {

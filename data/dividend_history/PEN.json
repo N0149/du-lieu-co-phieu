@@ -2,6 +2,14 @@
   "symbol": "PEN",
   "events": [
     {
+      "date": "2006-04-05",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
       "date": "2015-10-14",
       "cashVnd": 1200,
       "stockPct": null,

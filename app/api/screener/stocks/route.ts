@@ -15,6 +15,9 @@ const TRACKED_STAMP_PATHS = [
   path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'screener_stocks_snapshot.json'),
   path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'longlive_manifest.json'),
   path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'stock_price_changes.json'),
+  path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'funds_snapshot.json'),
+  path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'nghien_cuu_ai_snapshot.json'),
+  path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'foreign_flow_snapshot.json'),
 ]
 
 function getSnapshotStamp(): string {

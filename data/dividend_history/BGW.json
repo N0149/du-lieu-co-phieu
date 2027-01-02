@@ -2,6 +2,22 @@
   "symbol": "BGW",
   "events": [
     {
+      "date": "2015-12-31",
+      "cashVnd": 49,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 49 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 136,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 136 VND"
+      ]
+    },
+    {
       "date": "2018-05-10",
       "cashVnd": 173,
       "stockPct": null,

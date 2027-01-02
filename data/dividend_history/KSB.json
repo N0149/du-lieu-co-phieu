@@ -2,6 +2,14 @@
   "symbol": "KSB",
   "events": [
     {
+      "date": "2010-03-18",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2009 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2010-05-26",
       "cashVnd": 500,
       "stockPct": null,
@@ -26,11 +34,35 @@
       ]
     },
     {
+      "date": "2011-10-03",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,200 VND"
+      ]
+    },
+    {
       "date": "2012-02-02",
       "cashVnd": null,
       "stockPct": 0,
       "texts": [
         "Thưởng bằng Cổ phiếu, tỷ lệ 1:0,68226"
+      ]
+    },
+    {
+      "date": "2012-05-11",
+      "cashVnd": 1700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,700 VND"
+      ]
+    },
+    {
+      "date": "2012-11-06",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 1,200 VND"
       ]
     },
     {

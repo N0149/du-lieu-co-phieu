@@ -2,6 +2,30 @@
   "symbol": "NLS",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 300 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 320,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 320 VND"
+      ]
+    },
+    {
+      "date": "2016-07-19",
+      "cashVnd": 350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 350 VND"
+      ]
+    },
+    {
       "date": "2017-05-25",
       "cashVnd": 350,
       "stockPct": null,

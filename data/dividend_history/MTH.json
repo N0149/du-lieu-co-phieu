@@ -2,6 +2,30 @@
   "symbol": "MTH",
   "events": [
     {
+      "date": "2011-08-08",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2012-05-18",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2012-06-21",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 500 VND"
+      ]
+    },
+    {
       "date": "2013-05-07",
       "cashVnd": 1500,
       "stockPct": null,

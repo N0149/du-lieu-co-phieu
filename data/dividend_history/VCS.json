@@ -2,11 +2,51 @@
   "symbol": "VCS",
   "events": [
     {
+      "date": "2008-04-09",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 500 VND"
+      ]
+    },
+    {
+      "date": "2008-11-25",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2008 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2009-05-15",
+      "cashVnd": null,
+      "stockPct": 15.83,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 15.8%"
+      ]
+    },
+    {
       "date": "2010-01-14",
       "cashVnd": 2000,
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2010-10-07",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2011-03-15",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 500 VND"
       ]
     },
     {
@@ -106,6 +146,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 10%"
+      ]
+    },
+    {
+      "date": "2018-12-06",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2018 - 1,000 VND"
       ]
     },
     {

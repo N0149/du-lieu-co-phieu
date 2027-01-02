@@ -1,11 +1,17 @@
 import path from 'node:path'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
 import {
+  COMMODITY_DEFINITIONS,
   resolveCommodityDef,
   type CommoditiesSnapshotPayload,
   type CommodityHistoryPayload,
   type CommodityHistoryPoint,
+  type CommodityImpactTone,
   type CommodityOverlaySeries,
+  type CommoditySnapshotItem,
+  type CommodityStockRole,
+  type StockCommoditiesPayload,
+  type StockCommodityExposureItem,
 } from '@/lib/commodities-config'
 
 const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
@@ -68,6 +74,173 @@ export function getCommoditiesSnapshot(): CommoditiesSnapshotPayload {
     updatedAt: new Date().toISOString(),
     totalCount: 0,
     items: [],
+  }
+}
+
+function evaluateCommodityTone(
+  role: CommodityStockRole,
+  pct1m: number | null,
+  pct1w: number | null,
+  pct1d: number | null
+): { tone: CommodityImpactTone; driverPct: number | null; driverLabel: '1T' | '1W' | '1D' | null } {
+  let driverPct: number | null = null
+  let driverLabel: '1T' | '1W' | '1D' | null = null
+  if (typeof pct1m === 'number' && Number.isFinite(pct1m)) {
+    driverPct = pct1m
+    driverLabel = '1T'
+  } else if (typeof pct1w === 'number' && Number.isFinite(pct1w)) {
+    driverPct = pct1w
+    driverLabel = '1W'
+  } else if (typeof pct1d === 'number' && Number.isFinite(pct1d)) {
+    driverPct = pct1d
+    driverLabel = '1D'
+  }
+
+  if (driverPct == null) {
+    return { tone: 'neutral', driverPct: null, driverLabel: null }
+  }
+
+  const threshold = driverLabel === '1D' ? 1.5 : 2.0
+  if (Math.abs(driverPct) < threshold) {
+    return { tone: 'neutral', driverPct, driverLabel }
+  }
+
+  if (role === 'beneficiary') {
+    return { tone: driverPct > 0 ? 'positive' : 'negative', driverPct, driverLabel }
+  }
+  // cost_pressure: giá đầu vào giảm là tích cực cho biên LN, tăng là áp lực chi phí
+  return { tone: driverPct < 0 ? 'positive' : 'negative', driverPct, driverLabel }
+}
+
+/**
+ * Tra cứu các mặt hàng hóa tác động trực tiếp đến 1 mã cổ phiếu (đầu ra hưởng lợi & đầu vào chi phí)
+ * dựa trên mapping chuẩn của /hang-hoa kết hợp dữ liệu giá live trong RAM cache (0ms extra I/O).
+ */
+export function getStockCommoditiesExposure(rawTicker: string): StockCommoditiesPayload | null {
+  const ticker = (rawTicker || '').toUpperCase().trim()
+  if (!ticker) return null
+
+  const snap = getCommoditiesSnapshot()
+  const snapById = new Map<string, CommoditySnapshotItem>()
+  const snapBySym = new Map<string, CommoditySnapshotItem>()
+  for (const item of snap.items || []) {
+    if (item.id) snapById.set(item.id, item)
+    if (item.symbol) snapBySym.set(item.symbol.toUpperCase(), item)
+  }
+
+  const matches: StockCommodityExposureItem[] = []
+  const seenIds = new Set<string>()
+
+  for (const def of COMMODITY_DEFINITIONS) {
+    const snapItem = snapById.get(def.id) || snapBySym.get(def.symbol.toUpperCase())
+    const beneficiaries = Array.from(
+      new Set([
+        ...(def.beneficiaryStocks || []).map((s) => s.toUpperCase().trim()),
+        ...(snapItem?.beneficiaryStocks || []).map((s) => s.toUpperCase().trim()),
+      ])
+    ).filter(Boolean)
+    const pressures = Array.from(
+      new Set([
+        ...(def.costPressureStocks || []).map((s) => s.toUpperCase().trim()),
+        ...(snapItem?.costPressureStocks || []).map((s) => s.toUpperCase().trim()),
+      ])
+    ).filter(Boolean)
+
+    const isBeneficiary = beneficiaries.includes(ticker)
+    const isPressure = pressures.includes(ticker)
+    if (!isBeneficiary && !isPressure) continue
+    if (seenIds.has(def.id)) continue
+    seenIds.add(def.id)
+
+    const role: CommodityStockRole = isBeneficiary ? 'beneficiary' : 'cost_pressure'
+    const pct1d = typeof snapItem?.pct1d === 'number' && Number.isFinite(snapItem.pct1d) ? snapItem.pct1d : null
+    const pct1w = typeof snapItem?.pct1w === 'number' && Number.isFinite(snapItem.pct1w) ? snapItem.pct1w : null
+    const pct1m = typeof snapItem?.pct1m === 'number' && Number.isFinite(snapItem.pct1m) ? snapItem.pct1m : null
+    const pctYtd = typeof snapItem?.pctYtd === 'number' && Number.isFinite(snapItem.pctYtd) ? snapItem.pctYtd : null
+    const pct1y = typeof snapItem?.pct1y === 'number' && Number.isFinite(snapItem.pct1y) ? snapItem.pct1y : null
+    const price = typeof snapItem?.price === 'number' && Number.isFinite(snapItem.price) ? snapItem.price : null
+
+    const { tone, driverPct, driverLabel } = evaluateCommodityTone(role, pct1m, pct1w, pct1d)
+    const rawSpark = Array.isArray(snapItem?.sparkline30d) ? snapItem.sparkline30d : []
+    const compactSpark = rawSpark.length > 24 ? rawSpark.slice(rawSpark.length - 24) : rawSpark
+
+    matches.push({
+      id: def.id,
+      symbol: def.symbol,
+      nameVi: def.nameVi,
+      nameEn: def.nameEn,
+      category: def.category,
+      unit: def.unit,
+      exchange: def.exchange,
+      frequency: def.frequency || snapItem?.frequency || 'daily',
+      role,
+      price,
+      pct1d,
+      pct1w,
+      pct1m,
+      pctYtd,
+      pct1y,
+      latestDate: snapItem?.latestDate || null,
+      sparkline30d: compactSpark,
+      beneficiaryStocks: beneficiaries,
+      costPressureStocks: pressures,
+      impactNote: snapItem?.impactNote || def.impactNote,
+      shortTermTone: tone,
+      driverPct,
+      driverLabel,
+    })
+  }
+
+  if (matches.length === 0) return null
+
+  // Ưu tiên mặt hàng có dữ liệu giá thực + xếp Đầu ra (beneficiary) trước, tiếp theo theo độ biến động lớn nhất
+  matches.sort((a, b) => {
+    const aHasPrice = a.price != null ? 1 : 0
+    const bHasPrice = b.price != null ? 1 : 0
+    if (aHasPrice !== bHasPrice) return bHasPrice - aHasPrice
+    if (a.role !== b.role) return a.role === 'beneficiary' ? -1 : 1
+    return Math.abs(b.driverPct ?? 0) - Math.abs(a.driverPct ?? 0)
+  })
+
+  const beneficiaryCount = matches.filter((m) => m.role === 'beneficiary').length
+  const costPressureCount = matches.filter((m) => m.role === 'cost_pressure').length
+
+  let posCount = 0
+  let negCount = 0
+  for (const m of matches) {
+    if (m.shortTermTone === 'positive') posCount++
+    else if (m.shortTermTone === 'negative') negCount++
+  }
+
+  let overallTone: CommodityImpactTone = 'neutral'
+  let overallLabel = 'Biến động ổn định'
+  if (posCount > 0 && negCount === 0) {
+    overallTone = 'positive'
+    overallLabel = 'Thuận lợi biên LN'
+  } else if (negCount > 0 && posCount === 0) {
+    overallTone = 'negative'
+    overallLabel = 'Áp lực biên LN'
+  } else if (posCount > 0 && negCount > 0) {
+    if (posCount > negCount) {
+      overallTone = 'positive'
+      overallLabel = 'Nghiêng tích cực'
+    } else if (negCount > posCount) {
+      overallTone = 'negative'
+      overallLabel = 'Nghiêng áp lực'
+    } else {
+      overallTone = 'neutral'
+      overallLabel = 'Tác động đan xen'
+    }
+  }
+
+  return {
+    ticker,
+    updatedAt: snap.updatedAt || null,
+    beneficiaryCount,
+    costPressureCount,
+    overallTone,
+    overallLabel,
+    items: matches,
   }
 }
 

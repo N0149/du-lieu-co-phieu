@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCompanyFullProfile } from '@/lib/company-profile-service'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export async function GET(
   request: NextRequest,
@@ -15,12 +16,38 @@ export async function GET(
   }
 
   try {
-    const profile = await getCompanyFullProfile(ticker)
+    const [authUser, profile] = await Promise.all([
+      getAuthenticatedUser(request),
+      getCompanyFullProfile(ticker),
+    ])
+
+    // Giữ nguyên cơ cấu cổ đông & công ty con cho tab Tổng quan công khai;
+    // Chỉ giới hạn preview 5 giao dịch nội bộ gần nhất khi khách chưa đăng nhập để đồng bộ AuthGate
+    if (!authUser && profile) {
+      return NextResponse.json(
+        {
+          symbol: ticker,
+          data: {
+            ...profile,
+            insiderTrades: (profile.insiderTrades || []).slice(0, 5),
+          },
+          isLockedPreview: true,
+        },
+        {
+          headers: {
+            'Cache-Control': 'private, no-store',
+            Vary: 'Cookie, Authorization',
+          },
+        }
+      )
+    }
+
     return NextResponse.json(
       { symbol: ticker, data: profile },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+          'Cache-Control': 'private, max-age=120',
+          Vary: 'Cookie, Authorization',
         },
       }
     )

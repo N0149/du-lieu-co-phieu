@@ -2,6 +2,38 @@
   "symbol": "MRF",
   "events": [
     {
+      "date": "2009-04-14",
+      "cashVnd": null,
+      "stockPct": 10.062,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 10.1%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1200,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,200 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 1,300 VND"
+      ]
+    },
+    {
+      "date": "2018-08-17",
+      "cashVnd": 400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2017 - 400 VND"
+      ]
+    },
+    {
       "date": "2019-08-08",
       "cashVnd": 600,
       "stockPct": null,

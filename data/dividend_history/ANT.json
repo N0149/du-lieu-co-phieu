@@ -2,6 +2,30 @@
   "symbol": "ANT",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 1800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 1,800 VND"
+      ]
+    },
+    {
+      "date": "2014-12-31",
+      "cashVnd": 1850,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,850 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1573,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,573 VND"
+      ]
+    },
+    {
       "date": "2017-06-26",
       "cashVnd": 670,
       "stockPct": null,

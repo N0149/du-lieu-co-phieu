@@ -2,6 +2,14 @@
   "symbol": "SGN",
   "events": [
     {
+      "date": "2015-11-27",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2015 - 1,000 VND"
+      ]
+    },
+    {
       "date": "2016-06-13",
       "cashVnd": null,
       "stockPct": 40,
@@ -32,6 +40,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2018-05-17",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2017 - 3,000 VND"
       ]
     },
     {

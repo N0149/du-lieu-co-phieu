@@ -2,6 +2,30 @@
   "symbol": "HRB",
   "events": [
     {
+      "date": "2009-04-29",
+      "cashVnd": null,
+      "stockPct": 5.64,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 5.6%"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 2400,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 2,400 VND"
+      ]
+    },
+    {
       "date": "2018-06-10",
       "cashVnd": 2500,
       "stockPct": null,

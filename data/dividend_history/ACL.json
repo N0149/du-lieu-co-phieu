@@ -2,6 +2,30 @@
   "symbol": "ACL",
   "events": [
     {
+      "date": "2007-12-20",
+      "cashVnd": 3300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2007 - 3,300 VND"
+      ]
+    },
+    {
+      "date": "2008-07-16",
+      "cashVnd": 1500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2008 - 1,500 VND"
+      ]
+    },
+    {
+      "date": "2008-11-05",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2008 - 2,000 VND"
+      ]
+    },
+    {
       "date": "2009-10-12",
       "cashVnd": 1500,
       "stockPct": null,
@@ -23,6 +47,30 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 20%"
+      ]
+    },
+    {
+      "date": "2011-03-02",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2011-10-17",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2011-10-17",
+      "cashVnd": null,
+      "stockPct": 65,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 65.0%"
       ]
     },
     {

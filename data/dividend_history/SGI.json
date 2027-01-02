@@ -2,6 +2,22 @@
   "symbol": "SGI",
   "events": [
     {
+      "date": "2021-01-14",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2020 - 500 VND"
+      ]
+    },
+    {
+      "date": "2021-03-22",
+      "cashVnd": null,
+      "stockPct": 8,
+      "texts": [
+        "Phát hành cổ phiếu - Trả Cổ tức bằng Cổ phiếu tỉ lệ 8.0%"
+      ]
+    },
+    {
       "date": "2023-10-22",
       "cashVnd": 300,
       "stockPct": null,

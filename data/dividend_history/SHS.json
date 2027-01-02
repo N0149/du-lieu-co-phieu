@@ -2,6 +2,14 @@
   "symbol": "SHS",
   "events": [
     {
+      "date": "2009-05-06",
+      "cashVnd": null,
+      "stockPct": 17.4,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 17.4%"
+      ]
+    },
+    {
       "date": "2009-08-20",
       "cashVnd": 680,
       "stockPct": null,
@@ -15,6 +23,14 @@
       "stockPct": null,
       "texts": [
         "Cổ tức bằng Tiền, tỷ lệ 11.2%"
+      ]
+    },
+    {
+      "date": "2011-05-24",
+      "cashVnd": 350,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2010 - 350 VND"
       ]
     },
     {

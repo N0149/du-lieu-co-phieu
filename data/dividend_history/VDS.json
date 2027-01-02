@@ -2,6 +2,14 @@
   "symbol": "VDS",
   "events": [
     {
+      "date": "2010-07-19",
+      "cashVnd": null,
+      "stockPct": 6,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 6.0%"
+      ]
+    },
+    {
       "date": "2017-04-25",
       "cashVnd": 600,
       "stockPct": null,
@@ -15,6 +23,14 @@
       "stockPct": 10,
       "texts": [
         "Cổ tức bằng Cổ phiếu, tỷ lệ 100:10"
+      ]
+    },
+    {
+      "date": "2019-01-16",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2018 - 500 VND"
       ]
     },
     {
@@ -68,6 +84,14 @@
     },
     {
       "date": "2025-06-09",
+      "cashVnd": null,
+      "stockPct": 10,
+      "texts": [
+        "Cổ tức bằng Cổ phiếu, tỷ lệ 10:1"
+      ]
+    },
+    {
+      "date": "2026-10-29",
       "cashVnd": null,
       "stockPct": 10,
       "texts": [

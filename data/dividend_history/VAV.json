@@ -2,6 +2,30 @@
   "symbol": "VAV",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 3,000 VND"
+      ]
+    },
+    {
+      "date": "2016-12-31",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 3,000 VND"
+      ]
+    },
+    {
       "date": "2018-01-11",
       "cashVnd": 3000,
       "stockPct": null,

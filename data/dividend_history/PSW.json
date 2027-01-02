@@ -2,6 +2,22 @@
   "symbol": "PSW",
   "events": [
     {
+      "date": "2014-10-29",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2014 - 700 VND"
+      ]
+    },
+    {
+      "date": "2015-06-17",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2014 - 700 VND"
+      ]
+    },
+    {
       "date": "2015-10-15",
       "cashVnd": 800,
       "stockPct": null,

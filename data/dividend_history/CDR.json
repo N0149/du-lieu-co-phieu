@@ -2,6 +2,30 @@
   "symbol": "CDR",
   "events": [
     {
+      "date": "2014-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2015-12-31",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2017-06-12",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2016 - 800 VND"
+      ]
+    },
+    {
       "date": "2018-07-18",
       "cashVnd": 800,
       "stockPct": null,

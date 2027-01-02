@@ -2,6 +2,30 @@
   "symbol": "HEC",
   "events": [
     {
+      "date": "2013-12-31",
+      "cashVnd": 2000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2013 - 2,000 VND"
+      ]
+    },
+    {
+      "date": "2015-09-01",
+      "cashVnd": 2500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2014 - 2,500 VND"
+      ]
+    },
+    {
+      "date": "2016-07-11",
+      "cashVnd": 3000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2015 - 3,000 VND"
+      ]
+    },
+    {
       "date": "2017-10-08",
       "cashVnd": 2000,
       "stockPct": null,

@@ -2,6 +2,78 @@
   "symbol": "STD",
   "events": [
     {
+      "date": "2017-03-22",
+      "cashVnd": null,
+      "stockPct": 70,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 70.0%"
+      ]
+    },
+    {
+      "date": "2020-01-13",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2019 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2020-07-09",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2019 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2021-02-19",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2020 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2022-05-18",
+      "cashVnd": 1000,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Cả năm 2021 - 1,000 VND"
+      ]
+    },
+    {
+      "date": "2022-11-15",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2022 - 500 VND"
+      ]
+    },
+    {
+      "date": "2023-05-29",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2022 - 500 VND"
+      ]
+    },
+    {
+      "date": "2024-01-10",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2023 - 500 VND"
+      ]
+    },
+    {
+      "date": "2024-01-10",
+      "cashVnd": 500,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2023 - 500 VND"
+      ]
+    },
+    {
       "date": "2026-06-16",
       "cashVnd": 500,
       "stockPct": null,

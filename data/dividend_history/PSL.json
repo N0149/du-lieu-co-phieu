@@ -2,6 +2,54 @@
   "symbol": "PSL",
   "events": [
     {
+      "date": "2009-04-15",
+      "cashVnd": null,
+      "stockPct": 50,
+      "texts": [
+        "Phát hành cổ phiếu - Cổ phiếu thưởng tỉ lệ 50.0%"
+      ]
+    },
+    {
+      "date": "2010-08-18",
+      "cashVnd": 800,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2010 - 800 VND"
+      ]
+    },
+    {
+      "date": "2011-04-26",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2010 - 700 VND"
+      ]
+    },
+    {
+      "date": "2011-08-08",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2011 - 700 VND"
+      ]
+    },
+    {
+      "date": "2012-05-10",
+      "cashVnd": 1300,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 2 2011 - 1,300 VND"
+      ]
+    },
+    {
+      "date": "2012-08-14",
+      "cashVnd": 700,
+      "stockPct": null,
+      "texts": [
+        "Trả cổ tức bằng tiền mặt - Đợt 1 2012 - 700 VND"
+      ]
+    },
+    {
       "date": "2013-05-20",
       "cashVnd": 800,
       "stockPct": null,
