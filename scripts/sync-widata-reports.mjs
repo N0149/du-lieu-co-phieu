@@ -20,6 +20,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { DatabaseSync } from 'node:sqlite';
+import { normalizeSource, normalizeSector } from './export-report-snapshots.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -188,7 +189,7 @@ async function syncCompanyReports(db, maxPages = 3) {
         const { date, displayDate } = formatDate(item.ngay_congbo || item.ngaykn);
         const title = (item.tenbaocao || '').trim();
         const slug = `${toSlug(symbol)}-${toSlug(title)}-${customId}`;
-        const source = (item.nguon || 'WiData').trim();
+        const source = normalizeSource(item.nguon || 'WiData');
         const recommendation = item.khuyennghi && item.khuyennghi !== 'KHÁC' ? item.khuyennghi : null;
         const targetPrice = item.giamuctieu_dieuchinh || item.giamuctieu || null;
         const downloadUrl = item.url || '';
@@ -284,11 +285,11 @@ async function syncIndustryReports(indDb, maxPages = 3) {
       let pageNew = 0;
       for (const item of list) {
         const customId = `wd_ind_${item.id}`;
-        const sectorName = item.rsnganh || item.nganhcap4_vi || 'Ngành chung';
+        const sectorName = normalizeSector(item.rsnganh || item.nganhcap4_vi || 'Chưa phân loại');
         const { date, displayDate } = formatDate(item.ngay_congbo || item.ngaykn);
         const title = (item.tenbaocao || '').trim();
         const slug = `${toSlug(sectorName)}-${toSlug(title)}-${customId}`;
-        const source = (item.nguon || 'WiData').trim();
+        const source = normalizeSource(item.nguon || 'WiData');
         const downloadUrl = item.url || '';
         const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
 
@@ -400,7 +401,7 @@ async function syncOtherReports(categoryKey, filename, label) {
         existing.unshift({
           id: item.id,
           title: item.tenbaocao,
-          source: item.nguon,
+          source: normalizeSource(item.nguon),
           date: item.ngay_congbo,
           url: item.url,
           category: label,

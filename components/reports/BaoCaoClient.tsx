@@ -450,11 +450,11 @@ function ReportsPageInner({
     }
   }, []);
 
-  // Làm sạch đuôi .docx cho mọi người dùng và ẩn số điểm định giá đối với thành viên chưa nâng VIP
+  // Làm sạch đuôi file cho mọi người dùng và ẩn số điểm định giá (không bắt nhầm năm 202x) đối với thành viên chưa nâng VIP
   const sanitizeReportTitle = (title: string) => {
-    const clean = title.replace(/\.docx$/i, "").trim();
+    const clean = title.replace(/\.(docx|xlsx|xls|pdf)$/i, "").trim();
     if (isVip) return clean;
-    return clean.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, "· 🔒 ??? Điểm");
+    return clean.replace(/(?:điểm\s*)?[-–:]\s*(?!20\d{2}\b)(\d{2,3}(?:\.\d+)?)(?!\d)(?:\s*điểm)?/gi, "· 🔒 ??? Điểm");
   };
 
   const [reports, setReports] = useState<Report[]>([]);
@@ -741,6 +741,7 @@ function ReportsPageInner({
         <AuthGate
           variant="blur"
           blurHeight={320}
+          skipServerRefresh
           preview={<ReportsGuestPreview stats={stats} />}
           title="Đăng nhập để xem Kho Báo Cáo Phân Tích Toàn Diện"
           subtitle={`Tạo tài khoản miễn phí trong 3 giây bằng Google để tra cứu ${totalAllLabel} báo cáo phân tích doanh nghiệp, báo cáo ngành và vĩ mô từ các CTCK hàng đầu.`}

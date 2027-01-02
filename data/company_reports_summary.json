@@ -1,6 +1,8 @@
 {
-  "totalReports": 5761,
+  "totalReports": 5070,
   "totalSymbols": 266,
+  "totalStocksWithReports": 266,
   "latestDate": "2026-12-31",
-  "updatedAt": "2027-01-01T10:23:46.656Z"
+  "latestReportDate": "2026-12-31",
+  "updatedAt": "2027-01-02T01:22:26.245Z"
 }

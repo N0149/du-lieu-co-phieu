@@ -5,6 +5,12 @@ export interface FundHolding {
   name: string
   industry: string
   weight: number // % tỷ trọng danh mục
+  assetType?: 'stock' | 'bond'
+}
+
+export interface FundIndustryWeight {
+  industry: string
+  weight: number // % tỷ trọng ngành
 }
 
 export interface Fund {
@@ -15,15 +21,28 @@ export interface Fund {
   issuer: string // Dragon Capital, VinaCapital, VCBF, SSIAM,...
   issuerFullName?: string
   nav: number // Giá NAV gần nhất (VND)
-  navDate: string // Ngày cập nhật NAV (dd/MM/yyyy)
+  navDate: string // Ngày định giá NAV thực tế (dd/MM/yyyy)
+  holdingsReportDate?: string // Ngày cập nhật báo cáo danh mục (dd/MM/yyyy)
   ytdReturn: number | null // % Lợi nhuận từ đầu năm (YTD)
+  return1M?: number | null // % Lợi nhuận 1 tháng
+  return3M?: number | null // % Lợi nhuận 3 tháng
+  return6M?: number | null // % Lợi nhuận 6 tháng
   return1Y: number | null // % Lợi nhuận 1 năm
   return3Y: number | null // % Lợi nhuận 3 năm
+  return5Y?: number | null // % Lợi nhuận 5 năm
+  cagr3Y?: number | null // % Lợi nhuận kép bình quân/năm (36 tháng)
   returnInception?: number | null // % Lợi nhuận từ khi thành lập
   aumBillionVnd?: number // Quy mô tài sản (tỷ VNĐ)
+  stockPercent?: number | null // % Tỷ trọng cổ phiếu
+  bondPercent?: number | null // % Tỷ trọng trái phiếu
+  cashPercent?: number | null // % Tỷ trọng tiền mặt & tương đương tiền
+  otherPercent?: number | null // % Tỷ trọng tài sản khác
+  riskLevel?: string // Cao / Trung bình / Thấp
+  buyMinVnd?: number // Số tiền đầu tư tối thiểu (VNĐ)
   managementFee?: number // % Phí quản lý hàng năm
   inceptionDate?: string
   holdings: FundHolding[]
+  industries?: FundIndustryWeight[]
   description: string
   fmarketId?: number
 }

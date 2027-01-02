@@ -17,16 +17,18 @@ function safeSecretEqual(candidate: string, expected: string): boolean {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+const VIP_SCORE_MASK_REGEX = /(?:điểm\s*)?[-–:]\s*(?!20\d{2}\b)(\d{2,3}(?:\.\d+)?)(?!\d)(?:\s*điểm)?/gi;
+
 function sanitizeReportsForViewer(items: any[], isVip: boolean): any[] {
   if (!Array.isArray(items)) return [];
   return items.map((r) => {
-    const cleanTitle = String(r?.title || "").replace(/\.docx$/i, "").trim();
+    const cleanTitle = String(r?.title || "").replace(/\.(docx|xlsx|xls|pdf)$/i, "").trim();
     if (isVip) {
       return { ...r, title: cleanTitle };
     }
     return {
       ...r,
-      title: cleanTitle.replace(/(?:điểm\s*)?[-–:]\s*(\d{2,3}(?:\.\d+)?)/gi, "· 🔒 ??? Điểm"),
+      title: cleanTitle.replace(VIP_SCORE_MASK_REGEX, "· 🔒 ??? Điểm"),
       targetPrice: null,
       currentPrice: null,
       recommendation: null,
@@ -114,8 +116,10 @@ type ParsedReport =
 // Trả về null với file rác/tạm (đang soạn "...", không xác định được mã).
 function parseReportName(name: string): ParsedReport | null {
   let raw = name.trim();
-  // Loại file tạm/đang soạn hoặc tên quá ngắn
+  // Loại file tạm/đang soạn, kịch bản video hoặc bảng tổng hợp danh mục không phải báo cáo mã CP
   if (!raw || raw.includes("...") || raw.length < 3) return null;
+  if (/kịch\s*bản\s*video/i.test(raw)) return null;
+  if (/tổng\s*hợp\s*danh\s*mục\s*cổ\s*phiếu/i.test(raw)) return null;
 
   // Định dạng chuẩn: "[MÃ_CK] Tiêu đề bài viết" (hỗ trợ tiền tố VIMO_/HANGHOA_)
   const bracket = raw.match(/^\s*\[([A-Za-z0-9_]{1,16})\]\s*(.+)$/);

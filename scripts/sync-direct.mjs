@@ -41,6 +41,9 @@ const DEFAULT_CATEGORY = 'Phân Tích';
 function parseReportName(name) {
   let raw = name.trim();
   if (!raw || raw.includes('...') || raw.length < 3) return null;
+  // Bỏ qua kịch bản video / file tổng hợp danh mục CTCK không phải báo cáo mã cổ phiếu
+  if (/kịch\s*bản\s*video/i.test(raw)) return null;
+  if (/tổng\s*hợp\s*danh\s*mục\s*cổ\s*phiếu/i.test(raw)) return null;
 
   const bracket = raw.match(/^\s*\[([A-Za-z0-9_]{1,16})\]\s*(.+)$/);
   if (bracket) {

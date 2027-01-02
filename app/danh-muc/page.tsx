@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import type { Metadata } from 'next'
 import { Star } from 'lucide-react'
@@ -5,14 +6,24 @@ import { SiteHeader } from '@/components/site-header'
 import { WatchlistManager } from '@/components/watchlist/WatchlistManager'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { getAllStocks } from '@/lib/longlivestock'
+import { getLocalSsiQuote } from '@/lib/ssi-market-sync'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
-import { stocks, upside, marginOfSafety } from '@/lib/data'
 import { getUserWatchlist } from '@/lib/watchlist-service'
+import { getAuthenticatedUser } from '@/lib/auth-user-helper'
+import { isVipUser } from '@/lib/admin-auth'
+import { getReadOnlyDb } from '@/lib/sqlite-cache'
+import {
+  computeAnalystConsensus,
+  deduplicateCompanyReports,
+  type CompanyReportItem,
+} from '@/lib/company-reports-service'
 
 const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data')
 const PRICE_CHANGES_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'stock_price_changes.json')
 const EXCHANGES_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'stock_exchanges.json')
 const AGM_KTPL_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'agm_ktpl_snapshot.json')
+const COMPANY_DB_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'company_reports.db')
+const COMPANY_SNAPSHOT_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, 'company_reports_snapshot.json')
 
 export const dynamic = 'force-dynamic'
 
@@ -23,6 +34,84 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/danh-muc',
   },
+}
+
+// Cache nhẹ giá mục tiêu đồng thuận CTCK theo từng mã (tự làm mới khi file DB/snapshot thay đổi)
+let consensusTargetCache: {
+  mtimeMs: number
+  checkedAt: number
+  map: Record<string, { targetPriceVnd: number; sources: number; dominantLabel: string | null }>
+} | null = null
+
+function getConsensusTargetMap(): Record<
+  string,
+  { targetPriceVnd: number; sources: number; dominantLabel: string | null }
+> {
+  const now = Date.now()
+  if (consensusTargetCache && now - consensusTargetCache.checkedAt < 30_000) {
+    return consensusTargetCache.map
+  }
+
+  let mtimeMs = 0
+  try {
+    if (fs.existsSync(/*turbopackIgnore: true*/ COMPANY_DB_PATH)) {
+      mtimeMs = fs.statSync(/*turbopackIgnore: true*/ COMPANY_DB_PATH).mtimeMs
+    } else if (fs.existsSync(/*turbopackIgnore: true*/ COMPANY_SNAPSHOT_PATH)) {
+      mtimeMs = fs.statSync(/*turbopackIgnore: true*/ COMPANY_SNAPSHOT_PATH).mtimeMs
+    }
+  } catch {}
+
+  if (consensusTargetCache && consensusTargetCache.mtimeMs === mtimeMs && mtimeMs > 0) {
+    consensusTargetCache.checkedAt = now
+    return consensusTargetCache.map
+  }
+
+  let rows: CompanyReportItem[] = []
+  const db = getReadOnlyDb(COMPANY_DB_PATH)
+  if (db) {
+    try {
+      rows = db
+        .prepare(
+          `SELECT id, symbol, title, slug, source, date, display_date as displayDate,
+                  recommendation, target_price as targetPrice, page_count as pageCount,
+                  description, download_url as downloadUrl, thumbnail_url as thumbnailUrl
+           FROM company_reports
+           WHERE target_price IS NOT NULL AND target_price > 0
+           ORDER BY date DESC, id DESC`
+        )
+        .all() as unknown as CompanyReportItem[]
+    } catch {}
+  }
+  if (rows.length === 0) {
+    rows = readLiveJsonFile<CompanyReportItem[]>(COMPANY_SNAPSHOT_PATH, [], 60_000).filter(
+      (r) => r.targetPrice != null && r.targetPrice > 0
+    )
+  }
+
+  const bySymbol = new Map<string, CompanyReportItem[]>()
+  for (const r of rows) {
+    const sym = (r.symbol || '').toUpperCase().trim()
+    if (!sym) continue
+    const list = bySymbol.get(sym)
+    if (list) list.push(r)
+    else bySymbol.set(sym, [r])
+  }
+
+  const map: Record<string, { targetPriceVnd: number; sources: number; dominantLabel: string | null }> = {}
+  for (const [sym, items] of bySymbol.entries()) {
+    const deduped = deduplicateCompanyReports(items)
+    const consensus = computeAnalystConsensus(deduped)
+    if (consensus?.avgTargetPrice && consensus.avgTargetPrice > 0) {
+      map[sym] = {
+        targetPriceVnd: consensus.avgTargetPrice,
+        sources: consensus.targetPriceCount,
+        dominantLabel: consensus.dominantLabel,
+      }
+    }
+  }
+
+  consensusTargetCache = { mtimeMs, checkedAt: now, map }
+  return map
 }
 
 function WatchlistGuestPreview() {
@@ -65,20 +154,27 @@ function WatchlistGuestPreview() {
 }
 
 export default async function WatchlistPage() {
-  // 1. Tải trước Watchlist từ Server (SSR qua RAM auth cache ~1ms)
-  const serverWatchlist = await getUserWatchlist()
+  // 1. Tải trước Watchlist & quyền VIP từ Server (SSR qua RAM auth cache ~1ms)
+  const [serverWatchlist, authUser] = await Promise.all([
+    getUserWatchlist(),
+    getAuthenticatedUser(),
+  ])
   const isAuthenticated = serverWatchlist.isAuthenticated
+  const isVip = Boolean(authUser?.isVip) || isVipUser(authUser)
 
-  // Guest chưa đăng nhập: không nhúng 1.560 mã & curatedStocks RNAV xuống HTML (giảm ~95% payload & bảo mật dữ liệu)
+  // Guest chưa đăng nhập: không nhúng 1.560+ mã xuống HTML (giảm ~95% payload & bảo mật dữ liệu)
   let allManifestStocks: {
     t: string
     n: string
     e: string
     px: number | null
+    d1: number | null
+    val: number | null
     cap: number | null
     pe: number | null
     peAdj: number | null
     ktpl: number | null
+    hasKtpl: boolean
     pb: number | null
     roe: number | null
     dy: number | null
@@ -89,9 +185,9 @@ export default async function WatchlistPage() {
     y1: number | null
     ytd: number | null
   }[] = []
-  const curatedStocks: Record<
+  const consensusStocks: Record<
     string,
-    { rnav: number; upside: number; mos: number; status: string; updated: boolean }
+    { targetPriceVnd: number; upside: number; sources: number; dominantLabel: string | null }
   > = {}
 
   if (isAuthenticated) {
@@ -99,24 +195,53 @@ export default async function WatchlistPage() {
     const priceChangesMap = readLiveJsonFile<Record<string, any>>(PRICE_CHANGES_PATH, {}, 30_000)
     const exchangeMap = readLiveJsonFile<Record<string, string>>(EXCHANGES_PATH, {}, 60_000)
     const ktplMap = readLiveJsonFile<Record<string, { ktplRate?: number }>>(AGM_KTPL_PATH, {}, 60_000)
+    const targetMap = getConsensusTargetMap()
 
     allManifestStocks = allStocks.map((s) => {
       const pc = priceChangesMap[s.t]
+      const ssi = getLocalSsiQuote(s.t)
+      const effectivePxK = ssi?.priceK && ssi.priceK > 0 ? ssi.priceK : s.px
+      const d1 =
+        ssi?.changePercent != null && Number.isFinite(ssi.changePercent) ? ssi.changePercent : null
+      const val =
+        ssi?.accumulatedVal != null && Number.isFinite(ssi.accumulatedVal) ? ssi.accumulatedVal : null
+
       const ktplRaw = ktplMap[s.t]?.ktplRate
-      const ktpl = typeof ktplRaw === 'number' && Number.isFinite(ktplRaw) ? ktplRaw : null
+      const hasKtpl = typeof ktplRaw === 'number' && Number.isFinite(ktplRaw) && ktplRaw > 0
+      const ktpl = isVip && typeof ktplRaw === 'number' && Number.isFinite(ktplRaw) ? ktplRaw : null
       const peAdj =
-        s.pe != null && s.pe > 0 && ktpl != null && ktpl > 0 && ktpl < 100
+        isVip && s.pe != null && s.pe > 0 && ktpl != null && ktpl > 0 && ktpl < 100
           ? Math.round((s.pe / (1 - ktpl / 100)) * 10) / 10
-          : s.pe ?? null
+          : isVip
+            ? s.pe ?? null
+            : null
+
+      const targetInfo = targetMap[s.t.toUpperCase()]
+      if (targetInfo && effectivePxK != null && effectivePxK > 0) {
+        const currentVnd = effectivePxK * 1000
+        const upsidePct = ((targetInfo.targetPriceVnd - currentVnd) / currentVnd) * 100
+        if (Number.isFinite(upsidePct) && Math.abs(upsidePct) <= 500) {
+          consensusStocks[s.t.toUpperCase()] = {
+            targetPriceVnd: targetInfo.targetPriceVnd,
+            upside: Math.round(upsidePct * 10) / 10,
+            sources: targetInfo.sources,
+            dominantLabel: targetInfo.dominantLabel,
+          }
+        }
+      }
+
       return {
         t: s.t,
         n: s.n,
-        e: s.e || exchangeMap[s.t] || 'HOSE',
-        px: s.px,
+        e: s.e || exchangeMap[s.t] || 'UPCOM',
+        px: effectivePxK,
+        d1,
+        val,
         cap: s.cap ?? null,
         pe: s.pe,
         peAdj,
         ktpl,
+        hasKtpl,
         pb: s.pb,
         roe: s.roe,
         dy: s.dy ?? null,
@@ -128,16 +253,6 @@ export default async function WatchlistPage() {
         ytd: pc?.changeYtd ?? null,
       }
     })
-
-    for (const s of stocks) {
-      curatedStocks[s.ticker] = {
-        rnav: s.rnav,
-        upside: upside(s),
-        mos: marginOfSafety(s),
-        status: s.status,
-        updated: s.updated,
-      }
-    }
   }
 
   const initialTickers = serverWatchlist.items.map((it) => it.ticker)
@@ -157,7 +272,7 @@ export default async function WatchlistPage() {
             Danh Mục Theo Dõi Cá Nhân
           </h1>
           <p className="mt-1.5 max-w-2xl text-xs sm:text-sm text-[#9EACB9] leading-relaxed">
-            Thêm, theo dõi và quản lý các cổ phiếu bạn quan tâm với dữ liệu định giá, thị giá và chỉ số tài chính cập nhật tự động.
+            Trung tâm theo dõi cổ phiếu cá nhân: quản lý nhiều danh mục con, đặt giá mục tiêu vùng mua, ghi chú luận điểm, theo dõi tin tức CBTT &amp; báo cáo CTCK mới nhất.
           </p>
         </div>
 
@@ -169,17 +284,20 @@ export default async function WatchlistPage() {
           title="Đăng nhập để xem & quản lý Danh Mục Theo Dõi"
           subtitle="Tạo tài khoản miễn phí chỉ mất 3 giây bằng Google để lưu trữ danh mục cổ phiếu yêu thích và đồng bộ dữ liệu thời gian thực trên mọi thiết bị."
           features={[
-            'Tự tạo và quản lý không giới hạn danh mục cổ phiếu cá nhân',
-            'Đồng bộ dữ liệu thời gian thực giữa máy tính & điện thoại',
-            'Theo dõi chỉ số định giá P/E, P/B, ROE & biên an toàn tức thì',
+            'Tạo nhiều danh mục theo dõi, đặt giá mục tiêu vùng mua & ghi chú đầu tư',
+            'Cập nhật tự động Công bố thông tin, Tin tức & Báo cáo CTCK cho đúng mã bạn theo dõi',
+            'Theo dõi P/E, P/B, ROE, % biến động & Upside đồng thuận CTCK tức thì',
           ]}
           ctaText="Đăng nhập tài khoản miễn phí"
         >
           <WatchlistManager
             allManifestStocks={allManifestStocks}
-            curatedStocks={curatedStocks}
+            consensusStocks={consensusStocks}
+            initialWatchlists={serverWatchlist.watchlists}
+            initialItems={serverWatchlist.items}
             initialTickers={initialTickers}
             initialUser={initialUser}
+            initialIsVip={isVip}
           />
         </AuthGate>
       </main>

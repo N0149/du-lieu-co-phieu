@@ -14,6 +14,7 @@ import { sanitizeHtml } from '@/lib/sanitize-html'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
 import {
   getNghienCuuAiReportBySlugAsync,
+  getNghienCuuAiReportsForTicker,
   sanitizeReportTitleForPublic,
   sanitizeReportSummaryForPublic,
 } from '@/lib/nghien-cuu-ai-service'
@@ -59,11 +60,15 @@ export async function generateMetadata({
 
 export default async function ReportDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  searchParams?: Promise<{ view?: string }>
 }) {
   const resolvedParams = await params
+  const resolvedSearch = searchParams ? await searchParams : {}
   const docId = resolvedParams.slug
+  const forceDriveView = resolvedSearch?.view === 'drive'
 
   // Kiểm tra quyền truy cập phía Server (nhận biết session đăng nhập tức thì qua RAM cache)
   const authUser = await getAuthenticatedUser()
@@ -75,7 +80,15 @@ export default async function ReportDetailPage({
     (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
   )
   const localSlug = matchedSnapshot?.localSlug || docId
-  const localReport = await getNghienCuuAiReportBySlugAsync(localSlug)
+  let localReport = forceDriveView ? null : await getNghienCuuAiReportBySlugAsync(localSlug)
+
+  // Fallback thông minh: nếu snapshot Drive chưa gắn localSlug nhưng mã CP đã có bài Markdown nghiên cứu AI nội bộ -> ưu tiên mở bản Markdown gốc nhanh & đẹp (vẫn có nút chuyển sang bản Drive gốc)
+  if (!localReport && !forceDriveView && matchedSnapshot?.ticker) {
+    const tickerAiReports = getNghienCuuAiReportsForTicker(matchedSnapshot.ticker)
+    if (tickerAiReports.length > 0) {
+      localReport = await getNghienCuuAiReportBySlugAsync(tickerAiReports[0].slug)
+    }
+  }
 
   // Chống cào hàng loạt cho tài khoản VIP (đồng bộ giới hạn 80 mã/24h với /nghien-cuu-ai/[slug])
   let quotaBlocked: { maxTickers: number } | null = null
@@ -117,15 +130,35 @@ export default async function ReportDetailPage({
             <span>Quay lại danh sách báo cáo</span>
           </Link>
 
-          {localReport && (
-            <Link
-              href={`/nghien-cuu-ai/${encodeURIComponent(localReport.slug)}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg"
-            >
-              <BookOpen className="size-3.5" />
-              <span>Xem bảng điểm động 3 động cơ</span>
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {localReport && matchedSnapshot?.driveDocId && (
+              <Link
+                href={`/bao-cao/${encodeURIComponent(docId)}?view=drive`}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg"
+              >
+                <ExternalLink className="size-3.5" />
+                <span>Xem tài liệu gốc (Drive)</span>
+              </Link>
+            )}
+            {forceDriveView && matchedSnapshot?.ticker && (
+              <Link
+                href={`/bao-cao/${encodeURIComponent(docId)}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg"
+              >
+                <BookOpen className="size-3.5" />
+                <span>Đọc bản Markdown nội bộ</span>
+              </Link>
+            )}
+            {localReport && (
+              <Link
+                href={`/nghien-cuu-ai/${encodeURIComponent(localReport.slug)}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg"
+              >
+                <BookOpen className="size-3.5" />
+                <span>Xem bảng điểm động 3 động cơ</span>
+              </Link>
+            )}
+          </div>
         </div>
 
         {quotaBlocked ? (

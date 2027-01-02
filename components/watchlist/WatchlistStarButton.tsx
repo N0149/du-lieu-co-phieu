@@ -8,6 +8,61 @@ import { addTickerToWatchlist, removeTickerFromWatchlist } from '@/lib/watchlist
 import { AuthModal } from '@/components/auth/AuthModal'
 import { cn } from '@/lib/utils'
 
+type WatchlistSnapshot = {
+  user: any
+  tickers: Set<string>
+  fetchedAt: number
+}
+
+const SHARED_CACHE_TTL_MS = 30_000
+let sharedWatchlistCache: WatchlistSnapshot | null = null
+let sharedInFlight: Promise<WatchlistSnapshot> | null = null
+
+async function loadSharedWatchlist(forceRefresh = false): Promise<WatchlistSnapshot> {
+  const now = Date.now()
+  if (!forceRefresh && sharedWatchlistCache && now - sharedWatchlistCache.fetchedAt < SHARED_CACHE_TTL_MS) {
+    return sharedWatchlistCache
+  }
+  if (!forceRefresh && sharedInFlight) {
+    return sharedInFlight
+  }
+
+  sharedInFlight = (async () => {
+    const supabase = createClient()
+    if (!supabase) {
+      const snap: WatchlistSnapshot = { user: null, tickers: new Set(), fetchedAt: Date.now() }
+      sharedWatchlistCache = snap
+      return snap
+    }
+
+    const { data: { session } } = await supabase.auth.getSession()
+    const currentUser = session?.user ?? null
+    if (!currentUser) {
+      const snap: WatchlistSnapshot = { user: null, tickers: new Set(), fetchedAt: Date.now() }
+      sharedWatchlistCache = snap
+      return snap
+    }
+
+    const { data } = await supabase
+      .from('watchlist_items')
+      .select('ticker')
+      .eq('user_id', currentUser.id)
+
+    const set = new Set<string>(
+      (data || []).map((row: any) => String(row.ticker || '').toUpperCase().trim()).filter(Boolean)
+    )
+    const snap: WatchlistSnapshot = { user: currentUser, tickers: set, fetchedAt: Date.now() }
+    sharedWatchlistCache = snap
+    return snap
+  })()
+
+  try {
+    return await sharedInFlight
+  } finally {
+    sharedInFlight = null
+  }
+}
+
 type WatchlistStarButtonProps = {
   ticker: string
   className?: string
@@ -29,52 +84,27 @@ export function WatchlistStarButton({
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
 
-  // Kiểm tra trạng thái watchlist ban đầu
+  // Kiểm tra trạng thái watchlist qua bộ nhớ đệm dùng chung (tránh N+1 query khi có nhiều nút trên 1 trang)
   useEffect(() => {
     let cancelled = false
 
-    async function checkStatus() {
-      const supabase = createClient()
-      if (!supabase) {
-        // Fallback sang guest mode nếu chưa cấu hình
-        if (!cancelled) {
-          setIsWatched(isGuestTicker(cleanTicker))
-          setLoading(false)
-        }
-        return
-      }
-
-      const { data: { user: currentUser } } = await supabase.auth.getUser()
+    async function checkStatus(forceRefresh = false) {
+      const snap = await loadSharedWatchlist(forceRefresh)
       if (cancelled) return
-      setUser(currentUser)
-
-      if (currentUser) {
-        // Đã đăng nhập -> Truy vấn trạng thái từ Supabase
-        const { data } = await supabase
-          .from('watchlist_items')
-          .select('id')
-          .eq('user_id', currentUser.id)
-          .eq('ticker', cleanTicker)
-          .maybeSingle()
-
-        if (!cancelled) {
-          setIsWatched(Boolean(data))
-          setLoading(false)
-        }
+      setUser(snap.user)
+      if (snap.user) {
+        setIsWatched(snap.tickers.has(cleanTicker))
       } else {
-        // Chưa đăng nhập -> Lấy từ guest localStorage
-        if (!cancelled) {
-          setIsWatched(isGuestTicker(cleanTicker))
-          setLoading(false)
-        }
+        setIsWatched(isGuestTicker(cleanTicker))
       }
+      setLoading(false)
     }
 
-    checkStatus()
+    checkStatus(false)
 
-    // Lắng nghe sự kiện đồng bộ giữa các component
     const handleUpdate = () => {
-      checkStatus()
+      sharedWatchlistCache = null
+      checkStatus(true)
     }
     window.addEventListener('watchlist-updated', handleUpdate)
 
@@ -106,6 +136,7 @@ export function WatchlistStarButton({
             showToast('Lỗi: ' + (res.error || 'Không thể lưu'))
             return
           }
+          sharedWatchlistCache?.tickers.add(cleanTicker)
           showToast(`Đã thêm ${cleanTicker} vào danh mục theo dõi`)
         } else {
           const res = await removeTickerFromWatchlist(cleanTicker)
@@ -114,6 +145,7 @@ export function WatchlistStarButton({
             showToast('Lỗi: ' + (res.error || 'Không thể xóa'))
             return
           }
+          sharedWatchlistCache?.tickers.delete(cleanTicker)
           showToast(`Đã bỏ theo dõi ${cleanTicker}`)
         }
         window.dispatchEvent(new Event('watchlist-updated'))

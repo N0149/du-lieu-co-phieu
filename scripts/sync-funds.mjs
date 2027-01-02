@@ -19,7 +19,25 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_DIR = path.resolve(ROOT_DIR, 'data');
 const SNAPSHOT_PATH = path.join(DATA_DIR, 'funds_snapshot.json');
+const MANIFEST_PATH = path.join(DATA_DIR, 'longlive_manifest.json');
 const FUNDS_DATA_TS_PATH = path.join(ROOT_DIR, 'lib', 'funds-data.ts');
+
+const VN_DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+function formatVnDate(d) {
+  if (Number.isNaN(d.getTime())) return '';
+  return VN_DATE_FORMATTER.format(d);
+}
+
+function getVnYear(d) {
+  const parts = VN_DATE_FORMATTER.format(d).split('/');
+  return Number(parts[2]) || d.getUTCFullYear();
+}
 
 const STOCK_NAMES = {
   VIC: 'Tập đoàn Vingroup',
@@ -104,30 +122,72 @@ const STOCK_NAMES = {
   NTP: 'Nhựa Tiền Phong',
 };
 
+function buildStockNameMap() {
+  const map = {};
+  try {
+    if (fs.existsSync(MANIFEST_PATH)) {
+      const raw = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
+      if (Array.isArray(raw?.items)) {
+        for (const item of raw.items) {
+          const sym = typeof item?.t === 'string' ? item.t.trim().toUpperCase() : '';
+          const name = typeof item?.n === 'string' ? item.n.trim() : '';
+          if (sym && name) map[sym] = name;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('⚠️ Không đọc được longlive_manifest.json, dùng fallback STOCK_NAMES:', e.message);
+  }
+  return { ...map, ...STOCK_NAMES };
+}
+
 export async function fetchAndSyncFunds() {
   console.log('⏳ [Fmarket] Đang kết nối API lấy danh sách quỹ mở...');
-  
-  const res = await fetch('https://api.fmarket.vn/res/products/filter', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-    },
-    body: JSON.stringify({
-      types: ['NEW_FUND', 'TRADING_FUND'],
-      pageSize: 100,
-    }),
-  });
 
-  if (!res.ok) {
-    throw new Error(`Fmarket HTTP Error ${res.status}: ${res.statusText}`);
+  const headers = {
+    'Content-Type': 'application/json',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+  };
+
+  const rawRows = [];
+  const pageSize = 100;
+  for (let page = 1; page <= 10; page++) {
+    const res = await fetch('https://api.fmarket.vn/res/products/filter', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        types: ['NEW_FUND', 'TRADING_FUND'],
+        page,
+        pageSize,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Fmarket HTTP Error ${res.status}: ${res.statusText}`);
+    }
+
+    const json = await res.json();
+    const pageRows = json?.data?.rows;
+    if (!Array.isArray(pageRows) || pageRows.length === 0) break;
+    rawRows.push(...pageRows);
+
+    const total = Number(json?.data?.total) || 0;
+    if (rawRows.length >= total || pageRows.length < pageSize) break;
   }
 
-  const json = await res.json();
-  const rows = json?.data?.rows;
-  if (!Array.isArray(rows) || rows.length === 0) {
+  if (rawRows.length === 0) {
     throw new Error('Fmarket returned empty fund rows');
   }
+
+  // Chống trùng lặp nếu phân trang chồng lấp
+  const uniqueRowsMap = new Map();
+  for (const r of rawRows) {
+    if (r?.id != null && !uniqueRowsMap.has(r.id)) {
+      uniqueRowsMap.set(r.id, r);
+    }
+  }
+  const rows = Array.from(uniqueRowsMap.values());
 
   console.log(`✅ [Fmarket] Đã tải danh sách ${rows.length} quỹ. Đang lấy danh mục chi tiết từng quỹ...`);
 
@@ -140,10 +200,8 @@ export async function fetchAndSyncFunds() {
       chunk.map(async (f) => {
         try {
           const detailRes = await fetch(`https://api.fmarket.vn/res/products/${f.id}`, {
-            headers: {
-              'Content-Type': 'application/json',
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            },
+            headers,
+            signal: AbortSignal.timeout(10_000),
           });
           if (detailRes.ok) {
             const d = await detailRes.json();
@@ -162,8 +220,13 @@ export async function fetchAndSyncFunds() {
   }
   console.log('\n✅ [Fmarket] Tải xong toàn bộ chi tiết danh mục!');
 
+  const stockNameMap = buildStockNameMap();
   const stockCounts = {};
   const industryStats = {};
+
+  const now = new Date();
+  const formattedDate = formatVnDate(now);
+  const currentVnYear = getVnYear(now);
 
   const funds = rows.map((r) => {
     const det = details[r.id];
@@ -174,27 +237,39 @@ export async function fetchAndSyncFunds() {
     else if (typeCode === 'BALANCED') cat = 'balanced';
 
     const stockHoldings = (det?.productTopHoldingList || [])
-      .filter((h) => Boolean(h.stockCode))
-      .map((h) => ({
-        symbol: h.stockCode,
-        name: STOCK_NAMES[h.stockCode] || h.stockCode,
-        industry: h.industry || 'Khác',
-        weight: Number((h.netAssetPercent || 0).toFixed(2)),
-      }));
+      .filter((h) => Boolean(h?.stockCode))
+      .map((h) => {
+        const sym = String(h.stockCode).trim().toUpperCase();
+        return {
+          symbol: sym,
+          name: stockNameMap[sym] || sym,
+          industry: (h.industry || 'Khác').trim(),
+          weight: Number((h.netAssetPercent || 0).toFixed(2)),
+          assetType: 'stock',
+        };
+      });
 
     const bondHoldings = (det?.productTopHoldingBondList || [])
-      .filter((h) => Boolean(h.stockCode))
-      .map((h) => ({
-        symbol: h.stockCode,
-        name: h.stockCode,
-        industry: h.industry || 'Trái phiếu',
-        weight: Number((h.netAssetPercent || 0).toFixed(2)),
-      }));
+      .filter((h) => Boolean(h?.stockCode))
+      .map((h) => {
+        const sym = String(h.stockCode).trim();
+        return {
+          symbol: sym,
+          name: sym,
+          industry: (h.industry || 'Trái phiếu').trim(),
+          weight: Number((h.netAssetPercent || 0).toFixed(2)),
+          assetType: 'bond',
+        };
+      });
 
-    const holdings = [...stockHoldings, ...bondHoldings];
+    // Sắp xếp toàn bộ holdings giảm dần theo tỷ trọng để Top 3 luôn chính xác
+    const holdings = [...stockHoldings, ...bondHoldings].sort((a, b) => b.weight - a.weight);
 
-    // Thống kê cổ phiếu
+    // Thống kê cổ phiếu (chống đếm trùng trong cùng 1 quỹ)
+    const seenStocksInFund = new Set();
     for (const h of stockHoldings) {
+      if (seenStocksInFund.has(h.symbol)) continue;
+      seenStocksInFund.add(h.symbol);
       if (!stockCounts[h.symbol]) {
         stockCounts[h.symbol] = {
           symbol: h.symbol,
@@ -208,73 +283,144 @@ export async function fetchAndSyncFunds() {
       stockCounts[h.symbol].totalWeight += h.weight;
     }
 
-    // Thống kê phân bổ ngành
-    if (det?.productIndustriesHoldingList?.length > 0) {
+    // Lưu cơ cấu phân bổ ngành đầy đủ vào từng quỹ & thống kê Top ngành khớp 100%
+    const fundIndustryMap = new Map();
+    if (Array.isArray(det?.productIndustriesHoldingList)) {
       for (const ind of det.productIndustriesHoldingList) {
-        if (ind.industry) {
-          if (!industryStats[ind.industry]) {
-            industryStats[ind.industry] = {
-              industry: ind.industry,
-              fundCount: 0,
-              totalWeight: 0,
-            };
-          }
-          industryStats[ind.industry].fundCount++;
-          industryStats[ind.industry].totalWeight += ind.assetPercent || 0;
+        const indName = typeof ind?.industry === 'string' ? ind.industry.trim() : '';
+        const pct = Number(ind?.assetPercent || 0);
+        if (indName && Number.isFinite(pct) && pct > 0) {
+          fundIndustryMap.set(indName, (fundIndustryMap.get(indName) || 0) + pct);
         }
       }
     }
 
-    // Ngày cập nhật NAV
-    let navDate = '';
-    const updateTs = r.productNavChange?.updateAt || r.updateAt;
-    if (updateTs) {
-      const d = new Date(updateTs);
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      navDate = `${day}/${month}/${year}`;
+    const industries = Array.from(fundIndustryMap.entries())
+      .map(([industry, weight]) => ({
+        industry,
+        weight: Number(weight.toFixed(2)),
+      }))
+      .sort((a, b) => b.weight - a.weight);
+
+    for (const ind of industries) {
+      if (!industryStats[ind.industry]) {
+        industryStats[ind.industry] = {
+          industry: ind.industry,
+          fundCount: 0,
+          totalWeight: 0,
+        };
+      }
+      industryStats[ind.industry].fundCount++;
+      industryStats[ind.industry].totalWeight += ind.weight;
     }
 
-    let inception = '';
-    if (r.firstIssueAt) {
-      const d = new Date(r.firstIssueAt);
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      inception = `${day}/${month}/${year}`;
-    }
+    // Ngày định giá NAV thực tế (ưu tiên extra.lastNAVDate thay vì giờ chạy batch updateAt)
+    const navTs = r.extra?.lastNAVDate || det?.extra?.lastNAVDate || r.productNavChange?.updateAt || r.updateAt;
+    const navDate = navTs ? formatVnDate(new Date(navTs)) : '';
+
+    // Ngày cập nhật báo cáo danh mục nắm giữ
+    const reportTs =
+      det?.productTopHoldingList?.[0]?.updateAt ||
+      det?.productTopHoldingBondList?.[0]?.updateAt ||
+      det?.fundReport?.reportTime;
+    const holdingsReportDate = reportTs ? formatVnDate(new Date(reportTs)) : undefined;
+
+    const inception = r.firstIssueAt ? formatVnDate(new Date(r.firstIssueAt)) : '';
 
     // Tính YTD
     let ytd = r.productNavChange?.navToLastYear ?? null;
     if (ytd == null && r.lastYearNav > 0 && r.nav > 0) {
       ytd = Number((((r.nav - r.lastYearNav) / r.lastYearNav) * 100).toFixed(2));
     } else if (ytd == null && r.firstIssueAt) {
-      const year = new Date(r.firstIssueAt).getFullYear();
-      if (year === new Date().getFullYear()) {
+      const year = getVnYear(new Date(r.firstIssueAt));
+      if (year === currentVnYear) {
         ytd = r.productNavChange?.navToEstablish != null ? Number(r.productNavChange.navToEstablish.toFixed(2)) : null;
       }
     }
 
+    // Quy mô tài sản (AUM) thực tế từ det.fundReport.totalAssetValue
+    const rawAum =
+      det?.fundReport?.totalAssetValue ||
+      r.fundReport?.totalAssetValue ||
+      r.issueValue ||
+      0;
+    const aumBillionVnd =
+      typeof rawAum === 'number' && Number.isFinite(rawAum) && rawAum > 0
+        ? Number((rawAum / 1e9).toFixed(1))
+        : undefined;
+
+    // Cơ cấu tài sản (Cổ phiếu / Trái phiếu / Tiền mặt / Khác) từ productAssetHoldingList
+    let stockPercent = null;
+    let bondPercent = null;
+    let cashPercent = null;
+    let otherPercent = null;
+    if (Array.isArray(det?.productAssetHoldingList) && det.productAssetHoldingList.length > 0) {
+      let s = 0, b = 0, c = 0, o = 0;
+      let hasAny = false;
+      for (const item of det.productAssetHoldingList) {
+        const pct = Number(item?.assetPercent);
+        if (!Number.isFinite(pct) || pct < 0) continue;
+        hasAny = true;
+        const assetCode = String(item?.assetType?.code || '').toUpperCase();
+        if (assetCode === 'STOCK' || assetCode === 'EQUITY') s += pct;
+        else if (assetCode === 'BOND') b += pct;
+        else if (assetCode === 'CASH' || assetCode === 'MONEY') c += pct;
+        else o += pct;
+      }
+      if (hasAny) {
+        stockPercent = Number(s.toFixed(2));
+        bondPercent = Number(b.toFixed(2));
+        cashPercent = Number(c.toFixed(2));
+        otherPercent = Number(o.toFixed(2));
+      }
+    }
+
+    const toNumOrNull = (v) =>
+      typeof v === 'number' && Number.isFinite(v) ? Number(v.toFixed(2)) : null;
+
+    const riskLevel =
+      typeof (det?.riskLevel?.name || r.riskLevel?.name) === 'string'
+        ? String(det?.riskLevel?.name || r.riskLevel?.name).trim()
+        : undefined;
+
+    const rawBuyMin = Number(det?.buyMinValue ?? r.buyMinValue);
+    const buyMinVnd =
+      Number.isFinite(rawBuyMin) && rawBuyMin > 0 ? Math.round(rawBuyMin) : undefined;
+
+    const code = String(r.shortName || r.code || r.id).trim();
+
     return {
-      id: r.shortName.toLowerCase(),
+      id: code.toLowerCase(),
       fmarketId: r.id,
-      code: r.shortName,
-      name: r.name,
+      code,
+      name: (r.name || code).trim(),
       category: cat,
-      issuer: r.owner?.shortName || r.owner?.name || 'Khác',
-      issuerFullName: r.owner?.name || '',
+      issuer: (r.owner?.shortName || r.owner?.name || 'Khác').trim(),
+      issuerFullName: (r.owner?.name || '').trim(),
       nav: r.nav || 0,
-      navDate: navDate || 'N/A',
+      navDate: navDate || formattedDate,
+      ...(holdingsReportDate ? { holdingsReportDate } : {}),
       ytdReturn: ytd != null ? Number(ytd.toFixed(2)) : null,
-      return1Y: r.productNavChange?.navTo12Months != null ? Number(r.productNavChange.navTo12Months.toFixed(2)) : null,
-      return3Y: r.productNavChange?.navTo36Months != null ? Number(r.productNavChange.navTo36Months.toFixed(2)) : null,
-      returnInception: r.productNavChange?.navToEstablish != null ? Number(r.productNavChange.navToEstablish.toFixed(2)) : null,
-      aumBillionVnd: r.issueValue ? Math.round(r.issueValue / 1e9) : undefined,
+      return1M: toNumOrNull(r.productNavChange?.navTo1Months),
+      return3M: toNumOrNull(r.productNavChange?.navTo3Months),
+      return6M: toNumOrNull(r.productNavChange?.navTo6Months),
+      return1Y: toNumOrNull(r.productNavChange?.navTo12Months),
+      return3Y: toNumOrNull(r.productNavChange?.navTo36Months),
+      return5Y: toNumOrNull(r.productNavChange?.navTo60Months),
+      cagr3Y: toNumOrNull(r.productNavChange?.annualizedReturn36Months),
+      returnInception: toNumOrNull(r.productNavChange?.navToEstablish),
+      ...(aumBillionVnd != null ? { aumBillionVnd } : {}),
+      stockPercent,
+      bondPercent,
+      cashPercent,
+      otherPercent,
+      ...(riskLevel ? { riskLevel } : {}),
+      ...(buyMinVnd != null ? { buyMinVnd } : {}),
       managementFee: r.managementFee || 0,
       inceptionDate: inception,
-      description: r.description || '',
+      description: (r.description || '').trim(),
       holdings,
+      industries,
     };
   });
 
@@ -306,9 +452,6 @@ export async function fetchAndSyncFunds() {
 
   const issuers = ['Tất cả tổ chức', ...new Set(funds.map((f) => f.issuer).filter(Boolean))];
 
-  const now = new Date();
-  const formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-
   const snapshot = {
     lastUpdated: now.toISOString(),
     formattedDate,
@@ -323,67 +466,33 @@ export async function fetchAndSyncFunds() {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 
-  // 1. Ghi snapshot JSON
-  fs.writeFileSync(SNAPSHOT_PATH, JSON.stringify(snapshot, null, 2), 'utf-8');
+  // 1. Ghi atomic snapshot JSON
+  const tmpSnapshotPath = `${SNAPSHOT_PATH}.tmp.${process.pid}`;
+  fs.writeFileSync(tmpSnapshotPath, JSON.stringify(snapshot, null, 2), 'utf-8');
+  fs.renameSync(tmpSnapshotPath, SNAPSHOT_PATH);
   console.log(`\n🎉 [Thành công] Đã lưu snapshot dữ liệu ${funds.length} quỹ vào ${SNAPSHOT_PATH}`);
 
-  // 2. Cập nhật lib/funds-data.ts để static fallback luôn đồng bộ
+  // 2. Cập nhật lib/funds-data.ts để static fallback luôn đồng bộ (re-export types từ funds-types)
   try {
     const tsContent = `// Dữ liệu quỹ mở Việt Nam (Open-ended Mutual Funds Vietnam)
 // Tự động đồng bộ từ hệ thống dữ liệu thị trường Fmarket
 
-export type FundCategory = 'equity' | 'bond' | 'balanced'
+import type {
+  Fund,
+  StockHoldingStats,
+  IndustryHoldingStats,
+} from './funds-types'
 
-export interface FundHolding {
-  symbol: string
-  name: string
-  industry: string
-  weight: number // % tỷ trọng danh mục
-}
-
-export interface Fund {
-  id: string
-  code: string // Mã CCQ: DCDS, VEOF, VCBF-MGF,...
-  name: string
-  category: FundCategory
-  issuer: string // Dragon Capital, VinaCapital, VCBF, SSIAM,...
-  issuerFullName?: string
-  nav: number // Giá NAV gần nhất (VND)
-  navDate: string // Ngày cập nhật NAV (dd/MM/yyyy)
-  ytdReturn: number | null // % Lợi nhuận từ đầu năm (YTD)
-  return1Y: number | null // % Lợi nhuận 1 năm
-  return3Y: number | null // % Lợi nhuận 3 năm
-  returnInception?: number | null // % Lợi nhuận từ khi thành lập
-  aumBillionVnd?: number // Quy mô tài sản (tỷ VNĐ)
-  managementFee?: number // % Phí quản lý hàng năm
-  inceptionDate?: string
-  holdings: FundHolding[]
-  description: string
-  fmarketId?: number
-}
-
-export interface StockHoldingStats {
-  rank: number
-  symbol: string
-  name?: string
-  industry: string
-  fundCount: number
-  avgWeight: number
-}
-
-export interface IndustryHoldingStats {
-  rank: number
-  industry: string
-  fundCount: number
-  avgWeight: number
-}
-
-export const FUND_CATEGORIES: { key: FundCategory | 'all'; label: string }[] = [
-  { key: 'all', label: 'Tất cả' },
-  { key: 'equity', label: 'Cổ phiếu' },
-  { key: 'bond', label: 'Trái phiếu' },
-  { key: 'balanced', label: 'Cân bằng' },
-]
+export type {
+  FundCategory,
+  FundHolding,
+  FundIndustryWeight,
+  Fund,
+  StockHoldingStats,
+  IndustryHoldingStats,
+  FundSnapshotData,
+} from './funds-types'
+export { FUND_CATEGORIES } from './funds-types'
 
 export const FUND_ISSUERS: string[] = ${JSON.stringify(issuers, null, 2)}
 
@@ -404,7 +513,7 @@ export const TOP_INDUSTRY_HOLDINGS: IndustryHoldingStats[] = ${JSON.stringify(to
   console.log(`   - Số lượng cổ phiếu top: ${topStocks.length}`);
   console.log(`   - Số lượng ngành top: ${topIndustries.length}`);
   console.log(`   - Tổ chức phát hành: ${issuers.length - 1} tổ chức`);
-  
+
   return snapshot;
 }
 

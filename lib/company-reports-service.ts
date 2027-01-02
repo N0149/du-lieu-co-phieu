@@ -369,12 +369,43 @@ export interface AnalystConsensusSummary {
 const CANONICAL_SOURCE_MAP: Record<string, string> = {
   BETA: 'BETA',
   VIKKIBANKS: 'VikkiBankS',
+  YUANTA: 'YSVN',
+  BVSC: 'BVS',
+  'VIETINBANK SECURITIES': 'CTS',
+  'GTJA (VIETNAM)': 'GTJA',
+  VPBS: 'VPX',
+  VPBANKS: 'VPX',
+  VCSC: 'Vietcap',
+  VNDIRECT: 'VNDS',
+  SBSI: 'SBS',
+  'EVS.,JSC': 'EVS',
 }
 
 export function normalizeCompanyReportSource(raw: string | null | undefined): string {
   const trimmed = String(raw || '').trim()
   if (!trimmed) return 'Khác'
   return CANONICAL_SOURCE_MAP[trimmed.toUpperCase()] || trimmed
+}
+
+const CANONICAL_INDUSTRY_SECTOR_MAP: Record<string, string> = {
+  'bất động sản khu công nghiệp': 'Bất động sản khu công nghiệp',
+  'bất động sản công nghiệp': 'Bất động sản khu công nghiệp',
+  'dệt may': 'Dệt May',
+  'thực phẩm và đồ uống': 'Thực phẩm & Đồ uống',
+  'thực phẩm & đồ uống': 'Thực phẩm & Đồ uống',
+  'xuất nhập khẩu': 'Xuất nhập khẩu',
+  logistics: 'Vận tải & Logistics',
+  'vận tải & logistics': 'Vận tải & Logistics',
+  'công nghệ và viễn thông': 'Công nghệ',
+  'xây lắp & đầu tư công': 'Xây dựng',
+  'xăng dầu': 'Dầu khí',
+  'nhựa pvc': 'Nhựa',
+}
+
+export function normalizeIndustrySectorName(raw: string | null | undefined): string {
+  const trimmed = String(raw || '').trim()
+  if (!trimmed) return 'Chưa phân loại'
+  return CANONICAL_INDUSTRY_SECTOR_MAP[trimmed.toLowerCase()] || trimmed
 }
 
 function getReportIdPrefix(id: string): string {
@@ -491,6 +522,7 @@ function classifyRecommendationBucket(rec: string | null | undefined): 'buy' | '
     u === 'MUA MẠNH' ||
     u === 'BUY' ||
     u === 'OUTPERFORM' ||
+    u === 'OUTOERFORM' ||
     u === 'CHỜ MUA' ||
     u.startsWith('MUA ')
   ) {
@@ -502,6 +534,7 @@ function classifyRecommendationBucket(rec: string | null | undefined): 'buy' | '
     u === 'TĂNG TỶ TRỌNG' ||
     u === 'TÍCH LŨY' ||
     u === 'TÍCH LUỸ' ||
+    u === 'TÍCH LỦY' ||
     u === 'ACCUMULATE'
   ) {
     return 'positive'
@@ -522,7 +555,9 @@ function classifyRecommendationBucket(rec: string | null | undefined): 'buy' | '
     u === 'PHÙ HỢP THỊ TRƯỜNG' ||
     u === 'NEUTRAL' ||
     u === 'HOLD' ||
-    u === 'THEO DÕI'
+    u === 'THEO DÕI' ||
+    u === 'THĂM DÒ' ||
+    u === 'QUAN SÁT'
   ) {
     return 'hold'
   }

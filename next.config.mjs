@@ -106,6 +106,12 @@ const nextConfig = {
     '/api/funds': [
       './data/funds_snapshot.json',
     ],
+    '/api/sync-funds': [
+      './data/longlive_manifest.json',
+    ],
+    '/quy-mo': [
+      './data/funds_snapshot.json',
+    ],
     '/bo-loc': [
       './data/screener_stocks_snapshot.json',
       './data/longlive_manifest.json',

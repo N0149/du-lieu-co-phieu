@@ -5,14 +5,15 @@ import {
   Search,
   Download,
   FileText,
-  ChevronLeft,
-  ChevronRight,
   LayoutList,
   LayoutGrid,
   RotateCcw,
   AlertCircle,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ReportPagination, isRecentReportDate } from "@/components/reports/ReportPagination";
+import { ReportPdfPreviewModal, type PreviewReportTarget } from "@/components/reports/ReportPdfPreviewModal";
 
 export interface IndustryReportItem {
   id: string;
@@ -76,6 +77,7 @@ export function IndustryReportsTab() {
   const [availableSectors, setAvailableSectors] = useState<string[]>([]);
   const [sectorCounts, setSectorCounts] = useState<Record<string, number>>({});
   const [availableSources, setAvailableSources] = useState<string[]>([]);
+  const [previewReport, setPreviewReport] = useState<PreviewReportTarget | null>(null);
 
   const pageSize = 15;
 
@@ -174,7 +176,7 @@ export function IndustryReportsTab() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div id="industry-reports-top" className="flex flex-col gap-5 scroll-mt-20">
       {/* Bộ điều khiển & Tìm kiếm */}
       <div className="rounded-2xl border border-border bg-card/60 p-4 shadow-sm backdrop-blur">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
@@ -419,10 +421,20 @@ export function IndustryReportsTab() {
                                 rel="noopener noreferrer"
                                 className="font-bold text-foreground leading-snug group-hover:text-emerald-400 transition-colors inline-block"
                               >
+                                {isRecentReportDate(report.date) && (
+                                  <span className="mr-1.5 inline-block rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300 align-middle">
+                                    Mới
+                                  </span>
+                                )}
                                 {report.title}
                               </a>
                             ) : (
                               <span className="font-bold text-foreground leading-snug inline-block">
+                                {isRecentReportDate(report.date) && (
+                                  <span className="mr-1.5 inline-block rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300 align-middle">
+                                    Mới
+                                  </span>
+                                )}
                                 {report.title}
                               </span>
                             )}
@@ -446,17 +458,39 @@ export function IndustryReportsTab() {
 
                       <td className="py-3.5 pl-3 pr-4 text-center whitespace-nowrap align-top">
                         {report.downloadUrl ? (
-                          <a
-                            href={report.downloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm"
-                            title="Tải / Xem PDF báo cáo"
-                          >
-                            <Download className="size-4" />
-                          </a>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewReport({
+                                  title: report.title,
+                                  url: report.downloadUrl,
+                                  source: report.source,
+                                  date: report.displayDate,
+                                })
+                              }
+                              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm cursor-pointer"
+                              title="Xem nhanh PDF tại chỗ"
+                            >
+                              <Eye className="size-4" />
+                            </button>
+                            <a
+                              href={report.downloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm"
+                              title="Tải / Xem PDF báo cáo"
+                            >
+                              <Download className="size-4" />
+                            </a>
+                          </div>
                         ) : (
-                          <span className="text-muted-foreground/40 text-[11px]">—</span>
+                          <span
+                            className="rounded border border-border/50 px-1.5 py-0.5 text-[10px] text-muted-foreground/60"
+                            title="Nguồn CTCK chưa cung cấp file PDF công khai"
+                          >
+                            Chưa có PDF
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -526,17 +560,35 @@ export function IndustryReportsTab() {
                   </div>
 
                   {report.downloadUrl ? (
-                    <a
-                      href={report.downloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
-                    >
-                      <Download className="size-3.5" />
-                      Tải PDF
-                    </a>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewReport({
+                            title: report.title,
+                            url: report.downloadUrl,
+                            source: report.source,
+                            date: report.displayDate,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-emerald-500/40 hover:text-emerald-400 cursor-pointer"
+                        title="Xem nhanh PDF tại chỗ"
+                      >
+                        <Eye className="size-3.5" />
+                        Xem
+                      </button>
+                      <a
+                        href={report.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                      >
+                        <Download className="size-3.5" />
+                        PDF
+                      </a>
+                    </div>
                   ) : (
-                    <span className="text-muted-foreground/40 text-[11px]">—</span>
+                    <span className="text-muted-foreground/60 text-[10.5px]">Chưa có PDF</span>
                   )}
                 </div>
               </div>
@@ -545,54 +597,15 @@ export function IndustryReportsTab() {
         </div>
       )}
 
-      {/* Phân trang */}
-      {totalPages > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-            aria-label="Trang trước"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
+      {/* Phân trang có số trang + tự cuộn lên đầu */}
+      <ReportPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        scrollTargetId="industry-reports-top"
+      />
 
-          {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
-            .map((p, idx, arr) => {
-              const prev = arr[idx - 1];
-              const showEllipsis = prev && p - prev > 1;
-              return (
-                <div key={p} className="flex items-center gap-1">
-                  {showEllipsis && <span className="px-1 text-xs text-muted-foreground">...</span>}
-                  <button
-                    type="button"
-                    onClick={() => setPage(p)}
-                    className={cn(
-                      "inline-flex size-9 items-center justify-center rounded-xl text-xs font-semibold transition-all cursor-pointer",
-                      page === p
-                        ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-400 shadow-sm"
-                        : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    {p}
-                  </button>
-                </div>
-              );
-            })}
-
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-            aria-label="Trang sau"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
-      )}
+      <ReportPdfPreviewModal report={previewReport} onClose={() => setPreviewReport(null)} />
     </div>
   );
 }

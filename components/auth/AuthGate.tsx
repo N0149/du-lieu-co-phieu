@@ -35,6 +35,8 @@ export type AuthGateProps = {
   requiredTier?: 'member' | 'vip'
   /** Class tùy biến cho khung bao ngoài */
   className?: string
+  /** Bỏ qua router.refresh() khi trang dùng ISR công khai và tự tải dữ liệu sau đăng nhập qua API client */
+  skipServerRefresh?: boolean
   /** Callback tùy chọn gọi khi đăng nhập thành công */
   onAuthSuccess?: () => void
 }
@@ -61,6 +63,7 @@ export function AuthGate({
   isVip: serverIsVip,
   requiredTier = 'member',
   className,
+  skipServerRefresh = false,
 }: AuthGateProps) {
   const router = useRouter()
   const { isLoggedIn: clientIsLoggedIn, isVip: clientIsVip } = useAuth()
@@ -74,8 +77,9 @@ export function AuthGate({
 
   // Đồng bộ dữ liệu Server Component khi client đã xác thực/nâng VIP nhưng SSR trước đó chỉ trả preview
   const needsServerRefresh =
-    (requiredTier === 'vip' && !serverIsVip && clientIsVip) ||
-    (requiredTier === 'member' && !serverIsLoggedIn && clientIsLoggedIn)
+    !skipServerRefresh &&
+    ((requiredTier === 'vip' && !serverIsVip && clientIsVip) ||
+      (requiredTier === 'member' && !serverIsLoggedIn && clientIsLoggedIn))
 
   useEffect(() => {
     if (needsServerRefresh && !hasRefreshedRef.current) {

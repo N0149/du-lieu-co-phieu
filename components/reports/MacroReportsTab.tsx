@@ -5,13 +5,15 @@ import {
   Search,
   Download,
   FileText,
-  ChevronLeft,
-  ChevronRight,
   LayoutList,
   LayoutGrid,
   RotateCcw,
+  AlertCircle,
+  Eye,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ReportPagination, isRecentReportDate } from "@/components/reports/ReportPagination";
+import { ReportPdfPreviewModal, type PreviewReportTarget } from "@/components/reports/ReportPdfPreviewModal";
 
 export interface MacroReportItem {
   id: number;
@@ -29,6 +31,8 @@ export function MacroReportsTab({
 }) {
   const [reports, setReports] = useState<MacroReportItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedSource, setSelectedSource] = useState<string>("all");
@@ -38,6 +42,7 @@ export function MacroReportsTab({
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalItems, setTotalItems] = useState<number>(0);
   const [availableSources, setAvailableSources] = useState<string[]>([]);
+  const [previewReport, setPreviewReport] = useState<PreviewReportTarget | null>(null);
 
   const pageSize = 15;
 
@@ -62,6 +67,7 @@ export function MacroReportsTab({
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setFetchError(null);
 
     const params = new URLSearchParams({
       type: subType,
@@ -73,9 +79,14 @@ export function MacroReportsTab({
     if (categoryFilter !== "all") params.set("category", categoryFilter);
 
     fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
-        if (!data?.success) return;
+        if (!data?.success) {
+          throw new Error(data?.error || "Dữ liệu báo cáo không hợp lệ");
+        }
         setReports(data.reports || []);
         setTotalPages(data.totalPages || 1);
         setTotalItems(data.total || 0);
@@ -86,6 +97,7 @@ export function MacroReportsTab({
       .catch((e) => {
         if (e?.name !== "AbortError") {
           console.error("Lỗi tải báo cáo vĩ mô/chiến lược:", e);
+          setFetchError("Không thể tải danh sách báo cáo. Vui lòng kiểm tra kết nối và thử lại.");
         }
       })
       .finally(() => {
@@ -93,7 +105,7 @@ export function MacroReportsTab({
       });
 
     return () => controller.abort();
-  }, [page, selectedSource, categoryFilter, subType, debouncedSearch]);
+  }, [page, selectedSource, categoryFilter, subType, debouncedSearch, retryTick]);
 
   const resetFilters = useCallback(() => {
     setSearch("");
@@ -124,7 +136,7 @@ export function MacroReportsTab({
       : "Tìm theo chủ đề vĩ mô, lãi suất, tỷ giá, GDP, chiến lược thị trường...";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div id="macro-reports-top" className="flex flex-col gap-5 scroll-mt-20">
       {/* Bộ điều khiển & Tìm kiếm */}
       <div className="rounded-2xl border border-border bg-card/60 p-4 shadow-sm backdrop-blur">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
@@ -248,6 +260,23 @@ export function MacroReportsTab({
           <div className="size-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Đang tải danh sách báo cáo...</p>
         </div>
+      ) : fetchError ? (
+        <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-8 text-center">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
+            <AlertCircle className="size-6" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Tải danh sách báo cáo thất bại</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{fetchError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRetryTick((t) => t + 1)}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-300 transition-all hover:bg-rose-500/25 cursor-pointer"
+          >
+            <RotateCcw className="size-3.5" /> Thử lại
+          </button>
+        </div>
       ) : reports.length === 0 ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/30 p-8 text-center">
           <div className="flex size-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
@@ -293,10 +322,20 @@ export function MacroReportsTab({
                           rel="noopener noreferrer"
                           className="font-medium text-foreground hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed"
                         >
+                          {isRecentReportDate(item.date) && (
+                            <span className="mr-1.5 inline-block rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300 align-middle">
+                              Mới
+                            </span>
+                          )}
                           {item.title}
                         </a>
                       ) : (
                         <span className="font-medium text-foreground line-clamp-2 leading-relaxed">
+                          {isRecentReportDate(item.date) && (
+                            <span className="mr-1.5 inline-block rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300 align-middle">
+                              Mới
+                            </span>
+                          )}
                           {item.title}
                         </span>
                       )}
@@ -320,17 +359,39 @@ export function MacroReportsTab({
 
                     <td className="py-3.5 pr-4 pl-3 text-right whitespace-nowrap">
                       {item.url ? (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
-                        >
-                          <Download className="size-3" />
-                          <span>PDF</span>
-                        </a>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewReport({
+                                title: item.title,
+                                url: item.url,
+                                source: item.source,
+                                date: formatDate(item.date),
+                              })
+                            }
+                            className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                            title="Xem nhanh PDF tại chỗ"
+                          >
+                            <Eye className="size-3.5" />
+                          </button>
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
+                          >
+                            <Download className="size-3" />
+                            <span>PDF</span>
+                          </a>
+                        </div>
                       ) : (
-                        <span className="text-muted-foreground/40 text-[11px]">—</span>
+                        <span
+                          className="rounded border border-border/50 px-1.5 py-0.5 text-[10px] text-muted-foreground/60"
+                          title="Nguồn CTCK chưa cung cấp file PDF công khai"
+                        >
+                          Chưa có PDF
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -366,15 +427,35 @@ export function MacroReportsTab({
                   </span>
                 </div>
 
-                {item.url && (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
-                  >
-                    <Download className="size-3.5" /> Tải Báo Cáo PDF
-                  </a>
+                {item.url ? (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewReport({
+                          title: item.title,
+                          url: item.url,
+                          source: item.source,
+                          date: formatDate(item.date),
+                        })
+                      }
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                    >
+                      <Eye className="size-3.5" /> Xem nhanh
+                    </button>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
+                    >
+                      <Download className="size-3.5" /> Tải PDF
+                    </a>
+                  </div>
+                ) : (
+                  <div className="mt-3 rounded-xl border border-border/50 bg-muted/20 py-1.5 text-center text-[11px] text-muted-foreground/70">
+                    Chưa có file PDF công khai
+                  </div>
                 )}
               </div>
             </div>
@@ -382,32 +463,15 @@ export function MacroReportsTab({
         </div>
       )}
 
-      {/* Phân trang */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
+      {/* Phân trang có số trang + tự cuộn lên đầu */}
+      <ReportPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        scrollTargetId="macro-reports-top"
+      />
 
-          <span className="px-3 text-xs font-medium text-muted-foreground">
-            Trang <strong className="text-foreground">{page}</strong> / {totalPages}
-          </span>
-
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
-      )}
+      <ReportPdfPreviewModal report={previewReport} onClose={() => setPreviewReport(null)} />
     </div>
   );
 }

@@ -97,6 +97,7 @@ export default async function QuyMoPage() {
         <AuthGate
           variant="blur"
           blurHeight={300}
+          skipServerRefresh
           title={`Đăng nhập để xem Dữ Liệu Bóc Tách ${totalFunds} Quỹ Mở & Smart Money`}
           subtitle="Đăng nhập tài khoản miễn phí trong 3 giây bằng Google để theo dõi top holdings, khẩu vị gom mua của Dragon Capital, VinaCapital, SSIAM và so sánh đối đầu các quỹ mở..."
           features={[

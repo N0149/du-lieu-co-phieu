@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
   Search,
   Download,
   FileText,
-  ChevronLeft,
-  ChevronRight,
   LayoutList,
   LayoutGrid,
   RotateCcw,
@@ -17,10 +15,21 @@ import {
   TrendingUp,
   TrendingDown,
   Building2,
+  Star,
+  Bookmark,
+  Eye,
+  Clock,
+  ArrowUpDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/use-auth";
 import { VipUpgradeModal } from "@/components/auth/VipUpgradeModal";
+import { getUserWatchlist } from "@/lib/watchlist-service";
+import { getGuestWatchlist } from "@/lib/guest-watchlist";
+import { ReportPagination, isRecentReportDate } from "@/components/reports/ReportPagination";
+import { ReportPdfPreviewModal, type PreviewReportTarget } from "@/components/reports/ReportPdfPreviewModal";
+
+const SAVED_REPORTS_STORAGE_KEY = "dldtt_saved_company_reports_v1";
 
 export interface CompanyReportItem {
   id: string;
@@ -32,6 +41,8 @@ export interface CompanyReportItem {
   displayDate: string;
   recommendation: string | null;
   targetPrice: number | null;
+  currentPriceVnd?: number | null;
+  upsidePct?: number | null;
   pageCount: number;
   description: string;
   downloadUrl: string;
@@ -109,14 +120,89 @@ export function CompanyReportsTab({
   const lockedSymbol = symbol.trim().toUpperCase();
   const initialQuery = lockedSymbol || initialTicker.trim().toUpperCase();
 
-  const { isVip } = useAuth();
+  const { isVip, isLoggedIn } = useAuth();
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [vipModalConfig, setVipModalConfig] = useState<{ title?: string; subtitle?: string }>({});
   const [reports, setReports] = useState<CompanyReportItem[]>([]);
   const [consensus, setConsensus] = useState<AnalystConsensusSummary | null>(null);
+  const [matchedSymbol, setMatchedSymbol] = useState<string | null>(null);
+  const [matchedPriceVnd, setMatchedPriceVnd] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
+  const [previewReport, setPreviewReport] = useState<PreviewReportTarget | null>(null);
+
+  // Bộ lọc nâng cao (khoảng thời gian, chỉ có giá mục tiêu, sắp xếp, Watchlist & Đã lưu)
+  const [daysFilter, setDaysFilter] = useState<string>("all");
+  const [hasTargetOnly, setHasTargetOnly] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<"newest" | "upside">("newest");
+  const [watchlistOnly, setWatchlistOnly] = useState<boolean>(false);
+  const [watchlistTickers, setWatchlistTickers] = useState<string[]>([]);
+  const [watchlistLoaded, setWatchlistLoaded] = useState<boolean>(false);
+  const [savedOnly, setSavedOnly] = useState<boolean>(false);
+  const [savedReportsMap, setSavedReportsMap] = useState<Record<string, CompanyReportItem>>({});
+
+  // Nạp danh sách báo cáo đã lưu từ localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_REPORTS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          setSavedReportsMap(parsed);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // Nạp Watchlist của người dùng (cho nút "Chỉ mã trong Watchlist của tôi")
+  useEffect(() => {
+    if (lockedSymbol) return;
+    let cancelled = false;
+    async function loadWl() {
+      try {
+        if (isLoggedIn) {
+          const res = await getUserWatchlist();
+          if (!cancelled) {
+            setWatchlistTickers(Array.from(new Set(res.items.map((it) => it.ticker.toUpperCase()))));
+            setWatchlistLoaded(true);
+          }
+        } else {
+          const guest = getGuestWatchlist();
+          if (!cancelled) {
+            setWatchlistTickers(guest);
+            setWatchlistLoaded(true);
+          }
+        }
+      } catch {
+        if (!cancelled) setWatchlistLoaded(true);
+      }
+    }
+    loadWl();
+    const onUpdate = () => loadWl();
+    window.addEventListener("watchlist-updated", onUpdate);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("watchlist-updated", onUpdate);
+    };
+  }, [isLoggedIn, lockedSymbol]);
+
+  const toggleSaveReport = useCallback((item: CompanyReportItem) => {
+    setSavedReportsMap((prev) => {
+      const next = { ...prev };
+      if (next[item.id]) {
+        delete next[item.id];
+      } else {
+        next[item.id] = item;
+      }
+      try {
+        localStorage.setItem(SAVED_REPORTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const savedCount = Object.keys(savedReportsMap).length;
 
   const isReportExclusive = (item: CompanyReportItem) => {
     const s = (item.source || "").toLowerCase();
@@ -142,7 +228,16 @@ export function CompanyReportsTab({
   const [availableRecs, setAvailableRecs] = useState<string[]>([]);
 
   const pageSize = 20;
-  const hasActiveFilters = Boolean(search.trim() || selectedSource !== "all" || selectedRec !== "all");
+  const hasActiveFilters = Boolean(
+    search.trim() ||
+      selectedSource !== "all" ||
+      selectedRec !== "all" ||
+      daysFilter !== "all" ||
+      hasTargetOnly ||
+      sortBy !== "newest" ||
+      watchlistOnly ||
+      savedOnly
+  );
 
   // Reset bộ lọc sạch khi đổi sang mã cổ phiếu mới
   useEffect(() => {
@@ -151,8 +246,15 @@ export function CompanyReportsTab({
       setDebouncedSearch("");
       setSelectedSource("all");
       setSelectedRec("all");
+      setDaysFilter("all");
+      setHasTargetOnly(false);
+      setSortBy("newest");
+      setWatchlistOnly(false);
+      setSavedOnly(false);
       setPage(1);
       setConsensus(null);
+      setMatchedSymbol(null);
+      setMatchedPriceVnd(null);
       setAvailableSources([]);
     }
   }, [lockedSymbol]);
@@ -176,6 +278,24 @@ export function CompanyReportsTab({
   }, [search]);
 
   useEffect(() => {
+    if (savedOnly) {
+      setLoading(false);
+      setFetchError(null);
+      return;
+    }
+    if (watchlistOnly && !lockedSymbol && watchlistTickers.length === 0) {
+      if (watchlistLoaded) {
+        setReports([]);
+        setTotalItems(0);
+        setTotalPages(1);
+        setConsensus(null);
+        setMatchedSymbol(null);
+        setMatchedPriceVnd(null);
+        setLoading(false);
+      }
+      return;
+    }
+
     const controller = new AbortController();
     setLoading(true);
     setFetchError(null);
@@ -189,23 +309,20 @@ export function CompanyReportsTab({
     if (lockedSymbol) {
       params.set("symbol", lockedSymbol);
       if (debouncedSearch) params.set("search", debouncedSearch);
-    } else if (debouncedSearch) {
-      // Nếu người dùng gõ mã CP 3 chữ cái (loại trừ các thuật ngữ tài chính/vĩ mô phổ biến), lọc thẳng theo symbol
-      const NON_TICKER_TERMS = new Set([
-        "ESG", "GDP", "NIM", "ROE", "ROA", "EPS", "FDI", "OIL", "CPI", "PMI",
-        "USD", "VND", "FED", "ECB", "IPO", "ETF", "NAV", "NPL", "CAR", "LDR",
-        "CIR", "LNG", "BDI", "WCI", "VAT", "BOJ", "PCE", "DXY", "WTI",
-      ]);
-      const upperSearch = debouncedSearch.toUpperCase();
-      if (/^[A-Z0-9]{3}$/.test(upperSearch) && !NON_TICKER_TERMS.has(upperSearch)) {
-        params.set("symbol", upperSearch);
-      } else {
+    } else {
+      if (watchlistOnly && watchlistTickers.length > 0) {
+        params.set("symbols", watchlistTickers.join(","));
+      }
+      if (debouncedSearch) {
         params.set("search", debouncedSearch);
       }
     }
 
     if (selectedSource !== "all") params.set("source", selectedSource);
     if (selectedRec !== "all") params.set("recommendation", selectedRec);
+    if (daysFilter !== "all") params.set("days", daysFilter);
+    if (hasTargetOnly) params.set("hasTarget", "1");
+    if (sortBy === "upside") params.set("sort", "upside");
 
     fetch(`/api/analyst-reports?${params.toString()}`, { signal: controller.signal })
       .then((res) => {
@@ -220,6 +337,8 @@ export function CompanyReportsTab({
         setTotalPages(data.totalPages || 1);
         setTotalItems(data.total || 0);
         setConsensus(data.consensus ?? null);
+        setMatchedSymbol(data.matchedSymbol || null);
+        setMatchedPriceVnd(typeof data.matchedPriceVnd === "number" ? data.matchedPriceVnd : null);
         if (lockedSymbol && onTotalLoaded) {
           const baseTotal = typeof data.unfilteredTotal === "number" ? data.unfilteredTotal : data.total || 0;
           onTotalLoaded(baseTotal);
@@ -244,13 +363,57 @@ export function CompanyReportsTab({
       });
 
     return () => controller.abort();
-  }, [page, selectedSource, selectedRec, debouncedSearch, lockedSymbol, retryTick, onTotalLoaded]);
+  }, [
+    page,
+    selectedSource,
+    selectedRec,
+    debouncedSearch,
+    lockedSymbol,
+    daysFilter,
+    hasTargetOnly,
+    sortBy,
+    watchlistOnly,
+    watchlistTickers,
+    watchlistLoaded,
+    savedOnly,
+    retryTick,
+    onTotalLoaded,
+  ]);
+
+  const displayedReports = useMemo(() => {
+    if (!savedOnly) return reports;
+    let list = Object.values(savedReportsMap);
+    if (lockedSymbol) {
+      list = list.filter((r) => (r.symbol || "").toUpperCase() === lockedSymbol);
+    }
+    if (debouncedSearch) {
+      const q = debouncedSearch.toLowerCase();
+      list = list.filter((r) =>
+        `${r.symbol} ${r.title} ${r.source} ${r.description || ""}`.toLowerCase().includes(q)
+      );
+    }
+    if (selectedSource !== "all") {
+      list = list.filter((r) => (r.source || "").toLowerCase() === selectedSource.toLowerCase());
+    }
+    if (hasTargetOnly) {
+      list = list.filter((r) => r.targetPrice != null && r.targetPrice > 0);
+    }
+    return list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  }, [savedOnly, savedReportsMap, reports, lockedSymbol, debouncedSearch, selectedSource, hasTargetOnly]);
+
+  const effectiveTotalItems = savedOnly ? displayedReports.length : totalItems;
+  const effectiveTotalPages = savedOnly ? 1 : totalPages;
 
   const resetFilters = useCallback(() => {
     setSearch("");
     setDebouncedSearch("");
     setSelectedSource("all");
     setSelectedRec("all");
+    setDaysFilter("all");
+    setHasTargetOnly(false);
+    setSortBy("newest");
+    setWatchlistOnly(false);
+    setSavedOnly(false);
     setPage(1);
     if (!lockedSymbol && typeof window !== "undefined") {
       const url = new URL(window.location.href);
@@ -261,10 +424,13 @@ export function CompanyReportsTab({
     }
   }, [lockedSymbol]);
 
+  const effectiveConsensusPriceVnd = currentPriceVnd ?? matchedPriceVnd;
+  const activeConsensusTicker = lockedSymbol || matchedSymbol;
+
   const consensusRecTotal = consensus
     ? consensus.buyCount + consensus.positiveCount + consensus.holdCount + consensus.sellCount
     : 0;
-  const consensusAvgUpside = consensus ? calcUpsidePct(consensus.avgTargetPrice, currentPriceVnd) : null;
+  const consensusAvgUpside = consensus ? calcUpsidePct(consensus.avgTargetPrice, effectiveConsensusPriceVnd) : null;
   const consensusDominantClass =
     consensus?.dominantLabel === "MUA"
       ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
@@ -284,22 +450,32 @@ export function CompanyReportsTab({
     ) {
       return null;
     }
-    const minVal = Math.min(consensus.minTargetPrice, currentPriceVnd && currentPriceVnd > 0 ? currentPriceVnd : consensus.minTargetPrice);
-    const maxVal = Math.max(consensus.maxTargetPrice, currentPriceVnd && currentPriceVnd > 0 ? currentPriceVnd : consensus.maxTargetPrice);
+    const minVal = Math.min(
+      consensus.minTargetPrice,
+      effectiveConsensusPriceVnd && effectiveConsensusPriceVnd > 0
+        ? effectiveConsensusPriceVnd
+        : consensus.minTargetPrice
+    );
+    const maxVal = Math.max(
+      consensus.maxTargetPrice,
+      effectiveConsensusPriceVnd && effectiveConsensusPriceVnd > 0
+        ? effectiveConsensusPriceVnd
+        : consensus.maxTargetPrice
+    );
     const span = Math.max(1, maxVal - minVal);
     const pct = (v: number) => Math.max(2, Math.min(98, ((v - minVal) / span) * 100));
     return {
       minPct: pct(consensus.minTargetPrice),
       maxPct: pct(consensus.maxTargetPrice),
       avgPct: consensus.avgTargetPrice ? pct(consensus.avgTargetPrice) : null,
-      currPct: currentPriceVnd && currentPriceVnd > 0 ? pct(currentPriceVnd) : null,
+      currPct: effectiveConsensusPriceVnd && effectiveConsensusPriceVnd > 0 ? pct(effectiveConsensusPriceVnd) : null,
     };
   })();
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Khối Đồng Thuận Khuyến Nghị & Giá Mục Tiêu CTCK (hiển thị khi xem 1 mã cụ thể) */}
-      {lockedSymbol && consensus && (consensusRecTotal > 0 || consensus.targetPriceCount > 0) && (
+    <div id="company-reports-top" className="flex flex-col gap-5 scroll-mt-20">
+      {/* Khối Đồng Thuận Khuyến Nghị & Giá Mục Tiêu CTCK (hiển thị khi xem /stock/[symbol] HOẶC khi tìm 1 mã cụ thể trên /bao-cao) */}
+      {activeConsensusTicker && !savedOnly && consensus && (consensusRecTotal > 0 || consensus.targetPriceCount > 0) && (
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.04] via-card to-card p-4 shadow-2xs">
           {/* Cột 1: Đồng thuận Khuyến nghị */}
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-border/60 bg-background/60 p-3.5">
@@ -308,7 +484,7 @@ export function CompanyReportsTab({
                 <Building2 className="size-4 text-emerald-400" />
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                    Đồng Thuận Khuyến Nghị CTCK
+                    Đồng Thuận Khuyến Nghị CTCK {!lockedSymbol && activeConsensusTicker ? `· ${activeConsensusTicker}` : ""}
                   </h4>
                   <p className="text-[11px] text-muted-foreground">
                     Tổng hợp {consensus.totalCoveringSources} CTCK gần nhất ({consensus.windowDays <= 180 ? "6 tháng" : "12 tháng"}
@@ -441,11 +617,11 @@ export function CompanyReportsTab({
                       title={`Giá mục tiêu TB: ${consensus.avgTargetPrice?.toLocaleString("vi-VN")} đ`}
                     />
                   )}
-                  {rangeBarData.currPct != null && currentPriceVnd && (
+                  {rangeBarData.currPct != null && effectiveConsensusPriceVnd && (
                     <div
                       className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-3.5 rounded-full bg-amber-400 ring-2 ring-background shadow-md"
                       style={{ left: `${rangeBarData.currPct}%` }}
-                      title={`Thị giá hiện tại: ${Math.round(currentPriceVnd).toLocaleString("vi-VN")} đ`}
+                      title={`Thị giá hiện tại: ${Math.round(effectiveConsensusPriceVnd).toLocaleString("vi-VN")} đ`}
                     />
                   )}
                 </div>
@@ -467,11 +643,11 @@ export function CompanyReportsTab({
                   </span>
                 </div>
 
-                {currentPriceVnd != null && currentPriceVnd > 0 && (
+                {effectiveConsensusPriceVnd != null && effectiveConsensusPriceVnd > 0 && (
                   <div className="flex items-center gap-3 text-[10px] text-muted-foreground pt-0.5">
                     <span className="inline-flex items-center gap-1">
                       <span className="size-2 rounded-full bg-amber-400" />
-                      Thị giá: <b className="font-mono text-foreground">{Math.round(currentPriceVnd).toLocaleString("vi-VN")} đ</b>
+                      Thị giá: <b className="font-mono text-foreground">{Math.round(effectiveConsensusPriceVnd).toLocaleString("vi-VN")} đ</b>
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <span className="size-2 rounded-full bg-emerald-400" />
@@ -581,43 +757,137 @@ export function CompanyReportsTab({
           </div>
         </div>
 
-        {/* Thanh trạng thái bộ lọc */}
-        {(search || selectedSource !== "all" || selectedRec !== "all") && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
-            <span>Đang lọc:</span>
-            {search && (
-              <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
-                Từ khóa: &quot;{search}&quot;
+        {/* Thanh bộ lọc nâng cao: Watchlist của tôi, Thời gian, Chỉ có giá MT, Sắp xếp Upside & Đã lưu */}
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/50 pt-3">
+          {!lockedSymbol && (
+            <button
+              type="button"
+              onClick={() => {
+                setSavedOnly(false);
+                setWatchlistOnly((w) => !w);
+                setPage(1);
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+                watchlistOnly
+                  ? "border-amber-500/50 bg-amber-500/15 text-amber-300 shadow-xs"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80"
+              )}
+              title="Chỉ hiển thị báo cáo của các cổ phiếu trong Danh mục theo dõi của bạn"
+            >
+              <Star className={cn("size-3.5", watchlistOnly ? "fill-amber-400 text-amber-400" : "text-amber-400/70")} />
+              <span>Watchlist của tôi</span>
+              <span className="rounded-full bg-muted px-1.5 py-0.2 font-mono text-[10px] text-foreground">
+                {watchlistTickers.length}
+              </span>
+            </button>
+          )}
+
+          {/* Lọc khoảng thời gian */}
+          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1">
+            <Clock className="size-3.5 text-muted-foreground" />
+            <select
+              value={daysFilter}
+              onChange={(e) => {
+                setDaysFilter(e.target.value);
+                setPage(1);
+              }}
+              className="bg-transparent text-xs font-medium text-foreground outline-none cursor-pointer pr-1"
+            >
+              <option value="all" className="bg-card">Mọi thời gian</option>
+              <option value="7" className="bg-card">7 ngày qua</option>
+              <option value="30" className="bg-card">30 ngày qua</option>
+              <option value="90" className="bg-card">90 ngày qua</option>
+              <option value="365" className="bg-card">1 năm qua</option>
+            </select>
+          </div>
+
+          {/* Toggle Chỉ bài có giá mục tiêu */}
+          <button
+            type="button"
+            onClick={() => {
+              setHasTargetOnly((v) => !v);
+              setPage(1);
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+              hasTargetOnly
+                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Target className="size-3.5" />
+            <span>Có giá mục tiêu</span>
+          </button>
+
+          {/* Sắp xếp Mới nhất / Upside cao nhất */}
+          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1">
+            <ArrowUpDown className="size-3.5 text-muted-foreground" />
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as "newest" | "upside");
+                setPage(1);
+              }}
+              className="bg-transparent text-xs font-medium text-foreground outline-none cursor-pointer pr-1"
+            >
+              <option value="newest" className="bg-card">Mới nhất</option>
+              <option value="upside" className="bg-card">Upside cao nhất</option>
+            </select>
+          </div>
+
+          {/* Toggle Báo cáo đã lưu */}
+          <button
+            type="button"
+            onClick={() => {
+              setWatchlistOnly(false);
+              setSavedOnly((s) => !s);
+              setPage(1);
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+              savedOnly
+                ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Bookmark className={cn("size-3.5", savedOnly && "fill-sky-400 text-sky-400")} />
+            <span>Đã lưu</span>
+            {savedCount > 0 && (
+              <span className="rounded-full bg-muted px-1.5 py-0.2 font-mono text-[10px] text-foreground">
+                {savedCount}
               </span>
             )}
-            {selectedRec !== "all" && (
-              <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
-                Khuyến nghị: {selectedRec}
-              </span>
-            )}
-            {selectedSource !== "all" && (
-              <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
-                Nguồn: {selectedSource}
-              </span>
-            )}
+          </button>
+
+          {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-auto inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium cursor-pointer"
+              className="ml-auto inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
             >
               <RotateCcw className="size-3" /> Đặt lại
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Thông tin số lượng kết quả */}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          Tìm thấy <strong className="font-semibold text-foreground">{totalItems.toLocaleString("vi-VN")}</strong> báo cáo phân tích doanh nghiệp
+          {savedOnly ? (
+            <>
+              Đang xem <strong className="font-semibold text-foreground">{effectiveTotalItems}</strong> báo cáo đã lưu
+            </>
+          ) : (
+            <>
+              Tìm thấy <strong className="font-semibold text-foreground">{effectiveTotalItems.toLocaleString("vi-VN")}</strong> báo cáo phân tích doanh nghiệp
+              {watchlistOnly && <span className="text-amber-400 font-semibold"> (trong Watchlist)</span>}
+            </>
+          )}
         </span>
         <span>
-          Trang <strong className="text-foreground">{page}</strong> / {totalPages}
+          Trang <strong className="text-foreground">{page}</strong> / {effectiveTotalPages}
         </span>
       </div>
 
@@ -644,25 +914,33 @@ export function CompanyReportsTab({
             <RotateCcw className="size-3.5" /> Thử lại
           </button>
         </div>
-      ) : reports.length === 0 ? (
+      ) : displayedReports.length === 0 ? (
         <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/30 p-8 text-center">
           <div className="flex size-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
             <FileText className="size-6" />
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground">
-              {hasActiveFilters
-                ? "Không tìm thấy báo cáo nào phù hợp bộ lọc"
-                : lockedSymbol
-                  ? `Chưa có báo cáo phân tích CTCK cho ${lockedSymbol}`
-                  : "Không tìm thấy báo cáo nào phù hợp"}
+              {savedOnly
+                ? "Bạn chưa lưu báo cáo nào"
+                : watchlistOnly && watchlistTickers.length === 0
+                  ? "Danh mục theo dõi (Watchlist) của bạn đang trống"
+                  : hasActiveFilters
+                    ? "Không tìm thấy báo cáo nào phù hợp bộ lọc"
+                    : lockedSymbol
+                      ? `Chưa có báo cáo phân tích CTCK cho ${lockedSymbol}`
+                      : "Không tìm thấy báo cáo nào phù hợp"}
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              {hasActiveFilters
-                ? "Vui lòng thử thay đổi từ khóa tìm kiếm, khuyến nghị hoặc chọn nguồn CTCK khác."
-                : lockedSymbol
-                  ? "Hiện các công ty chứng khoán chưa có báo cáo cập nhật mới cho mã cổ phiếu này."
-                  : "Vui lòng thử thay đổi từ khóa tìm kiếm hoặc chọn nguồn CTCK khác."}
+              {savedOnly
+                ? "Bấm biểu tượng dấu trang (Bookmark) ở bất kỳ báo cáo nào để lưu lại đọc sau."
+                : watchlistOnly && watchlistTickers.length === 0
+                  ? "Hãy thêm cổ phiếu vào trang Danh mục theo dõi để lọc nhanh báo cáo CTCK."
+                  : hasActiveFilters
+                    ? "Vui lòng thử thay đổi từ khóa tìm kiếm, khoảng thời gian hoặc nguồn CTCK khác."
+                    : lockedSymbol
+                      ? "Hiện các công ty chứng khoán chưa có báo cáo cập nhật mới cho mã cổ phiếu này."
+                      : "Vui lòng thử thay đổi từ khóa tìm kiếm hoặc chọn nguồn CTCK khác."}
             </p>
           </div>
           {hasActiveFilters && (
@@ -686,14 +964,12 @@ export function CompanyReportsTab({
                   <th className="py-3.5 px-3">CTCK</th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Ngày</th>
                   <th className="py-3.5 px-3 text-center whitespace-nowrap">Khuyến nghị</th>
-                  <th className="py-3.5 px-3 text-right whitespace-nowrap">
-                    {currentPriceVnd && currentPriceVnd > 0 ? "Giá mục tiêu / Upside" : "Giá mục tiêu"}
-                  </th>
-                  <th className="py-3.5 pr-4 pl-3 text-right">Tải về</th>
+                  <th className="py-3.5 px-3 text-right whitespace-nowrap">Giá mục tiêu / Upside</th>
+                  <th className="py-3.5 pr-4 pl-3 text-right whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50 text-foreground">
-                {reports.map((item) => {
+                {displayedReports.map((item) => {
                   const recUpper = (item.recommendation || "").trim().toUpperCase();
                   const recClass = recUpper
                     ? REC_COLORS[recUpper] ||
@@ -701,7 +977,10 @@ export function CompanyReportsTab({
                         ? REC_COLORS.MUA
                         : "bg-muted text-muted-foreground border-border")
                     : "";
-                  const upsidePct = calcUpsidePct(item.targetPrice, currentPriceVnd);
+                  const rowCurrentPrice = item.currentPriceVnd ?? currentPriceVnd;
+                  const upsidePct = item.upsidePct ?? calcUpsidePct(item.targetPrice, rowCurrentPrice);
+                  const isNew = isRecentReportDate(item.date);
+                  const isSaved = Boolean(savedReportsMap[item.id]);
 
                   return (
                     <tr key={item.id} className="group transition-colors hover:bg-muted/30">
@@ -717,42 +996,56 @@ export function CompanyReportsTab({
                       )}
 
                       <td className={cn("py-3 px-3", lockedSymbol && "pl-4")}>
-                        {isReportExclusive(item) && !isVip ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setVipModalConfig({
-                                title: `Mở Khóa Báo Cáo Phân Tích Độc Quyền (VIP)`,
-                                subtitle: `Báo cáo phân tích định giá độc quyền của Admin dành riêng cho Hội viên VIP. Nâng cấp ngay để mở khóa toàn bộ tài liệu.`,
-                              });
-                              setVipModalOpen(true);
-                            }}
-                            className="text-left font-medium text-foreground hover:text-amber-400 transition-colors line-clamp-2 leading-relaxed cursor-pointer"
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <Crown className="size-3 text-amber-400 shrink-0 inline" />
-                              <span>{maskVipTitleScore(item.title)}</span>
-                            </span>
-                          </button>
-                        ) : item.downloadUrl ? (
-                          <a
-                            href={item.downloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-foreground hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed"
-                          >
-                            {item.title}
-                          </a>
-                        ) : (
-                          <span className="font-medium text-foreground line-clamp-2 leading-relaxed">
-                            {item.title}
-                          </span>
-                        )}
-                        {item.description && (
-                          <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground font-normal">
-                            {item.description}
-                          </p>
-                        )}
+                        <div className="flex items-start gap-1.5">
+                          <div className="min-w-0 flex-1">
+                            {isReportExclusive(item) && !isVip ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setVipModalConfig({
+                                    title: `Mở Khóa Báo Cáo Phân Tích Độc Quyền (VIP)`,
+                                    subtitle: `Báo cáo phân tích định giá độc quyền của Admin dành riêng cho Hội viên VIP. Nâng cấp ngay để mở khóa toàn bộ tài liệu.`,
+                                  });
+                                  setVipModalOpen(true);
+                                }}
+                                className="text-left font-medium text-foreground hover:text-amber-400 transition-colors line-clamp-2 leading-relaxed cursor-pointer"
+                              >
+                                <span className="flex items-center gap-1.5">
+                                  <Crown className="size-3 text-amber-400 shrink-0 inline" />
+                                  <span>{maskVipTitleScore(item.title)}</span>
+                                </span>
+                              </button>
+                            ) : item.downloadUrl ? (
+                              <a
+                                href={item.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-foreground hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed"
+                              >
+                                {isNew && (
+                                  <span className="mr-1.5 inline-block rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300 align-middle">
+                                    Mới
+                                  </span>
+                                )}
+                                {item.title}
+                              </a>
+                            ) : (
+                              <span className="font-medium text-foreground line-clamp-2 leading-relaxed">
+                                {isNew && (
+                                  <span className="mr-1.5 inline-block rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300 align-middle">
+                                    Mới
+                                  </span>
+                                )}
+                                {item.title}
+                              </span>
+                            )}
+                            {item.description && (
+                              <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground font-normal">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       </td>
 
                       <td className="py-3 px-3 whitespace-nowrap">
@@ -804,6 +1097,11 @@ export function CompanyReportsTab({
                                   "text-[10px] font-semibold mt-0.5",
                                   upsidePct >= 0 ? "text-emerald-400/90" : "text-rose-400"
                                 )}
+                                title={
+                                  rowCurrentPrice
+                                    ? `Thị giá hiện tại: ${Math.round(rowCurrentPrice).toLocaleString("vi-VN")} đ`
+                                    : undefined
+                                }
                               >
                                 {upsidePct > 0 ? "+" : ""}
                                 {upsidePct.toFixed(1)}%
@@ -816,34 +1114,74 @@ export function CompanyReportsTab({
                       </td>
 
                       <td className="py-3 pr-4 pl-3 text-right whitespace-nowrap">
-                        {isReportExclusive(item) && !isVip ? (
+                        <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() => {
-                              setVipModalConfig({
-                                title: `Mở Khóa Báo Cáo Phân Tích Độc Quyền (VIP)`,
-                                subtitle: `Báo cáo phân tích định giá độc quyền của Admin dành riêng cho Hội viên VIP. Nâng cấp ngay để mở khóa toàn bộ tài liệu.`,
-                              });
-                              setVipModalOpen(true);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-amber-600/10 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:brightness-110 cursor-pointer shadow-xs"
+                            onClick={() => toggleSaveReport(item)}
+                            className={cn(
+                              "inline-flex size-7 items-center justify-center rounded-lg border transition-colors cursor-pointer",
+                              isSaved
+                                ? "border-sky-500/40 bg-sky-500/15 text-sky-400"
+                                : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80"
+                            )}
+                            title={isSaved ? "Bỏ lưu báo cáo" : "Lưu báo cáo để đọc sau"}
                           >
-                            <Crown className="size-3 text-amber-300" />
-                            <span>Mở khóa VIP</span>
+                            <Bookmark className={cn("size-3.5", isSaved && "fill-sky-400")} />
                           </button>
-                        ) : item.downloadUrl ? (
-                          <a
-                            href={item.downloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
-                          >
-                            <Download className="size-3" />
-                            <span>PDF</span>
-                          </a>
-                        ) : (
-                          <span className="text-muted-foreground/40 text-[11px]">—</span>
-                        )}
+
+                          {isReportExclusive(item) && !isVip ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setVipModalConfig({
+                                  title: `Mở Khóa Báo Cáo Phân Tích Độc Quyền (VIP)`,
+                                  subtitle: `Báo cáo phân tích định giá độc quyền của Admin dành riêng cho Hội viên VIP. Nâng cấp ngay để mở khóa toàn bộ tài liệu.`,
+                                });
+                                setVipModalOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-amber-600/10 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:brightness-110 cursor-pointer shadow-xs"
+                            >
+                              <Crown className="size-3 text-amber-300" />
+                              <span>Mở khóa VIP</span>
+                            </button>
+                          ) : item.downloadUrl ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewReport({
+                                    title: item.title,
+                                    url: item.downloadUrl,
+                                    source: item.source,
+                                    date: item.displayDate || item.date,
+                                    symbol: item.symbol,
+                                  })
+                                }
+                                className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                                title="Xem nhanh PDF tại chỗ"
+                              >
+                                <Eye className="size-3.5" />
+                              </button>
+                              <a
+                                href={item.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
+                                title="Tải / Mở PDF trong tab mới"
+                              >
+                                <Download className="size-3" />
+                                <span>PDF</span>
+                              </a>
+                            </>
+                          ) : (
+                            <span
+                              className="rounded border border-border/50 px-1.5 py-0.5 text-[10px] text-muted-foreground/60"
+                              title="Nguồn CTCK chưa cung cấp file PDF công khai"
+                            >
+                              Chưa có PDF
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -854,7 +1192,7 @@ export function CompanyReportsTab({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {reports.map((item) => {
+          {displayedReports.map((item) => {
             const recUpper = (item.recommendation || "").trim().toUpperCase();
             const recClass = recUpper
               ? REC_COLORS[recUpper] ||
@@ -862,7 +1200,10 @@ export function CompanyReportsTab({
                   ? REC_COLORS.MUA
                   : "bg-muted text-muted-foreground border-border")
               : "";
-            const upsidePct = calcUpsidePct(item.targetPrice, currentPriceVnd);
+            const rowCurrentPrice = item.currentPriceVnd ?? currentPriceVnd;
+            const upsidePct = item.upsidePct ?? calcUpsidePct(item.targetPrice, rowCurrentPrice);
+            const isNew = isRecentReportDate(item.date);
+            const isSaved = Boolean(savedReportsMap[item.id]);
 
             return (
               <div
@@ -871,22 +1212,42 @@ export function CompanyReportsTab({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    {lockedSymbol ? (
-                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground inline-flex items-center gap-1">
-                        {isReportExclusive(item) && <Crown className="size-2.5 text-amber-400" />}
-                        <span>{item.source}</span>
+                    <div className="flex items-center gap-1.5">
+                      {lockedSymbol ? (
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground inline-flex items-center gap-1">
+                          {isReportExclusive(item) && <Crown className="size-2.5 text-amber-400" />}
+                          <span>{item.source}</span>
+                        </span>
+                      ) : (
+                        <Link
+                          href={`/stock/${item.symbol.toUpperCase()}`}
+                          className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400 border border-emerald-500/20"
+                        >
+                          {item.symbol}
+                        </Link>
+                      )}
+                      {isNew && (
+                        <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[9px] font-black uppercase text-emerald-300">
+                          Mới
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {item.displayDate || item.date}
                       </span>
-                    ) : (
-                      <Link
-                        href={`/stock/${item.symbol.toUpperCase()}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400 border border-emerald-500/20"
+                      <button
+                        type="button"
+                        onClick={() => toggleSaveReport(item)}
+                        className={cn(
+                          "rounded p-1 transition-colors cursor-pointer",
+                          isSaved ? "text-sky-400" : "text-muted-foreground hover:text-foreground"
+                        )}
+                        title={isSaved ? "Bỏ lưu báo cáo" : "Lưu báo cáo"}
                       >
-                        {item.symbol}
-                      </Link>
-                    )}
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {item.displayDate || item.date}
-                    </span>
+                        <Bookmark className={cn("size-3.5", isSaved && "fill-sky-400")} />
+                      </button>
+                    </div>
                   </div>
 
                   <h4 className="mt-2 text-sm font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-emerald-400 transition-colors">
@@ -966,15 +1327,36 @@ export function CompanyReportsTab({
                       <Crown className="size-3.5" /> Mở Khóa Đọc Báo Cáo (VIP)
                     </button>
                   ) : item.downloadUrl ? (
-                    <a
-                      href={item.downloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
-                    >
-                      <Download className="size-3.5" /> Tải Báo Cáo PDF
-                    </a>
-                  ) : null}
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewReport({
+                            title: item.title,
+                            url: item.downloadUrl,
+                            source: item.source,
+                            date: item.displayDate || item.date,
+                            symbol: item.symbol,
+                          })
+                        }
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                      >
+                        <Eye className="size-3.5" /> Xem nhanh
+                      </button>
+                      <a
+                        href={item.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
+                      >
+                        <Download className="size-3.5" /> Tải PDF
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="mt-3 rounded-xl border border-border/50 bg-muted/20 py-1.5 text-center text-[11px] text-muted-foreground/70">
+                      Chưa có file PDF công khai
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -982,32 +1364,17 @@ export function CompanyReportsTab({
         </div>
       )}
 
-      {/* Phân trang */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-
-          <span className="px-3 text-xs font-medium text-muted-foreground">
-            Trang <strong className="text-foreground">{page}</strong> / {totalPages}
-          </span>
-
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-all hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
+      {/* Phân trang có số trang + tự cuộn lên đầu */}
+      {!savedOnly && (
+        <ReportPagination
+          page={page}
+          totalPages={effectiveTotalPages}
+          onPageChange={setPage}
+          scrollTargetId="company-reports-top"
+        />
       )}
+
+      <ReportPdfPreviewModal report={previewReport} onClose={() => setPreviewReport(null)} />
 
       <VipUpgradeModal
         open={vipModalOpen}

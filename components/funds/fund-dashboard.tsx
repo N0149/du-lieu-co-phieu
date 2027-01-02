@@ -14,16 +14,20 @@ import {
   Scale,
   X,
   Layers,
+  Wallet,
+  LineChart as LineChartIcon,
 } from 'lucide-react'
 import { FundSummaryCards } from '@/components/funds/fund-summary-cards'
-import { FundFilters } from '@/components/funds/fund-filters'
+import { FundFilters, type FundPresetKey } from '@/components/funds/fund-filters'
 import { FundTable } from '@/components/funds/fund-table'
 import { FundDetailModal } from '@/components/funds/fund-detail-modal'
+import { FundNavChart } from '@/components/funds/fund-nav-chart'
 import { useAuth } from '@/lib/use-auth'
 import { fmtNum, fmtPct } from '@/lib/format'
 import type {
   FundCategory,
   Fund,
+  FundHolding,
   StockHoldingStats,
   IndustryHoldingStats,
   FundSnapshotData,
@@ -40,6 +44,21 @@ function escapeCsvCell(value: unknown): string {
   return `"${s.replace(/"/g, '""')}"`
 }
 
+function isStockHolding(h: FundHolding): boolean {
+  if (h.assetType === 'bond') return false
+  if (h.assetType === 'stock') return true
+  const sym = (h.symbol || '').trim().toUpperCase()
+  return /^[A-Z]{3}$/.test(sym) && h.industry !== 'Trái phiếu'
+}
+
+function returnColorClass(
+  val: number | null | undefined,
+  positiveClass = 'text-emerald-400',
+): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'text-[#8B949E]'
+  return val >= 0 ? positiveClass : 'text-rose-400'
+}
+
 function avgMetric(list: Fund[], field: 'ytdReturn' | 'return1Y' | 'return3Y'): number | null {
   const vals = list
     .map((f) => f[field])
@@ -52,6 +71,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
   const { isAdmin } = useAuth()
   const searchParams = useSearchParams()
   const tableSectionRef = useRef<HTMLElement>(null)
+  const compareSectionRef = useRef<HTMLElement>(null)
 
   const hasInitial = Boolean(initialData?.funds && initialData.funds.length > 0)
 
@@ -71,21 +91,49 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
 
   const urlCat = searchParams.get('category') || 'all'
   const urlQ = searchParams.get('q') || ''
+  const urlStock = searchParams.get('stock')?.trim().toUpperCase() || null
+  const urlIndustry = searchParams.get('industry')?.trim() || null
 
   const [selectedCategory, setSelectedCategory] = useState<FundCategory | 'all'>(() =>
     VALID_CATEGORIES.has(urlCat) ? (urlCat as FundCategory | 'all') : 'all',
   )
   const [selectedIssuer, setSelectedIssuer] = useState<string>('Tất cả tổ chức')
-  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null)
+  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(urlIndustry)
+  const [selectedStock, setSelectedStock] = useState<string | null>(urlStock)
+  const [selectedPreset, setSelectedPreset] = useState<FundPresetKey>('none')
   const [searchQuery, setSearchQuery] = useState<string>(urlQ)
   const [activeFund, setActiveFund] = useState<Fund | null>(null)
 
   // Head-to-head fund comparison state
   const [compareCode1, setCompareCode1] = useState<string>('')
   const [compareCode2, setCompareCode2] = useState<string>('')
+  const [showCompareChart, setShowCompareChart] = useState<boolean>(false)
+  const nextCompareSlotRef = useRef<1 | 2>(2)
 
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [refreshSuccess, setRefreshSuccess] = useState(false)
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current)
+    }
+  }, [])
+
+  const scheduleHideRefreshSuccess = useCallback(() => {
+    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current)
+    refreshTimerRef.current = setTimeout(() => setRefreshSuccess(false), 4000)
+  }, [])
+
+  // Nhận diện giai đoạn đầu năm mới khi toàn bộ quỹ có YTD = 0% để tự chuyển ưu tiên sang 1 Năm
+  const isYtdInactive = useMemo(() => {
+    if (funds.length === 0) return false
+    const numericYtd = funds.filter(
+      (f) => typeof f.ytdReturn === 'number' && Number.isFinite(f.ytdReturn),
+    )
+    if (numericYtd.length === 0) return true
+    return numericYtd.every((f) => Math.abs(f.ytdReturn as number) < 0.005)
+  }, [funds])
 
   const applySnapshot = useCallback((d: FundSnapshotData) => {
     setFunds(d.funds)
@@ -117,16 +165,29 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     fetchFundsFromApi()
   }, [hasInitial, fetchFundsFromApi])
 
-  // Khởi tạo mặc định 2 quỹ cổ phiếu dẫn đầu YTD cho khối so sánh đối đầu
+  // Khởi tạo mặc định 2 quỹ cổ phiếu dẫn đầu (ưu tiên 1Y nếu đầu năm YTD = 0 và ưu tiên quỹ đã có danh mục)
   useEffect(() => {
     if (funds.length < 2 || (compareCode1 && compareCode2)) return
+    const rankScore = (f: Fund) => {
+      const primary = isYtdInactive ? (f.return1Y ?? f.return3Y ?? -999) : (f.ytdReturn ?? -999)
+      const secondary = f.return1Y ?? f.return3Y ?? -999
+      return {
+        hasHoldings: f.holdings.length > 0 ? 1 : 0,
+        primary,
+        secondary,
+      }
+    }
     const equitySorted = [...funds]
       .filter((f) => f.category === 'equity')
-      .sort((a, b) => (b.ytdReturn ?? -999) - (a.ytdReturn ?? -999))
+      .sort((a, b) => {
+        const ra = rankScore(a)
+        const rb = rankScore(b)
+        return rb.hasHoldings - ra.hasHoldings || rb.primary - ra.primary || rb.secondary - ra.secondary
+      })
     const fallbackList = equitySorted.length >= 2 ? equitySorted : funds
     if (!compareCode1 && fallbackList[0]) setCompareCode1(fallbackList[0].code)
     if (!compareCode2 && fallbackList[1]) setCompareCode2(fallbackList[1].code)
-  }, [funds, compareCode1, compareCode2])
+  }, [funds, compareCode1, compareCode2, isYtdInactive])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -135,8 +196,12 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     else url.searchParams.set('category', selectedCategory)
     if (!searchQuery.trim()) url.searchParams.delete('q')
     else url.searchParams.set('q', searchQuery.trim())
+    if (!selectedStock) url.searchParams.delete('stock')
+    else url.searchParams.set('stock', selectedStock)
+    if (!selectedIndustry) url.searchParams.delete('industry')
+    else url.searchParams.set('industry', selectedIndustry)
     window.history.replaceState(null, '', url.pathname + url.search)
-  }, [selectedCategory, searchQuery])
+  }, [selectedCategory, searchQuery, selectedStock, selectedIndustry])
 
   const handleRefresh = async () => {
     if (isRefreshing) return
@@ -153,7 +218,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
             applySnapshot(d)
             setLoadError(null)
             setRefreshSuccess(true)
-            setTimeout(() => setRefreshSuccess(false), 4000)
+            scheduleHideRefreshSuccess()
             return
           }
         } else {
@@ -168,7 +233,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
         applySnapshot(getJson.data as FundSnapshotData)
         setLoadError(null)
         setRefreshSuccess(true)
-        setTimeout(() => setRefreshSuccess(false), 4000)
+        scheduleHideRefreshSuccess()
       } else {
         setRefreshError(getJson?.error || `Không thể làm mới dữ liệu quỹ mở (mã ${getRes.status}).`)
       }
@@ -183,13 +248,15 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     setSelectedCategory('all')
     setSelectedIssuer('Tất cả tổ chức')
     setSelectedIndustry(null)
-    setSearchQuery(symbol)
+    setSearchQuery('')
+    setSelectedStock(symbol.trim().toUpperCase())
     tableSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
   const handleFilterByIndustry = useCallback((industry: string) => {
     setSelectedCategory('all')
     setSelectedIssuer('Tất cả tổ chức')
+    setSelectedStock(null)
     setSearchQuery('')
     setSelectedIndustry(industry)
     tableSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -199,46 +266,142 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     setSelectedCategory('all')
     setSelectedIssuer('Tất cả tổ chức')
     setSelectedIndustry(null)
+    setSelectedStock(null)
+    setSelectedPreset('none')
     setSearchQuery('')
   }, [])
 
-  // Category KPI Statistics
+  const handlePinCompare = useCallback(
+    (fund: Fund) => {
+      if (fund.code === compareCode1 || fund.code === compareCode2) {
+        compareSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        return
+      }
+      if (nextCompareSlotRef.current === 1) {
+        setCompareCode1(fund.code)
+        nextCompareSlotRef.current = 2
+      } else {
+        setCompareCode2(fund.code)
+        nextCompareSlotRef.current = 1
+      }
+      compareSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+    [compareCode1, compareCode2],
+  )
+
+  // Category KPI Statistics & Smart Money Cash Ratio
   const categoryStats = useMemo(() => {
     const equity = funds.filter((f) => f.category === 'equity')
     const bond = funds.filter((f) => f.category === 'bond')
     const balanced = funds.filter((f) => f.category === 'balanced')
-    const topYtd = [...funds]
-      .filter((f) => typeof f.ytdReturn === 'number')
-      .sort((a, b) => (b.ytdReturn ?? -999) - (a.ytdReturn ?? -999))[0] ?? null
+
+    const totalAumBillion = Number(
+      funds.reduce((sum, f) => sum + (f.aumBillionVnd && f.aumBillionVnd > 0 ? f.aumBillionVnd : 0), 0).toFixed(0),
+    )
+
+    const equityWithCash = equity.filter(
+      (f) => typeof f.cashPercent === 'number' && Number.isFinite(f.cashPercent),
+    )
+    const equityAvgCash =
+      equityWithCash.length > 0
+        ? Number(
+            (
+              equityWithCash.reduce((s, f) => s + (f.cashPercent as number), 0) /
+              equityWithCash.length
+            ).toFixed(1),
+          )
+        : null
+    const equityWithStock = equity.filter(
+      (f) => typeof f.stockPercent === 'number' && Number.isFinite(f.stockPercent),
+    )
+    const equityAvgStock =
+      equityWithStock.length > 0
+        ? Number(
+            (
+              equityWithStock.reduce((s, f) => s + (f.stockPercent as number), 0) /
+              equityWithStock.length
+            ).toFixed(1),
+          )
+        : null
+    const highCashEquityCount = equityWithCash.filter((f) => (f.cashPercent as number) >= 15).length
+
+    const topPrimary = isYtdInactive
+      ? [...funds]
+          .filter((f) => typeof f.return1Y === 'number' && Number.isFinite(f.return1Y))
+          .sort(
+            (a, b) =>
+              (b.return1Y ?? -999) - (a.return1Y ?? -999) ||
+              (b.return3Y ?? -999) - (a.return3Y ?? -999),
+          )[0] ?? null
+      : [...funds]
+          .filter((f) => typeof f.ytdReturn === 'number' && Number.isFinite(f.ytdReturn))
+          .sort(
+            (a, b) =>
+              (b.ytdReturn ?? -999) - (a.ytdReturn ?? -999) ||
+              (b.return1Y ?? -999) - (a.return1Y ?? -999),
+          )[0] ?? null
     const top3Y = [...funds]
-      .filter((f) => typeof f.return3Y === 'number')
-      .sort((a, b) => (b.return3Y ?? -999) - (a.return3Y ?? -999))[0] ?? null
+      .filter((f) => typeof f.return3Y === 'number' && Number.isFinite(f.return3Y))
+      .sort(
+        (a, b) =>
+          (b.return3Y ?? -999) - (a.return3Y ?? -999) ||
+          (b.return1Y ?? -999) - (a.return1Y ?? -999),
+      )[0] ?? null
 
     return {
       equity: { count: equity.length, ytd: avgMetric(equity, 'ytdReturn'), r1y: avgMetric(equity, 'return1Y') },
       bond: { count: bond.length, ytd: avgMetric(bond, 'ytdReturn'), r1y: avgMetric(bond, 'return1Y') },
       balanced: { count: balanced.length, ytd: avgMetric(balanced, 'ytdReturn'), r1y: avgMetric(balanced, 'return1Y') },
-      topYtd,
+      totalAumBillion,
+      equityAvgCash,
+      equityAvgStock,
+      equityCashSampleCount: equityWithCash.length,
+      highCashEquityCount,
+      topPrimary,
       top3Y,
     }
-  }, [funds])
+  }, [funds, isYtdInactive])
 
   const filteredFunds = useMemo(() => {
     return funds.filter((fund) => {
       if (selectedCategory !== 'all' && fund.category !== selectedCategory) return false
       if (selectedIssuer !== 'Tất cả tổ chức' && fund.issuer !== selectedIssuer) return false
+      if (selectedPreset === 'large_aum' && !(fund.aumBillionVnd != null && fund.aumBillionVnd >= 500)) {
+        return false
+      }
+      if (
+        selectedPreset === 'low_fee' &&
+        !(fund.managementFee != null && fund.managementFee > 0 && fund.managementFee <= 1.5)
+      ) {
+        return false
+      }
+      if (selectedPreset === 'high_cash' && !(fund.cashPercent != null && fund.cashPercent >= 15)) {
+        return false
+      }
+      if (selectedPreset === 'outperform_3y' && !(fund.return3Y != null && fund.return3Y >= 30)) {
+        return false
+      }
+      if (selectedStock) {
+        const matchExactStock = fund.holdings.some(
+          (h) => isStockHolding(h) && h.symbol.trim().toUpperCase() === selectedStock,
+        )
+        if (!matchExactStock) return false
+      }
       if (selectedIndustry) {
         const target = selectedIndustry.toLowerCase().trim()
-        const matchInd = fund.holdings.some(
-          (h) => (h.industry || '').toLowerCase().includes(target),
-        )
+        const hasIndustriesField = Array.isArray(fund.industries)
+        const matchInd = hasIndustriesField
+          ? fund.industries!.some((ind) => ind.industry.toLowerCase().trim() === target)
+          : fund.holdings.some((h) => (h.industry || '').toLowerCase().trim() === target)
         if (!matchInd) return false
       }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim()
         const matchCode = fund.code.toLowerCase().includes(q)
         const matchName = fund.name.toLowerCase().includes(q)
-        const matchIssuer = fund.issuer.toLowerCase().includes(q)
+        const matchIssuer =
+          fund.issuer.toLowerCase().includes(q) ||
+          (fund.issuerFullName || '').toLowerCase().includes(q)
         const matchHolding = fund.holdings.some(
           (h) =>
             h.symbol.toLowerCase().includes(q) ||
@@ -249,7 +412,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
       }
       return true
     })
-  }, [funds, selectedCategory, selectedIssuer, selectedIndustry, searchQuery])
+  }, [funds, selectedCategory, selectedIssuer, selectedPreset, selectedStock, selectedIndustry, searchQuery])
 
   // Head-to-head comparison objects & common holdings
   const compFund1 = useMemo(
@@ -264,11 +427,11 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
     if (!compFund1 || !compFund2 || compFund1.code === compFund2.code) return []
     const set2 = new Map(
       compFund2.holdings
-        .filter((h) => /^[A-Z]{3}$/.test(h.symbol.trim().toUpperCase()) && h.industry !== 'Trái phiếu')
+        .filter((h) => isStockHolding(h))
         .map((h) => [h.symbol.trim().toUpperCase(), h.weight]),
     )
     return compFund1.holdings
-      .filter((h) => set2.has(h.symbol.trim().toUpperCase()))
+      .filter((h) => isStockHolding(h) && set2.has(h.symbol.trim().toUpperCase()))
       .map((h) => {
         const sym = h.symbol.trim().toUpperCase()
         return { symbol: sym, w1: h.weight, w2: set2.get(sym) ?? 0 }
@@ -284,11 +447,20 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
       'Tổ chức quản lý',
       'NAV gần nhất (VNĐ)',
       'Ngày NAV',
+      'Quy mô AUM (tỷ VNĐ)',
+      'Cổ phiếu (%)',
+      'Tiền mặt (%)',
+      '1 Tháng (%)',
+      '3 Tháng (%)',
+      '6 Tháng (%)',
       'YTD (%)',
       '1 Năm (%)',
       '3 Năm (%)',
+      'CAGR 3Y (%/năm)',
+      '5 Năm (%)',
       'Từ khi lập (%)',
       'Phí quản lý (%/năm)',
+      'Mức rủi ro',
       'Top Holdings',
     ]
     const catLabel = (c: FundCategory) =>
@@ -301,11 +473,20 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
       f.issuer,
       f.nav,
       f.navDate,
+      f.aumBillionVnd ?? '',
+      f.stockPercent ?? '',
+      f.cashPercent ?? '',
+      f.return1M ?? '',
+      f.return3M ?? '',
+      f.return6M ?? '',
       f.ytdReturn ?? '',
       f.return1Y ?? '',
       f.return3Y ?? '',
+      f.cagr3Y ?? '',
+      f.return5Y ?? '',
       f.returnInception ?? '',
       f.managementFee ?? '',
+      f.riskLevel ?? '',
       f.holdings
         .slice(0, 5)
         .map((h) => `${h.symbol}(${h.weight}%)`)
@@ -330,7 +511,9 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
   const hasActiveFilters =
     selectedCategory !== 'all' ||
     selectedIssuer !== 'Tất cả tổ chức' ||
+    selectedPreset !== 'none' ||
     Boolean(selectedIndustry) ||
+    Boolean(selectedStock) ||
     Boolean(searchQuery.trim())
 
   if (isInitialLoading) {
@@ -450,75 +633,110 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
 
       {/* Dải KPI Hiệu Suất Bình Quân Theo Nhóm Quỹ */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <button
-          type="button"
-          onClick={() => setSelectedCategory(selectedCategory === 'equity' ? 'all' : 'equity')}
-          className="text-left rounded-xl border border-white/8 bg-[#181C26] p-4 hover:border-emerald-500/40 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#9EACB9]">
-            <span>Quỹ Cổ Phiếu ({categoryStats.equity.count})</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-400">TB YTD</span>
-          </div>
-          <div className="mt-1.5 font-mono text-xl font-black text-emerald-400">
-            {fmtPct(categoryStats.equity.ytd, 2)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#8B949E] font-mono">
-            TB 1 năm: <strong className="text-[#D0D7DE]">{fmtPct(categoryStats.equity.r1y, 2)}</strong>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSelectedCategory(selectedCategory === 'balanced' ? 'all' : 'balanced')}
-          className="text-left rounded-xl border border-white/8 bg-[#181C26] p-4 hover:border-purple-500/40 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#9EACB9]">
-            <span>Quỹ Cân Bằng ({categoryStats.balanced.count})</span>
-            <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-[10px] text-purple-300">TB YTD</span>
-          </div>
-          <div className="mt-1.5 font-mono text-xl font-black text-purple-300">
-            {fmtPct(categoryStats.balanced.ytd, 2)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#8B949E] font-mono">
-            TB 1 năm: <strong className="text-[#D0D7DE]">{fmtPct(categoryStats.balanced.r1y, 2)}</strong>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSelectedCategory(selectedCategory === 'bond' ? 'all' : 'bond')}
-          className="text-left rounded-xl border border-white/8 bg-[#181C26] p-4 hover:border-amber-500/40 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#9EACB9]">
-            <span>Quỹ Trái Phiếu ({categoryStats.bond.count})</span>
-            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300">TB YTD</span>
-          </div>
-          <div className="mt-1.5 font-mono text-xl font-black text-amber-300">
-            {fmtPct(categoryStats.bond.ytd, 2)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#8B949E] font-mono">
-            TB 1 năm: <strong className="text-[#D0D7DE]">{fmtPct(categoryStats.bond.r1y, 2)}</strong>
-          </div>
-        </button>
+        {(
+          [
+            {
+              key: 'equity' as const,
+              label: 'Quỹ Cổ Phiếu',
+              stats: categoryStats.equity,
+              hoverBorder: 'hover:border-emerald-500/40',
+              activeClass: 'border-emerald-500/60 ring-1 ring-emerald-500/30 bg-emerald-500/[0.06]',
+              badgeClass: 'bg-emerald-500/15 text-emerald-400',
+              positiveClass: 'text-emerald-400',
+            },
+            {
+              key: 'balanced' as const,
+              label: 'Quỹ Cân Bằng',
+              stats: categoryStats.balanced,
+              hoverBorder: 'hover:border-purple-500/40',
+              activeClass: 'border-purple-500/60 ring-1 ring-purple-500/30 bg-purple-500/[0.06]',
+              badgeClass: 'bg-purple-500/15 text-purple-300',
+              positiveClass: 'text-purple-300',
+            },
+            {
+              key: 'bond' as const,
+              label: 'Quỹ Trái Phiếu',
+              stats: categoryStats.bond,
+              hoverBorder: 'hover:border-amber-500/40',
+              activeClass: 'border-amber-500/60 ring-1 ring-amber-500/30 bg-amber-500/[0.06]',
+              badgeClass: 'bg-amber-500/15 text-amber-300',
+              positiveClass: 'text-amber-300',
+            },
+          ] as const
+        ).map((card) => {
+          const isSelected = selectedCategory === card.key
+          const primaryVal = isYtdInactive ? card.stats.r1y : card.stats.ytd
+          const secondaryVal = isYtdInactive ? card.stats.ytd : card.stats.r1y
+          return (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => setSelectedCategory(isSelected ? 'all' : card.key)}
+              aria-pressed={isSelected}
+              className={`text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+                isSelected
+                  ? card.activeClass
+                  : `border-white/8 bg-[#181C26] ${card.hoverBorder}`
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#9EACB9]">
+                <span>
+                  {card.label} ({card.stats.count})
+                </span>
+                <span className={`rounded px-1.5 py-0.5 text-[10px] ${card.badgeClass}`}>
+                  {isYtdInactive ? 'TB 1 năm' : 'TB YTD'}
+                </span>
+              </div>
+              <div
+                className={`mt-1.5 font-mono text-xl font-black ${returnColorClass(
+                  primaryVal,
+                  card.positiveClass,
+                )}`}
+              >
+                {fmtPct(primaryVal, 2)}
+              </div>
+              <div className="mt-1 text-[11px] text-[#8B949E] font-mono">
+                {isYtdInactive ? 'TB YTD:' : 'TB 1 năm:'}{' '}
+                <strong className={returnColorClass(secondaryVal, 'text-[#D0D7DE]')}>
+                  {fmtPct(secondaryVal, 2)}
+                </strong>
+              </div>
+            </button>
+          )
+        })}
 
         <div className="rounded-xl border border-blue-500/25 bg-blue-500/[0.06] p-4">
           <div className="flex items-center justify-between text-[11px] font-semibold text-blue-300">
             <span className="inline-flex items-center gap-1">
               <Award className="size-3.5 text-amber-400" /> Dẫn Đầu Hiệu Suất
             </span>
-            <span className="text-[10px] text-[#9EACB9]">Top YTD / 3Y</span>
+            <span className="text-[10px] text-[#9EACB9]">
+              {isYtdInactive ? 'Top 1Y / 3Y' : 'Top YTD / 3Y'}
+            </span>
           </div>
-          {categoryStats.topYtd ? (
+          {categoryStats.topPrimary ? (
             <button
               type="button"
-              onClick={() => setActiveFund(categoryStats.topYtd)}
+              onClick={() => setActiveFund(categoryStats.topPrimary)}
               className="mt-1.5 flex items-baseline gap-2 text-left group cursor-pointer"
             >
               <span className="font-mono text-lg font-black text-white group-hover:text-blue-300">
-                {categoryStats.topYtd.code}
+                {categoryStats.topPrimary.code}
               </span>
-              <span className="font-mono text-sm font-bold text-emerald-400">
-                {fmtPct(categoryStats.topYtd.ytdReturn, 2)} YTD
+              <span
+                className={`font-mono text-sm font-bold ${returnColorClass(
+                  isYtdInactive
+                    ? categoryStats.topPrimary.return1Y
+                    : categoryStats.topPrimary.ytdReturn,
+                )}`}
+              >
+                {fmtPct(
+                  isYtdInactive
+                    ? categoryStats.topPrimary.return1Y
+                    : categoryStats.topPrimary.ytdReturn,
+                  2,
+                )}{' '}
+                {isYtdInactive ? '1Y' : 'YTD'}
               </span>
             </button>
           ) : (
@@ -537,6 +755,64 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
         </div>
       </section>
 
+      {/* Dải Chỉ Báo Dòng Tiền & Tiền Mặt Quỹ Mở (Smart Money Cash Ratio) */}
+      {(categoryStats.totalAumBillion > 0 || categoryStats.equityAvgCash != null) && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="inline-flex items-center gap-2 font-semibold text-sky-300">
+              <Wallet className="size-4 text-sky-400" />
+              <span>Chỉ báo Smart Money Quỹ Cổ Phiếu:</span>
+            </div>
+            {categoryStats.equityAvgCash != null && (
+              <div className="text-[#D0D7DE]">
+                Tiền mặt TB:{' '}
+                <strong className="font-mono text-sky-300">
+                  {categoryStats.equityAvgCash.toFixed(1)}%
+                </strong>
+                {categoryStats.equityAvgStock != null && (
+                  <span className="text-[#9EACB9]">
+                    {' '}
+                    · Cổ phiếu{' '}
+                    <strong className="font-mono text-emerald-400">
+                      {categoryStats.equityAvgStock.toFixed(1)}%
+                    </strong>
+                  </span>
+                )}
+                <span className="text-[11px] text-[#8B949E]">
+                  {' '}
+                  ({categoryStats.equityCashSampleCount} quỹ công bố)
+                </span>
+              </div>
+            )}
+            {categoryStats.totalAumBillion > 0 && (
+              <div className="text-[#D0D7DE]">
+                Tổng quy mô AUM:{' '}
+                <strong className="font-mono text-white">
+                  ~{fmtNum(categoryStats.totalAumBillion, 0)} tỷ VNĐ
+                </strong>
+              </div>
+            )}
+          </div>
+
+          {categoryStats.highCashEquityCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('equity')
+                setSelectedIssuer('Tất cả tổ chức')
+                setSelectedIndustry(null)
+                setSelectedStock(null)
+                setSelectedPreset('high_cash')
+                tableSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/15 px-3 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25 hover:text-white transition-colors cursor-pointer"
+            >
+              <span>Xem {categoryStats.highCashEquityCount} quỹ CP giữ ≥ 15% tiền mặt</span>
+            </button>
+          )}
+        </section>
+      )}
+
       {/* Top 10 Cổ Phiếu & Top 10 Ngành */}
       <section>
         <FundSummaryCards
@@ -549,11 +825,28 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
 
       {/* So Sánh Đối Đầu Nhanh 2 Quỹ Mở */}
       {compFund1 && compFund2 && (
-        <section className="rounded-xl border border-white/8 bg-[#181C26] p-4 sm:p-5 space-y-4">
+        <section
+          ref={compareSectionRef}
+          className="rounded-xl border border-white/8 bg-[#181C26] p-4 sm:p-5 space-y-4 scroll-mt-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Scale className="size-4 text-blue-400" />
-              <h2 className="text-sm font-bold text-[#F0F3F6]">So Sánh Đối Đầu Nhanh 2 Quỹ Mở</h2>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-2">
+                <Scale className="size-4 text-blue-400" />
+                <h2 className="text-sm font-bold text-[#F0F3F6]">So Sánh Đối Đầu Nhanh 2 Quỹ Mở</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCompareChart((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-colors cursor-pointer ${
+                  showCompareChart
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    : 'border-white/10 bg-[#111319] text-[#9EACB9] hover:border-blue-400/40 hover:text-white'
+                }`}
+              >
+                <LineChartIcon className="size-3.5" />
+                <span>{showCompareChart ? 'Ẩn biểu đồ NAV' : 'Biểu đồ NAV vs VN-Index'}</span>
+              </button>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <select
@@ -588,7 +881,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
               { fund: compFund2, accent: 'blue' as const },
             ]).map(({ fund, accent }) => (
               <div
-                key={fund.id}
+                key={`${accent}-${fund.id}`}
                 className={`rounded-xl border bg-[#111319] p-4 space-y-3 ${
                   accent === 'emerald' ? 'border-emerald-500/25' : 'border-blue-500/25'
                 }`}
@@ -610,7 +903,10 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
                   <div className="text-right font-mono shrink-0">
                     <div className="text-sm font-bold text-white">{fmtNum(fund.nav, 0)} đ</div>
                     <div className="text-[10px] text-[#8B949E]">
-                      Phí QL: {fund.managementFee ? `${fund.managementFee}%` : '—'}
+                      Phí QL:{' '}
+                      {fund.managementFee != null && fund.managementFee > 0
+                        ? `${fund.managementFee.toFixed(2).replace(/\.00$/, '')}%`
+                        : '—'}
                     </div>
                   </div>
                 </div>
@@ -618,25 +914,27 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
                 <div className="grid grid-cols-4 gap-2 text-center font-mono text-xs border-y border-white/6 py-2">
                   <div>
                     <div className="text-[10px] text-[#8B949E] font-sans">YTD</div>
-                    <div className={fund.ytdReturn != null && fund.ytdReturn >= 0 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400'}>
+                    <div className={`font-bold ${returnColorClass(fund.ytdReturn)}`}>
                       {fmtPct(fund.ytdReturn, 2)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px] text-[#8B949E] font-sans">1 Năm</div>
-                    <div className={fund.return1Y != null && fund.return1Y >= 0 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400'}>
+                    <div className={`font-bold ${returnColorClass(fund.return1Y)}`}>
                       {fmtPct(fund.return1Y, 2)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px] text-[#8B949E] font-sans">3 Năm</div>
-                    <div className={fund.return3Y != null && fund.return3Y >= 0 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400'}>
+                    <div className={`font-bold ${returnColorClass(fund.return3Y)}`}>
                       {fmtPct(fund.return3Y, 2)}
                     </div>
                   </div>
                   <div>
                     <div className="text-[10px] text-[#8B949E] font-sans">Từ lập</div>
-                    <div className="font-bold text-[#F0F3F6]">{fmtPct(fund.returnInception, 1)}</div>
+                    <div className={`font-bold ${returnColorClass(fund.returnInception)}`}>
+                      {fmtPct(fund.returnInception, 1)}
+                    </div>
                   </div>
                 </div>
 
@@ -648,7 +946,7 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
                     <div className="flex flex-wrap gap-1.5">
                       {fund.holdings.slice(0, 5).map((h, i) => {
                         const sym = h.symbol.trim().toUpperCase()
-                        const isStock = /^[A-Z]{3}$/.test(sym) && h.industry !== 'Trái phiếu'
+                        const isStock = isStockHolding(h)
                         return isStock ? (
                           <Link
                             key={`${sym}-${i}`}
@@ -670,6 +968,18 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
               </div>
             ))}
           </div>
+
+          {showCompareChart && (
+            <div className="pt-1 border-t border-white/8">
+              <FundNavChart
+                fund1={compFund1}
+                fund2={compFund2}
+                defaultRange="1Y"
+                height={230}
+                compact
+              />
+            </div>
+          )}
 
           {commonHoldings.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] px-3.5 py-2 text-xs">
@@ -702,20 +1012,36 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
               So sánh giá NAV, lợi nhuận YTD, 1 năm, 3 năm, phí quản lý và Top 3 holdings của {funds.length} quỹ mở. Click vào dòng để xem toàn bộ danh mục.
             </p>
           </div>
-          {selectedIndustry && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">
-              <Layers className="size-3.5" />
-              <span>Đang lọc ngành: {selectedIndustry}</span>
-              <button
-                type="button"
-                onClick={() => setSelectedIndustry(null)}
-                className="rounded-full p-0.5 hover:bg-white/10 text-blue-200 cursor-pointer"
-                aria-label="Bỏ lọc ngành"
-              >
-                <X className="size-3" />
-              </button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedStock && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                <TrendingUp className="size-3.5" />
+                <span>Đang lọc quỹ nắm giữ CP: {selectedStock}</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStock(null)}
+                  className="rounded-full p-0.5 hover:bg-white/10 text-emerald-200 cursor-pointer"
+                  aria-label="Bỏ lọc cổ phiếu"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            )}
+            {selectedIndustry && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">
+                <Layers className="size-3.5" />
+                <span>Đang lọc ngành: {selectedIndustry}</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndustry(null)}
+                  className="rounded-full p-0.5 hover:bg-white/10 text-blue-200 cursor-pointer"
+                  aria-label="Bỏ lọc ngành"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <FundFilters
@@ -723,6 +1049,8 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
           onSelectCategory={setSelectedCategory}
           selectedIssuer={selectedIssuer}
           onSelectIssuer={setSelectedIssuer}
+          selectedPreset={selectedPreset}
+          onSelectPreset={setSelectedPreset}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           issuers={issuers}
@@ -732,12 +1060,19 @@ export function FundDashboard({ initialData }: FundDashboardProps) {
 
         <FundTable
           funds={filteredFunds}
+          defaultSortField={isYtdInactive ? 'return1Y' : 'ytdReturn'}
+          compareCodes={[compFund1?.code, compFund2?.code]}
+          onPinCompare={handlePinCompare}
           onSelectFund={setActiveFund}
           onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
         />
       </section>
 
-      <FundDetailModal fund={activeFund} onClose={() => setActiveFund(null)} />
+      <FundDetailModal
+        fund={activeFund}
+        onClose={() => setActiveFund(null)}
+        onPinCompare={handlePinCompare}
+      />
     </div>
   )
 }

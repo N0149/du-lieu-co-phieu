@@ -16,7 +16,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 
-import { exportSnapshots } from "./export-report-snapshots.mjs";
+import {
+  exportSnapshots,
+  cleanupReportDatabases,
+  hydrateCompanyDbFromSnapshot,
+  hydrateIndustryDbFromSnapshot,
+  normalizeSource,
+  normalizeSector,
+} from "./export-report-snapshots.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -209,11 +216,11 @@ async function syncIndustryReports() {
       id: String(r.id),
       slug: r.slug || "",
       title: (r.title || "").trim(),
-      source: (r.source || "Khác").trim(),
+      source: normalizeSource(r.source),
       date,
       displayDate: formatDisplayDate(date),
       scope: r.scope || "sector",
-      sectorName: (r.sector_name || "Chưa phân loại").trim(),
+      sectorName: normalizeSector(r.sector_name || "Chưa phân loại"),
       symbol: r.symbol || null,
       description: (r.description || "").trim(),
       pageCount: Number(r.page_count) || 0,
@@ -247,6 +254,9 @@ async function syncIndustryReports() {
         created_at TEXT DEFAULT (datetime('now', 'localtime'))
       );
     `);
+
+    // Nạp trước lịch sử từ snapshot nếu DB mới khởi tạo (bảo vệ GitHub Actions)
+    hydrateIndustryDbFromSnapshot(db);
 
     const stmt = db.prepare(`
       INSERT OR REPLACE INTO industry_reports (
@@ -375,6 +385,9 @@ async function syncCompanyReports() {
     );
   `);
 
+  // Nạp trước lịch sử từ snapshot nếu DB mới khởi tạo (bảo vệ GitHub Actions không xóa 4.200+ bài cũ)
+  hydrateCompanyDbFromSnapshot(db);
+
   const tickers = loadTargetTickers(db);
 
   const insertStmt = db.prepare(`
@@ -412,7 +425,7 @@ async function syncCompanyReports() {
             sym,
             title,
             r.slug || "",
-            (r.source || "Khác").trim(),
+            normalizeSource(r.source),
             date,
             displayDate,
             rec,
@@ -527,8 +540,36 @@ async function syncVietcapDirectReports(pagesToScan = 3) {
             dbComp.prepare(`UPDATE company_reports SET target_price = ?, recommendation = COALESCE(recommendation, ?) WHERE id = ?`)
               .run(target, rec, existing.id);
           }
-        } else if (it.pageName === "Ngành" || it.pageName === "Vĩ Mô" || it.pageLink === "phan-tich-nganh") {
-          const sectorName = it.sector?.name || (it.pageName === "Vĩ Mô" ? "Vĩ mô & Chiến lược" : "Báo cáo ngành");
+        } else if (it.pageName === "Vĩ Mô") {
+          // Chuyển báo cáo Vĩ mô Vietcap vào macro_reports.json thay vì trộn vào tab Ngành
+          const macroDir = path.join(DATA_DIR, "widata_archive", "reports");
+          if (!fs.existsSync(macroDir)) fs.mkdirSync(macroDir, { recursive: true });
+          const macroFile = path.join(macroDir, "macro_reports.json");
+          let macroList = [];
+          if (fs.existsSync(macroFile)) {
+            try {
+              macroList = JSON.parse(fs.readFileSync(macroFile, "utf8"));
+            } catch {}
+          }
+          const vcMacroId = `vc_${it.id}`;
+          const exists = macroList.some(
+            (m) => String(m.id) === vcMacroId || String(m.title || "").trim().toLowerCase() === title.toLowerCase()
+          );
+          if (!exists) {
+            macroList.unshift({
+              id: vcMacroId,
+              title,
+              source: "Vietcap",
+              date: date ? `${date}T00:00:00.000Z` : "",
+              url: downloadUrl,
+              category: "Báo cáo Vĩ mô",
+              created_at: new Date().toISOString(),
+            });
+            macroList.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+            fs.writeFileSync(macroFile, JSON.stringify(macroList.slice(0, 500), null, 2), "utf8");
+          }
+        } else if (it.pageName === "Ngành" || it.pageLink === "phan-tich-nganh") {
+          const sectorName = normalizeSector(it.sector?.name || "Chưa phân loại");
           insertIndStmt.run(
             `vc_${it.id}`,
             slug,
@@ -631,9 +672,10 @@ async function main() {
       console.warn("⚠️ Bỏ qua bước đồng bộ WiData:", e.message);
     }
 
-    // 5. Xuất snapshot JSON đồng bộ cho môi trường Vercel Serverless
+    // 5. Chuẩn hóa & khử trùng lặp DB + Xuất snapshot JSON an toàn cho Production
     try {
-      console.log("\n--- BƯỚC 5: XUẤT SNAPSHOT JSON CHO VERCEL PRODUCTION ---");
+      console.log("\n--- BƯỚC 5: CHUẨN HÓA, KHỬ TRÙNG & XUẤT SNAPSHOT JSON ---");
+      cleanupReportDatabases();
       exportSnapshots();
     } catch (e) {
       console.warn("⚠️ Bỏ qua xuất snapshot:", e.message);

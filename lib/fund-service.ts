@@ -11,6 +11,7 @@ import type {
   Fund,
   FundCategory,
   FundHolding,
+  FundIndustryWeight,
   StockHoldingStats,
   IndustryHoldingStats,
   FundSnapshotData,
@@ -122,10 +123,46 @@ const SNAPSHOT_PATH = path.join(
   'funds_snapshot.json',
 )
 
+const MANIFEST_PATH = path.join(
+  /*turbopackIgnore: true*/ process.cwd(),
+  'data',
+  'longlive_manifest.json',
+)
+
+const VN_DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+})
+
 function formatVnDate(d: Date): string {
-  const day = String(d.getDate()).padStart(2, '0')
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  return `${day}/${month}/${d.getFullYear()}`
+  if (Number.isNaN(d.getTime())) return ''
+  return VN_DATE_FORMATTER.format(d)
+}
+
+function getVnYear(d: Date): number {
+  const parts = VN_DATE_FORMATTER.format(d).split('/')
+  return Number(parts[2]) || d.getUTCFullYear()
+}
+
+function buildStockNameMap(): Record<string, string> {
+  const map: Record<string, string> = {}
+  try {
+    if (fs.existsSync(/*turbopackIgnore: true*/ MANIFEST_PATH)) {
+      const raw = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ MANIFEST_PATH, 'utf-8'))
+      if (Array.isArray(raw?.items)) {
+        for (const item of raw.items) {
+          const sym = typeof item?.t === 'string' ? item.t.trim().toUpperCase() : ''
+          const name = typeof item?.n === 'string' ? item.n.trim() : ''
+          if (sym && name) map[sym] = name
+        }
+      }
+    }
+  } catch {
+    // Bỏ qua nếu không đọc được manifest, dùng fallback STOCK_NAMES
+  }
+  return { ...map, ...STOCK_NAMES }
 }
 
 function buildFallbackSnapshot(): FundSnapshotData {
@@ -187,45 +224,61 @@ export async function getFundsGuestPreview(): Promise<FundsGuestPreviewData> {
  * Đồng bộ dữ liệu trực tiếp từ Fmarket API, tính toán lại toàn bộ Top Stocks & Top Industries.
  */
 export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 15000)
+  const headers = {
+    'Content-Type': 'application/json',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+  }
 
   try {
-    const res = await fetch('https://api.fmarket.vn/res/products/filter', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-      },
-      body: JSON.stringify({
-        types: ['NEW_FUND', 'TRADING_FUND'],
-        pageSize: 100,
-      }),
-      signal: controller.signal,
-    })
-    clearTimeout(timeoutId)
+    const rows: any[] = []
+    const pageSize = 100
+    for (let page = 1; page <= 10; page++) {
+      const res = await fetch('https://api.fmarket.vn/res/products/filter', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          types: ['NEW_FUND', 'TRADING_FUND'],
+          page,
+          pageSize,
+        }),
+        signal: AbortSignal.timeout(15_000),
+      })
 
-    if (!res.ok) {
-      throw new Error(`Fmarket HTTP Error ${res.status}: ${res.statusText}`)
+      if (!res.ok) {
+        throw new Error(`Fmarket HTTP Error ${res.status}: ${res.statusText}`)
+      }
+
+      const json = await res.json()
+      const pageRows = json?.data?.rows
+      if (!Array.isArray(pageRows) || pageRows.length === 0) break
+      rows.push(...pageRows)
+
+      const total = Number(json?.data?.total) || 0
+      if (rows.length >= total || pageRows.length < pageSize) break
     }
 
-    const json = await res.json()
-    const rows = json?.data?.rows
-    if (!Array.isArray(rows) || rows.length === 0) {
+    if (rows.length === 0) {
       throw new Error('Fmarket returned empty fund rows')
     }
 
+    // Chống trùng lặp nếu phân trang bị chồng lấp
+    const uniqueRowsMap = new Map<number, any>()
+    for (const r of rows) {
+      if (r?.id != null && !uniqueRowsMap.has(r.id)) {
+        uniqueRowsMap.set(r.id, r)
+      }
+    }
+    const uniqueRows = Array.from(uniqueRowsMap.values())
+
     const details: Record<number, any> = {}
-    for (let i = 0; i < rows.length; i += 10) {
-      const chunk = rows.slice(i, i + 10)
+    for (let i = 0; i < uniqueRows.length; i += 10) {
+      const chunk = uniqueRows.slice(i, i + 10)
       const results = await Promise.all(
         chunk.map(async (f: any) => {
           try {
             const detailRes = await fetch(`https://api.fmarket.vn/res/products/${f.id}`, {
-              headers: {
-                'Content-Type': 'application/json',
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-              },
+              headers,
+              signal: AbortSignal.timeout(10_000),
             })
             if (detailRes.ok) {
               const d = await detailRes.json()
@@ -240,15 +293,18 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       }
     }
 
+    const stockNameMap = buildStockNameMap()
     const stockCounts: Record<
       string,
       { symbol: string; name: string; industry: string; fundCount: number; totalWeight: number }
     > = {}
     const industryStats: Record<string, { industry: string; fundCount: number; totalWeight: number }> = {}
 
-    const todayFormatted = formatVnDate(new Date())
+    const now = new Date()
+    const todayFormatted = formatVnDate(now)
+    const currentVnYear = getVnYear(now)
 
-    const funds: Fund[] = rows.map((r: any) => {
+    const funds: Fund[] = uniqueRows.map((r: any) => {
       const det = details[r.id]
 
       let cat: FundCategory = 'equity'
@@ -257,26 +313,39 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
       else if (typeCode === 'BALANCED') cat = 'balanced'
 
       const stockHoldings: FundHolding[] = (det?.productTopHoldingList || [])
-        .filter((h: any) => Boolean(h.stockCode))
-        .map((h: any) => ({
-          symbol: h.stockCode,
-          name: STOCK_NAMES[h.stockCode] || h.stockCode,
-          industry: h.industry || 'Khác',
-          weight: Number((h.netAssetPercent || 0).toFixed(2)),
-        }))
+        .filter((h: any) => Boolean(h?.stockCode))
+        .map((h: any) => {
+          const sym = String(h.stockCode).trim().toUpperCase()
+          return {
+            symbol: sym,
+            name: stockNameMap[sym] || sym,
+            industry: (h.industry || 'Khác').trim(),
+            weight: Number((h.netAssetPercent || 0).toFixed(2)),
+            assetType: 'stock' as const,
+          }
+        })
 
       const bondHoldings: FundHolding[] = (det?.productTopHoldingBondList || [])
-        .filter((h: any) => Boolean(h.stockCode))
-        .map((h: any) => ({
-          symbol: h.stockCode,
-          name: h.stockCode,
-          industry: h.industry || 'Trái phiếu',
-          weight: Number((h.netAssetPercent || 0).toFixed(2)),
-        }))
+        .filter((h: any) => Boolean(h?.stockCode))
+        .map((h: any) => {
+          const sym = String(h.stockCode).trim()
+          return {
+            symbol: sym,
+            name: sym,
+            industry: (h.industry || 'Trái phiếu').trim(),
+            weight: Number((h.netAssetPercent || 0).toFixed(2)),
+            assetType: 'bond' as const,
+          }
+        })
 
-      const holdings = [...stockHoldings, ...bondHoldings]
+      // Sắp xếp toàn bộ holdings giảm dần theo tỷ trọng để Top 3 hiển thị luôn chính xác
+      const holdings = [...stockHoldings, ...bondHoldings].sort((a, b) => b.weight - a.weight)
 
+      // Thống kê cổ phiếu (chống đếm trùng trong cùng 1 quỹ)
+      const seenStocksInFund = new Set<string>()
       for (const h of stockHoldings) {
+        if (seenStocksInFund.has(h.symbol)) continue
+        seenStocksInFund.add(h.symbol)
         if (!stockCounts[h.symbol]) {
           stockCounts[h.symbol] = {
             symbol: h.symbol,
@@ -290,39 +359,56 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
         stockCounts[h.symbol].totalWeight += h.weight
       }
 
-      if (det?.productIndustriesHoldingList?.length > 0) {
+      // Lưu cơ cấu phân bổ ngành đầy đủ vào từng quỹ & thống kê Top ngành khớp 100%
+      const fundIndustryMap = new Map<string, number>()
+      if (Array.isArray(det?.productIndustriesHoldingList)) {
         for (const ind of det.productIndustriesHoldingList) {
-          if (ind.industry) {
-            if (!industryStats[ind.industry]) {
-              industryStats[ind.industry] = {
-                industry: ind.industry,
-                fundCount: 0,
-                totalWeight: 0,
-              }
-            }
-            industryStats[ind.industry].fundCount++
-            industryStats[ind.industry].totalWeight += ind.assetPercent || 0
+          const indName = typeof ind?.industry === 'string' ? ind.industry.trim() : ''
+          const pct = Number(ind?.assetPercent || 0)
+          if (indName && Number.isFinite(pct) && pct > 0) {
+            fundIndustryMap.set(indName, (fundIndustryMap.get(indName) || 0) + pct)
           }
         }
       }
 
-      let navDate = ''
-      const updateTs = r.productNavChange?.updateAt || r.updateAt
-      if (updateTs) {
-        navDate = formatVnDate(new Date(updateTs))
+      const industries: FundIndustryWeight[] = Array.from(fundIndustryMap.entries())
+        .map(([industry, weight]) => ({
+          industry,
+          weight: Number(weight.toFixed(2)),
+        }))
+        .sort((a, b) => b.weight - a.weight)
+
+      for (const ind of industries) {
+        if (!industryStats[ind.industry]) {
+          industryStats[ind.industry] = {
+            industry: ind.industry,
+            fundCount: 0,
+            totalWeight: 0,
+          }
+        }
+        industryStats[ind.industry].fundCount++
+        industryStats[ind.industry].totalWeight += ind.weight
       }
 
-      let inception = ''
-      if (r.firstIssueAt) {
-        inception = formatVnDate(new Date(r.firstIssueAt))
-      }
+      // Ngày định giá NAV thực tế ưu tiên từ extra.lastNAVDate (thay vì giờ chạy batch updateAt)
+      const navTs = r.extra?.lastNAVDate || det?.extra?.lastNAVDate || r.productNavChange?.updateAt || r.updateAt
+      const navDate = navTs ? formatVnDate(new Date(navTs)) : ''
+
+      // Ngày cập nhật báo cáo danh mục nắm giữ
+      const reportTs =
+        det?.productTopHoldingList?.[0]?.updateAt ||
+        det?.productTopHoldingBondList?.[0]?.updateAt ||
+        det?.fundReport?.reportTime
+      const holdingsReportDate = reportTs ? formatVnDate(new Date(reportTs)) : undefined
+
+      const inception = r.firstIssueAt ? formatVnDate(new Date(r.firstIssueAt)) : ''
 
       let ytd: number | null = r.productNavChange?.navToLastYear ?? null
       if (ytd == null && r.lastYearNav > 0 && r.nav > 0) {
         ytd = Number((((r.nav - r.lastYearNav) / r.lastYearNav) * 100).toFixed(2))
       } else if (ytd == null && r.firstIssueAt) {
-        const year = new Date(r.firstIssueAt).getFullYear()
-        if (year === new Date().getFullYear()) {
+        const year = getVnYear(new Date(r.firstIssueAt))
+        if (year === currentVnYear) {
           ytd =
             r.productNavChange?.navToEstablish != null
               ? Number(r.productNavChange.navToEstablish.toFixed(2))
@@ -330,34 +416,92 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
         }
       }
 
+      // Quy mô tài sản (AUM) thực tế nằm trong det.fundReport.totalAssetValue
+      const rawAum =
+        det?.fundReport?.totalAssetValue ||
+        r.fundReport?.totalAssetValue ||
+        r.issueValue ||
+        0
+      const aumBillionVnd =
+        typeof rawAum === 'number' && Number.isFinite(rawAum) && rawAum > 0
+          ? Number((rawAum / 1e9).toFixed(1))
+          : undefined
+
+      // Cơ cấu tài sản (Cổ phiếu / Trái phiếu / Tiền mặt / Khác) từ productAssetHoldingList
+      let stockPercent: number | null = null
+      let bondPercent: number | null = null
+      let cashPercent: number | null = null
+      let otherPercent: number | null = null
+      if (Array.isArray(det?.productAssetHoldingList) && det.productAssetHoldingList.length > 0) {
+        let s = 0
+        let b = 0
+        let c = 0
+        let o = 0
+        let hasAny = false
+        for (const item of det.productAssetHoldingList) {
+          const pct = Number(item?.assetPercent)
+          if (!Number.isFinite(pct) || pct < 0) continue
+          hasAny = true
+          const assetCode = String(item?.assetType?.code || '').toUpperCase()
+          if (assetCode === 'STOCK' || assetCode === 'EQUITY') s += pct
+          else if (assetCode === 'BOND') b += pct
+          else if (assetCode === 'CASH' || assetCode === 'MONEY') c += pct
+          else o += pct
+        }
+        if (hasAny) {
+          stockPercent = Number(s.toFixed(2))
+          bondPercent = Number(b.toFixed(2))
+          cashPercent = Number(c.toFixed(2))
+          otherPercent = Number(o.toFixed(2))
+        }
+      }
+
+      const toNumOrNull = (v: unknown): number | null =>
+        typeof v === 'number' && Number.isFinite(v) ? Number(v.toFixed(2)) : null
+
+      const riskLevel =
+        typeof (det?.riskLevel?.name || r.riskLevel?.name) === 'string'
+          ? String(det?.riskLevel?.name || r.riskLevel?.name).trim()
+          : undefined
+
+      const rawBuyMin = Number(det?.buyMinValue ?? r.buyMinValue)
+      const buyMinVnd =
+        Number.isFinite(rawBuyMin) && rawBuyMin > 0 ? Math.round(rawBuyMin) : undefined
+
+      const code = String(r.shortName || r.code || r.id).trim()
+
       return {
-        id: r.shortName.toLowerCase(),
+        id: code.toLowerCase(),
         fmarketId: r.id,
-        code: r.shortName,
-        name: r.name,
+        code,
+        name: (r.name || code).trim(),
         category: cat,
-        issuer: r.owner?.shortName || r.owner?.name || 'Khác',
-        issuerFullName: r.owner?.name || '',
+        issuer: (r.owner?.shortName || r.owner?.name || 'Khác').trim(),
+        issuerFullName: (r.owner?.name || '').trim(),
         nav: r.nav || 0,
         navDate: navDate || todayFormatted,
+        holdingsReportDate,
         ytdReturn: ytd != null ? Number(ytd.toFixed(2)) : null,
-        return1Y:
-          r.productNavChange?.navTo12Months != null
-            ? Number(r.productNavChange.navTo12Months.toFixed(2))
-            : null,
-        return3Y:
-          r.productNavChange?.navTo36Months != null
-            ? Number(r.productNavChange.navTo36Months.toFixed(2))
-            : null,
-        returnInception:
-          r.productNavChange?.navToEstablish != null
-            ? Number(r.productNavChange.navToEstablish.toFixed(2))
-            : null,
-        aumBillionVnd: r.issueValue ? Math.round(r.issueValue / 1e9) : undefined,
+        return1M: toNumOrNull(r.productNavChange?.navTo1Months),
+        return3M: toNumOrNull(r.productNavChange?.navTo3Months),
+        return6M: toNumOrNull(r.productNavChange?.navTo6Months),
+        return1Y: toNumOrNull(r.productNavChange?.navTo12Months),
+        return3Y: toNumOrNull(r.productNavChange?.navTo36Months),
+        return5Y: toNumOrNull(r.productNavChange?.navTo60Months),
+        cagr3Y: toNumOrNull(r.productNavChange?.annualizedReturn36Months),
+        returnInception: toNumOrNull(r.productNavChange?.navToEstablish),
+        aumBillionVnd,
+        stockPercent,
+        bondPercent,
+        cashPercent,
+        otherPercent,
+        riskLevel,
+        buyMinVnd,
         managementFee: r.managementFee || 0,
         inceptionDate: inception,
-        description: r.description || '',
+        description: (r.description || '').trim(),
         holdings,
+        industries,
       }
     })
 
@@ -387,10 +531,9 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
 
     const issuers = ['Tất cả tổ chức', ...new Set(funds.map((f) => f.issuer).filter(Boolean))]
 
-    const now = new Date()
     const snapshot: FundSnapshotData = {
       lastUpdated: now.toISOString(),
-      formattedDate: formatVnDate(now),
+      formattedDate: todayFormatted,
       fundsCount: funds.length,
       funds,
       topStocks,
@@ -414,7 +557,6 @@ export async function syncFundsFromFmarket(): Promise<FundSnapshotData> {
 
     return snapshot
   } catch (err) {
-    clearTimeout(timeoutId)
     console.error('[syncFundsFromFmarket] Error:', err)
     throw err
   }
