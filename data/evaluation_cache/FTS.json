@@ -16,12 +16,13 @@
     "marketCap": 6666030000000,
     "pe": 23.7258,
     "eps": 1161.1809841882,
-    "volume10d": 1992891,
+    "volume10d": 2350055,
     "pb": 2.1597494483,
     "ps": null,
     "bvps": null,
     "sharesOut": 380915795,
     "evEbitda": 33.1189,
-    "beta": 0.852084
+    "beta": 0.852084,
+    "auditor": "Công ty TNHH Dịch vụ Tư vấn Tài chính Kế toán và Kiểm toán Phía Nam (AASCS)"
   }
 }

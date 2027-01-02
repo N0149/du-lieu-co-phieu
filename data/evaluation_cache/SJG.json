@@ -16,12 +16,13 @@
     "marketCap": 9799910000000,
     "pe": 6.13581,
     "eps": 3773.7450167251,
-    "volume10d": 426,
+    "volume10d": 264,
     "pb": 1.3825930451,
     "ps": null,
     "bvps": null,
     "sharesOut": 449537112,
     "evEbitda": 10.8891,
-    "beta": 0.244798
+    "beta": 0.244798,
+    "auditor": "Công ty TNHH Kiểm toán và Tư vấn UHY"
   }
 }

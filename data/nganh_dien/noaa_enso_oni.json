@@ -2,7 +2,7 @@
   "source": "NOAA Climate Prediction Center (CPC) — Oceanic Niño Index (ONI)",
   "url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
   "isLive": true,
-  "updatedAt": "2027-01-01T22:05:47.506833",
+  "updatedAt": "2027-01-02T18:17:45.386869",
   "latest": {
     "season": "SON",
     "year": 2026,

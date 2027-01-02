@@ -16,12 +16,13 @@
     "marketCap": 31038300000000,
     "pe": 18.0437,
     "eps": 4173.1988896221,
-    "volume10d": 1025692,
+    "volume10d": 895620,
     "pb": 2.4441022474,
     "ps": null,
     "bvps": null,
     "sharesOut": 649337392,
     "evEbitda": 16.4649,
-    "beta": 0.907812
+    "beta": 0.907812,
+    "auditor": "Công ty TNHH Kiểm toán và Tư vấn A&C"
   }
 }

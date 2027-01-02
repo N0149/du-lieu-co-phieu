@@ -16,12 +16,13 @@
     "marketCap": 59429600000000,
     "pe": 7.76377,
     "eps": 2910.9561633681,
-    "volume10d": 818176,
+    "volume10d": 741832,
     "pb": 11.8565022872,
     "ps": null,
     "bvps": null,
     "sharesOut": 3111498211,
     "evEbitda": 5.05988,
-    "beta": 1.03068
+    "beta": 1.03068,
+    "auditor": "Công ty TNHH KPMG Việt Nam"
   }
 }

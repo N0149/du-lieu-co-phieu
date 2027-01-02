@@ -1,16 +1,16 @@
 {
   "source": "https://www.nsmo.vn/",
   "api": "Dashboard/GetBcsxChartDataPhanBoTheoChuSoHuu",
-  "updatedAt": "2027-01-01T22:05:42.347731",
-  "totalGenerationMWh": 698954.83,
-  "totalGenerationMillionKWh": 698.95,
+  "updatedAt": "2027-01-02T18:17:39.994008",
+  "totalGenerationMWh": 460098.86,
+  "totalGenerationMillionKWh": 460.1,
   "data": [
     {
       "owner": "BOT",
       "rawCategory": "BOT",
-      "generationMWh": 163206.55,
-      "generationMillionKWh": 163.21,
-      "percentage": 23.35,
+      "generationMWh": 106136.48,
+      "generationMillionKWh": 106.14,
+      "percentage": 23.07,
       "color": "#7c3aed",
       "associatedStock": "Vĩnh Tân 1, Duyên Hải 2, Nghi Sơn 2, Vân Phong 1, Mông Dương 2...",
       "relatedTickers": []
@@ -18,9 +18,9 @@
     {
       "owner": "EVNGENCO 3",
       "rawCategory": "EVNGENCO 3",
-      "generationMWh": 143542.9,
-      "generationMillionKWh": 143.54,
-      "percentage": 20.54,
+      "generationMWh": 85110.33,
+      "generationMillionKWh": 85.11,
+      "percentage": 18.5,
       "color": "#2563eb",
       "associatedStock": "Gắn với PGV (EVNGENCO 3 - Phú Mỹ, Buôn Kuốp, Mông Dương 1, Vĩnh Tân 2)",
       "relatedTickers": [
@@ -30,9 +30,9 @@
     {
       "owner": "EVNGENCO 1",
       "rawCategory": "EVNGENCO 1",
-      "generationMWh": 102509.79,
-      "generationMillionKWh": 102.51,
-      "percentage": 14.67,
+      "generationMWh": 74908.25,
+      "generationMillionKWh": 74.91,
+      "percentage": 16.28,
       "color": "#0284c7",
       "associatedStock": "Các nhà máy Uông Bí, Duyên Hải 1 & 3, Nghi Sơn 1, Đa Nhim",
       "relatedTickers": [
@@ -42,9 +42,9 @@
     {
       "owner": "PVN",
       "rawCategory": "PVN",
-      "generationMWh": 96633.92,
-      "generationMillionKWh": 96.63,
-      "percentage": 13.83,
+      "generationMWh": 67797.21,
+      "generationMillionKWh": 67.8,
+      "percentage": 14.74,
       "color": "#e11d48",
       "associatedStock": "Gắn với POW (Tổng Công ty Điện lực Dầu khí), NT2",
       "relatedTickers": [
@@ -55,9 +55,9 @@
     {
       "owner": "Khối Cổ phần (JSC)",
       "rawCategory": "JSC",
-      "generationMWh": 61789.37,
-      "generationMillionKWh": 61.79,
-      "percentage": 8.84,
+      "generationMWh": 53228.26,
+      "generationMillionKWh": 53.23,
+      "percentage": 11.57,
       "color": "#10b981",
       "associatedStock": "QTP, HND, VSH, TMP, REE, HDG, SBA, CHP, TBC, VPD...",
       "relatedTickers": [
@@ -73,25 +73,23 @@
       ]
     },
     {
-      "owner": "EVN (Công ty mẹ)",
-      "rawCategory": "EVN",
-      "generationMWh": 45658.16,
-      "generationMillionKWh": 45.66,
-      "percentage": 6.53,
-      "color": "#1e40af",
-      "associatedStock": "Thủy điện đa mục tiêu (Sơn La, Hòa Bình, Lai Châu, Ialy, Trị An...)",
+      "owner": "TKV",
+      "rawCategory": "TKV",
+      "generationMWh": 26973.26,
+      "generationMillionKWh": 26.97,
+      "percentage": 5.86,
+      "color": "#d97706",
+      "associatedStock": "Gắn với DTK (Tổng Công ty Điện lực TKV - Nhiệt điện than)",
       "relatedTickers": [
-        "EIC",
-        "SD9",
-        "SD3"
+        "DTK"
       ]
     },
     {
       "owner": "EVNGENCO 2",
       "rawCategory": "EVNGENCO 2",
-      "generationMWh": 42836.27,
-      "generationMillionKWh": 42.84,
-      "percentage": 6.13,
+      "generationMWh": 23254.46,
+      "generationMillionKWh": 23.25,
+      "percentage": 5.05,
       "color": "#0d9488",
       "associatedStock": "Phả Lại (PPC), Hải Phòng (HND), Thác Mơ (TMP), Sông Ba Hạ (SBH)",
       "relatedTickers": [
@@ -102,23 +100,25 @@
       ]
     },
     {
-      "owner": "TKV",
-      "rawCategory": "TKV",
-      "generationMWh": 30448.71,
-      "generationMillionKWh": 30.45,
-      "percentage": 4.36,
-      "color": "#d97706",
-      "associatedStock": "Gắn với DTK (Tổng Công ty Điện lực TKV - Nhiệt điện than)",
+      "owner": "EVN (Công ty mẹ)",
+      "rawCategory": "EVN",
+      "generationMWh": 11883.64,
+      "generationMillionKWh": 11.88,
+      "percentage": 2.58,
+      "color": "#1e40af",
+      "associatedStock": "Thủy điện đa mục tiêu (Sơn La, Hòa Bình, Lai Châu, Ialy, Trị An...)",
       "relatedTickers": [
-        "DTK"
+        "EIC",
+        "SD9",
+        "SD3"
       ]
     },
     {
       "owner": "Nhập khẩu",
       "rawCategory": "Nhập khẩu",
-      "generationMWh": 9428.41,
-      "generationMillionKWh": 9.43,
-      "percentage": 1.35,
+      "generationMWh": 8144.04,
+      "generationMillionKWh": 8.14,
+      "percentage": 1.77,
       "color": "#64748b",
       "associatedStock": "Nhập khẩu điện Lào & Trung Quốc (Điện gió Nam Lào, Xekaman)",
       "relatedTickers": [
@@ -128,9 +128,9 @@
     {
       "owner": "Khác",
       "rawCategory": "Khác",
-      "generationMWh": 2900.75,
-      "generationMillionKWh": 2.9,
-      "percentage": 0.42,
+      "generationMWh": 2662.93,
+      "generationMillionKWh": 2.66,
+      "percentage": 0.58,
       "color": "#94a3b8",
       "associatedStock": "",
       "relatedTickers": []

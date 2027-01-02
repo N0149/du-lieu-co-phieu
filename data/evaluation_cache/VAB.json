@@ -16,12 +16,13 @@
     "marketCap": 8750130000000,
     "pe": 6.46286,
     "eps": 1616.9321725288,
-    "volume10d": 793773,
+    "volume10d": 1060455,
     "pb": 0.8400734834,
     "ps": null,
     "bvps": null,
     "sharesOut": 902075041,
     "evEbitda": null,
-    "beta": 0.421153
+    "beta": 0.421153,
+    "auditor": "Công ty TNHH Kiểm toán và Dịch vụ Tin học MOORE AISC"
   }
 }

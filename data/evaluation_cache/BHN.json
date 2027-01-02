@@ -16,12 +16,13 @@
     "marketCap": 5829770000000,
     "pe": 14.8426,
     "eps": 2021.211217459,
-    "volume10d": 650,
+    "volume10d": 590,
     "pb": 1.4726571562,
     "ps": null,
     "bvps": null,
     "sharesOut": 231800000,
     "evEbitda": 11.5538,
-    "beta": 0.372311
+    "beta": 0.372311,
+    "auditor": "Công ty TNHH Kiểm Toán Nhân Tâm Việt"
   }
 }

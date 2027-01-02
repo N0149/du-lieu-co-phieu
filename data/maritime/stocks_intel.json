@@ -1171,7 +1171,7 @@
           "out": 0,
           "partial": true,
           "dwt_in": 0,
-          "dwt_out": 756447
+          "dwt_out": 770055
         }
       ],
       "carrier_teaser": {
@@ -5549,8 +5549,8 @@
           "ym": "2027-01",
           "out": 0,
           "partial": true,
-          "dwt_in": 345860,
-          "dwt_out": 297733
+          "dwt_in": 428096,
+          "dwt_out": 354988
         }
       ],
       "carrier_teaser": null,

@@ -16,12 +16,13 @@
     "marketCap": 25050000000000,
     "pe": 15.3585,
     "eps": 9851.236509755,
-    "volume10d": 27561,
+    "volume10d": 29426,
     "pb": 5.9068482459,
     "ps": null,
     "bvps": null,
     "sharesOut": 299999812,
     "evEbitda": 8.23506,
-    "beta": 2.3445
+    "beta": 2.3445,
+    "auditor": "Công ty TNHH Kiểm toán BDO"
   }
 }

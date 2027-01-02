@@ -16,12 +16,13 @@
     "marketCap": 6350260000000,
     "pe": 95.7576,
     "eps": 201.5506168619,
-    "volume10d": 9246181,
+    "volume10d": 9181267,
     "pb": 1.4529127334,
     "ps": null,
     "bvps": null,
     "sharesOut": 671985291,
     "evEbitda": 17.0946,
-    "beta": 0.941799
+    "beta": 0.941799,
+    "auditor": "Công ty TNHH Kiểm toán Quốc tế"
   }
 }

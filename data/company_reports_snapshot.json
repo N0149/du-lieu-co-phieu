@@ -15,9 +15,24 @@
     "thumbnailUrl": ""
   },
   {
+    "id": "23688",
+    "symbol": "PVS",
+    "title": "PVS: Khuyến nghị MUA với giá mục tiêu 33,000 đồng/cổ phiếu",
+    "slug": "pvs-khuyen-nghi-mua-voi-gia-muc-tieu-33000-dongco-phieu",
+    "source": "CTS",
+    "date": "2026-12-29",
+    "displayDate": "29/12/2026",
+    "recommendation": "MUA",
+    "targetPrice": 33000,
+    "pageCount": 16,
+    "description": "Công ty chứng khoán VBSE khuyến nghị MUA mã cổ phiếu PVS với giá mục tiêu 33.000 đồng, upside +36,9%. 9T2026 ghi nhận doanh thu thuần 27.852 tỷ đồng (+21% svck) và LNST cổ đông công ty mẹ 1.262 tỷ đồng (+24,8% svck). Dự phóng năm 2026F doanh thu đạt 36.500 tỷ đồng, LNST công ty mẹ 1.657 tỷ đồng; năm 2027F doanh thu đạt 41.000 tỷ đồng (+12,3%), LNST công ty mẹ 2.000 tỷ đồng (+20,7%). Định giá kết hợp 60% P/E 2027F mục tiêu 10,5x và 40% P/B theo ROE 1,20x. Doanh nghiệp có 17.461 tỷ đồng tiền và tiền gửi ngắn hạn ròng (~25.560 đồng/cp) cùng backlog năm 2027 vượt 20.000 tỷ đồng từ các dự án Lô B và Sư Tử Trắng 2B.",
+    "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/PVS/pvs-khuyen-nghi-mua-voi-gia-muc-tieu-33000-dongco-phieu-23688.pdf",
+    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PVS/pvs-khuyen-nghi-mua-voi-gia-muc-tieu-33000-dongco-phieu-23688.jpg"
+  },
+  {
     "id": "23684",
     "symbol": "ANV",
-    "title": "Xuất khẩu tháng 11 tăng 41% so cùng kỳ kéo doanh thu Q4 lên, nhưng lợi nhuận chỉ nâng nhẹ: Q4/2026 217 tỷ đồng, cả năm 754 tỷ",
+    "title": "ANV: Khuyến nghị MUA TÍCH LŨY với giá mục tiêu 23,100 đồng/cổ phiếu",
     "slug": "anv-khuyen-nghi-mua-tich-luy-voi-gia-muc-tieu-23100-dongco-phieu",
     "source": "AAS",
     "date": "2026-12-29",
@@ -62,7 +77,7 @@
   {
     "id": "23672",
     "symbol": "VCB",
-    "title": "Định giá đã chiết khấu sâu so với chất lượng tài sản",
+    "title": "VCB: Khuyến nghị MUA với giá mục tiêu 52,500 đồng/cổ phiếu",
     "slug": "vcb-khuyen-nghi-mua-voi-gia-muc-tieu-52500-dongco-phieu",
     "source": "BSC",
     "date": "2026-12-29",
@@ -77,7 +92,7 @@
   {
     "id": "23671",
     "symbol": "BSR",
-    "title": "Đỉnh lợi nhuận đã qua, tiền ròng là điểm tựa",
+    "title": "BSR: Khuyến nghị NẮM GIỮ với giá mục tiêu 19,900 đồng/cổ phiếu",
     "slug": "bsr-khuyen-nghi-nam-giu-voi-gia-muc-tieu-19900-dongco-phieu",
     "source": "BSC",
     "date": "2026-12-28",
@@ -92,7 +107,7 @@
   {
     "id": "23670",
     "symbol": "ACV",
-    "title": "Tiến độ Long Thành chậm lại, ảnh hưởng từ sân bay Gia Bình",
+    "title": "ACV: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "acv-bao-cao-cap-nhat-kqkd-q32026",
     "source": "BSC",
     "date": "2026-12-28",
@@ -137,7 +152,7 @@
   {
     "id": "23677",
     "symbol": "MWG",
-    "title": "Lợi nhuận gần gấp đôi nhờ biên LNG mở rộng",
+    "title": "MWG: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "mwg-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VikkiBankS",
     "date": "2026-12-25",
@@ -362,7 +377,7 @@
   {
     "id": "23624",
     "symbol": "HPG",
-    "title": "Thần tốc hơn nữa",
+    "title": "HPG: Khuyến nghị MUA với giá mục tiêu 28,200 đồng/cổ phiếu",
     "slug": "hpg-khuyen-nghi-mua-voi-gia-muc-tieu-28200-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-22",
@@ -377,7 +392,7 @@
   {
     "id": "23623",
     "symbol": "BMP",
-    "title": "Chậm lại một nhịp",
+    "title": "BMP: Khuyến nghị MUA với giá mục tiêu 152,300 đồng/cổ phiếu",
     "slug": "bmp-khuyen-nghi-mua-voi-gia-muc-tieu-152300-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-22",
@@ -497,7 +512,7 @@
   {
     "id": "23595",
     "symbol": "ACB",
-    "title": "Tăng trưởng thận trọng",
+    "title": "ACB: Khuyến nghị KHẢ QUAN với giá mục tiêu 29,700 đồng/cổ phiếu",
     "slug": "acb-khuyen-nghi-kha-quan-voi-gia-muc-tieu-29700-dongco-phieu",
     "source": "MBS",
     "date": "2026-12-18",
@@ -512,7 +527,7 @@
   {
     "id": "23571",
     "symbol": "VCB",
-    "title": "Bộ đệm vững chắc, dư địa từ tín dụng hạ tầng",
+    "title": "VCB: Khuyến nghị MUA với giá mục tiêu 72,300 đồng/cổ phiếu",
     "slug": "vcb-khuyen-nghi-mua-voi-gia-muc-tieu-72300-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-18",
@@ -542,7 +557,7 @@
   {
     "id": "23566",
     "symbol": "POW",
-    "title": "Lợi nhuận cốt lõi bứt phá, LNG trở thành trụ cột",
+    "title": "POW: Khuyến nghị MUA với giá mục tiêu 18,500 đồng/cổ phiếu",
     "slug": "pow-khuyen-nghi-mua-voi-gia-muc-tieu-18500-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-18",
@@ -662,7 +677,7 @@
   {
     "id": "23546",
     "symbol": "MBB",
-    "title": "Tăng trưởng tín dụng khả quan",
+    "title": "MBB: Khuyến nghị MUA với giá mục tiêu 24,450 đồng/cổ phiếu",
     "slug": "mbb-khuyen-nghi-mua-voi-gia-muc-tieu-24450-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-16",
@@ -797,7 +812,7 @@
   {
     "id": "23511",
     "symbol": "BAF",
-    "title": "Doanh thu tăng mạnh, lãi vay bào mòn lợi nhuận",
+    "title": "BAF: Khuyến nghị THEO DÕI với giá mục tiêu 34,300 đồng/cổ phiếu",
     "slug": "baf-khuyen-nghi-theo-doi-voi-gia-muc-tieu-34300-dongco-phieu",
     "source": "DSC",
     "date": "2026-12-15",
@@ -827,7 +842,7 @@
   {
     "id": "23503",
     "symbol": "PVS",
-    "title": "M&C tiếp tục dẫn dắt tăng trưởng",
+    "title": "PVS: Khuyến nghị MUA với giá mục tiêu 42,600 đồng/cổ phiếu",
     "slug": "pvs-khuyen-nghi-mua-voi-gia-muc-tieu-42600-dongco-phieu",
     "source": "MAS",
     "date": "2026-12-15",
@@ -887,7 +902,7 @@
   {
     "id": "23525",
     "symbol": "TCB",
-    "title": "Báo cáo phân tích ngân hàng - Ngân hàng TMCP Kỹ thương Việt Nam",
+    "title": "TCB: Khuyến nghị MUA với giá mục tiêu 26,300 đồng/cổ phiếu",
     "slug": "tcb-khuyen-nghi-mua-voi-gia-muc-tieu-26300-dongco-phieu",
     "source": "VFS",
     "date": "2026-12-14",
@@ -917,7 +932,7 @@
   {
     "id": "23507",
     "symbol": "HPG",
-    "title": "Sản lượng dẫn dắt tăng trưởng",
+    "title": "HPG: Khuyến nghị MUA với giá mục tiêu 33,300 đồng/cổ phiếu",
     "slug": "hpg-khuyen-nghi-mua-voi-gia-muc-tieu-33300-dongco-phieu",
     "source": "SSV",
     "date": "2026-12-14",
@@ -992,7 +1007,7 @@
   {
     "id": "23508",
     "symbol": "HPG",
-    "title": "Dung Quất 2 vận hành tối đa, lợi nhuận bứt phá, định giá P/B thấp",
+    "title": "HPG: Khuyến nghị KHẢ QUAN với giá mục tiêu 22,600 đồng/cổ phiếu",
     "slug": "hpg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-22600-dongco-phieu",
     "source": "CTS",
     "date": "2026-12-11",
@@ -1067,7 +1082,7 @@
   {
     "id": "23478",
     "symbol": "GMD",
-    "title": "Duy trì tăng trưởng trước áp lực cạnh tranh",
+    "title": "GMD: Khuyến nghị MUA với giá mục tiêu 57,400 đồng/cổ phiếu",
     "slug": "gmd-khuyen-nghi-mua-voi-gia-muc-tieu-57400-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-10",
@@ -1142,7 +1157,7 @@
   {
     "id": "23459",
     "symbol": "BSR",
-    "title": "Cung dầu thô phục hồi, biên lọc dầu phân hóa",
+    "title": "BSR: Khuyến nghị TRUNG LẬP với giá mục tiêu 25,150 đồng/cổ phiếu",
     "slug": "bsr-khuyen-nghi-trung-lap-voi-gia-muc-tieu-25150-dongco-phieu",
     "source": "KAFI",
     "date": "2026-12-09",
@@ -1217,7 +1232,7 @@
   {
     "id": "23424",
     "symbol": "BID",
-    "title": "Biên lãi tạo đáy",
+    "title": "BID: Khuyến nghị MUA với giá mục tiêu 31,900 đồng/cổ phiếu",
     "slug": "bid-khuyen-nghi-mua-voi-gia-muc-tieu-31900-dongco-phieu",
     "source": "MAS",
     "date": "2026-12-09",
@@ -1487,7 +1502,7 @@
   {
     "id": "23409",
     "symbol": "BVH",
-    "title": "Lãi đầu tư và giảm dự phòng lãi cam kết nâng đỡ lợi nhuận",
+    "title": "BVH: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bvh-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VikkiBankS",
     "date": "2026-12-07",
@@ -1547,7 +1562,7 @@
   {
     "id": "23389",
     "symbol": "ACB",
-    "title": "Lợi nhuận phục hồi",
+    "title": "ACB: Khuyến nghị MUA với giá mục tiêu 25,150 đồng/cổ phiếu",
     "slug": "acb-khuyen-nghi-mua-voi-gia-muc-tieu-25150-dongco-phieu",
     "source": "KBSV",
     "date": "2026-12-07",
@@ -1697,7 +1712,7 @@
   {
     "id": "23385",
     "symbol": "HHV",
-    "title": "BOT ổn định, vốn hỗ trợ 6.860 tỷ sắp về, backlog PPP dồi dào",
+    "title": "HHV: Khuyến nghị MUA với giá mục tiêu 11,500 đồng/cổ phiếu",
     "slug": "hhv-khuyen-nghi-mua-voi-gia-muc-tieu-11500-dongco-phieu",
     "source": "CTS",
     "date": "2026-12-04",
@@ -1847,7 +1862,7 @@
   {
     "id": "23366",
     "symbol": "VNM",
-    "title": "Ghi chép chuyến tham quan – Nhà máy Mega Vinamilk và Trang trại bò sữa Tây Ninh",
+    "title": "VNM: Khuyến nghị MUA với giá mục tiêu 71,900 đồng/cổ phiếu",
     "slug": "vnm-khuyen-nghi-mua-voi-gia-muc-tieu-71900-dongco-phieu",
     "source": "VNDS",
     "date": "2026-12-03",
@@ -2117,7 +2132,7 @@
   {
     "id": "23307",
     "symbol": "DPR",
-    "title": "Hưởng lợi từ giá cao su neo cao và thu nhập đột biến từ chuyển đổi đất cao su",
+    "title": "DPR: Khuyến nghị MUA với giá mục tiêu 43,000 đồng/cổ phiếu",
     "slug": "dpr-khuyen-nghi-mua-voi-gia-muc-tieu-43000-dongco-phieu",
     "source": "BSC",
     "date": "2026-12-02",
@@ -2267,7 +2282,7 @@
   {
     "id": "23322",
     "symbol": "DCM",
-    "title": "Tăng trưởng nhờ dịch chuyển sản lượng",
+    "title": "DCM: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "dcm-bao-cao-cap-nhat-kqkd-q32026",
     "source": "KIS",
     "date": "2026-12-01",
@@ -2312,7 +2327,7 @@
   {
     "id": "23317",
     "symbol": "KDH",
-    "title": "Báo cáo đánh giá doanh nghiệp KDH",
+    "title": "KDH: Khuyến nghị MUA với giá mục tiêu 18,200 đồng/cổ phiếu",
     "slug": "kdh-khuyen-nghi-mua-voi-gia-muc-tieu-18200-dongco-phieu",
     "source": "CTS",
     "date": "2026-12-01",
@@ -2717,7 +2732,7 @@
   {
     "id": "23295",
     "symbol": "BVH",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "BVH: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bvh-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-27",
@@ -2867,7 +2882,7 @@
   {
     "id": "23283",
     "symbol": "POW",
-    "title": "Lợi nhuận quý 3 tăng gấp đôi, nhưng biên gộp đi xuống",
+    "title": "POW: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "pow-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VikkiBankS",
     "date": "2026-11-26",
@@ -2897,7 +2912,7 @@
   {
     "id": "23269",
     "symbol": "VNM",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "VNM: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "vnm-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-26",
@@ -3272,7 +3287,7 @@
   {
     "id": "23239",
     "symbol": "DCM",
-    "title": "Cập nhật KQKD Q3/2026",
+    "title": "DCM: Khuyến nghị NẮM GIỮ với giá mục tiêu 32,800 đồng/cổ phiếu",
     "slug": "dcm-khuyen-nghi-nam-giu-voi-gia-muc-tieu-32800-dongco-phieu",
     "source": "BSC",
     "date": "2026-11-23",
@@ -3812,7 +3827,7 @@
   {
     "id": "23249",
     "symbol": "ACB",
-    "title": "NIM phục hồi hỗ trợ tăng trưởng thu nhập, áp lực dự phòng hạn chế đà cải thiện lợi nhuận",
+    "title": "ACB: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "acb-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VPX",
     "date": "2026-11-19",
@@ -3857,7 +3872,7 @@
   {
     "id": "23197",
     "symbol": "ACV",
-    "title": "Áp lực lợi nhuận trong chu kỳ mở rộng công suất",
+    "title": "ACV: Khuyến nghị TRUNG LẬP với giá mục tiêu 39,500 đồng/cổ phiếu",
     "slug": "acv-khuyen-nghi-trung-lap-voi-gia-muc-tieu-39500-dongco-phieu",
     "source": "KBSV",
     "date": "2026-11-19",
@@ -3902,7 +3917,7 @@
   {
     "id": "23173",
     "symbol": "GAS",
-    "title": "Lợi nhuận tăng trưởng nhờ nền giá dầu cao",
+    "title": "GAS: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "gas-bao-cao-cap-nhat-kqkd-q32026",
     "source": "KIS",
     "date": "2026-11-19",
@@ -4172,7 +4187,7 @@
   {
     "id": "23218",
     "symbol": "HHV",
-    "title": "Tăng trưởng mạnh mẽ",
+    "title": "HHV: Khuyến nghị MUA với giá mục tiêu 12,900 đồng/cổ phiếu",
     "slug": "hhv-khuyen-nghi-mua-voi-gia-muc-tieu-12900-dongco-phieu",
     "source": "DSC",
     "date": "2026-11-18",
@@ -4187,7 +4202,7 @@
   {
     "id": "23179",
     "symbol": "VCB",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "VCB: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "vcb-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VPX",
     "date": "2026-11-18",
@@ -5087,7 +5102,7 @@
   {
     "id": "23119",
     "symbol": "TCB",
-    "title": "Lợi nhuận quý cao kỷ lục",
+    "title": "TCB: Khuyến nghị KHẢ QUAN với giá mục tiêu 23,700 đồng/cổ phiếu",
     "slug": "tcb-khuyen-nghi-kha-quan-voi-gia-muc-tieu-23700-dongco-phieu",
     "source": "ABS",
     "date": "2026-11-13",
@@ -5102,7 +5117,7 @@
   {
     "id": "23118",
     "symbol": "PVS",
-    "title": "Backlog kỷ lục, lợi nhuận 10 tháng vượt kế hoạch năm",
+    "title": "PVS: Khuyến nghị KHẢ QUAN với giá mục tiêu 33,400 đồng/cổ phiếu",
     "slug": "pvs-khuyen-nghi-kha-quan-voi-gia-muc-tieu-33400-dongco-phieu",
     "source": "SHS",
     "date": "2026-11-13",
@@ -5117,7 +5132,7 @@
   {
     "id": "23113",
     "symbol": "MWG",
-    "title": "Biên lợi nhuận mở rộng nhờ chu kỳ giá thiết bị, LNST 9T2026 vượt kế hoạch năm.",
+    "title": "MWG: Khuyến nghị KHẢ QUAN với giá mục tiêu 81,400 đồng/cổ phiếu",
     "slug": "mwg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-81400-dongco-phieu",
     "source": "ABS",
     "date": "2026-11-13",
@@ -5162,7 +5177,7 @@
   {
     "id": "23108",
     "symbol": "GAS",
-    "title": "Chênh lệch giá bán khí thuận lợi",
+    "title": "GAS: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "gas-bao-cao-cap-nhat-kqkd-q32026",
     "source": "BETA",
     "date": "2026-11-13",
@@ -5222,7 +5237,7 @@
   {
     "id": "23098",
     "symbol": "GAS",
-    "title": "Lợi nhuận 9 tháng vượt kế hoạch, LNG mở rộng dư địa tăng trưởng",
+    "title": "GAS: Khuyến nghị TĂNG TỶ TRỌNG với giá mục tiêu 83,000 đồng/cổ phiếu",
     "slug": "gas-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-83000-dongco-phieu",
     "source": "AGRISECO",
     "date": "2026-11-13",
@@ -5237,7 +5252,7 @@
   {
     "id": "23097",
     "symbol": "KDH",
-    "title": "Khách trả trước tăng mạnh nhờ Gladia Heighs",
+    "title": "KDH: Khuyến nghị TĂNG TỶ TRỌNG với giá mục tiêu 18,000 đồng/cổ phiếu",
     "slug": "kdh-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-18000-dongco-phieu",
     "source": "AGRISECO",
     "date": "2026-11-13",
@@ -5252,7 +5267,7 @@
   {
     "id": "23096",
     "symbol": "HPG",
-    "title": "Dung Quất 2 dẫn dắt tăng trưởng, hưởng lợi từ đầu tư công",
+    "title": "HPG: Khuyến nghị MUA với giá mục tiêu 26,000 đồng/cổ phiếu",
     "slug": "hpg-khuyen-nghi-mua-voi-gia-muc-tieu-26000-dongco-phieu",
     "source": "AGRISECO",
     "date": "2026-11-13",
@@ -5282,7 +5297,7 @@
   {
     "id": "23093",
     "symbol": "FPT",
-    "title": "Định giá rẻ, FPT đã tái sinh chưa?",
+    "title": "FPT: Khuyến nghị MUA với giá mục tiêu 60,000 đồng/cổ phiếu",
     "slug": "fpt-khuyen-nghi-mua-voi-gia-muc-tieu-60000-dongco-phieu",
     "source": "BSC",
     "date": "2026-11-13",
@@ -5447,7 +5462,7 @@
   {
     "id": "23082",
     "symbol": "PVS",
-    "title": "Thu nhập một lần dẫn dắt tăng trưởng LNTT 9T26",
+    "title": "PVS: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "pvs-bao-cao-cap-nhat-kqkd-q32026",
     "source": "KIS",
     "date": "2026-11-12",
@@ -5852,7 +5867,7 @@
   {
     "id": "23066",
     "symbol": "BCM",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "BCM: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bcm-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-11",
@@ -6587,7 +6602,7 @@
   {
     "id": "22996",
     "symbol": "BSR",
-    "title": "Báo cáo cập nhật KQKD Quý 3/2026",
+    "title": "BSR: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bsr-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-09",
@@ -6617,7 +6632,7 @@
   {
     "id": "22985",
     "symbol": "SSI",
-    "title": "Cập nhật KQKD Q3/2026: Tăng trưởng lợi nhuận chững lại trước áp lực từ tự doanh và môi giới",
+    "title": "SSI: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "ssi-bao-cao-cap-nhat-kqkd-q32026",
     "source": "BETA",
     "date": "2026-11-09",
@@ -6632,12 +6647,12 @@
   {
     "id": "22981",
     "symbol": "MBB",
-    "title": "Cập nhật KQKD Q3/2026 – Lợi nhuận trước thuế tăng trưởng mạnh mẽ, nhờ tăng trưởng tín dụng trong bối cảnh NIM ổn định",
+    "title": "MBB: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "mbb-bao-cao-cap-nhat-kqkd-q32026",
     "source": "BETA",
     "date": "2026-11-09",
     "displayDate": "09/11/2026",
-    "recommendation": "MUA",
+    "recommendation": null,
     "targetPrice": 27200,
     "pageCount": 7,
     "description": "Công ty chứng khoán BETA cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu MBB với giá mục tiêu 27.200 đồng, upside +41.3%. Lợi nhuận trước thuế Q3/2026 đạt 10.330 tỷ đồng (+42,5% YoY), lũy kế 9T2026 đạt 30.518 tỷ đồng (+31,9% YoY), hoàn thành 77,4% kế hoạch năm. Cho vay khách hàng đạt 1.288 nghìn tỷ đồng (+38,3% YoY). P/E dự phóng 2026F đạt 6,07 lần và P/B dự phóng đạt 1,19 lần.",
@@ -7067,7 +7082,7 @@
   {
     "id": "22984",
     "symbol": "POW",
-    "title": "Lợi nhuận bùng nổ",
+    "title": "POW: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "pow-bao-cao-cap-nhat-kqkd-q32026",
     "source": "KIS",
     "date": "2026-11-06",
@@ -7127,7 +7142,7 @@
   {
     "id": "22969",
     "symbol": "BSR",
-    "title": "Biên lọc dầu cao, lợi nhuận cao",
+    "title": "BSR: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bsr-bao-cao-cap-nhat-kqkd-q32026",
     "source": "KIS",
     "date": "2026-11-06",
@@ -7157,7 +7172,7 @@
   {
     "id": "22958",
     "symbol": "BID",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "BID: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bid-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-06",
@@ -7187,7 +7202,7 @@
   {
     "id": "22930",
     "symbol": "BSR",
-    "title": "Q3/2026 vượt kỳ vọng, lợi nhuận 2026 lập đỉnh; Thị giá điều chỉnh mở ra cơ hội tích lũy",
+    "title": "BSR: Khuyến nghị KHẢ QUAN với giá mục tiêu 30,200 đồng/cổ phiếu",
     "slug": "bsr-khuyen-nghi-kha-quan-voi-gia-muc-tieu-30200-dongco-phieu",
     "source": "SHS",
     "date": "2026-11-06",
@@ -7412,7 +7427,7 @@
   {
     "id": "22973",
     "symbol": "DMX",
-    "title": "Tăng trưởng bứt phá",
+    "title": "DMX: Khuyến nghị MUA với giá mục tiêu 109,000 đồng/cổ phiếu",
     "slug": "dmx-khuyen-nghi-mua-voi-gia-muc-tieu-109000-dongco-phieu",
     "source": "VPX",
     "date": "2026-11-05",
@@ -7442,7 +7457,7 @@
   {
     "id": "22957",
     "symbol": "PHP",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "PHP: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "php-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-05",
@@ -7457,7 +7472,7 @@
   {
     "id": "22945",
     "symbol": "VNM",
-    "title": "Đà tăng trưởng tiếp diễn",
+    "title": "VNM: Khuyến nghị MUA với giá mục tiêu 73,000 đồng/cổ phiếu",
     "slug": "vnm-khuyen-nghi-mua-voi-gia-muc-tieu-73000-dongco-phieu",
     "source": "YSVN",
     "date": "2026-11-05",
@@ -7547,7 +7562,7 @@
   {
     "id": "22933",
     "symbol": "DCM",
-    "title": "Tiến độ 9T2026 bám sát dự báo",
+    "title": "DCM: Khuyến nghị MUA với giá mục tiêu 42,500 đồng/cổ phiếu",
     "slug": "dcm-khuyen-nghi-mua-voi-gia-muc-tieu-42500-dongco-phieu",
     "source": "YSVN",
     "date": "2026-11-05",
@@ -7577,7 +7592,7 @@
   {
     "id": "22929",
     "symbol": "FPT",
-    "title": "Áp lực cạnh tranh tại thị trường nước ngoài hiện hữu",
+    "title": "FPT: Khuyến nghị THEO DÕI với giá mục tiêu 55,180 đồng/cổ phiếu",
     "slug": "fpt-khuyen-nghi-theo-doi-voi-gia-muc-tieu-55180-dongco-phieu",
     "source": "DSC",
     "date": "2026-11-05",
@@ -7712,12 +7727,12 @@
   {
     "id": "22871",
     "symbol": "DMX",
-    "title": "Báo cáo cập nhật KQKD Quý 3",
+    "title": "DMX: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "dmx-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VIX",
     "date": "2026-11-05",
     "displayDate": "05/11/2026",
-    "recommendation": "MUA",
+    "recommendation": null,
     "targetPrice": null,
     "pageCount": 4,
     "description": "Công ty chứng khoán VIX đưa ra đánh giá TÍCH CỰC đối với mã cổ phiếu DMX. Trong Quý 3/2026, DMX đạt doanh thu thuần 34.179,93 tỷ đồng (+21,82% YoY) và lợi nhuận sau thuế công ty mẹ đạt 2.824,61 tỷ đồng (+104,70% YoY). Động lực tăng trưởng đến từ chuỗi TGDĐ & TopZone tăng 36,0% và Điện Máy Xanh tăng 20,0%. Biên lợi nhuận gộp mở rộng lên 20,42%, chi phí QLDN giảm 7,4% YoY xuống 803,8 tỷ đồng. Vị thế tiền ròng đạt kỷ lục 17.706 tỷ đồng, hàng tồn kho tăng 29,0% lên 29.349,9 tỷ đồng nhằm chuẩn bị cho mùa mua sắm cao điểm cuối năm. Công ty hướng tới mục tiêu tăng trưởng doanh thu cả năm 30% YoY.",
@@ -7997,7 +8012,7 @@
   {
     "id": "22861",
     "symbol": "FPT",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "FPT: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "fpt-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-04",
@@ -8057,7 +8072,7 @@
   {
     "id": "22845",
     "symbol": "MBB",
-    "title": "Tín dụng tăng tốc; chú ý chất lượng tài sản",
+    "title": "MBB: Khuyến nghị MUA với giá mục tiêu 23,910 đồng/cổ phiếu",
     "slug": "mbb-khuyen-nghi-mua-voi-gia-muc-tieu-23910-dongco-phieu",
     "source": "YSVN",
     "date": "2026-11-04",
@@ -8072,12 +8087,12 @@
   {
     "id": "22844",
     "symbol": "DCM",
-    "title": "Nội địa là điểm tựa trước đà suy giảm xuất khẩu",
+    "title": "DCM: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "dcm-bao-cao-cap-nhat-kqkd-q32026",
     "source": "VIX",
     "date": "2026-11-04",
     "displayDate": "04/11/2026",
-    "recommendation": "MUA",
+    "recommendation": null,
     "targetPrice": null,
     "pageCount": 6,
     "description": "Công ty chứng khoán VIX duy trì đánh giá TÍCH CỰC đối với mã cổ phiếu DCM. Trong 9T/2026, DCM ghi nhận doanh thu thuần đạt 17.734 tỷ đồng (+43% svck) và lợi nhuận sau thuế đạt 2.285 tỷ đồng (+50% svck). Tính riêng Q3/2026, doanh thu thuần đạt 5.741 tỷ đồng (+92% svck) và LNST đạt 432 tỷ đồng (+32% svck). Tuy nhiên, giá bán Urea giảm cùng với chi phí khí đầu vào cao làm cho biên lợi nhuận gộp Q3/2026 giảm xuống 19,1% và biên lợi nhuận ròng thu hẹp còn 7,5%.",
@@ -8522,7 +8537,7 @@
   {
     "id": "22814",
     "symbol": "MWG",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "MWG: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "mwg-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-03",
@@ -8552,7 +8567,7 @@
   {
     "id": "22811",
     "symbol": "DCM",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "DCM: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "dcm-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-03",
@@ -8567,7 +8582,7 @@
   {
     "id": "22808",
     "symbol": "DPR",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
+    "title": "DPR: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "dpr-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-11-03",
@@ -9872,7 +9887,7 @@
   {
     "id": "22774",
     "symbol": "DMX",
-    "title": "Tổng hợp Đại hội cổ đông bất thường",
+    "title": "DMX: Báo cáo cập nhật ĐHCĐ bất thường 2026",
     "slug": "dmx-bao-cao-cap-nhat-dhcd-bat-thuong-2026",
     "source": "MBS",
     "date": "2026-10-30",
@@ -9887,12 +9902,12 @@
   {
     "id": "22771",
     "symbol": "ACB",
-    "title": "Cập nhật KQKD Q3/2026: Lợi nhuận phục hồi, áp lực trích lập dự phòng vẫn hiện hữu",
+    "title": "ACB: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "acb-bao-cao-cap-nhat-kqkd-q32026",
     "source": "BETA",
     "date": "2026-10-30",
     "displayDate": "30/10/2026",
-    "recommendation": "MUA",
+    "recommendation": null,
     "targetPrice": 28300,
     "pageCount": 8,
     "description": "Công ty chứng khoán BETA cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu ACB với giá mục tiêu 28.300 đồng, upside +32.9%. Lũy kế 9T2026, LNTT của ACB đạt 16.614 tỷ đồng (tăng 3.4% YoY), hoàn thành 74% kế hoạch năm. Dự phóng năm 2026, TOI đạt 39.152 tỷ đồng và NPAT-MI đạt 18.397 tỷ đồng, với P/E dự phóng là 7.57 lần và P/B dự phóng là 1.29 lần.",
@@ -9947,7 +9962,7 @@
   {
     "id": "22763",
     "symbol": "DCM",
-    "title": "Nội địa bứt phá bù đắp xuất khẩu",
+    "title": "DCM: Khuyến nghị NẮM GIỮ với giá mục tiêu 35,100 đồng/cổ phiếu",
     "slug": "dcm-khuyen-nghi-nam-giu-voi-gia-muc-tieu-35100-dongco-phieu",
     "source": "MAS",
     "date": "2026-10-30",
@@ -10517,7 +10532,7 @@
   {
     "id": "22742",
     "symbol": "DPR",
-    "title": "KQKD Q3/2026 tích cực, củng cố triển vọng 2026–2028",
+    "title": "DPR: Khuyến nghị KHẢ QUAN với giá mục tiêu 44,500 đồng/cổ phiếu",
     "slug": "dpr-khuyen-nghi-kha-quan-voi-gia-muc-tieu-44500-dongco-phieu",
     "source": "SHS",
     "date": "2026-10-29",
@@ -10697,7 +10712,7 @@
   {
     "id": "22705",
     "symbol": "BWE",
-    "title": "KQKD cốt lõi vững chắc, lãi từ LDLK tạo bất ngờ",
+    "title": "BWE: Khuyến nghị MUA với giá mục tiêu 53,381 đồng/cổ phiếu",
     "slug": "bwe-khuyen-nghi-mua-voi-gia-muc-tieu-53381-dongco-phieu",
     "source": "YSVN",
     "date": "2026-10-29",
@@ -11117,7 +11132,7 @@
   {
     "id": "22707",
     "symbol": "ACB",
-    "title": "Cập nhật nhanh KQKD Quý 3/2026",
+    "title": "ACB: Khuyến nghị TĂNG TỶ TRỌNG với giá mục tiêu 26,400 đồng/cổ phiếu",
     "slug": "acb-khuyen-nghi-tang-ty-trong-voi-gia-muc-tieu-26400-dongco-phieu",
     "source": "SHS",
     "date": "2026-10-28",
@@ -11507,12 +11522,12 @@
   {
     "id": "22658",
     "symbol": "FPT",
-    "title": "Lợi nhuận duy trì tăng hai chữ số",
+    "title": "FPT: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "fpt-bao-cao-cap-nhat-kqkd-q32026",
     "source": "AGRISECO",
     "date": "2026-10-27",
     "displayDate": "27/10/2026",
-    "recommendation": "TRUNG LẬP",
+    "recommendation": null,
     "targetPrice": null,
     "pageCount": 3,
     "description": "Công ty chứng khoán Agriseco khuyến nghị Theo dõi mã cổ phiếu FPT. Trong 9 tháng đầu năm 2026, FPT ghi nhận doanh thu đạt 40.023 tỷ đồng (+12% svck) và lãi ròng 7.778 tỷ đồng (+13% svck), hoàn thành 72% dự báo năm. Riêng Quý 3/2026, doanh thu đạt 13.754 tỷ đồng và lãi ròng đạt 2.723 tỷ đồng (cùng tăng 12% svck). Agriseco dự báo LNST năm 2026 của FPT tăng khoảng 13% – 15%. Cổ phiếu FPT hiện có P/E TTM ở mức 10,4x, thấp hơn bình quân 5 năm quá khứ.",
@@ -12407,7 +12422,7 @@
   {
     "id": "22622",
     "symbol": "TCB",
-    "title": "PATMI kỷ lục, chất lượng tài sản cần theo dõi",
+    "title": "TCB: Khuyến nghị MUA với giá mục tiêu 39,860 đồng/cổ phiếu",
     "slug": "tcb-khuyen-nghi-mua-voi-gia-muc-tieu-39860-dongco-phieu",
     "source": "YSVN",
     "date": "2026-10-22",
@@ -12827,7 +12842,7 @@
   {
     "id": "22583",
     "symbol": "HPG",
-    "title": "3Q26 Sản lượng tích cực, hiệu suất DQ2 ước đạt 95%",
+    "title": "HPG: Khuyến nghị MUA với giá mục tiêu 31,313 đồng/cổ phiếu",
     "slug": "hpg-khuyen-nghi-mua-voi-gia-muc-tieu-31313-dongco-phieu",
     "source": "VCBS",
     "date": "2026-10-21",
@@ -13157,7 +13172,7 @@
   {
     "id": "22556",
     "symbol": "BMP",
-    "title": "Báo cáo cập nhật KQKD Quý 3/2026",
+    "title": "BMP: Báo cáo cập nhật KQKD Q3/2026",
     "slug": "bmp-bao-cao-cap-nhat-kqkd-q32026",
     "source": "TCBS",
     "date": "2026-10-20",
@@ -13892,7 +13907,7 @@
   {
     "id": "22480",
     "symbol": "GAS",
-    "title": "Báo cáo cập nhật",
+    "title": "GAS: Khuyến nghị MUA với giá mục tiêu 97,200 đồng/cổ phiếu",
     "slug": "gas-khuyen-nghi-mua-voi-gia-muc-tieu-97200-dongco-phieu",
     "source": "VPX",
     "date": "2026-10-13",
@@ -13937,7 +13952,7 @@
   {
     "id": "22473",
     "symbol": "VNM",
-    "title": "Cổ phiếu phòng thủ với cổ tức hấp dẫn",
+    "title": "VNM: Khuyến nghị TÍCH LŨY với giá mục tiêu 59,000 đồng/cổ phiếu",
     "slug": "vnm-khuyen-nghi-tich-luy-voi-gia-muc-tieu-59000-dongco-phieu",
     "source": "GTJA",
     "date": "2026-10-13",
@@ -13952,7 +13967,7 @@
   {
     "id": "22472",
     "symbol": "DCM",
-    "title": "Tối ưu lợi nhuận nhờ xuất khẩu",
+    "title": "DCM: Khuyến nghị MUA với giá mục tiêu 46,800 đồng/cổ phiếu",
     "slug": "dcm-khuyen-nghi-mua-voi-gia-muc-tieu-46800-dongco-phieu",
     "source": "VDS",
     "date": "2026-10-13",
@@ -14147,7 +14162,7 @@
   {
     "id": "22454",
     "symbol": "MBB",
-    "title": "Báo cáo phân tích công ty",
+    "title": "MBB: Khuyến nghị MUA với giá mục tiêu 23,000 đồng/cổ phiếu",
     "slug": "mbb-khuyen-nghi-mua-voi-gia-muc-tieu-23000-dongco-phieu",
     "source": "TPS",
     "date": "2026-10-09",
@@ -14207,7 +14222,7 @@
   {
     "id": "22448",
     "symbol": "ACB",
-    "title": "NIM phục hồi và chất lượng tài sản thuộc nhóm ngân hàng tốt nhất hỗ trợ tăng trưởng lợi nhuận",
+    "title": "ACB: Khuyến nghị MUA với giá mục tiêu 25,500 đồng/cổ phiếu",
     "slug": "acb-khuyen-nghi-mua-voi-gia-muc-tieu-25500-dongco-phieu",
     "source": "VPX",
     "date": "2026-10-09",
@@ -14327,7 +14342,7 @@
   {
     "id": "22447",
     "symbol": "GMD",
-    "title": "Kỳ vọng đà tăng trưởng nhanh được duy trì trong nửa cuối năm",
+    "title": "GMD: Khuyến nghị TÍCH LŨY với giá mục tiêu 62,100 đồng/cổ phiếu",
     "slug": "gmd-khuyen-nghi-tich-luy-voi-gia-muc-tieu-62100-dongco-phieu",
     "source": "VDS",
     "date": "2026-10-08",
@@ -14477,7 +14492,7 @@
   {
     "id": "22409",
     "symbol": "BSR",
-    "title": "Thiết lập mức nền tăng trưởng mới",
+    "title": "BSR: Khuyến nghị NẮM GIỮ - KHẢ QUAN với giá mục tiêu 32,700 đồng/cổ phiếu",
     "slug": "bsr-khuyen-nghi-nam-giu-kha-quan-voi-gia-muc-tieu-32700-dongco-phieu",
     "source": "YSVN",
     "date": "2026-10-08",
@@ -14567,7 +14582,7 @@
   {
     "id": "22420",
     "symbol": "ADS",
-    "title": "Doanh thu tăng tốc nhưng lợi nhuận chưa theo kịp",
+    "title": "ADS: Khuyến nghị MUA với giá mục tiêu 14,400 đồng/cổ phiếu",
     "slug": "ads-khuyen-nghi-mua-voi-gia-muc-tieu-14400-dongco-phieu",
     "source": "VDS",
     "date": "2026-10-07",
@@ -14597,7 +14612,7 @@
   {
     "id": "22407",
     "symbol": "BAF",
-    "title": "Doanh thu tăng mạnh nhờ mở rộng sản xuất",
+    "title": "BAF: Khuyến nghị TRUNG LẬP với giá mục tiêu 35,600 đồng/cổ phiếu",
     "slug": "baf-khuyen-nghi-trung-lap-voi-gia-muc-tieu-35600-dongco-phieu",
     "source": "VNDS",
     "date": "2026-10-07",
@@ -14702,7 +14717,7 @@
   {
     "id": "22467",
     "symbol": "BWE",
-    "title": "Báo cáo phân tích lần đầu",
+    "title": "BWE: Báo cáo cập nhật 06/10/2026",
     "slug": "bwe-bao-cao-cap-nhat-06102026",
     "source": "TCBS",
     "date": "2026-10-06",
@@ -14852,7 +14867,7 @@
   {
     "id": "22387",
     "symbol": "DCM",
-    "title": "Định giá về vùng hấp dẫn",
+    "title": "DCM: Khuyến nghị KHẢ QUAN với giá mục tiêu 40,600 đồng/cổ phiếu",
     "slug": "dcm-khuyen-nghi-kha-quan-voi-gia-muc-tieu-40600-dongco-phieu",
     "source": "VNDS",
     "date": "2026-10-05",
@@ -14897,7 +14912,7 @@
   {
     "id": "22377",
     "symbol": "GMD",
-    "title": "Kỳ vọng tăng trưởng tích cực nhờ sở hữu vị thế tại các cụm cảng chiến lược",
+    "title": "GMD: Khuyến nghị MUA với giá mục tiêu 91,800 đồng/cổ phiếu",
     "slug": "gmd-khuyen-nghi-mua-voi-gia-muc-tieu-91800-dongco-phieu",
     "source": "BETA",
     "date": "2026-10-05",
@@ -15047,7 +15062,7 @@
   {
     "id": "22355",
     "symbol": "VNM",
-    "title": "Báo cáo phân tích lần đầu",
+    "title": "VNM: Báo cáo cập nhật KQKD 02/10/2026",
     "slug": "vnm-bao-cao-cap-nhat-kqkd-02102026",
     "source": "TCBS",
     "date": "2026-10-02",
@@ -15362,7 +15377,7 @@
   {
     "id": "22333",
     "symbol": "GMD",
-    "title": "Hưởng lợi kép từ thương mại và mở rộng công suất",
+    "title": "GMD: Khuyến nghị KHẢ QUAN với giá mục tiêu 94,500 đồng/cổ phiếu",
     "slug": "gmd-khuyen-nghi-kha-quan-voi-gia-muc-tieu-94500-dongco-phieu",
     "source": "KAFI",
     "date": "2026-09-30",
@@ -15452,7 +15467,7 @@
   {
     "id": "22343",
     "symbol": "VIC",
-    "title": "Báo cáo phân tích lần đầu",
+    "title": "VIC: Báo cáo cập nhật KQKD 29/09/2026",
     "slug": "vic-bao-cao-cap-nhat-kqkd-29092026",
     "source": "TCBS",
     "date": "2026-09-29",
@@ -15497,7 +15512,7 @@
   {
     "id": "22321",
     "symbol": "DCM",
-    "title": "Nguồn khí mới – Động lực mới",
+    "title": "DCM: Khuyến nghị MUA với giá mục tiêu 42,500 đồng/cổ phiếu",
     "slug": "dcm-khuyen-nghi-mua-voi-gia-muc-tieu-42500-dongco-phieu",
     "source": "YSVN",
     "date": "2026-09-29",
@@ -15587,7 +15602,7 @@
   {
     "id": "22342",
     "symbol": "BSR",
-    "title": "Báo cáo phân tích lần đầu",
+    "title": "BSR: Báo cáo cập nhật KQKD 28/09/2026",
     "slug": "bsr-bao-cao-cap-nhat-kqkd-28092026",
     "source": "TCBS",
     "date": "2026-09-28",
@@ -15617,7 +15632,7 @@
   {
     "id": "22309",
     "symbol": "HHV",
-    "title": "Mảng thu phí BOT duy trì tăng trưởng, dư địa xây lắp mở rộng trong chu kỳ hạ tầng mới",
+    "title": "HHV: Khuyến nghị MUA với giá mục tiêu 11,400 đồng/cổ phiếu",
     "slug": "hhv-khuyen-nghi-mua-voi-gia-muc-tieu-11400-dongco-phieu",
     "source": "FPTS",
     "date": "2026-09-28",
@@ -15782,7 +15797,7 @@
   {
     "id": "22295",
     "symbol": "MWG",
-    "title": "Dự kiến vượt kế hoạch 2026 với lợi nhuận tăng mạnh",
+    "title": "MWG: Khuyến nghị KHẢ QUAN với giá mục tiêu 125,700 đồng/cổ phiếu",
     "slug": "mwg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-125700-dongco-phieu",
     "source": "VNDS",
     "date": "2026-09-25",
@@ -15797,7 +15812,7 @@
   {
     "id": "22294",
     "symbol": "BID",
-    "title": "Tăng vốn củng cố nền tảng tăng trưởng dài hạn",
+    "title": "BID: Khuyến nghị KHẢ QUAN với giá mục tiêu 45,100 đồng/cổ phiếu",
     "slug": "bid-khuyen-nghi-kha-quan-voi-gia-muc-tieu-45100-dongco-phieu",
     "source": "VNDS",
     "date": "2026-09-25",
@@ -15842,7 +15857,7 @@
   {
     "id": "22288",
     "symbol": "MWG",
-    "title": "Tiếp tục câu chuyện định giá",
+    "title": "MWG: Khuyến nghị MUA MẠNH với giá mục tiêu 102,500 đồng/cổ phiếu",
     "slug": "mwg-khuyen-nghi-mua-manh-voi-gia-muc-tieu-102500-dongco-phieu",
     "source": "BSC",
     "date": "2026-09-25",
@@ -16022,7 +16037,7 @@
   {
     "id": "22263",
     "symbol": "TCB",
-    "title": "Dịch chuyển cơ cấu thu nhập trong bối cảnh room tín dụng và chi phí vốn cùng thắt chặt",
+    "title": "TCB: Khuyến nghị TÍCH LŨY với giá mục tiêu 37,400 đồng/cổ phiếu",
     "slug": "tcb-khuyen-nghi-tich-luy-voi-gia-muc-tieu-37400-dongco-phieu",
     "source": "VDS",
     "date": "2026-09-24",
@@ -16037,7 +16052,7 @@
   {
     "id": "22252",
     "symbol": "VGC",
-    "title": "Từ pha phục hồi đến chu kỳ tăng trưởng mới",
+    "title": "VGC: Khuyến nghị MUA với giá mục tiêu 51,800 đồng/cổ phiếu",
     "slug": "vgc-khuyen-nghi-mua-voi-gia-muc-tieu-51800-dongco-phieu",
     "source": "VPX",
     "date": "2026-09-24",
@@ -16337,7 +16352,7 @@
   {
     "id": "22237",
     "symbol": "AST",
-    "title": "Tiếp tục mở rộng điểm kinh doanh",
+    "title": "AST: Khuyến nghị MUA với giá mục tiêu 76,500 đồng/cổ phiếu",
     "slug": "ast-khuyen-nghi-mua-voi-gia-muc-tieu-76500-dongco-phieu",
     "source": "KBSV",
     "date": "2026-09-22",
@@ -18647,7 +18662,7 @@
   {
     "id": "21988",
     "symbol": "KDH",
-    "title": "KDH [MUA +74,2%] - Dự án Gladia và Bình Trưng Đông thúc đẩy triển vọng doanh số bán BĐS giai đoạn 2026-27 - Cập nhật",
+    "title": "KDH: Khuyến nghị MUA với giá mục tiêu 31,700 đồng/cổ phiếu",
     "slug": "kdh-khuyen-nghi-mua-voi-gia-muc-tieu-31700-dongco-phieu",
     "source": "Vietcap",
     "date": "2026-09-04",
@@ -18655,14 +18670,14 @@
     "recommendation": "MUA",
     "targetPrice": 31700,
     "pageCount": 14,
-    "description": "- Chúng tôi duy trì khuyến nghị MUA đối với CTCP Đầu tư và Kinh doanh Nhà Khang Điền (KDH) nhưng điều chỉnh giảm 26% giá mục tiêu xuống mức 31.700 đồng/cổ phiếu. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu do (1) giả định chi phí xây dựng cao hơn, (2) việc tăng 1,0 điểm % trong giả định WACC, (3) số dư nợ vay ròng cao hơn tại thời điểm cuối quý 2/2026, (4) thay đổi phương pháp định giá từ 100% RNAV sang kết hợp giữa RNAV và P/B mục tiêu theo tỷ lệ 50:50, và (5) thời gian dự báo mở bán dự án Tân Tạo A dài hơn. Các yếu tố này được bù đắp một phần bởi (6) việc đưa kế hoạch đầu tư dự án BT vào mô hình định giá. - Đối với năm 2026, chúng tôi dự báo LNST sau lợi ích CĐTS đạt 1,5 nghìn tỷ đồng (+46% YoY), nhờ việc tiếp tục bàn giao các sản phẩm thấp tầng tại Gladia dự kiến sẽ hỗ trợ lợi nhuận trong nửa cuối năm 2026. - Đối với năm 2027, chúng tôi dự báo LNST sau lợi ích CĐTS đạt 1,4 nghìn tỷ đồng (-10% so với dự báo năm 2026), được hỗ trợ bởi hoạt động bán và bàn giao các sản phẩm thấp tầng tại Gladia, cùng với việc bắt đầu bàn giao phân khu cao tầng của Gladia sau đợt mở bán vào tháng 8/2026. - Chúng tôi điều chỉnh giảm 5% dự báo LNST sau lợi ích CĐTS năm 2026, chủ yếu do doanh thu ghi",
+    "description": "Công ty cổ phần Chứng khoán Vietcap duy trì khuyến nghị MUA đối với mã cổ phiếu KDH với giá mục tiêu 31.700 đồng, upside +74,2%. Vietcap dự báo doanh thu năm 2026 của KDH đạt 881 tỷ đồng (-81,1% YoY) do việc bàn giao sản phẩm tại dự án liên doanh Gladia được ghi nhận qua LN từ công ty liên doanh liên kết thay vì doanh thu hợp nhất. Tuy nhiên, LNST sau CĐTS năm 2026 dự kiến tăng mạnh 46,4% YoY đạt 1.531 tỷ đồng nhờ khoản lãi bất thường 896 tỷ đồng từ việc thoái vốn tại công ty con. P/E và P/B dự phóng 2026 lần lượt là 14,2x và 1,1x. Công ty không trả cổ tức tiền mặt.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/KDH/kdh-khuyen-nghi-mua-voi-gia-muc-tieu-31700-dongco-phieu-21988.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KDH/kdh-khuyen-nghi-mua-voi-gia-muc-tieu-31700-dongco-phieu-21988.jpg"
   },
   {
     "id": "21987",
     "symbol": "GMD",
-    "title": "GMD [MUA +25,6%] - Cụm cảng phía Nam dự kiến vượt trội so với phía Bắc, dẫn dắt lợi nhuận cốt lõi năm 2026 - Cập nhật",
+    "title": "GMD: Khuyến nghị MUA với giá mục tiêu 95,800 đồng/cổ phiếu",
     "slug": "gmd-khuyen-nghi-mua-voi-gia-muc-tieu-95800-dongco-phieu",
     "source": "Vietcap",
     "date": "2026-09-04",
@@ -18670,7 +18685,7 @@
     "recommendation": "MUA",
     "targetPrice": 95800,
     "pageCount": 22,
-    "description": "- Chúng tôi tiếp tục duy trì khuyến nghị MUA đối với CTCP Tập đoàn Gemadept (GMD), với giá mục tiêu gần như không đổi ở mức 95.800 đồng/cổ phiếu. - Việc điều chỉnh giá mục tiêu chủ yếu phản ánh: (1) WACC tăng từ mức 12,2% lên 12,9%, sau khi chúng tôi nâng giả định lãi suất phi rủi ro từ 6% lên 7%; và (2) loại bỏ phần định giá độc lập của các liên doanh CJ-GMD (trước đây là 540 tỷ đồng), sau thương vụ tái cơ cấu trong quý 2. Các tác động này được bù đắp bởi: (3) mức tăng 10% đối với định giá GML; (4) mức tăng 5% đối với dự báo mảng logistics giai đoạn 2028-30 nhờ hợp nhất liên doanh vận tải biển và Mekong Logistics; và (5) mức tăng thêm 627 tỷ đồng của số dư tiền mặt (phần lớn đến từ thương vụ tái cơ cấu nói trên). - Chúng tôi điều chỉnh tăng định giá GML nhờ: (1) nâng 3,3% dự báo LNST năm 2026, do tác động từ việc nâng 9,1% dự báo sản lượng lớn hơn tác động từ việc hạ 5,3% dự báo lợi nhuận/TEU sau KQKD 6T 2026; (2) nâng giả định hiệu suất khai thác tối đa dài hạn từ 115% lên 130%, dựa trên việc GML liên tục vận hành vượt công suất thiết kế (2024: 116%; 2025: 129%; 6T 2026: 147%) nhờ nhiều biện pháp tối ưu công suất; và (3) hạ 33% giả định nợ ròng, theo cập nhật mới nhất của công ty",
+    "description": "Công ty cổ phần Chứng khoán Vietcap duy trì khuyến nghị MUA đối với mã cổ phiếu GMD với giá mục tiêu 95.800 đồng, upside +22,8%. Trong năm 2026, Vietcap nâng dự phóng doanh thu đạt 7.371 tỷ đồng (+24% YoY) và LNST sau lợi ích CĐTS báo cáo đạt 3.127 tỷ đồng, trong đó LNST cốt lõi đạt 2.670 tỷ đồng (+34% YoY) nhờ sự bứt phá từ các cụm cảng phía Nam như cảng liên kết Gemalink (sản lượng tăng 20% đạt 2,31 triệu TEU). Định giá P/E cốt lõi và P/B dự phóng năm 2026 lần lượt là 13,5x và 2,2x. Kế hoạch cổ tức năm 2026 dự kiến đạt 2.200 đồng/cổ phiếu.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/GMD/gmd-khuyen-nghi-mua-voi-gia-muc-tieu-95800-dongco-phieu-21987.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GMD/gmd-khuyen-nghi-mua-voi-gia-muc-tieu-95800-dongco-phieu-21987.jpg"
   },

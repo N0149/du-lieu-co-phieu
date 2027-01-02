@@ -16,12 +16,13 @@
     "marketCap": 18324000000000,
     "pe": 8.80311,
     "eps": 5212.8176051275,
-    "volume10d": 84398,
+    "volume10d": 93277,
     "pb": 1.5847601715,
     "ps": null,
     "bvps": null,
     "sharesOut": 367648153,
     "evEbitda": 7.93643,
-    "beta": 0.180631
+    "beta": 0.180631,
+    "auditor": "Công ty TNHH Kiểm toán và Kế toán AAC"
   }
 }

@@ -16,12 +16,13 @@
     "marketCap": 9341610000000,
     "pe": 9.81205,
     "eps": 6318.7628814171,
-    "volume10d": 171866,
+    "volume10d": 146240,
     "pb": 1.4479361638,
     "ps": null,
     "bvps": null,
     "sharesOut": 209453159,
     "evEbitda": 7.45504,
-    "beta": 1.06129
+    "beta": 1.06129,
+    "auditor": "Công ty TNHH PwC (Việt Nam)"
   }
 }

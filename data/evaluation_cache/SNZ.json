@@ -16,12 +16,13 @@
     "marketCap": 7899930000000,
     "pe": 8.88389,
     "eps": 3407.1771905258,
-    "volume10d": 136,
+    "volume10d": 199,
     "pb": 1.5647486529,
     "ps": null,
     "bvps": null,
     "sharesOut": 376491800,
     "evEbitda": 5.60266,
-    "beta": 0.957582
+    "beta": 0.957582,
+    "auditor": "Công ty TNHH Kiểm toán và Tư vấn RSM Việt Nam"
   }
 }

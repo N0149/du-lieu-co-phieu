@@ -16,12 +16,13 @@
     "marketCap": 23478200000000,
     "pe": 7.23076,
     "eps": 3312.2360760895,
-    "volume10d": 19052,
+    "volume10d": 26320,
     "pb": 1.530743301,
     "ps": null,
     "bvps": null,
     "sharesOut": 1213344881,
     "evEbitda": 5.06774,
-    "beta": 0.33023
+    "beta": 0.33023,
+    "auditor": "Công ty TNHH Deloitte Việt Nam"
   }
 }

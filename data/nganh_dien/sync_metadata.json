@@ -1,41 +1,41 @@
 {
-  "lastSyncTime": "2027-01-01T22:05:47.514481",
-  "operatingDate": "2026-12-31T00:00:00",
-  "smpOperatingDate": "2027-01-01",
-  "smpLiveCycles": 44,
-  "smpZeroPriceCycles": 15,
+  "lastSyncTime": "2027-01-02T18:17:45.436562",
+  "operatingDate": "2027-01-01T00:00:00",
+  "smpOperatingDate": "2027-01-02",
+  "smpLiveCycles": 36,
+  "smpZeroPriceCycles": 0,
   "reservoirsIsLive": false,
   "reservoirsDataDate": "11/2026",
   "ensoIsLive": true,
   "ensoPhaseVi": "El Niño Mạnh (Khô hạn cao)",
   "ensoAnom": 2.73,
   "status": "SUCCESS_OFFLINE_SAVED",
-  "directory": "D:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
+  "directory": "d:\\hoc\\lap trinh\\du-lieu-co-phieu\\data\\nganh_dien",
   "datasets": [
     {
       "file": "nsmo_chu_so_huu.json",
       "desc": "Sản lượng phát điện theo chủ sở hữu (GENCO 1-2-3, EVN, PVN, BOT, JSC, TKV...)",
-      "sizeBytes": 3909
+      "sizeBytes": 3905
     },
     {
       "file": "nsmo_loai_hinh_nguon.json",
       "desc": "Sản lượng theo loại hình nguồn (than, thủy điện, khí, gió, mặt trời...)",
-      "sizeBytes": 2380
+      "sizeBytes": 2359
     },
     {
       "file": "nsmo_smp_48_chu_ky.json",
       "desc": "Giá cận biên thị trường SMP 48 chu kỳ 3 miền từ NSMO (bao gồm chu kỳ 0đ)",
-      "sizeBytes": 16342
+      "sizeBytes": 16580
     },
     {
       "file": "nsmo_tong_quan_he_thong.json",
       "desc": "Thông số phụ tải Pmax và sản lượng toàn quốc ngày từ NSMO",
-      "sizeBytes": 2010
+      "sizeBytes": 2003
     },
     {
       "file": "nsmo_daily_history.json",
       "desc": "Chuỗi lịch sử vận hành NSMO & giá SMP bình quân theo ngày (30-60 ngày)",
-      "sizeBytes": 2521
+      "sizeBytes": 2867
     },
     {
       "file": "noaa_enso_oni.json",

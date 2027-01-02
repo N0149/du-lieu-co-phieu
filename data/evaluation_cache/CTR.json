@@ -16,12 +16,13 @@
     "marketCap": 6879480000000,
     "pe": 16.384,
     "eps": 5242.9297294293,
-    "volume10d": 212439,
+    "volume10d": 221522,
     "pb": 4.7532216768,
     "ps": null,
     "bvps": null,
     "sharesOut": 128109533,
     "evEbitda": 9.18973,
-    "beta": 1.03152
+    "beta": 1.03152,
+    "auditor": "Công ty TNHH Hãng Kiểm toán AASC"
   }
 }

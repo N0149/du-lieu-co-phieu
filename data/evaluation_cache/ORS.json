@@ -16,12 +16,13 @@
     "marketCap": 8111100000000,
     "pe": 38.1371,
     "eps": 352.6747873138,
-    "volume10d": 2152761,
+    "volume10d": 2160599,
     "pb": 1.0986911988,
     "ps": null,
     "bvps": null,
     "sharesOut": 623930904,
     "evEbitda": 16.3216,
-    "beta": 0.405801
+    "beta": 0.405801,
+    "auditor": "Công ty TNHH Kiểm toán IAV"
   }
 }

@@ -16,12 +16,13 @@
     "marketCap": 17173300000000,
     "pe": 8.54777,
     "eps": 1906.9299909016,
-    "volume10d": 3284985,
+    "volume10d": 3235546,
     "pb": 1.5636834098,
     "ps": null,
     "bvps": null,
     "sharesOut": 1267399283,
     "evEbitda": 10.4076,
-    "beta": 0.81741
+    "beta": 0.81741,
+    "auditor": "Công ty Trách nhiệm hữu hạn Ernst & Young Việt Nam"
   }
 }
