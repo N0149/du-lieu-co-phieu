@@ -15,9 +15,8 @@ import { MaritimeStockGrid } from '@/components/cang-bien/MaritimeStockGrid'
 import { LivePortCallsTable } from '@/components/cang-bien/LivePortCallsTable'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { MaritimeSubNav } from '@/components/cang-bien/MaritimeSubNav'
-import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 import {
   Anchor,
   Ship,
@@ -38,22 +37,17 @@ export const metadata: Metadata = {
   alternates: { canonical: '/cang-bien' },
 }
 
-export default async function CangBienPage() {
-  const [authUser, summary, trafficData, stocksCardIntel, trackedTickers] = await Promise.all([
-    getAuthenticatedUser(),
-    Promise.resolve(getDashboardSummary()),
-    Promise.resolve(getNationalTraffic()),
-    Promise.resolve(getStocksCardIntelSummary()),
-    Promise.resolve(getTrackedMaritimeTickers()),
-  ])
-  const isLoggedIn = Boolean(authUser)
+export default function CangBienPage() {
+  const summary = getDashboardSummary()
+  const trafficData = getNationalTraffic()
+  const stocksCardIntel = getStocksCardIntelSummary()
+  const trackedTickers = getTrackedMaritimeTickers()
 
   const ports = trafficData?.ports || summary?.port_authorities || []
   const stocks = summary?.stocks || []
   const allLiveCalls = summary?.recent_port_calls || []
-  // Chỉ nhúng 25 dòng trang 1 (hoặc 8 dòng preview cho khách) vào SSR HTML thay vì 1.400 chuyến (~652KB);
-  // tìm kiếm/lọc/phân trang 1.400 chuyến nạp tức thì (<5ms) qua /api/maritime/port-calls
-  const safeLiveCalls = isLoggedIn ? allLiveCalls.slice(0, 25) : allLiveCalls.slice(0, 8)
+  // Chỉ nhúng 8 dòng xem trước vào HTML ISR công khai; khi đã đăng nhập, LivePortCallsTable tự động nạp trang 1 (25 dòng) + tìm kiếm/lọc 1.400 chuyến (<5ms) qua /api/maritime/port-calls
+  const safeLiveCalls = allLiveCalls.slice(0, 8)
   const uniqueCallTickers = Array.from(
     new Set(
       allLiveCalls
@@ -212,9 +206,9 @@ export default async function CangBienPage() {
       {/* Main Content Layout - YÊU CẦU ĐĂNG NHẬP ĐỂ XEM SỐ LIỆU */}
       <div className="mx-auto max-w-[1600px] px-4 pt-8">
         <AuthGate
-          isLoggedIn={isLoggedIn}
           variant="blur"
           blurHeight={360}
+          skipServerRefresh
           title="Đăng nhập để xem Dữ Liệu Cảng Biển & Vận Tải Biển"
           subtitle={`Tạo tài khoản miễn phí trong 3 giây bằng Google để theo dõi danh mục ${kpis.tracked_stocks_count} mã cổ phiếu cảng biển & vận tải biển, sản lượng DWT và nhật ký tàu cập cảng thời gian thực.`}
           features={[
@@ -259,9 +253,8 @@ export default async function CangBienPage() {
               <LivePortCallsTable
                 calls={safeLiveCalls}
                 trackedTickers={trackedTickers}
-                totalCount={isLoggedIn ? allLiveCalls.length : safeLiveCalls.length}
+                totalCount={allLiveCalls.length}
                 availableTickers={uniqueCallTickers}
-                serverPaginated={isLoggedIn}
                 todayIso={todayIso}
               />
             </section>

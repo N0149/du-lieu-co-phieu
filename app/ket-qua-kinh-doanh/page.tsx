@@ -15,16 +15,10 @@ export const metadata: Metadata = {
   },
 }
 
-export const revalidate = 180 // Revalidate mỗi 3 phút
+export const revalidate = 180 // Revalidate mỗi 3 phút (ISR thật, không đọc searchParams trên Server)
 
-export default async function KetQuaKinhDoanhPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ period?: string }>
-}) {
-  const sp = searchParams ? await searchParams : {}
-  const requestedPeriod = typeof sp?.period === 'string' && sp.period.trim() ? sp.period.trim() : null
-  const defaultPeriod = requestedPeriod || (await getDefaultEarningsPeriodId())
+export default async function KetQuaKinhDoanhPage() {
+  const defaultPeriod = await getDefaultEarningsPeriodId()
   const fullData = await getEarningsSeasonData(defaultPeriod, { liveAlerts: false, isVip: false })
 
   // Tối ưu SSR HTML (giảm từ ~1MB xuống ~95KB giống /bo-loc):

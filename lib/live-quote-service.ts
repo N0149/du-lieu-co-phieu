@@ -102,7 +102,8 @@ export async function getLiveStockQuote(symbol: string): Promise<LiveStockQuote 
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
       },
       signal: AbortSignal.timeout(800),
-      next: { revalidate: 60 },
+      // Đã có MEMORY_CACHE 60s + SSI RAM cache 0ms; giữ revalidate 300 để không hạ ISR trang /stock/[symbol] xuống 1m
+      next: { revalidate: 300 },
     })
 
     if (!res.ok) {

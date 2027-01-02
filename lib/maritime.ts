@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import { getReadOnlyDb } from './sqlite-cache'
 import {
   NationalMapData,
   StockIntelDetail,
@@ -15,7 +15,16 @@ const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'mar
 const MARITIME_DB_PATH = path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'maritime.db')
 const STAT_CHECK_INTERVAL_MS = 15_000
 
-const maritimeCache = new Map<string, { data: any; mtimeMs: number; checkedAt: number }>()
+const globalForMaritime = globalThis as unknown as {
+  __maritimeJsonCache?: Map<string, { data: any; mtimeMs: number; checkedAt: number }>
+  __maritimeVesselsCache?: { data: VesselDirectoryItem[]; mtimeMs: number; checkedAt: number } | null
+}
+
+if (!globalForMaritime.__maritimeJsonCache) {
+  globalForMaritime.__maritimeJsonCache = new Map()
+}
+
+const maritimeCache = globalForMaritime.__maritimeJsonCache
 
 function readMaritimeJson<T>(filename: string, defaultValue: T): T {
   const filePath = path.join(/*turbopackIgnore: true*/ DATA_DIR, filename)
@@ -138,20 +147,18 @@ export function getFreightRates(): FreightRatesData | null {
   return raw
 }
 
-let vesselsCache: { data: VesselDirectoryItem[]; mtimeMs: number; checkedAt: number } | null = null
-
 /**
  * Đọc toàn bộ danh bạ tàu biển (1.800+ tàu) trực tiếp từ `data/maritime.db` kèm cache RAM theo mtimeMs (0ms),
  * fallback sang gom nhóm chuẩn theo ngày mới nhất từ `dashboard_summary.json` nếu chưa có SQLite.
  */
 export function getAllVesselsDirectory(): VesselDirectoryItem[] {
   const now = Date.now()
+  const vesselsCache = globalForMaritime.__maritimeVesselsCache
   if (vesselsCache && now - vesselsCache.checkedAt < STAT_CHECK_INTERVAL_MS) {
     return vesselsCache.data
   }
 
   if (fs.existsSync(MARITIME_DB_PATH)) {
-    let db: DatabaseSync | null = null
     try {
       const stats = fs.statSync(MARITIME_DB_PATH)
       if (vesselsCache && vesselsCache.mtimeMs === stats.mtimeMs) {
@@ -159,10 +166,10 @@ export function getAllVesselsDirectory(): VesselDirectoryItem[] {
         return vesselsCache.data
       }
 
-      db = new DatabaseSync(MARITIME_DB_PATH, { readOnly: true })
-      try {
-        db.exec('PRAGMA busy_timeout = 5000;')
-      } catch {}
+      const db = getReadOnlyDb(MARITIME_DB_PATH)
+      if (!db) {
+        throw new Error('Could not open maritime.db via read-only pool')
+      }
 
       // Lấy chuyến cập bến mới nhất của từng tàu kết hợp thông số kỹ thuật đầy đủ từ bảng vessels & port_calls
       const rows = db
@@ -225,14 +232,10 @@ export function getAllVesselsDirectory(): VesselDirectoryItem[] {
         vesselType: r.vesselType || null,
       }))
 
-      vesselsCache = { data: vessels, mtimeMs: stats.mtimeMs, checkedAt: now }
+      globalForMaritime.__maritimeVesselsCache = { data: vessels, mtimeMs: stats.mtimeMs, checkedAt: now }
       return vessels
     } catch (err) {
       console.warn('Lỗi đọc danh bạ tàu từ maritime.db, fallback sang dashboard_summary.json:', err)
-    } finally {
-      try {
-        db?.close()
-      } catch {}
     }
   }
 

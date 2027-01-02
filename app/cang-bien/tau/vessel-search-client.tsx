@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { Ship, Search, ExternalLink, Navigation, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { formatAuthorityName, type VesselDirectoryItem } from '@/lib/maritime-types'
+import { useAuth } from '@/lib/use-auth'
 
 interface Props {
   initialVessels: VesselDirectoryItem[]
@@ -18,8 +19,13 @@ export function VesselSearchClient({
   initialVessels,
   trackedTickers = [],
   totalCount,
-  serverPaginated = false,
+  serverPaginated: serverPaginatedProp = false,
 }: Props) {
+  const { isLoggedIn } = useAuth()
+  const serverPaginated = serverPaginatedProp || isLoggedIn
+  const needsInitialPageHydration =
+    serverPaginated && initialVessels.length < Math.min(PAGE_SIZE, totalCount ?? PAGE_SIZE)
+
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [minDwt, setMinDwt] = useState<number>(0)
@@ -51,10 +57,10 @@ export function VesselSearchClient({
 
     if (isFirstRender.current) {
       isFirstRender.current = false
-      if (isDefaultInitialState) return
+      if (isDefaultInitialState && !needsInitialPageHydration) return
     }
 
-    if (isDefaultInitialState) {
+    if (isDefaultInitialState && !needsInitialPageHydration) {
       setRemoteVessels(initialVessels)
       setRemoteTotal(totalCount ?? initialVessels.length)
       setRemoteError(null)
@@ -95,7 +101,7 @@ export function VesselSearchClient({
       })
 
     return () => controller.abort()
-  }, [serverPaginated, currentPage, debouncedSearch, minDwt, initialVessels, totalCount])
+  }, [serverPaginated, needsInitialPageHydration, currentPage, debouncedSearch, minDwt, initialVessels, totalCount])
 
   const localFiltered = useMemo(() => {
     if (serverPaginated) return []

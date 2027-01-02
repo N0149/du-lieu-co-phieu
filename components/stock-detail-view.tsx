@@ -59,7 +59,6 @@ import type { RedFlagScanResult } from '@/lib/red-flag-scanner'
 import type { StockNowcastSignal } from '@/lib/nowcast-service'
 import type { StockCommoditiesPayload } from '@/lib/commodities-config'
 import type { SmartMoneyRadarResult } from '@/lib/smart-money-radar'
-import { TradingViewCandleChart } from '@/components/stock/TradingViewCandleChart'
 import { StockOrderBookCard } from '@/components/stock/StockOrderBookCard'
 import type { DetailedFinancialSnapshot } from '@/lib/local-financials'
 import type { CandleDataPoint, UnifiedStockQuote } from '@/lib/stock-price-history-service'
@@ -78,8 +77,6 @@ import type { DebtDupontPayload } from '@/lib/debt-dupont-service'
 import type { StockIcbHierarchy } from '@/lib/icb-service'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { useAuth } from '@/lib/use-auth'
-import { AuthModal } from '@/components/auth/AuthModal'
-import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 import type { CompanyWebsiteMeta } from '@/lib/company-website-service'
 import type { BctcCompanyDocumentsPayload } from '@/lib/bctc-document-service'
 import type { PrecomputedFinancialOverview } from '@/components/stock/FinancialOverviewSummaryCards'
@@ -238,7 +235,27 @@ function TabLoadingSkeleton({ tabLabel }: { tabLabel?: string }) {
   )
 }
 
-// Tối ưu hóa Code-Splitting: Tải bất đồng bộ theo tab (giảm 80% bundle JS ban đầu)
+// Tối ưu hóa Code-Splitting: Tải bất đồng bộ theo tab & tách lightweight-charts (176KB) khỏi luồng hydration ban đầu
+const AuthModal = dynamic(
+  () => import('@/components/auth/AuthModal').then((m) => m.AuthModal),
+  { ssr: false }
+)
+
+const VipUpgradeModal = dynamic(
+  () => import('@/components/auth/VipUpgradeModal').then((m) => m.VipUpgradeModal),
+  { ssr: false }
+)
+
+const TradingViewCandleChart = dynamic(
+  () => import('@/components/stock/TradingViewCandleChart').then((m) => m.TradingViewCandleChart),
+  {
+    loading: () => (
+      <div className="h-[380px] sm:h-[420px] w-full rounded-xl border border-border/60 bg-card/40 animate-pulse" />
+    ),
+    ssr: false,
+  }
+)
+
 const CompanyProfileEnhancement = dynamic(
   () => import('@/components/stock/CompanyProfileEnhancement').then((m) => m.CompanyProfileEnhancement),
   {
@@ -962,20 +979,27 @@ export function StockDetailView({
     ? (rawWebsite.startsWith('http://') || rawWebsite.startsWith('https://') ? rawWebsite : `https://${rawWebsite}`)
     : null
 
-  // 1. Tính toán biến động giá 1 năm và YTD từ price_weekly
+  // 1. Tính toán biến động giá 1 năm và YTD từ price_weekly (hoặc trực tiếp từ unifiedCandles để không nhân đôi 31KB trong SSR)
   const priceChanges = useMemo(() => {
-    if (!price_weekly || price_weekly.length < 2) {
+    const series: Array<{ d: string; c: number }> =
+      price_weekly && price_weekly.length >= 2
+        ? price_weekly
+        : unifiedCandles && unifiedCandles.length >= 2
+          ? unifiedCandles.map((cd) => ({ d: cd.time, c: cd.close }))
+          : []
+
+    if (series.length < 2) {
       return { ytd: null, y1: null, lastDate: null }
     }
-    const last = price_weekly[price_weekly.length - 1]
+    const last = series[series.length - 1]
     const lastPrice = last.c
     const year = last.d.slice(0, 4)
 
     // YTD base: first entry of the current year
     let ytdBase: number | null = null
-    for (let i = 0; i < price_weekly.length; i++) {
-      if (price_weekly[i].d >= `${year}-01-01`) {
-        ytdBase = price_weekly[i].c
+    for (let i = 0; i < series.length; i++) {
+      if (series[i].d >= `${year}-01-01`) {
+        ytdBase = series[i].c
         break
       }
     }
@@ -988,9 +1012,9 @@ export function StockDetailView({
       const oneYrAgo = new Date(d.getFullYear() - 1, d.getMonth(), d.getDate())
       const y1Ref = oneYrAgo.toISOString().slice(0, 10)
       let y1Base: number | null = null
-      for (let i = 0; i < price_weekly.length; i++) {
-        if (price_weekly[i].d >= y1Ref) {
-          y1Base = price_weekly[i].c
+      for (let i = 0; i < series.length; i++) {
+        if (series[i].d >= y1Ref) {
+          y1Base = series[i].c
           break
         }
       }
@@ -1000,7 +1024,7 @@ export function StockDetailView({
     }
 
     return { ytd, y1, lastDate: last.d }
-  }, [price_weekly])
+  }, [price_weekly, unifiedCandles])
 
   // 2. Sắp xếp báo cáo tài chính đa năm (Mới nhất lên đầu)
   const sortedFinancials = useMemo(() => {
@@ -3333,12 +3357,14 @@ export function StockDetailView({
         />
       )}
 
-      <VipUpgradeModal
-        open={vipModalOpen}
-        onClose={() => setVipModalOpen(false)}
-        title={vipModalConfig.title}
-        subtitle={vipModalConfig.subtitle}
-      />
+      {vipModalOpen && (
+        <VipUpgradeModal
+          open={vipModalOpen}
+          onClose={() => setVipModalOpen(false)}
+          title={vipModalConfig.title}
+          subtitle={vipModalConfig.subtitle}
+        />
+      )}
     </div>
   )
 }

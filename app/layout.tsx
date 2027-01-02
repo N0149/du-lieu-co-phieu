@@ -97,27 +97,6 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PageViewTracker />
         </Suspense>
-        {/* Speculation Rules API: Tự động prefetch siêu tốc khi hover vào liên kết giúp chuyển tab tức thì 0ms */}
-        <script
-          type="speculationrules"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              prefetch: [
-                {
-                  where: {
-                    and: [
-                      { href_matches: '/*' },
-                      { not: { href_matches: '/api/*' } },
-                      { not: { href_matches: '/admin/*' } },
-                      { not: { href_matches: '/stock/*' } },
-                    ],
-                  },
-                  eagerness: 'moderate',
-                },
-              ],
-            }),
-          }}
-        />
       </body>
     </html>
   )

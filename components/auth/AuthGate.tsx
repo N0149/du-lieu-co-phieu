@@ -1,14 +1,22 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Lock, Sparkles, CheckCircle2, ArrowRight, Crown } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
-import { AuthModal } from '@/components/auth/AuthModal'
-import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 import { VIP_PLANS, MEMBER_PRIVILEGES, VIP_PRIVILEGES } from '@/lib/entitlements'
 import { cn } from '@/lib/utils'
+
+const AuthModal = dynamic(
+  () => import('@/components/auth/AuthModal').then((m) => m.AuthModal),
+  { ssr: false }
+)
+const VipUpgradeModal = dynamic(
+  () => import('@/components/auth/VipUpgradeModal').then((m) => m.VipUpgradeModal),
+  { ssr: false }
+)
 
 export type AuthGateProps = {
   /** Toàn bộ nội dung đầy đủ được bảo vệ */
@@ -205,19 +213,23 @@ export function AuthGate({
             </div>
           </div>
 
-          <VipUpgradeModal
-            open={vipModalOpen}
-            onClose={() => setVipModalOpen(false)}
-            title={vipTitle}
-            subtitle={vipSubtitle}
-          />
+          {vipModalOpen && (
+            <VipUpgradeModal
+              open={vipModalOpen}
+              onClose={() => setVipModalOpen(false)}
+              title={vipTitle}
+              subtitle={vipSubtitle}
+            />
+          )}
 
-          <AuthModal
-            open={authModalOpen}
-            onClose={() => setAuthModalOpen(false)}
-            title="Đăng nhập tài khoản"
-            subtitle="Đăng nhập để tự động kích hoạt quyền Hội viên VIP của bạn."
-          />
+          {authModalOpen && (
+            <AuthModal
+              open={authModalOpen}
+              onClose={() => setAuthModalOpen(false)}
+              title="Đăng nhập tài khoản"
+              subtitle="Đăng nhập để tự động kích hoạt quyền Hội viên VIP của bạn."
+            />
+          )}
         </>
       )
     }
@@ -259,12 +271,14 @@ export function AuthGate({
             </div>
           </div>
 
-          <VipUpgradeModal
-            open={vipModalOpen}
-            onClose={() => setVipModalOpen(false)}
-            title={vipTitle}
-            subtitle={vipSubtitle}
-          />
+          {vipModalOpen && (
+            <VipUpgradeModal
+              open={vipModalOpen}
+              onClose={() => setVipModalOpen(false)}
+              title={vipTitle}
+              subtitle={vipSubtitle}
+            />
+          )}
         </>
       )
     }
@@ -357,19 +371,23 @@ export function AuthGate({
           </div>
         </div>
 
-        <VipUpgradeModal
-          open={vipModalOpen}
-          onClose={() => setVipModalOpen(false)}
-          title={vipTitle}
-          subtitle={vipSubtitle}
-        />
+        {vipModalOpen && (
+          <VipUpgradeModal
+            open={vipModalOpen}
+            onClose={() => setVipModalOpen(false)}
+            title={vipTitle}
+            subtitle={vipSubtitle}
+          />
+        )}
 
-        <AuthModal
-          open={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
-          title="Đăng nhập tài khoản"
-          subtitle="Đăng nhập để tự động kích hoạt quyền Hội viên VIP của bạn."
-        />
+        {authModalOpen && (
+          <AuthModal
+            open={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            title="Đăng nhập tài khoản"
+            subtitle="Đăng nhập để tự động kích hoạt quyền Hội viên VIP của bạn."
+          />
+        )}
       </>
     )
   }
@@ -432,12 +450,14 @@ export function AuthGate({
           </button>
         </div>
 
-        <AuthModal
-          open={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
-          title={memberTitle}
-          subtitle={memberSubtitle}
-        />
+        {authModalOpen && (
+          <AuthModal
+            open={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            title={memberTitle}
+            subtitle={memberSubtitle}
+          />
+        )}
       </>
     )
   }
@@ -472,12 +492,14 @@ export function AuthGate({
           </button>
         </div>
 
-        <AuthModal
-          open={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
-          title={memberTitle}
-          subtitle={memberSubtitle}
-        />
+        {authModalOpen && (
+          <AuthModal
+            open={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            title={memberTitle}
+            subtitle={memberSubtitle}
+          />
+        )}
       </>
     )
   }
@@ -546,12 +568,14 @@ export function AuthGate({
         </div>
       </div>
 
-      <AuthModal
-        open={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        title={memberTitle}
-        subtitle={memberSubtitle}
-      />
+      {authModalOpen && (
+        <AuthModal
+          open={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          title={memberTitle}
+          subtitle={memberSubtitle}
+        />
+      )}
     </>
   )
 }

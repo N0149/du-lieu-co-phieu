@@ -1226,6 +1226,7 @@ export function NewsDashboard({
         <AuthGate
           variant="blur"
           blurHeight={420}
+          skipServerRefresh
           title="Mở khóa Toàn Bộ Giao Dịch Nội Bộ & Ban Lãnh Đạo"
           subtitle="Đăng nhập tài khoản miễn phí để theo dõi đầy đủ mọi lệnh đăng ký mua/bán, kết quả khớp lệnh của Chủ tịch, HĐQT và người nội bộ trên cả 3 sàn HOSE, HNX, UPCoM."
           features={[

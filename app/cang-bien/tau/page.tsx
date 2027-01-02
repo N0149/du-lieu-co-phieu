@@ -7,9 +7,8 @@ import { MaritimeSubNav } from '@/components/cang-bien/MaritimeSubNav'
 import { Ship, ChevronRight } from 'lucide-react'
 import { VesselSearchClient } from './vessel-search-client'
 import { AuthGate } from '@/components/auth/AuthGate'
-import { getAuthenticatedUser } from '@/lib/auth-user-helper'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Tra Cứu Tàu Biển & Lịch Sử Cập Cảng Việt Nam | Cảng Biển & Vận Tải Biển',
@@ -18,16 +17,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/cang-bien/tau' },
 }
 
-export default async function VesselSearchPage() {
-  const [authUser, allVessels, trackedTickers] = await Promise.all([
-    getAuthenticatedUser(),
-    Promise.resolve(getAllVesselsDirectory()),
-    Promise.resolve(getTrackedMaritimeTickers()),
-  ])
-  const isLoggedIn = Boolean(authUser)
-  // Chỉ nhúng 24 tàu trang 1 (hoặc 6 thẻ preview cho khách) vào SSR HTML thay vì toàn bộ 1.900+ tàu (~450KB);
-  // tìm kiếm/lọc/phân trang 1.900+ tàu tải tức thì (<5ms) qua /api/maritime/vessels
-  const safeVessels = isLoggedIn ? allVessels.slice(0, 24) : allVessels.slice(0, 6)
+export default function VesselSearchPage() {
+  const allVessels = getAllVesselsDirectory()
+  const trackedTickers = getTrackedMaritimeTickers()
+  // Chỉ nhúng 6 thẻ xem trước vào HTML ISR công khai; khi đã đăng nhập, VesselSearchClient tự nạp 24 tàu trang 1 + tìm kiếm/lọc (<5ms) qua /api/maritime/vessels
+  const safeVessels = allVessels.slice(0, 6)
   const vesselCountLabel = allVessels.length.toLocaleString('vi-VN')
 
   return (
@@ -80,9 +74,9 @@ export default async function VesselSearchPage() {
       {/* Main Container with Search Client */}
       <div className="mx-auto max-w-[1600px] px-4 pt-8">
         <AuthGate
-          isLoggedIn={isLoggedIn}
           variant="blur"
           blurHeight={300}
+          skipServerRefresh
           title="Mở khóa Tra Cứu Tàu Biển & Lịch Sử Cập Cảng"
           subtitle={`Đăng nhập tài khoản miễn phí để tra cứu thông số kỹ thuật chi tiết (LOA, DWT, GT, Draft) và lịch sử cập cảng của toàn bộ ${vesselCountLabel} tàu biển.`}
           features={[
@@ -96,7 +90,6 @@ export default async function VesselSearchPage() {
             initialVessels={safeVessels}
             trackedTickers={trackedTickers}
             totalCount={allVessels.length}
-            serverPaginated={isLoggedIn}
           />
         </AuthGate>
       </div>

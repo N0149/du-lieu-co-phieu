@@ -1,92 +1,57 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { User, LogIn, LogOut, Star, ChevronDown, Sparkles, ShieldCheck, Crown } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
-import { isAdminEmail, isVipUser } from '@/lib/admin-auth'
-import { resolveUserEntitlement } from '@/lib/entitlements'
-import { AuthModal } from '@/components/auth/AuthModal'
-import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
+import { LogIn, LogOut, Star, ChevronDown, Sparkles, ShieldCheck, Crown } from 'lucide-react'
+import { useAuth } from '@/lib/use-auth'
 import { getGuestWatchlist, clearGuestWatchlist } from '@/lib/guest-watchlist'
-import { syncGuestWatchlist } from '@/lib/watchlist-service'
+
+const AuthModal = dynamic(
+  () => import('@/components/auth/AuthModal').then((m) => m.AuthModal),
+  { ssr: false }
+)
+const VipUpgradeModal = dynamic(
+  () => import('@/components/auth/VipUpgradeModal').then((m) => m.VipUpgradeModal),
+  { ssr: false }
+)
+
+let syncedGuestForUserId: string | null = null
 
 export function UserNav() {
-  const [user, setUser] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
+  const { user, loading, isAdmin, isVip, vipUntilFormatted, daysLeft, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [vipModalOpen, setVipModalOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
+  // Tự động đồng bộ 1 lần nếu khách đã bấm mã ở localStorage trước khi đăng nhập
   useEffect(() => {
-    let cancelled = false
-    const supabase = createClient()
-
-    if (!supabase) {
-      setLoading(false)
+    if (!user?.id || syncedGuestForUserId === user.id) return
+    const guestTickers = getGuestWatchlist()
+    if (guestTickers.length === 0) {
+      syncedGuestForUserId = user.id
       return
     }
+    syncedGuestForUserId = user.id
+    import('@/lib/watchlist-service')
+      .then(({ syncGuestWatchlist }) => syncGuestWatchlist(guestTickers))
+      .then(() => clearGuestWatchlist())
+      .catch((e) => {
+        console.error('[UserNav] Lỗi đồng bộ danh mục khách:', e)
+      })
+  }, [user?.id])
 
-    // 1. Kiểm tra session hiện tại từ cookie/storage tức thì (0ms)
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (cancelled) return
-      const currentUser = session?.user ?? null
-      setUser(currentUser)
-      setLoading(false)
-
-      // 1b. Đồng bộ lại metadata mới nhất từ Supabase (đảm bảo VIP có hiệu lực ngay khi Admin vừa nâng cấp)
-      if (currentUser) {
-        supabase.auth.getUser().then(({ data: { user: freshUser } }) => {
-          if (!cancelled && freshUser) {
-            setUser(freshUser)
-            if (isVipUser(freshUser) !== isVipUser(currentUser)) {
-              supabase.auth.refreshSession().catch(() => {})
-            }
-          }
-        }).catch(() => {})
-      }
-
-      // 2. Tự động đồng bộ nếu khách đã bấm mã ở localStorage trước khi đăng nhập
-      if (currentUser) {
-        const guestTickers = getGuestWatchlist()
-        if (guestTickers.length > 0) {
-          try {
-            await syncGuestWatchlist(guestTickers)
-            clearGuestWatchlist()
-          } catch (e) {
-            console.error('[UserNav] Lỗi đồng bộ danh mục khách:', e)
-          }
-        }
-      }
-    })
-
-    // 3. Lắng nghe thay đổi auth state (khi đăng nhập / đăng xuất)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (cancelled) return
-      const newUser = session?.user ?? null
-      setUser(newUser)
-
-      if (newUser && event === 'SIGNED_IN') {
-        const guestTickers = getGuestWatchlist()
-        if (guestTickers.length > 0) {
-          try {
-            await syncGuestWatchlist(guestTickers)
-            clearGuestWatchlist()
-          } catch (e) {}
-        }
-        setAuthModalOpen(false)
-      }
-    })
-
-    return () => {
-      cancelled = true
-      subscription.unsubscribe()
+  // Tự đóng AuthModal nếu đã đăng nhập
+  useEffect(() => {
+    if (user && authModalOpen) {
+      setAuthModalOpen(false)
     }
-  }, [])
+  }, [user, authModalOpen])
 
   // Đóng menu khi click ra ngoài
   useEffect(() => {
+    if (!menuOpen) return
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false)
@@ -94,16 +59,12 @@ export function UserNav() {
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+  }, [menuOpen])
 
   const handleSignOut = async () => {
-    const supabase = createClient()
-    if (supabase) {
-      await supabase.auth.signOut()
-      setUser(null)
-      setMenuOpen(false)
-      window.location.href = '/'
-    }
+    await signOut()
+    setMenuOpen(false)
+    window.location.href = '/'
   }
 
   if (loading) {
@@ -114,9 +75,6 @@ export function UserNav() {
   if (user) {
     const email = user.email || 'Thành viên'
     const initial = email.charAt(0).toUpperCase()
-    const entitlement = resolveUserEntitlement(user)
-    const isAdmin = entitlement.isAdmin
-    const isVip = entitlement.isVip
 
     return (
       <div className="relative" ref={menuRef}>
@@ -164,10 +122,10 @@ export function UserNav() {
                 )}
               </div>
               <p className="text-xs font-bold text-white truncate">{email}</p>
-              {isVip && !isAdmin && entitlement.vipUntilFormatted && (
+              {isVip && !isAdmin && vipUntilFormatted && (
                 <p className="mt-1 text-[10.5px] text-amber-300/90 font-medium">
-                  HSD VIP: {entitlement.vipUntilFormatted}
-                  {entitlement.daysLeft != null ? ` (còn ${entitlement.daysLeft} ngày)` : ''}
+                  HSD VIP: {vipUntilFormatted}
+                  {daysLeft != null ? ` (còn ${daysLeft} ngày)` : ''}
                 </p>
               )}
             </div>
@@ -229,10 +187,12 @@ export function UserNav() {
           </div>
         )}
 
-        <VipUpgradeModal
-          open={vipModalOpen}
-          onClose={() => setVipModalOpen(false)}
-        />
+        {vipModalOpen && (
+          <VipUpgradeModal
+            open={vipModalOpen}
+            onClose={() => setVipModalOpen(false)}
+          />
+        )}
       </div>
     )
   }
@@ -250,10 +210,12 @@ export function UserNav() {
         <span className="hidden sm:inline">Đăng nhập</span>
       </button>
 
-      <AuthModal
-        open={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-      />
+      {authModalOpen && (
+        <AuthModal
+          open={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+        />
+      )}
     </>
   )
 }

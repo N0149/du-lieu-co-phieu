@@ -194,6 +194,7 @@ export default async function XuatNhapKhauPage() {
         <AuthGate
           variant="blur"
           blurHeight={380}
+          skipServerRefresh
           title="Mở khóa Thống Kê Hải Quan & Chuỗi Giá Trị Cổ Phiếu"
           subtitle={`Đăng nhập tài khoản miễn phí để xem ma trận xuất nhập khẩu theo tháng/quý, cán cân thương mại ${preview.totalPeriods} kỳ và hồ sơ chuỗi giá trị ${tierACount} mã niêm yết.`}
           features={[

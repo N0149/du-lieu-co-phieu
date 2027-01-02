@@ -437,6 +437,7 @@ export function MarketTabsContainer({
             <AuthGate
               variant="blur"
               blurHeight={380}
+              skipServerRefresh
               title="Mở khóa Thống Kê Dư Nợ Margin & Thị Phần 41 CTCK"
               subtitle="Đăng nhập tài khoản miễn phí để tra cứu đầy đủ số liệu dư nợ Margin, cho vay ký quỹ và thị phần môi giới của 41 công ty chứng khoán."
               features={[

@@ -338,11 +338,15 @@ export function EarningsSeasonClient({
   useEffect(() => {
     try {
       const sp = new URLSearchParams(window.location.search)
+      const periodParam = sp.get('period')?.trim()
       const qParam = sp.get('q')
       const exParam = sp.get('exchange')?.toUpperCase()
       const secParam = sp.get('sector')
       const filterParam = sp.get('filter') as QuickFilter | null
       const liqParam = sp.get('liquid')
+      if (periodParam && periodParam !== initialData.period.id) {
+        setSelectedPeriod(periodParam)
+      }
       if (qParam) setSearchQuery(qParam)
       if (exParam && VALID_EXCHANGES.has(exParam)) setExchangeFilter(exParam)
       if (secParam && secParam !== 'ALL') setSectorFilter(secParam)
@@ -350,6 +354,7 @@ export function EarningsSeasonClient({
       if (liqParam === '1') setOnlyLiquid(true)
     } catch {}
     urlInitializedRef.current = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Đồng bộ bộ lọc & kỳ lên URL (không tạo history entry thừa) để F5 hoặc chia sẻ link giữ nguyên góc nhìn
@@ -428,11 +433,17 @@ export function EarningsSeasonClient({
     []
   )
 
-  // Tự động hydrate đầy đủ toàn bộ mã + live alerts ở background ngay sau khi mount (không chặn render SSR 0ms)
+  // Tự động hydrate đầy đủ toàn bộ mã + live alerts (hoặc đúng kỳ ?period= trên URL) ở background ngay sau khi mount
   useEffect(() => {
+    let requestedPeriod: string | null = null
+    try {
+      requestedPeriod = new URLSearchParams(window.location.search).get('period')?.trim() || null
+    } catch {}
+    const targetPeriod = requestedPeriod || initialData.period.id
+    const isDifferentPeriod = Boolean(requestedPeriod && requestedPeriod !== initialData.period.id)
     const timer = setTimeout(() => {
-      fetchPeriod(initialData.period.id, { silent: true })
-    }, initialIsPartial ? 50 : 600)
+      fetchPeriod(targetPeriod, { silent: !isDifferentPeriod })
+    }, isDifferentPeriod ? 0 : initialIsPartial ? 50 : 600)
     return () => {
       clearTimeout(timer)
       abortControllerRef.current?.abort()

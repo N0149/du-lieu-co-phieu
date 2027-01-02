@@ -17,55 +17,32 @@ interface CachedJsonEntry<T> {
  *   chỉ đọc & `JSON.parse` khi `mtimeMs` thực sự thay đổi.
  * - Nếu file đang ghi dở hoặc tạm lỗi: giữ nguyên bản cache hợp lệ gần nhất.
  */
+const globalForLiveJson = globalThis as unknown as {
+  __liveJsonDynamicCache?: Map<string, CachedJsonEntry<unknown>>
+}
+
+if (!globalForLiveJson.__liveJsonDynamicCache) {
+  globalForLiveJson.__liveJsonDynamicCache = new Map()
+}
+
+const dynamicFileCache = globalForLiveJson.__liveJsonDynamicCache
+
 export function createLiveJsonReader<T>(
   relativePathFromRoot: string,
   fallback: T,
   checkIntervalMs = 15_000,
 ): () => T {
   const fullPath = path.join(/*turbopackIgnore: true*/ process.cwd(), relativePathFromRoot)
-  let entry: CachedJsonEntry<T> | null = null
 
   return function readLiveJson(): T {
-    const now = Date.now()
-
-    if (entry && now - entry.lastCheckedAt < checkIntervalMs) {
-      return entry.data
-    }
-
-    try {
-      if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
-        const stat = fs.statSync(/*turbopackIgnore: true*/ fullPath)
-        if (entry && stat.mtimeMs === entry.mtimeMs) {
-          entry.lastCheckedAt = now
-          return entry.data
-        }
-        const raw = fs.readFileSync(/*turbopackIgnore: true*/ fullPath, 'utf-8')
-        const parsed = JSON.parse(raw) as T
-        entry = {
-          data: parsed,
-          mtimeMs: stat.mtimeMs,
-          lastCheckedAt: now,
-        }
-        return parsed
-      }
-    } catch (err) {
-      console.warn(`[live-json-cache] Lỗi đọc ${relativePathFromRoot}, giữ bản dự phòng:`, err)
-    }
-
-    if (entry) {
-      entry.lastCheckedAt = now
-      return entry.data
-    }
-
-    return fallback
+    return readLiveJsonFile<T>(fullPath, fallback, checkIntervalMs)
   }
 }
 
 /**
- * Helper đọc file JSON bất kỳ theo đường dẫn tuyệt đối với cache RAM + `mtimeMs`.
- * Dùng cho các thư mục nhiều file nhỏ (ví dụ `data/nganh_dien/*.json`).
+ * Helper đọc file JSON bất kỳ theo đường dẫn tuyệt đối với cache RAM dùng chung trên globalThis + `mtimeMs`.
+ * Dùng cho mọi file JSON trong `data/` giúp chia sẻ RAM giữa các route bundle Next.js và tránh đọc/parse trùng.
  */
-const dynamicFileCache = new Map<string, CachedJsonEntry<unknown>>()
 
 export function readLiveJsonFile<T>(
   fullPath: string,

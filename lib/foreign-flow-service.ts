@@ -88,7 +88,8 @@ async function fetchJsonTimeout(url: string, headers: Record<string, string> = V
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { headers, signal: controller.signal, cache: 'no-store' })
+    // Dùng next.revalidate thay vì cache:'no-store' để không phá hủy ISR của trang /thi-truong
+    const res = await fetch(url, { headers, signal: controller.signal, next: { revalidate: 300 } })
     if (!res.ok) return null
     return await res.json()
   } catch {

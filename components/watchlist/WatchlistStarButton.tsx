@@ -1,12 +1,17 @@
 'use client'
 
 import { useState, useEffect, useTransition } from 'react'
+import dynamic from 'next/dynamic'
 import { Star, Loader2 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import { hasSupabaseAuthHint } from '@/lib/use-auth'
 import { isGuestTicker, addGuestTicker, removeGuestTicker } from '@/lib/guest-watchlist'
 import { addTickerToWatchlist, removeTickerFromWatchlist } from '@/lib/watchlist-service'
-import { AuthModal } from '@/components/auth/AuthModal'
 import { cn } from '@/lib/utils'
+
+const AuthModal = dynamic(
+  () => import('@/components/auth/AuthModal').then((m) => m.AuthModal),
+  { ssr: false }
+)
 
 type WatchlistSnapshot = {
   user: any
@@ -28,6 +33,14 @@ async function loadSharedWatchlist(forceRefresh = false): Promise<WatchlistSnaps
   }
 
   sharedInFlight = (async () => {
+    // Fast-path 0ms cho khách vãng lai chưa đăng nhập: không tải gói @supabase/ssr (253KB)
+    if (!hasSupabaseAuthHint()) {
+      const snap: WatchlistSnapshot = { user: null, tickers: new Set(), fetchedAt: Date.now() }
+      sharedWatchlistCache = snap
+      return snap
+    }
+
+    const { createClient } = await import('@/lib/supabase/client')
     const supabase = createClient()
     if (!supabase) {
       const snap: WatchlistSnapshot = { user: null, tickers: new Set(), fetchedAt: Date.now() }
@@ -222,12 +235,14 @@ export function WatchlistStarButton({
       )}
 
       {/* Modal đăng nhập nếu khách muốn đồng bộ */}
-      <AuthModal
-        open={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        title="Đồng bộ danh mục theo dõi"
-        subtitle={`Đăng nhập để lưu trữ ${cleanTicker} và toàn bộ danh mục của bạn an toàn trên đám mây.`}
-      />
+      {showAuthModal && (
+        <AuthModal
+          open={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          title="Đồng bộ danh mục theo dõi"
+          subtitle={`Đăng nhập để lưu trữ ${cleanTicker} và toàn bộ danh mục của bạn an toàn trên đám mây.`}
+        />
+      )}
     </div>
   )
 }

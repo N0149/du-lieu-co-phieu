@@ -59,6 +59,9 @@ export function getReadOnlyDb(dbPath: string): DatabaseSync | null {
     const db = new DatabaseSync(dbPath, { readOnly: true })
     try {
       db.exec('PRAGMA busy_timeout = 5000;')
+      db.exec('PRAGMA mmap_size = 268435456;')
+      db.exec('PRAGMA cache_size = -32000;')
+      db.exec('PRAGMA temp_store = MEMORY;')
     } catch {}
     pool.set(dbPath, { db, ino: st.ino, lastStatAt: now })
     return db

@@ -11,7 +11,6 @@ import { getReportsForTicker } from '@/lib/report-stocks-server'
 import { getCompanyReportCountForSymbol } from '@/lib/company-reports-service'
 import { getLocalFinancialSnapshot } from '@/lib/local-financials'
 import { getStockEvaluation } from '@/lib/stock-evaluation-service'
-import { getCompanyFullProfile } from '@/lib/company-profile-service'
 import { getFinancialChartData } from '@/lib/financial-charts-service'
 import { getDividendHistory } from '@/lib/dividend-history-service'
 import { getAgmKtpl, getAvailableAgmTickers } from '@/lib/agm-service'
@@ -27,9 +26,8 @@ import {
   sanitizeReportSummaryForPublic,
 } from '@/lib/nghien-cuu-ai-service'
 import type { PrecomputedFinancialOverview } from '@/components/stock/FinancialOverviewSummaryCards'
-import { getLocalPriceWeekly, getLocalStockCandles } from '@/lib/stock-price-history-service'
+import { getLocalStockCandles } from '@/lib/stock-price-history-service'
 import { getCompanyWebsiteMeta } from '@/lib/company-website-service'
-import { getCompanyBctcDocuments } from '@/lib/bctc-document-service'
 import { scanStockRedFlags } from '@/lib/red-flag-scanner'
 import { getStockNowcast } from '@/lib/nowcast-service'
 import { getSmartMoneyRadar } from '@/lib/smart-money-radar'
@@ -125,25 +123,23 @@ export default async function StockDetailPage({
           .slice(0, 6)
 
   // Nạp song song dữ liệu cốt lõi cho bản ISR chuẩn (tab Tổng quan);
-  // Các tab chuyên sâu (BCTC văn bản, ĐHĐCĐ, BCTN, Tin tức, Biểu đồ 10 cụm) được nạp on-demand qua API phía Client.
+  // Các tab chuyên sâu (Hồ sơ DN, BCTC văn bản + link PDF, ĐHĐCĐ, BCTN, Tin tức) được nạp on-demand qua API phía Client.
   const [
     stockData,
     evaluationData,
-    initialCandles,
+    rawLocalCandles,
     companyWebsiteMeta,
-    companyProfileData,
     dividendHistory,
     financialStatementsQuarter,
     financialStatementsAnnual,
-    availableAgmTickers,
-    availableBctcTickers,
-    availableBctnTickers,
+    allAgmTickers,
+    allBctcTickers,
+    allBctnTickers,
   ] = await Promise.all([
-    fetchStockDetailData(ticker, getLocalPriceWeekly(ticker)),
+    fetchStockDetailData(ticker, []),
     getStockEvaluation(ticker),
     Promise.resolve(getLocalStockCandles(ticker) || []),
     Promise.resolve(getCompanyWebsiteMeta(ticker)),
-    getCompanyFullProfile(ticker),
     getDividendHistory(ticker),
     getFinancialStatements(ticker, 'quarter'),
     getFinancialStatements(ticker, 'annual'),
@@ -151,6 +147,14 @@ export default async function StockDetailPage({
     Promise.resolve(getAvailableBctcTickers()),
     Promise.resolve(getAvailableBctnTickers()),
   ])
+
+  // Cắt gọn SSR xuống 260 phiên (~1 năm, ~25KB thay vì 102KB); đồ thị 5 năm tự động nâng cấp ở nền phía Client
+  const initialCandles = rawLocalCandles.length > 260 ? rawLocalCandles.slice(-260) : rawLocalCandles
+  // Chỉ truyền cờ sự tồn tại của chính mã hiện tại thay vì nhúng 3 mảng hàng nghìn mã (~13KB) vào mọi HTML;
+  // danh sách mã đầy đủ được trả từ /api/stock/[symbol]/(agm|bctc|bctn) khi người dùng mở tab.
+  const availableAgmTickers = allAgmTickers.includes(ticker) ? [ticker] : []
+  const availableBctcTickers = allBctcTickers.includes(ticker) ? [ticker] : []
+  const availableBctnTickers = allBctnTickers.includes(ticker) ? [ticker] : []
 
   if (!stockData) {
     notFound()
@@ -293,9 +297,6 @@ export default async function StockDetailPage({
     stockData.financials
   )
 
-  // Danh mục file PDF/ZIP BCTC kiểm toán gốc & các cổng công bố thông tin chính thức
-  const bctcDocuments = getCompanyBctcDocuments(ticker, companyWebsiteMeta?.website)
-
   // Quét 6 cờ rủi ro cổ đông tự động từ BCTC, Kiểm toán & Cổ tức (0ms extra DB query)
   const latestRoe =
     manifestItem.roe ??
@@ -373,7 +374,7 @@ export default async function StockDetailPage({
             precomputedOverview={precomputedOverview}
             bankAnalysisData={null}
             evaluationData={evaluationData}
-            companyProfileData={companyProfileData}
+            companyProfileData={null}
             financialChartQuarter={null}
             financialChartAnnual={null}
             valuationHistory={null}
@@ -406,7 +407,7 @@ export default async function StockDetailPage({
             articlesData={null}
             initialTab="overview"
             companyWebsiteMeta={companyWebsiteMeta}
-            bctcDocuments={bctcDocuments}
+            bctcDocuments={null}
             initialCandles={initialCandles}
             redFlagScan={redFlagScan}
             nowcastSignal={nowcastSignal}

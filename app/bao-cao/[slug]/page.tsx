@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import path from 'node:path'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
@@ -33,17 +34,31 @@ function getLiveReportsSnapshot(): any[] {
   return Array.isArray(data) ? data : []
 }
 
+const loadMatchedReportBundle = cache(async (docId: string) => {
+  const matchedSnapshot = getLiveReportsSnapshot().find(
+    (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
+  )
+  const localSlug = matchedSnapshot?.localSlug || docId
+  let localReport = await getNghienCuuAiReportBySlugAsync(localSlug)
+
+  // Fallback thông minh: nếu snapshot Drive chưa gắn localSlug nhưng mã CP đã có bài Markdown nghiên cứu AI nội bộ
+  if (!localReport && matchedSnapshot?.ticker) {
+    const tickerAiReports = getNghienCuuAiReportsForTicker(matchedSnapshot.ticker)
+    if (tickerAiReports.length > 0) {
+      localReport = await getNghienCuuAiReportBySlugAsync(tickerAiReports[0].slug)
+    }
+  }
+
+  return { matchedSnapshot, localReport }
+})
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug: docId } = await params
-  const matchedSnapshot = getLiveReportsSnapshot().find(
-    (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
-  )
-  const localSlug = matchedSnapshot?.localSlug || docId
-  const localReport = await getNghienCuuAiReportBySlugAsync(localSlug)
+  const { matchedSnapshot, localReport } = await loadMatchedReportBundle(docId)
 
   // Không bao giờ đưa số điểm / giá mục tiêu VIP vào meta công khai
   const rawTitle =
@@ -70,25 +85,16 @@ export default async function ReportDetailPage({
   const docId = resolvedParams.slug
   const forceDriveView = resolvedSearch?.view === 'drive'
 
-  // Kiểm tra quyền truy cập phía Server (nhận biết session đăng nhập tức thì qua RAM cache)
-  const authUser = await getAuthenticatedUser()
+  // Kiểm tra quyền truy cập phía Server & nạp báo cáo song song (tái dùng React.cache từ generateMetadata)
+  const [authUser, bundle] = await Promise.all([
+    getAuthenticatedUser(),
+    loadMatchedReportBundle(docId),
+  ])
   const isLoggedIn = Boolean(authUser)
   const isVip = Boolean(authUser?.isVip) || isVipUser(authUser)
 
-  // Tìm xem bài báo cáo này có file Markdown nghiên cứu chuyên sâu AI nội bộ không
-  const matchedSnapshot = getLiveReportsSnapshot().find(
-    (r) => r.driveDocId === docId || r.slug === docId || r.localSlug === docId
-  )
-  const localSlug = matchedSnapshot?.localSlug || docId
-  let localReport = forceDriveView ? null : await getNghienCuuAiReportBySlugAsync(localSlug)
-
-  // Fallback thông minh: nếu snapshot Drive chưa gắn localSlug nhưng mã CP đã có bài Markdown nghiên cứu AI nội bộ -> ưu tiên mở bản Markdown gốc nhanh & đẹp (vẫn có nút chuyển sang bản Drive gốc)
-  if (!localReport && !forceDriveView && matchedSnapshot?.ticker) {
-    const tickerAiReports = getNghienCuuAiReportsForTicker(matchedSnapshot.ticker)
-    if (tickerAiReports.length > 0) {
-      localReport = await getNghienCuuAiReportBySlugAsync(tickerAiReports[0].slug)
-    }
-  }
+  const matchedSnapshot = bundle.matchedSnapshot
+  const localReport = forceDriveView ? null : bundle.localReport
 
   // Chống cào hàng loạt cho tài khoản VIP (đồng bộ giới hạn 80 mã/24h với /nghien-cuu-ai/[slug])
   let quotaBlocked: { maxTickers: number } | null = null

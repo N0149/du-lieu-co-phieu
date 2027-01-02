@@ -787,8 +787,26 @@ export async function fetchAllRssFeeds(force = false): Promise<RawNewsItem[]> {
     return globalForRss.__inMemoryNewsCache!
   }
 
-  // Nếu đang có request cào RSS chạy song song, chờ chung 1 promise (tránh trả snapshot cũ và tránh cào trùng)
+  // True Stale-While-Revalidate (SWR): với yêu cầu bình thường (!force), nếu đã có cache RAM hoặc snapshot đĩa
+  // thì trả về ngay lập tức (~0ms) và kích hoạt luồng cào RSS cập nhật ngầm trong nền.
+  let immediateStaleResult: RawNewsItem[] | null = null
+  if (!force) {
+    if (hasCache) {
+      immediateStaleResult = globalForRss.__inMemoryNewsCache!
+    } else {
+      const diskFallback = getCachedNews()
+      if (diskFallback.length > 0) {
+        globalForRss.__inMemoryNewsCache = diskFallback
+        immediateStaleResult = diskFallback
+      }
+    }
+  }
+
+  // Nếu đang có request cào RSS chạy song song
   if (globalForRss.__fetchPromise) {
+    if (immediateStaleResult) {
+      return immediateStaleResult
+    }
     return globalForRss.__fetchPromise
   }
 
@@ -920,6 +938,12 @@ export async function fetchAllRssFeeds(force = false): Promise<RawNewsItem[]> {
       globalForRss.__fetchPromise = null
     }
   })()
+
+  if (immediateStaleResult) {
+    // Chạy làm mới ngầm không chặn người dùng (tránh treo 3–4s trên SSR/API khi hết TTL)
+    globalForRss.__fetchPromise.catch(() => {})
+    return immediateStaleResult
+  }
 
   return globalForRss.__fetchPromise
 }

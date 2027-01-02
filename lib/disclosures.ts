@@ -712,7 +712,9 @@ export async function getLiveMarketDisclosures(options?: {
   const cacheFresh = hasMem && ((!forceRefresh && elapsed < LIVE_TTL_MS) || (forceRefresh && elapsed < MIN_FORCE_COOLDOWN_MS))
 
   // 1. Kiểm tra cache trong bộ nhớ (đảm bảo đủ số lượng nếu cần)
-  if (cacheFresh && globalForDisclosures.__inMemoryLiveDisclosures!.length >= Math.min(limit, 300)) {
+  const memHasEnough =
+    hasMem && globalForDisclosures.__inMemoryLiveDisclosures!.length >= Math.min(limit, 300)
+  if (cacheFresh && memHasEnough) {
     return filterDisclosures(globalForDisclosures.__inMemoryLiveDisclosures!, {
       exchange,
       docType,
@@ -721,10 +723,27 @@ export async function getLiveMarketDisclosures(options?: {
     })
   }
 
-  // 2. Nếu đang có luồng fetch chạy, chờ chung promise thay vì trả về rỗng/cũ
-  if (globalForDisclosures.__liveFetchPromise) {
-    await globalForDisclosures.__liveFetchPromise
-  } else {
+  // True Stale-While-Revalidate (SWR): với yêu cầu thông thường (!forceRefresh),
+  // nếu RAM hoặc SQLite/Snapshot đĩa đã có dữ liệu thì trả về tức thì (~1ms) và kích hoạt cào CafeF ngầm trong nền.
+  let immediateStalePool: CorporateDisclosure[] | null = null
+  if (!forceRefresh) {
+    if (memHasEnough) {
+      immediateStalePool = globalForDisclosures.__inMemoryLiveDisclosures!
+    } else {
+      const localBase = getRecentMarketDisclosures({ limit: Math.max(limit, 350) })
+      if (localBase.length > 0) {
+        if (!hasMem) {
+          globalForDisclosures.__inMemoryLiveDisclosures = localBase
+        }
+        immediateStalePool = hasMem
+          ? mergeDisclosureLists(globalForDisclosures.__inMemoryLiveDisclosures!, localBase)
+          : localBase
+      }
+    }
+  }
+
+  // 2. Nếu chưa có luồng fetch nào chạy thì khởi chạy (coalescing)
+  if (!globalForDisclosures.__liveFetchPromise) {
     globalForDisclosures.__liveFetchPromise = (async () => {
       try {
         const baseItems = getRecentMarketDisclosures({ limit: 500 })
@@ -765,9 +784,15 @@ export async function getLiveMarketDisclosures(options?: {
         globalForDisclosures.__liveFetchPromise = null
       }
     })()
-
-    await globalForDisclosures.__liveFetchPromise
   }
+
+  if (immediateStalePool) {
+    // Làm mới CafeF ngầm trong background, trả về dữ liệu ngay lập tức (~1ms)
+    globalForDisclosures.__liveFetchPromise.catch(() => {})
+    return filterDisclosures(immediateStalePool, { exchange, docType, importantOnly, limit })
+  }
+
+  await globalForDisclosures.__liveFetchPromise
 
   const pool =
     globalForDisclosures.__inMemoryLiveDisclosures && globalForDisclosures.__inMemoryLiveDisclosures.length > 0

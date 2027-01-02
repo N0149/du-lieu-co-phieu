@@ -15,8 +15,20 @@ function cleanSupabaseUrl(url: string | undefined): string | null {
 const AUTH_CACHE_TTL_MS = 60_000
 const AUTH_CACHE_MAX_ENTRIES = 2000
 
-const verifiedUserCache = new Map<string, { user: User | null; expiresAt: number }>()
-const inFlightVerify = new Map<string, Promise<User | null>>()
+const globalForSupabaseAuth = globalThis as unknown as {
+  __verifiedUserCache?: Map<string, { user: User | null; expiresAt: number }>
+  __inFlightVerify?: Map<string, Promise<User | null>>
+}
+
+if (!globalForSupabaseAuth.__verifiedUserCache) {
+  globalForSupabaseAuth.__verifiedUserCache = new Map()
+}
+if (!globalForSupabaseAuth.__inFlightVerify) {
+  globalForSupabaseAuth.__inFlightVerify = new Map()
+}
+
+const verifiedUserCache = globalForSupabaseAuth.__verifiedUserCache
+const inFlightVerify = globalForSupabaseAuth.__inFlightVerify
 
 function hashCredential(prefix: string, raw: string): string {
   const digest = crypto.createHash('sha256').update(raw).digest('base64url')

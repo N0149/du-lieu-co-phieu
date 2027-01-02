@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -206,17 +206,45 @@ export function VerticalSidebarNav({
   const router = useRouter()
   const [pendingHref, setPendingHref] = useState<string | null>(null)
   const [recentTicker, setRecentTicker] = useState<string>('MWG')
+  const prefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handlePrefetch = useCallback(
-    (href: string) => {
+    (href: string, immediate = false) => {
       if (!href || href === pathname || prefetchedSidebarRoutes.has(href)) return
-      prefetchedSidebarRoutes.add(href)
-      try {
-        router.prefetch(href)
-      } catch {}
+      if (prefetchTimerRef.current) {
+        clearTimeout(prefetchTimerRef.current)
+        prefetchTimerRef.current = null
+      }
+      const run = () => {
+        if (prefetchedSidebarRoutes.has(href)) return
+        prefetchedSidebarRoutes.add(href)
+        try {
+          router.prefetch(href)
+        } catch {}
+      }
+      if (immediate) {
+        run()
+      } else {
+        prefetchTimerRef.current = setTimeout(run, 65)
+      }
     },
     [pathname, router]
   )
+
+  const cancelPendingPrefetch = useCallback(() => {
+    if (prefetchTimerRef.current) {
+      clearTimeout(prefetchTimerRef.current)
+      prefetchTimerRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (prefetchTimerRef.current) {
+        clearTimeout(prefetchTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     setPendingHref(null)
@@ -302,7 +330,8 @@ export function VerticalSidebarNav({
                     href={resolvedHref}
                     prefetch={false}
                     onMouseEnter={() => handlePrefetch(resolvedHref)}
-                    onFocus={() => handlePrefetch(resolvedHref)}
+                    onMouseLeave={cancelPendingPrefetch}
+                    onFocus={() => handlePrefetch(resolvedHref, true)}
                     onClick={() => setPendingHref(resolvedHref)}
                     className={cn(
                       'group relative flex items-center rounded-lg text-xs font-medium transition-all',

@@ -164,6 +164,7 @@ export default async function NganhDienPage() {
           <AuthGate
             variant="blur"
             blurHeight={380}
+            skipServerRefresh
             title="Mở khóa Giám Sát Điều Độ NSMO & Thủy Văn 16 Hồ Chứa"
             subtitle="Đăng nhập tài khoản miễn phí để xem giá cận biên SMP 48 chu kỳ, xu hướng sản lượng NSMO, giá nhiên liệu đầu vào và 40 cổ phiếu ngành điện."
             features={[

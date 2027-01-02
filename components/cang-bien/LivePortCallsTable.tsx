@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { LivePortCall, formatMaritimeSource } from '@/lib/maritime-types'
+import { useAuth } from '@/lib/use-auth'
 import {
   Ship,
   Search,
@@ -33,9 +34,14 @@ export function LivePortCallsTable({
   trackedTickers = [],
   totalCount,
   availableTickers,
-  serverPaginated = false,
+  serverPaginated: serverPaginatedProp = false,
   todayIso,
 }: Props) {
+  const { isLoggedIn } = useAuth()
+  const serverPaginated = serverPaginatedProp || isLoggedIn
+  const needsInitialPageHydration =
+    serverPaginated && calls.length < Math.min(PAGE_SIZE, totalCount ?? PAGE_SIZE)
+
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [filterDirection, setFilterDirection] = useState<string>('all')
@@ -70,7 +76,7 @@ export function LivePortCallsTable({
     setCurrentPage(1)
   }, [debouncedSearch, filterDirection, filterTicker, sortOrder])
 
-  // Tải trang dữ liệu từ API 0ms trên VPS khi user chuyển trang / lọc / tìm kiếm
+  // Tải trang dữ liệu từ API 0ms trên VPS khi user chuyển trang / lọc / tìm kiếm hoặc hydrate đủ 25 dòng trang 1 từ ISR preview 8 dòng
   useEffect(() => {
     if (!serverPaginated) return
     const isDefaultInitialState =
@@ -82,10 +88,10 @@ export function LivePortCallsTable({
 
     if (isFirstRender.current) {
       isFirstRender.current = false
-      if (isDefaultInitialState) return
+      if (isDefaultInitialState && !needsInitialPageHydration) return
     }
 
-    if (isDefaultInitialState) {
+    if (isDefaultInitialState && !needsInitialPageHydration) {
       setRemoteCalls(calls)
       setRemoteTotal(totalCount ?? calls.length)
       setRemoteError(null)
@@ -128,7 +134,7 @@ export function LivePortCallsTable({
       })
 
     return () => controller.abort()
-  }, [serverPaginated, currentPage, debouncedSearch, filterDirection, filterTicker, sortOrder, calls, totalCount])
+  }, [serverPaginated, needsInitialPageHydration, currentPage, debouncedSearch, filterDirection, filterTicker, sortOrder, calls, totalCount])
 
   const uniqueTickers = useMemo(() => {
     if (availableTickers && availableTickers.length > 0) return availableTickers

@@ -659,8 +659,8 @@ type WatchlistManagerProps = {
 }
 
 export function WatchlistManager({
-  allManifestStocks,
-  consensusStocks = {},
+  allManifestStocks: initialManifestStocks,
+  consensusStocks: initialConsensusStocks = {},
   initialWatchlists = [],
   initialItems = [],
   initialTickers = [],
@@ -670,6 +670,10 @@ export function WatchlistManager({
 }: WatchlistManagerProps) {
   const { isVip: clientIsVip } = useAuth()
   const isVip = Boolean(initialIsVip) || clientIsVip
+
+  const [allManifestStocks, setAllManifestStocks] = useState(initialManifestStocks)
+  const [consensusStocks, setConsensusStocks] = useState(initialConsensusStocks)
+  const universeLoadedRef = useRef(initialManifestStocks.length >= 300)
 
   const [user, setUser] = useState<any>(initialUser)
   const [watchlists, setWatchlists] = useState<WatchlistGroup[]>(initialWatchlists)
@@ -751,6 +755,33 @@ export function WatchlistManager({
   useEffect(() => {
     if (initialUser) setUser(initialUser)
   }, [initialUser])
+
+  // Nạp ngầm toàn bộ danh mục 1.560+ mã + giá mục tiêu CTCK sau khi SSR paint
+  // để tìm kiếm/thêm mã mới tức thì mà không phải nhúng ~400KB JSON vào HTML ban đầu
+  useEffect(() => {
+    if (!user || universeLoadedRef.current) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      fetch('/api/watchlist/universe', { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (controller.signal.aborted || !json?.success) return
+          if (Array.isArray(json.stocks) && json.stocks.length > 0) {
+            setAllManifestStocks(json.stocks)
+            universeLoadedRef.current = true
+          }
+          if (json.consensus && typeof json.consensus === 'object') {
+            setConsensusStocks(json.consensus)
+          }
+        })
+        .catch(() => {})
+    }, 120)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [user])
 
   useEffect(() => {
     if (initialWatchlists.length > 0 && watchlists.length === 0) {

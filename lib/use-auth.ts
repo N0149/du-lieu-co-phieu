@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { createClient } from '@/lib/supabase/client'
 import { resolveUserEntitlement, type UserTier } from '@/lib/entitlements'
 
 export type AuthState = {
@@ -25,14 +24,47 @@ interface AuthSnapshot {
 }
 
 // ─── Singleton Auth Store (chia sẻ chung toàn bộ app, giữ 0ms khi chuyển tab) ───
+// Lazy-load @supabase/ssr + @supabase/supabase-js (253KB) chỉ khi trình duyệt thực sự có phiên đăng nhập (cookie sb-)
+// hoặc khi có sự kiện xác thực -> giảm ~253KB JS khỏi lượt tải ban đầu của 100% trang web!
 const SERVER_SNAPSHOT: AuthSnapshot = { user: null, loading: true }
 const USER_REFRESH_INTERVAL_MS = 5 * 60 * 1000 // Đồng bộ lại getUser() tối đa 1 lần / 5 phút
 
 let currentSnapshot: AuthSnapshot = { user: null, loading: true }
 let initialized = false
+let supabaseListenersAttached = false
 let lastServerSyncAt = 0
 let serverSyncInFlight = false
 const listeners = new Set<() => void>()
+
+type BrowserSupabaseClient = ReturnType<typeof import('@/lib/supabase/client').createClient>
+let cachedSupabasePromise: Promise<BrowserSupabaseClient> | null = null
+
+function getLazySupabaseClient(): Promise<BrowserSupabaseClient> {
+  if (!cachedSupabasePromise) {
+    cachedSupabasePromise = import('@/lib/supabase/client')
+      .then((m) => m.createClient())
+      .catch(() => null)
+  }
+  return cachedSupabasePromise
+}
+
+export function hasSupabaseAuthHint(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    if (typeof document !== 'undefined' && document.cookie && document.cookie.includes('sb-')) {
+      return true
+    }
+    if (typeof window.localStorage !== 'undefined') {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i)
+        if (k && k.startsWith('sb-') && k.includes('auth-token')) {
+          return true
+        }
+      }
+    }
+  } catch {}
+  return false
+}
 
 function emit(next: AuthSnapshot) {
   if (
@@ -53,14 +85,14 @@ function syncUserFromServer(force = false) {
   if (!force && (serverSyncInFlight || now - lastServerSyncAt < USER_REFRESH_INTERVAL_MS)) {
     return
   }
-  const supabase = createClient()
-  if (!supabase) return
 
   serverSyncInFlight = true
   const prevUser = currentSnapshot.user
 
   const run = async () => {
     try {
+      const supabase = await getLazySupabaseClient()
+      if (!supabase) return
       if (force) {
         await supabase.auth.refreshSession().catch(() => {})
       }
@@ -86,11 +118,11 @@ function syncUserFromServer(force = false) {
   void run()
 }
 
-function initAuthStore() {
-  if (initialized || typeof window === 'undefined') return
-  initialized = true
+async function attachSupabaseAuth(): Promise<void> {
+  if (supabaseListenersAttached || typeof window === 'undefined') return
+  supabaseListenersAttached = true
 
-  const supabase = createClient()
+  const supabase = await getLazySupabaseClient()
   if (!supabase) {
     emit({ user: null, loading: false })
     return
@@ -114,11 +146,25 @@ function initAuthStore() {
   supabase.auth.onAuthStateChange((_event, session) => {
     emit({ user: session?.user ?? null, loading: false })
   })
+}
 
-  // 3. Sự kiện kích hoạt VIP tức thì sau khi thanh toán thành công
+function initAuthStore() {
+  if (initialized || typeof window === 'undefined') return
+  initialized = true
+
+  // Sự kiện kích hoạt VIP tức thì sau khi thanh toán thành công
   window.addEventListener('dulieudautu_vip_updated', () => {
-    syncUserFromServer(true)
+    void attachSupabaseAuth().then(() => syncUserFromServer(true))
   })
+
+  // Fast-path 0ms cho khách vãng lai chưa có cookie phiên Supabase:
+  // Không tải gói @supabase/supabase-js (253KB) khi chưa đăng nhập!
+  if (!hasSupabaseAuthHint()) {
+    emit({ user: null, loading: false })
+    return
+  }
+
+  void attachSupabaseAuth()
 }
 
 function subscribe(listener: () => void): () => void {
@@ -138,9 +184,9 @@ function getServerSnapshot(): AuthSnapshot {
 
 /**
  * Hook theo dõi trạng thái xác thực và phân hạng tài khoản (Guest / Member / VIP) trên Client.
- * Dùng Singleton Store + useSyncExternalStore:
- * - Chuyển tab không reset state (0ms, hết nháy AuthGate & hết waterfall).
- * - Chỉ duy trì 1 listener Supabase duy nhất toàn app và đồng bộ getUser() tối đa 1 lần / 5 phút.
+ * Dùng Singleton Store + useSyncExternalStore + dynamic import @supabase/ssr:
+ * - Guest: 0ms, 0KB Supabase JS tải về.
+ * - Member/VIP: tải tách chunk bất đồng bộ không chặn hydration, chuyển tab 0ms, đồng bộ getUser() tối đa 1 lần / 5 phút.
  */
 export function useAuth(): AuthState {
   useEffect(() => {
@@ -150,7 +196,7 @@ export function useAuth(): AuthState {
   const snap = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const signOut = useCallback(async () => {
-    const supabase = createClient()
+    const supabase = await getLazySupabaseClient()
     if (supabase) {
       await supabase.auth.signOut()
     }

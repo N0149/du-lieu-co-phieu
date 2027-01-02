@@ -1,9 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Crown } from 'lucide-react'
 import { useAuth } from '@/lib/use-auth'
-import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
+
+const VipUpgradeModal = dynamic(
+  () => import('@/components/auth/VipUpgradeModal').then((m) => m.VipUpgradeModal),
+  { ssr: false }
+)
 
 /**
  * Huy hiệu Hội viên VIP / Nút Nâng cấp VIP trên Header.
@@ -48,16 +53,18 @@ export function TrialBadge() {
           )}
         </button>
 
-        <VipUpgradeModal
-          open={vipModalOpen}
-          onClose={() => setVipModalOpen(false)}
-          title="Gia Hạn Hội Viên VIP"
-          subtitle={
-            vipUntilFormatted
-              ? `Gói VIP hiện tại của bạn có hiệu lực đến ${vipUntilFormatted}. Gia hạn thêm sẽ được tự động cộng dồn ngày.`
-              : 'Gói Hội viên VIP của bạn đang hoạt động. Bạn có thể gia hạn thêm bất cứ lúc nào.'
-          }
-        />
+        {vipModalOpen && (
+          <VipUpgradeModal
+            open={vipModalOpen}
+            onClose={() => setVipModalOpen(false)}
+            title="Gia Hạn Hội Viên VIP"
+            subtitle={
+              vipUntilFormatted
+                ? `Gói VIP hiện tại của bạn có hiệu lực đến ${vipUntilFormatted}. Gia hạn thêm sẽ được tự động cộng dồn ngày.`
+                : 'Gói Hội viên VIP của bạn đang hoạt động. Bạn có thể gia hạn thêm bất cứ lúc nào.'
+            }
+          />
+        )}
       </>
     )
   }
@@ -74,10 +81,12 @@ export function TrialBadge() {
         <span>Nâng cấp VIP</span>
       </button>
 
-      <VipUpgradeModal
-        open={vipModalOpen}
-        onClose={() => setVipModalOpen(false)}
-      />
+      {vipModalOpen && (
+        <VipUpgradeModal
+          open={vipModalOpen}
+          onClose={() => setVipModalOpen(false)}
+        />
+      )}
     </>
   )
 }

@@ -1,4 +1,13 @@
 @import 'tailwindcss';
+@source not '../data';
+@source not '../content';
+@source not '../scripts';
+@source not '../docs';
+@source not '../exports';
+@source not '../scratch';
+@source not '../tools';
+@source not '../logs';
+@source not '../public';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 

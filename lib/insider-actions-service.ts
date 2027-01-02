@@ -319,8 +319,26 @@ export async function getInsiderActions(options?: {
     }
   }
 
+  // True Stale-While-Revalidate (SWR): với yêu cầu bình thường (!force), trả ngay dữ liệu RAM hoặc snapshot đĩa (~0ms)
+  // rồi mới cào Stockbiz cập nhật ngầm trong background.
+  let immediateStale: InsiderActionRecord[] | null = null
+  if (!force) {
+    if (cached && cached.length > 0) {
+      immediateStale = cached
+    } else {
+      const diskFallback = readInsiderSnapshot()
+      if (diskFallback.length > 0) {
+        globalForInsider.__insiderActionsCache = diskFallback
+        immediateStale = diskFallback
+      }
+    }
+  }
+
   // Promise coalescing: nhiều request đồng thời chỉ chạy đúng 1 lượt cào Stockbiz
   if (globalForInsider.__insiderInFlightPromise) {
+    if (immediateStale) {
+      return options?.limit ? immediateStale.slice(0, options.limit) : immediateStale
+    }
     const shared = await globalForInsider.__insiderInFlightPromise
     return options?.limit ? shared.slice(0, options.limit) : shared
   }
@@ -383,6 +401,11 @@ export async function getInsiderActions(options?: {
       globalForInsider.__insiderInFlightPromise = null
     }
   })()
+
+  if (immediateStale) {
+    globalForInsider.__insiderInFlightPromise.catch(() => {})
+    return options?.limit ? immediateStale.slice(0, options.limit) : immediateStale
+  }
 
   const result = await globalForInsider.__insiderInFlightPromise
   return options?.limit ? result.slice(0, options.limit) : result

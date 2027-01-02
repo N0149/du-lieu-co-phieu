@@ -151,6 +151,7 @@ export default async function ThuySanPage() {
           <AuthGate
             variant="blur"
             blurHeight={380}
+            skipServerRefresh
             title="Mở khóa Dữ Liệu Thủy Sản Hải Quan, VASEP & 14 Cổ Phiếu"
             subtitle="Đăng nhập tài khoản miễn phí để xem biểu đồ xuất khẩu 24 tháng, giá nguyên liệu thức ăn, cước Drewry WCI live và định giá P/E trừ KTPL của 14 cổ phiếu thủy sản."
             features={[
