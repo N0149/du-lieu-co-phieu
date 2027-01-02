@@ -125,26 +125,32 @@ function wrapText(
   maxWidth: number,
   maxLines = 3
 ): string[] {
-  const words = text.split(/\s+/)
+  const words = text.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
   const lines: string[] = []
   let cur = ''
-  for (const w of words) {
+  let truncated = false
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]
     const test = cur ? `${cur} ${w}` : w
     if (ctx.measureText(test).width <= maxWidth) {
       cur = test
-    } else {
+    } else if (lines.length < maxLines - 1) {
       if (cur) lines.push(cur)
       cur = w
-      if (lines.length === maxLines - 1) break
+    } else {
+      truncated = true
+      if (!cur) cur = w
+      break
     }
   }
   if (cur && lines.length < maxLines) {
     let t = cur
-    while (t.length > 3 && ctx.measureText(t).width > maxWidth) {
+    const suffix = truncated ? '…' : ''
+    while (t.length > 3 && ctx.measureText(t + suffix).width > maxWidth) {
       t = t.slice(0, -1)
     }
-    if (t !== cur) t = `${t.slice(0, -1)}…`
-    lines.push(t)
+    lines.push(truncated || t !== cur ? `${t.replace(/[.,;:\s]+$/, '')}…` : t)
   }
   return lines
 }
@@ -227,7 +233,7 @@ function exportSmartMoneyPng(radar: SmartMoneyRadarResult) {
   ctx.font = `500 13px ${fontSans}`
   ctx.fillStyle = textMuted
   ctx.fillText(
-    'Tổng hợp 3 trụ: Điều chỉnh giá mục tiêu CTCK (lọc PTKT) • Danh mục 73 Quỹ Mở • Giao dịch Nội bộ & CĐL 90 ngày',
+    `Tổng hợp 3 trụ: Điều chỉnh giá mục tiêu CTCK (lọc PTKT) • Danh mục ${radar.funds.totalFundsTracked} Quỹ Mở • Giao dịch Nội bộ & CĐL 90 ngày`,
     64,
     162
   )
@@ -254,7 +260,7 @@ function exportSmartMoneyPng(radar: SmartMoneyRadarResult) {
       }),
     },
     {
-      title: '2. Vị thế 73 Quỹ Mở',
+      title: `2. Vị thế ${radar.funds.totalFundsTracked} Quỹ Mở`,
       tone: radar.funds.tone,
       bigStat: `${radar.funds.fundCount} Quỹ Mở`,
       subStat:
@@ -633,7 +639,7 @@ export function StockSmartMoneyRadar({ radar }: StockSmartMoneyRadarProps) {
                   prefetch={false}
                   className="inline-flex items-center gap-0.5 font-semibold text-primary hover:underline"
                 >
-                  <span>Xem 73 Quỹ Mở</span>
+                  <span>Xem {radar.funds.totalFundsTracked} Quỹ Mở</span>
                   <ArrowUpRight className="size-3" />
                 </Link>
               </div>

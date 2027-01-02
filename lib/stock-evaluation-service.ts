@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getLiveStockQuote, getLiveStockQuoteFromCache, type LiveStockQuote } from './live-quote-service'
 import { getReadOnlyDb, createLruCache } from './sqlite-cache'
+import { getCompanyWebsiteMeta } from './company-website-service'
 
 const EVAL_DB_LRU = createLruCache<any>(200, 15 * 60 * 1000)
 
@@ -139,11 +140,13 @@ function applyLiveQuote(target: StockEvaluationData, quote: LiveStockQuote | nul
 
   // Tự động đồng bộ P/E, P/B và Vốn hóa theo giá live mới nhất
   if (quote.price > 0) {
-    if (target.metrics.eps && target.metrics.eps > 0) {
-      target.metrics.pe = Math.round((quote.price / target.metrics.eps) * 100) / 100
+    if (target.metrics.eps != null) {
+      target.metrics.pe =
+        target.metrics.eps > 0 ? Math.round((quote.price / target.metrics.eps) * 100) / 100 : null
     }
-    if (target.metrics.bvps && target.metrics.bvps > 0) {
-      target.metrics.pb = Math.round((quote.price / target.metrics.bvps) * 100) / 100
+    if (target.metrics.bvps != null) {
+      target.metrics.pb =
+        target.metrics.bvps > 0 ? Math.round((quote.price / target.metrics.bvps) * 100) / 100 : null
     }
     if (target.metrics.sharesOut && target.metrics.sharesOut > 0) {
       // Vốn hóa theo tỷ đồng (VNĐ * shares / 10^9)
@@ -214,34 +217,7 @@ export function getAvgTradingVol15d(symbol: string): number | null {
   return null
 }
 
-const MONEY_COMPANY_CACHE = new Map<string, { data: any; expiresAt: number }>()
-const MONEY_CACHE_TTL_MS = 10 * 60 * 1000 // 10 phút RAM cache
-
-async function fetchCompanyMoneyData(sym: string): Promise<any> {
-  const now = Date.now()
-  const cached = MONEY_COMPANY_CACHE.get(sym)
-  if (cached && cached.expiresAt > now) {
-    return cached.data
-  }
-
-  try {
-    const res = await fetch(`https://api-finance-t19.24hmoney.vn/v2/ios/companies/index?symbol=${encodeURIComponent(sym.toLowerCase())}`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(800),
-      next: { revalidate: 600 },
-    })
-    if (res.ok) {
-      const json = await res.json()
-      const d = json?.data || null
-      if (d) {
-        MONEY_COMPANY_CACHE.set(sym, { data: d, expiresAt: now + MONEY_CACHE_TTL_MS })
-      }
-      return d
-    }
-  } catch {}
-
-  return cached?.data || null
-}
+const BIG4_SHORT_NAMES = new Set(['PWC', 'KPMG', 'EY', 'Deloitte'])
 
 const DB_FIN_PATH = path.resolve(process.cwd(), 'data', 'financial_statements.db')
 
@@ -318,30 +294,52 @@ export function calculateTtmFromFinancialStatements(
         profitRow = kqkd.find((r: any) => (r[0] || '').toLowerCase().includes('sau thuế'))
       }
 
-      // Tìm dòng Vốn chủ sở hữu
+      // Tìm dòng Vốn chủ sở hữu & Lợi ích cổ đông không kiểm soát (để tính đúng VCSH thuộc CĐ công ty mẹ cho BVPS/P/B)
       const equityRow = Array.isArray(cdkt)
         ? cdkt.find((r: any) => {
-            const name = (r[0] || '').toLowerCase()
+            const name = (r[0] || '').toLowerCase().trim()
             return name === 'vốn chủ sở hữu' || name === 'nguồn vốn chủ sở hữu'
+          })
+        : null
+      const minorityRow = Array.isArray(cdkt)
+        ? cdkt.find((r: any) => {
+            const name = (r[0] || '').toLowerCase().trim()
+            return (
+              name === 'lợi ích cổ đông không kiểm soát' ||
+              name === 'lợi ích của cổ đông không kiểm soát' ||
+              name === 'lợi ích của cổ đông thiểu số' ||
+              name === 'lợi ích cổ đông thiểu số'
+            )
           })
         : null
 
       if (!profitRow) return null
 
-      const profitVals = profitRow.slice(3)
-      if (profitVals.length === 0) return null
-
-      // Lấy 4 quý gần nhất
-      const last4Profits = profitVals.slice(-4)
-      if (last4Profits.length === 0) return null
-
-      const lnstTtmVnd = last4Profits.reduce((sum: number, v: any) => sum + (Number(v) || 0), 0)
+      const profitVals = profitRow.slice(3).filter((v: any) => v != null && Number.isFinite(Number(v)))
+      // Chỉ tính TTM khi có đủ 4 quý thực tế (tránh cộng 1-2 quý ở doanh nghiệp chỉ công bố năm làm sai lệch EPS/PE 2-4x)
+      const hasFull4Quarters = profitVals.length >= 4
+      const last4Profits = hasFull4Quarters ? profitVals.slice(-4) : []
+      const lnstTtmVnd = hasFull4Quarters
+        ? last4Profits.reduce((sum: number, v: any) => sum + (Number(v) || 0), 0)
+        : null
 
       let latestEquityVnd: number | null = null
+      let parentEquityVnd: number | null = null
       if (equityRow) {
-        const eqVals = equityRow.slice(3).filter((v: any) => v != null)
-        if (eqVals.length > 0) {
-          latestEquityVnd = Number(eqVals[eqVals.length - 1]) || null
+        for (let i = equityRow.length - 1; i >= 3; i--) {
+          const v = equityRow[i]
+          if (v != null && Number.isFinite(Number(v))) {
+            latestEquityVnd = Number(v)
+            const miVal = minorityRow && minorityRow[i] != null && Number.isFinite(Number(minorityRow[i]))
+              ? Number(minorityRow[i])
+              : 0
+            // Chỉ trừ lợi ích CĐKKS dương hợp lệ (< tổng VCSH) để ra đúng VCSH thuộc cổ đông công ty mẹ
+            parentEquityVnd =
+              miVal > 0 && latestEquityVnd > 0 && miVal < latestEquityVnd
+                ? latestEquityVnd - miVal
+                : latestEquityVnd
+            break
+          }
         }
       }
 
@@ -365,12 +363,18 @@ export function calculateTtmFromFinancialStatements(
         }
       }
 
-      const eps = shares && shares > 0 ? Math.round((lnstTtmVnd / shares) * 10) / 10 : null
-      const bvps = shares && shares > 0 && latestEquityVnd ? Math.round((latestEquityVnd / shares) * 10) / 10 : null
-      const pe = price && eps && eps > 0 ? Math.round((price / eps) * 100) / 100 : null
-      const pb = price && bvps && bvps > 0 ? Math.round((price / bvps) * 100) / 100 : null
+      const eps =
+        shares && shares > 0 && lnstTtmVnd != null
+          ? Math.round((lnstTtmVnd / shares) * 10) / 10
+          : null
+      const bvps =
+        shares && shares > 0 && parentEquityVnd != null
+          ? Math.round((parentEquityVnd / shares) * 10) / 10
+          : null
+      const pe = price && eps != null && eps > 0 ? Math.round((price / eps) * 100) / 100 : null
+      const pb = price && bvps != null && bvps > 0 ? Math.round((price / bvps) * 100) / 100 : null
       const marketCapBn = price && shares ? Math.round((price * shares) / 1_000_000_000) : null
-      const bookValueBn = latestEquityVnd ? Math.round(latestEquityVnd / 1_000_000_000) : null
+      const bookValueBn = parentEquityVnd != null ? Math.round(parentEquityVnd / 1_000_000_000) : null
 
       return {
         eps,
@@ -380,7 +384,7 @@ export function calculateTtmFromFinancialStatements(
         bookValueBn,
         marketCapBn,
         sharesOut: shares,
-        lnstTtmBn: Math.round(lnstTtmVnd / 1_000_000_000),
+        lnstTtmBn: lnstTtmVnd != null ? Math.round(lnstTtmVnd / 1_000_000_000) : null,
         latestQuarter: dates[dates.length - 1],
       }
     }
@@ -394,9 +398,9 @@ export async function getStockEvaluation(symbol: string): Promise<StockEvaluatio
   if (!sym) return null
 
   // 1. Chuẩn WiData: Không block SSR chờ API bên thứ ba.
-  // Đọc từ cache RAM nếu có sẵn, không thì dùng dữ liệu SQLite nội bộ 0ms
+  // Đọc từ cache RAM nếu có sẵn, không thì dùng dữ liệu SQLite + company_websites.json nội bộ 0ms
   const liveQuote = getLiveStockQuoteFromCache(sym)
-  const moneyData = MONEY_COMPANY_CACHE.get(sym)?.data || null
+  const websiteMeta = getCompanyWebsiteMeta(sym)
 
   // 2. Đọc dữ liệu đánh giá 360° từ SQLite nội bộ (1.368 mã, < 0.2ms)
   let dbRow = getEvaluationFromDb(sym)
@@ -479,18 +483,17 @@ export async function getStockEvaluation(symbol: string): Promise<StockEvaluatio
     else ratingText = 'CẦN LƯU Ý'
   }
 
-  const auditor = formatAuditorShortName(moneyData?.audit_firm_name)
-  const isBig4 = Boolean(moneyData?.audit_is_big4)
-  const bookValue = moneyData?.book_value ?? null
+  const rawAuditor = websiteMeta?.auditor ?? valData?.metrics?.auditor ?? null
+  const auditor = formatAuditorShortName(rawAuditor)
+  const isBig4 = auditor !== '—' && BIG4_SHORT_NAMES.has(auditor)
   const localVol15d = getAvgTradingVol15d(sym)
-  const volumeFinal = localVol15d ?? moneyData?.avg_trading_vol ?? liveQuote?.volume ?? null
+  const volumeFinal = localVol15d ?? valData?.metrics?.volume10d ?? liveQuote?.volume ?? null
 
   const currentPriceForTtm = liveQuote?.price ?? s?.price ?? sum?.price ?? null
   const rawSharesOut =
     valData?.metrics?.sharesOut ??
     valData?.lastCirculationVol ??
     sum?.shares ??
-    moneyData?.circulation_vol ??
     null
 
   // 4. Tính toán TTM 4 quý gần nhất từ BCTC thực tế (ưu tiên số 1 để chỉ số chuẩn xác tuyệt đối)
@@ -503,7 +506,6 @@ export async function getStockEvaluation(symbol: string): Promise<StockEvaluatio
     valData?.lastEps ??
     s?.eps ??
     sum?.eps ??
-    moneyData?.eps ??
     null
   const finalBvps =
     ttmMetrics?.bvps ??
@@ -514,25 +516,34 @@ export async function getStockEvaluation(symbol: string): Promise<StockEvaluatio
     null
   const finalBookValue =
     ttmMetrics?.bookValueBn ??
-    (finalBvps && finalSharesOut ? Math.round((finalBvps * finalSharesOut) / 1_000_000_000) : null) ??
-    (bookValue ? Math.round(bookValue / 1_000_000_000) : null)
+    (finalBvps && finalSharesOut ? Math.round((finalBvps * finalSharesOut) / 1_000_000_000) : null)
 
-  // P/E ưu tiên theo Live Price / EPS TTM
-  let finalPe = ttmMetrics?.pe ?? null
-  if (!finalPe && currentPriceForTtm && finalEps && finalEps > 0) {
-    finalPe = Math.round((currentPriceForTtm / finalEps) * 100) / 100
-  }
-  if (!finalPe) {
-    finalPe = valData?.metrics?.pe ?? s?.pe ?? sum?.pe ?? moneyData?.pe ?? null
+  // P/E ưu tiên theo Live Price / EPS TTM; tuyệt đối KHÔNG fallback sang P/E dương cũ khi doanh nghiệp đang lỗ (EPS <= 0)
+  let finalPe: number | null = null
+  if (finalEps != null && finalEps <= 0) {
+    finalPe = null
+  } else {
+    finalPe = ttmMetrics?.pe ?? null
+    if (!finalPe && currentPriceForTtm && finalEps && finalEps > 0) {
+      finalPe = Math.round((currentPriceForTtm / finalEps) * 100) / 100
+    }
+    if (!finalPe) {
+      finalPe = valData?.metrics?.pe ?? s?.pe ?? sum?.pe ?? null
+    }
   }
 
-  // P/B ưu tiên theo Live Price / BVPS
-  let finalPb = ttmMetrics?.pb ?? null
-  if (!finalPb && currentPriceForTtm && finalBvps && finalBvps > 0) {
-    finalPb = Math.round((currentPriceForTtm / finalBvps) * 100) / 100
-  }
-  if (!finalPb) {
-    finalPb = valData?.metrics?.pb ?? s?.pb ?? sum?.pb ?? moneyData?.pb ?? null
+  // P/B ưu tiên theo Live Price / BVPS; tuyệt đối KHÔNG fallback sang P/B dương cũ khi âm vốn chủ sở hữu (BVPS <= 0)
+  let finalPb: number | null = null
+  if (finalBvps != null && finalBvps <= 0) {
+    finalPb = null
+  } else {
+    finalPb = ttmMetrics?.pb ?? null
+    if (!finalPb && currentPriceForTtm && finalBvps && finalBvps > 0) {
+      finalPb = Math.round((currentPriceForTtm / finalBvps) * 100) / 100
+    }
+    if (!finalPb) {
+      finalPb = valData?.metrics?.pb ?? s?.pb ?? sum?.pb ?? null
+    }
   }
 
   let finalMarketCap = ttmMetrics?.marketCapBn ?? s?.market_cap_bn ?? sum?.mc ?? null
@@ -566,8 +577,8 @@ export async function getStockEvaluation(symbol: string): Promise<StockEvaluatio
       ps: s?.ps ?? sum?.ps ?? valData?.ps?.at(-1) ?? null,
       bvps: finalBvps,
       sharesOut: finalSharesOut,
-      evEbitda: moneyData?.ev_per_ebitda || valData?.metrics?.evEbitda || null,
-      beta: moneyData?.the_beta ?? valData?.metrics?.beta ?? null,
+      evEbitda: valData?.metrics?.evEbitda || null,
+      beta: valData?.metrics?.beta ?? null,
       auditor: auditor !== '—' ? auditor : null,
       isBig4,
       bookValue: finalBookValue,

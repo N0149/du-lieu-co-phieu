@@ -86,7 +86,38 @@ function round2(n: number): number {
 
 function toPriceK(vnd: number | null | undefined): number | null {
   if (vnd == null || !Number.isFinite(vnd) || vnd <= 0) return null
-  return round2(vnd >= 1000 ? vnd / 1000 : vnd)
+  // Đầu vào từ LiveStockQuote luôn là đơn vị VNĐ (kể cả cổ phiếu mệnh giá < 1.000đ như 400đ -> 0.40 k₫)
+  return round2(vnd / 1000)
+}
+
+function parseDdMmYyyyToYmd(ddMmYyyy: string | null | undefined): string | null {
+  if (!ddMmYyyy) return null
+  const m = String(ddMmYyyy).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  if (!m) return null
+  return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
+}
+
+function getExpectedLatestTradingDateYmd(): string {
+  // Tính ngày giao dịch kỳ vọng gần nhất theo giờ Việt Nam (UTC+7)
+  const vn = new Date(Date.now() + 7 * 3600 * 1000)
+  const dow = vn.getUTCDay() // 0 = CN, 6 = T7
+  const mins = vn.getUTCHours() * 60 + vn.getUTCMinutes()
+  let backDays = 0
+  if (dow === 6) backDays = 1 // T7 -> T6
+  else if (dow === 0) backDays = 2 // CN -> T6
+  else if (mins < 9 * 60) backDays = dow === 1 ? 3 : 1 // Trước giờ mở cửa -> phiên liền trước
+  const target = new Date(vn.getTime() - backDays * 86400 * 1000)
+  const y = target.getUTCFullYear()
+  const m = String(target.getUTCMonth() + 1).padStart(2, '0')
+  const d = String(target.getUTCDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function diffCalendarDays(ymdA: string, ymdB: string): number {
+  const msA = Date.parse(`${ymdA}T00:00:00Z`)
+  const msB = Date.parse(`${ymdB}T00:00:00Z`)
+  if (!Number.isFinite(msA) || !Number.isFinite(msB)) return 999
+  return Math.round((msA - msB) / 86400_000)
 }
 
 function getVnNowParts(): { hour: number; minute: number; dayOfWeek: number; ddMmYyyy: string } {
@@ -391,24 +422,44 @@ async function fetchMatchesFromVietcap(
  * Lấy Sổ lệnh đóng cửa + Lịch sử khớp lệnh trong phiên cho 1 mã cổ phiếu.
  * Ưu tiên tuyệt đối đọc snapshot nội bộ (0ms). Chỉ tự tải bù khi chưa có snapshot.
  */
-export async function getStockOrderBookEod(symbol: string): Promise<StockOrderBookPayload | null> {
+export async function getStockOrderBookEod(
+  symbol: string,
+  options?: { force?: boolean }
+): Promise<StockOrderBookPayload | null> {
   const sym = symbol?.toUpperCase().trim()
   if (!sym) return null
+  const force = Boolean(options?.force)
 
-  // 1. Kiểm tra RAM cache
-  const mem = MEMORY_CACHE.get(sym)
-  if (mem && mem.expiresAt > Date.now()) {
-    return mem.data
+  // 1. Kiểm tra RAM cache (bỏ qua nếu người dùng bấm Làm mới thủ công)
+  if (!force) {
+    const mem = MEMORY_CACHE.get(sym)
+    if (mem && mem.expiresAt > Date.now()) {
+      return mem.data
+    }
   }
 
   // 2. Kiểm tra snapshot đĩa nội bộ `data/intraday_eod/{SYM}.json`
   const localSsi = getLocalSsiQuote(sym)
   const disk = readDiskSnapshot(sym)
+  const inMarketHours = isMarketHoursVn()
 
-  if (disk) {
-    const ssiDate = localSsi?.tradingDate
-    const isSameOrNoNewerSsi = !ssiDate || !disk.tradingDate || disk.tradingDate === ssiDate
-    if (isSameOrNoNewerSsi) {
+  // Không dùng snapshot đĩa làm dữ liệu tươi trong giờ giao dịch hoặc khi bấm Làm mới
+  if (disk && !force && !inMarketHours) {
+    const ssiDateYmd = parseDdMmYyyyToYmd(localSsi?.tradingDate)
+    const diskDateYmd = parseDdMmYyyyToYmd(disk.tradingDate)
+    const expectedYmd = getExpectedLatestTradingDateYmd()
+    const diskAgeMs = disk.updatedAt ? Date.now() - Date.parse(disk.updatedAt) : Infinity
+
+    const isDiskFresh = ssiDateYmd
+      ? diskDateYmd === ssiDateYmd
+      : diskDateYmd != null &&
+        (diskDateYmd >= expectedYmd ||
+          (Number.isFinite(diskAgeMs) &&
+            diskAgeMs >= 0 &&
+            diskAgeMs <= 12 * 3600 * 1000 &&
+            diffCalendarDays(expectedYmd, diskDateYmd) <= 5))
+
+    if (isDiskFresh) {
       // Nếu file ssi_live_quotes.json mới hơn có orderBook, ưu tiên ghép orderBook mới nhất
       const merged: StockOrderBookPayload =
         localSsi?.orderBook && (localSsi.orderBook.bids.length > 0 || localSsi.orderBook.asks.length > 0)
@@ -496,8 +547,8 @@ export async function getStockOrderBookEod(symbol: string): Promise<StockOrderBo
     source,
   }
 
-  // Chỉ ghi snapshot cố định ra đĩa nếu đã hết giờ giao dịch (hoặc chưa có file nào)
-  if (!isMarketHoursVn() || !disk) {
+  // Chỉ ghi snapshot cố định ra đĩa khi đã hết giờ giao dịch (không bao giờ đóng băng dữ liệu dở dang giữa phiên)
+  if (!isMarketHoursVn()) {
     writeDiskSnapshot(payload)
   }
 

@@ -10,10 +10,16 @@ import {
   RotateCcw,
   AlertCircle,
   Eye,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ReportPagination, isRecentReportDate } from "@/components/reports/ReportPagination";
-import { ReportPdfPreviewModal, type PreviewReportTarget } from "@/components/reports/ReportPdfPreviewModal";
+import {
+  ReportPdfPreviewModal,
+  isDirectPdfReportUrl,
+  isSafeExternalReportUrl,
+  type PreviewReportTarget,
+} from "@/components/reports/ReportPdfPreviewModal";
 
 export interface MacroReportItem {
   id: number;
@@ -312,10 +318,13 @@ export function MacroReportsTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50 text-foreground">
-                {reports.map((item) => (
+                {reports.map((item) => {
+                  const hasValidUrl = isSafeExternalReportUrl(item.url);
+                  const isDirectPdf = isDirectPdfReportUrl(item.url);
+                  return (
                   <tr key={item.id} className="group transition-colors hover:bg-muted/30">
                     <td className="py-3.5 pl-4 pr-3">
-                      {item.url ? (
+                      {hasValidUrl ? (
                         <a
                           href={item.url}
                           target="_blank"
@@ -358,31 +367,33 @@ export function MacroReportsTab({
                     </td>
 
                     <td className="py-3.5 pr-4 pl-3 text-right whitespace-nowrap">
-                      {item.url ? (
+                      {hasValidUrl ? (
                         <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPreviewReport({
-                                title: item.title,
-                                url: item.url,
-                                source: item.source,
-                                date: formatDate(item.date),
-                              })
-                            }
-                            className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
-                            title="Xem nhanh PDF tại chỗ"
-                          >
-                            <Eye className="size-3.5" />
-                          </button>
+                          {isDirectPdf && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewReport({
+                                  title: item.title,
+                                  url: item.url,
+                                  source: item.source,
+                                  date: formatDate(item.date),
+                                })
+                              }
+                              className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                              title="Xem nhanh PDF tại chỗ"
+                            >
+                              <Eye className="size-3.5" />
+                            </button>
+                          )}
                           <a
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
                           >
-                            <Download className="size-3" />
-                            <span>PDF</span>
+                            {isDirectPdf ? <Download className="size-3" /> : <ExternalLink className="size-3" />}
+                            <span>{isDirectPdf ? "PDF" : "Đọc bài"}</span>
                           </a>
                         </div>
                       ) : (
@@ -395,14 +406,18 @@ export function MacroReportsTab({
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {reports.map((item) => (
+          {reports.map((item) => {
+            const hasValidUrl = isSafeExternalReportUrl(item.url);
+            const isDirectPdf = isDirectPdfReportUrl(item.url);
+            return (
             <div
               key={item.id}
               className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-4 transition-all hover:border-emerald-500/30 hover:shadow-lg hover:shadow-emerald-500/5"
@@ -427,31 +442,42 @@ export function MacroReportsTab({
                   </span>
                 </div>
 
-                {item.url ? (
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewReport({
-                          title: item.title,
-                          url: item.url,
-                          source: item.source,
-                          date: formatDate(item.date),
-                        })
-                      }
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
-                    >
-                      <Eye className="size-3.5" /> Xem nhanh
-                    </button>
+                {hasValidUrl ? (
+                  isDirectPdf ? (
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewReport({
+                            title: item.title,
+                            url: item.url,
+                            source: item.source,
+                            date: formatDate(item.date),
+                          })
+                        }
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                      >
+                        <Eye className="size-3.5" /> Xem nhanh
+                      </button>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
+                      >
+                        <Download className="size-3.5" /> Tải PDF
+                      </a>
+                    </div>
+                  ) : (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
+                      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
                     >
-                      <Download className="size-3.5" /> Tải PDF
+                      <ExternalLink className="size-3.5" /> Đọc bài phân tích gốc
                     </a>
-                  </div>
+                  )
                 ) : (
                   <div className="mt-3 rounded-xl border border-border/50 bg-muted/20 py-1.5 text-center text-[11px] text-muted-foreground/70">
                     Chưa có file PDF công khai
@@ -459,7 +485,8 @@ export function MacroReportsTab({
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

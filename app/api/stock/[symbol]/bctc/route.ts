@@ -52,18 +52,27 @@ export async function GET(
       return NextResponse.json({ error: 'Kỳ báo cáo không hợp lệ' }, { status: 400 })
     }
     const period = rawPeriod
+    const notesOnly = searchParams.get('notesOnly') === '1'
+    const includeNotes = notesOnly || searchParams.get('includeNotes') === '1'
 
-    // Bỏ qua extractNotesFromRaw (includeNotes=false) để tăng tốc ~2.5-3x và cắt ~60% dung lượng JSON không sử dụng ở web
+    // Mặc định bỏ qua extractNotesFromRaw (includeNotes=false) để tăng tốc ~2.5-3x cho tab BCTC;
+    // Chỉ bật includeNotes=true khi người dùng chủ động bấm nút "Thuyết minh (TM)" trên bảng VAS
     const [bctcDataHopNhat, bctcDataCongTyMe] = await Promise.all([
-      getBctcReportAsync(ticker, 'HopNhat', period, true, { includeNotes: false }),
-      getBctcReportAsync(ticker, 'CongTyMe', period, true, { includeNotes: false }),
+      getBctcReportAsync(ticker, 'HopNhat', period, true, { includeNotes }),
+      getBctcReportAsync(ticker, 'CongTyMe', period, true, { includeNotes }),
     ])
-    const availablePeriods = getAvailableBctcPeriods(ticker)
-    const websiteMeta = getCompanyWebsiteMeta(ticker)
-    const bctcDocuments = getCompanyBctcDocuments(ticker, websiteMeta?.website)
 
     // Bảo vệ tầng Server: khách chưa đăng nhập chỉ nhận mục lục & xem trước rút gọn, không trả toàn văn & danh sách toàn bộ mã
     if (!authUser) {
+      if (notesOnly) {
+        return NextResponse.json(
+          { error: 'AUTH_REQUIRED', isLockedPreview: true },
+          { status: 401, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
+        )
+      }
+      const availablePeriods = getAvailableBctcPeriods(ticker)
+      const websiteMeta = getCompanyWebsiteMeta(ticker)
+      const bctcDocuments = getCompanyBctcDocuments(ticker, websiteMeta?.website)
       return NextResponse.json(
         {
           bctcDataHopNhat: sanitizeBctcPreview(bctcDataHopNhat),
@@ -93,11 +102,24 @@ export async function GET(
       )
     }
 
+    if (notesOnly) {
+      return NextResponse.json(
+        {
+          bctcDataHopNhat: stripBctcRawMarkdown(bctcDataHopNhat, { notesOnly: true }),
+          bctcDataCongTyMe: stripBctcRawMarkdown(bctcDataCongTyMe, { notesOnly: true }),
+        },
+        { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' } }
+      )
+    }
+
+    const availablePeriods = getAvailableBctcPeriods(ticker)
+    const websiteMeta = getCompanyWebsiteMeta(ticker)
+    const bctcDocuments = getCompanyBctcDocuments(ticker, websiteMeta?.website)
     const availableTickers = getAvailableBctcTickers()
     return NextResponse.json(
       {
-        bctcDataHopNhat: stripBctcRawMarkdown(bctcDataHopNhat),
-        bctcDataCongTyMe: stripBctcRawMarkdown(bctcDataCongTyMe),
+        bctcDataHopNhat: stripBctcRawMarkdown(bctcDataHopNhat, { preserveNotes: includeNotes }),
+        bctcDataCongTyMe: stripBctcRawMarkdown(bctcDataCongTyMe, { preserveNotes: includeNotes }),
         availableTickers,
         availablePeriods,
         bctcDocuments,

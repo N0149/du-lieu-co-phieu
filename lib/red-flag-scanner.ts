@@ -4,7 +4,7 @@ import type { DividendHistoryPayload } from './dividend-history-service'
 import { formatAuditorShortName } from './stock-evaluation-service'
 
 export type RedFlagStatus = 'pass' | 'warn' | 'fail' | 'neutral'
-export type RedFlagCompanyType = 'non_financial' | 'bank' | 'securities'
+export type RedFlagCompanyType = 'non_financial' | 'bank' | 'securities' | 'insurance'
 
 export interface RedFlagCheckItem {
   id: string
@@ -169,11 +169,20 @@ function detectCompanyType(
     s.includes('chứng khoán') ||
     s.includes('môi giới') ||
     Boolean(
-      findFsRow(cdkt, ['tài sản tài chính ghi nhận thông qua lãi/lỗ (fvtpl)']) &&
+      findFsRow(cdkt, ['tài sản tài chính ghi nhận thông qua lãi/lỗ (fvtpl)', 'ghi nhận thông qua lãi']) &&
         findFsRow(kqkd, ['doanh thu nghiệp vụ môi giới chứng khoán', 'doanh thu môi giới chứng khoán'])
     )
   ) {
     return 'securities'
+  }
+  if (
+    s.includes('bảo hiểm') ||
+    Boolean(
+      findFsRow(kqkd, ['doanh thu phí bảo hiểm thuần', 'doanh thu thuần từ hoạt động kinh doanh bảo hiểm']) ||
+        findFsRow(cdkt, ['dự phòng nghiệp vụ bảo hiểm', 'dự phòng nghiệp vụ'])
+    )
+  ) {
+    return 'insurance'
   }
   return 'non_financial'
 }
@@ -251,14 +260,29 @@ function buildGovernanceDividendCheck(
   const auditorShort = formatAuditorShortName(auditorRaw)
   const isBig4 = Boolean(evaluationData?.metrics?.isBig4)
 
-  const currentYear = new Date().getFullYear()
+  // Cửa sổ trượt 36 tháng (tránh rơi mất năm cổ tức gần nhất ngay ngày đầu năm mới 01/01)
+  const cutoff3yMs = Date.now() - 3 * 365 * 86400 * 1000
   const recentYears = new Set<number>()
   let totalCash3Y = 0
   if (dividendHistory?.events?.length) {
     for (const ev of dividendHistory.events) {
       if (ev.cashVnd != null && ev.cashVnd > 0 && ev.date) {
-        const yr = parseInt(String(ev.date).slice(0, 4), 10)
-        if (Number.isFinite(yr) && yr >= currentYear - 2) {
+        const rawDate = String(ev.date).trim()
+        let evMs = NaN
+        let yr = NaN
+        const isoMatch = rawDate.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
+        const vnMatch = rawDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)
+        if (isoMatch) {
+          yr = parseInt(isoMatch[1], 10)
+          evMs = Date.UTC(yr, parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10))
+        } else if (vnMatch) {
+          yr = parseInt(vnMatch[3], 10)
+          evMs = Date.UTC(yr, parseInt(vnMatch[2], 10) - 1, parseInt(vnMatch[1], 10))
+        } else {
+          yr = parseInt(rawDate.slice(0, 4), 10)
+          if (Number.isFinite(yr)) evMs = Date.UTC(yr, 11, 31)
+        }
+        if (Number.isFinite(yr) && Number.isFinite(evMs) && evMs >= cutoff3yMs) {
           recentYears.add(yr)
           totalCash3Y += ev.cashVnd
         }
@@ -329,7 +353,7 @@ function buildGovernanceDividendCheck(
 
 // ── 1. DOANH NGHIỆP PHI TÀI CHÍNH ──
 
-function scanNonFinancial(input: RedFlagScanInput): RedFlagCheckItem[] {
+function scanNonFinancial(input: RedFlagScanInput, isInsurance = false): RedFlagCheckItem[] {
   const { fsQuarter: fsQ, fsAnnual: fsA, evaluationData, dividendHistory } = input
   const cdktQ = fsQ?.cdkt
   const kqkdQ = fsQ?.kqkd
@@ -522,18 +546,23 @@ function scanNonFinancial(input: RedFlagScanInput): RedFlagCheckItem[] {
       detail: 'Rủi ro căng thẳng thanh khoản nếu tín dụng thắt chặt hoặc doanh thu sụt giảm.',
     }
   } else {
+    const isStDebtAboveCash = stDebtToCash > 1
     liquidityCheck = {
       id: 'liquidity',
       shortLabel: 'Nợ & Lãi vay',
       title: 'Áp lực nợ ngắn hạn & Trả lãi',
       status: 'warn',
       metricDisplay:
-        stDebtToCash > 1
+        isStDebtAboveCash
           ? `Nợ NH/Tiền ${stDebtToCash >= 99 ? '>10x' : fmtX(stDebtToCash, 1)}`
           : interestCoverage != null
           ? `Trả lãi ${fmtX(interestCoverage, 1)}`
           : `Nợ/VCSH ${fmtX(totalDebtTy / Math.max(equityTy, 1))}`,
-      summary: `Nợ vay ngắn hạn (${fmtTy(stDebtTy)}) cao hơn tiền mặt (${fmtTy(cashTy)})${interestCoverage != null ? `, hệ số trả lãi ${fmtX(interestCoverage, 1)}` : ''}.`,
+      summary: isStDebtAboveCash
+        ? `Nợ vay ngắn hạn (${fmtTy(stDebtTy)}) cao hơn tiền mặt (${fmtTy(cashTy)})${interestCoverage != null ? `, hệ số trả lãi ${fmtX(interestCoverage, 1)}` : ''}.`
+        : interestCoverage != null
+        ? `Hệ số trả lãi ở mức trung bình (${fmtX(interestCoverage, 1)}), tiền mặt (${fmtTy(cashTy)}) vẫn đủ bao phủ nợ ngắn hạn (${fmtTy(stDebtTy)}).`
+        : `Nợ vay ngắn hạn ${fmtTy(stDebtTy)} so với tiền mặt ${fmtTy(cashTy)}.`,
       detail: `Tổng nợ vay TC: ${fmtTy(totalDebtTy)} | Tiền & tiền gửi NH: ${fmtTy(cashTy)}. Cần theo dõi vòng quay vốn lưu động.`,
     }
   }
@@ -628,6 +657,17 @@ function scanNonFinancial(input: RedFlagScanInput): RedFlagCheckItem[] {
       summary: 'Chưa đủ dữ liệu khoản phải thu trên CĐKT.',
       detail: 'Cần tổng tài sản và các khoản phải thu ngắn hạn.',
     }
+  } else if (isInsurance) {
+    const recRatioPct = (recTy / assetsTy) * 100
+    receivablesCheck = {
+      id: 'receivables',
+      shortLabel: 'Phải thu BH',
+      title: 'Phải thu hoạt động bảo hiểm',
+      status: 'neutral',
+      metricDisplay: `${fmtPct(recRatioPct, 1)} TS`,
+      summary: `Phải thu chiếm ${fmtPct(recRatioPct, 1)} tổng tài sản (${fmtTy(recTy)}) — đặc thù ngành bảo hiểm bao gồm phải thu tái bảo hiểm và phí bảo hiểm.`,
+      detail: 'Không áp ngưỡng doanh nghiệp sản xuất cho công ty bảo hiểm; cần theo dõi riêng tỷ lệ bồi thường và dự phòng nghiệp vụ.',
+    }
   } else {
     const recRatioPct = (recTy / assetsTy) * 100
     const recGrowthPct =
@@ -695,9 +735,25 @@ function scanBank(input: RedFlagScanInput): RedFlagCheckItem[] {
   const equityTy =
     toTy(getLatestVal(findFsRow(cdktQ, ['vốn chủ sở hữu', 'vốn và các quỹ']))) ??
     toTy(getLatestVal(findFsRow(cdktA, ['vốn chủ sở hữu', 'vốn và các quỹ'])))
-  const loansTy =
-    toTy(getLatestVal(findFsRow(cdktQ, ['cho vay khách hàng']))) ??
-    toTy(getLatestVal(findFsRow(cdktA, ['cho vay khách hàng'])))
+  // Khi CĐKT có 2 dòng trùng tên "Cho vay khách hàng" (Net sau dự phòng & Gross trước dự phòng), lấy giá trị Gross lớn hơn
+  const getGrossLoansTy = (
+    rows: Array<[string, number, number, ...Array<number | null>]> | undefined | null
+  ): number | null => {
+    if (!Array.isArray(rows)) return null
+    let maxVal: number | null = null
+    for (const r of rows) {
+      if (!Array.isArray(r) || r.length <= 3 || typeof r[0] !== 'string') continue
+      const name = r[0].toLowerCase().trim()
+      if (name === 'cho vay khách hàng') {
+        const v = toTy(getLatestVal(r))
+        if (v != null && (maxVal == null || v > maxVal)) {
+          maxVal = v
+        }
+      }
+    }
+    return maxVal ?? toTy(getLatestVal(findFsRow(rows, ['cho vay khách hàng'])))
+  }
+  const loansTy = getGrossLoansTy(cdktQ) ?? getGrossLoansTy(cdktA)
   const depositsTy =
     toTy(getLatestVal(findFsRow(cdktQ, ['tiền gửi của khách hàng']))) ??
     toTy(getLatestVal(findFsRow(cdktA, ['tiền gửi của khách hàng'])))
@@ -931,6 +987,7 @@ function scanSecurities(input: RedFlagScanInput): RedFlagCheckItem[] {
         findFsRow(cdktQ, [
           'tài sản tài chính ghi nhận thông qua lãi/lỗ (fvtpl)',
           'các tài sản tài chính ghi nhận thông qua lãi lỗ',
+          'ghi nhận thông qua lãi',
         ])
       )
     ) ??
@@ -939,9 +996,32 @@ function scanSecurities(input: RedFlagScanInput): RedFlagCheckItem[] {
         findFsRow(cdktA, [
           'tài sản tài chính ghi nhận thông qua lãi/lỗ (fvtpl)',
           'các tài sản tài chính ghi nhận thông qua lãi lỗ',
+          'ghi nhận thông qua lãi',
         ])
       )
     )
+  const afsTy =
+    toTy(
+      getLatestVal(
+        findFsRow(cdktQ, [
+          'tài sản tài chính sẵn sàng để bán (afs)',
+          'các tài sản tài chính sẵn sàng để bán',
+          'sẵn sàng để bán',
+        ])
+      )
+    ) ??
+    toTy(
+      getLatestVal(
+        findFsRow(cdktA, [
+          'tài sản tài chính sẵn sàng để bán (afs)',
+          'các tài sản tài chính sẵn sàng để bán',
+          'sẵn sàng để bán',
+        ])
+      )
+    )
+  const propBookTy =
+    fvtplTy == null && afsTy == null ? null : (fvtplTy ?? 0) + (afsTy ?? 0)
+  const hasAfs = afsTy != null && afsTy > 1
 
   // 1. Đòn bẩy Nợ / VCSH
   const lev = equityTy && equityTy > 0 && liabTy != null ? liabTy / equityTy : null
@@ -986,47 +1066,48 @@ function scanSecurities(input: RedFlagScanInput): RedFlagCheckItem[] {
           detail: 'CTCK dùng đòn bẩy lớn rất nhạy cảm với biến động thanh khoản thị trường.',
         }
 
-  // 2. Rủi ro tự doanh FVTPL / VCSH
-  const fvtplPct = equityTy && equityTy > 0 && fvtplTy != null ? (fvtplTy / equityTy) * 100 : null
+  // 2. Rủi ro tự doanh (FVTPL + AFS) / VCSH
+  const propLabel = hasAfs ? 'FVTPL + AFS' : 'FVTPL'
+  const fvtplPct = equityTy && equityTy > 0 && propBookTy != null ? (propBookTy / equityTy) * 100 : null
   const fvtplCheck: RedFlagCheckItem =
     fvtplPct == null
       ? {
           id: 'sec_fvtpl',
           shortLabel: 'Tự doanh',
-          title: 'Danh mục Tự doanh (FVTPL/VCSH)',
+          title: `Danh mục Tự doanh (${propLabel}/VCSH)`,
           status: 'neutral',
           metricDisplay: 'Chưa đủ dữ liệu',
-          summary: 'Chưa ghi nhận số liệu tài sản FVTPL.',
-          detail: 'Phản ánh độ nhạy lợi nhuận theo biến động giá cổ phiếu/trái phiếu tự doanh.',
+          summary: 'Chưa ghi nhận số liệu tài sản FVTPL/AFS.',
+          detail: 'Phản ánh độ nhạy lợi nhuận & VCSH theo biến động giá cổ phiếu/trái phiếu tự doanh.',
         }
       : fvtplPct <= 65
       ? {
           id: 'sec_fvtpl',
           shortLabel: 'Tự doanh',
-          title: 'Danh mục Tự doanh (FVTPL/VCSH)',
+          title: `Danh mục Tự doanh (${propLabel}/VCSH)`,
           status: 'pass',
           metricDisplay: fmtPct(fvtplPct, 0),
-          summary: `Tỷ trọng FVTPL kiểm soát tốt (${fmtPct(fvtplPct, 0)} VCSH, ${fmtTy(fvtplTy!)}).`,
+          summary: `Tỷ trọng ${propLabel} kiểm soát tốt (${fmtPct(fvtplPct, 0)} VCSH, ${fmtTy(propBookTy!)}).`,
           detail: 'Ít rủi ro lỗ đánh giá lại bất ngờ khi VN-Index điều chỉnh mạnh.',
         }
       : fvtplPct <= 110
       ? {
           id: 'sec_fvtpl',
           shortLabel: 'Tự doanh',
-          title: 'Danh mục Tự doanh (FVTPL/VCSH)',
+          title: `Danh mục Tự doanh (${propLabel}/VCSH)`,
           status: 'warn',
           metricDisplay: fmtPct(fvtplPct, 0),
-          summary: `Danh mục FVTPL khá lớn (${fmtPct(fvtplPct, 0)} VCSH), cần xem tỷ trọng trái phiếu vs cổ phiếu trong thuyết minh.`,
-          detail: `Quy mô FVTPL đạt ${fmtTy(fvtplTy!)} so với VCSH ${fmtTy(equityTy!)}.`,
+          summary: `Danh mục ${propLabel} khá lớn (${fmtPct(fvtplPct, 0)} VCSH), cần xem tỷ trọng trái phiếu vs cổ phiếu trong thuyết minh.`,
+          detail: `Quy mô ${propLabel} đạt ${fmtTy(propBookTy!)} so với VCSH ${fmtTy(equityTy!)}.`,
         }
       : {
           id: 'sec_fvtpl',
           shortLabel: 'Tự doanh',
-          title: 'Danh mục Tự doanh (FVTPL/VCSH)',
+          title: `Danh mục Tự doanh (${propLabel}/VCSH)`,
           status: 'fail',
           metricDisplay: fmtPct(fvtplPct, 0),
-          summary: `Danh mục FVTPL rất lớn (${fmtPct(fvtplPct, 0)} VCSH), lợi nhuận biến động rất mạnh theo thị trường.`,
-          detail: 'Nên đọc thuyết minh chi tiết cơ cấu tài sản FVTPL (cổ phiếu niêm yết, trái phiếu DN hay chứng chỉ tiền gửi).',
+          summary: `Danh mục ${propLabel} rất lớn (${fmtPct(fvtplPct, 0)} VCSH), kết quả kinh doanh & VCSH biến động mạnh theo thị trường.`,
+          detail: 'Nên đọc thuyết minh chi tiết cơ cấu tài sản FVTPL/AFS (cổ phiếu niêm yết, trái phiếu DN hay chứng chỉ tiền gửi).',
         }
 
   // 3. Quy mô Margin / VCSH (trần luật 200%)
@@ -1131,7 +1212,7 @@ export function scanStockRedFlags(input: RedFlagScanInput): RedFlagScanResult {
   } else if (companyType === 'securities') {
     checks = scanSecurities(input)
   } else {
-    checks = scanNonFinancial(input)
+    checks = scanNonFinancial(input, companyType === 'insurance')
   }
 
   const passCount = checks.filter((c) => c.status === 'pass').length

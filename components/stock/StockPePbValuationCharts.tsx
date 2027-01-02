@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
-import { Maximize2, Download, X, Scale, Filter } from 'lucide-react'
+import { Maximize2, Download, X, Scale, Filter, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ValuationHistoryPayload } from '@/lib/valuation-history-service'
 
@@ -215,6 +215,7 @@ function SingleValuationBandCard({
   const isPE = type === 'PE'
   const canvasWrapperRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [dimensions, setDimensions] = useState({ width: 640, height: isModal ? 420 : 320 })
 
@@ -559,53 +560,93 @@ function SingleValuationBandCard({
         ctx.fillStyle = '#38bdf8'
         ctx.fill()
       }
-
-      // 7. Crosshair khi di chuột
-      if (hoverIndex !== null && coords[hoverIndex]) {
-        const active = coords[hoverIndex]
-        ctx.beginPath()
-        ctx.setLineDash([3, 3])
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'
-        ctx.lineWidth = 1
-        ctx.moveTo(active.x, padTop)
-        ctx.lineTo(active.x, padTop + plotHeight)
-        ctx.stroke()
-
-        ctx.beginPath()
-        ctx.setLineDash([])
-        ctx.arc(active.x, active.y, 6.5, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(129, 140, 248, 0.32)'
-        ctx.fill()
-
-        ctx.beginPath()
-        ctx.arc(active.x, active.y, 3.5, 0, Math.PI * 2)
-        ctx.fillStyle = '#ffffff'
-        ctx.fill()
-        ctx.strokeStyle = '#818cf8'
-        ctx.lineWidth = 2
-        ctx.stroke()
-      }
     }
 
     ctx.restore()
-  }, [calc, dimensions, hoverIndex, isPE, padLeft, padTop, plotWidth, plotHeight, stats, symbol])
+  }, [calc, dimensions, isPE, padLeft, padTop, plotWidth, plotHeight, stats, symbol])
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>) => {
-      const canvas = canvasRef.current
+  // Tách riêng lớp canvas overlay cho crosshair (không cấp phát lại / không vẽ lại 900 điểm mỗi pixel di chuột)
+  useEffect(() => {
+    const overlay = overlayCanvasRef.current
+    if (!overlay) return
+    const dpr = typeof window !== 'undefined' ? Math.max(1, window.devicePixelRatio || 2) : 2
+    overlay.width = Math.round(dimensions.width * dpr)
+    overlay.height = Math.round(dimensions.height * dpr)
+  }, [dimensions])
+
+  useEffect(() => {
+    const overlay = overlayCanvasRef.current
+    if (!overlay) return
+    const ctx = overlay.getContext('2d')
+    if (!ctx) return
+
+    const dpr = typeof window !== 'undefined' ? Math.max(1, window.devicePixelRatio || 2) : 2
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, overlay.width, overlay.height)
+
+    if (hoverIndex === null || !calc.coords[hoverIndex]) return
+
+    const active = calc.coords[hoverIndex]
+    ctx.save()
+    ctx.scale(dpr, dpr)
+
+    ctx.beginPath()
+    ctx.setLineDash([3, 3])
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'
+    ctx.lineWidth = 1
+    ctx.moveTo(active.x, padTop)
+    ctx.lineTo(active.x, padTop + plotHeight)
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.setLineDash([])
+    ctx.arc(active.x, active.y, 6.5, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(129, 140, 248, 0.32)'
+    ctx.fill()
+
+    ctx.beginPath()
+    ctx.arc(active.x, active.y, 3.5, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.strokeStyle = '#818cf8'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    ctx.restore()
+  }, [calc.coords, dimensions, hoverIndex, padTop, plotHeight])
+
+  const updateHoverFromClientX = useCallback(
+    (clientX: number) => {
+      const target = overlayCanvasRef.current || canvasRef.current
       const coords = calc.coords
-      if (!canvas || !coords.length) return
-      const rect = canvas.getBoundingClientRect()
-      const mouseX = e.clientX - rect.left
+      if (!target || !coords.length) return
+      const rect = target.getBoundingClientRect()
+      const mouseX = clientX - rect.left
       if (mouseX < padLeft || mouseX > padLeft + plotWidth) {
         setHoverIndex(null)
         return
       }
       const ratio = (mouseX - padLeft) / plotWidth
       const idx = Math.max(0, Math.min(coords.length - 1, Math.round(ratio * (coords.length - 1))))
-      setHoverIndex(idx)
+      setHoverIndex((prev) => (prev === idx ? prev : idx))
     },
     [calc.coords, padLeft, plotWidth]
+  )
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      updateHoverFromClientX(e.clientX)
+    },
+    [updateHoverFromClientX]
+  )
+
+  const handleTouchInteract = useCallback(
+    (e: React.TouchEvent<HTMLCanvasElement>) => {
+      const touch = e.touches[0]
+      if (!touch) return
+      updateHoverFromClientX(touch.clientX)
+    },
+    [updateHoverFromClientX]
   )
 
   const activePt = hoverIndex !== null ? calc.coords[hoverIndex] : null
@@ -730,26 +771,41 @@ function SingleValuationBandCard({
         </div>
       )}
 
-      {/* Khu vực Canvas */}
+      {/* Khu vực Canvas (2 lớp: nền tĩnh + overlay crosshair nhẹ + hỗ trợ chạm Mobile) */}
       {points.length > 0 ? (
         <div ref={canvasWrapperRef} className="relative w-full overflow-hidden select-none">
           <canvas
             ref={canvasRef}
             style={{ width: `${dimensions.width}px`, height: `${dimensions.height}px` }}
-            className="block w-full h-auto cursor-crosshair"
+            className="block w-full h-auto"
+          />
+          <canvas
+            ref={overlayCanvasRef}
+            style={{ width: `${dimensions.width}px`, height: `${dimensions.height}px` }}
+            className="absolute inset-0 block w-full h-auto cursor-crosshair touch-pan-y"
             onMouseMove={handleMouseMove}
             onMouseLeave={() => setHoverIndex(null)}
+            onTouchStart={handleTouchInteract}
+            onTouchMove={handleTouchInteract}
+            onTouchEnd={() => setHoverIndex(null)}
+            onTouchCancel={() => setHoverIndex(null)}
           />
 
-          {/* Tooltip tương tác chi tiết */}
-          {activePt && (
+          {/* Tooltip tương tác chi tiết — kẹp mép an toàn trên màn < 360px */}
+          {activePt && (() => {
+            const tooltipWidth = dimensions.width < 400 ? 172 : 192
+            const preferLeft = activePt.x > padLeft + plotWidth * 0.55
+            const rawLeft = preferLeft ? activePt.x - tooltipWidth - 14 : activePt.x + 14
+            const clampedLeft = Math.max(
+              6,
+              Math.min(Math.max(6, dimensions.width - tooltipWidth - 6), rawLeft)
+            )
+            return (
             <div
-              className="pointer-events-none absolute top-3 z-30 min-w-[180px] rounded-xl border border-white/15 bg-[#181c26]/95 p-3 text-xs shadow-2xl backdrop-blur-md transition-all duration-75"
+              className="pointer-events-none absolute top-3 z-30 rounded-xl border border-white/15 bg-[#181c26]/95 p-2.5 sm:p-3 text-xs shadow-2xl backdrop-blur-md transition-[left] duration-75"
               style={{
-                left:
-                  activePt.x > padLeft + plotWidth * 0.55
-                    ? `${Math.max(4, ((activePt.x - 196) / dimensions.width) * 100)}%`
-                    : `${Math.min(68, ((activePt.x + 18) / dimensions.width) * 100)}%`,
+                width: `${tooltipWidth}px`,
+                left: `${clampedLeft}px`,
               }}
             >
               <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5">
@@ -844,7 +900,8 @@ function SingleValuationBandCard({
                 )}
               </div>
             </div>
-          )}
+            )
+          })()}
         </div>
       ) : (
         <div className="flex h-[260px] items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-[#8B98A5] text-center px-4">
@@ -898,6 +955,8 @@ export function StockPePbValuationCharts({
 }: StockPePbValuationChartsProps) {
   const [data, setData] = useState<ValuationHistoryPayload | null>(initialData)
   const [loading, setLoading] = useState(!initialData)
+  const [fetchError, setFetchError] = useState(false)
+  const [retryTick, setRetryTick] = useState(0)
   const [period, setPeriod] = useState<PresetPeriod | 'custom'>('5y')
   const [fromDate, setFromDate] = useState<string>('')
   const [toDate, setToDate] = useState<string>('')
@@ -911,18 +970,28 @@ export function StockPePbValuationCharts({
 
   // Tự động tải lịch sử định giá P/E & P/B theo mã cổ phiếu
   useEffect(() => {
-    if (initialData && initialData.symbol?.toUpperCase() === symbol.toUpperCase() && initialData.dates?.length) {
+    if (
+      retryTick === 0 &&
+      initialData &&
+      initialData.symbol?.toUpperCase() === symbol.toUpperCase() &&
+      initialData.dates?.length
+    ) {
       setData(initialData)
+      setFetchError(false)
       setLoading(false)
       return
     }
 
     let cancelled = false
     setLoading(true)
+    setFetchError(false)
     setFilterPeOutliers(false)
 
     fetch(`/api/stock/${encodeURIComponent(symbol)}/valuation-history`)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
       .then((json) => {
         if (!cancelled) {
           setData(json?.data || null)
@@ -932,6 +1001,7 @@ export function StockPePbValuationCharts({
       .catch(() => {
         if (!cancelled) {
           setData(null)
+          setFetchError(true)
           setLoading(false)
         }
       })
@@ -939,7 +1009,7 @@ export function StockPePbValuationCharts({
     return () => {
       cancelled = true
     }
-  }, [symbol, initialData])
+  }, [symbol, initialData, retryTick])
 
   // Chuyển mảng gốc sang dạng có ngày YYYY-MM-DD (chỉ tính 1 lần khi data đổi)
   const parsedRows = useMemo(() => {
@@ -968,26 +1038,28 @@ export function StockPePbValuationCharts({
     const validLivePb = livePb != null && Number.isFinite(livePb) && livePb > 0 && livePb <= 100 ? Number(livePb.toFixed(2)) : null
     if (rows.length > 0 && (validLivePe != null || validLivePb != null)) {
       const last = rows[rows.length - 1]
-      const normalizedIso =
-        liveDateIso && /^\d{4}-\d{2}-\d{2}$/.test(liveDateIso)
-          ? liveDateIso
-          : liveDateIso && /^\d{2}\/\d{2}\/\d{4}$/.test(liveDateIso)
-            ? `${liveDateIso.slice(6, 10)}-${liveDateIso.slice(3, 5)}-${liveDateIso.slice(0, 2)}`
-            : last.ymd
+      const rawDate = (liveDateIso || '').trim()
+      const mDmy = rawDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+      const normalizedIso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+        ? rawDate
+        : mDmy
+          ? `${mDmy[3]}-${mDmy[2].padStart(2, '0')}-${mDmy[1].padStart(2, '0')}`
+          : null
 
-      if (normalizedIso > last.ymd) {
+      if (normalizedIso && normalizedIso > last.ymd) {
         const parsedMs = Date.parse(`${normalizedIso}T08:00:00Z`)
         rows.push({
           ts: Number.isFinite(parsedMs) ? Math.floor(parsedMs / 1000) : last.ts + 86400,
           ymd: normalizedIso,
           dmy: ymdToDmy(normalizedIso),
-          pe: validLivePe ?? last.pe,
-          pb: validLivePb ?? last.pb,
+          // Tuyệt đối không kéo P/E dương cũ sang ngày hôm nay nếu doanh nghiệp đã chuyển sang lỗ (validLivePe === null)
+          pe: validLivePe,
+          pb: validLivePb,
         })
-      } else if (normalizedIso === last.ymd) {
+      } else if (normalizedIso && normalizedIso === last.ymd) {
         rows[rows.length - 1] = {
           ...last,
-          pe: validLivePe ?? last.pe,
+          pe: validLivePe,
           pb: validLivePb ?? last.pb,
         }
       }
@@ -1125,6 +1197,25 @@ export function StockPePbValuationCharts({
             </div>
           ))}
         </div>
+      </div>
+    )
+  }
+
+  if (fetchError) {
+    return (
+      <div className="rounded-2xl border border-border bg-card/80 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+          <Scale className="size-4 text-indigo-400 shrink-0" />
+          <span>Không thể tải dữ liệu biểu đồ định giá lịch sử P/E &amp; P/B cho {symbol}.</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setRetryTick((t) => t + 1)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 hover:bg-muted px-3 py-1.5 text-xs font-semibold text-foreground transition-colors cursor-pointer"
+        >
+          <RefreshCw className="size-3.5" />
+          <span>Thử lại</span>
+        </button>
       </div>
     )
   }

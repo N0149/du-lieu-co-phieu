@@ -11,6 +11,19 @@ export interface PreviewReportTarget {
   symbol?: string
 }
 
+export function isSafeExternalReportUrl(url?: string | null): boolean {
+  const s = (url || '').trim()
+  if (!s) return false
+  if (s.toLowerCase() === 'locked' || /\/locked(\b|$)/i.test(s)) return false
+  return /^https?:\/\//i.test(s)
+}
+
+export function isDirectPdfReportUrl(url?: string | null): boolean {
+  const s = (url || '').trim()
+  if (!isSafeExternalReportUrl(s)) return false
+  return /\.pdf(\?|#|$)/i.test(s) && !/vietcap\.com\.vn\/trung-tam-phan-tich\//i.test(s)
+}
+
 export function ReportPdfPreviewModal({
   report,
   onClose,
@@ -33,11 +46,12 @@ export function ReportPdfPreviewModal({
     return () => window.removeEventListener('keydown', handleKey)
   }, [report, onClose])
 
-  if (!report || !report.url) return null
+  if (!report || !isSafeExternalReportUrl(report.url)) return null
 
-  const isPdfUrl = /\.pdf(\?|$)/i.test(report.url) || report.url.includes('/pdf') || report.url.includes('cafef') || report.url.includes('wichart') || report.url.includes('vietcap') || report.url.includes('ruatichsan')
+  // Chỉ dùng Google Docs Viewer cho link file PDF trực tiếp; các trang bài viết HTML (VD: vietcap.com.vn/trung-tam-phan-tich/...) mở trực tiếp
+  const isDirectPdfUrl = isDirectPdfReportUrl(report.url)
   const iframeSrc =
-    viewerMode === 'gview' && isPdfUrl
+    viewerMode === 'gview' && isDirectPdfUrl
       ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(report.url)}`
       : report.url
 

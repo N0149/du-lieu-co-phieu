@@ -280,6 +280,7 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
     setFetchError(null)
     fetch(`/api/stock/${encodeURIComponent(symbol)}/consensus`, { signal: controller.signal })
       .then((res) => {
+        if (res.status === 404) return null
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json()
       })
@@ -307,6 +308,12 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
     return pts.filter((_, idx) => idx % step === 0 || idx === pts.length - 1)
   }, [data])
 
+  const hasBrokerTargets = useMemo(() => {
+    if (!data) return false
+    if (data.totalReportsCount > 0) return true
+    return chartPoints.some((pt) => pt.targetPrice != null && pt.targetPrice > 0)
+  }, [data, chartPoints])
+
   const renderConsensusChart = (chartHeight: number | `${number}%` = 240) => {
     if (!mounted || loading) {
       return (
@@ -332,10 +339,15 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
         </div>
       )
     }
-    if (chartPoints.length === 0) {
+    if (chartPoints.length === 0 || !hasBrokerTargets) {
       return (
-        <div className="h-full flex items-center justify-center text-xs text-slate-500">
-          Chưa có dữ liệu khuyến nghị
+        <div className="h-full flex flex-col items-center justify-center gap-1.5 px-4 text-center">
+          <span className="text-xs font-semibold text-slate-300">
+            Chưa có báo cáo định giá CTCK cho {symbol}
+          </span>
+          <span className="text-[11px] text-slate-500 max-w-[300px]">
+            Hiện chưa ghi nhận báo cáo phân tích kèm giá mục tiêu từ các công ty chứng khoán trong hệ thống.
+          </span>
         </div>
       )
     }
@@ -440,17 +452,45 @@ export function WiDataConsensusCard({ symbol }: { symbol: string }) {
           </div>
         </div>
 
-        {/* Body Chart */}
-        <div
-          className="h-[240px] w-full relative cursor-pointer group"
-          onClick={() => setIsExpanded(true)}
-          title="Bấm vào để phóng lớn biểu đồ"
-        >
-          {renderConsensusChart(240)}
-          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/80 text-sky-400 text-[10px] px-1.5 py-0.5 rounded border border-slate-700 pointer-events-none flex items-center gap-1 shadow">
-            <Maximize2 className="size-2.5" />
-            <span>Mở rộng</span>
+        {/* Dải chỉ số tóm tắt từ CTCK (Giá mục tiêu TB, Biên độ, Số CTCK & Khuyến nghị) */}
+        {hasBrokerTargets && data && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-lg border border-[#1f293d] bg-[#111827]/70 px-2.5 py-1.5 mb-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              {data.consensusTargetPrice != null && (
+                <span>
+                  <span className="text-slate-400">MT TB: </span>
+                  <strong className="font-mono text-amber-400">{fmtPrice(data.consensusTargetPrice)}</strong>
+                </span>
+              )}
+              {data.lowestTarget != null && data.highestTarget != null && (
+                <span className="text-slate-400 font-mono text-[10.5px]">
+                  ({Math.round(data.lowestTarget / 1000).toLocaleString('vi-VN')}k–{Math.round(data.highestTarget / 1000).toLocaleString('vi-VN')}k)
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2 font-mono text-[10.5px]">
+              {data.activeBrokersCount > 0 && (
+                <span className="text-slate-300">{data.activeBrokersCount} CTCK</span>
+              )}
+              {data.recommendationSummary &&
+                (data.recommendationSummary.buy > 0 ||
+                  data.recommendationSummary.hold > 0 ||
+                  data.recommendationSummary.sell > 0) && (
+                  <span className="inline-flex items-center gap-1" title="Khuyến nghị 12 tháng: Mua / Giữ / Bán">
+                    <span className="text-emerald-400 font-bold">{data.recommendationSummary.buy}M</span>
+                    <span className="text-slate-600">/</span>
+                    <span className="text-amber-300 font-bold">{data.recommendationSummary.hold}G</span>
+                    <span className="text-slate-600">/</span>
+                    <span className="text-rose-400 font-bold">{data.recommendationSummary.sell}B</span>
+                  </span>
+                )}
+            </div>
           </div>
+        )}
+
+        {/* Body Chart — bỏ onClick toàn khung để chạm xem tooltip trên Mobile không bị bật modal */}
+        <div className="h-[240px] w-full relative">
+          {renderConsensusChart(240)}
         </div>
 
         {/* Footer Legend */}
@@ -528,10 +568,10 @@ export function WiDataInsiderCard({
   const [mounted, setMounted] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
 
-  // Đồng bộ danh sách giao dịch nội bộ khi prop từ parent về (tránh gọi trùng API)
+  // Đồng bộ danh sách giao dịch nội bộ khi prop từ parent về (kể cả mảng rỗng -> không gọi thừa /insider)
   useEffect(() => {
     setMounted(true)
-    if (Array.isArray(propsTrades) && propsTrades.length > 0) {
+    if (Array.isArray(propsTrades)) {
       setTradeList(propsTrades)
       return
     }
@@ -589,51 +629,99 @@ export function WiDataInsiderCard({
     return () => controller.abort()
   }, [symbol, sharedPoints.length])
 
-  const filteredPrices = useMemo(() => {
-    const pts = sharedPoints.length > 0 ? sharedPoints : pricePayload?.points || []
-    if (pts.length === 0) return []
-    if (pts.length <= 120) return pts
-    const step = Math.ceil(pts.length / 120)
-    return pts.filter((_, idx) => idx % step === 0 || idx === pts.length - 1)
-  }, [sharedPoints, pricePayload])
+  // Ghép ngày giao dịch nội bộ lên chuỗi giá ĐẦY ĐỦ trước khi giảm mật độ -> không bao giờ rơi mất mốc giao dịch
+  const { filteredPrices, tradesWithPoints, uniqueDotPoints } = useMemo(() => {
+    const rawPts = sharedPoints.length > 0 ? sharedPoints : pricePayload?.points || []
+    if (rawPts.length === 0) {
+      return {
+        filteredPrices: [] as DailyPricePoint[],
+        tradesWithPoints: [] as Array<{
+          trade: InsiderTradeItem
+          matchedDate: string
+          price: number
+          isBuy: boolean
+          isRegistration: boolean
+        }>,
+        uniqueDotPoints: [] as Array<{
+          matchedDate: string
+          price: number
+          isBuy: boolean
+          isRegistration: boolean
+        }>,
+      }
+    }
 
-  // Map điểm giao dịch
-  const tradesWithPoints = useMemo(() => {
-    if (!tradeList || tradeList.length === 0 || filteredPrices.length === 0) return []
-
-    const validTrades = tradeList.filter((t) => t.action === 'BUY' || t.action === 'SELL')
+    const validTrades = (tradeList || []).filter((t) => t.action === 'BUY' || t.action === 'SELL')
+    const matchedIndices = new Set<number>()
     const results: Array<{
       trade: InsiderTradeItem
       matchedDate: string
       price: number
       isBuy: boolean
+      isRegistration: boolean
     }> = []
 
     for (const trade of validTrades) {
       const tradeSec = parseDateStrToSec(trade.tradeDate)
       if (!tradeSec) continue
 
-      let closestPt = filteredPrices[0]
-      let minDiff = Math.abs(closestPt.time - tradeSec)
-      for (const pt of filteredPrices) {
-        const diff = Math.abs(pt.time - tradeSec)
+      let closestIdx = 0
+      let minDiff = Math.abs(rawPts[0].time - tradeSec)
+      for (let i = 1; i < rawPts.length; i++) {
+        const diff = Math.abs(rawPts[i].time - tradeSec)
         if (diff < minDiff) {
           minDiff = diff
-          closestPt = pt
+          closestIdx = i
         }
       }
 
       if (minDiff <= 7 * 86400) {
+        matchedIndices.add(closestIdx)
+        const closestPt = rawPts[closestIdx]
+        const tradedVol = Number(trade.volumeTraded) || 0
         results.push({
           trade,
           matchedDate: closestPt.date,
           price: closestPt.close,
           isBuy: trade.action === 'BUY',
+          isRegistration: tradedVol <= 0,
         })
       }
     }
-    return results
-  }, [tradeList, filteredPrices])
+
+    // Giảm mật độ đường giá nhưng LUÔN giữ nguyên các ngày có giao dịch nội bộ
+    let sampled = rawPts
+    if (rawPts.length > 120) {
+      const step = Math.ceil(rawPts.length / 120)
+      sampled = rawPts.filter(
+        (_, idx) => idx % step === 0 || idx === rawPts.length - 1 || matchedIndices.has(idx)
+      )
+    }
+
+    // Khử chồng chéo chấm ReferenceDot trên cùng ngày + cùng chiều mua/bán
+    const dotMap = new Map<
+      string,
+      { matchedDate: string; price: number; isBuy: boolean; isRegistration: boolean }
+    >()
+    for (const r of results) {
+      const key = `${r.matchedDate}|${r.isBuy ? 'B' : 'S'}`
+      const existing = dotMap.get(key)
+      if (!existing || (existing.isRegistration && !r.isRegistration)) {
+        dotMap.set(key, {
+          matchedDate: r.matchedDate,
+          price: r.price,
+          isBuy: r.isBuy,
+          isRegistration: r.isRegistration,
+        })
+      }
+    }
+
+    return {
+      filteredPrices: sampled,
+      tradesWithPoints: results,
+      uniqueDotPoints: Array.from(dotMap.values()),
+    }
+  }, [sharedPoints, pricePayload, tradeList])
 
   const renderInsiderChart = (chartHeight: number | `${number}%` = 240) => {
     if (!mounted || loading) {
@@ -676,10 +764,22 @@ export function WiDataInsiderCard({
                   {dayTrades.length > 0 ? (
                     dayTrades.map((item, idx) => (
                       <div key={idx} className="pt-0.5">
-                        <span className={cn('font-bold', item.isBuy ? 'text-emerald-400' : 'text-rose-400')}>
-                              {item.isBuy ? '● MUA: ' : '● BÁN: '}
-                              {fmtNum(item.trade.volumeTraded || item.trade.volumeRegistered)} CP
-                            </span>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className={cn('font-bold', item.isBuy ? 'text-emerald-400' : 'text-rose-400')}>
+                            {item.isBuy ? '● MUA: ' : '● BÁN: '}
+                            {fmtNum(item.trade.volumeTraded || item.trade.volumeRegistered)} CP
+                          </span>
+                          <span
+                            className={cn(
+                              'rounded px-1 py-0.2 text-[9px] font-semibold',
+                              item.isRegistration
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-emerald-500/15 text-emerald-300'
+                            )}
+                          >
+                            {item.isRegistration ? 'Đăng ký' : 'Đã khớp'}
+                          </span>
+                        </div>
                         <div className="text-[10px] text-slate-300 truncate">{item.trade.traderName}</div>
                       </div>
                     ))
@@ -699,15 +799,15 @@ export function WiDataInsiderCard({
             dot={false}
             isAnimationActive={false}
           />
-          {tradesWithPoints.map((item, idx) => (
+          {uniqueDotPoints.map((item, idx) => (
             <ReferenceDot
               key={idx}
               x={item.matchedDate}
               y={item.price}
-              r={5}
-              fill={item.isBuy ? '#10b981' : '#f97316'}
-              stroke="#ffffff"
-              strokeWidth={1.5}
+              r={item.isRegistration ? 4.5 : 5.5}
+              fill={item.isRegistration ? '#0c1017' : item.isBuy ? '#10b981' : '#f97316'}
+              stroke={item.isBuy ? '#10b981' : '#f97316'}
+              strokeWidth={item.isRegistration ? 2 : 1.5}
             />
           ))}
         </ComposedChart>
@@ -753,28 +853,24 @@ export function WiDataInsiderCard({
           </div>
         </div>
 
-        {/* Body Chart */}
-        <div
-          className="h-[240px] w-full relative cursor-pointer group"
-          onClick={() => setIsExpanded(true)}
-          title="Bấm vào để phóng lớn biểu đồ"
-        >
+        {/* Body Chart — bỏ onClick toàn khung để chạm xem tooltip trên Mobile không bị bật modal */}
+        <div className="h-[240px] w-full relative">
           {renderInsiderChart(240)}
-          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/80 text-sky-400 text-[10px] px-1.5 py-0.5 rounded border border-slate-700 pointer-events-none flex items-center gap-1 shadow">
-            <Maximize2 className="size-2.5" />
-            <span>Mở rộng</span>
-          </div>
         </div>
 
         {/* Footer Legend */}
-        <div className="flex items-center justify-start gap-5 pt-2 border-t border-[#1b2334] text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1 pt-2 border-t border-[#1b2334] text-[11px] text-slate-400">
           <div className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-[#10b981]" />
-            <span className="font-medium text-slate-300">Mua</span>
+            <span className="font-medium text-slate-300">Đã khớp mua</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-[#f97316]" />
-            <span className="font-medium text-slate-300">Bán</span>
+            <span className="font-medium text-slate-300">Đã khớp bán</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full border-2 border-slate-400 bg-transparent" />
+            <span className="font-medium text-slate-300">Đăng ký</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3.5 h-0.5 bg-[#0ea5e9] rounded inline-block" />

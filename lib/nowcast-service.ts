@@ -81,9 +81,10 @@ function fmtNum(val: number, dec = 0): string {
 }
 
 function getCurrentYYYYMM(): string {
-  const d = new Date()
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
+  // Dùng múi giờ Việt Nam (UTC+7) để tránh lệch tháng trên server UTC vào đêm cuối tháng
+  const vn = new Date(Date.now() + 7 * 3600 * 1000)
+  const y = vn.getUTCFullYear()
+  const m = String(vn.getUTCMonth() + 1).padStart(2, '0')
   return `${y}-${m}`
 }
 
@@ -143,10 +144,12 @@ function buildMaritimeNowcast(ticker: string): StockNowcastSignal | null {
   const latestMonthCalls = (latest.in || 0) + (latest.out || 0)
   const prevMonthCalls = prevMonthRow ? (prevMonthRow.in || 0) + (prevMonthRow.out || 0) : 0
 
-  // Kiểm tra tác động Thông tư 20/2026/TT-BXD (miễn thủ tục tàu sông từ 07/2026 -> không so trực tiếp YoY với 2025)
+  // Kiểm tra tác động Thông tư 20/2026/TT-BXD (miễn thủ tục tàu sông từ 07/2026 -> tự hết hiệu lực so sánh lệch nền từ 07/2027)
   const intelAny = intel as any
   const noteText = `${intelAny.position_note || ''} ${intelAny.scope_note || ''}`
-  const hasTT20Distortion = /20\/2026|TT-BXD|miễn thủ tục/i.test(noteText)
+  const hasTT20Distortion =
+    /20\/2026|TT-BXD|miễn thủ tục/i.test(noteText) &&
+    (year < 2027 || (year === 2027 && month < 7))
 
   // Với mã chịu tác động TT 20/2026: so với tháng 09/2026 (tháng đã ổn định quy định mới) thay vì YoY 2025
   const sep2026 = byYm.get('2026-09')
@@ -234,15 +237,18 @@ function buildMaritimeNowcast(ticker: string): StockNowcastSignal | null {
     },
   ]
 
-  // Thêm DWT nếu có trong tháng mới nhất (vd PHP)
+  // Thêm DWT nếu có trong tháng mới nhất (vd PHP) — bỏ qua nếu < 10.000 DWT và dùng đơn vị nghìn DWT khi < 1 triệu
   const dwtSum = curQuarterYms.reduce((acc, k) => {
     const r = byYm.get(k)
     return acc + (r?.dwt_in || 0)
   }, 0)
-  if (dwtSum > 0) {
+  if (dwtSum >= 10_000) {
     metrics.push({
       label: `Tổng trọng tải vào ${monthRangeLabel}`,
-      value: `${fmtNum(dwtSum / 1e6, 2)} triệu DWT`,
+      value:
+        dwtSum >= 1_000_000
+          ? `${fmtNum(dwtSum / 1e6, 2)} triệu DWT`
+          : `${fmtNum(dwtSum / 1e3, 1)} nghìn DWT`,
       sub: 'Ghi nhận trực tiếp từ Cảng vụ',
       tone: 'neutral',
     })
@@ -335,9 +341,17 @@ function buildPowerNowcast(ticker: string): StockNowcastSignal | null {
   const fuels = fuelData?.data || []
   const hydroFuel = fuels.find((f) => /thủy điện/i.test(f.fuel))
   const coalFuel = fuels.find((f) => /than/i.test(f.fuel))
-  const gasFuel = fuels.find((f) => /khí|tua bin/i.test(f.fuel))
+  const gasFuels = fuels.filter((f) => /khí|tua bin/i.test(f.fuel))
+  const gasFuel =
+    gasFuels.length > 0
+      ? {
+          fuel: 'Điện khí',
+          percentage: gasFuels.reduce((a, b) => a + (b.percentage || 0), 0),
+          generationMillionKWh: gasFuels.reduce((a, b) => a + (b.generationMillionKWh || 0), 0),
+        }
+      : undefined
   const windSolarPct = fuels
-    .filter((f) => /gió|mặt trời|tái tạo/i.test(f.fuel))
+    .filter((f) => /đmt|mặt trời|gió|tái tạo|sinh khối/i.test(f.fuel))
     .reduce((a, b) => a + (b.percentage || 0), 0)
 
   const cat = String(stock.category || '')

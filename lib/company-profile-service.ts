@@ -126,22 +126,20 @@ function getTradeTimestamp(dStr: string): number {
   return 0
 }
 
-export function parseShareholderPayload(sym: string, d: any): CompanyFullProfileData {
-  // 1. Phân tích cơ cấu cổ đông
-  const rawList: any[] = d.co_cau_so_huu?.CoDongSoHuu || []
-  const shareholders: ShareholderItem[] = rawList
-    .map((item) => {
-      const rateStr = String(item.AssetRate || '0').replace(',', '.')
-      return {
-        name: item.Name || '—',
-        shares: item.AssetVolume || '—',
-        rate: parseFloat(rateStr) || 0,
-        updated: item.UpdatedDate || '—',
-      }
-    })
-    .sort((a, b) => b.rate - a.rate)
+const STATE_SHAREHOLDER_RE =
+  /nhà nước|ngân hàng nhà nước|\bsbv\b|\bscic\b|bộ tài chính|bộ quốc phòng|bộ công thương|bộ giao thông|bộ xây dựng|bộ nông nghiệp|ubnd|ủy ban nhân dân|ủy ban quản lý vốn|tổng công ty đầu tư và kinh doanh vốn|tập đoàn công nghiệp.*viễn thông quân đội|\bviettel\b|tập đoàn dầu khí|\bpvn\b|tập đoàn điện lực|\bevn\b|tập đoàn công nghiệp than|\btkv\b|\bvnpt\b|\bmobifone\b|tập đoàn hóa chất|\bvinachem\b|tập đoàn công nghiệp cao su/i
 
-  const top9 = shareholders.slice(0, 9)
+function sanitizePct(v: unknown): number {
+  const n = Number(v)
+  if (!Number.isFinite(n) || n < 0 || n > 100) return 0
+  return Number(n.toFixed(2))
+}
+
+function buildPieChartData(shareholders: ShareholderItem[]) {
+  const valid = shareholders.filter(
+    (sh) => Number.isFinite(sh.rate) && sh.rate > 0 && sh.rate <= 100
+  )
+  const top9 = valid.slice(0, 9)
   const top9Sum = top9.reduce((acc, cur) => acc + cur.rate, 0)
   const otherRate = Math.max(0, parseFloat((100 - top9Sum).toFixed(2)))
 
@@ -159,10 +157,114 @@ export function parseShareholderPayload(sym: string, d: any): CompanyFullProfile
     })
   }
 
+  return pieChartData
+}
+
+function sanitizeCompanyProfile(profile: CompanyFullProfileData): CompanyFullProfileData {
+  const rawOwnership = profile.ownership || {
+    foreign: 0,
+    state: 0,
+    other: 100,
+    shareholders: [],
+    pieChartData: [],
+  }
+
+  const shareholders: ShareholderItem[] = (rawOwnership.shareholders || [])
+    .map((sh) => {
+      const rateNum = Number(sh?.rate)
+      return {
+        name: sh?.name || '—',
+        shares: sh?.shares || '—',
+        rate: Number.isFinite(rateNum) && rateNum >= 0 && rateNum <= 100 ? Number(rateNum.toFixed(2)) : 0,
+        updated: sh?.updated || '—',
+      }
+    })
+    .sort((a, b) => b.rate - a.rate)
+
+  const foreign = sanitizePct(rawOwnership.foreign)
+  let state = sanitizePct(rawOwnership.state)
+
+  // Suy luận tỷ lệ Nhà nước khi nguồn CafeF ghi nhận 0% nhưng danh sách cổ đông có cổ đông Nhà nước (VD: VCB, VGI)
+  if (state === 0 && shareholders.length > 0) {
+    const inferredState = shareholders
+      .filter((sh) => sh.rate > 0 && STATE_SHAREHOLDER_RE.test(sh.name))
+      .reduce((acc, sh) => acc + sh.rate, 0)
+    if (inferredState > 0) {
+      state = Math.min(Number(inferredState.toFixed(2)), Math.max(0, Number((100 - foreign).toFixed(2))))
+    }
+  }
+
+  const rawOther = Number(rawOwnership.other)
+  const rawOtherValid =
+    Number.isFinite(rawOther) &&
+    rawOther >= 0 &&
+    rawOther <= 100 &&
+    Math.abs(foreign + state + rawOther - 100) <= 1.5
+  const other = rawOtherValid
+    ? Number(rawOther.toFixed(2))
+    : Math.max(0, Number((100 - foreign - state).toFixed(2)))
+
+  const subsidiaries: SubsidiaryItem[] = (profile.subsidiaries || []).map((sub) => {
+    const rawRate = Number(sub?.ownershipRate)
+    const ownershipRate =
+      Number.isFinite(rawRate) && rawRate >= 0 && rawRate <= 100 ? Number(rawRate.toFixed(2)) : 0
+    const charterCapital = Number(sub?.charterCapital)
+    const contributedCapital = Number(sub?.contributedCapital)
+    return {
+      ...sub,
+      name: sub?.name || '—',
+      charterCapital: Number.isFinite(charterCapital) && charterCapital >= 0 ? charterCapital : 0,
+      contributedCapital:
+        Number.isFinite(contributedCapital) && contributedCapital >= 0 ? contributedCapital : 0,
+      ownershipRate,
+      note: sub?.note || '',
+    }
+  })
+
+  return {
+    ...profile,
+    ownership: {
+      foreign,
+      state,
+      other,
+      shareholders,
+      pieChartData: buildPieChartData(shareholders),
+    },
+    subsidiaries,
+    insiderTrades: profile.insiderTrades || [],
+  }
+}
+
+export function parseShareholderPayload(sym: string, d: any): CompanyFullProfileData {
+  // 1. Phân tích cơ cấu cổ đông
+  const rawList: any[] = d.co_cau_so_huu?.CoDongSoHuu || []
+  const shareholders: ShareholderItem[] = rawList
+    .map((item) => {
+      const rateStr = String(item.AssetRate || '0').replace(',', '.')
+      const parsedRate = parseFloat(rateStr)
+      return {
+        name: item.Name || '—',
+        shares: item.AssetVolume || '—',
+        rate: Number.isFinite(parsedRate) && parsedRate >= 0 && parsedRate <= 100 ? parsedRate : 0,
+        updated: item.UpdatedDate || '—',
+      }
+    })
+    .sort((a, b) => b.rate - a.rate)
+
+  const pieChartData = buildPieChartData(shareholders)
+
+  const foreign = sanitizePct(d.co_cau_so_huu?.NuocNgoai)
+  const state = sanitizePct(d.co_cau_so_huu?.NhaNuoc)
+  const rawOther = Number(d.co_cau_so_huu?.Khac)
+  const other =
+    Number.isFinite(rawOther) && rawOther >= 0 && rawOther <= 100 && Math.abs(foreign + state + rawOther - 100) <= 1.5
+      ? Number(rawOther.toFixed(2))
+      : Math.max(0, Number((100 - foreign - state).toFixed(2)))
+
   const ownership: OwnershipStructure = {
-    foreign: Number(d.co_cau_so_huu?.NuocNgoai) || 0,
-    state: Number(d.co_cau_so_huu?.NhaNuoc) || 0,
-    other: Number(d.co_cau_so_huu?.Khac) || (100 - (Number(d.co_cau_so_huu?.NuocNgoai) || 0)),
+    foreign,
+    state,
+    other,
     shareholders,
     pieChartData,
   }
@@ -172,11 +274,12 @@ export function parseShareholderPayload(sym: string, d: any): CompanyFullProfile
 
   const conList: any[] = d.cong_ty_con || d.Subsidiaries || []
   for (const c of conList) {
+    const rate = Number(c.OwnershipRate)
     subsidiaries.push({
       name: c.Name || '—',
       charterCapital: Number(c.TotalCapital) || 0,
       contributedCapital: Number(c.SharedCapital) || 0,
-      ownershipRate: Number(c.OwnershipRate) || 0,
+      ownershipRate: Number.isFinite(rate) && rate >= 0 && rate <= 100 ? rate : 0,
       type: 'subsidiary',
       note: c.Note || c.TradeCenter || '',
     })
@@ -184,11 +287,12 @@ export function parseShareholderPayload(sym: string, d: any): CompanyFullProfile
 
   const lkList: any[] = d.cong_ty_lien_ket || d.AssociatedCompanies || d.Affiliates || []
   for (const c of lkList) {
+    const rate = Number(c.OwnershipRate)
     subsidiaries.push({
       name: c.Name || '—',
       charterCapital: Number(c.TotalCapital) || 0,
       contributedCapital: Number(c.SharedCapital) || 0,
-      ownershipRate: Number(c.OwnershipRate) || 0,
+      ownershipRate: Number.isFinite(rate) && rate >= 0 && rate <= 100 ? rate : 0,
       type: 'associate',
       note: c.Note || c.TradeCenter || '',
     })
@@ -196,11 +300,12 @@ export function parseShareholderPayload(sym: string, d: any): CompanyFullProfile
 
   const otherList: any[] = d.OtherCompanies || []
   for (const o of otherList) {
+    const rate = Number(o.OwnershipRate)
     subsidiaries.push({
       name: o.Name || '—',
       charterCapital: Number(o.TotalCapital) || 0,
       contributedCapital: Number(o.SharedCapital) || 0,
-      ownershipRate: Number(o.OwnershipRate) || 0,
+      ownershipRate: Number.isFinite(rate) && rate >= 0 && rate <= 100 ? rate : 0,
       type: 'associate',
       note: o.Note || o.TradeCenter || '',
     })
@@ -518,11 +623,27 @@ async function enrichTradesWithLiveFeed(
 
 const DB_PROFILE_PATH = path.resolve(process.cwd(), 'data', 'company_profiles.db')
 
-function enrichShareholdersFromLeaders(sym: string): ShareholderItem[] {
+let BOARD_AND_LEADERS_CACHE: Record<string, any[]> | null = null
+let BOARD_AND_LEADERS_LOADED = false
+
+function loadBoardAndLeadersMap(): Record<string, any[]> | null {
+  if (BOARD_AND_LEADERS_LOADED) return BOARD_AND_LEADERS_CACHE
+  BOARD_AND_LEADERS_LOADED = true
   try {
     const p = path.join(process.cwd(), 'data', 'widata_archive', 'company', 'board_and_leaders.json')
     if (fs.existsSync(p)) {
-      const data = JSON.parse(fs.readFileSync(p, 'utf-8'))
+      BOARD_AND_LEADERS_CACHE = JSON.parse(fs.readFileSync(p, 'utf-8'))
+    }
+  } catch {
+    BOARD_AND_LEADERS_CACHE = null
+  }
+  return BOARD_AND_LEADERS_CACHE
+}
+
+function enrichShareholdersFromLeaders(sym: string): ShareholderItem[] {
+  try {
+    const data = loadBoardAndLeadersMap()
+    if (data) {
       const list = data[sym.toUpperCase()] || []
       return list
         .filter((l: any) => l.share != null && l.share > 0)
@@ -536,6 +657,28 @@ function enrichShareholdersFromLeaders(sym: string): ShareholderItem[] {
     }
   } catch {}
   return []
+}
+
+async function finalizeCompanyProfile(
+  sym: string,
+  profile: CompanyFullProfileData
+): Promise<CompanyFullProfileData> {
+  let finalData = { ...profile }
+  if (
+    finalData.ownership &&
+    (!finalData.ownership.shareholders || finalData.ownership.shareholders.length === 0)
+  ) {
+    finalData = {
+      ...finalData,
+      ownership: {
+        ...finalData.ownership,
+        shareholders: enrichShareholdersFromLeaders(sym),
+      },
+    }
+  }
+  finalData = sanitizeCompanyProfile(finalData)
+  finalData = await enrichTradesWithLiveFeed(sym, finalData)
+  return finalData
 }
 
 export async function getCompanyFullProfile(symbol: string): Promise<CompanyFullProfileData | null> {
@@ -563,10 +706,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
         }
 
         if (finalData) {
-          if (finalData.ownership && (!finalData.ownership.shareholders || finalData.ownership.shareholders.length === 0)) {
-            finalData.ownership.shareholders = enrichShareholdersFromLeaders(sym)
-          }
-          finalData = await enrichTradesWithLiveFeed(sym, finalData)
+          finalData = await finalizeCompanyProfile(sym, finalData)
           PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
           return finalData
         }
@@ -586,10 +726,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
         finalData = parseShareholderPayload(sym, cached)
       }
       if (finalData) {
-        if (finalData.ownership && (!finalData.ownership.shareholders || finalData.ownership.shareholders.length === 0)) {
-          finalData.ownership.shareholders = enrichShareholdersFromLeaders(sym)
-        }
-        finalData = await enrichTradesWithLiveFeed(sym, finalData)
+        finalData = await finalizeCompanyProfile(sym, finalData)
         PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
         return finalData
       }
@@ -614,10 +751,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
           finalData = parseShareholderPayload(sym, parsed)
         }
         if (finalData) {
-          if (finalData.ownership && (!finalData.ownership.shareholders || finalData.ownership.shareholders.length === 0)) {
-            finalData.ownership.shareholders = enrichShareholdersFromLeaders(sym)
-          }
-          finalData = await enrichTradesWithLiveFeed(sym, finalData)
+          finalData = await finalizeCompanyProfile(sym, finalData)
           PROFILE_MEMORY_CACHE.set(sym, { data: finalData, expiresAt: now + PROFILE_CACHE_TTL_MS })
           return finalData
         }
@@ -629,7 +763,7 @@ export async function getCompanyFullProfile(symbol: string): Promise<CompanyFull
   try {
     const directProfile = await fetchDirectCompanyProfile(sym)
     if (directProfile) {
-      const enriched = await enrichTradesWithLiveFeed(sym, directProfile)
+      const enriched = await finalizeCompanyProfile(sym, directProfile)
       PROFILE_MEMORY_CACHE.set(sym, { data: enriched, expiresAt: now + PROFILE_CACHE_TTL_MS })
       return enriched
     }

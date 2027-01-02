@@ -16,14 +16,18 @@ const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000
 
 function fmtVol(v: number | null | undefined): string {
   if (v == null || !Number.isFinite(v) || v <= 0) return '—'
-  return Math.round(v).toLocaleString('en-US')
+  return Math.round(v).toLocaleString('vi-VN')
 }
 
 function fmtCompactVol(v: number | null | undefined): string {
   if (v == null || !Number.isFinite(v) || v <= 0) return '0'
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)} M`
-  if (v >= 10_000) return `${(v / 1_000).toFixed(1)} K`
-  return Math.round(v).toLocaleString('en-US')
+  if (v >= 1_000_000) {
+    return `${(v / 1_000_000).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M`
+  }
+  if (v >= 10_000) {
+    return `${(v / 1_000).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} K`
+  }
+  return Math.round(v).toLocaleString('vi-VN')
 }
 
 function fmtPrice(p: number | null | undefined): string {
@@ -89,8 +93,13 @@ export function StockOrderBookCard({ symbol, className }: StockOrderBookCardProp
       setLoading(true)
       setError(null)
       try {
-        const res = await fetch(`/api/stock/${encodeURIComponent(sym)}/orderbook`, {
+        const isManualRefresh = !allowCache
+        const url = isManualRefresh
+          ? `/api/stock/${encodeURIComponent(sym)}/orderbook?refresh=1`
+          : `/api/stock/${encodeURIComponent(sym)}/orderbook`
+        const res = await fetch(url, {
           signal: controller.signal,
+          ...(isManualRefresh ? { cache: 'no-store' as const } : {}),
         })
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`)

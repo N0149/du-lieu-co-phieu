@@ -26,14 +26,21 @@ export async function GET(
     const data = await fetchAndCacheFinancialStatements(ticker, period);
 
     if (!data) {
-      return NextResponse.json({
-        symbol: ticker,
-        period,
-        fiscalDates: [],
-        cdkt: [],
-        kqkd: [],
-        lctt: [],
-      });
+      return NextResponse.json(
+        {
+          symbol: ticker,
+          period,
+          fiscalDates: [],
+          cdkt: [],
+          kqkd: [],
+          lctt: [],
+        },
+        {
+          headers: {
+            "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+          },
+        }
+      );
     }
 
     return NextResponse.json(

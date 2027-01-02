@@ -201,15 +201,27 @@ export function sanitizeBctcPreview(report: BctcReportData | null): BctcReportDa
   }
 }
 
-export function stripBctcRawMarkdown(report: BctcReportData | null): BctcReportData | null {
+export function stripBctcRawMarkdown(
+  report: BctcReportData | null,
+  options?: { preserveNotes?: boolean; notesOnly?: boolean }
+): BctcReportData | null {
   if (!report) return null
+  const preserveNotes = Boolean(options?.preserveNotes || options?.notesOnly)
+  const notesOnly = Boolean(options?.notesOnly)
   return {
     ...report,
-    sections: (report.sections || []).map((sec) => ({
-      ...sec,
-      rawMarkdown: '',
-    })),
-    notes: undefined,
+    sections: notesOnly
+      ? []
+      : (report.sections || []).map((sec) => ({
+          ...sec,
+          rawMarkdown: '',
+        })),
+    notes: preserveNotes
+      ? (report.notes || []).map((n) => ({
+          ...n,
+          rawMarkdown: '',
+        }))
+      : undefined,
   }
 }
 

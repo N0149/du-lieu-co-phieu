@@ -97,32 +97,33 @@ function wrapCanvasText(
   maxWidth: number,
   maxLines = 3
 ): string[] {
-  const words = text.split(/\s+/)
+  const words = text.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
   const lines: string[] = []
   let current = ''
+  let truncated = false
 
-  for (const word of words) {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i]
     const test = current ? `${current} ${word}` : word
     if (ctx.measureText(test).width <= maxWidth) {
       current = test
-    } else {
+    } else if (lines.length < maxLines - 1) {
       if (current) lines.push(current)
       current = word
-      if (lines.length === maxLines - 1) break
+    } else {
+      truncated = true
+      if (!current) current = word
+      break
     }
   }
   if (current && lines.length < maxLines) {
     let trimmed = current
-    while (trimmed.length > 3 && ctx.measureText(trimmed).width > maxWidth) {
+    const suffix = truncated ? '…' : ''
+    while (trimmed.length > 3 && ctx.measureText(trimmed + suffix).width > maxWidth) {
       trimmed = trimmed.slice(0, -1)
     }
-    if (trimmed !== current) trimmed = `${trimmed.slice(0, -1)}…`
-    lines.push(trimmed)
-  } else if (lines.length === maxLines) {
-    const last = lines[maxLines - 1]
-    if (!last.endsWith('…')) {
-      lines[maxLines - 1] = `${last.slice(0, Math.max(0, last.length - 1))}…`
-    }
+    lines.push(truncated || trimmed !== current ? `${trimmed.replace(/[.,;:\s]+$/, '')}…` : trimmed)
   }
   return lines
 }
@@ -205,6 +206,8 @@ function exportRedFlagCardPng(result: RedFlagScanResult) {
       ? 'Chuẩn kiểm tra Ngân hàng'
       : result.companyType === 'securities'
       ? 'Chuẩn kiểm tra Chứng khoán'
+      : result.companyType === 'insurance'
+      ? 'Chuẩn kiểm tra Bảo hiểm'
       : 'Kiểm tra 6 Cờ Rủi ro Cổ đông (BCTC)'
   ctx.fillText(`•  ${typeLabel}`, 256, 76)
 
@@ -402,6 +405,8 @@ export function StockRedFlagScanner({
       ? 'Bộ chuẩn Ngân hàng'
       : result.companyType === 'securities'
       ? 'Bộ chuẩn Chứng khoán'
+      : result.companyType === 'insurance'
+      ? 'Bộ chuẩn Bảo hiểm'
       : 'Bộ chuẩn BCTC'
 
   return (

@@ -36,8 +36,48 @@ const NOTE_RULES: NoteRule[] = [
       "tien gui ngan hang",
       "tien",
     ],
-    excludeRowKeywords: ["nguoi mua tra tien truoc", "tra tien truoc"],
-    noteKeywords: ["tien va cac khoan tuong duong tien", "tien va tuong duong tien"],
+    excludeRowKeywords: [
+      "nguoi mua tra tien truoc",
+      "tra tien truoc",
+      "tien gui cua khach hang",
+      "tien gui khach hang",
+      "tien gui tai nhnn",
+      "tien gui tai cac tctd",
+      "tien gui cua cac tctd",
+      "ngan hang nha nuoc",
+      "to chuc tin dung",
+    ],
+    noteKeywords: ["tien va cac khoan tuong duong tien", "tien va tuong duong tien", "tien mat"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: ["cho vay khach hang", "du phong rui ro cho vay khach hang"],
+    noteKeywords: ["cho vay khach hang", "chat luong no cho vay", "du phong rui ro cho vay"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: ["tien gui cua khach hang", "tien gui khach hang"],
+    noteKeywords: ["tien gui cua khach hang", "tien gui khach hang"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: [
+      "dau tu vao cong ty con",
+      "dau tu vao cong ty lien doanh lien ket",
+      "dau tu vao cong ty lien ket",
+      "dau tu gop von vao don vi khac",
+      "dau tu tai chinh dai han",
+    ],
+    noteKeywords: [
+      "dau tu tai chinh dai han",
+      "dau tu gop von vao don vi khac",
+      "dau tu vao cong ty lien doanh",
+      "dau tu vao cong ty lien ket",
+      "cac khoan dau tu tai chinh",
+    ],
   },
   {
     tabs: ["cdkt"],
@@ -92,9 +132,33 @@ const NOTE_RULES: NoteRule[] = [
   {
     tabs: ["cdkt"],
     section: 2,
-    rowKeywords: ["hang ton kho", "hang ton kho rong", "du phong giam gia hang ton kho", "du phong giam gia"],
-    excludeRowKeywords: ["du phong giam gia dau tu"],
+    rowKeywords: ["hang ton kho", "hang ton kho rong", "du phong giam gia hang ton kho"],
+    excludeRowKeywords: ["du phong giam gia dau tu", "chung khoan", "dau tu"],
     noteKeywords: ["hang ton kho"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: ["bat dong san dau tu"],
+    noteKeywords: ["bat dong san dau tu"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: ["loi the thuong mai"],
+    noteKeywords: ["loi the thuong mai"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: ["phai thu dai han", "phai thu dai han cua khach hang", "phai thu dai han khac"],
+    noteKeywords: ["phai thu dai han", "phai thu ngan han va dai han", "phai thu khac"],
+  },
+  {
+    tabs: ["cdkt"],
+    section: 2,
+    rowKeywords: ["doanh thu chua thuc hien", "doanh thu chua thuc hien ngan han", "doanh thu chua thuc hien dai han"],
+    noteKeywords: ["doanh thu chua thuc hien"],
   },
   {
     tabs: ["cdkt"],
@@ -131,7 +195,6 @@ const NOTE_RULES: NoteRule[] = [
     tabs: ["cdkt"],
     section: 2,
     rowKeywords: ["tai san ngan han khac", "tai san luu dong khac"],
-    excludeRowKeywords: ["tai san ngan han"], // tránh match dòng cha "TÀI SẢN NGẮN HẠN"
     noteKeywords: ["tai san ngan han khac"],
   },
   {
@@ -310,7 +373,7 @@ export function findMatchingNote(
   const cleanName = rowName.replace(/^_+/, "").trim();
   const upperClean = cleanName.toUpperCase();
 
-  // Bỏ qua các tiêu đề tổng chương lớn chỉ có tính chất phân loại chung
+  // Bỏ qua các tiêu đề tổng chương lớn / dòng tổng hợp không có thuyết minh riêng
   if (
     upperClean === "TÀI SẢN NGẮN HẠN" ||
     upperClean === "TÀI SẢN DÀI HẠN" ||
@@ -319,8 +382,15 @@ export function findMatchingNote(
     upperClean === "NỢ DÀI HẠN" ||
     upperClean === "TỔNG CỘNG TÀI SẢN" ||
     upperClean === "TỔNG CỘNG NGUỒN VỐN" ||
+    upperClean === "LỢI NHUẬN GỘP" ||
+    upperClean === "LỢI NHUẬN GỘP VỀ BÁN HÀNG VÀ CUNG CẤP DỊCH VỤ" ||
+    upperClean === "LỢI NHUẬN THUẦN TỪ HOẠT ĐỘNG KINH DOANH" ||
+    upperClean === "TỔNG LỢI NHUẬN KẾ TOÁN TRƯỚC THUẾ" ||
     upperClean === "LỢI NHUẬN TRƯỚC THUẾ" ||
-    upperClean === "LỢI NHUẬN SAU THUẾ"
+    upperClean === "LỢI NHUẬN SAU THUẾ" ||
+    upperClean === "LỢI NHUẬN SAU THUẾ THU NHẬP DOANH NGHIỆP" ||
+    upperClean === "LỢI NHUẬN SAU THUẾ TNDN" ||
+    upperClean.startsWith("LỢI NHUẬN SAU THUẾ CỦA CỔ ĐÔNG")
   ) {
     return null;
   }

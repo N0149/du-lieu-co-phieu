@@ -82,6 +82,17 @@ import type { CompanyWebsiteMeta } from '@/lib/company-website-service'
 import type { BctcCompanyDocumentsPayload } from '@/lib/bctc-document-service'
 import type { PrecomputedFinancialOverview } from '@/components/stock/FinancialOverviewSummaryCards'
 
+function decodeHtmlEntities(str: string | null | undefined): string {
+  if (!str) return ''
+  return str
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, ' ')
+}
+
 function isVietnamMarketHours(): boolean {
   const now = new Date()
   const vn = new Date(now.getTime() + 7 * 3600 * 1000)
@@ -685,11 +696,6 @@ export function StockDetailView({
   const [loadedArticlesCount, setLoadedArticlesCount] = useState<number | null>(articlesData?.total ?? null)
   const [loadedCompanyReportsCount, setLoadedCompanyReportsCount] = useState<number>(initialCompanyReportsCount)
   const [copied, setCopied] = useState(false)
-  const [showAllBusinessLines, setShowAllBusinessLines] = useState(false)
-
-  useEffect(() => {
-    setShowAllBusinessLines(false)
-  }, [stockData.ticker])
 
   useEffect(() => {
     setLoadedArticlesCount(articlesData?.total ?? null)
@@ -703,8 +709,8 @@ export function StockDetailView({
     setLoadedCompanyReportsCount((prev) => (prev === total ? prev : total))
   }, [])
 
-
   // Quản lý thanh điều hướng tab: hỗ trợ cuộn mượt và nút mũi tên trên mọi kích thước màn hình
+  const tabsBarWrapperRef = useRef<HTMLDivElement>(null)
   const tabsContainerRef = useRef<HTMLDivElement>(null)
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -863,7 +869,15 @@ export function StockDetailView({
     return () => clearTimeout(timer)
   }, [])
 
-  const handleTabChange = (tabId: StockDetailTab) => {
+  const scrollToTabsBar = useCallback(() => {
+    if (typeof window === 'undefined') return
+    const el = tabsBarWrapperRef.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY - 68
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }, [])
+
+  const handleTabChange = (tabId: StockDetailTab, options?: { scrollToTop?: boolean }) => {
     if (tabId === activeTab) return
 
     // 1. Chuyển tab trên thanh điều hướng & cập nhật URL NGAY LẬP TỨC (0ms)
@@ -875,6 +889,10 @@ export function StockDetailView({
       } else {
         url.searchParams.set('tab', tabId)
       }
+      if (tabId !== 'financials') {
+        url.searchParams.delete('subtab')
+        url.searchParams.delete('period')
+      }
       window.history.pushState({ tab: tabId }, '', url.toString())
     }
 
@@ -883,6 +901,10 @@ export function StockDetailView({
       startTransition(() => {
         setMountedTabs((prev) => new Set(prev).add(tabId))
       })
+    }
+
+    if (options?.scrollToTop) {
+      scrollToTabsBar()
     }
   }
 
@@ -905,6 +927,7 @@ export function StockDetailView({
         setMountedTabs((prev) => new Set(prev).add('financials'))
       })
     }
+    scrollToTabsBar()
   }
 
   const {
@@ -1011,12 +1034,18 @@ export function StockDetailView({
           : null
   const epsVal = evaluationData?.metrics?.eps ?? valuation?.eps ?? null
   const bvpsVal = evaluationData?.metrics?.bvps ?? valuation?.bvps ?? null
-  const basePE = (currentPrice != null && currentPrice > 0 && epsVal != null && epsVal > 0)
-    ? currentPrice / epsVal
-    : (evaluationData?.metrics?.pe ?? valuation?.pe ?? null)
-  const basePB = (currentPrice != null && currentPrice > 0 && bvpsVal != null && bvpsVal > 0)
-    ? currentPrice / bvpsVal
-    : (evaluationData?.metrics?.pb ?? valuation?.pb ?? null)
+  const basePE =
+    epsVal != null && epsVal <= 0
+      ? null
+      : currentPrice != null && currentPrice > 0 && epsVal != null && epsVal > 0
+        ? currentPrice / epsVal
+        : (evaluationData?.metrics?.pe ?? valuation?.pe ?? null)
+  const basePB =
+    bvpsVal != null && bvpsVal <= 0
+      ? null
+      : currentPrice != null && currentPrice > 0 && bvpsVal != null && bvpsVal > 0
+        ? currentPrice / bvpsVal
+        : (evaluationData?.metrics?.pb ?? valuation?.pb ?? null)
 
   const adjustedPE = useMemo(() => {
     if (basePE == null || basePE <= 0 || bonusWelfareRate == null) return null
@@ -1025,33 +1054,72 @@ export function StockDetailView({
   }, [basePE, bonusWelfareRate])
 
 
-  // 4. Tính toán dữ liệu cổ đông
-  const shareholderData = useMemo(() => {
-    let knownTotal = 0
-    let maxPct = 0
-    shareholders.forEach((sh) => {
-      const p = sh.pct || 0
-      knownTotal += p
-      if (p > maxPct) maxPct = p
-    })
-    const otherPct = knownTotal > 0 && knownTotal < 99.5 ? 100 - knownTotal : 0
-    if (otherPct > maxPct) maxPct = otherPct
-    maxPct = maxPct || 100
-    return { items: shareholders, otherPct, maxPct }
-  }, [shareholders])
-
   const isDelisted = company?.status === 'delisted'
   const isSuspended = company?.status === 'suspended'
   const isInactive = company?.status === 'inactive'
   const hasWarning = isDelisted || isSuspended || isInactive || company?.status_note
 
-  const handleCopy = () => {
-    if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href)
+  const handleCopy = async () => {
+    if (typeof window === 'undefined') return
+    try {
+      const cleanUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`
+      await navigator.clipboard.writeText(cleanUrl)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Bỏ qua an toàn nếu trình duyệt chặn quyền clipboard
     }
   }
+
+  // Tự động tạo tóm tắt hồ sơ & pills từ subtitle + mảng kinh doanh khi coreCard thiếu snippet (phủ 99,9% mã)
+  const { profileSummaryText, profilePills } = useMemo(() => {
+    const rawSnippet = decodeHtmlEntities(coreCard?.snippet).trim()
+    const rawSubtitle = decodeHtmlEntities(coreCard?.subtitle).trim()
+    const rawProfile = decodeHtmlEntities(profile).trim()
+
+    let summary = rawSnippet
+    if (!summary) {
+      const parts: string[] = []
+      if (rawProfile && rawProfile !== rawSubtitle) {
+        parts.push(rawProfile)
+      } else if (rawSubtitle) {
+        parts.push(`${decodeHtmlEntities(coreCard?.companyName || company.name)} hoạt động trong lĩnh vực ${rawSubtitle}.`)
+      }
+      if (coreCard?.segments && coreCard.segments.length > 0) {
+        const segNames = coreCard.segments
+          .slice(0, 3)
+          .map((s) => decodeHtmlEntities(s.segment).trim())
+          .filter(Boolean)
+        if (segNames.length > 0) {
+          parts.push(`Các mảng kinh doanh cốt lõi bao gồm: ${segNames.join('; ')}.`)
+        }
+      }
+      summary = parts.join(' ').trim() || 'Chưa có mô tả chi tiết hoạt động doanh nghiệp.'
+    }
+
+    const explicitPills = (coreCard?.pills || [])
+      .map((p) => decodeHtmlEntities(p).trim())
+      .filter(Boolean)
+    const fallbackPills =
+      explicitPills.length > 0
+        ? explicitPills
+        : Array.from(
+            new Set(
+              (coreCard?.segments || [])
+                .map((s) => decodeHtmlEntities(s.tag).trim())
+                .filter((t) => t.length > 0 && t.length <= 42)
+            )
+          ).slice(0, 5)
+
+    return {
+      profileSummaryText: summary,
+      profilePills: fallbackPills,
+    }
+  }, [coreCard, company.name, profile])
+
+  const hasProfileEnhancementData =
+    (effectiveProfileData?.ownership?.shareholders?.length ?? 0) > 0 ||
+    (effectiveProfileData?.subsidiaries?.length ?? 0) > 0
 
   // 5. SVG Biểu đồ giá 5 năm (Weekly) — bỏ qua tính toán khi tab Biểu đồ bị ẩn
   const priceChartSvg = useMemo(() => {
@@ -1549,6 +1617,7 @@ export function StockDetailView({
           evaluationData={evaluationData}
           priceChanges={priceChanges}
           ktplRate={bonusWelfareRate}
+          hasKtplData={hasKtplData}
           isLoggedIn={effectiveIsLoggedIn}
           isVip={effectiveIsVip}
           sharedQuote={unifiedQuote}
@@ -1558,7 +1627,7 @@ export function StockDetailView({
       </div>
 
       {/* ── 3. THANH ĐIỀU HƯỚNG TAB CHÍNH (TƯƠNG THÍCH MỌI KÍCH THƯỚC MÀN HÌNH TỪ LAPTOP ĐẾN DESKTOP) ── */}
-      <div className="sticky top-14 z-30 group">
+      <div ref={tabsBarWrapperRef} className="sticky top-14 z-30 group">
         {/* Nút lướt sang trái khi nội dung bị tràn trên màn hình nhỏ */}
         {canScrollLeft && (
           <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-card via-card/95 to-transparent rounded-l-2xl">
@@ -1795,7 +1864,7 @@ export function StockDetailView({
                 symbol={ticker}
                 trades={effectiveProfileData?.insiderTrades}
                 sharedCandles={unifiedCandles}
-                onOpenInsiderTab={() => handleTabChange('dividends')}
+                onOpenInsiderTab={() => handleTabChange('dividends', { scrollToTop: true })}
               />
             </div>
           </div>
@@ -1872,18 +1941,30 @@ export function StockDetailView({
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-border/60 pt-1.5 font-mono text-[10.5px]">
-                        <div className="text-muted-foreground">
-                          Giá: <b className="text-foreground">{peer.px != null ? `${fmt(peer.px, peer.px < 100 ? 1 : 0)}k` : '—'}</b>
+                      <div className="border-t border-border/60 pt-1.5 space-y-1 font-mono text-[10.5px]">
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>Vốn hóa:</span>
+                          <b className="text-foreground">
+                            {peer.cap != null && peer.cap > 0
+                              ? peer.cap >= 1000
+                                ? `${fmt(peer.cap / 1000, 1)}k tỷ`
+                                : `${fmt(peer.cap, 0)} tỷ`
+                              : '—'}
+                          </b>
                         </div>
-                        <div className="text-muted-foreground text-right">
-                          P/E: <b className="text-foreground">{peer.pe != null && peer.pe > 0 ? `${fmt(peer.pe, 1)}x` : '—'}</b>
-                        </div>
-                        <div className="text-muted-foreground">
-                          P/B: <b className="text-foreground">{peer.pb != null && peer.pb > 0 ? `${fmt(peer.pb, 1)}x` : '—'}</b>
-                        </div>
-                        <div className="text-muted-foreground text-right">
-                          ROE: <b className="text-foreground">{peer.roe != null ? `${fmt(peer.roe, 1)}%` : '—'}</b>
+                        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+                          <div className="text-muted-foreground">
+                            Giá: <b className="text-foreground">{peer.px != null ? `${fmt(peer.px, peer.px < 100 ? 1 : 0)}k` : '—'}</b>
+                          </div>
+                          <div className="text-muted-foreground text-right">
+                            P/E: <b className="text-foreground">{peer.pe != null && peer.pe > 0 ? `${fmt(peer.pe, 1)}x` : '—'}</b>
+                          </div>
+                          <div className="text-muted-foreground">
+                            P/B: <b className="text-foreground">{peer.pb != null && peer.pb > 0 ? `${fmt(peer.pb, 1)}x` : '—'}</b>
+                          </div>
+                          <div className="text-muted-foreground text-right">
+                            ROE: <b className="text-foreground">{peer.roe != null ? `${fmt(peer.roe, 1)}%` : '—'}</b>
+                          </div>
                         </div>
                       </div>
                     </StockLink>
@@ -1904,16 +1985,16 @@ export function StockDetailView({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="truncate text-base font-bold text-foreground">
-                      {coreCard?.companyName || company.name}
+                      {decodeHtmlEntities(coreCard?.companyName || company.name)}
                     </h3>
                     {coreCard?.mainMarketTag && (
                       <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                        {coreCard.mainMarketTag}
+                        {decodeHtmlEntities(coreCard.mainMarketTag)}
                       </span>
                     )}
                   </div>
                   <p className="truncate text-xs text-muted-foreground mt-0.5">
-                    {coreCard?.subtitle || company.sector || profile}
+                    {decodeHtmlEntities(coreCard?.subtitle || company.sector || profile)}
                   </p>
                 </div>
               </div>
@@ -2022,11 +2103,11 @@ export function StockDetailView({
                     Hồ sơ hoạt động doanh nghiệp
                   </div>
                   <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
-                    {coreCard?.snippet || profile || 'Chưa có mô tả chi tiết hoạt động doanh nghiệp.'}
+                    {profileSummaryText}
                   </p>
-                  {coreCard?.pills && coreCard.pills.length > 0 && (
+                  {profilePills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {coreCard.pills.map((pill, i) => (
+                      {profilePills.map((pill, i) => (
                         <span
                           key={i}
                           className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
@@ -2052,7 +2133,7 @@ export function StockDetailView({
                         className="rounded-xl border border-border bg-muted/20 p-3.5 shadow-2xs space-y-1.5"
                       >
                         <h4 className="text-xs font-bold text-foreground">
-                          {card.title}
+                          {decodeHtmlEntities(card.title)}
                         </h4>
                         <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
                           {card.items.slice(0, 3).map((item, itemIdx) => (
@@ -2089,17 +2170,17 @@ export function StockDetailView({
                     {coreCard.segments.map((seg, i) => (
                       <tr key={i} className="hover:bg-muted/25 transition-colors">
                         <td className="px-4 py-3.5 align-top">
-                          <div className="font-bold text-foreground text-[13px]">{seg.segment}</div>
+                          <div className="font-bold text-foreground text-[13px]">{decodeHtmlEntities(seg.segment)}</div>
                           <div className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                            {seg.description}
+                            {decodeHtmlEntities(seg.description)}
                           </div>
                         </td>
                         <td className="px-4 py-3.5 align-top text-[12px] leading-relaxed text-foreground/90 font-medium">
-                          {seg.role}
+                          {decodeHtmlEntities(seg.role)}
                         </td>
                         <td className="px-4 py-3.5 align-top">
                           <span className="inline-block rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary whitespace-nowrap">
-                            {seg.tag}
+                            {decodeHtmlEntities(seg.tag)}
                           </span>
                         </td>
                       </tr>
@@ -2110,117 +2191,24 @@ export function StockDetailView({
             </div>
           )}
 
-          {/* Ngành Nghề Kinh Doanh Đăng Ký (Mặc định thu gọn 8 ngành đầu để giữ trang gọn gàng) */}
-          {company.business_lines && company.business_lines.length > 0 && (
-            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3 fast-section">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Ngành nghề kinh doanh đăng ký ({company.business_lines.length} ngành nghề)
-                </div>
-                {company.business_lines.length > 8 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllBusinessLines((prev) => !prev)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-                  >
-                    {showAllBusinessLines ? (
-                      <>
-                        <span>Thu gọn</span>
-                        <ChevronUp className="size-3" />
-                      </>
-                    ) : (
-                      <>
-                        <span>Xem tất cả ({company.business_lines.length})</span>
-                        <ChevronDown className="size-3" />
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(showAllBusinessLines
-                  ? company.business_lines
-                  : company.business_lines.slice(0, 8)
-                ).map((line, i) => (
-                  <span
-                    key={i}
-                    className="rounded-md border border-border bg-secondary/40 px-2.5 py-1 text-[11px] text-foreground/80 font-medium"
-                  >
-                    • {line}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Nâng Cấp Hồ Sơ Doanh Nghiệp (Cơ Cấu Cổ Đông, Công Ty Con & Liên Kết) (GATED 50% VIEW) */}
-          <AuthGate
-            isLoggedIn={effectiveIsLoggedIn}
-            variant="blur"
-            blurHeight={260}
-            title="Mở khóa Cơ Cấu Cổ Đông & Mạng Lưới Công Ty Con"
-            subtitle="Đăng nhập tài khoản miễn phí để tra cứu đầy đủ cơ cấu cổ đông lớn, sở hữu nước ngoài/nhà nước và danh sách công ty con & liên kết."
-            features={[
-              'Toàn bộ danh sách cổ đông lớn & tỷ lệ sở hữu chi tiết',
-              'Tỷ lệ sở hữu Nước ngoài, Nhà nước & Cổ đông khác',
-              'Danh sách mạng lưới công ty con & liên kết trực thuộc',
-            ]}
-            ctaText="Đăng nhập để xem toàn bộ hồ sơ"
-          >
-            {effectiveProfileData ? (
+          {/* Nâng Cấp Hồ Sơ Doanh Nghiệp (Cơ Cấu Cổ Đông, Công Ty Con & Liên Kết) — chỉ hiển thị AuthGate khi thực sự có dữ liệu */}
+          {hasProfileEnhancementData && effectiveProfileData && (
+            <AuthGate
+              isLoggedIn={effectiveIsLoggedIn}
+              variant="blur"
+              blurHeight={260}
+              title="Mở khóa Cơ Cấu Cổ Đông & Mạng Lưới Công Ty Con"
+              subtitle="Đăng nhập tài khoản miễn phí để tra cứu đầy đủ cơ cấu cổ đông lớn, sở hữu nước ngoài/nhà nước và danh sách công ty con & liên kết."
+              features={[
+                'Toàn bộ danh sách cổ đông lớn & tỷ lệ sở hữu chi tiết',
+                'Tỷ lệ sở hữu Nước ngoài, Nhà nước & Cổ đông khác',
+                'Danh sách mạng lưới công ty con & liên kết trực thuộc',
+              ]}
+              ctaText="Đăng nhập để xem toàn bộ hồ sơ"
+            >
               <CompanyProfileEnhancement symbol={ticker} data={effectiveProfileData} />
-            ) : shareholderData.items.length > 0 ? (
-              <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4 fast-section">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                  Cơ Cấu Cổ Đông Lớn &amp; Sở Hữu
-                </h3>
-                <div className="space-y-3 pt-1">
-                  {shareholderData.items.map((sh, idx) => {
-                    const pct = sh.pct || 0
-                    const w = Math.round((pct / shareholderData.maxPct) * 100)
-                    return (
-                      <div
-                        key={idx}
-                        className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4"
-                      >
-                        <div className="w-full sm:w-64 truncate text-xs font-semibold text-foreground" title={sh.name}>
-                          {sh.name}
-                        </div>
-                        <div className="flex-1 rounded-full bg-secondary h-3 overflow-hidden">
-                          <div
-                            style={{ width: `${Math.min(100, Math.max(2, w))}%` }}
-                            className="h-full rounded-full bg-primary transition-all"
-                          />
-                        </div>
-                        <div className="font-mono text-xs font-bold text-primary sm:text-right sm:w-16">
-                          {fmt(pct, 2)}%
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                  {shareholderData.otherPct > 0 && (
-                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4 pt-1">
-                      <div className="w-full sm:w-64 truncate text-xs font-medium text-muted-foreground">
-                        Cổ đông khác (Trôi nổi tự do)
-                      </div>
-                      <div className="flex-1 rounded-full bg-secondary h-3 overflow-hidden">
-                        <div
-                          style={{
-                            width: `${Math.min(100, Math.max(2, Math.round((shareholderData.otherPct / shareholderData.maxPct) * 100)))}%`,
-                          }}
-                          className="h-full rounded-full bg-muted-foreground/50 transition-all"
-                        />
-                      </div>
-                      <div className="font-mono text-xs font-semibold text-muted-foreground sm:text-right sm:w-16">
-                        {fmt(shareholderData.otherPct, 2)}%
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : null}
-          </AuthGate>
+            </AuthGate>
+          )}
         </div>
       )}
 
@@ -2732,23 +2720,8 @@ export function StockDetailView({
       {/* ══════════════════════════════════════════════════════════ */}
       {mountedTabs.has('financials') && (
         <div className={cn("space-y-5 animate-in fade-in-50 duration-200", activeTab !== 'financials' && "hidden")}>
-          {/* A. Kế Hoạch Kinh Doanh & Tỷ Lệ Hoàn Thành (1 năm / 3 năm / 5 năm / 10 năm) - YÊU CẦU ĐĂNG NHẬP */}
-          <AuthGate
-            isLoggedIn={effectiveIsLoggedIn}
-            requiredTier="member"
-            variant="blur"
-            blurHeight={130}
-            title="Đăng nhập để xem Kế Hoạch Kinh Doanh ĐHĐCĐ 10 Năm"
-            subtitle="Đăng nhập tài khoản miễn phí để đối chiếu chi tiết chỉ tiêu ĐHĐCĐ giao và kết quả thực hiện thực tế qua các năm."
-            features={[
-              'So sánh doanh thu, LNST kế hoạch vs thực hiện 10 năm liên tục',
-              'Đánh giá mức độ trung thực và năng lực hoàn thành của Ban lãnh đạo',
-              'Cập nhật tiến độ hoàn thành theo từng quý trong năm',
-            ]}
-            ctaText="Đăng nhập để xem Kế hoạch kinh doanh"
-          >
-            <BusinessPlanComparison ticker={ticker} />
-          </AuthGate>
+          {/* A. Kế Hoạch Kinh Doanh & Tỷ Lệ Hoàn Thành (chỉ hiện AuthGate khi mã thực sự có dữ liệu kế hoạch) */}
+          <BusinessPlanComparison ticker={ticker} isLoggedIn={effectiveIsLoggedIn} />
 
           {/* B. Báo Cáo Tài Chính Chi Tiết 3 Bảng VAS (34 Quý / 16 Năm) */}
           <FinancialStatementsExplorer
@@ -2757,6 +2730,7 @@ export function StockDetailView({
             detailedSnapshot={detailedSnapshot}
             initialData={initialFinancialStatements}
             initialAnnualData={initialFinancialStatementsAnnual}
+            defaultAnnual={precomputedOverview?.defaultAnnual}
             bctcDataHopNhat={bctcDataHopNhat}
             bctcDataCongTyMe={bctcDataCongTyMe}
             onSelectTab={handleTabChange}

@@ -6,9 +6,7 @@ import {
   X,
   FileSpreadsheet,
   ArrowUpRight,
-  Building2,
   Calendar,
-  Layers,
   FileText,
   Maximize2,
   Minimize2,
@@ -24,6 +22,7 @@ interface FinancialNoteModalProps {
   ticker: string;
   rowName: string;
   periodLabel?: string;
+  reportPeriodLabel?: string;
   cellValueFormatted?: string;
   noteHopNhat?: BctcNoteItem | null;
   noteCongTyMe?: BctcNoteItem | null;
@@ -39,6 +38,7 @@ export function FinancialNoteModal({
   ticker,
   rowName,
   periodLabel,
+  reportPeriodLabel,
   cellValueFormatted,
   noteHopNhat,
   noteCongTyMe,
@@ -70,18 +70,18 @@ export function FinancialNoteModal({
     }
   }, [noteHopNhat, noteCongTyMe, hasHopNhat, hasCongTyMe, initialReportType, isOpen]);
 
-  // Phím tắt ESC để đóng modal
+  // Phím tắt ESC để đóng modal & khôi phục chính xác overflow trước đó của body
   useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
     };
   }, [isOpen, onClose]);
 
@@ -128,11 +128,16 @@ export function FinancialNoteModal({
                   {periodLabel && (
                     <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-md border border-border/60">
                       <Calendar className="size-3" />
-                      {periodLabel}
+                      Ô đang chọn: {periodLabel}
+                    </span>
+                  )}
+                  {reportPeriodLabel && (
+                    <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                      Thuyết minh: {reportPeriodLabel}
                     </span>
                   )}
                   {cellValueFormatted && cellValueFormatted !== "—" && (
-                    <span className="text-[11px] sm:text-[12px] font-mono font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-500/20">
+                    <span className="text-[11px] sm:text-[12px] font-mono font-bold text-sky-600 dark:text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-500/20">
                       Giá trị: {cellValueFormatted}
                     </span>
                   )}
@@ -241,12 +246,13 @@ export function FinancialNoteModal({
         </div>
 
         {/* ── FOOTER ── */}
-        <div className="flex items-center justify-between gap-3 p-2.5 sm:px-4 sm:py-2.5 border-t border-border bg-muted/30 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:px-4 sm:py-2.5 border-t border-border bg-muted/30 shrink-0">
           <div className="text-[11px] sm:text-xs text-muted-foreground">
             Dữ liệu trích xuất từ Báo cáo tài chính chính thức có kiểm toán/soát xét
+            {reportPeriodLabel ? ` (${reportPeriodLabel})` : ""}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onNavigateToFullReport && (
               <button
                 type="button"

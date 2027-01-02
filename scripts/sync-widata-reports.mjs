@@ -20,7 +20,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { DatabaseSync } from 'node:sqlite';
-import { normalizeSource, normalizeSector } from './export-report-snapshots.mjs';
+import { normalizeSource, normalizeSector, sanitizeReportUrl } from './export-report-snapshots.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -192,7 +192,12 @@ async function syncCompanyReports(db, maxPages = 3) {
         const source = normalizeSource(item.nguon || 'WiData');
         const recommendation = item.khuyennghi && item.khuyennghi !== 'KHÁC' ? item.khuyennghi : null;
         const targetPrice = item.giamuctieu_dieuchinh || item.giamuctieu || null;
-        const downloadUrl = item.url || '';
+        const downloadUrl = sanitizeReportUrl(item.url);
+        // Bỏ qua bài bị WiData che link ("locked") hoặc không có PDF — khi WiData mở khóa sau vài ngày sẽ tự động nạp đầy đủ
+        if (!downloadUrl) {
+          skippedCount++;
+          continue;
+        }
 
         // Tóm tắt bổ sung
         let descParts = [];
@@ -290,7 +295,11 @@ async function syncIndustryReports(indDb, maxPages = 3) {
         const title = (item.tenbaocao || '').trim();
         const slug = `${toSlug(sectorName)}-${toSlug(title)}-${customId}`;
         const source = normalizeSource(item.nguon || 'WiData');
-        const downloadUrl = item.url || '';
+        const downloadUrl = sanitizeReportUrl(item.url);
+        if (!downloadUrl) {
+          skippedCount++;
+          continue;
+        }
         const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
 
         const result = insertStmt.run(
@@ -397,13 +406,15 @@ async function syncOtherReports(categoryKey, filename, label) {
     let added = 0;
 
     for (const item of list) {
+      const cleanUrl = sanitizeReportUrl(item.url);
+      if (!cleanUrl) continue;
       if (!existingIds.has(item.id)) {
         existing.unshift({
           id: item.id,
           title: item.tenbaocao,
           source: normalizeSource(item.nguon),
           date: item.ngay_congbo,
-          url: item.url,
+          url: cleanUrl,
           category: label,
           created_at: new Date().toISOString(),
         });

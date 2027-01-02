@@ -20,6 +20,7 @@ import {
   Eye,
   Clock,
   ArrowUpDown,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/use-auth";
@@ -27,7 +28,12 @@ import { VipUpgradeModal } from "@/components/auth/VipUpgradeModal";
 import { getUserWatchlist } from "@/lib/watchlist-service";
 import { getGuestWatchlist } from "@/lib/guest-watchlist";
 import { ReportPagination, isRecentReportDate } from "@/components/reports/ReportPagination";
-import { ReportPdfPreviewModal, type PreviewReportTarget } from "@/components/reports/ReportPdfPreviewModal";
+import {
+  ReportPdfPreviewModal,
+  isDirectPdfReportUrl,
+  isSafeExternalReportUrl,
+  type PreviewReportTarget,
+} from "@/components/reports/ReportPdfPreviewModal";
 
 const SAVED_REPORTS_STORAGE_KEY = "dldtt_saved_company_reports_v1";
 
@@ -981,6 +987,8 @@ export function CompanyReportsTab({
                   const upsidePct = item.upsidePct ?? calcUpsidePct(item.targetPrice, rowCurrentPrice);
                   const isNew = isRecentReportDate(item.date);
                   const isSaved = Boolean(savedReportsMap[item.id]);
+                  const hasValidUrl = isSafeExternalReportUrl(item.downloadUrl);
+                  const isDirectPdf = isDirectPdfReportUrl(item.downloadUrl);
 
                   return (
                     <tr key={item.id} className="group transition-colors hover:bg-muted/30">
@@ -1015,7 +1023,7 @@ export function CompanyReportsTab({
                                   <span>{maskVipTitleScore(item.title)}</span>
                                 </span>
                               </button>
-                            ) : item.downloadUrl ? (
+                            ) : hasValidUrl ? (
                               <a
                                 href={item.downloadUrl}
                                 target="_blank"
@@ -1144,33 +1152,35 @@ export function CompanyReportsTab({
                               <Crown className="size-3 text-amber-300" />
                               <span>Mở khóa VIP</span>
                             </button>
-                          ) : item.downloadUrl ? (
+                          ) : hasValidUrl ? (
                             <>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setPreviewReport({
-                                    title: item.title,
-                                    url: item.downloadUrl,
-                                    source: item.source,
-                                    date: item.displayDate || item.date,
-                                    symbol: item.symbol,
-                                  })
-                                }
-                                className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
-                                title="Xem nhanh PDF tại chỗ"
-                              >
-                                <Eye className="size-3.5" />
-                              </button>
+                              {isDirectPdf && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewReport({
+                                      title: item.title,
+                                      url: item.downloadUrl,
+                                      source: item.source,
+                                      date: item.displayDate || item.date,
+                                      symbol: item.symbol,
+                                    })
+                                  }
+                                  className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                                  title="Xem nhanh PDF tại chỗ"
+                                >
+                                  <Eye className="size-3.5" />
+                                </button>
+                              )}
                               <a
                                 href={item.downloadUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30"
-                                title="Tải / Mở PDF trong tab mới"
+                                title={isDirectPdf ? "Tải / Mở PDF trong tab mới" : "Mở bài phân tích trên trang nguồn CTCK"}
                               >
-                                <Download className="size-3" />
-                                <span>PDF</span>
+                                {isDirectPdf ? <Download className="size-3" /> : <ExternalLink className="size-3" />}
+                                <span>{isDirectPdf ? "PDF" : "Đọc bài"}</span>
                               </a>
                             </>
                           ) : (
@@ -1204,6 +1214,8 @@ export function CompanyReportsTab({
             const upsidePct = item.upsidePct ?? calcUpsidePct(item.targetPrice, rowCurrentPrice);
             const isNew = isRecentReportDate(item.date);
             const isSaved = Boolean(savedReportsMap[item.id]);
+            const hasValidUrl = isSafeExternalReportUrl(item.downloadUrl);
+            const isDirectPdf = isDirectPdfReportUrl(item.downloadUrl);
 
             return (
               <div
@@ -1326,32 +1338,43 @@ export function CompanyReportsTab({
                     >
                       <Crown className="size-3.5" /> Mở Khóa Đọc Báo Cáo (VIP)
                     </button>
-                  ) : item.downloadUrl ? (
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPreviewReport({
-                            title: item.title,
-                            url: item.downloadUrl,
-                            source: item.source,
-                            date: item.displayDate || item.date,
-                            symbol: item.symbol,
-                          })
-                        }
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
-                      >
-                        <Eye className="size-3.5" /> Xem nhanh
-                      </button>
+                  ) : hasValidUrl ? (
+                    isDirectPdf ? (
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewReport({
+                              title: item.title,
+                              url: item.downloadUrl,
+                              source: item.source,
+                              date: item.displayDate || item.date,
+                              symbol: item.symbol,
+                            })
+                          }
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 cursor-pointer"
+                        >
+                          <Eye className="size-3.5" /> Xem nhanh
+                        </button>
+                        <a
+                          href={item.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
+                        >
+                          <Download className="size-3.5" /> Tải PDF
+                        </a>
+                      </div>
+                    ) : (
                       <a
                         href={item.downloadUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
+                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-400 transition-all hover:bg-emerald-500/20"
                       >
-                        <Download className="size-3.5" /> Tải PDF
+                        <ExternalLink className="size-3.5" /> Đọc bài phân tích gốc
                       </a>
-                    </div>
+                    )
                   ) : (
                     <div className="mt-3 rounded-xl border border-border/50 bg-muted/20 py-1.5 text-center text-[11px] text-muted-foreground/70">
                       Chưa có file PDF công khai

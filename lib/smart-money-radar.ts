@@ -152,6 +152,17 @@ function getFundIndex() {
       })
     }
 
+    // Xếp hạng toàn bộ cổ phiếu theo số quỹ nắm giữ (ưu tiên rankMap từ snapshot nếu có, bổ sung đầy đủ #11..#N)
+    const rankedAll = Array.from(bySymbol.entries()).sort((a, b) => {
+      if (b[1].fundCount !== a[1].fundCount) return b[1].fundCount - a[1].fundCount
+      return b[1].avgWeightPct - a[1].avgWeightPct
+    })
+    rankedAll.forEach(([_sym, entry], idx) => {
+      if (entry.marketRank == null) {
+        entry.marketRank = idx + 1
+      }
+    })
+
     cachedFundIndex = {
       sourceRef: raw,
       totalFunds: raw?.fundsCount || activeFunds || funds.length,
@@ -263,16 +274,18 @@ function buildBrokerRevisionPillar(
     target_price: number | null
   }> = []
 
+  const cutoff365Ymd = new Date(nowMs - 365 * 86400 * 1000).toISOString().slice(0, 10)
   try {
     rows = db
       .prepare(
         `SELECT source, date, title, recommendation, target_price
          FROM company_reports
          WHERE symbol = ? AND target_price IS NOT NULL AND target_price > 0
+           AND date >= ?
          ORDER BY date DESC
-         LIMIT 60`
+         LIMIT 150`
       )
-      .all(ticker) as any[]
+      .all(ticker, cutoff365Ymd) as any[]
   } catch {
     return empty
   }
@@ -283,7 +296,7 @@ function buildBrokerRevisionPillar(
       const title = String(r.title || '')
       if (/phân tích kỹ thuật|ptkt|tín hiệu kỹ thuật|technical/i.test(title)) return false
       const ms = parseFlexibleDateToMs(r.date)
-      return ms != null
+      return ms != null && ms <= nowMs + 7 * 86400 * 1000
     })
     .map((r) => {
       const rawTp = Number(r.target_price)
@@ -301,7 +314,7 @@ function buildBrokerRevisionPillar(
   const d90 = 90 * 86400 * 1000
   const d365 = 365 * 86400 * 1000
 
-  const reports90d = fundamentalReports.filter((r) => nowMs - r.ms <= d90)
+  const reports90d = fundamentalReports.filter((r) => nowMs - r.ms >= -7 * 86400 * 1000 && nowMs - r.ms <= d90)
   const reportsPrevWindow = fundamentalReports.filter(
     (r) => nowMs - r.ms > d90 && nowMs - r.ms <= d365
   )
@@ -467,14 +480,16 @@ function buildFundsPillar(ticker: string): SmartMoneyPillarFunds {
   const idx = getFundIndex()
   const entry = idx?.bySymbol.get(ticker)
 
+  const totalTracked = idx?.totalFunds || 73
+
   if (!idx || !entry || entry.fundCount === 0) {
     return {
       tone: 'none',
       shortPill: 'Quỹ mở: Chưa có Top Hold',
-      headline: 'Chưa nằm trong danh mục Top Holdings của 73 quỹ mở.',
+      headline: `Chưa nằm trong danh mục Top Holdings của ${totalTracked} quỹ mở.`,
       detail: 'Các quỹ mở chủ yếu công bố Top 10 khoản đầu tư lớn nhất theo báo cáo tháng.',
       fundCount: 0,
-      totalFundsTracked: idx?.totalFunds || 73,
+      totalFundsTracked: totalTracked,
       avgWeightPct: null,
       maxWeightPct: null,
       marketRank: null,
@@ -516,7 +531,17 @@ function buildFundsPillar(ticker: string): SmartMoneyPillarFunds {
 // TRỤ 3: GIAO DỊCH NỘI BỘ & CỔ ĐÔNG LỚN (90 NGÀY)
 // ════════════════════════════════════════════════════════════════
 
+const NON_OPEN_MARKET_DISCLOSURE_RE =
+  /\besop\b|cổ phiếu thưởng|cổ phiếu quỹ|chào bán.{0,25}riêng lẻ|phát hành.{0,25}người lao động/i
+
 function parseSharesFromDisclosureTitle(title: string): number {
+  const scaledMatch = title.match(/(\d+(?:[.,]\d+)?)\s*(triệu|nghìn|ngàn)\s*(?:cp|cổ phiếu)/i)
+  if (scaledMatch) {
+    const num = parseFloat(scaledMatch[1].replace(',', '.'))
+    const unit = scaledMatch[2].toLowerCase()
+    const mult = unit === 'triệu' ? 1_000_000 : 1_000
+    return Number.isFinite(num) ? Math.round(num * mult) : 0
+  }
   const m = title.match(/([\d.,]+)\s*(?:cp|cổ phiếu)/i)
   if (!m) return 0
   const digits = m[1].replace(/[.,]/g, '')
@@ -524,9 +549,41 @@ function parseSharesFromDisclosureTitle(title: string): number {
   return Number.isFinite(val) ? val : 0
 }
 
+function normalizeActorKey(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/\b(ong|ba|ctcp|tnhh|cong ty|co phan|to chuc|nguoi|lien quan|den|cua)\b/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function actorsMatch(a: string, b: string): boolean {
+  const ka = normalizeActorKey(a)
+  const kb = normalizeActorKey(b)
+  if (!ka || !kb) return false
+  if (ka === kb) return true
+  if (ka.length >= 5 && kb.length >= 5 && (ka.includes(kb) || kb.includes(ka))) return true
+  const tokA = new Set(ka.split(' ').filter((t) => t.length >= 2))
+  const tokB = kb.split(' ').filter((t) => t.length >= 2)
+  if (tokA.size === 0 || tokB.length === 0) return false
+  let overlap = 0
+  for (const t of tokB) {
+    if (tokA.has(t)) overlap++
+  }
+  const minTokens = Math.min(tokA.size, tokB.length)
+  return overlap >= Math.max(2, Math.ceil(minTokens * 0.6))
+}
+
 function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarInsiders {
   const d90 = 90 * 86400 * 1000
+  const d30 = 30 * 86400 * 1000
+  const d45 = 45 * 86400 * 1000
   const items: Array<InsiderHighlightItem & { ms: number }> = []
+  const executedEvents: Array<{ actor: string; action: 'BUY' | 'SELL'; ms: number; shares: number }> = []
   const seenKeys = new Set<string>()
 
   // 1. Đọc từ data/shareholder_cache/{SYMBOL}.json (cache RAM theo mtimeMs)
@@ -537,7 +594,6 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
   const raw = cachePath ? readLiveJsonFile<any>(cachePath, null, 60_000) : null
   if (raw) {
     try {
-
       // Schema A: insiderTrades
       if (Array.isArray(raw?.insiderTrades)) {
         for (const it of raw.insiderTrades) {
@@ -549,10 +605,19 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
           if (!action) continue
           const traded = Number(it.volumeTraded) || 0
           const registered = Number(it.volumeRegistered) || 0
+          const isRegistration = traded <= 0
+          const actor = String(it.traderName || 'Người nội bộ').trim()
+
+          // Nếu đăng ký đã quá hạn > 30 ngày nhưng chưa khớp CP nào -> bỏ qua để không thổi phồng netShares
+          if (isRegistration && nowMs - ms > d30) continue
+
           const shares = traded > 0 ? traded : registered
           if (shares <= 0) continue
 
-          const actor = String(it.traderName || 'Người nội bộ').trim()
+          if (!isRegistration) {
+            executedEvents.push({ actor, action, ms, shares })
+          }
+
           const posParts = [it.traderPosition, it.leaderName ? `liên quan ${it.leaderPosition || ''} ${it.leaderName}`.trim() : '']
             .filter(Boolean)
             .join(' · ')
@@ -566,7 +631,7 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
             actor,
             position: posParts || 'Người nội bộ / CĐL',
             action,
-            isRegistration: traded <= 0,
+            isRegistration,
             shares,
           })
         }
@@ -603,6 +668,11 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
           if (!action || shares <= 0) continue
 
           const actor = String(it.transaction_name || 'Người nội bộ').trim()
+          if (isRegistration && nowMs - ms > d30) continue
+          if (!isRegistration) {
+            executedEvents.push({ actor, action, ms, shares })
+          }
+
           const dedupKey = `${msToVnDate(ms)}|${action}|${shares}|${actor.slice(0, 12).toLowerCase()}`
           if (seenKeys.has(dedupKey)) continue
           seenKeys.add(dedupKey)
@@ -624,6 +694,7 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
   // 2. Bổ sung công bố mới nhất trong 90 ngày từ corporate_disclosures.db (bắt ngay giao dịch vừa đăng ký!)
   const discDbPath = path.join(process.cwd(), 'data', 'corporate_disclosures.db')
   const discDb = getReadOnlyDb(discDbPath)
+  const pendingDiscRegs: Array<InsiderHighlightItem & { ms: number }> = []
   if (discDb) {
     try {
       const cutoffDate = new Date(nowMs - d90).toISOString().slice(0, 10)
@@ -632,47 +703,102 @@ function buildInsidersPillar(ticker: string, nowMs: number): SmartMoneyPillarIns
           `SELECT published_at, title
            FROM disclosures
            WHERE symbol = ? AND published_at >= ?
-             AND (title LIKE '%đăng ký mua%' OR title LIKE '%đăng ký bán%' OR title LIKE '%đã mua%' OR title LIKE '%đã bán%')
+             AND (title LIKE '%đăng ký mua%' OR title LIKE '%đăng ký bán%' OR title LIKE '%đã mua%' OR title LIKE '%đã bán%' OR title LIKE '%không mua%' OR title LIKE '%không bán%')
            ORDER BY published_at DESC
-           LIMIT 20`
+           LIMIT 40`
         )
         .all(ticker, cutoffDate) as Array<{ published_at: string; title: string }>
 
       for (const r of rows) {
         const title = String(r.title || '')
-        // Bỏ qua thông báo ESOP / mua cổ phiếu quỹ nhỏ lẻ không phải mua bán nội bộ trực tiếp nếu không có số CP
-        const shares = parseSharesFromDisclosureTitle(title)
-        if (shares <= 0) continue
-        const isBuy = /đăng ký mua|đã mua/i.test(title)
-        const isSell = /đăng ký bán|đã bán/i.test(title)
-        if (!isBuy && !isSell) continue
-        const action: 'BUY' | 'SELL' = isBuy && !isSell ? 'BUY' : 'SELL'
-        const ms = parseFlexibleDateToMs(r.published_at)
-        if (ms == null) continue
+        if (NON_OPEN_MARKET_DISCLOSURE_RE.test(title)) continue
 
-        // Tránh trùng nếu shareholder_cache đã ghi nhận cùng ngày + cùng khối lượng
-        const sameExists = items.some(
-          (ex) => ex.action === action && ex.shares === shares && Math.abs(ex.ms - ms) <= 7 * 86400 * 1000
-        )
-        if (sameExists) continue
+        const isBuy = /đăng ký mua|đã mua|không mua/i.test(title)
+        const isSell = /đăng ký bán|đã bán|không bán/i.test(title)
+        if (!isBuy && !isSell) continue
+        // Bỏ qua tiêu đề mơ hồ chứa cả mua và bán cùng lúc
+        if (isBuy && isSell) continue
+        const action: 'BUY' | 'SELL' = isBuy ? 'BUY' : 'SELL'
+
+        const ms = parseFlexibleDateToMs(r.published_at)
+        if (ms == null || ms > nowMs + 7 * 86400 * 1000) continue
+
+        const isRegistration = /đăng ký/i.test(title) && !/đã mua|đã bán|kết quả|không mua|không bán/i.test(title)
+        const shares = parseSharesFromDisclosureTitle(title)
 
         // Tách tên người giao dịch gọn từ tiêu đề "SYM: Tên - Chức vụ - đăng ký mua..."
         const cleanTitle = title.replace(new RegExp(`^${ticker}\\s*:\\s*`, 'i'), '').trim()
-        const actorMatch = cleanTitle.split(/đăng ký mua|đăng ký bán|đã mua|đã bán/i)[0]?.trim()
+        const actorMatch = cleanTitle
+          .split(/đăng ký mua|đăng ký bán|đã mua|đã bán|không mua|không bán|báo cáo kết quả/i)[0]
+          ?.trim()
         const actor = actorMatch && actorMatch.length <= 70 ? actorMatch.replace(/[-–—\s]+$/, '') : 'Nội bộ / CĐL'
 
-        items.push({
-          ms,
-          date: msToVnDate(ms),
-          actor,
-          position: 'Công bố Sở GDCK',
-          action,
-          isRegistration: /đăng ký/i.test(title),
-          shares,
-        })
+        if (!isRegistration) {
+          // Ghi nhận mọi kết quả thực hiện (kể cả 0 CP / mua bán bất thành) để tự động hủy bản đăng ký trước đó
+          executedEvents.push({ actor, action, ms, shares })
+          if (shares <= 0) continue
+
+          const sameExists = items.some(
+            (ex) =>
+              !ex.isRegistration &&
+              ex.action === action &&
+              (ex.shares === shares || actorsMatch(ex.actor, actor)) &&
+              Math.abs(ex.ms - ms) <= 7 * 86400 * 1000
+          )
+          if (sameExists) continue
+
+          items.push({
+            ms,
+            date: msToVnDate(ms),
+            actor,
+            position: 'Công bố Sở GDCK',
+            action,
+            isRegistration: false,
+            shares,
+          })
+        } else {
+          if (shares <= 0) continue
+          if (nowMs - ms > d30) continue
+          pendingDiscRegs.push({
+            ms,
+            date: msToVnDate(ms),
+            actor,
+            position: 'Công bố Sở GDCK',
+            action,
+            isRegistration: true,
+            shares,
+          })
+        }
       }
     } catch {}
   }
+
+  // Hợp nhất đăng ký từ disclosures nếu chưa có bản trùng trong shareholder_cache
+  for (const reg of pendingDiscRegs) {
+    const dup = items.some(
+      (ex) =>
+        ex.action === reg.action &&
+        (ex.shares === reg.shares || actorsMatch(ex.actor, reg.actor)) &&
+        Math.abs(ex.ms - reg.ms) <= 7 * 86400 * 1000
+    )
+    if (!dup) items.push(reg)
+  }
+
+  // Khử trùng lặp đăng ký đã có kết quả thực hiện sau đó trong vòng 45 ngày (kể cả khớp 1 phần hoặc 0 CP)
+  const dedupedItems = items.filter((it) => {
+    if (!it.isRegistration) return true
+    const superseded = executedEvents.some(
+      (ev) =>
+        ev.action === it.action &&
+        ev.ms >= it.ms - 7 * 86400 * 1000 &&
+        ev.ms <= it.ms + d45 &&
+        actorsMatch(ev.actor, it.actor)
+    )
+    return !superseded
+  })
+
+  items.length = 0
+  items.push(...dedupedItems)
 
   if (items.length === 0) {
     return {

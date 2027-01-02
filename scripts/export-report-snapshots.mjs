@@ -50,6 +50,27 @@ export function normalizeSector(raw) {
   return CANONICAL_SECTOR_MAP[trimmed.toLowerCase()] || trimmed;
 }
 
+/**
+ * Chuẩn hóa & kiểm duyệt URL báo cáo:
+ * - Loại bỏ chuỗi "locked" (WiData che link với tài khoản khách), URL rỗng hoặc đường dẫn tương đối (tránh lỗi 404 /locked).
+ * - Tự động chuyển link Vietcap `/api/cms-api/uploads/file/...` (bị SPA chặn tải trực tiếp) sang trang bài phân tích gốc `trung-tam-phan-tich/<slug>`.
+ */
+export function sanitizeReportUrl(rawUrl, slug = "") {
+  const s = String(rawUrl || "").trim();
+  if (!s) return "";
+  if (s.toLowerCase() === "locked" || /\/locked(\b|$)/i.test(s)) return "";
+  if (!/^https?:\/\//i.test(s)) return "";
+
+  if (/vietcap\.com\.vn\/api\/cms-api\/uploads\//i.test(s)) {
+    const cleanSlug = String(slug || "").trim().replace(/^\/+/, "").replace(/^trung-tam-phan-tich\//i, "");
+    if (cleanSlug) {
+      return `https://www.vietcap.com.vn/trung-tam-phan-tich/${cleanSlug}`;
+    }
+    return "";
+  }
+  return s;
+}
+
 function getReportIdPrefix(id) {
   const m = String(id || "").match(/^([a-z]+)_/i);
   return m ? m[1].toLowerCase() : "num";
@@ -79,6 +100,7 @@ export function deduplicateCompanyReportRows(items) {
   const normalized = items.map((item) => ({
     ...item,
     source: normalizeSource(item.source),
+    downloadUrl: sanitizeReportUrl(item.downloadUrl ?? item.download_url, item.slug),
   }));
 
   const sorted = [...normalized].sort((a, b) => {
@@ -270,8 +292,11 @@ export function cleanupReportDatabases() {
         .all();
 
       const deduped = deduplicateCompanyReportRows(rawRows);
-      const keptIds = new Set(deduped.map((r) => String(r.id)));
-      const removedCount = rawRows.length - deduped.length;
+      // Loại bỏ các dòng có link bị khóa ("locked") hoặc không có URL hợp lệ để khách không bấm vào bài không đọc được
+      const readable = deduped.filter((r) => Boolean(sanitizeReportUrl(r.downloadUrl, r.slug)));
+      const keptIds = new Set(readable.map((r) => String(r.id)));
+      const removedCount = rawRows.length - readable.length;
+      const unreadableCount = deduped.length - readable.length;
 
       const updateStmt = compDb.prepare(`
         UPDATE company_reports
@@ -282,14 +307,14 @@ export function cleanupReportDatabases() {
       const deleteStmt = compDb.prepare("DELETE FROM company_reports WHERE id = ?");
 
       compDb.exec("BEGIN");
-      for (const r of deduped) {
+      for (const r of readable) {
         updateStmt.run(
           r.title,
           r.source,
           r.recommendation ?? null,
           r.targetPrice ?? null,
           r.description || "",
-          r.downloadUrl || "",
+          sanitizeReportUrl(r.downloadUrl, r.slug),
           Number(r.pageCount) || 0,
           r.thumbnailUrl || "",
           String(r.id)
@@ -302,7 +327,7 @@ export function cleanupReportDatabases() {
       }
       compDb.exec("COMMIT");
       console.log(
-        `🧹 [Cleanup] company_reports.db: chuẩn hóa CTCK & khử ${removedCount} bản ghi trùng (còn ${deduped.length} bài sạch).`
+        `🧹 [Cleanup] company_reports.db: chuẩn hóa CTCK/URL, khử ${removedCount} dòng (trùng + ${unreadableCount} bài locked/trống link), còn ${readable.length} bài đọc được 100%.`
       );
     } finally {
       compDb.close();
@@ -364,47 +389,72 @@ export function cleanupReportDatabases() {
         );
       }
 
-      // 2. Chuẩn hóa sector_name & source + khử trùng theo (title, source, date)
+      // 2. Chuẩn hóa sector_name, source & URL + xóa bài locked/trống link + khử trùng
       const indRows = indDb
-        .prepare("SELECT id, title, source, date, sector_name, download_url FROM industry_reports ORDER BY date DESC, id DESC")
+        .prepare("SELECT id, slug, title, source, date, sector_name, download_url FROM industry_reports ORDER BY date DESC, id DESC")
         .all();
 
       const updateInd = indDb.prepare(
-        "UPDATE industry_reports SET source = ?, sector_name = ? WHERE id = ?"
+        "UPDATE industry_reports SET source = ?, sector_name = ?, download_url = ? WHERE id = ?"
       );
       const deleteInd = indDb.prepare("DELETE FROM industry_reports WHERE id = ?");
 
       const seenInd = new Map();
       let indRemoved = 0;
+      let indUnreadable = 0;
 
       indDb.exec("BEGIN");
       for (const r of indRows) {
+        const cleanUrl = sanitizeReportUrl(r.download_url, r.slug);
+        if (!cleanUrl) {
+          deleteInd.run(r.id);
+          indRemoved++;
+          indUnreadable++;
+          continue;
+        }
         const normSrc = normalizeSource(r.source);
         const normSec = normalizeSector(r.sector_name);
         const dedupKey = `${String(r.title || "").trim().toLowerCase()}|${normSrc.toUpperCase()}|${String(r.date || "").slice(0, 10)}`;
 
         if (seenInd.has(dedupKey)) {
-          const prev = seenInd.get(dedupKey);
-          // Nếu dòng cũ chưa có download_url mà dòng mới có thì giữ dòng mới
-          if (!prev.download_url && r.download_url) {
-            deleteInd.run(prev.id);
-            updateInd.run(normSrc, normSec, r.id);
-            seenInd.set(dedupKey, { id: r.id, download_url: r.download_url });
-          } else {
-            deleteInd.run(r.id);
-          }
+          deleteInd.run(r.id);
           indRemoved++;
         } else {
-          updateInd.run(normSrc, normSec, r.id);
-          seenInd.set(dedupKey, { id: r.id, download_url: r.download_url });
+          updateInd.run(normSrc, normSec, cleanUrl, r.id);
+          seenInd.set(dedupKey, { id: r.id, download_url: cleanUrl });
         }
       }
       indDb.exec("COMMIT");
       console.log(
-        `🧹 [Cleanup] industry_reports.db: chuẩn hóa ngành/CTCK & khử ${indRemoved} bản ghi trùng (còn ${indRows.length - indRemoved} bài).`
+        `🧹 [Cleanup] industry_reports.db: chuẩn hóa ngành/URL, loại ${indRemoved} dòng (${indUnreadable} bài locked/trống link), còn ${indRows.length - indRemoved} bài đọc được 100%.`
       );
     } finally {
       indDb.close();
+    }
+  }
+
+  // 3. Dọn sạch các bài locked / trống URL trong 4 file JSON Vĩ mô, Chiến lược, Trái phiếu & Tin IR
+  for (const fname of ["macro_reports.json", "strategy_reports.json", "bond_reports.json", "ir_news.json"]) {
+    const fp = path.join(ARCHIVE_REPORTS_DIR, fname);
+    if (!fs.existsSync(fp)) continue;
+    try {
+      const arr = JSON.parse(fs.readFileSync(fp, "utf8"));
+      if (!Array.isArray(arr)) continue;
+      const cleaned = arr
+        .map((r) => ({
+          ...r,
+          source: normalizeSource(r.source),
+          url: sanitizeReportUrl(r.url, r.slug),
+        }))
+        .filter((r) => Boolean(r.url));
+      if (cleaned.length !== arr.length) {
+        fs.writeFileSync(fp, JSON.stringify(cleaned, null, 2), "utf8");
+        console.log(
+          `🧹 [Cleanup] ${fname}: đã loại ${arr.length - cleaned.length} bài locked/lỗi link (còn ${cleaned.length} bài sạch).`
+        );
+      }
+    } catch (err) {
+      console.warn(`⚠️ [Cleanup] Không thể dọn ${fname}:`, err.message);
     }
   }
 }

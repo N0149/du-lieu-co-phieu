@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, Fragment } from "react";
+import { useState, useMemo, useEffect, useRef, useDeferredValue, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import {
@@ -55,6 +55,7 @@ interface FinancialStatementsExplorerProps {
   financials?: StockFinancialYear[];
   initialData?: RawFinancialStatementData | null;
   initialAnnualData?: RawFinancialStatementData | null;
+  defaultAnnual?: boolean;
   detailedSnapshot?: any;
   bctcDataHopNhat?: BctcReportData | null;
   bctcDataCongTyMe?: BctcReportData | null;
@@ -71,14 +72,26 @@ interface FinancialStatementsExplorerProps {
 
 function formatPeriodLabel(isoDate: string, mode: "quarter" | "annual"): string {
   if (!isoDate) return "";
-  const parts = isoDate.split("-");
-  if (parts.length < 2) return isoDate;
+  const trimmed = isoDate.trim();
+  // Hỗ trợ cả định dạng "Q1 2025", "2025-Q1", "Q1/2025" trước khi tách YYYY-MM-DD
+  const qFirst = trimmed.match(/^Q([1-4])[\s/-]+(\d{4})$/i);
+  if (qFirst) {
+    return mode === "annual" ? qFirst[2] : `Q${qFirst[1]} ${qFirst[2]}`;
+  }
+  const yFirstQ = trimmed.match(/^(\d{4})[\s/-]+Q([1-4])$/i);
+  if (yFirstQ) {
+    return mode === "annual" ? yFirstQ[1] : `Q${yFirstQ[2]} ${yFirstQ[1]}`;
+  }
+  const parts = trimmed.split("-");
+  if (parts.length < 2) return trimmed;
   const year = parts[0];
   const month = parseInt(parts[1], 10);
 
   if (mode === "annual") {
     return `${year}`;
   }
+
+  if (Number.isNaN(month)) return trimmed;
 
   let q = "Q1";
   if (month >= 1 && month <= 3) q = "Q1";
@@ -92,9 +105,10 @@ function formatPeriodLabel(isoDate: string, mode: "quarter" | "annual"): string 
 function fmtValue(val: number | null | undefined, unitDivider = 1_000_000_000): string {
   if (val == null || isNaN(Number(val))) return "—";
   const num = Number(val) / unitDivider;
-  if (num === 0) return "0";
-  const abs = Math.abs(num);
   const maxDec = unitDivider >= 1_000_000_000 ? 1 : 0;
+  // Chống lỗi hiển thị "-0" khi giá trị âm rất nhỏ sau khi chia đơn vị
+  if (Math.abs(num) < (maxDec > 0 ? 0.05 : 0.5)) return "0";
+  const abs = Math.abs(num);
   const hasDec = maxDec > 0 && Math.round(abs * 10) % 10 !== 0;
   return num.toLocaleString("vi-VN", {
     minimumFractionDigits: hasDec ? 1 : 0,
@@ -117,11 +131,16 @@ function calcGrowth(curr: number | null | undefined, prev: number | null | undef
 
 function formatGrowthDisplay(
   curr: number | null | undefined,
-  prev: number | null | undefined
+  prev: number | null | undefined,
+  isIncomeTab = true
 ): { text: string; tone: "pos" | "neg" | "neutral" } | null {
   if (curr == null || prev == null || prev === 0) return null;
-  if (prev < 0 && curr > 0) return { text: "Lỗ → Lãi", tone: "pos" };
-  if (prev > 0 && curr < 0) return { text: "Lãi → Lỗ", tone: "neg" };
+  if (prev < 0 && curr > 0) {
+    return { text: isIncomeTab ? "Lỗ → Lãi" : "Âm → Dương", tone: "pos" };
+  }
+  if (prev > 0 && curr < 0) {
+    return { text: isIncomeTab ? "Lãi → Lỗ" : "Dương → Âm", tone: "neg" };
+  }
   const pct = ((curr - prev) / Math.abs(prev)) * 100;
   if (!Number.isFinite(pct)) return null;
   if (pct >= 1000) return { text: ">+999%", tone: "pos" };
@@ -223,16 +242,29 @@ function buildStatementTree(rows: any[][], tab: FinancialTab): StatementTreeNode
       const isUnderscored = rawName.startsWith("_");
       const cleanName = rawName.replace(/^_+/, "").trim();
       const upperName = cleanName.toUpperCase();
+      const lowerName = cleanName.toLowerCase();
 
       let level = 2;
       let parentId: number | null = null;
 
-      // Level 0
-      if (!isUnderscored && (CDKT_L0.has(upperName) || (upperName === cleanName && cleanName.length > 5 && !cleanName.includes("TSCĐ")))) {
+      const isGrandTotal =
+        upperName === "TỔNG CỘNG TÀI SẢN" ||
+        upperName === "TỔNG TÀI SẢN" ||
+        upperName === "TỔNG CỘNG NGUỒN VỐN" ||
+        upperName === "TỔNG NGUỒN VỐN";
+
+      // Level 0 (chỉ khớp chuẩn CDKT_L0; dòng Tổng cộng không làm cha của các dòng sau)
+      if (!isUnderscored && CDKT_L0.has(upperName)) {
         level = 0;
-        curL0 = idx;
-        curL1 = null;
-        curL2 = null;
+        if (isGrandTotal) {
+          curL0 = null;
+          curL1 = null;
+          curL2 = null;
+        } else {
+          curL0 = idx;
+          curL1 = null;
+          curL2 = null;
+        }
         parentId = null;
       }
       // Level 1
@@ -247,13 +279,24 @@ function buildStatementTree(rows: any[][], tab: FinancialTab): StatementTreeNode
           parentId = curL0;
         }
       }
-      // Level 3 (Nguyên giá / Khấu hao / Hao mòn của TSCĐ)
-      else if (curL2 != null && (cleanName.startsWith("Nguyên giá") || cleanName.startsWith("Khấu hao") || cleanName.startsWith("Hao mòn"))) {
+      // Level 3 (Nguyên giá / Khấu hao / Giá trị hao mòn lũy kế của TSCĐ & BĐS đầu tư)
+      else if (
+        curL2 != null &&
+        (lowerName.startsWith("nguyên giá") ||
+          lowerName.startsWith("khấu hao") ||
+          lowerName.startsWith("hao mòn") ||
+          lowerName.startsWith("giá trị hao mòn"))
+      ) {
         level = 3;
         parentId = curL2;
       }
       // Level 2 có con (TSCĐ hữu hình, vô hình, thuê TC, BĐS đầu tư)
-      else if (cleanName.includes("TSCĐ") || cleanName.includes("tài sản cố định") || cleanName.includes("tài sản đầu tư")) {
+      else if (
+        lowerName.includes("tscđ") ||
+        lowerName.includes("tài sản cố định") ||
+        lowerName.includes("bất động sản đầu tư") ||
+        lowerName.includes("tài sản đầu tư")
+      ) {
         level = 2;
         curL2 = idx;
         parentId = curL1 != null ? curL1 : curL0;
@@ -468,11 +511,50 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
     return null;
   };
 
-  // 1. Lợi nhuận trước thuế (Mục 1)
+  // 1. Lợi nhuận trước thuế (chỉ có ở LCTT phương pháp gián tiếp; Ngân hàng TT49 & LCTT trực tiếp không bắt đầu bằng LNTT)
   const lntt = findOne((n) => {
     const s = n.toLowerCase();
     return s.includes("lợi nhuận trước thuế") || s.includes("lợi nhuận/(lỗ) trước thuế");
   });
+
+  const isBankOrDirectLctt =
+    !lntt ||
+    rows.some((r) => {
+      const s = String(r[0] || "").toLowerCase();
+      return (
+        s.includes("thu nhập lãi và các khoản thu nhập tương tự nhận được") ||
+        s.includes("chi phí lãi và các chi phí tương tự đã trả") ||
+        s.includes("tiền thu từ bán hàng, cung cấp dịch vụ và doanh thu khác")
+      );
+    });
+
+  // Với Ngân hàng (TT49) & LCTT phương pháp trực tiếp: giữ nguyên thứ tự gốc chuẩn VAS, KHÔNG chèn dòng ảo 0
+  if (isBankOrDirectLctt) {
+    return rows.map((r, idx) => {
+      const raw = String(r[0] || "");
+      const clean = raw.replace(/^_+/, "").trim();
+      const s = clean.toLowerCase();
+      const isMainSection =
+        s.includes("lưu chuyển tiền thuần từ hoạt động") ||
+        s.includes("lưu chuyển tiền tệ ròng từ") ||
+        s.includes("lưu chuyển tiền thuần trong kỳ") ||
+        s.includes("lưu chuyển tiền thuần trong năm") ||
+        s.includes("tiền và tương đương tiền cuối kỳ") ||
+        s.includes("tiền và các khoản tương đương tiền cuối kỳ") ||
+        s.startsWith("i.") ||
+        s.startsWith("ii.") ||
+        s.startsWith("iii.");
+      return {
+        idx,
+        row: r,
+        name: raw,
+        displayName: clean,
+        level: isMainSection ? 0 : 1,
+        parentId: null,
+        hasChildren: false,
+      };
+    });
+  }
 
   // 4. Dòng tổng kết Lưu chuyển tiền thuần từ HĐKD
   const kdTotal = findOne((n) => {
@@ -497,15 +579,49 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
   });
 
   // 7. Các chỉ tiêu cuối kỳ
-  const netInPeriod = findOne((n) => n.toLowerCase().includes("lưu chuyển tiền thuần trong kỳ"));
+  const netInPeriod = findOne((n) => n.toLowerCase().includes("lưu chuyển tiền thuần trong kỳ") || n.toLowerCase().includes("lưu chuyển tiền thuần trong năm"));
   const cashStart = findOne((n) => n.toLowerCase().includes("đầu kỳ") && !n.toLowerCase().includes("điều chỉnh lại"));
   const fxEffect = findOne((n) => n.toLowerCase().includes("thay đổi tỷ giá") || n.toLowerCase().includes("quy đổi ngoại tệ"));
   const cashEnd = findOne((n) => n.toLowerCase().includes("cuối kỳ") && !n.toLowerCase().includes("điều chỉnh lại"));
 
+  // Dòng "Điều chỉnh cho các khoản" phải đánh dấu used TRƯỚC khi gom remainingRows (tránh lặp dòng)
+  const existingDieuChinh = findOne((n) => n.toLowerCase().includes("điều chỉnh cho các khoản"));
+
+  // Tách Chi tiết HĐ Đầu tư TRƯỚC adjRows để không bị adjKeywords lấy nhầm dòng thanh lý/thu lãi của HĐĐT
+  const dtKeywords = [
+    "mua sắm", "xây dựng tscđ", "tiền thu từ thanh lý", "thanh lý, nhượng bán tscđ",
+    "tiền chi cho vay", "tiền thu hồi cho vay", "công cụ nợ",
+    "tiền chi đầu tư góp vốn", "tiền thu hồi đầu tư góp vốn", "tiền thu lãi cho vay, cổ tức"
+  ];
+  const dtRows = findRows((n) => {
+    const s = n.toLowerCase();
+    return dtKeywords.some((kw) => s.includes(kw));
+  }).sort((a, b) => {
+    return (
+      getLcttPriority(String(a.row[0] || ""), "dt") -
+      getLcttPriority(String(b.row[0] || ""), "dt")
+    );
+  });
+
+  // Chi tiết HĐ Tài chính (bổ sung "thuê tài chính")
+  const tcKeywords = [
+    "phát hành cổ phiếu", "tăng vốn cổ phần", "trả lại vốn góp", "trả vốn góp",
+    "mua lại cổ phiếu", "đi vay", "trả nợ gốc", "thuê tài chính", "cổ tức, lợi nhuận đã trả"
+  ];
+  const tcRows = findRows((n) => {
+    const s = n.toLowerCase();
+    return tcKeywords.some((kw) => s.includes(kw));
+  }).sort((a, b) => {
+    return (
+      getLcttPriority(String(a.row[0] || ""), "tc") -
+      getLcttPriority(String(b.row[0] || ""), "tc")
+    );
+  });
+
   // 2. Các khoản điều chỉnh
   const adjKeywords = [
-    "khấu hao", "dự phòng", "chênh lệch tỷ giá", "thanh lý tài sản cố định",
-    "thanh lý tscđ", "hoạt động đầu tư", "chi phí lãi vay", "thu lãi và cổ tức",
+    "khấu hao", "dự phòng", "chênh lệch tỷ giá", "lãi, lỗ từ hoạt động đầu tư",
+    "lãi/(lỗ) từ hoạt động đầu tư", "chi phí lãi vay", "thu lãi và cổ tức",
     "phân bổ lợi thế thương mại", "điều chỉnh khác", "công ty liên kết",
     "xóa sổ tài sản cố định", "lãi tiền gửi", "thu nhập lãi", "chi trực tiếp từ lợi nhuận"
   ];
@@ -533,36 +649,6 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
     return (
       getLcttPriority(String(a.row[0] || ""), "vld") -
       getLcttPriority(String(b.row[0] || ""), "vld")
-    );
-  });
-
-  // Chi tiết HĐ Đầu tư
-  const dtKeywords = [
-    "mua sắm", "xây dựng tscđ", "thanh lý, nhượng bán", "cho vay", "công cụ nợ",
-    "góp vốn", "thu lãi cho vay, cổ tức"
-  ];
-  const dtRows = findRows((n) => {
-    const s = n.toLowerCase();
-    return dtKeywords.some((kw) => s.includes(kw));
-  }).sort((a, b) => {
-    return (
-      getLcttPriority(String(a.row[0] || ""), "dt") -
-      getLcttPriority(String(b.row[0] || ""), "dt")
-    );
-  });
-
-  // Chi tiết HĐ Tài chính
-  const tcKeywords = [
-    "phát hành cổ phiếu", "tăng vốn cổ phần", "trả lại vốn góp", "trả vốn góp",
-    "mua lại cổ phiếu", "đi vay", "trả nợ gốc", "cổ tức", "tiền lãi đã nhận"
-  ];
-  const tcRows = findRows((n) => {
-    const s = n.toLowerCase();
-    return tcKeywords.some((kw) => s.includes(kw));
-  }).sort((a, b) => {
-    return (
-      getLcttPriority(String(a.row[0] || ""), "tc") -
-      getLcttPriority(String(b.row[0] || ""), "tc")
     );
   });
 
@@ -623,14 +709,12 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
     );
   }
 
-  // 2. Dòng Điều chỉnh cho các khoản (Tổng hợp)
+  // 2. Dòng Điều chỉnh cho các khoản (Tổng hợp — dùng null cho kỳ thiếu dữ liệu thay vì 0 giả)
   const numCols = rows[0]?.length ? rows[0].length - 3 : 0;
-  const existingDieuChinh = findOne((n) => n.toLowerCase().includes("điều chỉnh cho các khoản"));
   let dieuChinhRowData = existingDieuChinh?.row;
 
   if (!dieuChinhRowData) {
-    const synthAdjVals: (number | null)[] = new Array(numCols).fill(0);
-    // Tính theo công thức chuẩn VAS: Điều chỉnh = Lợi nhuận trước VLĐ - Lợi nhuận trước thuế
+    const synthAdjVals: (number | null)[] = new Array(numCols).fill(null);
     if (vldParent && lntt) {
       for (let c = 0; c < numCols; c++) {
         const vVld = vldParent.row[3 + c];
@@ -639,15 +723,19 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
           synthAdjVals[c] = Number(vVld) - Number(vLntt);
         }
       }
-    } else {
-      adjRows.forEach(({ row }) => {
-        for (let c = 0; c < numCols; c++) {
+    } else if (adjRows.length > 0) {
+      for (let c = 0; c < numCols; c++) {
+        let sum = 0;
+        let hasAny = false;
+        for (const { row } of adjRows) {
           const v = row[3 + c];
           if (v != null && !isNaN(Number(v))) {
-            synthAdjVals[c] = (synthAdjVals[c] || 0) + Number(v);
+            sum += Number(v);
+            hasAny = true;
           }
         }
-      });
+        if (hasAny) synthAdjVals[c] = sum;
+      }
     }
 
     dieuChinhRowData = [
@@ -677,7 +765,7 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
     "3. Lợi nhuận từ HĐKD trước thay đổi vốn lưu động",
     0,
     "virtual_vld",
-    ...new Array(numCols).fill(0),
+    ...new Array(numCols).fill(null),
   ];
   const vldParentIdx = addNode(
     String(vldRowData[0] || ""),
@@ -710,7 +798,7 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
     "Lưu chuyển tiền thuần từ hoạt động đầu tư",
     0,
     "virtual_dt",
-    ...new Array(numCols).fill(0),
+    ...new Array(numCols).fill(null),
   ];
   const dtParentIdx = addNode(
     String(dtRowData[0] || ""),
@@ -731,7 +819,7 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
     "Lưu chuyển tiền thuần từ hoạt động tài chính",
     0,
     "virtual_tc",
-    ...new Array(numCols).fill(0),
+    ...new Array(numCols).fill(null),
   ];
   const tcParentIdx = addNode(
     String(tcRowData[0] || ""),
@@ -796,6 +884,63 @@ function buildLcttTree(rows: any[][]): StatementTreeNode[] {
   });
 
   return items;
+}
+
+/** Tìm chỉ số kỳ liền trước (QoQ) hoặc cùng kỳ năm trước (YoY) theo đúng ngày tài chính thực tế */
+function findPrevPeriodIndexByDate(
+  dates: string[],
+  idx: number,
+  periodMode: "quarter" | "annual",
+  kind: "qoq" | "yoy"
+): number {
+  const currDate = dates[idx];
+  if (!currDate || currDate.length < 4) return -1;
+
+  if (kind === "qoq") {
+    if (periodMode !== "quarter" || idx <= 0) return -1;
+    const prevDate = dates[idx - 1];
+    const currMs = Date.parse(currDate);
+    const prevMs = Date.parse(prevDate);
+    if (Number.isFinite(currMs) && Number.isFinite(prevMs)) {
+      const gapDays = (currMs - prevMs) / 86400_000;
+      // Chỉ chấp nhận quý liền kề (khoảng 60..135 ngày, loại trừ DN bán niên cách 180 ngày)
+      return gapDays >= 60 && gapDays <= 135 ? idx - 1 : -1;
+    }
+    return idx - 1;
+  }
+
+  const currYear = parseInt(currDate.slice(0, 4), 10);
+  if (!Number.isFinite(currYear)) return -1;
+
+  if (periodMode === "quarter" && currDate.length >= 7) {
+    const expected = `${currYear - 1}${currDate.slice(4)}`;
+    const exact = dates.indexOf(expected);
+    if (exact !== -1) return exact;
+    const currQ = Math.ceil(parseInt(currDate.slice(5, 7), 10) / 3);
+    return dates.findIndex((d) => {
+      if (!d || d.length < 7) return false;
+      const y = parseInt(d.slice(0, 4), 10);
+      const q = Math.ceil(parseInt(d.slice(5, 7), 10) / 3);
+      return y === currYear - 1 && q === currQ;
+    });
+  }
+
+  return dates.findIndex((d) => d && d.length >= 4 && parseInt(d.slice(0, 4), 10) === currYear - 1);
+}
+
+function areLast4QuartersConsecutive(dates: string[]): boolean {
+  if (dates.length < 4) return false;
+  const d0 = Date.parse(dates[dates.length - 4]);
+  const d3 = Date.parse(dates[dates.length - 1]);
+  if (!Number.isFinite(d0) || !Number.isFinite(d3)) return false;
+  const spanDays = (d3 - d0) / 86400_000;
+  return spanDays >= 240 && spanDays <= 420;
+}
+
+function fmtClampedGrowthPct(val: number): string {
+  if (val > 999) return ">+999%";
+  if (val < -999) return "<-999%";
+  return `${val > 0 ? "+" : ""}${val.toFixed(1)}%`;
 }
 
 // Biểu đồ xu hướng mini dạng cột (5-6 cột cyan) chuẩn FireAnt / Simplize
@@ -914,11 +1059,12 @@ function FinancialItemChartModal({
     return slicedDates.map((dateStr, idx) => {
       const globalIdx = sliceStart + idx;
       const rawVal = slicedValues[idx];
-      const prevVal = globalIdx > 0 ? allValues[globalIdx - 1] : null;
-      const yoyOffset = periodMode === "quarter" ? 4 : 1;
-      const prevYoYVal = globalIdx >= yoyOffset ? allValues[globalIdx - yoyOffset] : null;
+      const prevQoQIdx = findPrevPeriodIndexByDate(allFiscalDates, globalIdx, periodMode, "qoq");
+      const prevYoYIdx = findPrevPeriodIndexByDate(allFiscalDates, globalIdx, periodMode, "yoy");
+      const prevVal = prevQoQIdx >= 0 ? allValues[prevQoQIdx] : null;
+      const prevYoYVal = prevYoYIdx >= 0 ? allValues[prevYoYIdx] : null;
 
-      const qoq = calcGrowth(rawVal, prevVal);
+      const qoq = periodMode === "quarter" ? calcGrowth(rawVal, prevVal) : null;
       const yoy = calcGrowth(rawVal, prevYoYVal);
 
       return {
@@ -930,7 +1076,7 @@ function FinancialItemChartModal({
         yoy,
       };
     });
-  }, [slicedDates, slicedValues, sliceStart, allValues, periodMode, modalUnitDivider]);
+  }, [slicedDates, slicedValues, sliceStart, allFiscalDates, allValues, periodMode, modalUnitDivider]);
 
   const stats = useMemo(() => {
     const validData = chartData.filter((d): d is typeof d & { rawVal: number } => d.rawVal != null && !isNaN(d.rawVal));
@@ -992,20 +1138,26 @@ function FinancialItemChartModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Bộ chọn đơn vị */}
-            <div className="relative">
-              <select
-                value={modalUnit}
-                onChange={(e) => setModalUnit(e.target.value as FinancialUnit)}
-                className="h-7 appearance-none rounded-lg border border-slate-700 bg-[#1c2331] pl-2.5 pr-6 text-xs font-semibold text-slate-200 outline-none hover:border-slate-500 cursor-pointer"
-              >
-                <option value="bil">Tỷ đồng</option>
-                <option value="mil">Triệu đồng</option>
-                <option value="thou">Nghìn đồng</option>
-                <option value="one">Đồng</option>
-              </select>
-              <ChevronsUpDown className="pointer-events-none absolute right-1.5 top-1/2 size-3 -translate-y-1/2 text-slate-400" />
-            </div>
+            {/* Bộ chọn đơn vị (ẩn dropdown đổi đơn vị khi là chỉ tiêu trên cổ phiếu như EPS) */}
+            {isPerShare ? (
+              <span className="inline-flex h-7 items-center rounded-lg border border-slate-700 bg-[#1c2331] px-2.5 text-xs font-semibold text-teal-300 font-mono">
+                VNĐ/cp
+              </span>
+            ) : (
+              <div className="relative">
+                <select
+                  value={modalUnit}
+                  onChange={(e) => setModalUnit(e.target.value as FinancialUnit)}
+                  className="h-7 appearance-none rounded-lg border border-slate-700 bg-[#1c2331] pl-2.5 pr-6 text-xs font-semibold text-slate-200 outline-none hover:border-slate-500 cursor-pointer"
+                >
+                  <option value="bil">Tỷ đồng</option>
+                  <option value="mil">Triệu đồng</option>
+                  <option value="thou">Nghìn đồng</option>
+                  <option value="one">Đồng</option>
+                </select>
+                <ChevronsUpDown className="pointer-events-none absolute right-1.5 top-1/2 size-3 -translate-y-1/2 text-slate-400" />
+              </div>
+            )}
 
             {/* Nút đóng */}
             <button
@@ -1031,7 +1183,7 @@ function FinancialItemChartModal({
                 {stats.latest.yoy != null ? (
                   <span className={cn("font-semibold flex items-center gap-0.5", stats.latest.yoy > 0 ? "text-emerald-400" : stats.latest.yoy < 0 ? "text-rose-400" : "text-slate-400")}>
                     {stats.latest.yoy > 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-                    {stats.latest.yoy > 0 ? "+" : ""}{stats.latest.yoy.toFixed(1)}% YoY
+                    {fmtClampedGrowthPct(stats.latest.yoy)} YoY
                   </span>
                 ) : (
                   <span className="text-slate-500">Chưa có số cùng kỳ</span>
@@ -1120,11 +1272,11 @@ function FinancialItemChartModal({
                           {d.rawVal != null ? fmtValue(d.rawVal, modalUnitDivider) : "—"} {modalUnitLabel}
                         </span>
                       </div>
-                      {d.qoq != null && (
+                      {periodMode === "quarter" && d.qoq != null && (
                         <div className="flex items-center justify-between gap-6 py-0.5">
                           <span className="text-slate-400">Tăng QoQ:</span>
                           <span className={cn("font-mono font-bold", d.qoq > 0 ? "text-emerald-400" : d.qoq < 0 ? "text-rose-400" : "text-slate-400")}>
-                            {d.qoq > 0 ? "+" : ""}{d.qoq.toFixed(1)}%
+                            {fmtClampedGrowthPct(d.qoq)}
                           </span>
                         </div>
                       )}
@@ -1132,7 +1284,7 @@ function FinancialItemChartModal({
                         <div className="flex items-center justify-between gap-6 py-0.5">
                           <span className="text-slate-400">Tăng YoY:</span>
                           <span className={cn("font-mono font-bold", d.yoy > 0 ? "text-emerald-400" : d.yoy < 0 ? "text-rose-400" : "text-slate-400")}>
-                            {d.yoy > 0 ? "+" : ""}{d.yoy.toFixed(1)}%
+                            {fmtClampedGrowthPct(d.yoy)}
                           </span>
                         </div>
                       )}
@@ -1161,6 +1313,7 @@ export function FinancialStatementsExplorer({
   ticker,
   initialData,
   initialAnnualData,
+  defaultAnnual,
   bctcDataHopNhat,
   bctcDataCongTyMe,
   onSelectTab,
@@ -1194,8 +1347,9 @@ export function FinancialStatementsExplorer({
   const isAnnualDefault = useMemo(() => {
     if (urlPeriod === "annual") return true;
     if (urlPeriod === "quarter") return false;
+    if (defaultAnnual) return true;
     return isAnnualFinancialCompany(initialData, initialAnnualData);
-  }, [urlPeriod, initialData, initialAnnualData]);
+  }, [urlPeriod, defaultAnnual, initialData, initialAnnualData]);
 
   const [periodMode, setPeriodMode] = useState<"quarter" | "annual">(() => {
     return isAnnualDefault ? "annual" : "quarter";
@@ -1209,8 +1363,30 @@ export function FinancialStatementsExplorer({
   const [showQoQ, setShowQoQ] = useState<boolean>(false);
   const [showCommonSize, setShowCommonSize] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [unit, setUnit] = useState<FinancialUnit>("bil");
   const [showSideCharts, setShowSideCharts] = useState<boolean>(true);
+
+  // Trên mobile/tablet (< 1024px) mặc định tắt cột biểu đồ bên cạnh để không bị đẩy Recharts xuống 4.000px dưới bảng
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setShowSideCharts(false);
+    }
+  }, []);
+
+  // Đồng bộ ?subtab= và ?period= lên URL khi đang ở tab Báo cáo tài chính (hỗ trợ chia sẻ deep-link)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("tab") !== "financials") return;
+    const changed =
+      url.searchParams.get("subtab") !== activeTab ||
+      url.searchParams.get("period") !== periodMode;
+    if (!changed) return;
+    url.searchParams.set("subtab", activeTab);
+    url.searchParams.set("period", periodMode);
+    window.history.replaceState(window.history.state, "", url.toString());
+  }, [activeTab, periodMode]);
 
   // Đồng bộ khi người dùng bấm "Xem báo cáo đầy đủ" từ Card Tóm Tắt trên Tab Tổng Quan
   useEffect(() => {
@@ -1229,13 +1405,61 @@ export function FinancialStatementsExplorer({
   const [retryTick, setRetryTick] = useState<number>(0);
   const [liveBctcHopNhat, setLiveBctcHopNhat] = useState<BctcReportData | null>(bctcDataHopNhat || null);
   const [liveBctcCongTyMe, setLiveBctcCongTyMe] = useState<BctcReportData | null>(bctcDataCongTyMe || null);
+  const [notesLoading, setNotesLoading] = useState<boolean>(false);
+  const [notesStatusMsg, setNotesStatusMsg] = useState<string | null>(null);
+  const [notesAttempted, setNotesAttempted] = useState<boolean>(false);
 
   // Đồng bộ dữ liệu Thuyết minh BCTC khi được truyền sẵn từ Server (không tự gọi ngầm /api/stock/[ticker]/bctc
   // để tránh trừ oan hạn mức tra cứu BCTC hàng ngày của người dùng khi họ chỉ xem bảng số liệu VAS)
   useEffect(() => {
     setLiveBctcHopNhat(bctcDataHopNhat || null);
     setLiveBctcCongTyMe(bctcDataCongTyMe || null);
+    setNotesStatusMsg(null);
+    setNotesAttempted(false);
   }, [ticker, bctcDataHopNhat, bctcDataCongTyMe]);
+
+  const hasLoadedNotes =
+    (liveBctcHopNhat?.notes?.length ?? 0) > 0 || (liveBctcCongTyMe?.notes?.length ?? 0) > 0;
+
+  // Người dùng chủ động bấm nút "Thuyết minh (TM)" -> tải on-demand chỉ phần notes (nhẹ & minh bạch quota)
+  const handleLoadInlineNotes = async () => {
+    if (!isAuthenticated) {
+      setAuthModalConfig({
+        open: true,
+        title: "Mở khóa Thuyết minh BCTC trực tiếp trên bảng",
+        subtitle: "Đăng nhập tài khoản để gắn nhãn Thuyết minh (TM) cho từng khoản mục trên bảng CĐKT & KQKD.",
+      });
+      return;
+    }
+    if (notesLoading || hasLoadedNotes) return;
+    setNotesLoading(true);
+    setNotesStatusMsg(null);
+    try {
+      const res = await fetch(`/api/stock/${encodeURIComponent(ticker)}/bctc?notesOnly=1`);
+      const json = await res.json().catch(() => null);
+      if (res.status === 429) {
+        setNotesStatusMsg(json?.message || "Bạn đã đạt giới hạn tra cứu BCTC trong ngày.");
+        return;
+      }
+      if (!res.ok) {
+        setNotesStatusMsg("Không thể tải thuyết minh BCTC lúc này.");
+        return;
+      }
+      const hn = (json?.bctcDataHopNhat as BctcReportData | null) || null;
+      const ctm = (json?.bctcDataCongTyMe as BctcReportData | null) || null;
+      setLiveBctcHopNhat(hn);
+      setLiveBctcCongTyMe(ctm);
+      setNotesAttempted(true);
+      const count = (hn?.notes?.length ?? 0) + (ctm?.notes?.length ?? 0);
+      if (count === 0) {
+        setNotesStatusMsg(`Mã ${ticker} chưa có mục thuyết minh chi tiết để gắn trực tiếp lên bảng.`);
+      }
+    } catch {
+      setNotesStatusMsg("Lỗi kết nối khi tải thuyết minh BCTC.");
+    } finally {
+      setNotesLoading(false);
+    }
+  };
 
   const [chartModalItem, setChartModalItem] = useState<{
     title: string;
@@ -1281,7 +1505,7 @@ export function FinancialStatementsExplorer({
 
   const [quarterData, setQuarterData] = useState<RawFinancialStatementData | null>(initialData || null);
   const [annualData, setAnnualData] = useState<RawFinancialStatementData | null>(initialAnnualData || null);
-  const [emptyPeriods, setEmptyPeriods] = useState<{ quarter?: boolean; annual?: boolean }>({});
+  const emptyPeriodsRef = useRef<{ quarter?: boolean; annual?: boolean }>({});
 
   // Khi đổi ticker: reset sạch dữ liệu & bộ lọc tránh dính số liệu BCTC của mã trước
   useEffect(() => {
@@ -1290,7 +1514,7 @@ export function FinancialStatementsExplorer({
       userManuallyChangedPeriodRef.current = false;
       setQuarterData(initialData || null);
       setAnnualData(initialAnnualData || null);
-      setEmptyPeriods({});
+      emptyPeriodsRef.current = {};
       setFetchError(null);
       setRetryTick(0);
       setSearchQuery("");
@@ -1332,7 +1556,7 @@ export function FinancialStatementsExplorer({
       setFetchError(null);
       return;
     }
-    if (emptyPeriods[periodMode]) {
+    if (emptyPeriodsRef.current[periodMode]) {
       return;
     }
 
@@ -1356,9 +1580,9 @@ export function FinancialStatementsExplorer({
           } else {
             setAnnualData(data);
           }
-          setEmptyPeriods((prev) => ({ ...prev, [periodMode]: false }));
+          emptyPeriodsRef.current[periodMode] = false;
         } else {
-          setEmptyPeriods((prev) => ({ ...prev, [periodMode]: true }));
+          emptyPeriodsRef.current[periodMode] = true;
           if (
             periodMode === "quarter" &&
             !userManuallyChangedPeriodRef.current &&
@@ -1380,7 +1604,7 @@ export function FinancialStatementsExplorer({
     return () => {
       controller.abort();
     };
-  }, [ticker, periodMode, quarterData, annualData, retryTick, urlPeriod, emptyPeriods]);
+  }, [ticker, periodMode, quarterData, annualData, retryTick, urlPeriod]);
 
   // Reset offset khi đổi số kỳ
   useEffect(() => {
@@ -1442,7 +1666,8 @@ export function FinancialStatementsExplorer({
     return buildStatementTree(currentRows, activeTab);
   }, [currentRows, activeTab]);
 
-  // Reset trạng thái thu gọn & hàng chọn khi chuyển tab (cdkt, kqkd, lctt)
+  // Reset trạng thái thu gọn khi đổi tab; giữ lại chỉ tiêu đang vẽ biểu đồ nếu vẫn tồn tại sau khi đổi Quý <-> Năm
+  const prevTabForChartRef = useRef(activeTab);
   useEffect(() => {
     if (activeTab === "cdkt" && treeNodes.length > 35) {
       const next = new Set<number>();
@@ -1455,7 +1680,20 @@ export function FinancialStatementsExplorer({
     } else {
       setCollapsedSet(new Set());
     }
-    setSelectedRowForSideChart(null);
+    if (prevTabForChartRef.current !== activeTab) {
+      prevTabForChartRef.current = activeTab;
+      setSelectedRowForSideChart(null);
+    } else {
+      setSelectedRowForSideChart((prev) => {
+        if (!prev) return null;
+        const matched = treeNodes.find((n) => n.displayName === prev.title);
+        if (!matched) return null;
+        return {
+          title: matched.displayName,
+          allValues: matched.row.slice(3) as (number | null)[],
+        };
+      });
+    }
   }, [activeTab, treeNodes]);
 
   // Memoize ánh xạ Thuyết minh cho từng dòng (tránh quét regex lặp lại 200+ lần mỗi lần re-render)
@@ -1475,9 +1713,9 @@ export function FinancialStatementsExplorer({
     return map;
   }, [treeNodes, activeTab, liveBctcHopNhat?.notes, liveBctcCongTyMe?.notes]);
 
-  // Lọc tìm kiếm khoản mục (không dấu, tự động giữ lại nhánh cha để dễ nhìn ngữ cảnh)
+  // Lọc tìm kiếm khoản mục (không dấu, dùng useDeferredValue để gõ mượt không chặn 150 dòng)
   const searchFilterInfo = useMemo(() => {
-    const q = removeVietnameseAccents(searchQuery.trim().toLowerCase());
+    const q = removeVietnameseAccents(deferredSearchQuery.trim().toLowerCase());
     if (!q) return { active: false, visibleSet: null as Set<number> | null, matchSet: null as Set<number> | null, matchCount: 0 };
     const matchSet = new Set<number>();
     const visibleSet = new Set<number>();
@@ -1494,45 +1732,63 @@ export function FinancialStatementsExplorer({
       }
     }
     return { active: true, visibleSet, matchSet, matchCount: matchSet.size };
-  }, [treeNodes, searchQuery]);
+  }, [treeNodes, deferredSearchQuery]);
 
   // Mẫu số cho chế độ % Cơ cấu (Common-size): Tổng TS cho CĐKT, Doanh thu thuần / TOI cho KQKD
-  const commonSizeBaseValues = useMemo<(number | null)[] | null>(() => {
+  const commonSizeBase = useMemo<{ values: (number | null)[]; label: string } | null>(() => {
     if (!showCommonSize || (activeTab !== "cdkt" && activeTab !== "kqkd") || !currentRows.length) {
       return null;
     }
     const candidates =
       activeTab === "cdkt"
-        ? ["tổng cộng tài sản", "tổng tài sản", "tổng cộng nguồn vốn", "tổng nguồn vốn"]
+        ? [
+            { key: "tổng cộng tài sản", label: "% Tổng TS" },
+            { key: "tổng tài sản", label: "% Tổng TS" },
+            { key: "tổng cộng nguồn vốn", label: "% Tổng TS" },
+            { key: "tổng nguồn vốn", label: "% Tổng TS" },
+          ]
         : [
-            "doanh thu thuần về bán hàng và cung cấp dịch vụ",
-            "doanh thu thuần",
-            "tổng thu nhập hoạt động",
-            "thu nhập lãi thuần",
-            "cộng doanh thu hoạt động",
-            "doanh thu hoạt động",
-            "doanh thu thuần hoạt động kinh doanh bảo hiểm",
+            { key: "doanh thu thuần về bán hàng và cung cấp dịch vụ", label: "% Doanh thu" },
+            { key: "doanh thu thuần", label: "% Doanh thu" },
+            { key: "tổng thu nhập hoạt động", label: "% Tổng TN" },
+            { key: "thu nhập lãi thuần", label: "% Thu nhập lãi" },
+            { key: "cộng doanh thu hoạt động", label: "% DT hoạt động" },
+            { key: "doanh thu hoạt động", label: "% DT hoạt động" },
+            { key: "doanh thu thuần từ hoạt động kinh doanh bảo hiểm", label: "% DT bảo hiểm" },
+            { key: "doanh thu thuần hoạt động kinh doanh bảo hiểm", label: "% DT bảo hiểm" },
           ];
-    for (const target of candidates) {
+    for (const c of candidates) {
       const exact = currentRows.find(
-        (r) => String(r[0] || "").replace(/^_+/, "").trim().toLowerCase() === target
+        (r) => String(r[0] || "").replace(/^_+/, "").trim().toLowerCase() === c.key
       );
-      if (exact) return exact.slice(3) as (number | null)[];
+      if (exact) return { values: exact.slice(3) as (number | null)[], label: c.label };
     }
-    for (const target of candidates) {
+    for (const c of candidates) {
       const partial = currentRows.find((r) =>
-        String(r[0] || "").replace(/^_+/, "").trim().toLowerCase().includes(target)
+        String(r[0] || "").replace(/^_+/, "").trim().toLowerCase().includes(c.key)
       );
-      if (partial) return partial.slice(3) as (number | null)[];
+      if (partial) return { values: partial.slice(3) as (number | null)[], label: c.label };
     }
     return null;
   }, [showCommonSize, activeTab, currentRows]);
 
-  // Cột TTM (Lũy kế 4 quý gần nhất) cho KQKD & LCTT khi xem theo Quý ở trang mới nhất
+  const commonSizeBaseValues = commonSizeBase?.values ?? null;
+  const commonSizeLabel = commonSizeBase?.label ?? (activeTab === "cdkt" ? "% Tổng TS" : "% Doanh thu");
+
+  // Tính sẵn tổng TTM của mẫu số % Cơ cấu 1 lần duy nhất thay vì tính lại trên từng dòng
+  const commonSizeBaseTtm = useMemo<number | null>(() => {
+    if (!commonSizeBaseValues || commonSizeBaseValues.length < 4) return null;
+    const baseLast4 = commonSizeBaseValues.slice(-4);
+    if (!baseLast4.every((b) => b != null && !isNaN(Number(b)))) return null;
+    return baseLast4.reduce((a: number, b) => a + Number(b || 0), 0);
+  }, [commonSizeBaseValues]);
+
+  // Cột TTM (chỉ bật khi 4 quý gần nhất thực sự liên tiếp trong vòng ~1 năm -> chống DN bán niên cộng gộp 2 năm)
   const showTtmColumn =
     (activeTab === "kqkd" || activeTab === "lctt") &&
     periodMode === "quarter" &&
     allFiscalDates.length >= 4 &&
+    areLast4QuartersConsecutive(allFiscalDates) &&
     currentOffset === 0;
 
   const computeRowTtm = (node: StatementTreeNode, allVals: (number | null)[]): number | null => {
@@ -1585,7 +1841,7 @@ export function FinancialStatementsExplorer({
   const unitDivider =
     unit === "bil" ? 1_000_000_000 : unit === "mil" ? 1_000_000 : unit === "thou" ? 1_000 : 1;
 
-  // Xuất file Excel CSV bằng Blob (an toàn với ký tự #, % và bảng 16 năm; giữ nguyên đơn vị VNĐ cho EPS)
+  // Xuất toàn bộ lịch sử bảng BCTC ra Excel CSV bằng Blob (an toàn với công thức =,+,-,@ và giữ nguyên VNĐ cho EPS)
   const handleExportCsv = () => {
     if (!isAuthenticated) {
       setAuthModalConfig({
@@ -1595,13 +1851,18 @@ export function FinancialStatementsExplorer({
       });
       return;
     }
-    if (!selectedDates.length || !treeNodes.length) return;
+    if (!allFiscalDates.length || !treeNodes.length) return;
+
+    const sanitizeCsvCell = (raw: string) => {
+      const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
 
     const unitSuffix =
       unit === "bil" ? "Tỷ đ" : unit === "mil" ? "Triệu đ" : unit === "thou" ? "Nghìn đ" : "VNĐ";
     const headers = [
-      `"Chỉ tiêu (${unitSuffix})"`,
-      ...selectedDates.map((d) => `"${formatPeriodLabel(d, periodMode)}"`),
+      sanitizeCsvCell(`Chỉ tiêu (${unitSuffix})`),
+      ...allFiscalDates.map((d) => sanitizeCsvCell(formatPeriodLabel(d, periodMode))),
       ...(showTtmColumn ? ['"TTM (4Q)"'] : []),
     ];
 
@@ -1612,17 +1873,21 @@ export function FinancialStatementsExplorer({
         const perShare = isPerShareLineItem(name);
         const divider = perShare ? 1 : unitDivider;
         const allVals = node.row.slice(3) as (number | null)[];
-        const vals = allVals.slice(startIndex, endIndex);
-        const formattedVals = vals.map((v) =>
-          v != null && !isNaN(Number(v)) ? (perShare ? Math.round(Number(v)).toString() : (Number(v) / divider).toFixed(2)) : ""
-        );
+        const formattedVals = allFiscalDates.map((_, idx) => {
+          const v = allVals[idx];
+          return v != null && !isNaN(Number(v))
+            ? perShare
+              ? Math.round(Number(v)).toString()
+              : (Number(v) / divider).toFixed(2)
+            : "";
+        });
         if (showTtmColumn) {
           const ttmVal = computeRowTtm(node, allVals);
           formattedVals.push(
             ttmVal != null ? (perShare ? Math.round(ttmVal).toString() : (ttmVal / divider).toFixed(2)) : ""
           );
         }
-        return [`"${name.replace(/"/g, '""')}"`, ...formattedVals];
+        return [sanitizeCsvCell(name), ...formattedVals];
       });
 
     const csvBody = "\uFEFF" + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
@@ -1693,13 +1958,44 @@ export function FinancialStatementsExplorer({
             Chỉ Số Tài Chính
           </button>
 
-          {/* Gợi ý tính năng xem Thuyết minh khi thực sự có dữ liệu notes đính kèm */}
-          {((liveBctcHopNhat?.notes && liveBctcHopNhat.notes.length > 0) ||
-            (liveBctcCongTyMe?.notes && liveBctcCongTyMe.notes.length > 0)) && (
-            <div className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-medium ml-1 shadow-2xs">
-              <FileSpreadsheet className="size-3.5" />
-              <span>Có Thuyết minh: Bấm vào ô số liệu hoặc thẻ xanh để xem</span>
-            </div>
+          {/* Nút bật / trạng thái Thuyết minh BCTC inline (chủ động tải on-demand, không trừ quota ngầm) */}
+          {activeTab !== "ratios" && (
+            hasLoadedNotes ? (
+              <div
+                className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold ml-1 shadow-2xs shrink-0"
+                title="Bấm vào thẻ xanh TM hoặc các ô số liệu có gạch chân chấm để mở Thuyết minh chi tiết"
+              >
+                <FileSpreadsheet className="size-3.5" />
+                <span>
+                  TM: {noteByRowIdx.size} khoản mục
+                  {liveBctcHopNhat?.periodLabel || liveBctcCongTyMe?.periodLabel
+                    ? ` (${liveBctcHopNhat?.periodLabel || liveBctcCongTyMe?.periodLabel})`
+                    : ""}
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleLoadInlineNotes}
+                disabled={notesLoading || notesAttempted}
+                className={cn(
+                  "shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ml-0.5",
+                  notesAttempted
+                    ? "border-slate-700/70 bg-[#1b222d]/60 text-slate-500 cursor-default"
+                    : "border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/50"
+                )}
+                title="Tải và gắn nhãn Thuyết minh BCTC (TM) trực tiếp vào từng khoản mục trên bảng"
+              >
+                <FileSpreadsheet className="size-3" />
+                <span>
+                  {notesLoading
+                    ? "Đang tải TM..."
+                    : notesAttempted
+                      ? "Chưa có TM"
+                      : "Nạp Thuyết minh (TM)"}
+                </span>
+              </button>
+            )
           )}
         </div>
 
@@ -1750,7 +2046,7 @@ export function FinancialStatementsExplorer({
             <div className="flex items-center gap-1 text-slate-400">
               <span className="text-[11.5px]">Kỳ:</span>
               <select
-                value={periodCount}
+                value={effectivePeriodCount}
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   if (!isAuthenticated && (val > 4 || val === 0)) {
@@ -1766,12 +2062,14 @@ export function FinancialStatementsExplorer({
                 className="h-6.5 rounded border border-slate-700 bg-[#1b222d] px-1.5 text-xs font-semibold text-slate-200 outline-none hover:border-slate-500 cursor-pointer"
               >
                 <option value={4}>4</option>
-                <option value={5}>5</option>
-                <option value={6}>6</option>
-                <option value={8}>8</option>
-                <option value={12}>12</option>
-                <option value={16}>16</option>
-                <option value={0}>Tất cả ({allFiscalDates.length})</option>
+                <option value={5}>{isAuthenticated ? "5" : "5 (Đăng nhập)"}</option>
+                <option value={6}>{isAuthenticated ? "6" : "6 (Đăng nhập)"}</option>
+                <option value={8}>{isAuthenticated ? "8" : "8 (Đăng nhập)"}</option>
+                <option value={12}>{isAuthenticated ? "12" : "12 (Đăng nhập)"}</option>
+                <option value={16}>{isAuthenticated ? "16" : "16 (Đăng nhập)"}</option>
+                <option value={0}>
+                  {isAuthenticated ? `Tất cả (${allFiscalDates.length})` : `Tất cả (${allFiscalDates.length}) · Đăng nhập`}
+                </option>
               </select>
             </div>
 
@@ -1831,10 +2129,14 @@ export function FinancialStatementsExplorer({
               onClick={handleExportCsv}
               disabled={loading || !currentRows.length}
               className="inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-semibold text-slate-300 bg-[#1b222d] border border-slate-700 hover:text-emerald-400 hover:border-emerald-500/40 hover:bg-slate-700/60 disabled:opacity-40 cursor-pointer transition-colors"
-              title="Xuất file Excel CSV"
+              title={
+                isAuthenticated
+                  ? `Xuất toàn bộ ${allFiscalDates.length} kỳ lịch sử ra file Excel CSV`
+                  : "Đăng nhập để xuất toàn bộ bảng BCTC ra Excel CSV"
+              }
             >
               <Download className="size-3" />
-              <span>Excel</span>
+              <span>{isAuthenticated ? "Excel" : "Excel · ĐN"}</span>
             </button>
 
             <button
@@ -1854,6 +2156,21 @@ export function FinancialStatementsExplorer({
           </div>
         )}
       </div>
+
+      {/* Thông báo trạng thái nạp Thuyết minh BCTC (nếu chạm quota hoặc mã chưa có thuyết minh) */}
+      {notesStatusMsg && activeTab !== "ratios" && (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11.5px] text-amber-300">
+          <span>{notesStatusMsg}</span>
+          <button
+            type="button"
+            onClick={() => setNotesStatusMsg(null)}
+            className="text-amber-200 hover:text-white cursor-pointer"
+            title="Đóng thông báo"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Thanh báo kết quả tìm kiếm khoản mục */}
       {searchFilterInfo.active && activeTab !== "ratios" && (
@@ -1887,7 +2204,7 @@ export function FinancialStatementsExplorer({
         ctaText="Đăng nhập để xem toàn bộ BCTC"
       >
       {activeTab === "ratios" ? (
-        <WiDataFinancialRatiosDashboard ticker={ticker} />
+        <WiDataFinancialRatiosDashboard ticker={ticker} isLoggedIn={isAuthenticated} />
       ) : loading ? (
         <div className="py-20 text-center text-muted-foreground text-sm">
           <div className="inline-block size-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-2"></div>
@@ -1915,7 +2232,7 @@ export function FinancialStatementsExplorer({
           <button
             type="button"
             onClick={() => {
-              setEmptyPeriods((prev) => ({ ...prev, [periodMode]: false }));
+              emptyPeriodsRef.current[periodMode] = false;
               setRetryTick((t) => t + 1);
             }}
             className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
@@ -1991,17 +2308,17 @@ export function FinancialStatementsExplorer({
                 </span>
               </div>
 
-              <div className="overflow-x-auto w-full touch-pan-x">
+              <div className="overflow-auto max-h-[75vh] w-full touch-pan-x touch-pan-y">
                 <table
-                  className="w-max min-w-full text-left border-collapse select-none transition-all"
+                  className="w-max min-w-full text-left border-separate border-spacing-0 transition-all"
                   style={RUATICHSAN_FONT_STYLE}
                 >
               <thead>
-                <tr className="sticky top-0 z-20 bg-[#161c24] text-slate-300 border-b border-slate-700/70">
-                  {/* Cột 1: Mobile hiện nhãn gọn "Chỉ tiêu", Desktop hiện Controls */}
+                <tr className="bg-[#161c24] text-slate-300">
+                  {/* Cột 1: Mobile hiện nhãn gọn "Chỉ tiêu", Desktop hiện Controls — sticky cả top lẫn left */}
                   <th
                     className={cn(
-                      "py-2 px-2 sm:px-3 sticky left-0 z-30 bg-[#161c24] border-r border-slate-700/60 transition-all",
+                      "py-2 px-2 sm:px-3 sticky top-0 left-0 z-30 bg-[#161c24] border-b border-r border-slate-700/70 shadow-[2px_0_5px_rgba(0,0,0,0.25)] transition-all",
                       showSideCharts
                         ? "w-[148px] min-w-[140px] max-w-[162px] sm:w-[300px] md:w-[340px] sm:min-w-[265px] sm:max-w-[360px]"
                         : "w-[148px] min-w-[140px] max-w-[162px] sm:w-[330px] md:w-[380px] sm:min-w-[300px]"
@@ -2069,22 +2386,20 @@ export function FinancialStatementsExplorer({
 
                   {/* Cột 2: Header cho Sparkline (ẩn trên mobile để dành diện tích cho số liệu) */}
                   <th
-                    className="hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] py-2 px-1 text-center bg-[#161c24] border-b border-slate-700/70 font-normal"
+                    className="hidden sm:table-cell sticky top-0 z-20 w-[48px] min-w-[48px] max-w-[48px] py-2 px-1 text-center bg-[#161c24] border-b border-slate-700/70 font-normal"
                     title="Biểu đồ xu hướng (Bấm vào cột để phóng to biểu đồ chi tiết)"
                   />
 
-                  {/* Cột 3..N: Các kỳ */}
+                  {/* Cột 3..N: Các kỳ — sticky top-0 trên từng <th> với nền đục tránh chữ tbody xuyên qua */}
                   {selectedDates.map((dateStr, idx) => {
                     const isLatest = idx === selectedDates.length - 1 && currentOffset === 0;
 
                     const thHighlightStyle: React.CSSProperties = {
                       ...RUATICHSAN_FONT_STYLE,
-                      backgroundColor: isLatest
-                        ? "rgba(14, 165, 233, 0.08)"
-                        : undefined,
+                      backgroundColor: isLatest ? "#162536" : "#161c24",
                       borderBottom: isLatest
                         ? "2px solid rgba(56, 189, 248, 0.5)"
-                        : undefined,
+                        : "1px solid rgba(51, 65, 85, 0.7)",
                     };
 
                     return (
@@ -2092,7 +2407,7 @@ export function FinancialStatementsExplorer({
                         key={dateStr}
                         style={thHighlightStyle}
                         className={cn(
-                          "w-[78px] min-w-[74px] sm:w-[100px] sm:min-w-[85px] max-w-[110px] px-1.5 sm:px-3 py-2 text-right whitespace-nowrap text-[11px] sm:text-[13px] font-bold transition-colors select-none tracking-tight",
+                          "sticky top-0 z-20 w-[78px] min-w-[74px] sm:w-[100px] sm:min-w-[85px] max-w-[110px] px-1.5 sm:px-3 py-2 text-right whitespace-nowrap text-[11px] sm:text-[13px] font-bold transition-colors select-none tracking-tight",
                           isLatest
                             ? "text-sky-200 font-bold"
                             : "text-slate-200"
@@ -2107,7 +2422,7 @@ export function FinancialStatementsExplorer({
                   {/* Cột TTM (Lũy kế 4 quý gần nhất) cho KQKD & LCTT */}
                   {showTtmColumn && (
                     <th
-                      className="w-[82px] min-w-[78px] sm:w-[104px] sm:min-w-[90px] px-1.5 sm:px-3 py-2 text-right whitespace-nowrap text-[11px] sm:text-[13px] font-extrabold text-emerald-300 border-l border-emerald-500/25 bg-emerald-500/[0.08] border-b-2 border-b-emerald-400/60"
+                      className="sticky top-0 z-20 w-[82px] min-w-[78px] sm:w-[104px] sm:min-w-[90px] px-1.5 sm:px-3 py-2 text-right whitespace-nowrap text-[11px] sm:text-[13px] font-extrabold text-emerald-300 border-l border-emerald-500/25 bg-[#122624] border-b-2 border-b-emerald-400/60"
                       title="Lũy kế 4 quý gần nhất (Trailing Twelve Months)"
                     >
                       TTM
@@ -2196,9 +2511,26 @@ export function FinancialStatementsExplorer({
                   const noteCongTyMe = noteEntry?.congTyMe || null;
                   const matchedNote = noteHopNhat || noteCongTyMe;
                   const isSelectedThisRow = selectedRowForSideChart?.title === node.displayName;
+                  const hasAnyData = allValues.some((v) => v != null && v !== 0);
                   const stickyWidthClass = showSideCharts
                     ? "w-[148px] min-w-[140px] max-w-[162px] sm:w-[300px] md:w-[340px] sm:min-w-[265px] sm:max-w-[360px]"
                     : "w-[148px] min-w-[140px] max-w-[162px] sm:w-[330px] md:w-[380px] sm:min-w-[300px]";
+
+                  const openRowChart = () => {
+                    if (!hasAnyData) return;
+                    const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
+                    if (showSideCharts && isDesktop) {
+                      setSelectedRowForSideChart({
+                        title: node.displayName,
+                        allValues,
+                      });
+                    } else {
+                      setChartModalItem({
+                        title: node.displayName,
+                        allValues,
+                      });
+                    }
+                  };
 
                   return (
                     <Fragment key={`${rowCode}_${rIdx}`}>
@@ -2228,7 +2560,7 @@ export function FinancialStatementsExplorer({
                                   e.stopPropagation();
                                   toggleCollapse(node.idx);
                                 }}
-                                className="size-4 sm:size-4.5 rounded flex items-center justify-center font-bold text-slate-300 hover:text-white hover:bg-slate-700/60 cursor-pointer shrink-0 select-none transition-colors"
+                                className="size-5.5 sm:size-5 rounded flex items-center justify-center font-bold text-slate-300 hover:text-white hover:bg-slate-700/60 cursor-pointer shrink-0 select-none transition-colors"
                                 title={isCollapsed ? "Mở rộng danh mục này" : "Thu gọn danh mục này"}
                               >
                                 <span
@@ -2241,21 +2573,34 @@ export function FinancialStatementsExplorer({
                                 </span>
                               </button>
                             ) : (
-                              <span className="size-3 sm:size-4.5 shrink-0 inline-block" />
+                              <span className="size-3 sm:size-5 shrink-0 inline-block" />
                             )}
 
                             <span
-                              onClick={() => node.hasChildren && toggleCollapse(node.idx)}
+                              onClick={() => {
+                                if (node.hasChildren) {
+                                  toggleCollapse(node.idx);
+                                } else if (hasAnyData) {
+                                  openRowChart();
+                                }
+                              }}
                               className={cn(
                                 "line-clamp-2 whitespace-normal leading-snug sm:line-clamp-none sm:truncate",
-                                node.hasChildren && "cursor-pointer select-none",
+                                (node.hasChildren || hasAnyData) && "cursor-pointer select-none",
+                                !node.hasChildren && hasAnyData && "hover:text-emerald-300 transition-colors",
                                 isMajor && "uppercase tracking-wide text-[10.5px] sm:text-[13px] font-black text-slate-100",
                                 !isMajor && isSub && "text-[11px] sm:text-[13px] font-bold text-white",
                                 !isMajor && !isSub && node.level === 2 && "text-[11px] sm:text-[12.5px] font-semibold text-slate-200",
                                 !isMajor && !isSub && node.level > 2 && "text-[10.5px] sm:text-[12px] text-slate-300",
                                 isSearchMatch && "text-emerald-300"
                               )}
-                              title={node.displayName}
+                              title={
+                                node.hasChildren
+                                  ? node.displayName
+                                  : hasAnyData
+                                    ? `${node.displayName} (Bấm để xem biểu đồ lịch sử)`
+                                    : node.displayName
+                              }
                             >
                               {node.displayName}
                             </span>
@@ -2288,50 +2633,33 @@ export function FinancialStatementsExplorer({
                         </td>
 
                         {/* Cột Biểu đồ xu hướng Sparkline */}
-                        {(() => {
-                          const hasAnyData = allValues.some((v) => v != null && v !== 0);
-                          return (
-                            <td
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (hasAnyData) {
-                                  if (showSideCharts) {
-                                    setSelectedRowForSideChart({
-                                      title: node.displayName,
-                                      allValues,
-                                    });
-                                  } else {
-                                    setChartModalItem({
-                                      title: node.displayName,
-                                      allValues,
-                                    });
-                                  }
-                                }
-                              }}
-                              className={cn(
-                                "hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-2 sm:py-2.5 text-center align-middle transition-colors select-none",
-                                hasAnyData && "cursor-pointer hover:bg-teal-500/20 group/spark",
-                                isSelectedThisRow && "bg-teal-500/20 ring-1 ring-inset ring-teal-500/40"
-                              )}
-                              title={
-                                hasAnyData
-                                  ? showSideCharts
-                                    ? `Bấm để xem biểu đồ chi tiết bên cạnh: ${node.displayName}`
-                                    : `Bấm để phóng to biểu đồ chi tiết: ${node.displayName}`
-                                  : undefined
-                              }
-                            >
-                              <div
-                                className={cn(
-                                  "inline-flex items-center justify-center transition-transform duration-150",
-                                  hasAnyData && "group-hover/spark:scale-125"
-                                )}
-                              >
-                                <MiniTrendSparkline values={values} />
-                              </div>
-                            </td>
-                          );
-                        })()}
+                        <td
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openRowChart();
+                          }}
+                          className={cn(
+                            "hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-2 sm:py-2.5 text-center align-middle transition-colors select-none",
+                            hasAnyData && "cursor-pointer hover:bg-teal-500/20 group/spark",
+                            isSelectedThisRow && "bg-teal-500/20 ring-1 ring-inset ring-teal-500/40"
+                          )}
+                          title={
+                            hasAnyData
+                              ? showSideCharts
+                                ? `Bấm để xem biểu đồ chi tiết bên cạnh: ${node.displayName}`
+                                : `Bấm để phóng to biểu đồ chi tiết: ${node.displayName}`
+                              : undefined
+                          }
+                        >
+                          <div
+                            className={cn(
+                              "inline-flex items-center justify-center transition-transform duration-150",
+                              hasAnyData && "group-hover/spark:scale-125"
+                            )}
+                          >
+                            <MiniTrendSparkline values={values} />
+                          </div>
+                        </td>
 
                         {/* Các cột số liệu theo kỳ (bấm trực tiếp vào số liệu có Thuyết minh để mở chi tiết) */}
                         {values.map((val, cIdx) => {
@@ -2376,7 +2704,7 @@ export function FinancialStatementsExplorer({
                             >
                               {val == null ? (
                                 <span className="text-slate-600 font-sans">—</span>
-                              ) : val === 0 ? (
+                              ) : formatted === "0" ? (
                                 <span className="text-slate-500 font-normal">0</span>
                               ) : val < 0 ? (
                                 <span
@@ -2413,14 +2741,23 @@ export function FinancialStatementsExplorer({
                             {ttmVal == null ? (
                               <span className="text-slate-600 font-sans">—</span>
                             ) : (
-                              <span
-                                className={cn(
-                                  "font-bold",
-                                  ttmVal < 0 ? "text-rose-400" : "text-emerald-300"
-                                )}
-                              >
-                                {fmtValue(ttmVal, effectiveDivider)}
-                              </span>
+                              (() => {
+                                const ttmFormatted = fmtValue(ttmVal, effectiveDivider);
+                                return (
+                                  <span
+                                    className={cn(
+                                      "font-bold",
+                                      ttmFormatted === "0"
+                                        ? "text-slate-500"
+                                        : ttmVal < 0
+                                          ? "text-rose-400"
+                                          : "text-emerald-300"
+                                    )}
+                                  >
+                                    {ttmFormatted}
+                                  </span>
+                                );
+                              })()
                             )}
                           </td>
                         )}
@@ -2440,7 +2777,7 @@ export function FinancialStatementsExplorer({
                               <span className="hidden sm:inline text-slate-600 tracking-wider text-xs">......</span>
                               <Percent className="size-3 text-amber-400 shrink-0" />
                               <span className="font-bold text-amber-300 text-[10.5px] sm:text-xs">
-                                {activeTab === "cdkt" ? "% Tổng TS" : "% Doanh thu"}
+                                {commonSizeLabel}
                               </span>
                             </div>
                           </td>
@@ -2462,14 +2799,9 @@ export function FinancialStatementsExplorer({
                             );
                           })}
                           {showTtmColumn && (() => {
-                            const baseLast4 = commonSizeBaseValues.slice(-4);
-                            const baseSum =
-                              baseLast4.length === 4 && baseLast4.every((b) => b != null && !isNaN(Number(b)))
-                                ? baseLast4.reduce((a, b) => (a || 0) + Number(b || 0), 0)
-                                : null;
                             const ttmPct =
-                              ttmVal != null && baseSum != null && baseSum !== 0
-                                ? (ttmVal / Math.abs(baseSum)) * 100
+                              ttmVal != null && commonSizeBaseTtm != null && commonSizeBaseTtm !== 0
+                                ? (ttmVal / Math.abs(commonSizeBaseTtm)) * 100
                                 : null;
                             return (
                               <td className="w-[82px] min-w-[78px] sm:w-[104px] sm:min-w-[90px] px-1.5 sm:px-3 py-1 sm:py-1.5 text-right whitespace-nowrap align-middle font-mono tabular-nums tracking-tight text-[10.5px] sm:text-xs text-amber-200/90 border-l border-emerald-500/20 bg-emerald-500/[0.03]">
@@ -2499,8 +2831,9 @@ export function FinancialStatementsExplorer({
                           <td className="hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-1.5 text-center align-middle" />
                           {values.map((val, cIdx) => {
                             const globalIdx = startIndex + cIdx;
-                            const prevQoQVal = globalIdx > 0 ? allValues[globalIdx - 1] : null;
-                            const g = formatGrowthDisplay(val, prevQoQVal);
+                            const prevQoQIdx = findPrevPeriodIndexByDate(allFiscalDates, globalIdx, periodMode, "qoq");
+                            const prevQoQVal = prevQoQIdx >= 0 ? allValues[prevQoQIdx] : null;
+                            const g = formatGrowthDisplay(val, prevQoQVal, activeTab === "kqkd");
                             return (
                               <td
                                 key={cIdx}
@@ -2552,9 +2885,9 @@ export function FinancialStatementsExplorer({
                           <td className="hidden sm:table-cell w-[48px] min-w-[48px] max-w-[48px] px-1 py-1.5 text-center align-middle" />
                           {values.map((val, cIdx) => {
                             const globalIdx = startIndex + cIdx;
-                            const yoyOffset = periodMode === "quarter" ? 4 : 1;
-                            const prevYoYVal = globalIdx >= yoyOffset ? allValues[globalIdx - yoyOffset] : null;
-                            const g = formatGrowthDisplay(val, prevYoYVal);
+                            const prevYoYIdx = findPrevPeriodIndexByDate(allFiscalDates, globalIdx, periodMode, "yoy");
+                            const prevYoYVal = prevYoYIdx >= 0 ? allValues[prevYoYIdx] : null;
+                            const g = formatGrowthDisplay(val, prevYoYVal, activeTab === "kqkd");
                             return (
                               <td
                                 key={cIdx}
@@ -2645,6 +2978,7 @@ export function FinancialStatementsExplorer({
           ticker={ticker}
           rowName={activeNoteModal.rowName}
           periodLabel={activeNoteModal.periodLabel}
+          reportPeriodLabel={liveBctcHopNhat?.periodLabel || liveBctcCongTyMe?.periodLabel}
           cellValueFormatted={activeNoteModal.cellValueFormatted}
           noteHopNhat={activeNoteModal.noteHopNhat}
           noteCongTyMe={activeNoteModal.noteCongTyMe}
@@ -2653,12 +2987,7 @@ export function FinancialStatementsExplorer({
           hasCongTyMe={Boolean(liveBctcCongTyMe?.hasReport)}
           onNavigateToFullReport={() => {
             if (onSelectTab) {
-              const targetTab =
-                activeNoteModal?.periodLabel?.includes("Q3") ||
-                activeNoteModal?.periodLabel?.includes("3/2026")
-                  ? "bctc-q3"
-                  : "bctc-ban-nien";
-              onSelectTab(targetTab);
+              onSelectTab("bctc");
             }
           }}
         />

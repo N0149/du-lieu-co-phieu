@@ -53,13 +53,15 @@ export function detectFinancialSector(
 
   if (
     kqNames.some((n) => n.includes("thu nhập lãi thuần") || n.includes("chi phí dự phòng rủi ro tín dụng")) ||
-    cdNames.some((n) => n.includes("cho vay khách hàng") && cdNames.some((c) => c.includes("tiền gửi của khách hàng")))
+    (cdNames.some((n) => n.includes("cho vay khách hàng")) &&
+      cdNames.some((c) => c.includes("tiền gửi của khách hàng")))
   ) {
     return "bank";
   }
 
   if (
-    kqNames.some((n) => n.includes("doanh thu phí bảo hiểm") || n.includes("bồi thường bảo hiểm"))
+    kqNames.some((n) => n.includes("doanh thu phí bảo hiểm") || n.includes("bồi thường bảo hiểm")) ||
+    cdNames.some((n) => n.includes("dự phòng nghiệp vụ bảo hiểm") || n === "dự phòng nghiệp vụ")
   ) {
     return "insurance";
   }
@@ -68,9 +70,23 @@ export function detectFinancialSector(
     kqNames.some(
       (n) =>
         n.includes("nghiệp vụ môi giới chứng khoán") ||
+        n.includes("chi phí hoạt động tự doanh") ||
         n.includes("tài sản tài chính fvtpl") ||
-        (n === "doanh thu hoạt động" && kqNames.some((k) => k === "kết quả hoạt động"))
-    )
+        n === "doanh thu hoạt động"
+    ) ||
+    cdNames.some(
+      (n) =>
+        n.includes("tài sản của công ty chứng khoán") ||
+        n.includes("cho vay hoạt động ký quỹ")
+    ) ||
+    (kqNames.length === 0 &&
+      cdkt.some((r) => {
+        const n = normalizeName(r[0]);
+        return (
+          (n.includes("tài sản tài chính ghi nhận thông qua lãi") || n.includes("tài sản tài chính fvtpl")) &&
+          hasAnyNonZeroValue(r)
+        );
+      }))
   ) {
     return "securities";
   }
@@ -219,24 +235,27 @@ function getKqkdPrioritySecurities(n: string): number {
   if (n === "kết quả hoạt động" || n.includes("lợi nhuận gộp")) return 55;
   if (n.includes("doanh thu hoạt động tài chính")) return 60;
   if (n === "chi phí tài chính") return 70;
-  if (n === "chi phí lãi vay") return 75;
+  if (n === "chi phí lãi vay" || n.includes("chi phí lãi vay")) return 75;
   if (n.includes("liên doanh") || n.includes("liên kết")) return 80;
   if (n === "chi phí bán hàng") return 90;
   if (n === "chi phí quản lý doanh nghiệp") return 100;
+  if (n.includes("thu nhập khác")) return 115;
+  if (n.includes("chi phí khác")) return 118;
+  if (n.includes("lợi nhuận khác")) return 120;
   if (n.includes("tổng lợi nhuận kế toán trước thuế") || n.includes("lợi nhuận trước thuế")) return 140;
   if (n === "lợi nhuận đã thực hiện") return 142;
   if (n === "lợi nhuận chưa thực hiện") return 144;
   if (n === "chi phí thuế thu nhập doanh nghiệp" || n === "chi phí thuế tndn") return 150;
   if (n.includes("thuế") && (n.includes("hiện hành") || n.includes("hiện thời"))) return 155;
   if (n.includes("thuế") && n.includes("hoãn lại")) return 158;
-  if (n === "lợi nhuận sau thuế thu nhập doanh nghiệp") return 160;
+  if (n === "lợi nhuận sau thuế thu nhập doanh nghiệp" || n === "lãi/(lỗ) thuần sau thuế" || n === "lợi nhuận sau thuế") return 160;
   if (n.includes("cổ đông không kiểm soát") || n.includes("cổ đông thiểu số")) return 165;
   if (n.includes("cổ đông công ty mẹ") || n.includes("cổ đông của công ty mẹ")) return 170;
   if (n.includes("thu nhập (lỗ) toàn diện khác")) return 175;
   if (n.includes("tổng thu nhập toàn diện")) return 178;
   if (n.includes("lãi cơ bản trên cổ phiếu")) return 185;
   if (n.includes("lãi suy giảm trên cổ phiếu")) return 190;
-  return 130;
+  return 125;
 }
 
 function getKqkdPriorityInsurance(n: string): number {
@@ -254,16 +273,19 @@ function getKqkdPriorityInsurance(n: string): number {
   if (n === "lợi nhuận hoạt động tài chính") return 75;
   if (n === "chi phí bán hàng") return 90;
   if (n === "chi phí quản lý doanh nghiệp") return 100;
+  if (n.includes("thu nhập khác")) return 115;
+  if (n.includes("chi phí khác")) return 118;
+  if (n.includes("lợi nhuận khác")) return 120;
   if (n.includes("tổng lợi nhuận kế toán trước thuế") || n.includes("lợi nhuận trước thuế")) return 140;
   if (n === "chi phí thuế thu nhập doanh nghiệp" || n === "chi phí thuế tndn") return 150;
   if (n.includes("thuế") && (n.includes("hiện hành") || n.includes("hiện thời"))) return 155;
   if (n.includes("thuế") && n.includes("hoãn lại")) return 158;
-  if (n === "lợi nhuận sau thuế thu nhập doanh nghiệp") return 160;
+  if (n === "lợi nhuận sau thuế thu nhập doanh nghiệp" || n === "lãi/(lỗ) thuần sau thuế" || n === "lợi nhuận sau thuế") return 160;
   if (n.includes("cổ đông không kiểm soát") || n.includes("cổ đông thiểu số")) return 165;
   if (n.includes("cổ đông công ty mẹ") || n.includes("cổ đông của công ty mẹ")) return 170;
   if (n.includes("lãi cơ bản trên cổ phiếu")) return 180;
   if (n.includes("lãi suy giảm trên cổ phiếu")) return 190;
-  return 120;
+  return 125;
 }
 
 /**
@@ -348,12 +370,19 @@ function isCdktDisordered(rows: any[][]): boolean {
   // Nếu Tài sản ngắn hạn nằm tận sâu (vd dòng 88) hoặc Tổng tài sản đứng trước Tài sản ngắn hạn -> A-Z
   if (tsnhIdx > 5) return true;
   if (totalAssetIdx >= 0 && tsnhIdx > totalAssetIdx) return true;
-  // Ngân hàng / CTCK không có Tài sản ngắn hạn nhưng bị xếp A-Z (bắt đầu bằng Bảo lãnh / Bất động sản / Chi phí)
+  // Ngân hàng / CTCK không có Tài sản ngắn hạn nhưng bị xếp A-Z
   if (
     first.startsWith("bảo lãnh") ||
     first.startsWith("bất động sản") ||
     first.startsWith("chi phí") ||
-    first.startsWith("cam kết")
+    first.startsWith("cam kết") ||
+    first.startsWith("các khoản nợ") ||
+    first.startsWith("các khoản cho vay") ||
+    first.startsWith("cho vay") ||
+    first.startsWith("chứng khoán") ||
+    first.startsWith("cổ phiếu") ||
+    first.startsWith("đầu tư") ||
+    first.startsWith("dự phòng")
   ) {
     return true;
   }
@@ -474,47 +503,81 @@ function getCdktPriorityNormal(n: string): number {
   // ── TỔNG CỘNG NGUỒN VỐN ──
   if (n === "tổng cộng nguồn vốn" || n === "tổng nguồn vốn") return 600;
 
-  // Mặc định cho các mục khác
+  // Mặc định cho các mục khác — TUYỆT ĐỐI không đẩy dòng Nợ/Phải trả/Vay sang khu vực Tài sản
+  if (
+    n.includes("nợ ") ||
+    n.includes("phải trả") ||
+    n.includes("vay ") ||
+    n.includes("dự phòng phải trả")
+  ) {
+    return n.includes("dài hạn") ? 465 : 425;
+  }
+  if (n.includes("vốn ") || n.includes("quỹ ") || n.includes("lợi ích") || n.includes("lợi nhuận")) {
+    return 535;
+  }
   if (n.includes("ngắn hạn")) return 155;
   if (n.includes("dài hạn")) return 265;
   return 580;
 }
 
 /**
- * Sắp xếp lại CDKT theo chuẩn VAS khi phát hiện dữ liệu nguồn bị sắp theo A-Z (chỉ áp dụng cho DN thường).
- * Ngân hàng / CTCK giữ an toàn để không làm xáo trộn mục đặc thù.
+ * Sắp xếp lại CDKT theo chuẩn VAS khi phát hiện dữ liệu nguồn bị sắp theo A-Z.
  */
 export function sortCdktRows(rows: any[][], kqkdRows: any[][] = []): any[][] {
   if (!rows || rows.length === 0) return [];
   const sector = detectFinancialSector(kqkdRows, rows);
   if (sector === "bank" || sector === "securities") {
-    // Với Ngân hàng / CTCK, chỉ đưa các dòng tổng quan trọng về đúng vị trí nếu bị A-Z hoàn toàn
     if (!isCdktDisordered(rows)) return rows;
     return rows
       .map((row, origIdx) => {
         const n = normalizeName(row[0]);
         let p = 200;
-        if (n.includes("tiền mặt") || n.includes("tiền và các khoản tương đương tiền")) p = 10;
+        // ── TÀI SẢN ──
+        if (n === "tài sản ngắn hạn") p = 5;
+        else if (n.includes("tiền mặt") || n.includes("tiền và các khoản tương đương tiền") || n === "tiền") p = 10;
         else if (n.includes("tiền gửi tại ngân hàng nhà nước")) p = 20;
-        else if (n.includes("tiền gửi tại các tctd")) p = 30;
+        else if (n.includes("tiền gửi tại các tctd") || n.includes("cho vay các tctd")) p = 30;
+        else if (n.includes("tài sản tài chính ghi nhận thông qua lãi") || n.includes("fvtpl")) p = 35;
         else if (n.includes("chứng khoán kinh doanh")) p = 40;
-        else if (n.includes("cho vay khách hàng")) p = 50;
+        else if (n.includes("đầu tư nắm giữ đến ngày đáo hạn") || n.includes("htm")) p = 45;
+        else if (n.includes("cho vay khách hàng") || n === "các khoản cho vay" || n.includes("hoạt động ký quỹ")) p = 50;
+        else if (n.includes("sẵn sàng để bán") || n.includes("afs")) p = 55;
         else if (n.includes("chứng khoán đầu tư")) p = 60;
-        else if (n.includes("góp vốn, đầu tư dài hạn")) p = 70;
+        else if (n.includes("góp vốn, đầu tư dài hạn") || n.includes("đầu tư tài chính dài hạn")) p = 70;
+        else if (n === "tài sản dài hạn") p = 75;
         else if (n.includes("tài sản cố định")) p = 80;
-        else if (n === "tài sản ngắn hạn") p = 5;
-        else if (n === "tài sản dài hạn") p = 85;
         else if (n === "tổng cộng tài sản" || n === "tổng tài sản") p = 300;
+        // ── NỢ PHẢI TRẢ (luôn đứng sau 300) ──
         else if (n === "tổng nợ phải trả" || n === "nợ phải trả") p = 400;
-        else if (n.includes("tiền gửi của khách hàng")) p = 410;
-        else if (n.includes("tiền gửi và vay các tổ chức tín dụng")) p = 415;
-        else if (n.includes("phát hành giấy tờ có giá")) p = 420;
         else if (n === "nợ ngắn hạn") p = 405;
+        else if (n.includes("các khoản nợ chính phủ") || n.includes("nhnn")) p = 408;
+        else if (n.includes("tiền gửi của khách hàng")) p = 410;
+        else if (n.includes("tiền gửi và vay các tổ chức tín dụng") || n.includes("tiền gửi và vay các tctd")) p = 415;
+        else if (n.includes("phát hành giấy tờ có giá")) p = 420;
         else if (n === "nợ dài hạn") p = 450;
-        else if (n === "vốn chủ sở hữu") p = 500;
-        else if (n === "vốn điều lệ" || n === "vốn góp của chủ sở hữu") p = 510;
+        else if (
+          n.includes("nợ ") ||
+          n.includes("vay ") ||
+          n.includes("phải trả") ||
+          n.includes("ủy thác") ||
+          n.includes("dự phòng phải trả")
+        ) {
+          p = 440;
+        }
+        // ── VỐN CHỦ SỞ HỮU (luôn đứng sau 500) ──
+        else if (n === "vốn chủ sở hữu" || n === "vốn và các quỹ") p = 500;
+        else if (n === "vốn điều lệ" || n === "vốn góp của chủ sở hữu" || n === "vốn của tổ chức tín dụng") p = 510;
+        else if (n.includes("quỹ của tổ chức tín dụng") || n.includes("quỹ của tctd")) p = 515;
         else if (n.includes("lợi nhuận chưa phân phối") || n.includes("lợi nhuận sau thuế chưa phân phối")) p = 520;
-        else if (n === "tổng cộng nguồn vốn" || n === "tổng nguồn vốn") p = 600;
+        else if (
+          n.includes("vốn ") ||
+          n.includes("thặng dư") ||
+          n.includes("cổ phiếu") ||
+          n.includes("lợi ích cổ đông") ||
+          n.includes("quỹ khác")
+        ) {
+          p = 530;
+        } else if (n === "tổng cộng nguồn vốn" || n === "tổng nguồn vốn") p = 600;
         return { row, origIdx, p };
       })
       .sort((a, b) => (a.p !== b.p ? a.p - b.p : a.origIdx - b.origIdx))
@@ -525,12 +588,26 @@ export function sortCdktRows(rows: any[][], kqkdRows: any[][] = []): any[][] {
     return rows;
   }
 
+  // Ghép 4 cặp "Nguyên giá" / "Giá trị hao mòn lũy kế" về đúng dưới từng nhóm TSCĐ & BĐS đầu tư theo thứ tự chuẩn VAS
+  const FIXED_ASSET_BASES = [221, 224, 227, 230];
+  let nguyenGiaIdx = 0;
+  let haoMonIdx = 0;
+
   return rows
-    .map((row, origIdx) => ({
-      row,
-      origIdx,
-      priority: getCdktPriorityNormal(normalizeName(row[0])),
-    }))
+    .map((row, origIdx) => {
+      const n = normalizeName(row[0]);
+      let priority = getCdktPriorityNormal(n);
+      if (n === "nguyên giá") {
+        const base = FIXED_ASSET_BASES[Math.min(nguyenGiaIdx, FIXED_ASSET_BASES.length - 1)];
+        nguyenGiaIdx++;
+        priority = base + 0.1;
+      } else if (n.includes("hao mòn") || n === "giá trị hao mòn lũy kế" || n === "giá trị hao mòn luỹ kế") {
+        const base = FIXED_ASSET_BASES[Math.min(haoMonIdx, FIXED_ASSET_BASES.length - 1)];
+        haoMonIdx++;
+        priority = base + 0.2;
+      }
+      return { row, origIdx, priority };
+    })
     .sort((a, b) => (a.priority !== b.priority ? a.priority - b.priority : a.origIdx - b.origIdx))
     .map((x) => x.row);
 }
@@ -573,8 +650,6 @@ export interface OverviewSummarySeries {
   isRatio?: boolean;
   /** Giá trị đầy đủ toàn bộ các kỳ (đơn vị tỷ đồng, hoặc lần nếu isRatio) */
   allValues: (number | null)[];
-  /** Giá trị gốc chưa chia đơn vị (dùng cho modal lịch sử) */
-  rawValues: (number | null)[];
 }
 
 export interface FinancialOverviewDataset {
@@ -626,9 +701,9 @@ function calcYoY(
   const curr = values[idx];
   if (curr == null) return null;
 
-  // Tìm kỳ cùng kỳ năm trước theo ngày thực tế (an toàn ngay cả khi thiếu 1 quý ở giữa)
+  // Tìm kỳ cùng kỳ năm trước theo ngày thực tế (không so nhầm kỳ nếu thiếu quý/năm liền trước)
   const currDate = dates[idx];
-  let prevIdx = mode === "quarter" ? idx - 4 : idx - 1;
+  let prevIdx = -1;
   if (currDate && currDate.length >= 7) {
     const currYear = parseInt(currDate.slice(0, 4), 10);
     const currMonthDay = currDate.slice(4); // "-09-30"
@@ -646,7 +721,16 @@ function calcYoY(
         return y === currYear - 1 && q === currQ;
       });
       if (matchQ !== -1) prevIdx = matchQ;
+    } else {
+      // Chế độ năm: chỉ khớp đúng năm tài chính liền trước (currYear - 1)
+      const matchY = dates.findIndex((d) => {
+        if (!d || d.length < 4) return false;
+        return parseInt(d.slice(0, 4), 10) === currYear - 1;
+      });
+      if (matchY !== -1) prevIdx = matchY;
     }
+  } else {
+    prevIdx = mode === "quarter" ? idx - 4 : idx - 1;
   }
 
   if (prevIdx < 0 || prevIdx >= values.length) return null;
@@ -661,15 +745,6 @@ function toBilArr(arr: (number | null)[] | null, len: number): (number | null)[]
     const v = arr[i];
     if (v == null || Number.isNaN(Number(v))) return null;
     return Number(v) / 1_000_000_000;
-  });
-}
-
-function toRawArr(arr: (number | null)[] | null, len: number): (number | null)[] {
-  if (!arr) return new Array(len).fill(null);
-  return Array.from({ length: len }, (_, i) => {
-    const v = arr[i];
-    if (v == null || Number.isNaN(Number(v))) return null;
-    return Number(v);
   });
 }
 
@@ -811,13 +886,18 @@ export function buildIncomeOverviewDataset(
   const latestIdx = displayIndices[displayIndices.length - 1];
   const displayLabels = displayIndices.map((i) => formatShortPeriod(dates[i], mode));
 
-  const chartPoints = displayIndices.map((i, k) => ({
-    period: displayLabels[k],
-    date: dates[i],
-    bar1: revBil[i],
-    bar2: patBil[i],
-    line: calcYoY(patRaw, dates, i, mode),
-  }));
+  const chartPoints = displayIndices.map((i, k) => {
+    const rawYoY = calcYoY(patRaw, dates, i, mode);
+    const clampedYoY =
+      rawYoY == null ? null : Math.max(-200, Math.min(300, rawYoY));
+    return {
+      period: displayLabels[k],
+      date: dates[i],
+      bar1: revBil[i],
+      bar2: patBil[i],
+      line: clampedYoY,
+    };
+  });
 
   const tableRows: OverviewSummarySeries[] = [
     {
@@ -825,32 +905,27 @@ export function buildIncomeOverviewDataset(
       label: primaryLabel,
       bold: true,
       allValues: revBil,
-      rawValues: toRawArr(revRaw, len),
     },
     {
       key: "line2",
       label: line2Label,
       allValues: line2Bil,
-      rawValues: toRawArr(line2Raw, len),
     },
     {
       key: "line3",
       label: line3Label,
       allValues: line3Bil,
-      rawValues: toRawArr(line3Raw, len),
     },
     {
       key: "pat",
       label: "Lợi nhuận sau thuế",
       bold: true,
       allValues: patBil,
-      rawValues: toRawArr(patRaw, len),
     },
     {
       key: "pat_parent",
       label: "LNST cổ đông mẹ",
       allValues: patParentBil,
-      rawValues: toRawArr(patParentRaw, len),
     },
   ];
 
@@ -918,11 +993,11 @@ export function buildBalanceOverviewDataset(
     return null;
   });
 
-  // Tính tỷ lệ Nợ / VCSH (lần)
+  // Tính tỷ lệ Nợ / VCSH (lần) — trả null khi VCSH <= 0 (tránh hiển thị hệ số đòn bẩy âm vô nghĩa)
   const deRatioArr: (number | null)[] = Array.from({ length: len }, (_, i) => {
     const l = effectiveLiabRaw[i];
     const e = equityRaw?.[i];
-    if (l == null || e == null || Number(e) === 0) return null;
+    if (l == null || e == null || Number(e) <= 0) return null;
     return Number(l) / Number(e);
   });
 
@@ -931,12 +1006,7 @@ export function buildBalanceOverviewDataset(
   let row3Label = "Nợ phải trả";
   let row3Raw: (number | null)[] | null = effectiveLiabRaw;
 
-  if (sector === "bank") {
-    row2Label = "Cho vay khách hàng";
-    row3Label = "Tiền gửi khách hàng";
-    row2Raw = findFinancialRowValues(cdkt, ["Cho vay khách hàng"], ["cho vay khách hàng"]);
-    row3Raw = findFinancialRowValues(cdkt, ["Tiền gửi của khách hàng"], ["tiền gửi của khách hàng"]);
-  } else {
+  const computeCashAndStInv = (): (number | null)[] => {
     const cashRaw = findFinancialRowValues(
       cdkt,
       ["Tiền và các khoản tương đương tiền", "Tiền và tương đương tiền"],
@@ -947,12 +1017,48 @@ export function buildBalanceOverviewDataset(
       ["Đầu tư tài chính ngắn hạn", "Các khoản đầu tư tài chính ngắn hạn", "Đầu tư ngắn hạn"],
       ["đầu tư tài chính ngắn hạn", "đầu tư ngắn hạn"]
     );
-    row2Raw = Array.from({ length: len }, (_, i) => {
+    return Array.from({ length: len }, (_, i) => {
       const c = cashRaw?.[i];
       const inv = stInvRaw?.[i];
       if (c == null && inv == null) return null;
       return (Number(c) || 0) + (Number(inv) || 0);
     });
+  };
+
+  if (sector === "bank") {
+    row2Label = "Cho vay khách hàng";
+    row3Label = "Tiền gửi khách hàng";
+    row2Raw = findFinancialRowValues(cdkt, ["Cho vay khách hàng"], ["cho vay khách hàng"]);
+    row3Raw = findFinancialRowValues(cdkt, ["Tiền gửi của khách hàng"], ["tiền gửi của khách hàng"]);
+  } else if (sector === "securities") {
+    row2Label = "Tài sản tài chính FVTPL";
+    row3Label = "Cho vay margin";
+    row2Raw = findFinancialRowValues(
+      cdkt,
+      [
+        "Các tài sản tài chính ghi nhận thông qua lãi/lỗ (FVTPL)",
+        "Tài sản tài chính ghi nhận thông qua lãi/lỗ (FVTPL)",
+        "Các tài sản tài chính ghi nhận thông qua lãi lỗ (FVTPL)",
+      ],
+      ["tài sản tài chính ghi nhận thông qua lãi", "fvtpl"]
+    );
+    row3Raw = findFinancialRowValues(
+      cdkt,
+      ["Các khoản cho vay", "Cho vay hoạt động ký quỹ"],
+      ["các khoản cho vay"]
+    );
+  } else if (sector === "insurance") {
+    row2Label = "Tiền & đầu tư ngắn hạn";
+    row3Label = "Dự phòng nghiệp vụ BH";
+    row2Raw = computeCashAndStInv();
+    row3Raw =
+      findFinancialRowValues(
+        cdkt,
+        ["Dự phòng nghiệp vụ", "Dự phòng nghiệp vụ bảo hiểm"],
+        ["dự phòng nghiệp vụ"]
+      ) || effectiveLiabRaw;
+  } else {
+    row2Raw = computeCashAndStInv();
   }
 
   const assetsBil = toBilArr(totalAssetsRaw, len);
@@ -986,33 +1092,28 @@ export function buildBalanceOverviewDataset(
       label: "Tổng tài sản",
       bold: true,
       allValues: assetsBil,
-      rawValues: toRawArr(totalAssetsRaw, len),
     },
     {
       key: "row2",
       label: row2Label,
       allValues: row2Bil,
-      rawValues: toRawArr(row2Raw, len),
     },
     {
       key: "row3",
       label: row3Label,
       allValues: row3Bil,
-      rawValues: toRawArr(row3Raw, len),
     },
     {
       key: "equity",
       label: "Vốn chủ sở hữu",
       bold: true,
       allValues: equityBil,
-      rawValues: toRawArr(equityRaw, len),
     },
     {
       key: "de_ratio",
       label: "Nợ / Vốn chủ sở hữu",
       isRatio: true,
       allValues: deRatioArr,
-      rawValues: deRatioArr,
     },
   ];
 

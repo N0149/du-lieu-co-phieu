@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { NextResponse } from 'next/server'
 import { readLiveJsonFile } from '@/lib/live-json-cache'
+import { sanitizeExternalReportUrl } from '@/lib/company-reports-service'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,7 +43,12 @@ export async function GET(request: Request) {
     const page = parseSafeInt(searchParams.get('page'), 1, 1, 10000)
     const pageSize = parseSafeInt(searchParams.get('pageSize'), 20, 1, 100)
 
-    let filtered = industryReportsSnapshot.reports || []
+    let filtered = (industryReportsSnapshot.reports || [])
+      .map((r) => ({
+        ...r,
+        downloadUrl: sanitizeExternalReportUrl(r.downloadUrl || r.download_url, r.slug),
+      }))
+      .filter((r) => Boolean(r.downloadUrl))
 
     if (sector && sector !== 'all' && sector !== 'Tất cả ngành') {
       filtered = filtered.filter(

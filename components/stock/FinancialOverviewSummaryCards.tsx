@@ -57,24 +57,28 @@ function fmtBil(val: number | null | undefined, compact = false): string {
   const abs = Math.abs(num);
 
   if (compact) {
-    if (abs >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}tr tỷ`;
-    if (abs >= 10_000) return `${(num / 1_000).toFixed(1)}k`;
-    if (abs >= 1_000) {
-      return num.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    if (abs >= 1_000_000) {
+      return `${(num / 1_000_000).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}tr tỷ`;
     }
-    return num.toLocaleString("en-US", {
+    if (abs >= 10_000) {
+      return `${(num / 1_000).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`;
+    }
+    if (abs >= 1_000) {
+      return num.toLocaleString("vi-VN", { maximumFractionDigits: 0 });
+    }
+    return num.toLocaleString("vi-VN", {
       minimumFractionDigits: 0,
       maximumFractionDigits: 1,
     });
   }
 
   if (abs >= 1_000) {
-    return num.toLocaleString("en-US", {
+    return num.toLocaleString("vi-VN", {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     });
   }
-  return num.toLocaleString("en-US", {
+  return num.toLocaleString("vi-VN", {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
@@ -82,7 +86,7 @@ function fmtBil(val: number | null | undefined, compact = false): string {
 
 function fmtRatio(val: number | null | undefined): string {
   if (val == null || Number.isNaN(Number(val))) return "—";
-  return `${Number(val).toFixed(2)}x`;
+  return `${Number(val).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x`;
 }
 
 function fmtGrowthBadge(val: number | null | undefined): {
@@ -91,7 +95,12 @@ function fmtGrowthBadge(val: number | null | undefined): {
   isNegative: boolean;
 } | null {
   if (val == null || Number.isNaN(Number(val)) || !Number.isFinite(val)) return null;
-  const clamped = Math.abs(val) > 999 ? (val > 0 ? ">999%" : "<-999%") : `${Math.abs(val).toFixed(1)}%`;
+  const clamped =
+    Math.abs(val) > 999
+      ? val > 0
+        ? ">999%"
+        : "<-999%"
+      : `${Math.abs(val).toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   return {
     text: clamped,
     isPositive: val > 0,

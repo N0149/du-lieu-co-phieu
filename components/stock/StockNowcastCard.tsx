@@ -123,26 +123,32 @@ function wrapText(
   maxWidth: number,
   maxLines = 3
 ): string[] {
-  const words = text.split(/\s+/)
+  const words = text.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
   const lines: string[] = []
   let cur = ''
-  for (const w of words) {
+  let truncated = false
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]
     const test = cur ? `${cur} ${w}` : w
     if (ctx.measureText(test).width <= maxWidth) {
       cur = test
-    } else {
+    } else if (lines.length < maxLines - 1) {
       if (cur) lines.push(cur)
       cur = w
-      if (lines.length === maxLines - 1) break
+    } else {
+      truncated = true
+      if (!cur) cur = w
+      break
     }
   }
   if (cur && lines.length < maxLines) {
     let t = cur
-    while (t.length > 3 && ctx.measureText(t).width > maxWidth) {
+    const suffix = truncated ? '…' : ''
+    while (t.length > 3 && ctx.measureText(t + suffix).width > maxWidth) {
       t = t.slice(0, -1)
     }
-    if (t !== cur) t = `${t.slice(0, -1)}…`
-    lines.push(t)
+    lines.push(truncated || t !== cur ? `${t.replace(/[.,;:\s]+$/, '')}…` : t)
   }
   return lines
 }

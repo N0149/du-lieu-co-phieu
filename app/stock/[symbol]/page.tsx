@@ -316,11 +316,11 @@ export default async function StockDetailPage({
   // Tín hiệu sớm trước BCTC (Nowcast 4 ngành thực địa: Cảng biển, Điện, Thủy sản, Hải quan)
   const nowcastSignal = getStockNowcast(ticker)
 
-  // Radar Dòng tiền Thông minh 90 ngày (CTCK Target Revision + 73 Quỹ Mở + Giao dịch Nội bộ)
+  // Radar Dòng tiền Thông minh 90 ngày (CTCK Target Revision + Quỹ Mở + Giao dịch Nội bộ)
   const currentPriceVnd =
-    evaluationData?.price != null
+    evaluationData?.price != null && evaluationData.price > 0
       ? evaluationData.price
-      : stockData.market?.price != null
+      : stockData.market?.price != null && stockData.market.price > 0
       ? stockData.market.price * 1000
       : null
   const smartMoneyRadar = getSmartMoneyRadar(ticker, stockData.company.name, currentPriceVnd)

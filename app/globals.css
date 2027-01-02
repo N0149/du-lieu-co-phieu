@@ -556,16 +556,30 @@
   .agm-table-wrapper thead th:first-child,
   .agm-compact-layout .agm-table-wrapper thead th:first-child {
     z-index: 15;
-    background-color: #171d26;
+    background-color: var(--muted);
   }
 
   .agm-table-wrapper tbody td:first-child,
   .agm-compact-layout .agm-table-wrapper tbody td:first-child {
     z-index: 2;
-    background-color: #141923;
+    background-color: var(--card);
   }
 
   .agm-table-wrapper tbody tr:has(strong) td:first-child {
+    background-color: color-mix(in srgb, var(--muted) 70%, var(--card));
+  }
+
+  .dark .agm-table-wrapper thead th:first-child,
+  .dark .agm-compact-layout .agm-table-wrapper thead th:first-child {
+    background-color: #171d26;
+  }
+
+  .dark .agm-table-wrapper tbody td:first-child,
+  .dark .agm-compact-layout .agm-table-wrapper tbody td:first-child {
+    background-color: #141923;
+  }
+
+  .dark .agm-table-wrapper tbody tr:has(strong) td:first-child {
     background-color: #1a2230;
   }
 
@@ -613,14 +627,10 @@
 }
 
 /* ── Tối ưu tốc độ render & Chống nghẽn DOM (Speed & Virtual Render) ── */
-.fast-table-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 38px;
-}
-
+/* Không đặt content-visibility: auto trên <tr> (.fast-table-row/.fast-table-subrow) vì làm nhảy thanh cuộn & cắt viền position: sticky trên Chromium */
+.fast-table-row,
 .fast-table-subrow {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 30px;
+  contain: style;
 }
 
 .fast-list-card {

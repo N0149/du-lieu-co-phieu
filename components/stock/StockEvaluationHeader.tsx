@@ -19,6 +19,7 @@ interface StockEvaluationHeaderProps {
     lastDate: string | null
   }
   ktplRate?: number | null
+  hasKtplData?: boolean
   isVip?: boolean
   onToggleVip?: () => void
   onOpenPaywall?: () => void
@@ -59,6 +60,7 @@ export function StockEvaluationHeader({
   evaluationData,
   priceChanges,
   ktplRate = null,
+  hasKtplData = false,
   isVip: isVipProp,
   onToggleVip,
   onOpenPaywall,
@@ -281,10 +283,13 @@ export function StockEvaluationHeader({
     ? `${bookValueBn.toLocaleString('vi-VN')} tỷ`
     : (bvpsVal != null && bvpsVal > 0 ? `${fmtNum(bvpsVal)} đ` : '—')
 
-  // P/E (D)
-  const peVal = (currentPrice != null && currentPrice > 0 && epsVal && epsVal > 0)
-    ? currentPrice / epsVal
-    : (m?.pe ?? valuation.pe)
+  // P/E (D) — tuyệt đối không hiển thị P/E dương cũ khi EPS âm (<= 0)
+  const peVal =
+    epsVal != null && epsVal <= 0
+      ? null
+      : currentPrice != null && currentPrice > 0 && epsVal && epsVal > 0
+        ? currentPrice / epsVal
+        : (m?.pe ?? valuation.pe)
   const peDisplay = peVal != null && peVal > 0 ? `${fmtNum(peVal, 1)} lần` : '—'
 
   // P/E sau KTPL (P/E thực tế điều chỉnh theo tỷ lệ trích Quỹ KTPL)
@@ -301,12 +306,15 @@ export function StockEvaluationHeader({
   // EPS
   const epsDisplay = epsVal != null && epsVal !== 0 ? `${fmtNum(epsVal, Math.abs(epsVal) >= 100 ? 0 : 1)} đ` : '—'
 
-  // P/B (D) — luôn ưu tiên tính lại theo giá hiện tại (currentPrice / BVPS hoặc Vốn hóa / Giá trị sổ sách)
-  const pbVal = (currentPrice != null && currentPrice > 0 && bvpsVal && bvpsVal > 0)
-    ? currentPrice / bvpsVal
-    : (marketCapBn > 0 && bookValueBn != null && bookValueBn > 0)
-    ? marketCapBn / bookValueBn
-    : (m?.pb ?? valuation.pb)
+  // P/B (D) — tuyệt đối không hiển thị P/B dương cũ khi âm vốn chủ sở hữu (BVPS <= 0)
+  const pbVal =
+    bvpsVal != null && bvpsVal <= 0
+      ? null
+      : currentPrice != null && currentPrice > 0 && bvpsVal && bvpsVal > 0
+        ? currentPrice / bvpsVal
+        : marketCapBn > 0 && bookValueBn != null && bookValueBn > 0
+          ? marketCapBn / bookValueBn
+          : (m?.pb ?? valuation.pb)
   const pbDisplay = pbVal != null && pbVal > 0 ? `${fmtNum(pbVal, 1)} lần` : '—'
 
   // KLCP lưu hành (D)
@@ -325,7 +333,7 @@ export function StockEvaluationHeader({
     ? `${fmtNum(Number(roeVal), 1)}%`
     : '—'
 
-  // 3a. Danh sách 9 tiêu chí cơ bản cho Chế độ Mở rộng (3 cột x 3 hàng)
+  // 3a. Danh sách 10 tiêu chí cơ bản cho Chế độ Mở rộng (5 cột x 2 hàng, bổ sung ROE)
   const basicMetrics = [
     // Hàng 1
     { label: 'Vốn hóa', value: capDisplay },
@@ -335,17 +343,22 @@ export function StockEvaluationHeader({
       value: peDisplay,
       tooltip: 'Hệ số P/E danh nghĩa theo EPS công bố trên BCTC (chưa điều chỉnh theo ĐHĐCĐ)',
     },
+    { label: 'P/B (D)', value: pbDisplay },
+    {
+      label: 'ROE',
+      value: roeDisplay,
+      tooltip: 'Tỷ suất sinh lời trên vốn chủ sở hữu (ROE)',
+    },
 
     // Hàng 2
     { label: volAvgLabel, value: volDisplay },
     { label: 'EPS', value: epsDisplay },
-    { label: 'P/B (D)', value: pbDisplay },
-
-    // Hàng 3
     { label: 'KLCP lưu hành (D)', value: sharesDisplay },
     { label: 'EV/EBITDA', value: evEbitdaDisplay },
     { label: 'Kiểm toán', value: auditorDisplay, isAuditor: true },
   ]
+
+  const showKtplPill = ktplRate != null || hasKtplData
 
   // 3b. Danh sách 12 chỉ tiêu đầy đủ cho Chế độ Thu gọn (Lưới 6 cột x 2 hàng siêu gọn)
   const compactMetrics = [
@@ -375,8 +388,11 @@ export function StockEvaluationHeader({
       sub: peVal != null && ktplRate != null && ktplRate > 0 ? `(Gốc: ${peDisplay})` : (ktplRate === 0 ? 'Không trích' : null),
       highlight: 'amber' as const,
       isRealPe: true,
-      badgeText: '★ Chuẩn',
-      tooltip: 'P/E thực tế chuẩn xác sau khi đã trừ tỷ lệ trích Quỹ KTPL & Thưởng BĐH (lợi nhuận thực cổ đông nhận)',
+      badgeText: ktplRate != null ? '★ Chuẩn' : 'Báo cáo',
+      tooltip:
+        ktplRate != null
+          ? 'P/E thực tế chuẩn xác sau khi đã trừ tỷ lệ trích Quỹ KTPL & Thưởng BĐH (lợi nhuận thực cổ đông nhận)'
+          : 'Chưa có dữ liệu tỷ lệ trích ĐHĐCĐ cho mã này nên tạm hiển thị theo P/E báo cáo',
     },
     {
       id: 'ktpl',
@@ -489,27 +505,29 @@ export function StockEvaluationHeader({
               )}
 
               {/* Điểm nhấn ĐHĐCĐ & P/E thực tế: Đặt liền mạch ngay cạnh giá */}
-              {ktplRate != null && (
+              {showKtplPill && (
                 isAuthenticated && isVip ? (
-                  <div
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px]"
-                    title="Tỷ lệ trích ngoài cổ đông theo ĐHĐCĐ & P/E thực tế"
-                  >
-                    <Sparkles className="size-3 text-amber-500" />
-                    <span className="text-muted-foreground">ĐHĐCĐ:</span>
-                    <span className="font-bold text-amber-600 dark:text-amber-400">
-                      Trích {ktplRate}%
-                    </span>
-                    {adjustedPeVal != null && (
-                      <>
-                        <span className="text-border">|</span>
-                        <span className="text-muted-foreground">P/E thực:</span>
-                        <span className="font-bold text-foreground">
-                          {fmtNum(adjustedPeVal, 1)}x
-                        </span>
-                      </>
-                    )}
-                  </div>
+                  ktplRate != null ? (
+                    <div
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px]"
+                      title="Tỷ lệ trích ngoài cổ đông theo ĐHĐCĐ & P/E thực tế"
+                    >
+                      <Sparkles className="size-3 text-amber-500" />
+                      <span className="text-muted-foreground">ĐHĐCĐ:</span>
+                      <span className="font-bold text-amber-600 dark:text-amber-400">
+                        Trích {ktplRate}%
+                      </span>
+                      {adjustedPeVal != null && (
+                        <>
+                          <span className="text-border">|</span>
+                          <span className="text-muted-foreground">P/E thực:</span>
+                          <span className="font-bold text-foreground">
+                            {fmtNum(adjustedPeVal, 1)}x
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  ) : null
                 ) : !isAuthenticated ? (
                   <button
                     type="button"
@@ -520,10 +538,10 @@ export function StockEvaluationHeader({
                         subtitle: 'Đăng nhập tài khoản để xem P/E thực sau khi trừ quỹ khen thưởng phúc lợi và tỷ lệ trích ĐHĐCĐ.',
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-500 dark:text-amber-400 hover:bg-amber-500/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition cursor-pointer"
                     title="Đăng nhập để xem P/E thực tế & Tỷ lệ trích ngoài cổ đông"
                   >
-                    <Lock className="size-3 text-amber-500 shrink-0" />
+                    <Lock className="size-3 text-amber-600 dark:text-amber-500 shrink-0" />
                     <span className="text-muted-foreground">ĐHĐCĐ:</span>
                     <span className="font-bold underline underline-offset-2">P/E thực: 🔒 Đăng nhập</span>
                   </button>
@@ -537,12 +555,12 @@ export function StockEvaluationHeader({
                       })
                       setVipModalOpen(true)
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-gradient-to-r from-amber-500/20 to-amber-600/15 px-2 py-0.5 text-[11px] text-amber-300 hover:brightness-110 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-gradient-to-r from-amber-500/20 to-amber-600/15 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-300 hover:brightness-110 transition cursor-pointer"
                     title="Nâng cấp VIP để xem P/E thực tế & Tỷ lệ trích ngoài cổ đông"
                   >
-                    <Crown className="size-3 text-amber-400 shrink-0" />
-                    <span className="text-[#c4b5a5]">ĐHĐCĐ:</span>
-                    <span className="font-bold underline underline-offset-2 text-amber-300">P/E thực: 👑 Khóa VIP</span>
+                    <Crown className="size-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span className="text-muted-foreground">ĐHĐCĐ:</span>
+                    <span className="font-bold underline underline-offset-2 text-amber-700 dark:text-amber-300">P/E thực: 👑 Khóa VIP</span>
                   </button>
                 )
               )}
@@ -625,19 +643,19 @@ export function StockEvaluationHeader({
                       title="Chỉ số độc quyền dành riêng cho Hội viên VIP (từ 95k/tháng)"
                     >
                       <div className="flex items-center justify-between gap-1 w-full">
-                        <span className="text-[11px] font-bold text-amber-500 dark:text-amber-300 tracking-tight truncate">
+                        <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 tracking-tight truncate">
                           {item.label}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 rounded px-1 py-0.2 text-[9px] font-black bg-amber-500/25 text-amber-300 border border-amber-500/40 shrink-0">
-                          <Crown className="size-2.5 text-amber-300" />
+                        <span className="inline-flex items-center gap-0.5 rounded px-1 py-0.2 text-[9px] font-black bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 shrink-0">
+                          <Crown className="size-2.5 text-amber-600 dark:text-amber-300" />
                           <span>VIP</span>
                         </span>
                       </div>
                       <div className="flex flex-col gap-0.5 mt-1">
-                        <span className="font-sans text-xs sm:text-[13px] font-bold text-amber-400 flex items-center gap-1 group-hover:underline">
+                        <span className="font-sans text-xs sm:text-[13px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1 group-hover:underline">
                           <span>👑 Khóa VIP</span>
                         </span>
-                        <span className="text-[9px] text-[#c4b5a5] truncate">
+                        <span className="text-[9px] text-muted-foreground truncate">
                           Gói từ 95k/tháng
                         </span>
                       </div>
@@ -768,8 +786,8 @@ export function StockEvaluationHeader({
 
           {/* BẢNG CHỈ TIÊU & CỘT VIP PHÍA PHẢI */}
           <div className="flex flex-col md:flex-row items-stretch gap-4 md:gap-6 lg:gap-8 pt-1">
-            {/* 3 CỘT TIÊU CHÍ CƠ BẢN (9 CHỈ TIÊU) */}
-            <div className="flex-1 grid grid-cols-3 gap-x-3 sm:gap-x-6 lg:gap-x-10 gap-y-3 sm:gap-y-3.5">
+            {/* 5 CỘT TIÊU CHÍ CƠ BẢN (10 CHỈ TIÊU GỒM ROE) */}
+            <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 sm:gap-x-5 lg:gap-x-6 gap-y-3 sm:gap-y-3.5">
               {basicMetrics.map((item) => {
                 const isHighlight = item.isAuditor && item.value !== '—'
                 return (
@@ -824,9 +842,9 @@ export function StockEvaluationHeader({
                     <Lock className="size-4.5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-white">Chỉ số độc quyền theo ĐHĐCĐ</p>
+                    <p className="text-xs font-bold text-foreground">Chỉ số độc quyền theo ĐHĐCĐ</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                      P/E thực tế sau trích lập & Tỷ lệ trích ngoài cổ đông.
+                      P/E thực tế sau trích lập &amp; Tỷ lệ trích ngoài cổ đông.
                     </p>
                   </div>
                   <button
@@ -845,13 +863,13 @@ export function StockEvaluationHeader({
                 </div>
               ) : !isVip ? (
                 <div className="py-5 text-center space-y-2.5">
-                  <div className="mx-auto flex size-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                    <Crown className="size-4.5 text-amber-300" />
+                  <div className="mx-auto flex size-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40">
+                    <Crown className="size-4.5 text-amber-600 dark:text-amber-300" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-amber-200">Chỉ số độc quyền Hội viên VIP</p>
-                    <p className="text-[11px] text-[#c4b5a5] mt-0.5">
-                      P/E thực tế sau trích lập & Tỷ lệ trích ngoài cổ đông (chỉ từ 95.000 đ/tháng).
+                    <p className="text-xs font-bold text-amber-700 dark:text-amber-200">Chỉ số độc quyền Hội viên VIP</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      P/E thực tế sau trích lập &amp; Tỷ lệ trích ngoài cổ đông (chỉ từ 95.000 đ/tháng).
                     </p>
                   </div>
                   <button
@@ -890,12 +908,14 @@ export function StockEvaluationHeader({
                 {/* Mục 2: P/E Thực Tế */}
                 <div className="min-w-0 flex flex-col">
                   <div className="flex items-center gap-1">
-                    <span className="text-xs text-amber-500 dark:text-amber-400 font-bold truncate" title="P/E thực tế tính trên phần Lợi nhuận sau thuế mà Cổ đông thực nhận">
-                      P/E Thực Tế (Sau Trích Lập)
+                    <span className="text-xs text-amber-600 dark:text-amber-400 font-bold truncate" title="P/E thực tế tính trên phần Lợi nhuận sau thuế mà Cổ đông thực nhận">
+                      {ktplRate != null ? 'P/E Thực Tế (Sau Trích Lập)' : 'P/E Báo Cáo (Chưa có ĐHĐCĐ)'}
                     </span>
-                    <span className="inline-flex items-center rounded px-1 py-0.2 text-[9px] font-black bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40">
-                      ★ Chuẩn
-                    </span>
+                    {ktplRate != null && (
+                      <span className="inline-flex items-center rounded px-1 py-0.2 text-[9px] font-black bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 shrink-0">
+                        ★ Chuẩn
+                      </span>
+                    )}
                   </div>
                   <div className="mt-0.5 flex items-baseline gap-1.5">
                     <span className="font-sans text-xs sm:text-sm md:text-base font-black tabular-nums text-amber-500 dark:text-amber-300">

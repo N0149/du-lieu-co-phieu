@@ -10,8 +10,13 @@ import {
   AlertCircle,
   RotateCcw,
   Search,
+  ExternalLink,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import {
+  isDirectPdfReportUrl,
+  isSafeExternalReportUrl,
+} from '@/components/reports/ReportPdfPreviewModal'
 
 interface WatchlistReportItem {
   id: string
@@ -230,6 +235,8 @@ export function WatchlistReportsTab({ tickers }: { tickers: string[] }) {
                     r.targetPrice && r.targetPrice > 0 && r.currentPriceVnd && r.currentPriceVnd > 0
                       ? ((r.targetPrice - r.currentPriceVnd) / r.currentPriceVnd) * 100
                       : null
+                  const hasValidUrl = isSafeExternalReportUrl(r.downloadUrl)
+                  const isDirectPdf = isDirectPdfReportUrl(r.downloadUrl)
 
                   return (
                     <tr key={r.id} className="hover:bg-white/[0.03] transition-colors">
@@ -242,7 +249,7 @@ export function WatchlistReportsTab({ tickers }: { tickers: string[] }) {
                         </Link>
                       </td>
                       <td className="py-2.5 px-3">
-                        {r.downloadUrl ? (
+                        {hasValidUrl ? (
                           <a
                             href={r.downloadUrl}
                             target="_blank"
@@ -295,15 +302,15 @@ export function WatchlistReportsTab({ tickers }: { tickers: string[] }) {
                         )}
                       </td>
                       <td className="py-2.5 pr-4 pl-2 text-right whitespace-nowrap">
-                        {r.downloadUrl ? (
+                        {hasValidUrl ? (
                           <a
                             href={r.downloadUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-medium text-[#cbd5e1] hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
                           >
-                            <Download className="size-3" />
-                            <span>PDF</span>
+                            {isDirectPdf ? <Download className="size-3" /> : <ExternalLink className="size-3" />}
+                            <span>{isDirectPdf ? 'PDF' : 'Đọc bài'}</span>
                           </a>
                         ) : (
                           <span className="text-[#64748b]">—</span>

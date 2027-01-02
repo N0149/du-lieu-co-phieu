@@ -4,7 +4,7 @@ import { getStockOrderBookEod } from '@/lib/intraday-eod-service'
 export const dynamic = 'force-dynamic'
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ symbol: string }> }
 ) {
   const { symbol } = await context.params
@@ -14,8 +14,10 @@ export async function GET(
     return NextResponse.json({ error: 'Mã cổ phiếu không hợp lệ' }, { status: 400 })
   }
 
+  const forceRefresh = request.nextUrl.searchParams.get('refresh') === '1'
+
   try {
-    const data = await getStockOrderBookEod(ticker)
+    const data = await getStockOrderBookEod(ticker, { force: forceRefresh })
     if (!data) {
       return NextResponse.json(
         { error: `Chưa có dữ liệu sổ lệnh & khớp lệnh cho mã ${ticker}` },
@@ -25,7 +27,9 @@ export async function GET(
 
     return NextResponse.json(data, {
       headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'Cache-Control': forceRefresh
+          ? 'no-store'
+          : 'public, s-maxage=300, stale-while-revalidate=600',
         'X-Robots-Tag': 'noindex',
       },
     })

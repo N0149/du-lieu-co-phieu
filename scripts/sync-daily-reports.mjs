@@ -503,7 +503,10 @@ async function syncVietcapDirectReports(pagesToScan = 3) {
         const displayDate = formatDisplayDate(date);
         const desc = decodeHtmlText(it.detail || "");
         const slug = (it.link || "").replace(/^trung-tam-phan-tich\//, "");
-        const downloadUrl = it.file || (it.link ? `https://www.vietcap.com.vn/${it.link}` : "");
+        // Ưu tiên trang phân tích chính thức (trung-tam-phan-tich/<slug>) vì link /api/cms-api/uploads/file/ bị SPA chặn mở trực tiếp
+        const downloadUrl = it.link
+          ? `https://www.vietcap.com.vn/${it.link.replace(/^\/+/, "")}`
+          : it.file || "";
         const thumbUrl = it.images ? (it.images.startsWith("http") ? it.images : `https://www.vietcap.com.vn${it.images}`) : "";
         const { rec, target } = extractRecAndTarget(title, desc, null, null);
 

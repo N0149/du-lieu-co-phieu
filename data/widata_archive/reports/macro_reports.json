@@ -1,32 +1,5 @@
 [
   {
-    "id": 27422,
-    "title": "Kinh tế Việt Nam tháng 11/2026",
-    "source": "SSV",
-    "date": "2026-12-24T00:00:00.000Z",
-    "url": "locked",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
-    "id": 27426,
-    "title": "M&A Việt Nam 2026: thương vụ lớn hơn, nhưng cổ đông nhỏ lẻ chưa chắc hưởng lợi",
-    "source": "TCBS",
-    "date": "2026-12-24T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
-    "id": 27431,
-    "title": "Cán cân thương mại Việt Nam 11T2026: nhập siêu hay xuất siêu?",
-    "source": "TCBS",
-    "date": "2026-12-22T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
     "id": 27319,
     "title": "Lạm phát hạ nhiệt nhờ giá dầu đảo chiều",
     "source": "SSV",
@@ -43,24 +16,6 @@
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28399_EVS_2026-12-22.pdf",
     "category": "Báo cáo Vĩ mô",
     "created_at": "2026-12-23T13:34:09.788Z"
-  },
-  {
-    "id": 27434,
-    "title": "Báo cáo sự kiện: Lương tối thiểu vùng tăng 7,8% từ 01/01/2027",
-    "source": "TCBS",
-    "date": "2026-12-18T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
-    "id": 27437,
-    "title": "APEC 2027: cú hích cho Phú Quốc, chưa phải cho toàn nền kinh tế",
-    "source": "TCBS",
-    "date": "2026-12-17T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
   },
   {
     "id": 27243,
@@ -81,24 +36,6 @@
     "created_at": "2026-12-16T12:35:48.600Z"
   },
   {
-    "id": 27510,
-    "title": "Báo cáo Kinh tế vĩ mô - Tháng 11/2026",
-    "source": "PSI",
-    "date": "2026-12-15T00:00:00.000Z",
-    "url": "locked",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-31T20:22:45.415Z"
-  },
-  {
-    "id": 27460,
-    "title": "Việt Nam và Hoa Kỳ kết thúc đàm phán Hiệp định Thương mại đối ứng: các nội dung đã công bố và các bước tiếp theo",
-    "source": "TCBS",
-    "date": "2026-12-15T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
     "id": 27263,
     "title": "Cập nhật thuế quan và thương mại Mỹ - Việt Nam",
     "source": "NSI",
@@ -115,15 +52,6 @@
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28239_OCBS_2026-12-15.pdf",
     "category": "Báo cáo Vĩ mô",
     "created_at": "2026-12-16T12:35:48.600Z"
-  },
-  {
-    "id": 27457,
-    "title": "Thuế quan Hoa Kỳ đối với hàng hóa Việt Nam: các kịch bản, nội dung cam kết và so sánh với các nước trong khu vực",
-    "source": "TCBS",
-    "date": "2026-12-14T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
   },
   {
     "id": 27203,
@@ -151,24 +79,6 @@
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28129_GTJA_2026-12-11.pdf",
     "category": "Báo cáo Vĩ mô",
     "created_at": "2026-12-11T11:52:41.701Z"
-  },
-  {
-    "id": 27386,
-    "title": "Báo cáo vĩ mô tháng 12: Dòng tiền mới được bơm vào nền kinh tế; khối ngoại vẫn chưa dừng bán ròng",
-    "source": "NHSV",
-    "date": "2026-12-10T00:00:00.000Z",
-    "url": "locked",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
-    "id": 27455,
-    "title": "Đánh giá nhanh cuộc họp Fed ngày 09/12",
-    "source": "TCBS",
-    "date": "2026-12-10T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
   },
   {
     "id": 27181,
@@ -216,24 +126,6 @@
     "created_at": "2026-12-10T11:56:59.427Z"
   },
   {
-    "id": 27506,
-    "title": "Sản xuất và sức mua cải thiện, lạm phát hạ nhiệt, tỷ giá cần theo dõi",
-    "source": "OCBS",
-    "date": "2026-12-09T00:00:00.000Z",
-    "url": "locked",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-31T20:22:45.415Z"
-  },
-  {
-    "id": 27454,
-    "title": "Việt Nam thông báo hoàn tất đàm phán Hiệp định Thương mại đối ứng với Mỹ",
-    "source": "TCBS",
-    "date": "2026-12-09T00:00:00.000Z",
-    "url": null,
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2026-12-30T13:29:37.182Z"
-  },
-  {
     "id": 27174,
     "title": "Báo cáo vĩ mô tháng 11/2026 - Triển vọng tháng 12/2026",
     "source": "VCBS",
@@ -245,7 +137,7 @@
   {
     "id": 27175,
     "title": "Sản xuất tăng tốc khi lạm phát hạ nhiệt",
-    "source": "VPBS",
+    "source": "VPX",
     "date": "2026-12-09T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_28109_VPBS_2026-12-09.pdf",
     "category": "Báo cáo Vĩ mô",
@@ -272,7 +164,7 @@
   {
     "id": 27122,
     "title": "Báo cáo vĩ mô tháng 11/2026",
-    "source": "BVSC",
+    "source": "BVS",
     "date": "2026-12-08T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27529_BVSC_2026-12-08.pdf",
     "category": "Báo cáo Vĩ mô",
@@ -281,7 +173,7 @@
   {
     "id": 27138,
     "title": "Báo cáo vĩ mô tháng 11/2026",
-    "source": "VIKKIBANKS",
+    "source": "VikkiBankS",
     "date": "2026-12-08T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27543_VIKKIBANKS_2026-12-08.pdf",
     "category": "Báo cáo Vĩ mô",
@@ -369,15 +261,6 @@
     "created_at": "2026-12-14T13:00:35.597Z"
   },
   {
-    "id": "vc_37810",
-    "title": "Quan điểm Vĩ mô - Thuế Mục 301 của Mỹ về dư thừa công suất – Danh mục miễn trừ giúp giảm áp lực thuế; thỏa thuận thương mại vẫn là yếu tố then chốt",
-    "source": "Vietcap",
-    "date": "2026-12-03T00:00:00.000Z",
-    "url": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/QuandiemVM-20261203.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2027-01-02T01:22:18.381Z"
-  },
-  {
     "id": 27034,
     "title": "Triển vọng vĩ mô Việt Nam năm 2027",
     "source": "MAS",
@@ -407,7 +290,7 @@
   {
     "id": 27055,
     "title": "Thuế quan gia tăng rủi ro xuất khẩu năm 2027",
-    "source": "VPBS",
+    "source": "VPX",
     "date": "2026-11-26T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27365_VPBS_2026-11-26.pdf",
     "category": "Báo cáo Vĩ mô",
@@ -425,7 +308,7 @@
   {
     "id": 27164,
     "title": "Áp lực kép từ thanh khoản và tỷ giá",
-    "source": "VPBS",
+    "source": "VPX",
     "date": "2026-11-25T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27366_VPBS_2026-11-25.pdf",
     "category": "Báo cáo Vĩ mô",
@@ -479,7 +362,7 @@
   {
     "id": 26859,
     "title": "Báo cáo Đầu tư đa kênh Tài sản - Tháng 10/2026",
-    "source": "VPBS",
+    "source": "VPX",
     "date": "2026-11-17T00:00:00.000Z",
     "url": "https://cdn02.wigroup.vn/baocaophantich/ar_27231_VPBS_2026-11-17.pdf",
     "category": "Báo cáo Vĩ mô",
@@ -531,15 +414,6 @@
     "created_at": "2026-12-09T11:01:36.055Z"
   },
   {
-    "id": "vc_37660",
-    "title": "Cập nhật Vĩ mô - Thặng dư thương mại tháng 10 đạt mức cao kỷ lục",
-    "source": "Vietcap",
-    "date": "2026-11-09T00:00:00.000Z",
-    "url": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/CapnhatVM-20261106.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2027-01-02T01:22:18.381Z"
-  },
-  {
     "id": "vc_37604",
     "title": "Cập nhật Vĩ mô - Số doanh nghiệp gia nhập thị trường ròng phục hồi dù số đăng ký mới tăng chậm lại",
     "source": "Vietcap",
@@ -554,33 +428,6 @@
     "source": "Vietcap",
     "date": "2026-11-02T00:00:00.000Z",
     "url": "https://www.vietcap.com.vn/trung-tam-phan-tich/cap-nhat-vi-mo-viet-nam-tiep-tuc-dat-muc-tieu-tang-truong-hai-con-so-va-giu-lam-phat-o-muc-4-5-cho-nam-2027",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2027-01-02T01:22:18.381Z"
-  },
-  {
-    "id": "vc_37415",
-    "title": "Cập nhật Vĩ mô - Thị trường lao động Việt Nam cải thiện trong bối cảnh tăng trưởng kinh tế tích cực",
-    "source": "Vietcap",
-    "date": "2026-10-22T00:00:00.000Z",
-    "url": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/CapnhatVM-20261020.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2027-01-02T01:22:18.381Z"
-  },
-  {
-    "id": "vc_37313",
-    "title": "Cập nhât Vĩ mô - Kinh tế tăng trưởng mạnh trong quý III",
-    "source": "Vietcap",
-    "date": "2026-10-08T00:00:00.000Z",
-    "url": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/CapnhatVM-20261007.pdf",
-    "category": "Báo cáo Vĩ mô",
-    "created_at": "2027-01-02T01:22:18.381Z"
-  },
-  {
-    "id": "vc_37202",
-    "title": "Cập nhật Vĩ mô - Thâm hụt thương mại thu hẹp, tỷ giá USD/VND giảm trong tháng 8",
-    "source": "Vietcap",
-    "date": "2026-09-10T00:00:00.000Z",
-    "url": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/CapnhatVM-20260909.pdf",
     "category": "Báo cáo Vĩ mô",
     "created_at": "2027-01-02T01:22:18.381Z"
   },

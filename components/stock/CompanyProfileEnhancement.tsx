@@ -84,6 +84,21 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
 
   // 1. Cổ đông
   const allShareholders = ownership?.shareholders || []
+  const pieChartData = (ownership?.pieChartData || []).filter(
+    (item) => Number.isFinite(Number(item?.value)) && Number(item.value) > 0
+  )
+  const foreignPct =
+    Number.isFinite(Number(ownership?.foreign)) && Number(ownership.foreign) >= 0 && Number(ownership.foreign) <= 100
+      ? Number(ownership.foreign)
+      : 0
+  const statePct =
+    Number.isFinite(Number(ownership?.state)) && Number(ownership.state) >= 0 && Number(ownership.state) <= 100
+      ? Number(ownership.state)
+      : 0
+  const otherPct =
+    Number.isFinite(Number(ownership?.other)) && Number(ownership.other) >= 0 && Number(ownership.other) <= 100
+      ? Number(ownership.other)
+      : Math.max(0, 100 - foreignPct - statePct)
   const displayedShareholders = showAllShareholders ? allShareholders : allShareholders.slice(0, 8)
 
   // 2. Công ty con & liên kết
@@ -129,7 +144,7 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                 <ResponsiveContainer width="100%" height={220}>
                   <PieChart>
                     <Pie
-                      data={ownership.pieChartData}
+                      data={pieChartData}
                       cx="50%"
                       cy="50%"
                       innerRadius={50}
@@ -137,12 +152,15 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                       paddingAngle={2}
                       dataKey="value"
                     >
-                      {ownership.pieChartData.map((entry, index) => (
+                      {pieChartData.map((entry, index) => (
                         <Cell key={`slice-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(val: any, name: any) => [`${Number(val).toFixed(2)}%`, name]}
+                      formatter={(val: any, name: any) => [
+                        Number.isFinite(Number(val)) ? `${Number(val).toFixed(2)}%` : '—',
+                        name,
+                      ]}
                       contentStyle={{
                         backgroundColor: '#0f172a',
                         borderColor: '#334155',
@@ -150,20 +168,21 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                         fontSize: '12px',
                         color: '#f8fafc',
                       }}
+                      itemStyle={{ color: '#f8fafc' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
 
               <div className="grid grid-cols-2 gap-1.5 text-xs">
-                {ownership.pieChartData.slice(0, 6).map((item, idx) => (
+                {pieChartData.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-1.5 truncate">
                     <span className="size-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                     <span className="truncate text-muted-foreground" title={item.name}>
                       {item.name}
                     </span>
                     <span className="font-mono font-bold text-foreground text-[11px] ml-auto">
-                      {item.value.toFixed(1)}%
+                      {Number(item.value || 0).toFixed(1)}%
                     </span>
                   </div>
                 ))}
@@ -176,7 +195,7 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                     <span>Nước ngoài</span>
                   </div>
                   <div className="mt-1 font-mono text-sm font-black text-sky-400">
-                    {ownership.foreign.toFixed(2)}%
+                    {foreignPct.toFixed(2)}%
                   </div>
                 </div>
 
@@ -186,7 +205,7 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                     <span>Nhà nước</span>
                   </div>
                   <div className="mt-1 font-mono text-sm font-black text-amber-400">
-                    {ownership.state.toFixed(2)}%
+                    {statePct.toFixed(2)}%
                   </div>
                 </div>
 
@@ -196,7 +215,7 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                     <span>Cổ đông khác</span>
                   </div>
                   <div className="mt-1 font-mono text-sm font-black text-emerald-400">
-                    {ownership.other.toFixed(2)}%
+                    {otherPct.toFixed(2)}%
                   </div>
                 </div>
               </div>
@@ -224,7 +243,7 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                           {sh.shares}
                         </td>
                         <td className="px-4 py-3 text-right font-mono font-bold text-emerald-500 dark:text-emerald-400 whitespace-nowrap">
-                          {sh.rate.toFixed(2)}%
+                          {Number.isFinite(Number(sh.rate)) ? `${Number(sh.rate).toFixed(2)}%` : '—'}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-[11px] text-muted-foreground whitespace-nowrap">
                           {sh.updated}
@@ -331,17 +350,24 @@ export function CompanyProfileEnhancement({ symbol, data }: CompanyProfileEnhanc
                       {sub.contributedCapital > 0 ? fmtNum(sub.contributedCapital) : '—'}
                     </td>
                     <td className="px-4 py-3 align-middle">
-                      <div className="flex items-center justify-end gap-2.5">
-                        <div className="w-20 h-2 rounded-full bg-secondary overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-indigo-500"
-                            style={{ width: `${Math.min(100, Math.max(2, sub.ownershipRate))}%` }}
-                          />
-                        </div>
-                        <span className="font-mono font-bold text-foreground text-[12px] w-14 text-right">
-                          {sub.ownershipRate.toFixed(2)}%
-                        </span>
-                      </div>
+                      {(() => {
+                        const rawRate = Number(sub.ownershipRate)
+                        const validRate =
+                          Number.isFinite(rawRate) && rawRate > 0 && rawRate <= 100 ? rawRate : null
+                        return (
+                          <div className="flex items-center justify-end gap-2.5">
+                            <div className="w-20 h-2 rounded-full bg-secondary overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-indigo-500"
+                                style={{ width: `${validRate != null ? Math.min(100, Math.max(2, validRate)) : 0}%` }}
+                              />
+                            </div>
+                            <span className="font-mono font-bold text-foreground text-[12px] w-14 text-right">
+                              {validRate != null ? `${validRate.toFixed(2)}%` : '—'}
+                            </span>
+                          </div>
+                        )
+                      })()}
                     </td>
                     <td className="px-4 py-3 align-middle text-center font-mono text-[11px] text-muted-foreground">
                       {sub.note || '—'}

@@ -2,6 +2,7 @@ import path from 'node:path'
 import { getReadOnlyDb } from './sqlite-cache'
 import { readLiveJsonFile } from './live-json-cache'
 import { readWidataReportJson } from './analyst-reports-stats'
+import { sanitizeExternalReportUrl } from './company-reports-service'
 
 export type MarketReportCategory = 'market' | 'industry' | 'all'
 
@@ -58,27 +59,30 @@ function loadMacroStrategyReports(): AnalystReportItem[] {
     ...macroList.map((r: any) => ({ ...r, _scope: 'macro', _label: r.category || 'Kinh tế vĩ mô' })),
   ]
 
-  return combined.map((r: any, idx: number) => {
-    const rawDate = String(r.date || '').slice(0, 10)
-    return {
-      id: `ms_${r._scope}_${r.id ?? idx}`,
-      slug: '',
-      title: r.title || 'Báo cáo Chiến lược & Vĩ mô',
-      source: r.source || 'Khác',
-      date: formatIsoToDmy(rawDate),
-      rawDate,
-      symbol: null,
-      scope: r._scope,
-      categoryLabel: r._label,
-      sectorName: r._label,
-      description: r.description || '',
-      recommendation: null,
-      targetPrice: null,
-      pageCount: Number(r.pageCount ?? r.page_count) || 0,
-      downloadUrl: r.url || r.downloadUrl || r.download_url || '',
-      thumbnailUrl: r.thumbnailUrl || r.thumbnail_url || '',
-    }
-  })
+  return combined
+    .map((r: any, idx: number) => {
+      const rawDate = String(r.date || '').slice(0, 10)
+      const safeUrl = sanitizeExternalReportUrl(r.url || r.downloadUrl || r.download_url, r.slug)
+      return {
+        id: `ms_${r._scope}_${r.id ?? idx}`,
+        slug: '',
+        title: r.title || 'Báo cáo Chiến lược & Vĩ mô',
+        source: r.source || 'Khác',
+        date: formatIsoToDmy(rawDate),
+        rawDate,
+        symbol: null,
+        scope: r._scope,
+        categoryLabel: r._label,
+        sectorName: r._label,
+        description: r.description || '',
+        recommendation: null,
+        targetPrice: null,
+        pageCount: Number(r.pageCount ?? r.page_count) || 0,
+        downloadUrl: safeUrl,
+        thumbnailUrl: r.thumbnailUrl || r.thumbnail_url || '',
+      }
+    })
+    .filter((r) => Boolean(r.downloadUrl))
 }
 
 function loadReportsFromJsonFallback(): AnalystReportItem[] {
@@ -106,9 +110,9 @@ function loadReportsFromJsonFallback(): AnalystReportItem[] {
     recommendation: r.recommendation || null,
     targetPrice: r.targetPrice != null ? Number(r.targetPrice) : r.target_price != null ? Number(r.target_price) : null,
     pageCount: Number(r.pageCount ?? r.page_count) || 0,
-    downloadUrl: r.downloadUrl || r.download_url || '',
+    downloadUrl: sanitizeExternalReportUrl(r.downloadUrl || r.download_url, r.slug),
     thumbnailUrl: r.thumbnailUrl || r.thumbnail_url || '',
-  }))
+  })).filter((r: AnalystReportItem) => Boolean(r.downloadUrl))
 }
 
 function loadAllIndustryReports(): AnalystReportItem[] {
@@ -125,24 +129,26 @@ function loadAllIndustryReports(): AnalystReportItem[] {
         )
         .all() as any[]
       if (rows.length > 0) {
-        return rows.map((r) => ({
-          id: String(r.id),
-          slug: r.slug || '',
-          title: r.title || 'Báo cáo phân tích ngành',
-          source: r.source || 'Khác',
-          date: r.display_date || formatIsoToDmy(r.date || ''),
-          rawDate: String(r.date || '').slice(0, 10),
-          symbol: r.symbol || null,
-          scope: r.scope || 'sector',
-          categoryLabel: r.sector_name || 'Báo cáo ngành',
-          sectorName: r.sector_name || null,
-          description: r.description || '',
-          recommendation: r.recommendation || null,
-          targetPrice: r.target_price != null ? Number(r.target_price) : null,
-          pageCount: Number(r.page_count) || 0,
-          downloadUrl: r.download_url || '',
-          thumbnailUrl: r.thumbnail_url || '',
-        }))
+        return rows
+          .map((r) => ({
+            id: String(r.id),
+            slug: r.slug || '',
+            title: r.title || 'Báo cáo phân tích ngành',
+            source: r.source || 'Khác',
+            date: r.display_date || formatIsoToDmy(r.date || ''),
+            rawDate: String(r.date || '').slice(0, 10),
+            symbol: r.symbol || null,
+            scope: r.scope || 'sector',
+            categoryLabel: r.sector_name || 'Báo cáo ngành',
+            sectorName: r.sector_name || null,
+            description: r.description || '',
+            recommendation: r.recommendation || null,
+            targetPrice: r.target_price != null ? Number(r.target_price) : null,
+            pageCount: Number(r.page_count) || 0,
+            downloadUrl: sanitizeExternalReportUrl(r.download_url, r.slug),
+            thumbnailUrl: r.thumbnail_url || '',
+          }))
+          .filter((r) => Boolean(r.downloadUrl))
       }
     } catch (err) {
       console.error('[fetchMarketReports] Lỗi đọc SQLite, chuyển sang JSON fallback:', err)

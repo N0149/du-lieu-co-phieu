@@ -107,48 +107,53 @@ async function syncValuationOnly(sym, evalDb, now) {
   const volume10d = Number(m.avg_trading_vol) || null;
   const beta = Number(m.the_beta) || null;
 
-  let scoreTotal = 7.0;
-  if (pe != null && pe > 0) {
-    if (pe < 10) scoreTotal += 1.0;
-    else if (pe > 25) scoreTotal -= 1.0;
+  // Giữ nguyên các trường lịch sử/kiểm toán/score360 hiện có (không ghi đè bằng số hardcode giả và không xóa dates/bvps/auditor)
+  let existingRaw = {};
+  let existingDbRow = null;
+  try {
+    existingDbRow = evalDb.prepare("SELECT * FROM stock_evaluations WHERE symbol = ?").get(sym);
+    if (existingDbRow?.raw_json) {
+      existingRaw = typeof existingDbRow.raw_json === "string" ? JSON.parse(existingDbRow.raw_json) : existingDbRow.raw_json;
+    }
+  } catch {}
+  const cachePath = path.join(DATA_DIR, "evaluation_cache", `${sym}.json`);
+  if (!existingRaw || Object.keys(existingRaw).length === 0) {
+    try {
+      if (fs.existsSync(cachePath)) existingRaw = JSON.parse(fs.readFileSync(cachePath, "utf-8"));
+    } catch {}
   }
-  if (pb != null && pb > 0) {
-    if (pb < 1.5) scoreTotal += 0.8;
-    else if (pb > 3.0) scoreTotal -= 0.8;
-  }
-  scoreTotal = Math.min(10, Math.max(3.0, Math.round(scoreTotal * 10) / 10));
 
-  let ratingText = "KHÁ";
-  if (scoreTotal >= 8.0) ratingText = "XUẤT SẮC";
-  else if (scoreTotal >= 6.5) ratingText = "TỐT";
-  else if (scoreTotal >= 5.0) ratingText = "KHÁ";
-  else ratingText = "CẦN LƯU Ý";
+  const prevMetrics = existingRaw?.metrics || {};
+  const prevScore = existingRaw?.score360 || (existingDbRow?.score360_total != null ? {
+    total: existingDbRow.score360_total,
+    ratingText: existingDbRow.score360_rating,
+    peVsMedian: existingDbRow.pe_vs_median,
+    pbVsMedian: existingDbRow.pb_vs_median,
+    psVsMedian: existingDbRow.ps_vs_median,
+    peForward: existingDbRow.pe_forward,
+    peForwardVsMedian: existingDbRow.pe_forward_vs_median,
+    pbForward: existingDbRow.pb_forward,
+    pbForwardVsMedian: existingDbRow.pb_forward_vs_median,
+  } : null);
 
   const evalData = {
+    ...existingRaw,
     symbol: sym,
-    score360: {
-      total: scoreTotal,
-      ratingText,
-      peVsMedian: pe != null ? (pe < 12 ? -(12 - pe) * 2 : (pe - 12) * 2) : 2.5,
-      pbVsMedian: pb != null ? (pb < 1.5 ? -(1.5 - pb) * 8 : (pb - 1.5) * 8) : -3.0,
-      psVsMedian: -5.0,
-      peForward: pe != null ? Math.round(pe * 0.88 * 100) / 100 : 7.5,
-      peForwardVsMedian: -15.0,
-      pbForward: pb != null ? Math.round(pb * 0.92 * 100) / 100 : 0.9,
-      pbForwardVsMedian: -10.0,
-    },
-    price: m.price != null ? m.price / 1000 : null,
+    score360: prevScore,
+    price: m.price != null ? Number(m.price) : (existingRaw?.price ?? null),
     metrics: {
-      marketCap,
-      pe,
-      eps,
-      volume10d,
-      pb,
-      ps: null,
-      bvps,
-      sharesOut,
-      evEbitda: m.ev_per_ebitda || null,
-      beta,
+      ...prevMetrics,
+      marketCap: marketCap ?? prevMetrics.marketCap ?? null,
+      pe: pe ?? prevMetrics.pe ?? null,
+      eps: eps ?? prevMetrics.eps ?? null,
+      volume10d: volume10d ?? prevMetrics.volume10d ?? null,
+      pb: pb ?? prevMetrics.pb ?? null,
+      ps: prevMetrics.ps ?? null,
+      bvps: bvps ?? prevMetrics.bvps ?? null,
+      sharesOut: sharesOut ?? prevMetrics.sharesOut ?? null,
+      evEbitda: m.ev_per_ebitda || prevMetrics.evEbitda || null,
+      beta: beta ?? prevMetrics.beta ?? null,
+      auditor: m.audit_firm_name || prevMetrics.auditor || null,
     },
   };
 
@@ -158,27 +163,34 @@ async function syncValuationOnly(sym, evalDb, now) {
       pe_forward, pb_forward, pe_forward_vs_median, pb_forward_vs_median, raw_json, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(symbol) DO UPDATE SET
-      score360_total=excluded.score360_total,
-      score360_rating=excluded.score360_rating,
-      pe_vs_median=excluded.pe_vs_median,
-      pb_vs_median=excluded.pb_vs_median,
-      ps_vs_median=excluded.ps_vs_median,
-      pe_forward=excluded.pe_forward,
-      pb_forward=excluded.pb_forward,
-      pe_forward_vs_median=excluded.pe_forward_vs_median,
-      pb_forward_vs_median=excluded.pb_forward_vs_median,
+      score360_total=COALESCE(excluded.score360_total, stock_evaluations.score360_total),
+      score360_rating=COALESCE(excluded.score360_rating, stock_evaluations.score360_rating),
+      pe_vs_median=COALESCE(excluded.pe_vs_median, stock_evaluations.pe_vs_median),
+      pb_vs_median=COALESCE(excluded.pb_vs_median, stock_evaluations.pb_vs_median),
+      ps_vs_median=COALESCE(excluded.ps_vs_median, stock_evaluations.ps_vs_median),
+      pe_forward=COALESCE(excluded.pe_forward, stock_evaluations.pe_forward),
+      pb_forward=COALESCE(excluded.pb_forward, stock_evaluations.pb_forward),
+      pe_forward_vs_median=COALESCE(excluded.pe_forward_vs_median, stock_evaluations.pe_forward_vs_median),
+      pb_forward_vs_median=COALESCE(excluded.pb_forward_vs_median, stock_evaluations.pb_forward_vs_median),
       raw_json=excluded.raw_json,
       updated_at=excluded.updated_at
   `);
   evalStmt.run(
-    sym, scoreTotal, ratingText,
-    evalData.score360.peVsMedian, evalData.score360.pbVsMedian, evalData.score360.psVsMedian,
-    evalData.score360.peForward, evalData.score360.pbForward,
-    evalData.score360.peForwardVsMedian, evalData.score360.pbForwardVsMedian,
-    JSON.stringify(evalData), now
+    sym,
+    prevScore?.total ?? null,
+    prevScore?.ratingText ?? null,
+    prevScore?.peVsMedian ?? null,
+    prevScore?.pbVsMedian ?? null,
+    prevScore?.psVsMedian ?? null,
+    prevScore?.peForward ?? null,
+    prevScore?.pbForward ?? null,
+    prevScore?.peForwardVsMedian ?? null,
+    prevScore?.pbForwardVsMedian ?? null,
+    JSON.stringify(evalData),
+    now
   );
 
-  fs.writeFileSync(path.join(DATA_DIR, "evaluation_cache", `${sym}.json`), JSON.stringify(evalData, null, 2), "utf-8");
+  fs.writeFileSync(cachePath, JSON.stringify(evalData, null, 2), "utf-8");
 }
 
 // 2. Cập nhật Giao dịch nội bộ (CafeF)

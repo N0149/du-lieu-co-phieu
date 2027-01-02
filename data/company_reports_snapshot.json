@@ -1,110 +1,5 @@
 [
   {
-    "id": "wd_27500",
-    "symbol": "PHP",
-    "title": "Ông vua cảng biển xứ hoa phượng đỏ",
-    "slug": "php-ong-vua-cang-bien-xu-hoa-phuong-do-wd_27500",
-    "source": "NHSV",
-    "date": "2026-12-31",
-    "displayDate": "31/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Cảng Hải Phòng | Ngành: Cảng biển",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27539",
-    "symbol": "FPT",
-    "title": "Định giá đã phản ánh rủi ro AI, chờ bằng chứng tăng trưởng",
-    "slug": "fpt-dinh-gia-da-phan-anh-rui-ro-ai-cho-bang-chung-tang-truong-wd_27539",
-    "source": "VNDS",
-    "date": "2026-12-30",
-    "displayDate": "30/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP FPT | Ngành: Phần mềm",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27537",
-    "symbol": "TCM",
-    "title": "Điểm chính từ cuộc gặp nhà đầu tư",
-    "slug": "tcm-diem-chinh-tu-cuoc-gap-nha-dau-tu-wd_27537",
-    "source": "VNDS",
-    "date": "2026-12-30",
-    "displayDate": "30/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Dệt may - Đầu tư - Thương mại Thành Công | Ngành: May mặc",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27508",
-    "symbol": "NLG",
-    "title": "Cập nhật Investor Tour",
-    "slug": "nlg-cap-nhat-investor-tour-wd_27508",
-    "source": "PHS",
-    "date": "2026-12-29",
-    "displayDate": "29/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đầu tư Nam Long | Ngành: Bất động sản dân cư",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27466",
-    "symbol": "PVS",
-    "title": "Backlog đủ cho 2027, chờ biên cốt lõi xác nhận",
-    "slug": "pvs-backlog-du-cho-2027-cho-bien-cot-loi-xac-nhan-wd_27466",
-    "source": "CTS",
-    "date": "2026-12-29",
-    "displayDate": "29/12/2026",
-    "recommendation": "MUA",
-    "targetPrice": 33000,
-    "pageCount": 16,
-    "description": "Công ty chứng khoán VBSE khuyến nghị MUA mã cổ phiếu PVS với giá mục tiêu 33.000 đồng, upside +36,9%. 9T2026 ghi nhận doanh thu thuần 27.852 tỷ đồng (+21% svck) và LNST cổ đông công ty mẹ 1.262 tỷ đồng (+24,8% svck). Dự phóng năm 2026F doanh thu đạt 36.500 tỷ đồng, LNST công ty mẹ 1.657 tỷ đồng; năm 2027F doanh thu đạt 41.000 tỷ đồng (+12,3%), LNST công ty mẹ 2.000 tỷ đồng (+20,7%). Định giá kết hợp 60% P/E 2027F mục tiêu 10,5x và 40% P/B theo ROE 1,20x. Doanh nghiệp có 17.461 tỷ đồng tiền và tiền gửi ngắn hạn ròng (~25.560 đồng/cp) cùng backlog năm 2027 vượt 20.000 tỷ đồng từ các dự án Lô B và Sư Tử Trắng 2B.",
-    "downloadUrl": "locked",
-    "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PVS/pvs-khuyen-nghi-mua-voi-gia-muc-tieu-33000-dongco-phieu-23688.jpg"
-  },
-  {
-    "id": "wd_27388",
-    "symbol": "FPT",
-    "title": "Cơn bão AI đang bủa vây",
-    "slug": "fpt-con-bao-ai-dang-bua-vay-wd_27388",
-    "source": "NHSV",
-    "date": "2026-12-29",
-    "displayDate": "29/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP FPT | Ngành: Phần mềm",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27380",
-    "symbol": "FPT",
-    "title": "Thị giá sát mức định giá thận trọng",
-    "slug": "fpt-thi-gia-sat-muc-dinh-gia-than-trong-wd_27380",
-    "source": "FPTS",
-    "date": "2026-12-29",
-    "displayDate": "29/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP FPT | Ngành: Phần mềm",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_27376",
     "symbol": "ACV",
     "title": "ACV - Đề xuất đưa Long Thành vào khai thác thương mại cuối năm 2027; cập nhật tiến độ bồi thường Phú Quốc và thu hồi nợ Bamboo - Báo cáo ĐHCĐ bất thường",
@@ -180,21 +75,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VCB/vcb-khuyen-nghi-mua-voi-gia-muc-tieu-52500-dongco-phieu-23672.jpg"
   },
   {
-    "id": "wd_27382",
-    "symbol": "HDB",
-    "title": "Các áp lực đã phản ánh vào định giá",
-    "slug": "hdb-cac-ap-luc-da-phan-anh-vao-dinh-gia-wd_27382",
-    "source": "FPTS",
-    "date": "2026-12-28",
-    "displayDate": "28/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Ngân hàng TMCP Phát triển TP. HCM | Ngành: Ngân hàng",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "23671",
     "symbol": "BSR",
     "title": "Đỉnh lợi nhuận đã qua, tiền ròng là điểm tựa",
@@ -223,36 +103,6 @@
     "description": "Công ty chứng khoán BSC cập nhật kết quả kinh doanh Q3/2026 của mã cổ phiếu ACV. Q3/2026, ACV ghi nhận doanh thu thuần 6.066 tỷ đồng (-6% yoy) và LNST-CĐTS đạt 2.206 tỷ đồng (-20% yoy) do chi phí khấu hao nhà ga mới và chi phí bảo trì tăng mạnh. Năm 2026, BSC dự phóng doanh thu thuần đạt 25.124 tỷ đồng (-3% yoy) và LNST-CĐTS đạt 9.648 tỷ đồng (-11% yoy), tương ứng EPS FW 2.693 đồng/cp và P/E FW 12,4 lần. Sang năm 2027, doanh thu thuần dự phóng đạt 27.293 tỷ đồng (+9% yoy) và LNST-CĐTS đạt 9.985 tỷ đồng (+3% yoy), tương ứng P/E FW 12,1 lần.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/ACV/acv-bao-cao-cap-nhat-kqkd-q32026-23670.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/ACV/acv-bao-cao-cap-nhat-kqkd-q32026-23670.jpg"
-  },
-  {
-    "id": "wd_27391",
-    "symbol": "VSC",
-    "title": "Chi phí tài chính phình to, lợi nhuận co hẹp",
-    "slug": "vsc-chi-phi-tai-chinh-phinh-to-loi-nhuan-co-hep-wd_27391",
-    "source": "NHSV",
-    "date": "2026-12-25",
-    "displayDate": "25/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Container Việt Nam | Ngành: Cảng biển",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27390",
-    "symbol": "HAH",
-    "title": "Đà tăng trưởng chững lại khi sản lượng suy giảm trong Q3",
-    "slug": "hah-da-tang-truong-chung-lai-khi-san-luong-suy-giam-trong-q3-wd_27390",
-    "source": "NHSV",
-    "date": "2026-12-25",
-    "displayDate": "25/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Vận tải và Xếp dỡ Hải An | Ngành: Vận tải biển",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
   },
   {
     "id": "wd_27359",
@@ -298,81 +148,6 @@
     "description": "Công ty chứng khoán VikkiBankS cập nhật kết quả kinh doanh Q3 và 9 tháng 2026 của mã cổ phiếu MWG. Lũy kế 9T/2026, MWG đạt doanh thu thuần 147.827 tỷ đồng (+30.1% YoY) và LNST hợp nhất 9.634 tỷ đồng (+93.1% YoY), hoàn thành 79.9% KH doanh thu và 104.7% KH LNST cả năm. Biên lợi nhuận gộp 9T mở rộng lên 21.6%. Riêng Q3/2026, LNST cổ đông mẹ đạt 3.094 tỷ đồng (+74.7% YoY). Định giá EPS 4 quý đạt 7.593 đồng/cp, P/E ở mức 8,46 lần và P/B ở mức 2,01 lần. Dòng tiền kinh doanh 9T đạt 3.044 tỷ đồng.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/MWG/mwg-bao-cao-cap-nhat-kqkd-q32026-23677.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MWG/mwg-bao-cao-cap-nhat-kqkd-q32026-23677.jpg"
-  },
-  {
-    "id": "wd_27461",
-    "symbol": "G36",
-    "title": "Báo cáo cập nhật ĐHCĐ bất thường",
-    "slug": "g36-bao-cao-cap-nhat-dhcd-bat-thuong-wd_27461",
-    "source": "VCBS",
-    "date": "2026-12-24",
-    "displayDate": "24/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Tổng Công ty 36 - CTCP | Ngành: Xây dựng thương mại, công nghiệp",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27445",
-    "symbol": "NLG",
-    "title": "Cập nhật gặp gỡ doanh nghiệp",
-    "slug": "nlg-cap-nhat-gap-go-doanh-nghiep-wd_27445",
-    "source": "TCBS",
-    "date": "2026-12-24",
-    "displayDate": "24/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đầu tư Nam Long | Ngành: Bất động sản dân cư",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27389",
-    "symbol": "GMD",
-    "title": "Doanh thu tăng cao nhờ hợp nhất mảng logistics",
-    "slug": "gmd-doanh-thu-tang-cao-nho-hop-nhat-mang-logistics-wd_27389",
-    "source": "NHSV",
-    "date": "2026-12-24",
-    "displayDate": "24/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Tập đoàn Gemadept | Ngành: Cảng biển",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27383",
-    "symbol": "IDI",
-    "title": "Triển vọng ngắn hạn kém khả quan do chi phí nguyên liệu tăng cao",
-    "slug": "idi-trien-vong-ngan-han-kem-kha-quan-do-chi-phi-nguyen-lieu-tang-cao-wd_27383",
-    "source": "FPTS",
-    "date": "2026-12-24",
-    "displayDate": "24/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đầu tư và Phát triển Đa Quốc Gia I.D.I | Ngành: Thuỷ sản",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27381",
-    "symbol": "VEA",
-    "title": "Nhu cầu thay thế xe máy và tăng trưởng xe hybrid củng cố lợi nhuận liên kết",
-    "slug": "vea-nhu-cau-thay-the-xe-may-va-tang-truong-xe-hybrid-cung-co-loi-nhuan-lien-ket-wd_27381",
-    "source": "FPTS",
-    "date": "2026-12-24",
-    "displayDate": "24/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Tổng Công ty Máy động lực và Máy nông nghiệp Việt Nam – CTCP | Ngành: Máy công nghiệp",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
   },
   {
     "id": "wd_27361",
@@ -446,22 +221,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "- Năm 2025, SCL ghi nhận doanh thu thuần/LNST-CĐTS tăng 40%/142% svck với biên LN gộp cải thiện 315 đcb svck nhờ (1) dịch chuyển cơ cấu sang sản phẩm có giá trị gia tăng cao hơn tro bay (gạch AAC, panel ALC, vữa, keo) và (2) nhu cầu gia tăng từ các dự án của Vingroup, Sun Group và các tổng thầu như Hòa Bình, Delta, Coteccons. - 9T 2026, doanh thu thuần/LNST duy trì đà tăng trưởng (+81%/130% svck) nhờ sản lượng tiêu thụ các sản phẩm cốt lõi tiếp tục neo ở mức cao. Doanh thu gộp/LNST 9T 2026 qua đó hoàn thành 71%/111% kế hoạch cả năm. - Chúng tôi kỳ vọng SCL tiếp tục hưởng lợi từ xu hướng vật liệu xanh, trong bối cảnh sản phẩm không nung hiện mới chiếm khoảng hơn 2% tổng nhu cầu gạch xây - cho thấy dư địa thị phần còn rất lớn nhờ chính sách ưu tiên sử dụng vật liệu xanh trong đầu tư công và lợi thế cạnh tranh cốt lõi về chi phí xây dựng và thời gian thi công (xem trang 12). - Chúng tôi dự báo doanh thu thuần 2026/2027F tăng 74%/80% svck và LNST-CĐTS điều chỉnh tăng 133%/104% svck, chủ yếu nhờ (1) tăng trưởng nhu cầu VLXD của SCL, (2) nhà máy AAC/ALC Phả Lại 2 của SCL bắt đầu đóng góp vào doanh thu từ quý 1/2027, (3) biên LN gộp cải thiện với kỳ vọng tỷ trọng gạch AAC & panel ALC tiếp",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/SCL-20261223-BCCongty.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27538",
-    "symbol": "QNS",
-    "title": "Mảng sữa tiếp tục dẫn dắt tăng trưởng",
-    "slug": "qns-mang-sua-tiep-tuc-dan-dat-tang-truong-wd_27538",
-    "source": "VNDS",
-    "date": "2026-12-22",
-    "displayDate": "22/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đường Quảng Ngãi | Ngành: Sữa",
-    "downloadUrl": "locked",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/scl-khong-danh-gia-loi-nhuan-2026-du-bao-ky-luc-dong-luc-but-pha-2027-tu-nha-may-pha-lai-2-bao-cao-cong-ty",
     "thumbnailUrl": ""
   },
   {
@@ -645,21 +405,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HPG/hpg-khuyen-nghi-mua-voi-gia-muc-tieu-30500-dongco-phieu-23615.jpg"
   },
   {
-    "id": "wd_27534",
-    "symbol": "HDB",
-    "title": "Tín dụng dẫn dắt tăng trưởng, bù đắp áp lực từ NIM",
-    "slug": "hdb-tin-dung-dan-dat-tang-truong-bu-dap-ap-luc-tu-nim-wd_27534",
-    "source": "VNDS",
-    "date": "2026-12-21",
-    "displayDate": "21/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Ngân hàng TMCP Phát triển TP. HCM | Ngành: Ngân hàng",
-    "downloadUrl": "locked",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_27353",
     "symbol": "TLG",
     "title": "Mô hình kinh doanh ổn định và tiềm năng từ hợp tác cùng Kokuyo",
@@ -702,21 +447,6 @@
     "pageCount": 0,
     "description": "Ngân hàng TMCP Phát triển TP. HCM | Ngành: Ngân hàng | Kỳ vọng tăng giá (Upside): 14.3% | Dự phóng LNST: 19449 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_28340_VDS_2026-12-21.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27394",
-    "symbol": "ANV",
-    "title": "Lợi nhuận hồi phục theo quý, áp lực chi phí vẫn hiện hữu",
-    "slug": "anv-loi-nhuan-hoi-phuc-theo-quy-ap-luc-chi-phi-van-hien-huu-wd_27394",
-    "source": "NHSV",
-    "date": "2026-12-18",
-    "displayDate": "18/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Nam Việt | Ngành: Thuỷ sản",
-    "downloadUrl": "locked",
     "thumbnailUrl": ""
   },
   {
@@ -990,21 +720,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/CMG/cmg-khuyen-nghi-nam-giu-voi-gia-muc-tieu-25200-dongco-phieu-23541.jpg"
   },
   {
-    "id": "wd_27274",
-    "symbol": "PTB",
-    "title": "Lợi nhuận tăng trưởng nhưng cổ phiếu mất sức hút: thị trường đang định giá dựa trên yếu tố nào?",
-    "slug": "ptb-loi-nhuan-tang-truong-nhung-co-phieu-mat-suc-hut-thi-truong-dang-dinh-gia-dua-tren-yeu-to-nao-wd_27274",
-    "source": "TCBS",
-    "date": "2026-12-15",
-    "displayDate": "15/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Phú Tài | Ngành: Gỗ",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_27251",
     "symbol": "MBB",
     "title": "Tăng trưởng vượt trội, áp lực chất lượng tài sản",
@@ -1151,7 +866,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/STK-Ngungtheodoi.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/stk-ngung-theo-doi",
     "thumbnailUrl": ""
   },
   {
@@ -1946,7 +1661,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "Chúng tôi đã tham dự cuộc họp công bố KQKD quý 3/2026 của VinFast (Nasdaq: VFS) được tổ chức vào ngày 2/12. Các nội dung cập nhật chính gồm (1) tóm tắt kết quả giao xe và KQKD quý 3/2026 và 9T 2026 của công ty, và (2) việc mở rộng mạng lưới sản xuất quốc tế, bao gồm thỏa thuận mua lại nhà máy COMPAS tại Mexico (~370 triệu USD) và kế hoạch xây dựng nhà máy CKD tại Philippines. Bên cạnh đó, ban lãnh đạo tái khẳng định kế hoạch năm 2026 với sản lượng giao xe toàn cầu đạt tối thiểu 300.000 xe điện (EV) và sản lượng giao xe hai bánh (2W) đạt tối thiểu 2,5 lần so với năm 2025. Chúng tôi dự báo sản lượng giao xe EV của VinFast sẽ duy trì tăng trưởng hai chữ số, lần lượt đạt 31%/23% YoY trong năm 2027/28, trong đó Việt Nam tiếp tục là thị trường cốt lõi và việc mở rộng đội xe của GSM (VinFast sẽ cung cấp ~1 triệu xe EV và 4 triệu xe hai bánh cho GSM trong giai đoạn 2026–2030) sẽ hỗ trợ sản lượng. Chúng tôi kỳ vọng mức lỗ từ HĐKD của mảng công nghiệp của VIC sẽ thu hẹp đáng kể trong năm 2027 khi biên lợi nhuận gộp chuyển sang dương, và đạt hòa vốn EBITDA vào năm 2028. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/VFS-20261203-NDT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vinfast-auto-nasdaq-vfs-cac-ghi-nhan-chinh-tu-cuoc-hop-cong-bo-kqkd-quy-3-2026-bao-cao-gap-go-ndt",
     "thumbnailUrl": ""
   },
   {
@@ -1961,7 +1676,7 @@
     "targetPrice": 32200,
     "pageCount": 11,
     "description": "- Chúng tôi tiếp tục giữ nguyên giá mục tiêu ở mức 32.200 đồng/cổ phiếu và nâng khuyến nghị từ PHÙ HỢP THỊ TRƯỜNG lên KHẢ QUAN đối với cổ phiếu của Tập đoàn Công nghiệp Cao su Việt Nam (GVR). - Giá mục tiêu nhìn chung không thay đổi do tác động tích cực từ (1) mức tăng đối với dự báo số dư tiền mặt ròng tại cuối năm 2026 và (2) việc chuyển thời điểm định giá sang cuối năm 2027, qua đó bù trừ cho (3) mức giảm trong giá trị định giá theo phương pháp chiết khấu dòng tiền (CKDT) đối với mảng cao su và gỗ (do chúng tôi điều chỉnh tăng giả định vốn đầu tư XDCB); cùng với (4) việc điều chỉnh giảm dự báo doanh số cho thuê đất KCN. - Chúng tôi lần lượt nâng dự báo LNST sau lợi ích CĐTS các năm 2026/2027 lên thêm 39%/26%, chủ yếu nhờ mức điều chỉnh tăng đối với dự báo thu nhập từ đền bù đất và sản lượng bán cao su. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 sẽ tăng 79% YoY lên mức 9,5 nghìn tỷ đồng, tương ứng lợi nhuận quý 4/2026 dự kiến đạt 1,8 nghìn tỷ đồng (gấp 2,5 lần YoY; -48% QoQ). Sang năm 2027, lợi nhuận dự kiến sẽ đi ngang YoY ở mức 9,5 nghìn tỷ đồng, nhờ việc ghi nhận mức thu nhập từ đền bù đất và doanh thu tài chính cao hơn, qua đó bù đắp cho tác động từ sự sụt giảm của sản",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/GVR-20261202-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/gvr-kha-quan-14-4-thu-nhap-tu-den-bu-dat-du-kien-se-duy-tri-loi-nhuan-nam-2027-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/GVR/gvr-khuyen-nghi-kha-quan-voi-gia-muc-tieu-32200-dongco-phieu-23410.jpg"
   },
   {
@@ -2111,7 +1826,7 @@
     "targetPrice": 13700,
     "pageCount": 14,
     "description": "Chúng tôi tiếp tục duy trì khuyến nghị MUA đối với CTCP Bluemarq Group (DXG), đồng thời điều chỉnh giảm 6% giá mục tiêu xuống mức 13.700 đồng/cổ phiếu. Giá mục tiêu thấp hơn chủ yếu phản ánh: (1) mức giảm 30% trong định giá 59% cổ phần DXS do DXG sở hữu (xem Báo cáo Cập nhật DXS ngày 02/12 của chúng tôi); (2) mức giảm 4% trong tổng giá trị tài sản ròng (NAV) các dự án (do tiến độ doanh số bán BĐS tại The Privé chậm hơn và diện tích sàn xây dựng (GFA) tại Park View nhỏ hơn, được bù đắp một phần bởi GFA lớn hơn và giá bán trung bình (ASP) cao hơn tại Gem City); và (3) mức giảm 4% trong định giá theo phương pháp P/B (áp dụng P/B mục tiêu 1,0 lần cho giá trị sổ sách trên mỗi cổ phiếu (BVPS) dự phóng năm 2027 so với mức 1,1 lần cho BVPS trung bình giai đoạn 2026-27 trước đây). Các tác động này được bù đắp một phần bởi (4) việc cập nhật thời gian định giá sang cuối năm 2027. Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 của công ty sẽ đạt 139 tỷ đồng (-40% YoY), tương ứng với LNST sau lợi ích CĐTS quý 4/2026 đạt 33 tỷ đồng (gấp 4,0 lần YoY), chủ yếu nhờ hoạt động bàn giao tại Gem Sky World (GSW). Đối với năm 2027, chúng tôi dự báo LNST sau lợi ích CĐTS sẽ tăng gấp 12 lần lên mức 1,7 ng",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/DXG-20261202-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dxg-mua-35-0-hoat-dong-ban-giao-tai-the-prive-trong-nua-cuoi-nam-2027-du-kien-thuc-day-loi-nhuan-tang-manh-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DXG/dxg-khuyen-nghi-mua-voi-gia-muc-tieu-13700-dongco-phieu-23358.jpg"
   },
   {
@@ -2126,7 +1841,7 @@
     "targetPrice": 4600,
     "pageCount": 11,
     "description": "Chúng tôi điều chỉnh giảm 30% giá mục tiêu xuống 4.600 đồng/cổ phiếu và duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG đối với CTCP Dịch vụ Bất động sản Đất Xanh (DXS). Giá mục tiêu thấp hơn phản ánh (1) mức giảm 47% trong định giá theo phương pháp hệ số P/E, do P/E mục tiêu 11,5 lần hiện được áp dụng cho EPS năm 2027 (thấp hơn 47% so với mức EPS trung bình giai đoạn 2026-27 trước đây của chúng tôi); và (2) mức giảm 17% trong định giá theo phương pháp CKDT, dựa trên việc điều chỉnh giảm 34% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30, được bù đắp một phần bởi (3) tác động tích cực từ việc cập nhật thời gian định giá sang cuối năm 2027. Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 đạt 100 tỷ đồng (-71% YoY), tương ứng với mức lỗ ròng quý 4/2026 là 29 tỷ đồng, do chúng tôi kỳ vọng doanh thu môi giới sẽ tiếp tục suy yếu trong bối cảnh mặt bằng lãi suất cao và giao dịch trên thị trường sơ cấp diễn ra chậm. Chúng tôi dự phóng LNST sau lợi ích CĐTS năm 2027 đạt 167 tỷ đồng (+66% so với năm 2026), chủ yếu phản ánh kỳ vọng của chúng tôi về việc doanh thu môi giới phục hồi 20% từ mức nền thấp của năm 2026. Chúng tôi điều chỉnh giảm dự báo LNST sau lợi ích CĐTS giai đoạn 2026/27 lần lượt ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/DXS-20261202-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dxs-phtt-5-3-loi-nhuan-du-kien-duy-tri-o-muc-thap-trong-quy-4-tao-muc-nen-thap-cho-nam-2027-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DXS/dxs-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-4600-dongco-phieu-23359.jpg"
   },
   {
@@ -2351,7 +2066,7 @@
     "targetPrice": 29000,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh tăng 1,8% giá mục tiêu lên 29.000 đồng/cổ phiếu và nâng khuyến nghị từ KHẢ QUAN lên MUA đối với cổ phiếu của Tổng Công ty cổ phần Vận tải Dầu khí (PVT), sau khi giá cổ phiếu giảm 25% trong 6 tuần qua. Giá mục tiêu tăng nhờ mức điều chỉnh tăng 2,3% đối với tổng dự báo LNST sau lợi ích CĐTS báo cáo giai đoạn 2026–2031 (với các mức điều chỉnh lần lượt là -0,2%/+0,5%/+2,8%/+2,9%/+3,9%/+3,3% cho từng năm trong giai đoạn từ 2026-2031). - Chúng tôi điều chỉnh tăng tổng dự báo LNST sau lợi ích CĐTS chủ yếu nhờ việc nâng giả định giá cước vận chuyển dầu thô cho BSR và giá cước tàu chở dầu thô trên thị trường quốc tế trong giai đoạn 2026–2031 (lần lượt thêm trung bình 4% và 2%). Các yếu tố tích cực này bù đắp cho tác động từ việc giảm 2% giả định giá cước bình quân kết hợp của tàu chở sản phẩm dầu và hóa chất. Đối với BSR, chúng tôi nâng giả định giá cước theo kế hoạch của ban lãnh đạo về mức giá hợp đồng cao hơn trong năm 2027. Trong khi đó, việc điều chỉnh tăng giả định giá cước quốc tế chủ yếu phản ánh diễn biến khả quan hơn kỳ vọng của giá cước trong giai đoạn 11 tháng đầu năm 2026 (11T 2026) (trang 13). - Chúng tôi dự báo LNST sau lợi ích CĐTS báo cáo năm 2027 sẽ ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/PVT-20261201-%20MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pvt-mua-60-0-tang-truong-san-luong-va-gia-cuoc-van-chuyen-cho-bsr-cao-hon-giup-thuc-day-trien-vong-loi-nhuan-nam-2027-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -2430,36 +2145,6 @@
     "thumbnailUrl": ""
   },
   {
-    "id": "wd_27072",
-    "symbol": "GEE",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "gee-bao-cao-cap-nhat-kqkd-q3-2026-wd_27072",
-    "source": "TCBS",
-    "date": "2026-12-01",
-    "displayDate": "01/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Công nghiệp Gelex | Ngành: Thiết bị điện | Dự phóng LNST: 2648 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_27071",
-    "symbol": "CTD",
-    "title": "Báo cáo cập nhật KQKD Quý I/2027",
-    "slug": "ctd-bao-cao-cap-nhat-kqkd-quy-i-2027-wd_27071",
-    "source": "TCBS",
-    "date": "2026-12-01",
-    "displayDate": "01/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Xây dựng Coteccons | Ngành: Xây dựng nhà ở | Dự phóng LNST: 999 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_27067",
     "symbol": "PVT",
     "title": "Mở rộng đội tàu là động lực tăng trưởng dài hạn",
@@ -2533,21 +2218,6 @@
     "description": "Công ty chứng khoán Rồng Việt khuyến nghị MUA mã cổ phiếu BWE với giá mục tiêu 48.900 đồng, upside +20%. Dự phóng năm 2026 doanh thu đạt 4.776 tỷ đồng, LNST-MI đạt 1.131 tỷ đồng; năm 2027 doanh thu đạt 5.198 tỷ đồng, LNST-MI đạt 1.225 tỷ đồng. Định giá P/E dự phóng 2026F và 2027F đều đạt 10,1x, P/B đạt 1,5x. Kết quả kinh doanh 9T2026 ghi nhận doanh thu thuần 3.525 tỷ đồng (+11,8% cùng kỳ) và LNST CĐCTM 954 tỷ đồng (+33,5% cùng kỳ). Doanh nghiệp dự kiến chi trả cổ tức bằng tiền mặt tỷ lệ 13% trong năm 2026 (1.300 đồng/cổ phiếu) và đã hoàn thành đợt phát hành 31,4 triệu cổ phiếu giá 37.000 đồng/cổ phiếu.",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27432_VDS_2026-12-01.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BWE/bwe-khuyen-nghi-mua-voi-gia-muc-tieu-48900-dongco-phieu-23321.jpg"
-  },
-  {
-    "id": "wd_27039",
-    "symbol": "SIP",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "sip-bao-cao-cap-nhat-kqkd-q3-2026-wd_27039",
-    "source": "TCBS",
-    "date": "2026-12-01",
-    "displayDate": "01/12/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đầu tư Sài Gòn VRG | Ngành: Bất động sản công nghiệp | Dự phóng LNST: 1333 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
   },
   {
     "id": "wd_27038",
@@ -2816,7 +2486,7 @@
     "targetPrice": 148000,
     "pageCount": 0,
     "description": "- Chúng tôi duy trì khuyến nghị MUA và điều chỉnh tăng 6% giá mục tiêu lên 148.000 đồng/cổ phiếu, chủ yếu nhờ dự báo dài hạn cao hơn của chúng tôi đối với BHX và định giá, đồng thời chúng tôi cập nhật mô hình định giá sang cuối năm 2027 (từ giữa năm 2027). - Chúng tôi tăng 3% dự báo LNST sau lợi ích CĐTS năm 2026, chủ yếu nhờ lợi nhuận DMX cao hơn sau KQKD 9T 2026 và thu nhập tài chính của tập đoàn cao hơn. Dự báo LNST-CĐTS năm 2027/2028 nhìn chung giữ nguyên, do dự báo số lượng cửa hàng và doanh thu BHX cao hơn, bù đắp cho giả định biên lợi nhuận gộp BHX thấp hơn và giả định chi phí thuế BHX năm 2027 cao hơn. - Chúng tôi dự báo LNST-CĐTS của tập đoàn lần lượt tăng 73%/20% trong năm 2026/27. - BHX: Chúng tôi hiện dự báo số lượng cửa hàng đạt 4.804/7.304 vào cuối năm 2026/27, thúc đẩy tăng trưởng doanh thu lần lượt 39%/63% và tăng trưởng LNST lần lượt 151%/47%, do BHX ưu tiên tăng trưởng tuyệt đối hơn biên lợi nhuận. - DMX: Chúng tôi dự báo tăng trưởng LNST lần lượt đạt 83%/17% trong năm 2026/27, được thúc đẩy bởi mức tăng trưởng doanh thu cùng cửa hàng (SSSG), dịch vụ và mức độ thâm nhập tài chính tiêu dùng thay vì mở rộng cửa hàng. - MWG đang giao dịch ở mức P/E dự phóng năm 2026/",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/MWG-20261125-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/mwg-mua-112-5-so-cua-hang-bhx-tang-nhanh-dinh-gia-van-hap-dan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -2981,7 +2651,7 @@
     "targetPrice": 28800,
     "pageCount": 0,
     "description": "- Chúng tôi duy trì khuyến nghị MUA cho CTCP Đầu tư và Kinh doanh Nhà Khang Điền (KDH), với giá mục tiêu là 28.800 đồng/cổ phiếu. - Giá mục tiêu được giữ nguyên so với báo cáo trước, khi mức tăng định giá tại một số dự án nhờ cập nhật thông tin từ ban lãnh đạo về cơ cấu sản phẩm, cùng với tác động tích cực từ việc cập nhật mô hình định giá đến cuối năm 2027, đã bù đắp cho mức tăng dự báo nợ vay ròng cuối năm 2026 và việc điều chỉnh giảm P/B mục tiêu xuống 1,6 lần. - Trong năm 2026, chúng tôi dự báo LNST sau lợi ích CĐTS sẽ đạt 1,5 nghìn tỷ đồng (+44% YoY), trong đó lợi nhuận quý 4 dự kiến sẽ được hỗ trợ bởi hoạt động bàn giao các sản phẩm thấp tầng tại dự án Gladia. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 sẽ đạt 1,4 nghìn tỷ đồng, giảm 6% so với dự báo năm 2026. Lợi nhuận cốt lõi dự kiến tăng trưởng nhờ bắt đầu bàn giao các căn hộ cao tầng tại Gladia và gia tăng bàn giao sản phẩm thấp tầng, qua đó hỗ trợ kết quả kinh doanh, trong bối cảnh đóng góp từ thu nhập tài chính/thu nhập khác giảm và chi phí tài chính tăng theo dự báo của chúng tôi. - Chúng tôi nhìn chung giữ nguyên dự báo LNST sau lợi ích CĐTS năm 2026 và 2027. - Về doanh số bán BĐS, chúng tôi dự báo doanh số bán ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/KDH-20261125-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/kdh-mua-92-6-doanh-so-ban-bds-du-kien-buoc-vao-chu-ky-tang-truong-moi-voi-nguon-von-ho-tro-da-dang-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -2996,7 +2666,7 @@
     "targetPrice": 46500,
     "pageCount": 0,
     "description": "- Chúng tôi hạ khuyến nghị đối với Tổng CTCP Bia - Rượu - Nước giải khát Sài Gòn (SAB) xuống KHẢ QUAN và điều chỉnh giảm 14% giá mục tiêu xuống 46.500 đồng/cổ phiếu, chủ yếu do (1) hạ P/E mục tiêu từ 14,7 lần xuống 13,2 lần sau khi điều chỉnh giảm 10% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30, và (2) hạ giả định tốc độ tăng trưởng dài hạn từ 2,0% xuống 1,0%, qua đó phản ánh quan điểm thận trọng hơn về triển vọng dài hạn trong bối cảnh thị trường Việt Nam ngày càng phân hóa theo mô hình chữ K, gây áp lực lên phân khúc phổ thông của SAB. - Chúng tôi điều chỉnh giảm 10% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30, phản ánh chi phí quảng cáo và khuyến mãi (A&P) tăng mạnh trong bối cảnh cạnh tranh gay gắt trên thị trường bia. Trong khi đó, chúng tôi dự báo CAGR doanh thu mảng bia ở mức 3,6%, chủ yếu nhờ tăng giá bán trung bình (ASP). Dự báo của chúng tôi tương ứng với tốc độ tăng trưởng kép (CAGR) EPS đạt 3,3% trong giai đoạn 2026-31. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 tăng 6% YoY, sau khi điều chỉnh giảm 9% so với dự báo trước đó do KQKD 9T thấp hơn kỳ vọng trong bối cảnh chi phí A&P duy trì ở mức cao, mặc dù biên lợi nhuận gộp mảng bia đã cải thiện nhờ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/SAB-20261125-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/sab-kha-quan-19-8-chi-phi-quang-cao-va-khuyen-mai-tang-manh-lam-thu-hep-tang-truong-loi-nhuan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -3131,7 +2801,7 @@
     "targetPrice": 64400,
     "pageCount": 13,
     "description": "- Chúng tôi điều chỉnh giảm 17% giá mục tiêu đối với CTCP FPT (FPT) xuống 64.400 đồng/cổ phiếu, nhưng duy trì khuyến nghị MUA do giá cổ phiếu đã giảm khoảng 27% trong một tháng qua. - Chúng tôi dự báo CAGR LNST sau lợi ích CĐTS giai đoạn 2026-29 đạt 12% (giảm từ mức 14% trước đó), khi tăng trưởng của mảng CNTT nước ngoài chậm lại (CAGR LNTT đạt 12%) trong bối cảnh FPT thực hiện chuyển đổi mô hình kinh doanh (bao gồm đầu tư vào AI cũng như thay đổi mô hình cung ứng dịch vụ, giải pháp/dịch vụ và lực lượng lao động) đến cuối năm 2027. Mặc dù việc ứng dụng AI trong ngành vẫn đang ở giai đoạn đầu có thể làm chậm đà tăng trưởng ngắn hạn, đặc biệt tại thị trường Nhật Bản, mức độ ứng dụng dự kiến sẽ dần cải thiện khi các tổ chức/doanh nghiệp thích nghi và mô hình hợp đồng tính phí theo kết quả đầu ra (outcome-based) trở nên phổ biến hơn. Chúng tôi kỳ vọng mảng CNTT trong nước tiếp tục đóng góp ở mức không quá đáng kể (CAGR LNTT đạt 10%), trong khi mảng giáo dục nhìn chung đi ngang trước áp lực cạnh tranh từ các trường đại học công lập và nhu cầu đối với các ngành CNTT truyền thống suy yếu. - Giá mục tiêu thấp hơn của chúng tôi phản ánh việc chúng tôi điều chỉnh giảm P/E mục tiêu ở tất cả m",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/FPT-20261123-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/fpt-mua-47-6-tang-truong-cham-lai-nhung-dinh-gia-cung-co-khuyen-nghi-mua-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FPT/fpt-khuyen-nghi-mua-voi-gia-muc-tieu-64400-dongco-phieu-23301.jpg"
   },
   {
@@ -3146,7 +2816,7 @@
     "targetPrice": 13800,
     "pageCount": 15,
     "description": "- Chúng tôi điều chỉnh giảm 68% giá mục tiêu đối với CTCP Vàng bạc Đá quý Phú Nhuận (PNJ) xuống 13.800 đồng/cổ phiếu và hạ khuyến nghị từ KHẢ QUAN xuống PHÙ HỢP THỊ TRƯỜNG khi giá cổ phiếu đã giảm khoảng 66% trong hai tháng qua. Mức điều chỉnh giảm giá mục tiêu của chúng tôi phản ánh (1) mức giảm 51% trong tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2027-32 (không bao gồm chi phí dự phòng mua lại), (2) mức tăng 3 điểm % của chi phí vốn chủ sở hữu lên 18% do áp dụng phần bù rủi ro đặc thù doanh nghiệp ở mức 3% phản ánh tầm nhìn để dự báo lợi nhuận hạn chế hơn, và (3) giá trị hợp lý/cổ phiếu giảm 14% do tác động pha loãng sau khi đưa phương án phát hành riêng lẻ vào mô hình định giá (so với kịch bản không phát hành). Các tác động này được bù đắp một phần bởi việc cập nhật mô hình định giá từ giữa năm 2027 sang cuối năm 2027. - Chúng tôi dự báo PNJ ghi nhận lỗ ròng 6.272 tỷ đồng trong năm 2026 (nhìn chung phù hợp với kế hoạch lỗ 6.271 tỷ đồng đã được ĐHCĐ bất thường thông qua), chủ yếu do doanh thu bán lẻ giảm 15% YoY và khoản chi phí dự phòng mua lại lên tới 8.517 tỷ đồng, bao gồm 1.446 tỷ đồng cho các giao dịch mua lại đã hoàn tất (toàn bộ ghi nhận trong quý 2) và 7.071 tỷ đồng cho ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/PNJ-20261123-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pnj-phu-hop-thi-truong-9-5-chang-duong-dai-de-phuc-hoi-ve-muc-truoc-su-co-tac-dong-pha-loang-tu-viec-phat-hanh-rieng-le-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PNJ/pnj-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-13800-dongco-phieu-23282.jpg"
   },
   {
@@ -3161,7 +2831,7 @@
     "targetPrice": 46000,
     "pageCount": 0,
     "description": "- Chúng tôi nâng khuyến nghị lên KHẢ QUAN, mặc dù điều chỉnh giảm 25% giá mục tiêu xuống 46.000 đồng/cổ phiếu. - Giá cổ phiếu VTP đã giảm 29% kể từ Báo cáo Cập nhật trước đây của chúng tôi, mức giảm mà chúng tôi cho rằng đã phản ánh KQKD 6T 2026 yếu và áp lực lên biên lợi nhuận trong ngắn hạn từ chu kỳ vốn đầu tư XDCB giai đoạn 2027–28. VTP hiện đang giao dịch ở mức P/E dự phóng năm 2026/27 lần lượt là 27,9 lần/27,3 lần, thấp hơn nhiều so với mức trung vị P/E trượt 3 năm là 44,6 lần. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh (1) WACC cao hơn do chúng tôi nâng giả định tỷ lệ phi rủi ro, cùng với vốn đầu tư XDCB lớn hơn khiến dự báo dòng tiền tự do (FCFF) âm trong giai đoạn 2027–28, và (2) P/E mục tiêu thấp hơn, khi mức trung vị P/E 5 năm của các doanh nghiệp cùng ngành trong khu vực đã giảm 22% kể từ Báo cáo Cập nhật trước đây của chúng tôi, một phần được bù đắp bởi việc cập nhật mô hình định giá sang cuối năm 2027. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 giảm 1% YoY, chủ yếu do KQKD 6T 2026 kém tích cực (-35% YoY) trong bối cảnh chi phí nhiên liệu biến động, chi phí bán hàng & quản lý (SG&A) ở mức cao và mảng thương mại tiếp tục thu hẹp quy mô. Mức giảm này đ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/VTP-20261123-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vtp-kha-quan-13-4-cac-khoan-dau-tu-mo-rong-moi-ho-tro-thuc-day-tang-truong-dai-han-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -3401,7 +3071,7 @@
     "targetPrice": 28000,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 3% giá mục tiêu xuống 28.000 đồng/cổ phiếu và duy trì khuyến nghị MUA. Mức giảm này chủ yếu phản ánh việc chúng tôi điều chỉnh giảm 6% tổng LNST sau lợi ích CĐTS giai đoạn 2026–30, P/B mục tiêu thấp hơn ở mức 1,4 lần và mức pha loãng khoảng 2% từ đợt phát hành riêng lẻ, một phần được bù đắp bởi chi phí vốn chủ sở hữu thấp hơn ở mức 14,8% và việc cập nhật mô hình định giá sang cuối năm 2027. - Kịch bản cơ sở của chúng tôi giả định đợt phát hành riêng lẻ 200 triệu cổ phiếu hoàn tất trong quý 1/2027 với giá 15.090 đồng/cổ phiếu, thu về khoảng 3,0 nghìn tỷ đồng, chủ yếu để phát triển công nghệ và hạ tầng. Chúng tôi cho rằng mức pha loãng khoảng 2% là có thể kiểm soát được, trong khi mức giá tương ứng P/B trượt khoảng 1,0 lần phần lớn đã được thị trường kỳ vọng. - Kế hoạch thành lập ngân hàng 100% vốn sở hữu của MBB tại Trung tâm Tài chính Quốc tế Việt Nam (VIFC) với vốn 3,0 nghìn tỷ đồng mở ra tiềm năng dài hạn về huy động vốn quốc tế và thu nhập phí, nhưng chúng tôi không đưa vào dự báo do mức độ rõ ràng về đóng góp trong ngắn hạn còn hạn chế. - Định giá hấp dẫn: MBB đang giao dịch ở mức P/B dự phóng năm 2027 là 0,94 lần, thấp hơn một chút so với mức trung ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/MBB-20261123-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/mbb-mua-57-5-duy-tri-roe-thuoc-nhom-hang-dau-du-chi-phi-rui-ro-gia-tang-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -3416,7 +3086,7 @@
     "targetPrice": 63900,
     "pageCount": 0,
     "description": "Chúng tôi hạ khuyến nghị đối với CTCP Tập đoàn Gemadept (GMD) từ MUA xuống KHẢ QUAN và giảm 11% giá mục tiêu, từ 63.900 đồng/cổ phiếu xuống 56.700 đồng/cổ phiếu. Mức giảm chủ yếu do định giá cảng Gemalink (GML), mảng cảng biển và logistics hợp nhất, và SCS lần lượt giảm 17%, 9% và 8%. Đối với GML, chúng tôi nâng giả định nợ ròng do việc xây dựng giai đoạn 2 mở đầu chu kỳ đầu tư mới, đồng thời đưa áp lực cạnh tranh tại các cảng phía Nam sau năm 2030 vào mô hình. Hai yếu tố này lấn át tác động tích cực của việc mở rộng giai đoạn 3, dự kiến nâng tổng công suất của ba giai đoạn lên 4,0 triệu TEU, so với 3,1 triệu TEU trước đây. Theo GMD, thiết kế dự kiến được phê duyệt trong quý 4/2026. Đối với mảng cảng biển và logistics hợp nhất, định giá giảm chủ yếu do chúng tôi hạ dự báo sản lượng tại Nam Đình Vũ (NDV) và biên lợi nhuận mảng cảng, đồng thời nâng giả định thuế suất và vốn đầu tư XDCB dùng để tính giá trị cuối kỳ. Các tác động này được bù đắp một phần nhờ chuyển mốc định giá mục tiêu sang cuối năm 2027 và hạ WACC xuống 12,6%. Chúng tôi hạ dự báo LNST sau lợi ích CĐTS cốt lõi cho các năm 2027–2031 lần lượt 13%/9%/5%/7%/6%, chủ yếu do hạ dự báo biên lợi nhuận gộp mảng cảng sau khi KQK",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/GMD-20261117-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/gmd-kha-quan-12-1-san-luong-tai-nam-dinh-vu-va-bien-loi-nhuan-cang-phuc-hoi-du-kien-thuc-day-loi-nhuan-cot-loi-nam-2027-tang-16-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -3462,21 +3132,6 @@
     "pageCount": 0,
     "description": "A. Báo cáo Gặp gỡ NĐT: 1. CNTT nước ngoài: Tăng trưởng chậm lại trong quý 3/2026; kỳ vọng phục hồi trong quý 4/2026: * Doanh thu ký mới mảng CNTT nước ngoài chậm lại trong quý 3/2026 do: - Khách hàng trì hoãn các cam kết hợp đồng quy mô lớn để tái phân bổ ngân sách sang AI và thử nghiệm giải pháp trước khi triển khai diện rộng. - Thị trường Nhật Bản cũng chịu tác động từ việc FPT điều chỉnh giá hợp đồng và chuyển dịch mô hình hợp đồng time-and-materials (T&M - thanh toán dựa trên thời gian và công sức nhân sự) sang các hợp đồng cố định năng lực (fixed-capacity) và hợp đồng tính phí theo kết quả đầu ra (outcome-based) (kết hợp linh hoạt nguồn nhân lực và/hoặc AI để bàn giao kết quả đã cam kết). FPT đã tăng giá tính theo đồng JPY trung bình khoảng 9% đối với 55 khách hàng trong năm 2026, và đặt mục tiêu áp dụng điều chỉnh giá cho 100 khách hàng khác trong chiến dịch năm 2027. Tỷ trọng hợp đồng T&M trong doanh thu tại Nhật Bản đã giảm từ mức 64% trong quý 1/2026 xuống 55% trong quý 3/2026 và dự kiến giảm còn 50% trong quý 4/2026. Tỷ trọng hợp đồng cố định năng lực dự kiến đạt 7,6% trong quý 4/2026, so với mức 4,4% trong quý 1 và 4,8% trong quý 3; tỷ trọng hợp đồng giá cố định (fixed-p",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27379_Vietcap_2026-11-26.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_26978",
-    "symbol": "VSC",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vsc-bao-cao-cap-nhat-kqkd-q3-2026-wd_26978",
-    "source": "TCBS",
-    "date": "2026-11-23",
-    "displayDate": "23/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Container Việt Nam | Ngành: Cảng biển | Dự phóng LNST: 322 tỷ đồng",
-    "downloadUrl": "",
     "thumbnailUrl": ""
   },
   {
@@ -3690,21 +3345,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PLC/plc-khuyen-nghi-kha-quan-voi-gia-muc-tieu-30500-dongco-phieu-23229.jpg"
   },
   {
-    "id": "wd_26953",
-    "symbol": "SHB",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "shb-bao-cao-cap-nhat-kqkd-q3-2026-wd_26953",
-    "source": "TCBS",
-    "date": "2026-11-20",
-    "displayDate": "20/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Ngân hàng TMCP Sài Gòn - Hà Nội | Ngành: Ngân hàng | Dự phóng LNST: 15179 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_26952",
     "symbol": "HDG",
     "title": "Báo cáo cập nhật KQKD Q3/2026",
@@ -3851,7 +3491,7 @@
     "targetPrice": 33000,
     "pageCount": 0,
     "description": "Chúng tôi duy trì khuyến nghị MUA đối với CTCP Tập đoàn Hòa Phát (HPG), với giá mục tiêu 33.000 đồng/cổ phiếu, cao hơn 1% so với mức trước đây. Định giá theo phương pháp chiết khấu dòng tiền (CKDT) giảm 7%, do tác động tích cực từ việc nâng dự báo lợi nhuận giai đoạn 2027–2031 lần lượt thêm 17%/15%/14%/15%/11% và chuyển mốc định giá mục tiêu sang cuối năm 2027 chưa đủ bù đắp tác động của WACC cao hơn (12,8% so với 12,6%, do giả định thuế suất giảm từ 14% xuống 11%) và các giả định thận trọng hơn về giá trị cuối kỳ (thuế suất cuối kỳ 18% và nhu cầu tái đầu tư cao hơn). Chúng tôi cũng rút ngắn giai đoạn dự báo CKDT từ 10 năm xuống 5 năm. Trong khi đó, định giá theo phương pháp P/E tăng 16%, do việc chuyển mốc định giá và nâng dự báo lợi nhuận đã bù đắp tác động của việc hạ P/E mục tiêu từ 15,0 lần xuống 11,0 lần. Việc hạ P/E mục tiêu phản ánh mức định giá cộng thêm (premium) cho tăng trưởng đang thu hẹp dần, do giai đoạn tăng trưởng cao 2026–2028 còn lại ngày càng ngắn. Đối với năm 2026, chúng tôi nâng dự báo LNST sau lợi ích CĐTS cốt lõi thêm 29%, phản ánh giá bán thép bình quân, sản lượng bán HRC và biên lợi nhuận cao hơn kỳ vọng sau khi lợi nhuận quý 3 vượt dự báo. Chúng tôi nâng ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/HPG-20261118-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/hpg-mua-64-3-du-bao-loi-nhuan-duoc-nang-len-dinh-gia-cang-them-hap-dan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -3866,7 +3506,7 @@
     "targetPrice": 34400,
     "pageCount": 0,
     "description": "- Chúng tôi duy trì khuyến nghị MUA đối với CTCP Đầu tư Nam Long (NLG) và điều chỉnh giảm 6,5% giá mục tiêu xuống 34.400 đồng/cổ phiếu. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh (1) mức điều chỉnh giảm 26% đối với tổng dự báo doanh số bán BĐS giai đoạn 2026–28 sau doanh số bán BĐS 9T 2026 thấp hơn kỳ vọng và (2) P/B mục tiêu thấp hơn ở mức 1,2 lần (so với 1,3 lần trước đây), một phần được bù đắp bởi (3) việc chúng tôi cập nhật mô hình định giá sang cuối năm 2027 (từ giữa năm 2027). - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 đạt 653 tỷ đồng (-7% YoY), tương ứng LNST sau lợi ích CĐTS quý 4/2026 đạt khoảng 524 tỷ đồng (+51% YoY) so với mức -64% YoY trong 9T 2026. Quý 4/2026 dự kiến sẽ đóng góp khoảng 80% dự báo lợi nhuận cả năm của chúng tôi, chủ yếu được thúc đẩy bởi hoạt động bàn giao tại Izumi City, Mizuki Park, Sol Garden, An Zen Residences, Southgate và Cần Thơ. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 đạt 745 tỷ đồng (+14% so với dự báo năm 2026), trong đó doanh thu BĐS cốt lõi tăng 23% so với năm 2026 lên 8,0 nghìn tỷ đồng, chủ yếu từ hoạt động bàn giao backlog (Southgate, Mizuki Park và Izumi City). - Về doanh số bán BĐS, chúng tôi dự báo năm 2026 ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/NLG-20261118-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/nlg-mua-47-3-backlog-vung-chac-cung-co-tiem-nang-tang-truong-loi-nhuan-nam-2027-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -3973,21 +3613,6 @@
     "description": "Công ty chứng khoán TCBS cập nhật kết quả kinh doanh Quý 3/2026 của mã cổ phiếu FRT. Trong Quý 3/2026, FRT đạt doanh thu thuần 17.530 tỷ đồng (+33,7%) và LNST cổ đông mẹ 440 tỷ đồng (+101,3%). Lũy kế 9 tháng, doanh thu đạt 48.273 tỷ đồng (+33,5%), hoàn thành 81,1% kế hoạch năm; LTTT đạt 1.724 tỷ đồng (+114,4%), vượt 11,2% kế hoạch năm. Biên lợi nhuận gộp Quý 3 đạt 20,0%. Dự phóng năm 2026, doanh thu đạt 67.940 tỷ đồng (+33,0%), LNST cổ đông mẹ đạt 1.600 tỷ đồng (+101,3%), EPS dự phóng 8.949 đồng/cp, P/E dự phóng 16,3 lần. TCBS đánh giá nhà đầu tư có thể tiếp tục nắm giữ cổ phiếu.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/FRT/frt-bao-cao-cap-nhat-kqkd-q32026-23183.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FRT/frt-bao-cao-cap-nhat-kqkd-q32026-23183.jpg"
-  },
-  {
-    "id": "wd_26918",
-    "symbol": "VGI",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vgi-bao-cao-cap-nhat-kqkd-q3-2026-wd_26918",
-    "source": "TCBS",
-    "date": "2026-11-19",
-    "displayDate": "19/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Tổng CTCP Đầu tư Quốc tế Viettel | Ngành: Viễn thông | Dự phóng LNST: 10962 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
   },
   {
     "id": "wd_26915",
@@ -4151,7 +3776,7 @@
     "targetPrice": 29500,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 2% giá mục tiêu của Ngân hàng TMCP Việt Nam Thịnh Vượng (VPB) xuống 29.500 đồng/cổ phiếu và duy trì khuyến nghị MUA. - Giá mục tiêu thấp hơn chủ yếu phản ánh (1) chi phí vốn chủ sở hữu cao hơn (16,1% so với 15,1%), (2) P/B mục tiêu thấp hơn (1,4 lần so với 1,5 lần) và (3) tác động pha loãng ngắn hạn từ kế hoạch phát hành riêng lẻ cho nhà đầu tư nước ngoài của ngân hàng, một phần được bù đắp bởi mức điều chỉnh tăng 8% tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–2030 (lần lượt +5%/+6%/+8%/+9%/+10% cho dự báo các năm 2026/27/28/29/30) cùng việc chúng tôi cập nhật mô hình định giá sang cuối năm 2027. - Chúng tôi dự báo ngân hàng sẽ thực hiện phát hành riêng lẻ 624,4 triệu cổ phiếu (tương đương 5,9% tổng sở hữu cổ phần sau giao dịch) cho một nhà đầu tư nước ngoài trong nửa đầu năm 2027. - VPB đang giao dịch ở mức P/B dự phóng năm 2026/27 lần lượt là 1,1 lần/0,9 lần, thấp hơn mức trung vị 1,2 lần/1,1 lần của các ngân hàng khác, mặc dù ROE dự phóng năm 2026 ở mức tương đương là 16,8% so với mức trung vị 17,7% của các ngân hàng khác, theo dự báo của chúng tôi. - Rủi ro: Chi phí tín dụng cao, đóng góp lợi nhuận yếu hơn dự kiến từ các công ty con và việc phát",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/VPB-20261118-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vpb-mua-38-2-he-sinh-thai-voi-nen-tang-von-vung-manh-mo-ra-trien-vong-tang-truong-voi-muc-dinh-gia-hap-dan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -4166,7 +3791,7 @@
     "targetPrice": 28000,
     "pageCount": 0,
     "description": "- Chúng tôi duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG và điều chỉnh giảm 9% giá mục tiêu xuống 28.000 đồng/cổ phiếu, chủ yếu do điều chỉnh giảm mạnh giả định tăng trưởng dài hạn xuống 0,5% (từ 1,5%), phản ánh cạnh tranh ngày càng gay gắt trong bối cảnh thị hiếu người tiêu dùng thay đổi và còn nhiều bất định xoay quanh quá trình chuyển đổi chính sách liên quan tới lộ trình phát thải thấp của Việt Nam trong trung hạn. Chúng tôi cũng điều chỉnh giá mục tiêu cho khoản cổ tức sắp tới là 5.676 đồng/cổ phiếu (dự kiến chi trả trong năm 2027), khoản này được chúng tôi phản ánh riêng trong dự báo lợi suất cổ tức 12 tháng tới. Các yếu tố này một phần được bù đắp bởi việc chúng tôi điều chỉnh tăng 13% tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026-2030 (điều chỉnh tăng lần lượt 12%/17%/15%/12%/9% đối với các năm 2026/27/28/29/30), việc cập nhật mô hình định giá sang cuối năm 2027 và chi phí vốn chủ sở hữu thấp hơn. - Chúng tôi dự báo LN từ CTLK và LNST sau lợi ích CĐTS năm 2026 tăng lần lượt 7% và 13%, nhờ lợi nhuận từ Toyota và thu nhập tài chính ròng tăng mạnh. Sau đó, lợi nhuận nhìn chung đi ngang trong giai đoạn 2027-2031. Dù lộ trình triển khai vùng phát thải thấp (LEZ) bị lùi lại và Toyot",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/VEA-20261116-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vea-phtt-8-3-xe-hybrid-bu-dap-da-sut-giam-cua-xe-dong-co-dot-trong-ice-co-tuc-duy-tri-o-muc-hap-dan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -4451,7 +4076,7 @@
     "targetPrice": 19800,
     "pageCount": 0,
     "description": "Chúng tôi điều chỉnh tăng 11,2% giá mục tiêu lên 19.800 đồng/cổ phiếu và duy trì khuyến nghị MUA đối với Tổng Công ty Điện lực Dầu khí Việt Nam (POW). Giá mục tiêu tăng chủ yếu nhờ (1) tác động tích cực từ việc chuyển thời điểm định giá sang cuối năm 2027 và (2) mức tăng 10,7% của chúng tôi đối với tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–2030. Chúng tôi điều chỉnh tăng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–2030 (với các mức tăng lần lượt +30%/+6%/+12%/+4%/+5% cho từng năm trong giai đoạn từ 2026-2030), chủ yếu nhờ (1) mức tăng 41% đối với tổng dự báo LNST của Nhơn Trạch 3&4, trên cơ sở điều chỉnh tăng 7% tổng sản lượng bán điện nhờ kỳ vọng các nhà máy điện khí LNG sẽ được huy động mạnh; (2) mức tăng 9% đối với tổng dự báo LNST của Nhơn Trạch 2 (theo Báo cáo cập nhật NT2 gần nhất của chúng tôi); (3) mức tăng 6% đối với tổng dự báo LNST của Cà Mau; và (4) mức tăng 3% đối với tổng dự báo LNST của Vũng Áng, do sản lượng điện thương phẩm và giá thị trường phát điện cạnh tranh (CGM) cao hơn dự kiến sẽ bù đắp cho mức tăng của giả định chi phí than và việc điều chỉnh tăng giá bán điện theo hợp đồng mua bán điện (PPA) bị lùi sang năm 2028. Chúng tôi dự báo LNST sau lợi ích CĐ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/POW-20261117-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pow-mua-52-3-trien-vong-thieu-hut-nguon-cung-dien-giup-thuc-day-da-tang-truong-kep-cua-loi-nhuan-trong-giai-doan-2026-2030-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -4466,7 +4091,7 @@
     "targetPrice": 61900,
     "pageCount": 20,
     "description": "- Chúng tôi điều chỉnh tăng giá mục tiêu lên thêm 2% và duy trì khuyến nghị MUA đối với cổ phiếu của CTCP Cơ Điện Lạnh (REE). - Mức giá mục tiêu cao hơn của chúng tôi chủ yếu phản ánh tác động tích cực từ việc chuyển thời điểm định giá sang cuối năm 2027, bao gồm (1) mức tăng 4% của định giá mảng điện (với tổng LNST sau lợi ích CĐTS dự báo giai đoạn 2026–2030 của mảng này tăng 1%), (2) mức tăng 9% của định giá mảng cho thuê văn phòng, và (3) mức tăng 25% của định giá mảng cơ điện (M&E). Các yếu tố tích cực này giúp bù đắp cho (1) mức giảm 7% của định giá mảng nước (với tổng LNST sau lợi ích CĐTS dự báo giai đoạn 2026–2030 của mảng này giảm 12% do đóng góp từ VCW ghi nhận sự sụt giảm), (2) mức giảm 2% đối với tổng LNST sau lợi ích CĐTS dự báo giai đoạn 2026–2030, và (3) mức tăng của nợ ròng do số dư được cập nhật sang cuối năm 2026. - Chúng tôi điều chỉnh giảm 2% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026–2030 (với các mức điều chỉnh lần lượt là 0%/-4%/-2%/-2%/-1% cho từng năm trong giai đoạn 2026-2030), chủ yếu do tổng LNST sau lợi ích CĐTS của mảng cho thuê văn phòng và mảng nước lần lượt giảm 6% và 12%, qua đó lấn át tác động từ mức tăng 1% của mảng điện. - Chúng tôi dự báo",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/REE-20261106-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/ree-mua-37-9-gia-dien-thuan-loi-ho-tro-hoat-dong-mo-rong-manh-me-mang-dien-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/REE/ree-khuyen-nghi-mua-voi-gia-muc-tieu-61900-dongco-phieu-23177.jpg"
   },
   {
@@ -4481,7 +4106,7 @@
     "targetPrice": 192000,
     "pageCount": 11,
     "description": "* Chúng tôi điều chỉnh tăng 6% giá mục tiêu cho CTCP Bán lẻ Kỹ thuật số FPT (FRT) lên mức 192.000 đồng/cổ phiếu và duy trì khuyến nghị MUA. * Quan điểm tích cực của chúng tôi đối với FRT được hỗ trợ bởi tăng trưởng lợi nhuận mạnh mẽ của chuỗi Long Châu (LC), trong khi FPT Shop tiếp tục duy trì ghi nhận lợi nhuận ròng đến năm 2031. Chúng tôi cho rằng mảng nhà thuốc của LC sẽ tiếp tục là động lực tăng trưởng chính. Tỷ lệ thâm nhập của chuỗi bán lẻ dược phẩm hiện đại còn thấp sẽ tạo dư địa để công ty tiếp tục mở rộng mạng lưới cửa hàng, đồng thời trọng tâm chiến lược đang chuyển sang cải thiện biên lợi nhuận sau năm 2026, sau giai đoạn mở rộng nhanh chóng mạng lưới cửa hàng. Dịch vụ tiêm chủng (dự kiến bắt đầu đóng góp lợi nhuận từ năm 2027) và dịch vụ xét nghiệm (đang được thử nghiệm và hiện chưa được đưa vào mô hình dự báo) sẽ mang lại dư địa tăng trưởng bổ sung trong dài hạn. * Giá mục tiêu cao hơn của chúng tôi phản ánh mức tăng 4% trong định giá của Long Châu và mức tăng 34% trong định giá của FPT Shop. Đối với Long Châu, mức tăng 11% trong tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2027-2031 (nhờ tăng trưởng doanh thu trên cùng cửa hàng (SSSG), số lượng cửa hàng và biên lợi nhu",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/FRT-20261117-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/frt-mua-31-5-tang-truong-tich-cuc-trong-nam-2027-nho-mang-cham-soc-suc-khoe-dinh-gia-hap-dan-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FRT/frt-khuyen-nghi-mua-voi-gia-muc-tieu-192000-dongco-phieu-23171.jpg"
   },
   {
@@ -4496,7 +4121,7 @@
     "targetPrice": 22000,
     "pageCount": 18,
     "description": "- Chúng tôi duy trì khuyến nghị MUA đối với CTCP Tập đoàn Hà Đô (HDG) và điều chỉnh giảm 23,3% giá mục tiêu, chủ yếu phản ánh (1) giá trị định giá mảng điện giảm 6% (theo việc chúng tôi điều chỉnh giảm 7% tổng dự báo LNST giai đoạn 2026–30), (2) giá trị định giá mảng BĐS giảm 23% (do dòng tiền thu từ bán hàng dự kiến chậm hơn), (3) tỷ lệ phi rủi ro tăng 100 điểm cơ bản và (4) việc áp dụng mức chiết khấu pháp lý 15% (trang 6), một phần được bù đắp bởi (5) tác động tích cực từ việc cập nhật mô hình định giá sang cuối năm 2027. - Chúng tôi điều chỉnh giảm 26% tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–30 (lần lượt +8%/-28%/-15%/-17%/-39% đối với dự báo các năm 2026/27/28/29/30), chủ yếu do (1) tổng LNST sau lợi ích CĐTS mảng năng lượng giảm 7% (do công suất điện gió mới chậm tiến độ và chi phí dự phòng cho Hồng Phong 4 cao hơn trong năm 2027) và (2) tổng LNST sau lợi ích CĐTS mảng BĐS giảm 42% do việc bán hàng và bàn giao dự án chậm trễ cùng chi phí đầu tư của dự án Hado Minh Long tăng từ 2,8 nghìn tỷ đồng lên 3,3 nghìn tỷ đồng, một phần được bù đắp bởi lợi nhuận cao hơn từ dự án Charm Villas nhờ hoàn nhập chi phí đất. - Chúng tôi dự báo LNST sau lợi ích CĐTS báo cáo năm 2026 sẽ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/HDG_20261112_MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/hdg-mua-31-7-gia-dien-nang-luong-tai-tao-cao-hon-cung-co-tiem-nang-tang-truong-dai-han-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HDG/hdg-khuyen-nghi-mua-voi-gia-muc-tieu-22000-dongco-phieu-23174.jpg"
   },
   {
@@ -4511,7 +4136,7 @@
     "targetPrice": 72500,
     "pageCount": 15,
     "description": "- Chúng tôi điều chỉnh tăng 3% giá mục tiêu đối với CTCP Sữa Việt Nam (VNM) lên 72.500 đồng/cổ phiếu và duy trì khuyến nghị MUA. - Giá mục tiêu cao hơn chủ yếu nhờ (1) việc chúng tôi điều chỉnh tăng 18% tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–27 và (2) việc cập nhật mô hình định giá sang cuối năm 2027, bù đắp cho bội số P/E mục tiêu thấp hơn ở mức 14 lần (so với 17 lần trước đây) và tỷ lệ phi rủi ro cao hơn ở mức 7% (so với 6%). - Chúng tôi điều chỉnh tăng lần lượt 18%/19% dự báo LNST sau lợi ích CĐTS các năm 2026/27, nhờ doanh số trong nước và nước ngoài khả quan hơn cùng biên lợi nhuận gộp cao hơn. - Thị phần của VNM phục hồi từ 39,4% năm 2024 lên 39,9% năm 2025 nhờ hoạt động đổi mới mảng bán hàng, marketing và R&D. Green Farm, dòng sản phẩm chủ lực mới, ghi nhận mức tăng trưởng ba chữ số trong năm 2026 từ nền thấp. - Chúng tôi dự báo EPS đạt CAGR 7,3% trong giai đoạn 2026–30 và lợi suất cổ tức 12 tháng tới ở mức 8,7%. EPS của VNM được dự báo tăng trưởng với CAGR 9,7% trong giai đoạn 2023–2026. - Thị trường sữa Việt Nam được kỳ vọng sẽ tăng trưởng khoảng 5%/năm trong giai đoạn 2026–31, và chúng tôi kỳ vọng VNM sẽ tăng trưởng nhanh hơn một chút nhờ gia tăng nhẹ thị phần. ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/VNM-20261116-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vnm-mua-44-0-tang-toc-tro-lai-nho-thi-phan-trong-nuoc-va-mo-rong-ngoai-nuoc-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VNM/vnm-khuyen-nghi-mua-voi-gia-muc-tieu-72500-dongco-phieu-23181.jpg"
   },
   {
@@ -4632,21 +4257,6 @@
     "pageCount": 0,
     "description": "Tổng Công ty Phân bón và Hóa chất Dầu khí - CTCP | Ngành: Phân bón | Kỳ vọng tăng giá (Upside): 19.8% | Dự phóng LNST: 1603 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27408_DSC_2026-11-23.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_26894",
-    "symbol": "SBT",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "sbt-bao-cao-cap-nhat-kqkd-q3-2026-wd_26894",
-    "source": "TCBS",
-    "date": "2026-11-17",
-    "displayDate": "17/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Thành Thành Công - Biên Hòa | Ngành: Đường | Dự phóng LNST: 840 tỷ đồng",
-    "downloadUrl": "",
     "thumbnailUrl": ""
   },
   {
@@ -4796,7 +4406,7 @@
     "targetPrice": 11100,
     "pageCount": 16,
     "description": "- Chúng tôi duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG đối với CTCP Tập đoàn Hoa Sen (HSG) và điều chỉnh tăng 7% giá mục tiêu lên 11.100 đồng/cổ phiếu, so với giá mục tiêu đã điều chỉnh trước đó là 10.400 đồng/cổ phiếu. - Việc nâng giá mục tiêu chủ yếu đến từ việc chuyển thời điểm định giá theo phương pháp CKDT sang cuối năm tài chính (NTC) 2027, dù dự báo lợi nhuận cốt lõi thấp hơn làm giảm một phần tác động tích cực này. Chúng tôi áp dụng WACC ở mức 14,4% (so với 14,3% trước đây) và duy trì giả định tốc độ tăng trưởng dài hạn ở mức 1,5%. - Chúng tôi lần lượt điều chỉnh giảm 10%/24%/40%/34%/27% dự báo LNST sau lợi ích CĐTS cốt lõi cho các NTC 2027/28/29/30/31, chủ yếu phản ánh giả định sản lượng xuất khẩu thấp hơn sau khi KQKD các kỳ trước thấp hơn kỳ vọng, cùng với chi phí lãi vay tăng trong bối cảnh chi phí vay duy trì ở mức cao. - Yếu tố hỗ trợ: Sản lượng bán hàng và chênh lệch giá đầu vào-đầu ra cao hơn kỳ vọng. Rủi ro: Các biện pháp hạn chế xuất khẩu bổ sung; áp lực cạnh tranh trong nước tăng trở lại; chi phí lãi vay cao hơn dự kiến. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/HSG-20261027-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/hsg-phtt-0-9-nhu-cau-trong-nuoc-vung-vang-va-xuat-khau-cai-thien-ho-tro-tang-truong-ntc-2027-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/HSG/hsg-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-11100-dongco-phieu-23154.jpg"
   },
   {
@@ -5066,7 +4676,7 @@
     "targetPrice": 30200,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh tăng 4% giá mục tiêu lên mức 30.200 đồng/cổ phiếu và duy trì khuyến nghị MUA đối với cổ phiếu của CTCP Điện lực Dầu khí Nhơn Trạch 2 (NT2). Mức điều chỉnh tăng đối với giá mục tiêu chủ yếu đến từ việc chúng tôi (1) nâng 9% tổng dự báo LNST sau lợi ích CĐTS báo cáo giai đoạn 2026–2030 (với các mức điều chỉnh lần lượt là +13%/+8%/+14%/+6%/+6% cho từng năm trong giai đoạn 2026-2030) và (2) điều chỉnh tăng 26% dự báo số dư tiền mặt ròng. Các yếu tố tích cực này sẽ giúp bù đắp cho (3) tác động bất lợi từ việc chuyển thời điểm định giá sang cuối năm 2027 (khiến thời gian khai thác hữu dụng còn lại của nhà máy giảm từ 10 năm xuống 9 năm). - Chúng tôi điều chỉnh tăng tổng dự báo LNST báo cáo giai đoạn 2026–2030 chủ yếu do (1) mức tăng 1% của tổng sản lượng thương phẩm; (2) mức tăng 1% đối với giả định giá bán trung bình; và (3) việc dự báo doanh thu tài chính năm 2026 và 2027 lần lượt được điều chỉnh tăng 22% và 6%. Các yếu tố này giúp bù đắp cho (4) mức tăng 20% của tổng chi phí bảo dưỡng dự kiến (tương ứng +43%/+46% trong năm 2026/2027), do NT2 tiếp tục trích lập trước dự phòng chi phí đại tu, sau khi công bố BCTC 6T 2026 đã kiểm toán và KQKD quý 3/2026. - Chúng tô",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/NT2-20261116-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/nt2-mua-34-9-da-tang-manh-cua-nhu-cau-dien-ca-nuoc-se-ho-tro-duy-tri-trien-vong-loi-nhuan-cho-nam-2027-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -5081,7 +4691,7 @@
     "targetPrice": 47000,
     "pageCount": 10,
     "description": "- Chúng tôi điều chỉnh tăng 4% giá mục tiêu lên mức 47.000 đồng/cổ phiếu và nâng khuyến nghị từ KHẢ QUAN lên MUA đối với CTCP Thế Giới Số (DGW). - Việc điều chỉnh tăng giá mục tiêu chủ yếu phản ánh mức tăng 53% đối với tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2027–2031 của chúng tôi (nhờ mức điều chỉnh tăng đối với dự báo doanh thu cho hầu hết các mảng kinh doanh, cùng việc nâng giả định biên lợi nhuận ròng của chúng tôi) và việc chúng tôi chuyển thời điểm định giá từ giữa năm 2027 sang cuối năm 2027. Tác động tích cực này được bù đắp một phần bởi sự gia tăng của chi phí vốn chủ sở hữu (từ 14,0% lên 15,0%) do chúng tôi nâng giả định lãi suất phi rủi ro lên mức 7,0% (từ 6,0%; dựa theo mức điều chỉnh chung của chúng tôi), và đồng thời, chúng tôi cũng tăng giả định vốn lưu động để hỗ trợ mở rộng danh mục và sản phẩm mới của công ty. - Chúng tôi tiếp tục kỳ vọng việc đẩy mạnh mở rộng sang các ngành hàng ngoài các mảng ICT, vốn có biên lợi nhuận cao hơn, sẽ là động lực thúc đẩy đà tăng trưởng lợi nhuận dài hạn của DGW. Theo đó, chúng tôi dự báo doanh thu và LNST sau lợi ích CĐTS của công ty sẽ lần lượt ghi nhận mức tăng trưởng kép hàng năm là 13% và 15% trong giai đoạn 2026–2031. - C",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/DGW-20261110-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dgw-mua-29-2-da-tang-truong-manh-cua-doanh-thu-may-chu-se-thuc-day-loi-nhuan-nam-2027-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/DGW/dgw-khuyen-nghi-mua-voi-gia-muc-tieu-47000-dongco-phieu-23148.jpg"
   },
   {
@@ -5216,7 +4826,7 @@
     "targetPrice": 49300,
     "pageCount": 0,
     "description": "- Chúng tôi duy trì khuyến nghị MUA đối với Tổng Công ty IDICO (IDC), đồng thời điều chỉnh giảm 4% giá mục tiêu xuống 49.300 đồng/cổ phiếu. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh việc điều chỉnh giảm 8% tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–28, chủ yếu do dự báo doanh số cho thuê và bàn giao đất KCN thấp hơn cùng dự báo lợi nhuận mảng năng lượng giảm (do ảnh hưởng của hiện tượng El Ni&ntilde;o), một phần được bù đắp bởi tác động tích cực từ việc cập nhật mô hình định giá sang cuối năm 2027. - Chúng tôi điều chỉnh giảm 7% dự báo LNST sau lợi ích CĐTS năm 2026 xuống 1,9 nghìn tỷ đồng (-4% YoY) và điều chỉnh giảm 6% dự báo năm 2027 xuống 2,1 nghìn tỷ đồng (+14% so với năm 2026), chủ yếu do chúng tôi điều chỉnh dự báo doanh số cho thuê/bàn giao đất KCN (năm 2026: lần lượt 75/68 ha so với 100/80 ha trong dự báo trước đây) và lợi nhuận gộp mảng năng lượng thấp hơn. Dự báo cả năm của chúng tôi tương ứng với LNST sau lợi ích CĐTS quý 4/2026 đạt khoảng 483 tỷ đồng (+8% YoY), so với mức -7% YoY trong 9 tháng đầu năm 2026 (9T 2026). - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 sẽ tăng 14% so với năm 2026, nhờ doanh số cho thuê và bàn giao đất KCN cao hơn từ các",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202612/IDC-20261112-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/idc-mua-46-5-cac-kcn-moi-du-kien-thuc-day-tang-truong-nam-2027-co-tuc-hap-dan-nho-vi-the-tien-mat-rong-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -5700,21 +5310,6 @@
     "thumbnailUrl": ""
   },
   {
-    "id": "wd_26993",
-    "symbol": "VPL",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vpl-bao-cao-cap-nhat-kqkd-q3-2026-wd_26993",
-    "source": "TCBS",
-    "date": "2026-11-12",
-    "displayDate": "12/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Vinpearl | Ngành: Khách sạn, nghỉ dưỡng | Dự phóng LNST: 3713 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_26878",
     "symbol": "HDG",
     "title": "Giá điện năng lượng tái tạo cao hơn củng cố tiềm năng tăng trưởng dài hạn",
@@ -6105,21 +5700,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BID/bid-khuyen-nghi-kha-quan-voi-gia-muc-tieu-36400-dongco-phieu-23076.jpg"
   },
   {
-    "id": "wd_26759",
-    "symbol": "VRE",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vre-bao-cao-cap-nhat-kqkd-q3-2026-wd_26759",
-    "source": "TCBS",
-    "date": "2026-11-11",
-    "displayDate": "11/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Vincom Retail | Ngành: Bất động sản thương mại | Dự phóng LNST: 6066 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_26758",
     "symbol": "GVR",
     "title": "Báo cáo cập nhật KQKD Q3/2026",
@@ -6432,36 +6012,6 @@
     "pageCount": 0,
     "description": "CTCP - Tổng Công ty Phân bón Dầu khí Cà Mau | Ngành: Phân bón | Kỳ vọng tăng giá (Upside): -12.1% | Dự phóng LNST: 2404 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27119_AAS_2026-11-11.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_26760",
-    "symbol": "VIB",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vib-bao-cao-cap-nhat-kqkd-q3-2026-wd_26760",
-    "source": "TCBS",
-    "date": "2026-11-10",
-    "displayDate": "10/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Ngân hàng TMCP Quốc tế Việt Nam | Ngành: Ngân hàng | Dự phóng LNST: 7888 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_26757",
-    "symbol": "VGT",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vgt-bao-cao-cap-nhat-kqkd-q3-2026-wd_26757",
-    "source": "TCBS",
-    "date": "2026-11-10",
-    "displayDate": "10/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Tập đoàn Dệt May Việt Nam | Ngành: May mặc | Dự phóng LNST: 1033 tỷ đồng",
-    "downloadUrl": "",
     "thumbnailUrl": ""
   },
   {
@@ -6792,21 +6342,6 @@
     "pageCount": 0,
     "description": "Ngân hàng TMCP Phát triển TP. HCM | Ngành: Ngân hàng | Kỳ vọng tăng giá (Upside): 14.2% | Dự phóng LNST: 20538 tỷ đồng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_27243_BSC_2026-11-16.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_26735",
-    "symbol": "TPB",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "tpb-bao-cao-cap-nhat-kqkd-q3-2026-wd_26735",
-    "source": "TCBS",
-    "date": "2026-11-09",
-    "displayDate": "09/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "Ngân hàng TMCP Tiên Phong | Ngành: Ngân hàng | Dự phóng LNST: 8428 tỷ đồng",
-    "downloadUrl": "",
     "thumbnailUrl": ""
   },
   {
@@ -7856,7 +7391,7 @@
     "targetPrice": 21000,
     "pageCount": 22,
     "description": "- Chúng tôi điều chỉnh giảm 5% giá mục tiêu đối với Tổng CTCP Khoan và Dịch vụ Khoan Dầu khí (PVD) xuống mức 21.000 đồng/cổ phiếu và duy trì khuyến nghị KHẢ QUAN. Giá mục tiêu thấp hơn của chúng tôi phản ánh (1) mức giảm 13,7% trong dự báo tổng LNST-CĐTS báo cáo giai đoạn 2026-2030 (với các mức điều chỉnh lần lượt là -20,4%/-14,5%/-14,9%/-13,5%/-10,9% cho các năm 2026/27/28/29/30) và (2) giả định tỷ giá USD/VND thấp hơn 2%, một phần được bù đắp bởi (3) tác động tích cực từ việc chúng tôi cập nhật thời gian định giá sang cuối năm 2027. - Mức điều chỉnh giảm đối với dự báo tổng LNST-CĐTS báo cáo chủ yếu do (1) mức giảm trung bình 2,5% đối với giá thuê ngày giàn tự nâng (JU) của PVD trong giai đoạn 2026-2030 (xem trang 5); (2) chúng tôi giảm giả định giá thuê ngày đối với giàn PVD V (TAD) từ năm 2028; và (3) giả định biên lợi nhuận gộp mảng khoan năm 2026 thấp hơn sau KQKD 9T 2026 kém tích cực hơn dự kiến, qua đó lấn át (4) khối lượng công việc của các giàn thuê ngoài cao hơn và (5) lợi nhuận từ các công ty liên kết cao hơn. - Chúng tôi dự báo LNST-CĐTS cốt lõi năm 2026 sẽ tăng 6% YoY, nhờ (1) đóng góp cả năm từ PVD VIII và đóng góp từ PVD IX kể từ tháng 4, (2) lợi nhuận gộp mảng dịch",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/PVD-20261103-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pvd-kha-quan-16-7-gia-thue-ngay-cham-day-trien-vong-phuc-hoi-trong-nam-2027-nho-nhu-cau-khoan-gia-tang-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PVD/pvd-khuyen-nghi-kha-quan-voi-gia-muc-tieu-21000-dongco-phieu-22900.jpg"
   },
   {
@@ -8861,7 +8396,7 @@
     "targetPrice": 23100,
     "pageCount": 0,
     "description": "- Chúng tôi ngừng theo dõi Tổng CTCP Bảo Minh (HOSE: BMI) do bố trí lại nguồn lực nghiên cứu và phân tích. - Giá mục tiêu gần nhất của chúng tôi là 23.100 đồng/cổ phiếu và khuyến nghị gần nhất là MUA, theo Báo cáo Cập nhật ngày 12/04/2024 của chúng tôi. - Các dự báo và khuyến nghị trước đây của chúng tôi đối với cổ phiếu này không còn hiệu lực. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202611/BMI-Ngungtheodoi.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/bmi-ngung-theo-doi",
     "thumbnailUrl": ""
   },
   {
@@ -9402,21 +8937,6 @@
     "pageCount": 0,
     "description": "Ngân hàng TMCP Phát triển TP. HCM | Ngành: Ngân hàng",
     "downloadUrl": "https://cdn02.wigroup.vn/baocaophantich/ar_26765_Vietcap_2026-11-02.pdf",
-    "thumbnailUrl": ""
-  },
-  {
-    "id": "wd_26345",
-    "symbol": "SZC",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "szc-bao-cao-cap-nhat-kqkd-q3-2026-wd_26345",
-    "source": "TCBS",
-    "date": "2026-11-02",
-    "displayDate": "02/11/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Sonadezi Châu Đức | Ngành: Bất động sản công nghiệp | Dự phóng LNST: 84 tỷ đồng",
-    "downloadUrl": "",
     "thumbnailUrl": ""
   },
   {
@@ -10931,7 +10451,7 @@
     "targetPrice": 31400,
     "pageCount": 15,
     "description": "- Chúng tôi hạ khuyến nghị đối với Tổng Công ty Phát triển Đô thị Kinh Bắc (KBC) từ MUA xuống KHẢ QUAN và điều chỉnh giảm 9% giá mục tiêu xuống 31.400 đồng/cổ phiếu. Giá mục tiêu thấp hơn chủ yếu phản ánh (1) mức điều chỉnh giảm 27% tổng LNST sau lợi ích CĐTS giai đoạn 2026-28 (do dự báo lợi nhuận mảng khu công nghiệp (KCN) và khu đô thị (KĐT) thấp hơn cùng chi phí tài chính cao hơn) và (2) mức chiết khấu RNAV cao hơn là 15% (so với 10% trước đây), một phần được bù đắp bởi (3) tác động tích cực từ việc cập nhật mô hình định giá sang cuối năm 2027 (từ giữa năm 2027). - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 đạt 1,5 nghìn tỷ đồng (-31% YoY), tương ứng LNST sau lợi ích CĐTS quý 4/2026 đạt 313 tỷ đồng (-49% YoY), do chi phí lãi vay cao hơn được kỳ vọng sẽ gây áp lực lên lợi nhuận, một phần được bù đắp bởi dự báo bàn giao khoảng 34 ha đất KCN trong quý 4/2026 (so với 20 ha trong quý 4/2025), chủ yếu tại KCN Tràng Duệ 3 (TD3) và KCN Quế Võ 2 mở rộng (QV2 mở rộng). - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 đạt 1,9 nghìn tỷ đồng (+28% so với năm 2026), được thúc đẩy bởi dự báo bàn giao tại KĐT Tràng Cát, bù đắp cho mức giảm nhẹ trong dự báo bàn giao đất KCN so với năm 2026",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/KBC-20261028-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/kbc-kha-quan-16-5-backlog-ho-tro-loi-nhuan-mang-kcn-kdt-trang-cat-thuc-day-tang-truong-nam-2027-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KBC/kbc-khuyen-nghi-kha-quan-voi-gia-muc-tieu-31400-dongco-phieu-22744.jpg"
   },
   {
@@ -11505,21 +11025,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PVS/pvs-bao-cao-cap-nhat-kqkd-q32026-22716.jpg"
   },
   {
-    "id": "wd_26176",
-    "symbol": "VPX",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "vpx-bao-cao-cap-nhat-kqkd-q3-2026-wd_26176",
-    "source": "TCBS",
-    "date": "2026-10-28",
-    "displayDate": "28/10/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Chứng khoán VPBank | Ngành: Chứng khoán | Dự phóng LNST: 4728 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_26175",
     "symbol": "IMP",
     "title": "Báo cáo cập nhật KQKD Q3/2026",
@@ -11606,7 +11111,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "Chúng tôi cập nhật thông tin về TNG sau báo cáo gần nhất vào ngày 4/5/2026. 9T 2026, TNG ghi nhận doanh thu tăng trưởng 21% svck, hoàn thành 85% mục tiêu 2026 nhờ (1) mở rộng đơn hàng từ khách hàng lớn (Haddad/Asmara/Decathlon +196%/+33%/+28% svck) và (2) nỗ lực đa dạng hóa thị trường (Châu Âu +26% svck, chiếm 42% doanh thu). Năm 2026/2027, chúng tôi dự báo doanh thu của TNG tiếp tục tăng trưởng 20%/15% svck với kỳ vọng đơn hàng ổn định từ khách hàng lớn & nỗ lực đa dạng hóa thị trường xuất khẩu nhằm giảm phụ thuộc vào Mỹ. TNG cho biết đơn hàng đã đảm bảo đến hết quý 1/2027. Dù chịu áp lực từ chi phí nguyên vật liệu và nhân công, biên LN HĐKD trong 2026-2027 kỳ vọng tiếp tục được cải thiện nhờ (1) tăng trưởng doanh thu và lợi thế quy mô giúp hấp thụ chi phí cố định tốt hơn; và (2) tự động hóa sản xuất, số hóa quản lý giúp cải thiện năng suất & tối ưu chi phí vận hành. TNG hiện đang giao dịch ở mức P/E trượt 12T là 5,2 lần, thấp hơn 16% so với trung vị P/E của các công ty cùng ngành trong khi có tốc độ tăng trưởng thuộc nhóm dẫn đầu . Chúng tôi ước tính P/E dự phóng 2026/2027 của TNG là 5,5/4,8 lần. TNG cũng có lịch sử trả cổ tức tiền mặt đều đặn từ 800-2.000 đồng/CP từ 2021-2025 (D",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/TNG-20261028-BCCongty.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/tng-khong-danh-gia-don-hang-on-dinh-nho-khach-hang-lon-va-da-dang-thi-truong-xuat-khau-bao-cao-cong-ty",
     "thumbnailUrl": ""
   },
   {
@@ -11876,7 +11381,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "Chúng tôi cập nhật thông tin về TAL sau báo cáo gần nhất vào ngày 2/3/2026. Tại thời điểm cuối tháng 8/2026, tiến độ bán hàng của các dự án nhà ở mở bán trong 2026 như Central Square Thái Nguyên, Taseco Trung Văn (thấp tầng) lần lượt đạt 62% và 24% trong bối cảnh thị trường BĐS nhà ở trầm lắng. KCN Taseco Đồng Văn 3 cũng ghi nhận tiến độ bán hàng & bàn giao tích cực. Bên cạnh đó, TAL cũng đã khởi công KCN Taseco Thủy Nguyên (T5/2026) và tiếp tục mở rộng quỹ đất KCN trong 9T 2026 . Doanh thu dự báo bứt phá trong 2026 (+159% svck) phần lớn nhờ KCN Đồng Văn 3 và bàn giao các BĐS nhà ở mới như Central Square Thái Nguyên, Long Biên Central và Taseco Trung Văn (thấp tầng). Sang 2027, doanh thu tăng trưởng chậm lại trên nền cao nhờ tiếp tục bàn giao các dự án nhà ở hiện hữu; trước khi KCN trở thành động lực tăng trưởng chính từ 2028 (xem chi tiết trang 13-16). TAL hiện đang giao dịch ở mức P/E trượt 12T tương đối hấp dẫn so với các công ty niêm yết mà chúng tôi đã lựa chọn , trong khi P/B cao hơn – phần nào phản ánh khả năng sinh lời vượt trội. Chúng tôi ước tính P/E và P/B dự phóng 2026 của TAL lần lượt là 5,8 và 1,4 lần; và P/E và P/B dự phóng 2027 lần lượt là 5,0 và 1,2 lần (đã điều ch",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/TAL-20261027-BCCongty.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/tal-khong-danh-gia-tang-truong-cao-trong-2026-2027-khu-cong-nghiep-mo-ra-du-dia-dai-han-bao-cao-cong-ty",
     "thumbnailUrl": ""
   },
   {
@@ -12311,7 +11816,7 @@
     "targetPrice": 43400,
     "pageCount": 13,
     "description": "- Chúng tôi duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG và giảm 14% giá mục tiêu của CTCP Dịch vụ Hàng hóa Sài Gòn (SCS) xuống còn 43.400 đồng/cổ phiếu, mặc dù nâng lần lượt 13%/12%/12%/16%/33% dự báo LNST sau lợi ích CĐTS các năm 2027/28/29/30/31 của chúng tôi. Việc nâng dự báo lợi nhuận chủ yếu phản ánh giả định mới của chúng tôi rằng Nhà ga hàng hóa số 1 tại Sân bay Quốc tế Long Thành (LTH-C1) sẽ bắt đầu vận hành trong nửa đầu năm 2027 (6T 2027), thay vì giữa năm 2026 như dự báo trước đây (theo Báo cáo Cập nhật ACV ngày 06/04/26 của chúng tôi), qua đó khiến quá trình chuyển dịch hàng hóa quốc tế sang Long Thành diễn ra chậm hơn và giúp dự báo giá dịch vụ bình quân cao hơn so với trước đây. Chúng tôi đồng thời nâng dự báo thu nhập tài chính thuần. Tuy nhiên, chúng tôi vẫn hạ giá mục tiêu do hai thay đổi trong định giá: (1) việc chuyển thời điểm định giá mục tiêu sang cuối năm 2027, khiến năm cơ sở để tính giá trị cuối kỳ trong mô hình định giá chiết khấu dòng tiền (CKDT) chuyển sang năm 2031 (khi dòng tiền tự do cho doanh nghiệp giảm do quá trình chuyển dịch hàng hóa từ Tân Sơn Nhất (SGN) sang LTH đã tiến triển đáng kể); cùng với (2) việc nâng giả định lãi suất phi rủi ro lên thêm 100",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/SCS-20260922-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/scs-phtt-9-3-long-thanh-du-kien-van-hanh-tu-nua-dau-nam-2027-gay-ap-luc-len-loi-nhuan-loi-suat-co-tuc-cao-bu-dap-mot-phan-tac-dong-tieu-cuc-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/SCS/scs-khuyen-nghi-phu-hop-thi-truong-voi-gia-muc-tieu-43400-dongco-phieu-22671.jpg"
   },
   {
@@ -12326,7 +11831,7 @@
     "targetPrice": 16100,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh tăng 27% giá mục tiêu lên 16.100 đồng/cổ phiếu và nâng khuyến nghị từ KHẢ QUAN lên MUA đối với cổ phiếu của Tổng Công ty Dầu Việt Nam (OIL). Mức tăng của chúng tôi đối với giá mục tiêu chủ yếu được thúc đẩy bởi (1) mức tăng 37% đối với tổng dự báo LNST sau lợi ích CĐTS báo cáo giai đoạn 2026–2029 (với các mức điều chỉnh lần lượt là +62%/+64%/+27%/+17% cho các năm 2026/27/28/29); và (2) tác động tích cực từ việc chuyển thời gian định giá sang cuối năm 2027. Các yếu tố này góp phần bù đắp cho tác động tiêu cực từ (3) mức điều chỉnh tăng 1 điểm phần trăm của chúng tôi đối với giả định lãi suất phi rủi ro. - Việc chúng tôi nâng dự báo LNST sau lợi ích CĐTS giai đoạn 2026–2029 chủ yếu phản ánh (1) mức tăng 16,6% đối với tổng dự báo sản lượng bán xăng dầu trong nước; (2) mức tăng 3,0% đối với giả định lợi nhuận gộp trên mỗi lít xăng dầu (LN gộp/lít), nhờ việc triển khai sử dụng xăng E10 từ tháng 6/2026 và chu kỳ điều chỉnh giá xăng dầu thuận lợi hơn đôi chút; (3) sự gia tăng của doanh thu dịch vụ nhờ tốc độ mở rộng nhanh hơn kỳ vọng của mạng lưới trạm sạc xe điện; và (4) mức tăng đối với lợi nhuận từ hoạt động kinh doanh dầu thô quốc tế, dựa theo giả định giá dầu c",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/OIL-20261022-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/oil-mua-25-8-nghi-dinh-moi-nang-do-bien-loi-nhuan-nam-2027-bat-chap-gia-dau-giam-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -12735,21 +12240,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MCH/mch-bao-cao-cap-nhat-kqkd-q32026-22618.jpg"
   },
   {
-    "id": "wd_26092",
-    "symbol": "TNG",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "tng-bao-cao-cap-nhat-kqkd-q3-2026-wd_26092",
-    "source": "TCBS",
-    "date": "2026-10-22",
-    "displayDate": "22/10/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đầu tư và Thương mại TNG | Ngành: May mặc | Dự phóng LNST: 486 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_26078",
     "symbol": "HHV",
     "title": "HHV: Khuyến nghị MUA với giá mục tiêu 14,000 đồng/cổ phiếu",
@@ -13050,21 +12540,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/KBC/kbc-khuyen-nghi-mua-voi-gia-muc-tieu-34000-dongco-phieu-22578.jpg"
   },
   {
-    "id": "wd_26275",
-    "symbol": "DHG",
-    "title": "Báo cáo cập nhật KQKD Q3/2026",
-    "slug": "dhg-bao-cao-cap-nhat-kqkd-q3-2026-wd_26275",
-    "source": "TCBS",
-    "date": "2026-10-21",
-    "displayDate": "21/10/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Dược Hậu Giang | Ngành: Dược phẩm | Dự phóng LNST: 871 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_26190",
     "symbol": "NT2",
     "title": "Cổ phiếu bị lãng quên – xứng đáng được gọi tên lần nữa",
@@ -13271,7 +12746,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "Chúng tôi đã tham dự cuộc họp công bố KQKD quý 2/2026 của VinFast (Nasdaq: VFS) tổ chức vào ngày 19/10/2026. Các nội dung chính của cuộc họp bao gồm: (1) tổng kết KQKD quý 2 và 6T 2026 của công ty, (2) cập nhật các mẫu xe mới ra mắt và những tiến triển trong công nghệ lái tự động — những nội dung này đã được giới thiệu trước đó tại Hội nghị nhà đầu tư năm 2026 của Vingroup, và (3) kế hoạch đầu tư vào dự án bất động sản Global Sportia. Ban lãnh đạo duy trì kế hoạch năm 2026 với mục tiêu sản lượng bàn giao ô tô điện trên toàn cầu đạt ít nhất 300.000 xe và sản lượng bàn giao xe máy điện đạt ít nhất gấp 2,5 lần so với mức năm 2025. Việc đầu tư vào dự án Global Sportia được kỳ vọng sẽ mang lại nguồn lợi nhuận và dòng tiền bổ sung cho VFS, qua đó đa dạng hóa nguồn vốn cho mảng kinh doanh cốt lõi xe điện, bên cạnh nguồn hỗ trợ vốn từ Chủ tịch VIC và Tập đoàn VIC. Chúng tôi tiếp tục kỳ vọng sản lượng ô tô điện bàn giao của VinFast sẽ duy trì tốc độ tăng trưởng hai chữ số đến năm 2028. Việt Nam được kỳ vọng sẽ tiếp tục là thị trường chính của VinFast, trong khi việc mở rộng hoạt động (bao gồm GSM) sang các thị trường quốc tế sẽ hỗ trợ gia tăng mức độ thâm nhập thị trường trong dài hạn. Tron",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/VFS-20261020-NDT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vinfast-auto-nasdaq-vfs-cac-ghi-nhan-chinh-tu-cuoc-hop-cong-bo-kqkd-quy-2-2026-bao-cao-gap-go-ndt",
     "thumbnailUrl": ""
   },
   {
@@ -13301,7 +12776,7 @@
     "targetPrice": 76200,
     "pageCount": 12,
     "description": "- Chúng tôi điều chỉnh tăng 13% giá mục tiêu đối với CTCP Dịch vụ Hàng không Taseco (AST) và duy trì khuyến nghị MUA. - Sojitz hiện đã trở thành cổ đông lớn thứ hai của AST với tỷ lệ sở hữu 27,64% (xem trang 6). - Giá mục tiêu cao hơn của chúng tôi chủ yếu được thúc đẩy bởi định giá theo phương pháp SoTP cao hơn đối với 29,29% cổ phần của AST tại VINACS. Tuy nhiên, trong mô hình CKDT đối với hoạt động kinh doanh cốt lõi của AST, mức tăng 100 điểm cơ bản trong giả định lãi suất phi rủi ro của chúng tôi (xem phần Định giá) đã bù trừ cho tác động từ việc điều chỉnh tăng dự báo lợi nhuận và cập nhật mô hình định giá sang cuối năm 2027. - Chúng tôi nâng dự phóng LNST sau lợi ích CĐTS các năm 2026/27/28 lần lượt thêm 19%/15%/16%. Việc điều chỉnh tăng chủ yếu phản ánh (1) doanh thu trên mỗi cửa hàng cao hơn kỳ vọng, đặc biệt từ mảng phòng chờ hạng thương gia (VIP) và hàng miễn thuế, bù đắp cho dự phóng số lượng điểm bán (POS) mở mới thấp hơn của chúng tôi, và (2) sự phục hồi lợi nhuận mạnh hơn kỳ vọng của VINACS. - Chúng tôi điều chỉnh giảm dự phóng số lượng điểm bán (POS) mở mới trong các năm 2026/27/28 xuống còn 14/10/10 điểm (so với 30/15/10 điểm trước đó), phản ánh quá trình tái cơ cấ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/AST-20261013-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/ast-mua-26-9-mo-rong-mang-luoi-va-nang-suat-cua-hang-cai-thien-thuc-day-loi-nhuan-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/AST/ast-khuyen-nghi-mua-voi-gia-muc-tieu-76200-dongco-phieu-22559.jpg"
   },
   {
@@ -13631,7 +13106,7 @@
     "targetPrice": 42600,
     "pageCount": 11,
     "description": "- Chúng tôi điều chỉnh giảm 9,9% giá mục tiêu xuống 42.600 đồng/cổ phiếu nhưng vẫn duy trì khuyến nghị KHẢ QUAN đối với Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BID). Mức giảm đối với giá mục tiêu của chúng tôi chủ yếu phản ánh: (1) sự gia tăng của chi phí vốn chủ sở hữu, xuất phát từ giả định lãi suất phi rủi ro (RFR) cao hơn, (2) mức giảm 3,5% của tổng dự báo lợi nhuận giai đoạn 2026–2030, và (3) mức giảm nhẹ đối với giả định P/B mục tiêu. - Mặc dù chúng tôi tiếp tục cho rằng BID (với vị thế là một ngân hàng quốc doanh) có lợi thế tốt hơn so với nhiều ngân hàng tư nhân khác trong việc ứng phó với các biến động vĩ mô hiện tại, nhưng kết quả kinh doanh kém tích cực của BID trong giai đoạn nửa đầu năm 2026 - 6T 2026 (về NIM và chất lượng tài sản) khi so sánh với các ngân hàng quốc doanh khác như VCB và CTG khiến chúng tôi quyết định giữ quan điểm thận trọng hơn về triển vọng tăng trưởng lợi nhuận của ngân hàng. - Yếu tố hỗ trợ: (1) Thực hiện thành công các kế hoạch tăng vốn. - Rủi ro: (1) Tăng trưởng tín dụng thấp hơn kỳ vọng; (2) NIM thấp hơn kỳ vọng. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/BID-20260930-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/bid-kha-quan-18-7-chuyen-dich-tu-tang-truong-quy-mo-sang-toi-uu-hoa-kha-nang-sinh-loi-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BID/bid-khuyen-nghi-kha-quan-voi-gia-muc-tieu-42600-dongco-phieu-22560.jpg"
   },
   {
@@ -13796,7 +13271,7 @@
     "targetPrice": 77800,
     "pageCount": 13,
     "description": "- Chúng tôi điều chỉnh giảm 5% giá mục tiêu đối với CTCP FPT (FPT) xuống 77.800 đồng/cổ phiếu và duy trì khuyến nghị MUA. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh giá trị vốn chủ sở hữu mảng CNTT nước ngoài thấp hơn 10% (P/E mục tiêu điều chỉnh giảm 12% xuống 15,0 lần từ 17,0 lần do tổng LNTT giai đoạn 2026-31 được điều chỉnh giảm 15%) và giá trị vốn chủ sở hữu mảng giáo dục thấp hơn 15% (P/E mục tiêu điều chỉnh giảm 13% xuống 10,0 lần từ 11,4 lần do tổng LNTT giai đoạn 2026-31 được điều chỉnh giảm 11%), một phần được bù đắp bởi giá trị vốn chủ sở hữu mảng CNTT trong nước cao hơn 26% (do dự báo LNST năm 2027 của mảng này cao hơn) và tác động tích cực từ việc chúng tôi cập nhật mô hình định giá sang cuối năm 2027 thay vì giữa năm 2027. Mức P/E mục tiêu 15,0 lần của mảng CNTT nước ngoài thấp hơn 9% so với mức trung vị P/E dự phóng của các doanh nghiệp CNTT Ấn Độ cùng ngành. Chúng tôi cho rằng mức chiết khấu này là hợp lý do năng lực vượt trội của các doanh nghiệp này ở nhóm dịch vụ có giá trị cao (như tư vấn) và chuyên môn sâu hơn về một số lĩnh vực (như ngân hàng). - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026/2027 lần lượt đạt 10.755 tỷ đồng/12.299 tỷ đồng (+15%/+",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/FPT-20261016-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/fpt-mua-37-8-trien-vong-tang-truong-loi-nhuan-trung-han-thap-hon-phan-lon-da-duoc-phan-anh-vao-gia-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FPT/fpt-khuyen-nghi-mua-voi-gia-muc-tieu-77800-dongco-phieu-22561.jpg"
   },
   {
@@ -13991,7 +13466,7 @@
     "targetPrice": 24500,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh tăng 3% giá mục tiêu của Tổng Công ty Phân bón và Hóa chất Dầu khí (DPM) lên 24.500 đồng/cổ phiếu và duy trì khuyến nghị KHẢ QUAN. Giá mục tiêu cao hơn của chúng tôi được thúc đẩy bởi dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30 cao hơn 3% (với các mức điều chỉnh lần lượt là +7%/0%/+3%/+2%/+3% cho dự báo các năm 2026/27/28/29/30) và tác động tích cực từ việc cập nhật thời gian định giá sang cuối năm 2027. - Những thay đổi trong dự báo LNST sau lợi ích CĐTS giai đoạn 2026-30 của chúng tôi chủ yếu do giá bán urê trung bình cao hơn 1%, bù đắp cho giá khí đầu vào tăng trung bình 2% trong giai đoạn 2026-30 do mức tăng trung bình 5% của giá dầu FO. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 tăng lên mức 1,8 nghìn tỷ đồng (+72% YoY), nhờ (1) giá bán urê trung bình tăng 23% YoY, (2) khoản tiết kiệm chi phí thuế GTGT cả năm, và (3) lượng hàng tồn kho chi phí thấp trong quý 4/2025. Các yếu tố này bù đắp cho mức tăng 18% YoY của giá khí đầu vào. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 giảm 24% YoY, chủ yếu do giá bán urê trung bình giảm 12% YoY sau khi giá urê Trung Đông giảm 19% YoY, một phần được bù đắp bởi giá khí đầu vào giảm 8% YoY và sản lư",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/BCNganhSXPhanbon-%2020261014-DPM.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dpm-kha-quan-18-2-loi-suat-co-tuc-ben-vung-va-san-luong-ban-tang-manh-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -14006,7 +13481,7 @@
     "targetPrice": 40200,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh tăng 12% giá mục tiêu của Tổng Công ty Phân bón Dầu khí Cà Mau (DCM) lên 40.200 đồng/cổ phiếu và duy trì khuyến nghị MUA. Giá mục tiêu cao hơn của chúng tôi chủ yếu được thúc đẩy bởi dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30 cao hơn 10% và tác động tích cực từ việc cập nhật thời gian định giá mục tiêu sang cuối năm 2027. - Những thay đổi trong dự báo LNST sau lợi ích CĐTS giai đoạn 2026-30 của chúng tôi (với các mức điều chỉnh lần lượt là +12%/+2%/+10%/+11%/+13% cho dự báo các năm 2026/27/28/29/30) chủ yếu do sản lượng urê giai đoạn 2026-30 cao hơn 7% và giá bán urê trung bình giai đoạn 2026-30 cao hơn 1% (sau khi giá urê Trung Đông được điều chỉnh tăng 1% tương ứng), bù đắp cho chi phí khí đầu vào trung bình giai đoạn 2026-30 cao hơn 3%. - Chúng tôi dự báo LNST sau lợi ích CĐTS báo cáo năm 2026 tăng 29% YoY, nhờ (1) giá bán trung bình tăng 18% và (2) sản lượng bán tăng 14% được hỗ trợ bởi sản lượng xuất khẩu tăng 24% nhờ giá quốc tế thuận lợi trong nửa đầu năm. Các yếu tố này bù đắp cho mức tăng 29% của giá khí đầu vào. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 giảm 9% YoY, chủ yếu do LNST mảng urê giảm 25% YoY, một phần được bù đắp bởi LNS",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/BCNganhSXPhanbon-%2020261014-DCM.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dcm-mua-24-7-san-luong-ban-cao-hon-du-kien-thuc-day-loi-nhuan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -14141,7 +13616,7 @@
     "targetPrice": null,
     "pageCount": 52,
     "description": "- CTCP Xây dựng Coteccons (CTD) và câu chuyện tái cơ cấu thành công: Sau giai đoạn suy thoái 2019-22 và thời gian tái cơ cấu trong giai đoạn tài chính 2023-25, công ty đã tái khẳng định vị thế là nhà thầu xây dựng hàng đầu tại Việt Nam cũng như sở hữu vị thế thuận lợi để tham gia vào chu kỳ tăng trưởng mới của ngành xây dựng trong nước. - Tại thời điểm cuối năm tài chính 2026, lượng backlog của CTD đạt 70 nghìn tỷ đồng (tương đương khoảng 2 lần doanh thu năm tài chính 2026), mức cao nhất trong lịch sử hoạt động của công ty và thuộc nhóm cao nhất trong số các nhà thầu tư nhân tại Việt Nam. Được hỗ trợ bởi mục tiêu tốc độ tăng trưởng kép (CAGR) 14,5% của ngành xây dựng Việt Nam trong giai đoạn 2026-30 cùng với việc mở rộng thành công sang các phân khúc công nghiệp và hạ tầng, chúng tôi dự phóng CAGR backlog/doanh thu/LNST sau lợi ích CĐTS cốt lõi của CTD đạt lần lượt 19%/22%/25% trong giai đoạn năm tài chính 2026-31. - Định giá: CTD hiện đang giao dịch ở mức P/E cốt lõi dự phóng năm tài chính 2027 là 7,8 lần, so với CAGR lợi nhuận cốt lõi 5 năm tới đạt 25%. P/B dự phóng năm tài chính 2027 ở mức 0,7 lần, thấp hơn mức 1,5-3,5 lần trong chu kỳ tăng trưởng giai đoạn 2014-18, khi công ty ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/CTD-20261009-BCCongty.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/ctd-khong-danh-gia-ong-lon-nganh-xay-dung-san-sang-buoc-vao-chu-ky-tang-truong-moi-cua-viet-nam-bao-cao-cong-ty",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/CTD/ctd-bao-cao-cap-nhat-15102026-22517.jpg"
   },
   {
@@ -14396,7 +13871,7 @@
     "targetPrice": 39300,
     "pageCount": 0,
     "description": "- Chúng tôi duy trì giá mục tiêu ở mức 39.300 đồng/cổ phiếu, đồng thời nâng khuyến nghị từ KÉM KHẢ QUAN lên PHÙ HỢP THỊ TRƯỜNG do cổ phiếu của Ngân hàng TMCP Lộc Phát Việt Nam (LPB) đã giảm 22% trong 3 tháng qua. - Giá mục tiêu của chúng tôi được hỗ trợ bởi (1) việc cập nhật mô hình định giá sang cuối năm 2027 và (2) giả định P/B mục tiêu cao hơn nhằm phản ánh ROE của ngân hàng tốt hơn mức trung vị của nhóm các ngân hàng thương mại khác, bù đắp hoàn toàn cho (3) mức điều chỉnh giảm 10,8% đối với dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-2030 và (4) chi phí vốn chủ sở hữu cao hơn do giả định lãi suất phi rủi ro cao hơn. - LPB đang giao dịch ở mức P/B dự phóng năm 2026 là 2,46 lần, cao hơn 106% so với mức trung vị 1,19 lần của nhóm các ngân hàng thương mại khác, với ROE dự báo năm 2026 là 23,6% so với mức trung vị của nhóm là 17,7%. - Rủi ro: (1) NIM thấp hơn kỳ vọng và (2) nợ xấu cao hơn kỳ vọng. - Yếu tố hỗ trợ: Tổng thu nhập ngoài lãi (NOII) cao hơn kỳ vọng. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/LPB-20261012-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/lpb-phtt-1-6-tang-truong-eps-cham-lai-trong-giai-doan-2026-2027-do-chi-phi-tin-dung-tang-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -14411,7 +13886,7 @@
     "targetPrice": null,
     "pageCount": 27,
     "description": "- Được thành lập năm 1991 với tư cách là ngân hàng TMCP đầu tiên của Việt Nam, Ngân hàng TMCP Hàng Hải Việt Nam (MSB) đã phát triển thành một ngân hàng tư nhân quy mô trung bình với tổng tài sản 441 nghìn tỷ đồng tính đến quý 2/2026, xếp thứ 15 trong số 28 ngân hàng niêm yết. - Ban lãnh đạo đặt kế hoạch LNTT năm 2026 đạt 8,0 nghìn tỷ đồng (+13,3% YoY), trong khi LNTT 6T 2026 đạt 3,42 nghìn tỷ đồng (+7,9% YoY), hoàn thành khoảng 43% kế hoạch cả năm của ngân hàng. - Theo báo cáo thường niên năm 2026, MSB đặt mục tiêu tham vọng nâng LNTT lên 1 tỷ USD vào năm 2029, với CIR khoảng 30% và tỷ lệ CASA duy trì ổn định trong khoảng 25-35%. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/MSB-20260929-BCCongty.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/msb-khong-danh-gia-ngan-hang-tu-nhan-quy-mo-trung-binh-tang-truong-nhanh-voi-chi-phi-huy-dong-canh-tranh-bao-cao-cong-ty",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/MSB/msb-bao-cao-cap-nhat-13102026-22481.jpg"
   },
   {
@@ -14561,7 +14036,7 @@
     "targetPrice": null,
     "pageCount": 14,
     "description": "Báo cáo này cập nhật các diễn biến liên quan đến PNJ kể từ Báo cáo Cập nhật gần nhất của chúng tôi, phát hành ngày 11/09/2026, đồng thời bổ sung phân tích sơ bộ của chúng tôi . Nội dung bao gồm (1) các tờ trình tại ĐHCĐ bất thường (dự kiến tổ chức ngày 21/10), gồm kế hoạch kinh doanh điều chỉnh và phương án phát hành riêng lẻ, (2) KQKD sơ bộ 8T 2026, (3) chính sách mua lại, và (4) phân tích độ nhạy sơ bộ của chúng tôi đối với dự báo LNST sau lợi ích CĐTS giai đoạn 2026-32 cũng như tác động lên khoản lỗ ròng theo kế hoạch năm 2026 và giá trị sổ sách/CP tại cuối năm 2026. Giá cổ phiếu PNJ đã giảm 69% từ giá đóng cửa ngày 02/07 đến giá đóng cửa ngày 09/10. Sau kết quả điều tra ban đầu ngày 20/08, các tin tức tiêu cực tiếp tục xuất hiện: LNST sau lợi ích CĐTS 6T 2026 sau soát xét, việc các con gái và em trai của Chủ tịch HĐQT bán cổ phiếu, cùng với việc ĐHCĐ bất thường điều chỉnh giảm kế hoạch và tờ trình phát hành riêng lẻ. Kế hoạch kinh doanh đề xuất tại ĐHCĐ bất thường: Kế hoạch LNST sau lợi ích CĐTS năm 2026 được điều chỉnh từ mức lãi 3,4 nghìn tỷ đồng sang mức lỗ ròng 6,3 nghìn tỷ đồng, do khoản dự phòng mua lại sản phẩm là 7,1 nghìn tỷ đồng với giả định 80% doanh thu liên quan đế",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/PNJ-20261009-BCChuyende.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pnj-cac-dien-bien-moi-gay-ra-rui-ro-dieu-chinh-giam-doi-voi-du-bao-bao-cao-chuyen-de",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/PNJ/pnj-bao-cao-cap-nhat-12102026-22474.jpg"
   },
   {
@@ -15356,7 +14831,7 @@
     "targetPrice": null,
     "pageCount": 19,
     "description": "Năm 2026-2027, chúng tôi dự báo nhu cầu xe tải trung & nặng tiếp tục tăng trưởng mạnh mẽ nhờ nhu cầu mở rộng đội xe phục vụ xây dựng và vận tải hàng hóa, cùng nhu cầu thay thế theo vòng đời khai thác và tiêu chuẩn khí thải ngày càng chặt chẽ. VVS , với quy mô phân phối lớn, quan hệ chiến lược với Sinotruk và mạng lưới hậu mãi phủ rộng , sẽ tiếp tục hưởng lợi từ chu kỳ tăng trưởng tích cực của thị trường xe tải trung & nặng tại Việt Nam. Chúng tôi dự báo sản lượng bán xe tăng 74%/28% svck trong 2026/2027F, qua đó hỗ trợ LNST-CĐTS tiếp tục tăng trưởng 98%/16% svck. Trong trung hạn, nhà máy lắp ráp VMASS sẽ là động lực tăng trưởng mới . Việc chuyển từ phân phối sang lắp ráp trong nước có thể giúp VVS tham gia sâu hơn vào chuỗi giá trị và cải thiện biên LN (xem chi tiết trang 14) VVS đang giao dịch ở P/E trượt 12T 5,4x, thấp hơn 8% so với trung vị của các công ty cùng ngành mà chúng tôi lựa chọn. Với triển vọng tích cực trong thời gian tới, chúng tôi ước tính P/E dự phóng của VVS đạt 4,7x/4,8x trong năm 2026/2027F. Yếu tố hỗ trợ: Nhà máy VMASS đi vào hoạt động sớm hơn dự kiến (xem trang 17). Rủi ro đầu tư: (1) Nhu cầu xe tải thấp hơn dự kiến, (2) Rủi ro tập trung nhà cung cấp, (3) Rủi ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/VVS-20261005-BCCongty.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/vvs-khong-danh-gia-tiep-tuc-huong-loi-tu-chu-ky-tang-truong-thi-truong-xe-tai-bao-cao-cong-ty",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/VVS/vvs-bao-cao-cap-nhat-05102026-22381.jpg"
   },
   {
@@ -15536,7 +15011,7 @@
     "targetPrice": 54300,
     "pageCount": 13,
     "description": "- Chúng tôi điều chỉnh giảm 8% giá mục tiêu xuống 54.300 đồng/cổ phiếu nhưng duy trì khuyến nghị MUA đối với Tổng CTCP Bia - Rượu - Nước giải khát Sài Gòn (SAB). Mức giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh (1) việc bổ sung phương pháp định giá CKDT bên cạnh phương pháp P/E mục tiêu, và (2) mức định giá P/E thấp hơn 2% do chúng tôi hạ P/E mục tiêu 12% từ mức 16,7 lần xuống 14,7 lần, qua đó phản ánh mức P/E trượt 12 tháng trung vị của các doanh nghiệp cùng ngành thấp hơn so với Báo cáo Cập nhật trước đó của chúng tôi, mặc dù yếu tố này được bù đắp một phần bởi mức tăng 11,5% trong dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-30 và tác động tích cực từ việc cập nhật thời gian định giá sang giữa năm 2027. - Chúng tôi dự báo tốc độ tăng trưởng kép (CAGR) EPS đạt 3,6% trong giai đoạn 2026-31, được hỗ trợ bởi CAGR doanh thu mảng bia đạt 4,0% bất chấp lộ trình tăng thuế tiêu thụ đặc biệt (TTĐB) bắt đầu từ năm 2027 (tăng 5 điểm % mỗi năm lên mức 90% vào năm 2031). - SAB là cổ phiếu phòng thủ hấp dẫn nhờ vị thế tài chính vững chắc và dòng tiền ổn định với cổ tức tiền mặt dự kiến tiếp tục duy trì ở mức cao là 5.000 đồng/cổ phiếu (tương đương lợi suất cổ tức 11,5%) mỗi năm tro",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/SAB-20261001-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/sab-mua-37-0-tang-truong-duoc-duy-tri-du-thue-tieu-thu-dac-biet-tang-hang-nam-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/SAB/sab-khuyen-nghi-mua-voi-gia-muc-tieu-54300-dongco-phieu-22350.jpg"
   },
   {
@@ -15626,7 +15101,7 @@
     "targetPrice": 56100,
     "pageCount": 12,
     "description": "- Chúng tôi duy trì giá mục tiêu gần như không đổi nhưng hạ khuyến nghị đối với CTCP Tập đoàn Thiên Long (TLG) từ MUA xuống KHẢ QUAN, do giá cổ phiếu đã tăng 19% kể từ Báo cáo Cập nhật gần nhất của chúng tôi. - Giá mục tiêu điều chỉnh của chúng tôi phản ánh mức giảm 17% trong dự báo LNST sau lợi ích CĐTS giai đoạn 2026-28, cùng với mức tăng 100 điểm cơ bản đối với lãi suất phi rủi ro trong mô hình định giá. Các yếu tố này được bù đắp một phần bởi việc cập nhật thời gian định giá mục tiêu từ giữa năm 2026 sang giữa năm 2027. - Chúng tôi điều chỉnh giảm dự báo LNST sau lợi ích CĐTS các năm 2026/27/28 lần lượt là 15%/17%/18%, chủ yếu do (1) biên lợi nhuận gộp thấp hơn trong bối cảnh chi phí đầu vào gia tăng và biên lợi nhuận gộp của hoạt động xuất khẩu quý 2 yếu hơn dự kiến, cùng với (2) chi phí bán hàng & quản lý (SG&A) ghi nhận mức nền mới cao hơn dự kiến trong năm 2025 và 6 tháng đầu năm 2026 (6T 2026) sau điều chỉnh phương pháp kế toán của TLG. - Chúng tôi điều chỉnh tăng giả định tăng trưởng giá bán trung bình (ASP) năm 2026 lên 8% YoY (từ mức 3%), qua đó phản ánh việc TLG đã có hai đợt tăng giá bán từ đầu năm đến nay nhằm chuyển một phần chi phí đầu vào gia tăng sang khách hàng.",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/TLG-20260923-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/tlg-kha-quan-11-4-nen-chi-phi-cao-hon-gay-ap-luc-len-bien-loi-nhuan-doanh-thu-xuat-khau-duy-tri-da-tang-truong-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/TLG/tlg-khuyen-nghi-kha-quan-voi-gia-muc-tieu-56100-dongco-phieu-22332.jpg"
   },
   {
@@ -16106,7 +15581,7 @@
     "targetPrice": 35800,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh tăng 22% giá mục tiêu lên mức 35.800 đồng/cổ phiếu và duy trì khuyến nghị MUA đối với CTCP Lọc hóa Dầu Bình Sơn (BSR). Giá mục tiêu cao hơn phản ánh (1) mức tăng 18% trong giá trị hợp lý theo phương pháp CKDT nhờ mức tăng 18% trong dự báo tổng LNST sau lợi ích CĐTS báo cáo giai đoạn 2026-2030, và (2) mức tăng 27% trong giá trị hợp lý theo phương pháp P/E (được thúc đẩy bởi EPS trung bình dự phóng giai đoạn 2026-2027 cao hơn 27%). - Mức điều chỉnh tăng đối với dự báo tổng LNST sau lợi ích CĐTS chủ yếu được thúc đẩy bởi việc chúng tôi nâng giả định crack spread giai đoạn 2026-2030 lên trung bình 10% (tương ứng lần lượt +15%/+19%/+6%/+6%/+6% cho các năm 2026/27/28/29/30), qua đó phản ánh tình trạng gián đoạn nguồn cung kéo dài tại eo biển Hormuz và việc nhiều nhà máy lọc dầu tại Nga ngừng hoạt động. Giả định về sản lượng thương phẩm của chúng tôi không thay đổi. Tham khảo thêm Báo cáo Cập nhật Ngành Năng lượng của chúng tôi. - Chúng tôi dự báo LNST sau lợi ích CĐTS báo cáo năm 2026 đạt 24,1 nghìn tỷ đồng (tăng gấp 4,6 lần YoY), được thúc đẩy bởi mức tăng gấp 2,1 lần YoY của crack spread trung bình và sản lượng thương phẩm cao hơn 2%. - Chúng tôi dự báo LNST sau ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/BSR-20260928-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/bsr-mua-20-8-thi-truong-san-pham-loc-dau-tiep-tuc-that-chat-giup-cai-thien-trien-vong-loi-nhuan-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -16541,7 +16016,7 @@
     "targetPrice": 130600,
     "pageCount": 0,
     "description": "- Chúng tôi công bố báo cáo lần đầu đối với CTCP Đầu tư Điện Máy Xanh (DMX) với khuyến nghị MUA và giá mục tiêu 130.600 đồng/cổ phiếu. - Chúng tôi dự báo tốc độ tăng trưởng kép (CAGR) doanh thu trên cơ sở so sánh tương đương (LFL) giai đoạn 2025-2028 đạt 14% và CAGR EPS đạt 28%. Biên lợi nhuận ròng mở rộng từ 5,7% lên 9,1%, được thúc đẩy bởi sự dịch chuyển cơ cấu lợi nhuận gộp sang các mảng dịch vụ có biên lợi nhuận cao và giá bán trung bình cao hơn nhờ xu hướng cao cấp hóa cùng giá chip nhớ cao. - Thị trường ICT & điện máy tiêu dùng của Việt Nam tăng trưởng 10% về sản lượng và 15% về giá trong 6T 2026, theo ước tính của DMX dựa trên dữ liệu GfK. Chúng tôi kỳ vọng tốc độ tăng trưởng sẽ bình thường hóa về mức 8-9% trong giai đoạn 2027-2028. Các động lực chính gồm việc Việt Nam được Apple nâng lên thị trường Tier-1 trong tháng 9/2025, nhu cầu nâng cấp thiết bị nhờ AI, chu kỳ thay thế điện thoại khoảng 20 tháng so với 29 tháng trên toàn cầu, và tỷ lệ thâm nhập còn thấp của các ngành hàng điện máy tiện nghi. - So với mức trung vị của các công ty cùng ngành tại châu Á, DMX vượt trội về thị phần, tăng trưởng (CAGR EPS giai đoạn 2024-2027 đạt 41% so với 37%) và ROE trung bình 3 năm trong ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/DMX-20260921-BClandau.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dmx-mua-74-8-nam-tru-cot-thuc-day-giai-doan-tang-truong-tiep-theo-bao-cao-lan-dau",
     "thumbnailUrl": ""
   },
   {
@@ -16920,21 +16395,6 @@
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/CTG/ctg-khuyen-nghi-mua-voi-gia-muc-tieu-48800-dongco-phieu-22230.jpg"
   },
   {
-    "id": "wd_25643",
-    "symbol": "DHC",
-    "title": "Tín hiệu gì từ các giao dịch nội bộ?",
-    "slug": "dhc-tin-hieu-gi-tu-cac-giao-dich-noi-bo-wd_25643",
-    "source": "TCBS",
-    "date": "2026-09-21",
-    "displayDate": "21/09/2026",
-    "recommendation": null,
-    "targetPrice": null,
-    "pageCount": 0,
-    "description": "CTCP Đông Hải Bến Tre | Ngành: Sản phẩm làm từ giấy",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
-  },
-  {
     "id": "wd_25634",
     "symbol": "PHR",
     "title": "Hưởng lợi từ đà tăng giá cao su và tiền đền bù đất KCN",
@@ -16961,7 +16421,7 @@
     "targetPrice": 29000,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 2% giá mục tiêu xuống 29.000 đồng/cổ phiếu và duy trì khuyến nghị MUA đối với Ngân hàng TMCP Quân đội (MBB) khi tác động tiêu cực từ việc chi phí vốn chủ sở hữu tăng 100 điểm cơ bản lên 15,4% phần lớn được bù đắp bởi mức tăng 1% trong dự báo tổng lợi nhuận giai đoạn 2026-2030 của chúng tôi (tương ứng 0%/-5%/-1%/+1%/+4% cho dự báo các năm 2026/27/28/29/30). - Lợi nhuận năm 2026 tiếp tục được hỗ trợ bởi tốc độ tăng trưởng bảng cân đối và hiệu quả hoạt động thuộc nhóm dẫn đầu, với dự báo tăng trưởng LNTT của chúng tôi đạt +21% YoY. Chúng tôi kỳ vọng NIM sẽ chịu áp lực nhẹ trong nửa cuối năm khi chi phí huy động vốn vẫn ở mức cao, tuy nhiên quy mô, việc định giá lại tài sản và hiệu quả vận hành sẽ bù đắp đáng kể cho áp lực này. - Chúng tôi đưa kế hoạch phát hành quyền mua vào dự báo (tỷ lệ 10:1; dự kiến thực hiện trong năm 2026, cùng thời điểm với cổ tức bằng cổ phiếu) với nguồn vốn thu được thêm 8,1 nghìn tỷ đồng (1.000 đồng/cổ phiếu). - Chúng tôi chưa đưa vào dự báo kế hoạch phát hành riêng lẻ tối đa 200 triệu cổ phiếu (2% số cổ phiếu đang lưu hành), bao gồm 62 triệu cổ phiếu đã được thông qua tại ĐHCĐ năm 2025 (cho Viettel và các nhà đầu tư chuyên nghiệp;",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/MBB-20260911-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/mbb-mua-49-4-loi-the-nguon-von-thuc-day-tang-truong-roe-duy-tri-on-dinh-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -16976,7 +16436,7 @@
     "targetPrice": 73500,
     "pageCount": 0,
     "description": "- Chúng tôi giữ nguyên giá mục tiêu cho Ngân hàng TMCP Sài Gòn Tài Lộc (STB) ở mức 73.500 đồng/cổ phiếu và duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG. - Mặc dù chúng tôi kỳ vọng dự báo tăng trưởng lợi nhuận năm 2026 sẽ ở mức khiêm tốn do STB tiếp tục ưu tiên xử lý nợ xấu, chúng tôi vẫn duy trì quan điểm tích cực về triển vọng tăng trưởng dài hạn của ngân hàng, nhờ hiệu quả hoạt động được cải thiện và định hướng mở rộng chiến lược nhằm phục vụ các hệ sinh thái khách hàng quy mô lớn. - Thương vụ đấu giá 32,5% cổ phần của ngân hàng tiếp tục là yếu tố biến động lớn nhất đối với dự báo lợi nhuận và định giá cổ phiếu của chúng tôi. Mức giá chuyển nhượng tiềm năng và thời điểm thực hiện thương vụ vẫn còn nhiều bất định. Do đó, chúng tôi hiện tiếp tục duy trì giả định rằng thương vụ bán cổ phần sẽ diễn ra trong năm 2027. - STB hiện đang giao dịch ở mức P/B dự phóng giai đoạn 2026-2027 lần lượt là 2,2 lần/1,5 lần, cao hơn so với mức trung vị của các ngân hàng cùng ngành là 1,2 lần/1,0 lần. - Rủi ro: Tỷ lệ nợ xấu cao hơn dự kiến; NIM thấp hơn dự kiến; tiến trình xử lý 32,5% cổ phần thế chấp tại VAMC tiếp tục kéo dài. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202610/STB-20260915-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/stb-phtt-3-3-day-manh-cho-vay-doanh-nghiep-du-kien-se-thuc-day-tang-truong-trong-giai-doan-hau-tai-co-cau-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -17128,21 +16588,6 @@
     "description": "Công ty chứng khoán KBSV khuyến nghị MUA mã cổ phiếu FPT với giá mục tiêu 86.000 đồng, upside +30,3%. KBSV dự phóng doanh số thuần năm 2026F đạt 56.269 tỷ đồng và lợi nhuận sau thuế của cổ đông công ty mẹ đạt 10.932 tỷ đồng (tăng 17% so với cùng kỳ), với động lực chính đến từ mảng dịch vụ công nghệ thông tin nước ngoài và xu hướng tích hợp AI. Cổ phiếu FPT dự phóng giao dịch ở mức P/E 16,3x và P/B 4,0x trong năm 2026F với EPS đạt 5.799 đồng và ROE ở mức 24,2%. Tỷ suất cổ tức dự phóng đạt 1,8%.",
     "downloadUrl": "https://cdn.ruatichsan.com/analyst_reports/pdf/company/FPT/fpt-khuyen-nghi-mua-voi-gia-muc-tieu-86000-dongco-phieu-22211.pdf",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/FPT/fpt-khuyen-nghi-mua-voi-gia-muc-tieu-86000-dongco-phieu-22211.jpg"
-  },
-  {
-    "id": "wd_25626",
-    "symbol": "DMX",
-    "title": "Tăng trưởng lợi nhuận tích cực trong năm 2026, nhưng dự kiến chậm lại trong năm 2027",
-    "slug": "dmx-tang-truong-loi-nhuan-tich-cuc-trong-nam-2026-nhung-du-kien-cham-lai-trong-nam-2027-wd_25626",
-    "source": "SSI",
-    "date": "2026-09-18",
-    "displayDate": "18/09/2026",
-    "recommendation": "TRUNG LẬP",
-    "targetPrice": 82800,
-    "pageCount": 0,
-    "description": "CTCP Đầu tư Điện máy Xanh | Ngành: Chuỗi cửa hàng bán hàng tổng hợp | Kỳ vọng tăng giá (Upside): 7.5% | Dự phóng LNST: 9937 tỷ đồng",
-    "downloadUrl": "",
-    "thumbnailUrl": ""
   },
   {
     "id": "22227",
@@ -17831,7 +17276,7 @@
     "targetPrice": 42900,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 8% giá mục tiêu đối với CTCP Vàng bạc Đá quý Phú Nhuận (PNJ) xuống 42.900 đồng/cổ phiếu, nhưng nâng khuyến nghị từ PHÙ HỢP THỊ TRƯỜNG lên KHẢ QUAN khi giá cổ phiếu đã giảm khoảng 20% trong hai tháng qua. - Giá mục tiêu thấp hơn của chúng tôi phản ánh mức giảm 22% trong tổng dự báo LNST sau lợi ích CĐTS giai đoạn 2026-32 và mức tăng 1 điểm % của chi phí vốn chủ sở hữu, một phần được bù đắp bởi mức chiết khấu rủi ro sự cố thấp hơn ở mức 5% (so với 10% trong dự báo trước đây) sau kết quả điều tra ban đầu của cơ quan công an về sự cố P-Lab. Chúng tôi điều chỉnh giảm lần lượt 65%/43%/30%/24%/15%/6%/0% đối với dự báo LNST sau lợi ích CĐTS các năm 2026/27/28/29/30/31/32, chủ yếu do chi phí dự phòng trong năm 2026 và doanh thu bán lẻ cùng biên lợi nhuận gộp bán lẻ thấp hơn trong giai đoạn 2026-32, một phần được bù đắp bởi chi phí bán hàng & quản lý (SG&A) thấp hơn so với dự báo trước đây. - Chúng tôi kỳ vọng lợi nhuận sẽ tạo đáy trong năm 2026 và phục hồi từ năm 2027 trên nền thấp, với niềm tin người tiêu dùng dần phục hồi từ năm 2028. Chúng tôi dự báo CAGR LNST sau lợi ích CĐTS giai đoạn 2026-32 đạt 29%, được thúc đẩy bởi CAGR doanh thu bán lẻ 7% và việc chi ph",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/PNJ-20260911-KQ.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pnj-kha-quan-15-0-nang-khuyen-nghi-sau-khi-ket-qua-dieu-tra-ban-dau-lam-ro-su-co-ap-luc-loi-nhuan-nam-2026-van-con-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -19046,7 +18491,7 @@
     "targetPrice": 35800,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 30% giá mục tiêu của Tổng Công ty Phân bón Dầu khí Cà Mau (DCM) xuống 35.800 đồng/cổ phiếu nhưng duy trì khuyến nghị MUA do giá cổ phiếu đã giảm 19% trong ba tháng qua. Giá mục tiêu thấp hơn của chúng tôi đến từ (1) dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-2030 thấp hơn 21% và (2) giả định tỷ lệ phi rủi ro cao hơn 1%. - Các thay đổi trong dự báo LNST sau lợi ích CĐTS giai đoạn 2026-2030 của chúng tôi (với các mức điều chỉnh -29%/-15%/-18%/-22%/-21% cho dự báo các năm 2026/27/28/29/30) chủ yếu do giá bán urê trung bình giai đoạn 2026-2030 thấp hơn 2% (sau khi hạ 4% dự báo giá bán urê trung bình tại Trung Đông), chi phí khí đầu vào trung bình giai đoạn 2026-2030 cao hơn 5% và chi phí SG&A cao hơn theo KQKD nửa đầu năm. - Chúng tôi dự báo LNST sau lợi ích CĐTS báo cáo năm 2026 tăng 15% YoY, nhờ (1) giá bán trung bình tăng 14% và (2) sản lượng bán tăng 7% được hỗ trợ bởi sản lượng xuất khẩu tăng 17% nhờ giá quốc tế thuận lợi. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 nhìn chung đi ngang ở mức -0,2% YoY, chủ yếu nhờ LNST sau lợi ích CĐTS mảng NPK tăng mạnh 146%, bù đắp cho mức giảm 15% của mảng urê. Kết quả của mảng NPK được hỗ trợ bởi kỳ vọng",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/BCNganhSXPhanbon-20260904-DCM.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dcm-mua-21-0-nguon-cung-khi-nam-du-u-minh-lam-tang-chi-phi-khi-dau-vao-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -19061,7 +18506,7 @@
     "targetPrice": 23900,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 15% giá mục tiêu của Tổng Công ty Phân bón và Hóa chất Dầu khí (DPM) xuống 23.900 đồng/cổ phiếu, tuy nhiên nâng khuyến nghị từ PHÙ HỢP THỊ TRƯỜNG lên KHẢ QUAN do giá cổ phiếu đã giảm 9,3% trong 3 tháng qua. Giá mục tiêu thấp hơn của chúng tôi đến từ dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-2030 thấp hơn 12% (với các mức điều chỉnh lần lượt là -12%/-2%/-16%/-13%/-14% cho dự báo các năm 2026/27/28/29/30), tỷ lệ phi rủi ro cao hơn 1% và giả định vốn đầu tư XDCB cao hơn, một phần được bù đắp bởi lượng tiền mặt ròng cao hơn. - Các thay đổi trong dự báo LNST sau lợi ích CĐTS giai đoạn 2026-2030 của chúng tôi chủ yếu do giá bán urê trung bình thấp hơn 2% và giá khí đầu vào giai đoạn 2026-2030 cao hơn 2% tính trung bình, qua đó phản ánh mức tăng trung bình 7% của giá dầu FO. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2026 tăng lên mức 1,7 nghìn tỷ đồng (+60% YoY), nhờ (1) giá bán urê trung bình tăng 21% YoY, (2) khoản tiết kiệm chi phí nhờ luật thuế GTGT áp dụng trọn năm, và (3) lượng hàng tồn kho chi phí thấp trong quý 4/2025. Các yếu tố này bù đắp cho mức tăng 13% YoY của giá khí đầu vào. - Chúng tôi dự báo LNST sau lợi ích CĐTS năm 2027 giảm 18,6% Y",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/BCNganhSXPhanbon-20260904-DPM.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/dpm-kha-quan-15-4-gia-ure-giam-nhung-loi-suat-co-tuc-ben-vung-o-muc-tot-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -19511,7 +18956,7 @@
     "targetPrice": null,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 10% giá mục tiêu và duy trì khuyến nghị PHÙ HỢP THỊ TRƯỜNG đối với Tổng Công ty Cảng Hàng không Việt Nam (ACV). Trong 3 tháng qua, giá cổ phiếu ACV đã giảm 10%. - Giá mục tiêu thấp hơn của chúng tôi chủ yếu phản ánh giả định WACC cao hơn ở mức 11,7% so với 11,1% trước đây. Điều này đến từ việc chúng tôi nâng giả định tỷ lệ phi rủi ro thêm 100 điểm cơ bản lên 7,0%, phù hợp với điều chỉnh nội bộ của Vietcap (xem phần Định giá). Ngoài ra, chúng tôi giữ nguyên dự báo lợi nhuận, với LNST sau lợi ích CĐTS tăng trưởng lần lượt +1%/-51%/+48% YoY trong các năm 2026/27/28. - Chúng tôi duy trì dự báo lượng khách quốc tế ở mức 49/54/61 triệu lượt trong các năm 2026/27/28, tương ứng mức tăng trưởng lần lượt +3%/+12%/+13% YoY. Chúng tôi duy trì dự báo lượng khách trong nước ở mức 74/82/89 triệu lượt trong các năm 2026/27/28, tương ứng mức tăng trưởng lần lượt +1%/+10%/+9% YoY. - Trên cơ sở so sánh tương đương (loại trừ đóng góp của PQC trong năm 2025), dự báo lượng hành khách năm 2026 của chúng tôi cho thấy mức tăng trưởng tích cực với lượng khách quốc tế và trong nước lần lượt tăng 10% và 5% YoY, mặc dù chúng tôi đã phản ánh giả định thận trọng về lưu lượng hành khác",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/ACV-20260819-PHTT.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/acv-phu-hop-thi-truong-6-1-tang-truong-luong-hanh-khach-duoc-duy-tri-ky-vong-ap-luc-tu-gia-dau-se-ha-nhiet-cap-nhat",
     "thumbnailUrl": ""
   },
   {
@@ -19991,7 +19436,7 @@
     "targetPrice": 83600,
     "pageCount": 10,
     "description": "- Chúng tôi tăng 3,2% giá mục tiêu cho Tập đoàn Bảo Việt (BVH) lên 83.600 đồng/cổ phiếu và duy trì khuyến nghị MUA. Mức tăng 11,9% trong dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026–2027 của chúng tôi cho BVH (lần lượt +9,6%/+13,7% cho dự báo các năm 2026/27) là yếu tố chính hỗ trợ giá mục tiêu cao hơn của chúng tôi. - Sau KQKD 6T 2026 cao hơn kỳ vọng, chúng tôi nâng giả định lợi suất đầu tư (ROI) và duy trì dự báo mức dự phòng nghiệp vụ thấp hơn cho cả năm. Tác động tích cực này một phần bị ảnh hưởng bởi việc chúng tôi điều chỉnh giảm dự báo phí bảo hiểm nhân thọ do tốc độ phục hồi chậm. Chúng tôi kỳ vọng lợi nhuận của BVH sẽ tăng trưởng trong năm 2026 và 2027 với mức tăng LNST sau lợi ích CĐTS lần lượt 45,9% và 35,1%, sau đó chậm lại còn 12,5% trong năm 2028 do giả định của chúng tôi về chi phí dự phòng nghiệp vụ cao hơn khi phí bảo hiểm nhân thọ khai thác mới tăng trở lại và ROI bình thường hóa từ mức nền cao. - Yếu tố hỗ trợ: (1) Mức dự phòng thấp hơn kỳ vọng; (2) kế hoạch tăng vốn diễn ra thuận lợi. Powered by Froala Editor",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202608/BVH-20260825-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/bvh-mua-33-0-lai-suat-cao-hon-thuc-day-roe-len-nen-cao-moi-ky-vong-cac-yeu-to-ho-tro-mang-tinh-cau-truc-trong-thoi-gian-toi-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/BVH/bvh-khuyen-nghi-mua-voi-gia-muc-tieu-83600-dongco-phieu-21879.jpg"
   },
   {
@@ -20966,7 +20411,7 @@
     "targetPrice": 60800,
     "pageCount": 18,
     "description": "Chúng tôi điều chỉnh giảm 9% giá mục tiêu đối với CTCP Cơ Điện Lạnh (REE) nhưng duy trì khuyến nghị MUA. Giá mục tiêu thấp hơn của chúng tôi chủ yếu do mức WACC tăng lên 12,6% (so với mức 12,0% trước đây), sau khi chúng tôi nâng giả định lãi suất phi rủi ro từ 6% lên 7%, qua đó làm giảm định giá ở tất cả các mảng được định giá theo phương pháp CKDT. Điều này ảnh hưởng đến (1) định giá mảng điện giảm 9% (mặc dù tổng LNST sau lợi ích CĐTS mảng điện giai đoạn 2026-2030 tăng 2%) và (2) định giá mảng cho thuê văn phòng giảm 9% (sau khi chúng tôi điều chỉnh giảm 8% tổng LNST sau lợi ích CĐTS giai đoạn 2026-2030 của mảng do dự án tòa nhà Phú Hữu Office Tower bị chậm tiến độ một năm, xem trang 5). Chúng tôi điều chỉnh giảm 0,5% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-2030 (với các mức điều chỉnh tương ứng là -1%/-1%/0%/-2%/0%), chủ yếu do tổng LNST mảng cho thuê văn phòng giảm 8%, lấn át mức tăng 2% của tổng LNST mảng điện. Chúng tôi dự phóng LNST sau lợi ích CĐTS năm 2026 tăng 12,6% YoY, nhờ sự tăng trưởng ở hầu hết các mảng, ngoại trừ mảng bất động sản (-85% YoY) do tiến độ bán BĐS chậm hơn. Trong khi đó, M&E tăng 85% YoY (nhờ tăng trưởng doanh thu và không còn trích lập dự phòn",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202608/REE-20260820-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/ree-mua-34-7-tang-truong-tich-cuc-duoc-duy-tri-di-dung-lo-trinh-mo-rong-cong-suat-dien-gio-cap-nhat",
     "thumbnailUrl": "https://cdn.ruatichsan.com/analyst_reports/thumb/company/REE/ree-khuyen-nghi-mua-voi-gia-muc-tieu-60800-dongco-phieu-21793.jpg"
   },
   {
@@ -21476,7 +20921,7 @@
     "targetPrice": 17800,
     "pageCount": 0,
     "description": "- Chúng tôi điều chỉnh giảm 1,1% giá mục tiêu dành cho Tổng Công ty Điện lực Dầu khí Việt Nam (POW) xuống mức 17.800 đồng/cổ phiếu nhưng duy trì khuyến nghị MUA. Giá mục tiêu giảm nhẹ của chúng tôi do (1) việc nâng giả định lãi suất phi rủi ro thêm 1 điểm % từ 6,0% lên 7,0% và (2) số dư nợ vay ròng tăng 15% QoQ, dù các yếu tố này được bù đắp một phần bởi (3) việc chúng tôi điều chỉnh tăng 11,2% dự báo tổng LNST sau lợi ích CĐTS giai đoạn 2026-2030 và mức tăng 8% dự báo tổng LNST cốt lõi. - Các mức điều chỉnh lần lượt là +67%/-1%/+5%/+4%/+4% cho dự báo LNST sau lợi ích CĐTS các năm 2026/27/28/29/30, chủ yếu do dự phóng của chúng tôi về (1) tổng LNST từ Vũng Áng cao hơn 25% (nhờ khoản thanh toán lỗ tỷ giá trị giá 1,6 nghìn tỷ đồng từ EVN được ghi nhận trong giai đoạn 2026-27 và tổng sản lượng thương phẩm cao hơn 1%), (2) tổng LNST từ Cà Mau cao hơn 16% với 1,4 nghìn tỷ đồng thu nhập bất thường, (3) tổng LNST từ Nhơn Trạch 3&4 cao hơn 10%, (4) tổng LNST của NT2 cao hơn 7% (xem Báo cáo cập nhật NT2 của chúng tôi ngày 10/08/2026 ), và (5) lợi nhuận từ Nhà máy Thủy điện Hủa Na cao hơn 12% nhờ thu nhập tài chính cao hơn và chi phí SG&A thấp hơn. - Chúng tôi dự phóng LNST sau lợi ích CĐTS ",
-    "downloadUrl": "https://www.vietcap.com.vn/api/cms-api/uploads/file/202609/POW-20260817-MUA.pdf",
+    "downloadUrl": "https://www.vietcap.com.vn/trung-tam-phan-tich/pow-mua-29-5-tang-truong-lnst-cot-loi-manh-me-nho-san-luong-qc-va-gia-cgm-tich-cuc-cap-nhat",
     "thumbnailUrl": ""
   },
   {

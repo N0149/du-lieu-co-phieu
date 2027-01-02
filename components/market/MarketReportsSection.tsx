@@ -316,7 +316,11 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                   </td>
                 </tr>
               ) : (
-                reports.map((report) => (
+                reports.map((report) => {
+                  const safeDownloadUrl = /^https?:\/\//i.test(report.downloadUrl || '')
+                    ? report.downloadUrl
+                    : ''
+                  return (
                   <tr
                     key={report.id}
                     className="group transition-colors hover:bg-white/[0.03]"
@@ -330,9 +334,9 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                     <td className="py-3.5 px-3 align-top">
                       <div className="flex items-start gap-3">
                         {/* Ảnh bìa xem trước (Kích thước chuẩn sách nhỏ 48x64px) */}
-                        {report.thumbnailUrl && report.downloadUrl ? (
+                        {report.thumbnailUrl && safeDownloadUrl ? (
                           <a
-                            href={report.downloadUrl}
+                            href={safeDownloadUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
@@ -375,9 +379,9 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
 
                         {/* Tên báo cáo + Badge phân loại */}
                         <div className="min-w-0 flex-1 space-y-1">
-                          {report.downloadUrl ? (
+                          {safeDownloadUrl ? (
                             <a
-                              href={report.downloadUrl}
+                              href={safeDownloadUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-semibold text-[#F0F3F6] hover:text-emerald-400 transition-colors line-clamp-2 inline-flex items-start gap-1"
@@ -437,9 +441,9 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
 
                     {/* Nút Đọc / Tải về PDF */}
                     <td className="py-3.5 px-3 text-center align-top">
-                      {report.downloadUrl ? (
+                      {safeDownloadUrl ? (
                         <a
-                          href={report.downloadUrl}
+                          href={safeDownloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[#9EACB9] transition-all hover:bg-emerald-500/20 hover:border-emerald-500/40 hover:text-emerald-300"
@@ -452,7 +456,8 @@ export function MarketReportsSection({ initialReports }: MarketReportsSectionPro
                       )}
                     </td>
                   </tr>
-                ))
+                  )
+                })
               )}
             </tbody>
           </table>

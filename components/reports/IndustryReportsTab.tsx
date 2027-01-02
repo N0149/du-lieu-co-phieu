@@ -10,10 +10,16 @@ import {
   RotateCcw,
   AlertCircle,
   Eye,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ReportPagination, isRecentReportDate } from "@/components/reports/ReportPagination";
-import { ReportPdfPreviewModal, type PreviewReportTarget } from "@/components/reports/ReportPdfPreviewModal";
+import {
+  ReportPdfPreviewModal,
+  isDirectPdfReportUrl,
+  isSafeExternalReportUrl,
+  type PreviewReportTarget,
+} from "@/components/reports/ReportPdfPreviewModal";
 
 export interface IndustryReportItem {
   id: string;
@@ -378,6 +384,8 @@ export function IndustryReportsTab() {
                   const badgeStyle =
                     SECTOR_COLORS[report.sectorName] ||
                     "bg-slate-500/15 text-slate-300 border-slate-500/30";
+                  const hasValidUrl = isSafeExternalReportUrl(report.downloadUrl);
+                  const isDirectPdf = isDirectPdfReportUrl(report.downloadUrl);
 
                   return (
                     <tr key={report.id} className="group transition-colors hover:bg-muted/30">
@@ -414,7 +422,7 @@ export function IndustryReportsTab() {
                             </div>
                           )}
                           <div className="flex-1">
-                            {report.downloadUrl ? (
+                            {hasValidUrl ? (
                               <a
                                 href={report.downloadUrl}
                                 target="_blank"
@@ -457,31 +465,33 @@ export function IndustryReportsTab() {
                       </td>
 
                       <td className="py-3.5 pl-3 pr-4 text-center whitespace-nowrap align-top">
-                        {report.downloadUrl ? (
+                        {hasValidUrl ? (
                           <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPreviewReport({
-                                  title: report.title,
-                                  url: report.downloadUrl,
-                                  source: report.source,
-                                  date: report.displayDate,
-                                })
-                              }
-                              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm cursor-pointer"
-                              title="Xem nhanh PDF tại chỗ"
-                            >
-                              <Eye className="size-4" />
-                            </button>
+                            {isDirectPdf && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewReport({
+                                    title: report.title,
+                                    url: report.downloadUrl,
+                                    source: report.source,
+                                    date: report.displayDate,
+                                  })
+                                }
+                                className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm cursor-pointer"
+                                title="Xem nhanh PDF tại chỗ"
+                              >
+                                <Eye className="size-4" />
+                              </button>
+                            )}
                             <a
                               href={report.downloadUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-400 shadow-sm"
-                              title="Tải / Xem PDF báo cáo"
+                              title={isDirectPdf ? "Tải / Xem PDF báo cáo" : "Mở bài phân tích trên trang nguồn CTCK"}
                             >
-                              <Download className="size-4" />
+                              {isDirectPdf ? <Download className="size-4" /> : <ExternalLink className="size-4" />}
                             </a>
                           </div>
                         ) : (
@@ -506,6 +516,8 @@ export function IndustryReportsTab() {
             const badgeStyle =
               SECTOR_COLORS[report.sectorName] ||
               "bg-slate-500/15 text-slate-300 border-slate-500/30";
+            const hasValidUrl = isSafeExternalReportUrl(report.downloadUrl);
+            const isDirectPdf = isDirectPdfReportUrl(report.downloadUrl);
 
             return (
               <div
@@ -559,32 +571,34 @@ export function IndustryReportsTab() {
                     )}
                   </div>
 
-                  {report.downloadUrl ? (
+                  {hasValidUrl ? (
                     <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPreviewReport({
-                            title: report.title,
-                            url: report.downloadUrl,
-                            source: report.source,
-                            date: report.displayDate,
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-emerald-500/40 hover:text-emerald-400 cursor-pointer"
-                        title="Xem nhanh PDF tại chỗ"
-                      >
-                        <Eye className="size-3.5" />
-                        Xem
-                      </button>
+                      {isDirectPdf && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewReport({
+                              title: report.title,
+                              url: report.downloadUrl,
+                              source: report.source,
+                              date: report.displayDate,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-emerald-500/40 hover:text-emerald-400 cursor-pointer"
+                          title="Xem nhanh PDF tại chỗ"
+                        >
+                          <Eye className="size-3.5" />
+                          Xem
+                        </button>
+                      )}
                       <a
                         href={report.downloadUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
                       >
-                        <Download className="size-3.5" />
-                        PDF
+                        {isDirectPdf ? <Download className="size-3.5" /> : <ExternalLink className="size-3.5" />}
+                        {isDirectPdf ? "PDF" : "Đọc bài"}
                       </a>
                     </div>
                   ) : (

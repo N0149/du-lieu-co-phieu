@@ -85,11 +85,10 @@ export async function getConsensusTargetPriceData(
     reportsByDate[key].push(rep)
   }
 
-  // Chu kỳ hiệu lực của báo cáo: 180 ngày (6 tháng)
+  // Chu kỳ hiệu lực của báo cáo: 180 ngày (6 tháng) — hết hạn sẽ ngắt đường đồng thuận, không kéo giá cũ vô hạn
   const WINDOW_SEC = 180 * 86400
 
   const timeline: TargetPriceTimelinePoint[] = []
-  let lastKnownTarget: number | null = null
 
   // Sắp xếp báo cáo theo timestamp
   const reportsWithTs = reports.map((r) => ({
@@ -99,7 +98,7 @@ export async function getConsensusTargetPriceData(
 
   for (const pt of pricePoints) {
     const ptSec = pt.time
-    // Lọc các báo cáo còn hiệu lực tính đến ngày ptSec
+    // Lọc các báo cáo còn hiệu lực tính đến ngày ptSec (tối đa 180 ngày)
     const activeInWindow = reportsWithTs.filter(
       (r) => r.ts <= ptSec && ptSec - r.ts <= WINDOW_SEC
     )
@@ -116,10 +115,6 @@ export async function getConsensusTargetPriceData(
       const uniqueSourceReports = Object.values(latestBySource)
       const sum = uniqueSourceReports.reduce((acc, cur) => acc + cur.targetPrice, 0)
       consensusTarget = Math.round(sum / uniqueSourceReports.length)
-      lastKnownTarget = consensusTarget
-    } else if (lastKnownTarget != null) {
-      // Giữ giá trị mục tiêu gần nhất nếu tạm thời chưa có báo cáo mới
-      consensusTarget = lastKnownTarget
     }
 
     const upside =

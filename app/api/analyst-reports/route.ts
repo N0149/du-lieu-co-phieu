@@ -8,6 +8,7 @@ import {
   deduplicateCompanyReports,
   normalizeCompanyReportSource,
   normalizeIndustrySectorName,
+  sanitizeExternalReportUrl,
   type AnalystConsensusSummary,
   type CompanyReportItem,
 } from '@/lib/company-reports-service'
@@ -192,10 +193,13 @@ function getCachedCompanyReports(): CompanyCacheEntry {
   for (const r of deduped) {
     const sym = (r.symbol || '').toUpperCase().trim()
     const normSrc = normalizeCompanyReportSource(r.source)
+    const safeUrl = sanitizeExternalReportUrl(r.downloadUrl, r.slug)
+    if (!safeUrl) continue
     const cleanItem: CompanyReportItem = {
       ...r,
       symbol: sym,
       source: normSrc,
+      downloadUrl: safeUrl,
     }
 
     if (normSrc) sourceSet.add(normSrc)
@@ -266,6 +270,8 @@ function getCachedIndustryReports(): IndustryCacheEntry {
   const rows: IndexedIndustryReport[] = []
 
   for (const r of rawItems) {
+    const safeUrl = sanitizeExternalReportUrl(r.downloadUrl || r.download_url, r.slug)
+    if (!safeUrl) continue
     const normSrc = normalizeCompanyReportSource(r.source)
     const normSec = normalizeIndustrySectorName(r.sectorName || r.sector_name)
     const item: IndustryReportRecord = {
@@ -277,7 +283,7 @@ function getCachedIndustryReports(): IndustryCacheEntry {
       displayDate: String(r.displayDate || r.display_date || r.date || ''),
       pageCount: Number(r.pageCount ?? r.page_count) || 0,
       description: String(r.description || ''),
-      downloadUrl: String(r.downloadUrl || r.download_url || ''),
+      downloadUrl: safeUrl,
       thumbnailUrl: String(r.thumbnailUrl || r.thumbnail_url || ''),
       sectorName: normSec,
     }
@@ -570,7 +576,13 @@ export async function GET(request: Request) {
     const strategyList = readWidataReportJson('strategy_reports.json')
     const baseCombined = (
       type === 'macro' ? macroList : type === 'strategy' ? strategyList : [...macroList, ...strategyList]
-    ).map((r) => ({ ...r, source: normalizeCompanyReportSource(r.source) }))
+    )
+      .map((r) => ({
+        ...r,
+        source: normalizeCompanyReportSource(r.source),
+        url: sanitizeExternalReportUrl(r.url, r.slug),
+      }))
+      .filter((r) => Boolean(r.url))
 
     const availableSources = Array.from(
       new Set(baseCombined.map((r) => r.source).filter(Boolean)),
@@ -614,7 +626,13 @@ export async function GET(request: Request) {
     const irList = readWidataReportJson('ir_news.json')
     const baseCombined = (
       type === 'bond' ? bondList : type === 'ir' ? irList : [...bondList, ...irList]
-    ).map((r) => ({ ...r, source: normalizeCompanyReportSource(r.source) }))
+    )
+      .map((r) => ({
+        ...r,
+        source: normalizeCompanyReportSource(r.source),
+        url: sanitizeExternalReportUrl(r.url, r.slug),
+      }))
+      .filter((r) => Boolean(r.url))
 
     const availableSources = Array.from(
       new Set(baseCombined.map((r) => r.source).filter(Boolean)),

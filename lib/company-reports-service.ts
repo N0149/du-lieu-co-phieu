@@ -156,29 +156,32 @@ export function getLocalCompanyReports(symbol: string): CompanyReportItem[] | nu
       .all(ticker) as any[]
 
     if (rows && rows.length > 0) {
-      return rows.map((r) => {
-        const { rec, target } = extractRecAndTarget(
-          r.title,
-          r.description,
-          r.recommendation,
-          r.targetPrice,
-        )
-        return {
-          id: String(r.id),
-          symbol: r.symbol,
-          title: r.title,
-          slug: r.slug || '',
-          source: r.source || 'Khác',
-          date: r.date || '',
-          displayDate: r.displayDate || formatDisplayDate(r.date),
-          recommendation: rec,
-          targetPrice: target,
-          pageCount: Number(r.pageCount) || 0,
-          description: r.description || '',
-          downloadUrl: r.downloadUrl || '',
-          thumbnailUrl: r.thumbnailUrl || '',
-        }
-      })
+      const clean = rows
+        .map((r) => {
+          const { rec, target } = extractRecAndTarget(
+            r.title,
+            r.description,
+            r.recommendation,
+            r.targetPrice,
+          )
+          return {
+            id: String(r.id),
+            symbol: r.symbol,
+            title: r.title,
+            slug: r.slug || '',
+            source: r.source || 'Khác',
+            date: r.date || '',
+            displayDate: r.displayDate || formatDisplayDate(r.date),
+            recommendation: rec,
+            targetPrice: target,
+            pageCount: Number(r.pageCount) || 0,
+            description: r.description || '',
+            downloadUrl: sanitizeExternalReportUrl(r.downloadUrl, r.slug),
+            thumbnailUrl: r.thumbnailUrl || '',
+          }
+        })
+        .filter((r) => Boolean(r.downloadUrl))
+      return clean.length > 0 ? clean : null
     }
     return null
   } catch {
@@ -292,27 +295,29 @@ async function fetchLiveReportsForTicker(ticker: string): Promise<CompanyReportI
       if (!res.ok) return []
       const data = await decryptApiResponse(res)
       const rawList: any[] = data?.reports || []
-      return rawList.map((r) => {
-        const date = String(r.date || '').slice(0, 10)
-        const title = String(r.title || '').trim()
-        const desc = String(r.description || '').trim()
-        const { rec, target } = extractRecAndTarget(title, desc, r.recommendation, r.target_price)
-        return {
-          id: String(r.id),
-          symbol: ticker,
-          title,
-          slug: r.slug || '',
-          source: (r.source || 'Khác').trim(),
-          date,
-          displayDate: formatDisplayDate(date),
-          recommendation: rec,
-          targetPrice: target,
-          pageCount: Number(r.page_count) || 0,
-          description: desc,
-          downloadUrl: r.download_url || '',
-          thumbnailUrl: r.thumbnail_url || '',
-        }
-      })
+      return rawList
+        .map((r) => {
+          const date = String(r.date || '').slice(0, 10)
+          const title = String(r.title || '').trim()
+          const desc = String(r.description || '').trim()
+          const { rec, target } = extractRecAndTarget(title, desc, r.recommendation, r.target_price)
+          return {
+            id: String(r.id),
+            symbol: ticker,
+            title,
+            slug: r.slug || '',
+            source: (r.source || 'Khác').trim(),
+            date,
+            displayDate: formatDisplayDate(date),
+            recommendation: rec,
+            targetPrice: target,
+            pageCount: Number(r.page_count) || 0,
+            description: desc,
+            downloadUrl: sanitizeExternalReportUrl(r.download_url, r.slug),
+            thumbnailUrl: r.thumbnail_url || '',
+          }
+        })
+        .filter((r) => Boolean(r.downloadUrl))
     } catch {
       return []
     } finally {
@@ -406,6 +411,30 @@ export function normalizeIndustrySectorName(raw: string | null | undefined): str
   const trimmed = String(raw || '').trim()
   if (!trimmed) return 'Chưa phân loại'
   return CANONICAL_INDUSTRY_SECTOR_MAP[trimmed.toLowerCase()] || trimmed
+}
+
+/**
+ * Kiểm duyệt chặt URL báo cáo bên ngoài:
+ * - Chặn tuyệt đối chuỗi "locked" / đường dẫn tương đối (tránh lỗi 404 dulieudautu.com/locked).
+ * - Chuyển link Vietcap `/api/cms-api/uploads/...` sang trang bài phân tích gốc `trung-tam-phan-tich/<slug>`.
+ */
+export function sanitizeExternalReportUrl(
+  rawUrl: string | null | undefined,
+  slug?: string | null,
+): string {
+  const s = String(rawUrl || '').trim()
+  if (!s) return ''
+  if (s.toLowerCase() === 'locked' || /\/locked(\b|$)/i.test(s)) return ''
+  if (!/^https?:\/\//i.test(s)) return ''
+
+  if (/vietcap\.com\.vn\/api\/cms-api\/uploads\//i.test(s)) {
+    const cleanSlug = String(slug || '')
+      .trim()
+      .replace(/^\/+/, '')
+      .replace(/^trung-tam-phan-tich\//i, '')
+    return cleanSlug ? `https://www.vietcap.com.vn/trung-tam-phan-tich/${cleanSlug}` : ''
+  }
+  return s
 }
 
 function getReportIdPrefix(id: string): string {

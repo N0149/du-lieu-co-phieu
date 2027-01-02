@@ -116,15 +116,27 @@ export const CustomChartTooltip = React.memo(function CustomChartTooltip({
   payload,
   label,
   activeItem,
+  valueUnit = 'tỷ',
 }: any) {
   if (!active || !payload || payload.length === 0) return null
   const qNum = getQuarter(payload[0]?.payload)
 
+  // Khử trùng lặp khi nhiều series dùng chung 1 dataKey (VD: Area + Bar)
+  const seenKeys = new Set<string>()
+  const dedupedPayload = payload.filter((item: any) => {
+    if (item?.tooltipType === 'none') return false
+    const key = String(item?.dataKey ?? item?.name ?? '')
+    if (!key) return true
+    if (seenKeys.has(key)) return false
+    seenKeys.add(key)
+    return true
+  })
+
   // Nếu người dùng đang hover vào một khoản mục cụ thể (activeItem):
   // Chỉ hiển thị đúng khoản mục đó để gọn gàng, không che đi biểu đồ
-  let displayPayload = payload
+  let displayPayload = dedupedPayload
   if (activeItem) {
-    const matched = payload.filter(
+    const matched = dedupedPayload.filter(
       (item: any) => item.dataKey === activeItem || item.name === activeItem
     )
     if (matched.length > 0) {
@@ -182,7 +194,7 @@ export const CustomChartTooltip = React.memo(function CustomChartTooltip({
                   ? `${Number(item.value).toFixed(1)}%`
                   : isRatio
                   ? `${Number(item.value).toFixed(2)} lần`
-                  : `${fmtNum(item.value)} tỷ${itemPct != null ? ` (${itemPct.toFixed(1)}%)` : ''}`}
+                  : `${fmtNum(item.value)} ${valueUnit}${itemPct != null ? ` (${itemPct.toFixed(1)}%)` : ''}`}
               </span>
             </div>
           )
@@ -390,11 +402,13 @@ export const RevenueChartCard = React.memo(function RevenueChartCard({
   isQuarter,
   latest,
   cardHeight,
+  title = 'Doanh Thu Thuần (Tỷ Đồng)',
 }: {
   data: any[]
   isQuarter: boolean
   latest: any
   cardHeight?: number
+  title?: string
 }) {
   const { hoveredKey, handleChartMouseLeave, handleLegendEnter, handleLegendLeave, getBarProps, getLineProps } =
     useSeriesHighlight()
@@ -402,7 +416,7 @@ export const RevenueChartCard = React.memo(function RevenueChartCard({
   return (
     <ExpandableChartCard
       cardHeight={cardHeight}
-      title="Doanh Thu Thuần (Tỷ Đồng)"
+      title={title}
       icon={TrendingUp}
       iconColor="text-sky-400"
       hoverBorderColor="hover:border-sky-500/40"
@@ -411,7 +425,7 @@ export const RevenueChartCard = React.memo(function RevenueChartCard({
           {fmtNum(latest?.doanhThu)} tỷ {latest?.tangTruongDT != null ? `(${latest.tangTruongDT > 0 ? '+' : ''}${latest.tangTruongDT.toFixed(1)}%)` : ''}
         </span>
       }
-      modalTitle="Doanh Thu Thuần (Tỷ Đồng) & Tăng Trưởng YoY"
+      modalTitle={`${title} & Tăng Trưởng YoY`}
       modalSubtitle={`Dữ liệu tài chính chuỗi thời gian (${data.length} kỳ) · Theo ${isQuarter ? 'Quý' : 'Năm'}`}
     >
       {(height) => (

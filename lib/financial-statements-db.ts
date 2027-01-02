@@ -5,12 +5,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getReadOnlyDb, createLruCache } from "./sqlite-cache";
 
 const LOCAL_FS_LRU = createLruCache<RawFinancialStatementData>(200, 15 * 60 * 1000);
+const CLOUD_FS_LRU = createLruCache<RawFinancialStatementData>(300, 10 * 60 * 1000);
+const FS_NEGATIVE_LRU = createLruCache<boolean>(500, 60 * 1000);
 
 const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "data");
 const DB_PATH = path.join(/*turbopackIgnore: true*/ DATA_DIR, "financial_statements.db");
-
-const CIPHER_KEY_HEX = "fa4abc75c049cac6b2d58d501f183a3f4eeace7d3f79f37724b1737d095371e5";
-const API_BASE_URL = "https://api.ruatichsan.com/api/v1/data/public/financial-statements";
 
 export interface RawFinancialStatementData {
   fiscalDates: string[];
@@ -28,48 +27,6 @@ function getSupabase(): SupabaseClient | null {
   if (!url || !key) return null;
   supabaseInstance = createClient(url, key);
   return supabaseInstance;
-}
-
-let cryptoKeyCache: CryptoKey | null = null;
-const RTZ1_MAGIC = [82, 84, 90, 49];
-
-function isRtz1Compressed(buf: Uint8Array): boolean {
-  if (!buf || buf.length < RTZ1_MAGIC.length) return false;
-  return RTZ1_MAGIC.every((b, i) => buf[i] === b);
-}
-
-async function decompressRtz1Gzip(buf: Uint8Array): Promise<Uint8Array> {
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(buf);
-      controller.close();
-    }
-  }).pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-async function getCryptoKey(): Promise<CryptoKey> {
-  if (cryptoKeyCache) return cryptoKeyCache;
-  const bytes = new Uint8Array(CIPHER_KEY_HEX.match(/.{2}/g)!.map((h) => parseInt(h, 16)));
-  cryptoKeyCache = await crypto.subtle.importKey("raw", bytes, { name: "AES-GCM" }, false, ["decrypt"]);
-  return cryptoKeyCache;
-}
-
-async function decryptApiResponse(res: Response): Promise<any> {
-  if (res.headers.get("X-Encrypted") !== "1") {
-    return await res.json();
-  }
-  const buf = await res.arrayBuffer();
-  const key = await getCryptoKey();
-  const rawBytes = new Uint8Array(buf);
-  const iv = rawBytes.slice(0, 12);
-  const ciphertext = rawBytes.slice(12);
-  const decryptedBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
-  const decryptedBytes = new Uint8Array(decryptedBuf);
-  const finalBytes = isRtz1Compressed(decryptedBytes)
-    ? await decompressRtz1Gzip(decryptedBytes.subarray(RTZ1_MAGIC.length))
-    : decryptedBytes;
-  return JSON.parse(new TextDecoder().decode(finalBytes));
 }
 
 // Khởi tạo bảng SQLite cục bộ
@@ -151,6 +108,10 @@ export function saveLocalFinancialStatements(
   data: RawFinancialStatementData
 ): void {
   const ticker = symbol.toUpperCase().trim();
+  const lruKey = `${ticker}_${periodType}`;
+  if (data?.fiscalDates?.length) {
+    LOCAL_FS_LRU.set(lruKey, data);
+  }
   try {
     const db = initFinancialStatementsDb();
     try {
@@ -177,20 +138,19 @@ export function saveLocalFinancialStatements(
   }
 }
 
-const FS_MEMORY_CACHE = new Map<string, { data: RawFinancialStatementData; expiresAt: number }>();
-const FS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 phút bộ nhớ đệm RAM
-
-// Đọc BCTC từ Supabase Cloud Database (<25ms)
+// Đọc BCTC từ Supabase Cloud Database (<25ms, LRU giới hạn bộ nhớ + negative cache 60s)
 export async function getSupabaseFinancialStatements(
   symbol: string,
   periodType: "quarter" | "annual" = "quarter"
 ): Promise<RawFinancialStatementData | null> {
   const ticker = symbol.toUpperCase().trim();
   const cacheKey = `${ticker}_${periodType}`;
-  const now = Date.now();
-  const cached = FS_MEMORY_CACHE.get(cacheKey);
-  if (cached && cached.expiresAt > now) {
-    return cached.data;
+  const cached = CLOUD_FS_LRU.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+  if (FS_NEGATIVE_LRU.get(cacheKey)) {
+    return null;
   }
 
   try {
@@ -204,7 +164,10 @@ export async function getSupabaseFinancialStatements(
       .eq("period_type", periodType)
       .maybeSingle();
 
-    if (error || !data || !data.fiscal_dates) return null;
+    if (error || !data || !data.fiscal_dates) {
+      if (!error) FS_NEGATIVE_LRU.set(cacheKey, true);
+      return null;
+    }
 
     const parseJson = (val: any) => {
       if (Array.isArray(val)) return val;
@@ -226,7 +189,8 @@ export async function getSupabaseFinancialStatements(
       dataSource: data.data_source || "Supabase",
     };
 
-    FS_MEMORY_CACHE.set(cacheKey, { data: result, expiresAt: now + FS_CACHE_TTL_MS });
+    CLOUD_FS_LRU.set(cacheKey, result);
+    LOCAL_FS_LRU.set(cacheKey, result);
     return result;
   } catch (err) {
     console.error(`[getSupabaseFinancialStatements] Lỗi truy vấn ${ticker}:`, err);
@@ -234,43 +198,18 @@ export async function getSupabaseFinancialStatements(
   }
 }
 
-// Lưu bất đồng bộ lên Supabase khi có dữ liệu mới từ fallback
-function saveToSupabaseAsync(
-  symbol: string,
-  periodType: "quarter" | "annual",
-  data: RawFinancialStatementData
-) {
-  try {
-    const supabase = getSupabase();
-    if (!supabase) return;
-    supabase
-      .from("financial_statements")
-      .upsert(
-        {
-          symbol: symbol.toUpperCase().trim(),
-          period_type: periodType,
-          fiscal_dates: data.fiscalDates,
-          cdkt: data.cdkt,
-          kqkd: data.kqkd,
-          lctt: data.lctt,
-          data_source: data.dataSource || "Ruatichsan",
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "symbol,period_type" }
-      )
-      .then(({ error }) => {
-        if (error) console.warn(`[saveToSupabaseAsync] Lỗi lưu ${symbol}:`, error.message);
-      });
-  } catch {}
-}
-
-// Hàm đọc BCTC thống nhất 3 lớp: SQLite Local -> Supabase Cloud -> Online Fallback
+// Hàm đọc BCTC thống nhất 2 lớp: SQLite Local -> Supabase Cloud (kèm LRU & negative cache)
 export async function getFinancialStatements(
   symbol: string,
   periodType: "quarter" | "annual" = "quarter"
 ): Promise<RawFinancialStatementData | null> {
   const ticker = symbol.toUpperCase().trim();
   if (!ticker) return null;
+
+  const cacheKey = `${ticker}_${periodType}`;
+  if (FS_NEGATIVE_LRU.get(cacheKey)) {
+    return null;
+  }
 
   // 1. Kiểm tra SQLite đĩa cục bộ trước (Localhost offline-first <0.1ms)
   const local = getLocalFinancialStatements(ticker, periodType);
@@ -285,6 +224,7 @@ export async function getFinancialStatements(
     return cloud;
   }
 
+  FS_NEGATIVE_LRU.set(cacheKey, true);
   return null;
 }
 

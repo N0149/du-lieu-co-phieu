@@ -121,12 +121,12 @@ function buildBalancePoints(
   periodMode: "quarter" | "annual",
   data: RawFinancialStatementData | null | undefined
 ) {
-  if (!data || !data.fiscalDates || !data.cdkt) return [];
+  if (!data || !data.fiscalDates) return [];
   const dates = data.fiscalDates;
-  const cdkt = data.cdkt;
+  const cdkt = data.cdkt || [];
   const lctt = data.lctt || [];
 
-  if (!Array.isArray(dates) || !Array.isArray(cdkt) || cdkt.length === 0) return [];
+  if (!Array.isArray(dates) || dates.length === 0 || (cdkt.length === 0 && lctt.length === 0)) return [];
 
   // Tài sản
   const rTien = findRowArr(cdkt, ["Tiền và tương đương tiền", "Tiền và các khoản tương đương tiền"]);
@@ -298,6 +298,15 @@ export function FinancialStatementsSideCharts({
 }: FinancialStatementsSideChartsProps) {
   const [periodLimit, setPeriodLimit] = useState<number | "all" | "sync">(16);
   const selectedRowChartRef = useRef<HTMLDivElement>(null);
+  const bankAssetChartRef = useRef<HTMLDivElement>(null);
+  const bankCapitalChartRef = useRef<HTMLDivElement>(null);
+
+  const fmtCompactYAxis = (v: number) => {
+    const abs = Math.abs(v);
+    if (abs >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+    if (abs >= 1_000) return `${Math.round(v / 1_000)}k`;
+    return `${Math.round(v)}`;
+  };
 
   const sector = useMemo(
     () => detectFinancialSector(statementData?.kqkd || [], statementData?.cdkt || []),
@@ -347,6 +356,7 @@ export function FinancialStatementsSideCharts({
           ? ["Cộng doanh thu hoạt động", "Tổng doanh thu hoạt động", "Doanh thu hoạt động"]
           : sector === "insurance"
             ? [
+                "Doanh thu thuần từ hoạt động kinh doanh bảo hiểm",
                 "Doanh thu thuần hoạt động kinh doanh bảo hiểm",
                 "Doanh thu phí bảo hiểm thuần",
                 "Tổng doanh thu hoạt động kinh doanh bảo hiểm",
@@ -368,26 +378,50 @@ export function FinancialStatementsSideCharts({
       "Lợi nhuận sau thuế",
     ]);
 
+    const findPrevYearIdx = (idx: number): number => {
+      const curr = dates[idx];
+      if (!curr || curr.length < 4) return -1;
+      const yr = parseInt(curr.slice(0, 4), 10);
+      if (!Number.isFinite(yr)) return -1;
+      if (isQuarter && curr.length >= 7) {
+        const exact = dates.indexOf(`${yr - 1}${curr.slice(4)}`);
+        if (exact !== -1) return exact;
+        const currQ = Math.ceil(parseInt(curr.slice(5, 7), 10) / 3);
+        return dates.findIndex((dt) => {
+          if (!dt || dt.length < 7) return false;
+          return parseInt(dt.slice(0, 4), 10) === yr - 1 && Math.ceil(parseInt(dt.slice(5, 7), 10) / 3) === currQ;
+        });
+      }
+      return dates.findIndex((dt) => dt && dt.length >= 4 && parseInt(dt.slice(0, 4), 10) === yr - 1);
+    };
+
     const all = dates.map((d, i) => {
-      const toBil = (val: any) => Math.round((Number(val) || 0) / 1e8) / 10;
+      const toBilNullable = (val: any): number | null => {
+        if (val == null || Number.isNaN(Number(val))) return null;
+        return Math.round((Number(val) / 1e8)) / 10;
+      };
 
-      const doanhThu = toBil(rDT ? rDT[i] : 0);
-      const lnst = toBil(rLNST ? rLNST[i] : 0);
+      const rawDT = rDT ? rDT[i] : null;
+      const rawLNST = rLNST ? rLNST[i] : null;
+      const doanhThu = toBilNullable(rawDT);
+      const lnst = toBilNullable(rawLNST);
 
-      const prevStep = isQuarter ? 4 : 1;
+      const prevIdx = findPrevYearIdx(i);
       let tangTruongDT: number | null = null;
       let tangTruongLNST: number | null = null;
 
-      if (i >= prevStep && rDT) {
-        const prevDT = toBil(rDT[i - prevStep]);
+      if (prevIdx >= 0 && rDT && rawDT != null && rDT[prevIdx] != null) {
+        const prevDT = Number(rDT[prevIdx]);
         if (prevDT > 0) {
-          tangTruongDT = parseFloat((((doanhThu - prevDT) / prevDT) * 100).toFixed(1));
+          const pct = ((Number(rawDT) - prevDT) / prevDT) * 100;
+          tangTruongDT = parseFloat(Math.max(-200, Math.min(500, pct)).toFixed(1));
         }
       }
-      if (i >= prevStep && rLNST) {
-        const prevLNST = toBil(rLNST[i - prevStep]);
+      if (prevIdx >= 0 && rLNST && rawLNST != null && rLNST[prevIdx] != null) {
+        const prevLNST = Number(rLNST[prevIdx]);
         if (prevLNST !== 0) {
-          tangTruongLNST = parseFloat((((lnst - prevLNST) / Math.abs(prevLNST)) * 100).toFixed(1));
+          const pct = ((Number(rawLNST) - prevLNST) / Math.abs(prevLNST)) * 100;
+          tangTruongLNST = parseFloat(Math.max(-200, Math.min(500, pct)).toFixed(1));
         }
       }
 
@@ -452,8 +486,31 @@ export function FinancialStatementsSideCharts({
     const validVals = points.filter((p) => p.val != null).map((p) => p.val as number);
     const latest = points[points.length - 1];
     const latestGlobalIdx = sliceStart + points.length - 1;
-    const yoyOffset = periodMode === "quarter" ? 4 : 1;
-    const yoyPrev = latestGlobalIdx >= yoyOffset ? all[latestGlobalIdx - yoyOffset] : null;
+    let yoyPrevIdx = -1;
+    const latestDateStr = allFiscalDates[latestGlobalIdx];
+    if (latestDateStr && latestDateStr.length >= 4) {
+      const yr = parseInt(latestDateStr.slice(0, 4), 10);
+      if (periodMode === "quarter" && latestDateStr.length >= 7) {
+        const exact = allFiscalDates.indexOf(`${yr - 1}${latestDateStr.slice(4)}`);
+        if (exact !== -1) {
+          yoyPrevIdx = exact;
+        } else {
+          const q = Math.ceil(parseInt(latestDateStr.slice(5, 7), 10) / 3);
+          yoyPrevIdx = allFiscalDates.findIndex(
+            (dt) =>
+              dt &&
+              dt.length >= 7 &&
+              parseInt(dt.slice(0, 4), 10) === yr - 1 &&
+              Math.ceil(parseInt(dt.slice(5, 7), 10) / 3) === q
+          );
+        }
+      } else {
+        yoyPrevIdx = allFiscalDates.findIndex(
+          (dt) => dt && dt.length >= 4 && parseInt(dt.slice(0, 4), 10) === yr - 1
+        );
+      }
+    }
+    const yoyPrev = yoyPrevIdx >= 0 ? all[yoyPrevIdx] : null;
 
     const yoyPct =
       latest?.val != null && yoyPrev?.val != null && yoyPrev.val !== 0
@@ -658,8 +715,20 @@ export function FinancialStatementsSideCharts({
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.25} />
                 <XAxis dataKey="displayDate" tick={{ fontSize: 9.5, fill: "#888" }} />
-                <YAxis tick={{ fontSize: 9.5, fill: "#888" }} tickFormatter={(v) => `${Math.round(v)}`} />
-                <Tooltip content={<CustomChartTooltip />} isAnimationActive={false} />
+                <YAxis
+                  tick={{ fontSize: 9.5, fill: "#888" }}
+                  tickFormatter={(v) =>
+                    selectedRowData.isPerShare
+                      ? Math.round(v).toLocaleString("vi-VN")
+                      : Math.abs(v) < 10
+                      ? Number(v).toFixed(1)
+                      : `${Math.round(v)}`
+                  }
+                />
+                <Tooltip
+                  content={<CustomChartTooltip valueUnit={selectedRowData.unitText} />}
+                  isAnimationActive={false}
+                />
                 <Area
                   type="monotone"
                   dataKey="val"
@@ -671,7 +740,8 @@ export function FinancialStatementsSideCharts({
                 />
                 <Bar
                   dataKey="val"
-                  name={`Giá trị (${selectedRowData.unitText})`}
+                  name={selectedRowChart.title}
+                  tooltipType="none"
                   fill="#0284c7"
                   opacity={0.4}
                   radius={[2, 2, 0, 0]}
@@ -700,8 +770,14 @@ export function FinancialStatementsSideCharts({
                     </strong>
                   </p>
                 </div>
+                <ChartDownloadButton
+                  targetRef={bankAssetChartRef}
+                  title={`${ticker} · Cơ Cấu Tài Sản Ngân Hàng`}
+                  subtitle={`${periodMode === "quarter" ? "Dữ liệu theo Quý" : "Dữ liệu theo Năm"} (tỷ đồng)`}
+                  fileName={`${ticker}-co-cau-tai-san-ngan-hang`}
+                />
               </div>
-              <div className="relative h-[215px] w-full">
+              <div ref={bankAssetChartRef} className="relative h-[215px] w-full">
                 <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="sm" />
                 <ResponsiveContainer width="100%" height={215}>
                   <BarChart data={bankPoints} margin={{ top: 8, right: 6, left: -12, bottom: 0 }}>
@@ -709,7 +785,7 @@ export function FinancialStatementsSideCharts({
                     <XAxis dataKey="displayDate" tick={{ fontSize: 9.5, fill: "#888" }} />
                     <YAxis
                       tick={{ fontSize: 9.5, fill: "#888" }}
-                      tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${Math.round(v)}`)}
+                      tickFormatter={fmtCompactYAxis}
                     />
                     <Tooltip content={<CustomChartTooltip />} isAnimationActive={false} />
                     <Legend wrapperStyle={{ fontSize: "10px" }} />
@@ -738,8 +814,14 @@ export function FinancialStatementsSideCharts({
                     </strong>
                   </p>
                 </div>
+                <ChartDownloadButton
+                  targetRef={bankCapitalChartRef}
+                  title={`${ticker} · Cơ Cấu Nguồn Vốn Ngân Hàng`}
+                  subtitle={`${periodMode === "quarter" ? "Dữ liệu theo Quý" : "Dữ liệu theo Năm"} (tỷ đồng)`}
+                  fileName={`${ticker}-co-cau-nguon-von-ngan-hang`}
+                />
               </div>
-              <div className="relative h-[215px] w-full">
+              <div ref={bankCapitalChartRef} className="relative h-[215px] w-full">
                 <ChartWatermark domain="dulieudautu.com" brandName="Dữ Liệu Đầu Tư" size="sm" />
                 <ResponsiveContainer width="100%" height={215}>
                   <BarChart data={bankPoints} margin={{ top: 8, right: 6, left: -12, bottom: 0 }}>
@@ -747,7 +829,7 @@ export function FinancialStatementsSideCharts({
                     <XAxis dataKey="displayDate" tick={{ fontSize: 9.5, fill: "#888" }} />
                     <YAxis
                       tick={{ fontSize: 9.5, fill: "#888" }}
-                      tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${Math.round(v)}`)}
+                      tickFormatter={fmtCompactYAxis}
                     />
                     <Tooltip content={<CustomChartTooltip />} isAnimationActive={false} />
                     <Legend wrapperStyle={{ fontSize: "10px" }} />
@@ -786,6 +868,15 @@ export function FinancialStatementsSideCharts({
             isQuarter={isQuarter}
             latest={latestKqkd}
             cardHeight={215}
+            title={
+              sector === "bank"
+                ? "Tổng Thu Nhập Hoạt Động (Tỷ Đồng)"
+                : sector === "securities"
+                ? "Doanh Thu Hoạt Động (Tỷ Đồng)"
+                : sector === "insurance"
+                ? "Doanh Thu Thuần Bảo Hiểm (Tỷ Đồng)"
+                : "Doanh Thu Thuần (Tỷ Đồng)"
+            }
           />
           <ProfitChartCard
             data={kqkdPoints}
