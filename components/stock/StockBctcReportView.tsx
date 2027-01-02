@@ -108,8 +108,9 @@ function highlightSafeHtml(safeHtml: string, regex: RegExp | null): { html: stri
 }
 
 function formatPeriodDisplayName(periodId: string): string {
-  if (periodId === "Quy_3_2026") return "Báo cáo Quý 3/2026"
+  if (periodId === "BCTC_2026") return "Báo cáo Năm 2026 (KT)"
   if (periodId === "Quy_4_2026") return "Báo cáo Quý 4/2026"
+  if (periodId === "Quy_3_2026") return "Báo cáo Quý 3/2026"
   if (periodId === "Ban_Nien_2026") return "Báo cáo Bán niên 2026"
   if (periodId === "BCTC_2025") return "Báo cáo Năm 2025"
   return periodId
@@ -322,6 +323,7 @@ export function StockBctcReportView({
 
   // Danh sách các tab con kỳ BCTC (kèm trạng thái hasData để nhận biết tức thì)
   const subTabs = useMemo(() => {
+    const has2026 = availablePeriodIds.has("BCTC_2026")
     const hasQ4 = availablePeriodIds.has("Quy_4_2026")
     const list: Array<{ id: string; label: string; shortLabel: string; badge?: string; hasData: boolean }> = [
       {
@@ -335,7 +337,7 @@ export function StockBctcReportView({
         id: "Quy_3_2026",
         label: "Báo cáo tài chính quý 3",
         shortLabel: "Quý 3",
-        badge: hasQ4 ? "2026" : "MỚI",
+        badge: has2026 || hasQ4 ? "2026" : "MỚI",
         hasData: availablePeriodIds.has("Quy_3_2026"),
       },
     ]
@@ -345,8 +347,18 @@ export function StockBctcReportView({
         id: "Quy_4_2026",
         label: "Báo cáo tài chính quý 4",
         shortLabel: "Quý 4",
-        badge: "MỚI",
+        badge: has2026 ? "2026" : "MỚI",
         hasData: hasQ4,
+      })
+    }
+
+    if (has2026 || selectedPeriod === "BCTC_2026") {
+      list.push({
+        id: "BCTC_2026",
+        label: "Báo cáo tài chính năm 2026 (KT)",
+        shortLabel: "Năm 2026",
+        badge: "MỚI",
+        hasData: has2026,
       })
     }
 

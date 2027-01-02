@@ -87,6 +87,7 @@ export default async function StockDetailPage({
   const { symbol } = await params
   const ticker = symbol.toUpperCase().trim()
 
+  const hasBctc2026 = hasBctcReportForPeriod(ticker, 'BCTC_2026')
   const hasBctcQ4 = hasBctcReportForPeriod(ticker, 'Quy_4_2026')
   const hasBctcQ3 = hasBctcReportForPeriod(ticker, 'Quy_3_2026')
   const hasBctcBanNien = hasBctcReportForPeriod(ticker, 'Ban_Nien_2026')
@@ -391,6 +392,7 @@ export default async function StockDetailPage({
             availableBctcTickers={availableBctcTickers}
             bctnData={null}
             availableBctnTickers={availableBctnTickers}
+            hasBctc2026={hasBctc2026}
             hasBctcQ4={hasBctcQ4}
             hasBctcQ3={hasBctcQ3}
             hasBctcBanNien={hasBctcBanNien}

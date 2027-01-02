@@ -96,7 +96,8 @@ def parse_docx_to_markdown(docx_path):
             elif 'heading 4' in style_name:
                 md_lines.append(f"\n#### {formatted}\n")
             elif 'bullet' in style_name or formatted.startswith(('• ', '- ', '* ')):
-                clean = re.sub(r'^[•\-\*]\s*', '', formatted)
+                # Không cắt nhầm dấu '*' mở đầu của chuỗi in đậm '**Label:**'
+                clean = re.sub(r'^(?:[•\-]\s*|\*\s+)', '', formatted)
                 md_lines.append(f"- {clean}\n")
             elif formatted.startswith(('# ', '## ', '### ', '#### ')):
                 md_lines.append(f"\n{formatted}\n")

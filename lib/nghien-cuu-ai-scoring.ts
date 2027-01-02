@@ -245,12 +245,12 @@ export function computeThreeEngineScore(
   // ── MÔ HÌNH V3.0: 5-YEAR EXIT VALUE (FV5) + 1 TRỤC ĐIỂM + G-SCORE 4 BẬC (0.00 / 0.70 / 0.85 / 1.00) ──
   if (
     params.modelVersion === 'v3' &&
-    params.fv5PerShare &&
-    params.fv5PerShare > 0
+    ((params.fv5PerShare != null && params.fv5PerShare > 0) ||
+      (options?.overrideGScore ?? params.gScore ?? 0.85) <= 0)
   ) {
-    const fv5 = params.fv5PerShare
+    const fv5 = params.fv5PerShare && params.fv5PerShare > 0 ? params.fv5PerShare : 0
     const gVal = options?.overrideGScore ?? params.gScore ?? 0.85
-    const isKnockout = gVal <= 0
+    const isKnockout = gVal <= 0 || fv5 <= 0
 
     const defFv5 =
       params.defensiveFv5PerShare && params.defensiveFv5PerShare > 0
@@ -260,8 +260,8 @@ export function computeThreeEngineScore(
             Math.pow(1 + params.defensiveBaseScore / (1000 * Math.max(0.7, params.gScore || 1)), 5)
           : fv5 * 0.75
 
-    const rawCagrPct = (Math.pow(fv5 / safeP, 0.2) - 1) * 100
-    const rawDefCagrPct = (Math.pow(defFv5 / safeP, 0.2) - 1) * 100
+    const rawCagrPct = isKnockout ? 0 : (Math.pow(fv5 / safeP, 0.2) - 1) * 100
+    const rawDefCagrPct = isKnockout || defFv5 <= 0 ? 0 : (Math.pow(defFv5 / safeP, 0.2) - 1) * 100
 
     const rawScore = round1(rawCagrPct * 10)
     const rawDefensiveScore = round1(rawDefCagrPct * 10)
@@ -287,15 +287,15 @@ export function computeThreeEngineScore(
     const compound100m3Y = round1(100 * Math.pow(1 + rRaw, 3))
     const compound100m5Y = round1(100 * Math.pow(1 + rRaw, 5))
 
-    const sotpRatio = fv5 / safeP
-    const sotpUpsidePct = (sotpRatio - 1) * 100
+    const sotpRatio = fv5 > 0 ? fv5 / safeP : null
+    const sotpUpsidePct = sotpRatio != null ? (sotpRatio - 1) * 100 : null
     const ownerPe = params.ownerEps > 0 ? round2(safeP / params.ownerEps) : null
 
     const bearFloorPrice = params.bearFloorPrice ?? null
     const maxDownsidePct =
       bearFloorPrice && bearFloorPrice > 0 ? round1(((bearFloorPrice - safeP) / safeP) * 100) : null
     const upsideDownsideRatio =
-      maxDownsidePct != null && maxDownsidePct < -0.5 && sotpUpsidePct > 0
+      maxDownsidePct != null && maxDownsidePct < -0.5 && sotpUpsidePct != null && sotpUpsidePct > 0
         ? round2(sotpUpsidePct / Math.abs(maxDownsidePct))
         : null
 
@@ -319,8 +319,8 @@ export function computeThreeEngineScore(
       compound100m1Y,
       compound100m3Y,
       compound100m5Y,
-      sotpRatio: round2(sotpRatio),
-      sotpUpsidePct: round1(sotpUpsidePct),
+      sotpRatio: sotpRatio != null ? round2(sotpRatio) : null,
+      sotpUpsidePct: sotpUpsidePct != null ? round1(sotpUpsidePct) : null,
       ownerPe,
       classification: isKnockout ? 'Loại (G = 0)' : getScoreClassification(score) || 'Kém Hấp Dẫn',
       buyPrice200: solveTargetPriceForScore(params, 200, options),
@@ -329,7 +329,7 @@ export function computeThreeEngineScore(
       buyPrice140,
       method: '5yr-exit-v3',
       modelVersion: 'v3',
-      fv5PerShare: fv5,
+      fv5PerShare: fv5 > 0 ? fv5 : undefined,
       bearFloorPrice,
       maxDownsidePct,
       upsideDownsideRatio,
@@ -340,27 +340,32 @@ export function computeThreeEngineScore(
   }
 
   // ── MÔ HÌNH V2.0 / V2.5: 5-YEAR EXIT VALUE (FV5) ──
+  // Kiểm tra Hạng F (Knockout) TRƯỚC khi yêu cầu fv5PerShare > 0 để tránh rơi nhầm sang công thức V1 (VD: SDT)
   if (
     (params.modelVersion === 'v2.5' || params.modelVersion === 'v2') &&
-    params.fv5PerShare &&
-    params.fv5PerShare > 0
+    (params.qgGrade === 'F' || (params.fv5PerShare != null && params.fv5PerShare > 0))
   ) {
     const isGradeF = params.qgGrade === 'F'
-    const fv5 = params.fv5PerShare
+    const fv5 = params.fv5PerShare && params.fv5PerShare > 0 ? params.fv5PerShare : 0
     const defFv5 =
       params.defensiveFv5PerShare && params.defensiveFv5PerShare > 0
         ? params.defensiveFv5PerShare
-        : params.defensiveBaseScore != null
+        : params.defensiveBaseScore != null && params.defensiveBaseScore > 0
           ? params.basePrice * Math.pow(1 + params.defensiveBaseScore / 1000, 5)
           : fv5 * 0.75
 
     // Nếu người dùng kéo thanh G-Score trong What-If simulator, cho phép nhân điều chỉnh nhẹ tương đối so với 1.0
     const gAdj = options?.overrideGScore ?? params.gScore ?? 1.0
-    const rawCagrPct = isGradeF ? 0 : (Math.pow(fv5 / safeP, 0.2) - 1) * 100
-    const rawDefCagrPct = isGradeF ? 0 : (Math.pow(defFv5 / safeP, 0.2) - 1) * 100
+    const rawCagrPct = isGradeF || fv5 <= 0 ? 0 : (Math.pow(fv5 / safeP, 0.2) - 1) * 100
+    const rawDefCagrPct = isGradeF || defFv5 <= 0 ? 0 : (Math.pow(defFv5 / safeP, 0.2) - 1) * 100
 
-    const cagrPct = isGradeF ? 0 : rawCagrPct * gAdj
-    const defensiveCagrPct = isGradeF ? 0 : rawDefCagrPct * gAdj
+    // Bảo vệ toán học cho Điểm âm: không nhân G < 1 làm đẹp điểm âm
+    const cagrPct = isGradeF ? 0 : rawCagrPct <= 0 ? rawCagrPct : rawCagrPct * gAdj
+    const defensiveCagrPct = isGradeF
+      ? 0
+      : rawDefCagrPct <= 0
+        ? rawDefCagrPct
+        : rawDefCagrPct * gAdj
 
     const score = isGradeF ? 0 : round1(cagrPct * 10)
     const defensiveScore = isGradeF ? 0 : round1(defensiveCagrPct * 10)
@@ -369,29 +374,29 @@ export function computeThreeEngineScore(
     const earningsYieldPct = params.ownerEps > 0 ? (params.ownerEps / safeP) * 100 : 0
     const yRetPct = Math.max(0, earningsYieldPct - yDivPct)
     // Phân rã trực quan tương thích 3 cột hiển thị trên web: Cổ tức + Nội sinh lõi + Mở khóa ngoài lõi/tăng trưởng
-    const reinvestPct = Math.max(0, rawDefCagrPct - yDivPct)
-    const rSotpPct = Math.max(0, rawCagrPct - rawDefCagrPct)
+    const reinvestPct = isGradeF ? 0 : Math.max(0, rawDefCagrPct - yDivPct)
+    const rSotpPct = isGradeF ? 0 : Math.max(0, rawCagrPct - rawDefCagrPct)
 
     const r = cagrPct / 100
     const compound100m1Y = round1(100 * Math.pow(1 + r, 1))
     const compound100m3Y = round1(100 * Math.pow(1 + r, 3))
     const compound100m5Y = round1(100 * Math.pow(1 + r, 5))
 
-    const sotpRatio = fv5 / safeP
-    const sotpUpsidePct = (sotpRatio - 1) * 100
+    const sotpRatio = fv5 > 0 ? fv5 / safeP : null
+    const sotpUpsidePct = sotpRatio != null ? (sotpRatio - 1) * 100 : null
     const ownerPe = params.ownerEps > 0 ? round2(safeP / params.ownerEps) : null
 
     const bearFloorPrice = params.bearFloorPrice ?? null
     const maxDownsidePct =
       bearFloorPrice && bearFloorPrice > 0 ? round1(((bearFloorPrice - safeP) / safeP) * 100) : null
     const upsideDownsideRatio =
-      maxDownsidePct != null && maxDownsidePct < -0.5 && sotpUpsidePct > 0
+      maxDownsidePct != null && maxDownsidePct < -0.5 && sotpUpsidePct != null && sotpUpsidePct > 0
         ? round2(sotpUpsidePct / Math.abs(maxDownsidePct))
         : null
 
     const thresholds = getGradeThresholds(params.qgGrade)
     const maxBuyPriceByGrade =
-      thresholds && thresholds.buy < 900
+      !isGradeF && thresholds && thresholds.buy < 900
         ? solveTargetPriceForScore(params, thresholds.buy, options)
         : null
 
@@ -410,17 +415,17 @@ export function computeThreeEngineScore(
       compound100m1Y,
       compound100m3Y,
       compound100m5Y,
-      sotpRatio: round2(sotpRatio),
-      sotpUpsidePct: round1(sotpUpsidePct),
+      sotpRatio: sotpRatio != null ? round2(sotpRatio) : null,
+      sotpUpsidePct: sotpUpsidePct != null ? round1(sotpUpsidePct) : null,
       ownerPe,
       classification: isGradeF ? 'Loại (Hạng F)' : getScoreClassification(score) || 'Kém Hấp Dẫn',
-      buyPrice200: solveTargetPriceForScore(params, 200, options),
-      buyPrice150: solveTargetPriceForScore(params, 150, options),
+      buyPrice200: isGradeF ? null : solveTargetPriceForScore(params, 200, options),
+      buyPrice150: isGradeF ? null : solveTargetPriceForScore(params, 150, options),
       method: '5yr-exit-v2',
       modelVersion: params.modelVersion === 'v2.5' ? 'v2.5' : 'v2',
       qgGrade: params.qgGrade,
       qgScore: params.qgScore,
-      fv5PerShare: fv5,
+      fv5PerShare: fv5 > 0 ? fv5 : undefined,
       bearFloorPrice,
       maxDownsidePct,
       upsideDownsideRatio,
@@ -512,12 +517,9 @@ export function solveTargetPriceForScore(
   }
 ): number | null {
   // Mô hình V2 / V2.5 / V3 (5-Year Exit Value): công thức đóng chính xác P* = FV5 / (1 + targetScore / (1000 * G))^5
-  if (
-    (params.modelVersion === 'v3' || params.modelVersion === 'v2.5' || params.modelVersion === 'v2') &&
-    params.fv5PerShare &&
-    params.fv5PerShare > 0
-  ) {
+  if (params.modelVersion === 'v3' || params.modelVersion === 'v2.5' || params.modelVersion === 'v2') {
     if (params.modelVersion !== 'v3' && params.qgGrade === 'F') return null
+    if (!params.fv5PerShare || params.fv5PerShare <= 0) return null
     if (targetScore <= 0) return null
     const gAdj = options?.overrideGScore ?? params.gScore ?? (params.modelVersion === 'v3' ? 0.85 : 1.0)
     if (gAdj <= 0) return null

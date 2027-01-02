@@ -61,6 +61,14 @@ export async function GET(
       )
     }
 
+    // Bài chuyên đề phương pháp luận (MACRO) không chứa điểm cổ phiếu VIP -> mở đọc công khai để khách hiểu quy trình V1
+    const isMacroMethodology = (report.ticker || '').toUpperCase().trim() === 'MACRO'
+    if (isMacroMethodology) {
+      return NextResponse.json(stripNghienCuuAiMarkdown(report), {
+        headers: PRIVATE_NO_STORE_HEADERS,
+      })
+    }
+
     // Bảo vệ tầng Server: chỉ trả toàn văn & điểm định giá Nghiên cứu AI cho Hội viên VIP
     const authUser = await getAuthenticatedUser(request)
     const isVip = Boolean(authUser?.isVip) || isVipUser(authUser)

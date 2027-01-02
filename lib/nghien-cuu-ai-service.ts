@@ -289,10 +289,135 @@ export function calculateCurrentScore(
 }
 
 /**
- * Format Markdown thành HTML chuẩn, hỗ trợ bảng biểu số liệu (tabular numerals)
+ * Chuyển đổi công thức LaTeX thô ($...$ và $$...$$) sang HTML/Unicode đẹp mắt (không lộ cú pháp \ge, \rightarrow, \frac...)
+ * và tự sửa lỗi in đậm gãy (- *Tiêu đề:**) từ file Word chuyển đổi.
+ */
+function renderLatexExprToHtml(rawExpr: string): string {
+  let s = rawExpr.trim()
+  if (!s) return ''
+
+  // Xóa lệnh căn chỉnh/khoảng trắng LaTeX không cần thiết
+  s = s.replace(/\\(?:left|right|big|Big|bigg|Bigg)\b/g, '')
+  s = s.replace(/\\(?:quad|qquad|,|;|!|:)/g, ' ')
+
+  // Chuyển \mathbf{...} -> <strong>...</strong>, \text{...}/\mathrm{...}/\textit{...} TRƯỚC \frac
+  // để các phân số có chứa \text{ tỷ} bên trong không bị lồng ngoặc nhọn
+  for (let pass = 0; pass < 4; pass++) {
+    const next = s
+      .replace(/\\(?:mathbf|textbf|boldsymbol)\{([^{}]+)\}/g, '<strong>$1</strong>')
+      .replace(/\\(?:text|mathrm|operatorname|mathit|textit)\{([^{}]+)\}/g, '$1')
+    if (next === s) break
+    s = next
+  }
+
+  // Chuyển \frac{a}{b} hoặc \dfrac{a}{b} (sau khi đã tháo \text{...})
+  for (let pass = 0; pass < 3; pass++) {
+    const next = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1 / $2)')
+    if (next === s) break
+    s = next
+  }
+
+  // Ký hiệu toán học phổ biến trong báo cáo định giá
+  const symbolMap: Array<[RegExp, string]> = [
+    [/\\iff\b|\\Longleftrightarrow\b/g, '⇔'],
+    [/\\implies\b|\\Rightarrow\b/g, '⇒'],
+    [/\\rightarrow\b|\\to\b/g, '→'],
+    [/\\leftarrow\b/g, '←'],
+    [/\\ge\b|\\geq\b/g, '≥'],
+    [/\\le\b|\\leq\b/g, '≤'],
+    [/\\ne\b|\\neq\b/g, '≠'],
+    [/\\approx\b/g, '≈'],
+    [/\\times\b/g, '×'],
+    [/\\div\b/g, '÷'],
+    [/\\cdot\b/g, '·'],
+    [/\\pm\b/g, '±'],
+    [/\\infty\b/g, '∞'],
+    [/\\Delta\b/g, 'Δ'],
+    [/\\alpha\b/g, 'α'],
+    [/\\beta\b/g, 'β'],
+    [/\\sigma\b/g, 'σ'],
+    [/\\sum\b/g, 'Σ'],
+    [/\\min\b/g, 'min'],
+    [/\\max\b/g, 'max'],
+    [/\\%/g, '%'],
+    [/\\&/g, '&amp;'],
+    [/\\_/g, '_'],
+    [/\\\{/g, '{'],
+    [/\\\}/g, '}'],
+    [/\\ /g, ' '],
+  ]
+  for (const [re, rep] of symbolMap) {
+    s = s.replace(re, rep)
+  }
+
+  // Chỉ số trên & chỉ số dưới: ^{...} / _{...} và dạng đơn giản ^5, _2
+  s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+  s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
+  s = s.replace(/([A-Za-z0-9)\]])\^([0-9n])/g, '$1<sup>$2</sup>')
+  s = s.replace(/([A-Za-z])_([A-Za-z0-9]{1,6})\b/g, '$1<sub>$2</sub>')
+
+  // Xóa dấu ngoặc nhọn nhóm thừa còn sót lại
+  s = s.replace(/[{}]/g, '')
+  s = s.replace(/\s{2,}/g, ' ').trim()
+  return s
+}
+
+function preprocessReportMarkdown(markdown: string): string {
+  let text = markdown.replace(/^---[\s\S]*?---\s*/, '')
+
+  // 1. Sửa lỗi bullet bị cắt mất 1 dấu * từ script Word -> MD: "- *Tiêu đề:**" -> "- **Tiêu đề:**"
+  text = text.replace(/^([ \t]*-\s+)\*([^\s*\n][^*\n]*?:\*\*)/gm, '$1**$2')
+  // Sửa trường hợp "- *Tiêu đề**" (không có dấu :)
+  text = text.replace(/^([ \t]*-\s+)\*([^\s*\n][^*\n]*?\*\*)/gm, '$1**$2')
+
+  // 2. Xử lý công thức khối $$...$$ (kể cả dạng có dòng trống bên trong)
+  text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_match, expr) => {
+    const rendered = renderLatexExprToHtml(String(expr || ''))
+    if (!rendered) return ''
+    return `\n<div class="my-3 overflow-x-auto rounded-xl border border-emerald-500/20 bg-[#121622] px-4 py-2.5 text-center font-mono text-xs sm:text-sm text-emerald-200">${rendered}</div>\n`
+  })
+
+  // 3. Xử lý công thức inline $...$ (tránh đụng tiền tệ kiểu $100 - $200 bằng cách chỉ khớp khi có lệnh LaTeX hoặc ký tự toán học/chỉ số)
+  text = text.replace(/\$([^$\n]{1,420})\$/g, (full, expr) => {
+    const inner = String(expr || '')
+    const looksLikeMath =
+      /\\[a-zA-Z]+|[_^]|[<>=×÷±→⇒⇔≥≤≈]|(?:\d\s*[/+\-*]\s*\d)/.test(inner)
+    if (!looksLikeMath) return full
+    const rendered = renderLatexExprToHtml(inner)
+    return `<span class="font-mono text-emerald-200/95">${rendered}</span>`
+  })
+
+  // 4. Dọn rác KaTeX copy-paste vào Word không có dấu $ (VD: "→\rightarrow→", "WcatalystW_{\text{catalyst}}Wcatalyst​")
+  text = text
+    .replace(/([A-Za-z]+)([A-Za-z0-9]+)\1_\{(?:\\text\{)?\2\}?\}\1\2\u200B?/g, '$1<sub>$2</sub>')
+    .replace(/([→⇒⇔≥≤×≈±÷≠←])\\(?:rightarrow|to|Rightarrow|implies|iff|ge|geq|le|leq|times|approx|pm|div|ne|neq|leftarrow)\1/g, '$1')
+  for (let pass = 0; pass < 3; pass++) {
+    const next = text
+      .replace(/\\(?:text|mathrm|operatorname|mathit|textit)\{([^{}]+)\}/g, '$1')
+      .replace(/\\(?:mathbf|textbf|boldsymbol)\{([^{}]+)\}/g, '<strong>$1</strong>')
+      .replace(/\\d?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '($1 / $2)')
+    if (next === text) break
+    text = next
+  }
+  text = text
+    .replace(/\\(?:iff|Longleftrightarrow)\b/g, '⇔')
+    .replace(/\\(?:implies|Rightarrow)\b/g, '⇒')
+    .replace(/\\(?:rightarrow|to)\b/g, '→')
+    .replace(/\\(?:ge|geq)\b/g, '≥')
+    .replace(/\\(?:le|leq)\b/g, '≤')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\cdot\b/g, '·')
+
+  return text
+}
+
+/**
+ * Format Markdown thành HTML chuẩn, hỗ trợ bảng biểu số liệu (tabular numerals) và công thức định giá sạch đẹp
  */
 export function formatReportMarkdownToHtml(markdown: string): string {
-  const cleanMarkdown = markdown.replace(/^---[\s\S]*?---\s*/, '')
+  const cleanMarkdown = preprocessReportMarkdown(markdown)
 
   let html = marked.parse(cleanMarkdown, { gfm: true, breaks: true }) as string
 
@@ -340,7 +465,8 @@ function hydrateReport(
   const basePrice: number | null = params ? params.basePrice : (r.price ?? null)
   const baseBreakdown = params ? computeThreeEngineScore(params, params.basePrice) : null
   const baseScore: number | null = params ? params.baseScore : (r.score ?? null)
-  const baseClassification = getScoreClassification(baseScore) ?? r.classification ?? null
+  const baseClassification =
+    baseBreakdown?.classification ?? getScoreClassification(baseScore) ?? r.classification ?? null
 
   const quote = tickerUpper && tickerUpper !== 'MACRO' ? quoteMap.get(tickerUpper) ?? null : null
   const candles =
@@ -355,7 +481,8 @@ function hydrateReport(
     params && livePx != null && livePx > 0 ? computeThreeEngineScore(params, livePx) : null
 
   const { currentScore, scoreDelta } = calculateCurrentScore(baseScore, basePrice, livePx, params)
-  const currentClassification = getScoreClassification(currentScore)
+  const currentClassification =
+    currentBreakdown?.classification ?? getScoreClassification(currentScore)
 
   // Giá phiên liền trước (ưu tiên basic_price từ 24hMoney, dự phòng phiên áp chót của nến ngày)
   let prevClosePrice: number | null = quote?.prevClose ?? null

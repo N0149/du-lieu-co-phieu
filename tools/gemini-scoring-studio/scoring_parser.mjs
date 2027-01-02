@@ -96,6 +96,24 @@ export function getScoreClassification(score) {
   return 'Kém Hấp Dẫn'
 }
 
+export function detectReportPeriod(markdown, fallback = 'Q4/2026') {
+  const probe = String(markdown || '').slice(0, 4000)
+  if (/(?:q1|quý\s*(?:1|i))\s*[\/\-]?\s*2027/i.test(probe)) return 'Q1/2027'
+  if (/(?:bctc|báo\s*cáo\s*tài\s*chính)[^\n]{0,40}kiểm\s*toán[^\n]{0,20}2026|fy\s*2026\s*(?:audited|kiểm\s*toán)/i.test(probe)) {
+    return 'BCTC 2026'
+  }
+  if (/(?:q4|quý\s*(?:4|iv))\s*[\/\-]?\s*2026|cả\s*năm\s*2026|lũy\s*kế\s*12\s*tháng\s*(?:năm\s*)?2026|31\/12\/2026/i.test(probe)) {
+    return 'Q4/2026'
+  }
+  if (/(?:q3|quý\s*(?:3|iii))\s*[\/\-]?\s*2026|9t\s*[\/\-]?\s*2026|9\s*tháng\s*(?:đầu\s*năm\s*)?2026/i.test(probe)) {
+    return 'Q3/2026'
+  }
+  if (/bán\s*niên\s*2026|6t\s*[\/\-]?\s*2026|(?:q2|quý\s*(?:2|ii))\s*[\/\-]?\s*2026/i.test(probe)) {
+    return 'BN/2026'
+  }
+  return fallback
+}
+
 export function slugifyVietnamese(text) {
   return String(text || '')
     .toLowerCase()
@@ -310,6 +328,7 @@ function extractRegexParams(markdown, priceHint) {
     sotpPerShare != null &&
     gScore != null
 
+  const detectedPeriod = detectReportPeriod(markdown, 'Q4/2026')
   if (!hasEnough) {
     return {
       source: 'partial-regex',
@@ -323,7 +342,7 @@ function extractRegexParams(markdown, priceHint) {
         gScore: gScore ?? 1.0,
         baseScore: baseScore ?? 0,
         defensiveBaseScore: defensiveBaseScore ?? 0,
-        reportPeriod: 'Q3/2026',
+        reportPeriod: detectedPeriod,
       },
       complete: false,
     }
@@ -339,7 +358,7 @@ function extractRegexParams(markdown, priceHint) {
     gScore,
     baseScore: baseScore ?? 0,
     defensiveBaseScore: defensiveBaseScore ?? 0,
-    reportPeriod: 'Q3/2026',
+    reportPeriod: detectedPeriod,
   }
   const calc = computeThreeEngineScore(prelim, prelim.basePrice)
   if (!prelim.baseScore && calc) prelim.baseScore = calc.score
@@ -489,7 +508,7 @@ function extractV3RegexParams(markdown, priceHint) {
     rawBaseScore: rawBaseScore ?? undefined,
     baseScore: baseScore ?? 0,
     defensiveBaseScore: defensiveBaseScore ?? 0,
-    reportPeriod: 'Q3/2026',
+    reportPeriod: detectReportPeriod(markdown, 'Q4/2026'),
   }
 
   return {
@@ -608,7 +627,7 @@ function extractV2RegexParams(markdown, priceHint) {
     qgScore: qgScore ?? undefined,
     baseScore: baseScore ?? 0,
     defensiveBaseScore: defensiveBaseScore ?? 0,
-    reportPeriod: 'Q3/2026',
+    reportPeriod: detectReportPeriod(markdown, 'Q4/2026'),
   }
 
   return {
@@ -649,7 +668,7 @@ export function parseGeminiReport(markdown, options = {}) {
     const epsRaw = Number(jsonBlock.ownerEps ?? 0)
     const dps = dpsRaw > 50 ? Math.round((dpsRaw / 1000) * 1000) / 1000 : dpsRaw
     const eps = epsRaw > 200 ? Math.round((epsRaw / 1000) * 1000) / 1000 : epsRaw
-    const reportPeriod = String(jsonBlock.reportPeriod || 'Q3/2026')
+    const reportPeriod = String(jsonBlock.reportPeriod || detectReportPeriod(markdown, options.defaultReportPeriod || 'Q4/2026'))
 
     if (detectedV3 && Number(jsonBlock.fv5PerShare) > 0) {
       const fv5 = normalizePriceK(Number(jsonBlock.fv5PerShare))

@@ -127,6 +127,11 @@ jobs:
         run: |
           node scripts/sync-funds.mjs
 
+      - name: Sync AI Research Live Prices (/nghien-cuu-ai)
+        continue-on-error: true
+        run: |
+          node scripts/sync-nghien-cuu-ai-prices.mjs
+
       - name: Sync Market Stats (PE/PB daily Mon-Fri, Macro weekly/GSO days & CTCK quarterly)
         continue-on-error: true
         run: |
@@ -152,7 +157,7 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add -f data/longlive_indices.json data/longlive_manifest.json data/stock_price_changes.json data/screener_stocks_snapshot.json data/commodities_snapshot.json data/foreign_flow_snapshot.json data/funds_snapshot.json lib/funds-data.ts data/macro data/evaluation_cache data/company_profiles.db data/maritime/dashboard_summary.json data/maritime/freight_rates.json data/maritime/national_traffic.json data/maritime/stocks_intel.json data/maritime.db data/disclosures_snapshot.json data/disclosures_30d.json data/corporate_disclosures.db data/nganh_dien data/pe_pb_vnindex.json data/industry data/ctck_margin_lending.json data/brokerage_share_hose.json
+          git add -f data/longlive_indices.json data/longlive_manifest.json data/stock_price_changes.json data/nghien_cuu_ai_live_prices.json data/screener_stocks_snapshot.json data/commodities_snapshot.json data/foreign_flow_snapshot.json data/funds_snapshot.json lib/funds-data.ts data/macro data/evaluation_cache data/company_profiles.db data/maritime/dashboard_summary.json data/maritime/freight_rates.json data/maritime/national_traffic.json data/maritime/stocks_intel.json data/maritime.db data/disclosures_snapshot.json data/disclosures_30d.json data/corporate_disclosures.db data/nganh_dien data/pe_pb_vnindex.json data/industry data/ctck_margin_lending.json data/brokerage_share_hose.json
           CURRENT_HOUR=$(date -u +%H)
           if [ "$CURRENT_HOUR" = "09" ]; then
             COMMIT_SUFFIX=""

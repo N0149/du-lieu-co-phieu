@@ -84,7 +84,8 @@ function getVnTimeInfo(nowMs: number): VnTimeInfo {
 
 /**
  * Kiểm tra cache báo giá có quá cũ (hard-expired) cần await làm mới thay vì trả SWR hay không.
- * Ngăn tình trạng cache từ trước giờ mở cửa/hôm trước bị dính ngày cũ suốt nhiều giờ liền.
+ * Ngăn tình trạng cache từ trước giờ mở cửa/hôm trước bị dính ngày cũ suốt nhiều giờ liền,
+ * đồng thời chống lặp vô hạn vào ngày nghỉ lễ (chỉ ép await 1 lần sau 09:15 VN hoặc khi quá ngưỡng hard stale).
  */
 function isQuoteHardExpired(
   cached: { data: DailyQuoteSnapshot; fetchedAtMs: number; expiresAt: number },
@@ -92,14 +93,21 @@ function isQuoteHardExpired(
   vnNow: VnTimeInfo
 ): boolean {
   if (cached.expiresAt > nowMs) return false
-  // Ngày giao dịch trong tuần đã qua 09:15 VN nhưng cache vẫn đang mang ngày phiên cũ -> ép làm mới ngay
+  // Cold-start disk seed (fetchedAtMs === 0) ưu tiên trả ngay + SWR nền để không chặn HTTP request đầu tiên
+  if (cached.fetchedAtMs <= 0) return false
+
+  // Ngày trong tuần đã qua 09:15 VN: nếu bản cache được tải trước 09:15 hôm nay và đang mang ngày cũ -> ép làm mới ngay
   if (
     vnNow.isWeekday &&
     vnNow.minutesOfDay >= 9 * 60 + 15 &&
     cached.data.tradingDateIso !== vnNow.iso
   ) {
-    return true
+    const fetchedVn = getVnTimeInfo(cached.fetchedAtMs)
+    if (fetchedVn.iso < vnNow.iso || fetchedVn.minutesOfDay < 9 * 60 + 15) {
+      return true
+    }
   }
+
   const ageMs = nowMs - cached.fetchedAtMs
   const isMarketWindow =
     vnNow.isWeekday && vnNow.minutesOfDay >= 8 * 60 + 55 && vnNow.minutesOfDay <= 15 * 60 + 30
@@ -112,10 +120,17 @@ function isHistoryHardExpired(
   vnNow: VnTimeInfo
 ): boolean {
   if (cached.expiresAt > nowMs) return false
+  if (cached.fetchedAtMs <= 0) return false
   if (nowMs - cached.fetchedAtMs >= HISTORY_HARD_STALE_MS) return true
   if (vnNow.isWeekday && vnNow.minutesOfDay >= 15 * 60 + 5) {
     const lastDate = cached.points[cached.points.length - 1]?.date
-    if (!lastDate || lastDate < vnNow.iso) return true
+    const fetchedVn = getVnTimeInfo(cached.fetchedAtMs)
+    if (
+      (!lastDate || lastDate < vnNow.iso) &&
+      (fetchedVn.iso < vnNow.iso || fetchedVn.minutesOfDay < 15 * 60 + 5)
+    ) {
+      return true
+    }
   }
   return false
 }
@@ -276,16 +291,18 @@ export async function fetchDailyCloseHistory(
   const bgKey = `${sym}:${calendarDays}`
   const cached = historyCache.get(sym)
   if (!forceRefresh && cached && cached.points.length > 0) {
-    if (cached.expiresAt <= now || isHistoryHardExpired(cached, now, vnNow)) {
-      if (!inFlightHistoryByKey.has(bgKey)) {
+    if (isHistoryHardExpired(cached, now, vnNow)) {
+      // Cache đã hard-expired (quá 4h hoặc sau 15:05 phiên mới chưa có nến hôm nay) -> await làm mới thực sự
+    } else {
+      if (cached.expiresAt <= now && !inFlightHistoryByKey.has(bgKey)) {
         void fetchDailyCloseHistory(sym, calendarDays, true).catch(() => {})
       }
+      return cached.points
     }
-    return cached.points
   }
 
-  // Fast-path 0ms cho VPS khi cold start RAM: trả ngay lịch sử từ data/price_history/{SYM}.json và làm mới nền từ Entrade
-  if (!forceRefresh) {
+  // Fast-path 0ms cho VPS khi cold start RAM (chỉ chạy khi chưa có cache RAM): trả ngay lịch sử từ data/price_history/{SYM}.json và làm mới nền từ Entrade
+  if (!forceRefresh && !cached) {
     const localPts = readLocalDailyHistory(sym, 65)
     if (localPts.length > 0) {
       historyCache.set(sym, {
@@ -497,8 +514,13 @@ export async function fetchAllResearchQuotes(
   for (const sym of unique) {
     const cached = quoteBatchCache.get(sym)
     if (!forceRefresh && cached) {
+      if (isQuoteHardExpired(cached, now, vnNow)) {
+        // Hard-expired -> ép đưa vào toFetch để await cập nhật giá mới nhất (fallback về cached.data nếu mạng lỗi)
+        toFetch.push(sym)
+        continue
+      }
       result.set(sym, cached.data)
-      if (cached.expiresAt <= now || isQuoteHardExpired(cached, now, vnNow)) {
+      if (cached.expiresAt <= now) {
         staleToRevalidate.push(sym)
       }
       continue
@@ -647,8 +669,12 @@ export async function fetchBatchDailyCloseHistories(
     if (!forceRefresh) {
       const cached = historyCache.get(sym)
       if (cached && cached.points.length > 0) {
+        if (isHistoryHardExpired(cached, now, vnNow)) {
+          toFetchNow.push(sym)
+          continue
+        }
         result.set(sym, appendLiveQuote(sym, cached.points))
-        if (cached.expiresAt <= now || isHistoryHardExpired(cached, now, vnNow)) {
+        if (cached.expiresAt <= now) {
           toRefreshBg.push(sym)
         }
         continue

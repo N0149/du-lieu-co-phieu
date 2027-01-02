@@ -140,6 +140,7 @@ interface StockDetailViewProps {
   availableBctcTickers?: string[]
   bctnData?: BctnReportData | null
   availableBctnTickers?: string[]
+  hasBctc2026?: boolean
   hasBctcQ4?: boolean
   hasBctcQ3?: boolean
   hasBctcBanNien?: boolean
@@ -488,6 +489,7 @@ export function StockDetailView({
   availableBctcTickers = [],
   bctnData = null,
   availableBctnTickers = [],
+  hasBctc2026 = false,
   hasBctcQ4 = false,
   hasBctcQ3 = false,
   hasBctcBanNien = false,
@@ -797,6 +799,8 @@ export function StockDetailView({
       const rawLower = tabParam.toLowerCase().trim()
       if (rawLower === 'bctc-ban-nien' || rawLower === 'ban-nien' || rawLower === 'bannien' || rawLower === 'bctc-6t') {
         setRequestedBctcPeriod('Ban_Nien_2026')
+      } else if (rawLower === 'bctc-2026' || rawLower === 'nam-2026' || rawLower === 'bctc-nam-2026') {
+        setRequestedBctcPeriod('BCTC_2026')
       } else if (rawLower === 'bctc-2025' || rawLower === 'nam-2025' || rawLower === 'bctc-nam-2025') {
         setRequestedBctcPeriod('BCTC_2025')
       } else if (rawLower === 'bctc-q4' || rawLower === 'bctc-quy-4' || rawLower === 'q4' || rawLower === 'quy-4') {
@@ -1380,7 +1384,7 @@ export function StockDetailView({
         shortLabel: 'BCTC Chi Tiết',
         icon: ScrollText,
         iconColor: 'text-emerald-400',
-        badge: (hasBctcQ4 || hasBctcQ3 || hasBctcBanNien || hasBctc2025 || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
+        badge: (hasBctc2026 || hasBctcQ4 || hasBctcQ3 || hasBctcBanNien || hasBctc2025 || bctcDataHopNhat?.hasReport || bctcDataCongTyMe?.hasReport || availableBctcTickers?.includes(ticker)) ? 'MỚI' : undefined,
       },
       {
         id: 'bctn' as StockDetailTab,
@@ -1393,7 +1397,7 @@ export function StockDetailView({
     )
 
     return list
-  }, [agmData, articlesData, loadedArticlesCount, loadedCompanyReportsCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctcQ4, hasBctcQ3, hasBctcBanNien, hasBctc2025, effectiveReports.length, ticker])
+  }, [agmData, articlesData, loadedArticlesCount, loadedCompanyReportsCount, bctcDataHopNhat, bctcDataCongTyMe, bctnData, dividendHistory, availableAgmTickers, availableBctcTickers, availableBctnTickers, hasBctc2026, hasBctcQ4, hasBctcQ3, hasBctcBanNien, hasBctc2025, effectiveReports.length, ticker])
 
   return (
     <div className="space-y-5 pb-12 w-full">
@@ -3241,7 +3245,7 @@ export function StockDetailView({
             companyName={company.name}
             availableTickers={availableBctcTickers}
             bctcDocuments={bctcDocuments}
-            targetPeriod={requestedBctcPeriod || (hasBctcQ4 ? 'Quy_4_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_3_2026'))))}
+            targetPeriod={requestedBctcPeriod || (hasBctc2026 ? 'BCTC_2026' : (hasBctcQ4 ? 'Quy_4_2026' : (hasBctcQ3 ? 'Quy_3_2026' : (hasBctcBanNien ? 'Ban_Nien_2026' : (hasBctc2025 ? 'BCTC_2025' : 'Quy_4_2026')))))}
             bctcDataHopNhat={bctcDataHopNhat}
             bctcDataCongTyMe={bctcDataCongTyMe}
           />

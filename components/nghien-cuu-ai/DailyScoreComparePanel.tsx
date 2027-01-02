@@ -6,6 +6,9 @@ import {
   RotateCcw,
   Sliders,
   BookOpen,
+  Search,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import type { NghienCuuAiReport } from '@/lib/nghien-cuu-ai-service'
 import {
@@ -46,6 +49,9 @@ export function DailyScoreComparePanel({
   const [customGScores, setCustomGScores] = useState<Record<string, number>>({})
   const [showGSimulator, setShowGSimulator] = useState(false)
   const [scoreLevel, setScoreLevel] = useState<'level2' | 'level1'>('level2')
+  const [chipSearch, setChipSearch] = useState('')
+  const [onlyV1Chips, setOnlyV1Chips] = useState(false)
+  const [expandAllChips, setExpandAllChips] = useState(false)
 
   // Danh sách các mã chính thức có điểm để chọn so sánh
   const primaryScored = useMemo(
@@ -55,6 +61,25 @@ export function DailyScoreComparePanel({
         .sort((a, b) => (b.currentScore ?? b.score ?? 0) - (a.currentScore ?? a.score ?? 0)),
     [reports]
   )
+
+  const filteredChipList = useMemo(() => {
+    let list = primaryScored
+    if (onlyV1Chips) {
+      list = list.filter((r) => {
+        const mv = r.modelVersion ?? r.currentBreakdown?.modelVersion ?? r.scoringParams?.modelVersion
+        return !mv || mv === 'v1'
+      })
+    }
+    const q = chipSearch.trim().toLowerCase()
+    if (q) {
+      list = list.filter(
+        (r) =>
+          (r.ticker && r.ticker.toLowerCase().includes(q)) ||
+          r.title.toLowerCase().includes(q)
+      )
+    }
+    return list
+  }, [primaryScored, onlyV1Chips, chipSearch])
 
   // Các mã đang được chọn (nếu rỗng thì mặc định Top 5 điểm cao nhất hôm nay)
   const activeReports = useMemo(() => {
@@ -183,14 +208,25 @@ export function DailyScoreComparePanel({
     }
   }, [activeComputed, rangeSessions, scoreLevel])
 
-  // Các preset so sánh nhanh
-  const applyPreset = (preset: 'top5' | 'defensive5' | 'gainers1m') => {
+  // Các preset so sánh nhanh (tập trung các tiêu chí V1 3 động cơ)
+  const applyPreset = (preset: 'top5' | 'v1top5' | 'defensive5' | 'ydiv5' | 'gainers1m') => {
     if (preset === 'top5') {
       onSetSlugs(primaryScored.slice(0, 5).map((r) => r.slug))
+    } else if (preset === 'v1top5') {
+      const v1Only = primaryScored.filter((r) => {
+        const mv = r.modelVersion ?? r.currentBreakdown?.modelVersion ?? r.scoringParams?.modelVersion
+        return !mv || mv === 'v1'
+      })
+      onSetSlugs(v1Only.slice(0, 5).map((r) => r.slug))
     } else if (preset === 'defensive5') {
       const sorted = [...primaryScored].sort(
         (a, b) =>
           (b.currentBreakdown?.defensiveScore ?? 0) - (a.currentBreakdown?.defensiveScore ?? 0)
+      )
+      onSetSlugs(sorted.slice(0, 5).map((r) => r.slug))
+    } else if (preset === 'ydiv5') {
+      const sorted = [...primaryScored].sort(
+        (a, b) => (b.currentBreakdown?.yDivPct ?? 0) - (a.currentBreakdown?.yDivPct ?? 0)
       )
       onSetSlugs(sorted.slice(0, 5).map((r) => r.slug))
     } else if (preset === 'gainers1m') {
@@ -234,74 +270,154 @@ export function DailyScoreComparePanel({
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
+              onClick={() => applyPreset('v1top5')}
+              className="rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 text-[11px] font-semibold text-sky-300 transition-colors cursor-pointer"
+            >
+              📘 Top 5 Chuẩn V1
+            </button>
+            <button
+              type="button"
               onClick={() => applyPreset('top5')}
               className="rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition-colors cursor-pointer"
             >
-              ⭐ Top 5 Điểm Hôm Nay
+              ⭐ Top 5 Tổng
             </button>
             <button
               type="button"
               onClick={() => applyPreset('defensive5')}
               className="rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-300 transition-colors cursor-pointer"
             >
-              🛡️ Top 5 Phòng Thủ (Cấp 1)
+              🛡️ Top 5 Phòng Thủ
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('ydiv5')}
+              className="rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 px-2.5 py-1.5 text-[11px] font-semibold text-teal-300 transition-colors cursor-pointer"
+            >
+              💵 Top 5 Cổ Tức Y_div
             </button>
             <button
               type="button"
               onClick={() => applyPreset('gainers1m')}
               className="rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 transition-colors cursor-pointer"
             >
-              📈 Tăng Điểm Mạnh Nhất 1 Tháng
+              📈 Tăng Mạnh 1T
             </button>
           </div>
         </div>
 
-        {/* Chip chọn mã */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/5">
-          <span className="text-[11px] text-[#64748B] mr-1">Chọn mã ({activeReports.length}/6):</span>
-          {primaryScored.map((r) => {
-            const activeIdx = activeReports.findIndex((a) => a.slug === r.slug)
-            const isSelected = activeIdx !== -1
-            const color = isSelected ? LINE_COLORS[activeIdx % LINE_COLORS.length] : undefined
-            return (
-              <button
-                key={r.slug}
-                type="button"
-                onClick={() => {
-                  if (selectedSlugs.length === 0) {
-                    // Khởi tạo từ danh sách đang hiển thị mặc định
-                    const currentDefaults = activeReports.map((a) => a.slug)
-                    if (currentDefaults.includes(r.slug)) {
-                      if (currentDefaults.length > 1) {
-                        onSetSlugs(currentDefaults.filter((s) => s !== r.slug))
+        {/* Thanh tìm mã nhanh + lọc V1 cho dải chip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-[#9EACB9] font-semibold">
+              Chọn mã ({activeReports.length}/6):
+            </span>
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-[#64748B]" />
+              <input
+                type="text"
+                value={chipSearch}
+                onChange={(e) => setChipSearch(e.target.value)}
+                placeholder="Tìm mã so sánh..."
+                className="w-40 rounded-lg border border-white/10 bg-[#121620] pl-8 pr-2.5 py-1 text-xs text-white placeholder-[#64748B] focus:border-emerald-500 focus:outline-hidden"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setOnlyV1Chips((v) => !v)}
+              className={cn(
+                'rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+                onlyV1Chips
+                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
+                  : 'bg-white/5 border-white/10 text-[#9EACB9] hover:text-white'
+              )}
+            >
+              Chỉ hiện V1
+            </button>
+          </div>
+
+          {!chipSearch.trim() && filteredChipList.length > 24 && (
+            <button
+              type="button"
+              onClick={() => setExpandAllChips((v) => !v)}
+              className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
+            >
+              {expandAllChips ? (
+                <>
+                  <ChevronUp className="size-3.5" />
+                  <span>Thu gọn danh sách</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="size-3.5" />
+                  <span>Xem đủ {filteredChipList.length} mã</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* Chip chọn mã (hiển thị gọn top 24 + các mã đang chọn, hoặc mở rộng/tìm kiếm toàn bộ) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(() => {
+            const visibleChips =
+              expandAllChips || chipSearch.trim()
+                ? filteredChipList
+                : Array.from(
+                    new Map(
+                      [...activeReports, ...filteredChipList.slice(0, 24)].map((r) => [r.slug, r])
+                    ).values()
+                  )
+            if (visibleChips.length === 0) {
+              return (
+                <span className="text-xs text-[#64748B]">
+                  Không tìm thấy mã phù hợp với &ldquo;{chipSearch}&rdquo;.
+                </span>
+              )
+            }
+            return visibleChips.map((r) => {
+              const activeIdx = activeReports.findIndex((a) => a.slug === r.slug)
+              const isSelected = activeIdx !== -1
+              const color = isSelected ? LINE_COLORS[activeIdx % LINE_COLORS.length] : undefined
+              return (
+                <button
+                  key={r.slug}
+                  type="button"
+                  onClick={() => {
+                    if (selectedSlugs.length === 0) {
+                      const currentDefaults = activeReports.map((a) => a.slug)
+                      if (currentDefaults.includes(r.slug)) {
+                        if (currentDefaults.length > 1) {
+                          onSetSlugs(currentDefaults.filter((s) => s !== r.slug))
+                        }
+                      } else {
+                        onSetSlugs([...currentDefaults.slice(0, 5), r.slug])
                       }
                     } else {
-                      onSetSlugs([...currentDefaults.slice(0, 5), r.slug])
+                      onToggleSlug(r.slug)
                     }
-                  } else {
-                    onToggleSlug(r.slug)
-                  }
-                }}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono font-bold transition-all cursor-pointer border',
-                  isSelected
-                    ? 'bg-white/10 text-white border-white/25 shadow-xs'
-                    : 'bg-white/[0.03] text-[#9EACB9] border-white/5 hover:bg-white/10 hover:text-white'
-                )}
-              >
-                {isSelected && (
-                  <span
-                    className="size-2 rounded-full shrink-0"
-                    style={{ backgroundColor: color }}
-                  />
-                )}
-                <span>{r.ticker}</span>
-                <span className="text-[10px] font-normal opacity-75">
-                  {(r.currentScore ?? r.score)?.toFixed(0)}
-                </span>
-              </button>
-            )
-          })}
+                  }}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono font-bold transition-all cursor-pointer border',
+                    isSelected
+                      ? 'bg-white/10 text-white border-white/25 shadow-xs'
+                      : 'bg-white/[0.03] text-[#9EACB9] border-white/5 hover:bg-white/10 hover:text-white'
+                  )}
+                >
+                  {isSelected && (
+                    <span
+                      className="size-2 rounded-full shrink-0"
+                      style={{ backgroundColor: color }}
+                    />
+                  )}
+                  <span>{r.ticker}</span>
+                  <span className="text-[10px] font-normal opacity-75">
+                    {(r.currentScore ?? r.score)?.toFixed(0)}
+                  </span>
+                </button>
+              )
+            })
+          })()}
         </div>
       </div>
 

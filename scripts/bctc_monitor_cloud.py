@@ -110,7 +110,7 @@ def is_valid_recent_bctc_date(date_pub):
     """
     Kiểm tra ngày công bố cho mùa BCTC Quý 4/2026 & Cả năm 2026:
     - Chấp nhận từ 20/12/2026 trở đi tới 30/04/2027 (bao gồm BCTC Q4/2026 & BCTC kiểm toán năm 2026)
-    - Loại bỏ triệt để các năm cũ (2015 - 2025) và các tháng 1-11/2026.
+    - Loại bỏ triệt để các năm cũ (2015 - 2025) và các tháng 1-11/2026 (bao gồm đường dẫn /2026/01/ .. /2026/11/, 20260828, 22-01-2026...).
     """
     if not date_pub:
         return True
@@ -121,41 +121,55 @@ def is_valid_recent_bctc_date(date_pub):
         return False
 
     # 2. Reject 2-digit past years in dates: e.g. 26/10/22 or 26-10-22
-    if re.search(r'(?<!\d)\d{1,2}[/-]\d{1,2}[/-](?:1[5-9]|2[0-5])(?!\d)', dp):
+    if re.search(r'(?<!\d)\d{1,2}\s*[/-]\s*\d{1,2}\s*[/-]\s*(?:1[5-9]|2[0-5])(?!\d)', dp):
         return False
 
-    def _is_in_q4_2026_window(yr, mo, da):
+    def _is_in_q4_2026_window(yr, mo, da=15):
         if yr == 2026:
             return mo == 12 and da >= 20
         if yr == 2027:
             return 1 <= mo <= 4
         return False
 
-    # 3. YYYYMMDD format (e.g. 20261228, 20270120)
+    # 3. YYYYMMDD format (e.g. 20261228, 20270120, 20260828, 20261029)
     m_ymd = re.search(r'(?<!\d)(20\d\d)(0[1-9]|1[0-2])([0-3]\d)(?!\d)', dp)
     if m_ymd:
         return _is_in_q4_2026_window(int(m_ymd.group(1)), int(m_ymd.group(2)), int(m_ymd.group(3)))
 
-    # 4. dd/mm/yyyy or dd/mm/yy
-    m = re.search(r'(?<!\d)(\d{1,2})/(\d{1,2})/(2026|2027|26|27)(?!\d)', dp)
+    # 4. dd/mm/yyyy or dd-mm-yyyy or dd.mm.yyyy (hỗ trợ cả khoảng trắng như "29 - 01 - 2026")
+    m = re.search(r'(?<!\d)(\d{1,2})\s*[/\-\.]\s*(\d{1,2})\s*[/\-\.]\s*(2026|2027|26|27)(?!\d)', dp)
     if m:
         yr = int(m.group(3))
         if yr < 100:
             yr += 2000
         return _is_in_q4_2026_window(yr, int(m.group(2)), int(m.group(1)))
 
-    # 5. yyyy-mm-dd
-    m2 = re.search(r'(?<!\d)(2026|2027)-(\d{1,2})-(\d{1,2})(?!\d)', dp)
+    # 5. yyyy-mm-dd or yyyy/mm/dd
+    m2 = re.search(r'(?<!\d)(2026|2027)[/\-](\d{1,2})[/\-](\d{1,2})(?!\d)', dp)
     if m2:
         return _is_in_q4_2026_window(int(m2.group(1)), int(m2.group(2)), int(m2.group(3)))
 
-    # 6. dd-mm-yyyy
-    m3 = re.search(r'(?<!\d)(\d{1,2})-(\d{1,2})-(2026|2027|26|27)(?!\d)', dp)
-    if m3:
-        yr = int(m3.group(3))
-        if yr < 100:
-            yr += 2000
-        return _is_in_q4_2026_window(yr, int(m3.group(2)), int(m3.group(1)))
+    # 6. Upload path /YYYY/MM/ or /YYYYMM/ or /MM_YYYY/ (rất phổ biến trên WordPress/Web DN)
+    m_ym = re.search(r'(?<!\d)(20\d\d)[/_-](0[1-9]|1[0-2])(?!/\d|\d)', dp)
+    if m_ym:
+        return _is_in_q4_2026_window(int(m_ym.group(1)), int(m_ym.group(2)), 28)
+
+    m_ym_compact = re.search(r'(?<!\d)(2026)(0[1-9]|1[0-2])(?!\d)', dp)
+    if m_ym_compact:
+        return _is_in_q4_2026_window(int(m_ym_compact.group(1)), int(m_ym_compact.group(2)), 28)
+
+    m_my = re.search(r'(?<!\d)(0[1-9]|1[0-2])[/_-](2026|2027)(?!\d)', dp)
+    if m_my:
+        return _is_in_q4_2026_window(int(m_my.group(2)), int(m_my.group(1)), 28)
+
+    # 7. English month format like "31st Jul 2026"
+    eng_months = {
+        'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+        'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12
+    }
+    m_eng = re.search(r'(?<!\d)(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(20\d\d)', dp.lower())
+    if m_eng:
+        return _is_in_q4_2026_window(int(m_eng.group(3)), eng_months[m_eng.group(2)], int(m_eng.group(1)))
 
     if any(tok in dp for tok in ['12/2026', '12/26', '01/2027', '1/2027', '01/27', '02/2027', '03/2027', '04/2027']):
         return True
@@ -166,70 +180,144 @@ def is_valid_recent_bctc_date(date_pub):
 
     return True
 
+
+def has_old_date_in_text_or_url(text, doc_url=""):
+    """
+    Kiểm tra sâu toàn bộ text + URL xem có chứa ngày/tháng cũ trước 20/12/2026 không
+    (ví dụ: /wp-content/uploads/2026/08/, 20260122, 22-01-2026, 28/1 2026, 31st Jul 2026, /2025/).
+    """
+    combined = f"{text or ''} {urllib.parse.unquote(doc_url or '')}"
+    clean = strip_accents(combined.lower())
+
+    # 1. Đường dẫn upload theo tháng cũ của năm 2026 (01..11) hoặc các năm cũ (2015..2025)
+    if re.search(r'/(?:201[5-9]|202[0-5])(?:/|$)', clean):
+        return True
+    if re.search(r'/2026/(?:0?[1-9]|1[01])(?:/|$)', clean):
+        return True
+    if re.search(r'/2026(?:0[1-9]|1[01])(?:/|$)', clean):
+        return True
+    if re.search(r'/(?:0[1-9]|1[01])[_-]2026(?:/|$)', clean):
+        return True
+
+    # 2. YYYYMMDD cũ (20150101 .. 20261219)
+    for m in re.finditer(r'(?<!\d)(20\d\d)(0[1-9]|1[0-2])([0-3]\d)(?!\d)', clean):
+        yr, mo, da = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if yr < 2026 or (yr == 2026 and (mo < 12 or (mo == 12 and da < 20))):
+            return True
+
+    # 3. dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy, "28/1 2026", "29 - 01 - 2026"
+    for m in re.finditer(r'(?<!\d)(\d{1,2})\s*[/\-\.]\s*(\d{1,2})\s*(?:[/\-\.]|\s+)\s*(20\d\d)(?!\d)', clean):
+        da, mo, yr = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= da <= 31:
+            if yr < 2026 or (yr == 2026 and (mo < 12 or (mo == 12 and da < 20))):
+                return True
+
+    # 4. yyyy-mm-dd
+    for m in re.finditer(r'(?<!\d)(20\d\d)[/\-](\d{1,2})[/\-](\d{1,2})(?!\d)', clean):
+        yr, mo, da = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= da <= 31:
+            if yr < 2026 or (yr == 2026 and (mo < 12 or (mo == 12 and da < 20))):
+                return True
+
+    # 5. Ngày tiếng Anh "31st Jul 2026"
+    eng_months = {
+        'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+        'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12
+    }
+    for m in re.finditer(r'(?<!\d)(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(20\d\d)', clean):
+        da, mo, yr = int(m.group(1)), eng_months[m.group(2)], int(m.group(3))
+        if yr < 2026 or (yr == 2026 and (mo < 12 or (mo == 12 and da < 20))):
+            return True
+
+    # 6. YYMMDD dạng 260828 trong URL (6 chữ số bắt đầu bằng 2601..2611)
+    if re.search(r'[/_\-]26(?:0[1-9]|1[01])[0-3]\d(?:[/_\-.]|$)', clean):
+        return True
+
+    return False
+
+
 def is_q3_2026(text, ticker="", doc_url="", date_pub=""):
     """
-    Nhận diện tài liệu BCTC Quý 4/2026 & Cả năm 2026 (và Quý 1/2027 cho các mã niên độ lệch như CAP, IDV).
+    Nhận diện CHÍNH XÁC tài liệu BCTC Quý 4/2026 & BCTC Kiểm toán cả năm 2026
+    (và Quý 1/2027 cho các mã niên độ lệch như CAP, IDV).
+    Loại bỏ triệt để: Q4/2025, Q1-Q3/2026, Giữa niên độ / Bán niên / 06 tháng / Soát xét 2026,
+    tiêu đề thư mục chung chung ("Báo cáo tài chính năm 2026") và URL có ngày cũ.
     Giữ nguyên tên hàm cũ để tương thích ngược toàn bộ call-site.
     """
     if not text:
         return False, ""
-    raw = (text + " " + (doc_url or "")).lower()
+
+    # 0. Chặn URL rác (javascript:, terms-of-use, không phải tài liệu)
+    url_low = (doc_url or "").strip().lower()
+    if url_low.startswith("javascript:") or url_low == "#" or "terms-of-use" in url_low:
+        return False, ""
+
+    # 1. Chặn tuyệt đối nếu ngày công bố hoặc URL/text chứa ngày cũ trước 20/12/2026
+    if date_pub and not is_valid_recent_bctc_date(date_pub):
+        return False, ""
+    if has_old_date_in_text_or_url(text, doc_url):
+        return False, ""
+
+    raw = (text + " " + urllib.parse.unquote(doc_url or "")).lower()
     clean = strip_accents(raw)
 
+    # 2. Danh sách từ khóa loại trừ (Quản trị, Kiểm toán chọn đơn vị, Giữa niên độ / Soát xét / Bán niên)
     excluded = [
         'ke hoach', 'co dong lon', 'danh sach co dong', 'thu moi hop', 'bien ban kiem phieu',
         'lay y kien', 'bao cao quan tri', 'tinh hinh quan tri', 'quan tri cong ty',
         'don vi kiem toan', 'cong ty kiem toan', 'doanh nghiep kiem toan', 'hop dong kiem toan',
         'kiem toan noi bo', 'uy ban kiem toan', 'ban kiem toan', 'kiem toan nha nuoc',
-        'gia han nop', 'gia han thoi gian nop', 'dang ky mo hinh'
+        'gia han nop', 'gia han thoi gian nop', 'dang ky mo hinh',
+        'giua nien do', 'ban nien', 'soat xet', 'nua dau nam', 'half year', 'semi-annual',
+        'interim', '30 thang 6', '30 thang 06', '30/06', '30/6', '30 thang 9', '30 thang 09', '30/09', '30/9',
+        '2025-2026', '2025 - 2026', '2024-2025', 'terms-of-use', 'bantinbh'
     ]
     if any(k in clean for k in excluded):
         return False, ""
 
-    has_2026 = (
-        bool(re.search(r'(?<!\d)(?:2026|\x2726)(?!\d)', clean))
-        or ('2025-2026' in clean)
-        or ('/2026/' in clean)
-        or ('_2026' in clean)
-    )
-    has_2027 = (
-        bool(re.search(r'(?<!\d)(?:2027|\x2727)(?!\d)', clean))
-        or ('2026-2027' in clean)
-        or ('/2027/' in clean)
-        or ('_2027' in clean)
-    )
-    has_recent_pub = any(tok in str(date_pub) for tok in ['12/2026', '01/2027', '02/2027', '03/2027', '04/2027', '2027-01', '2027-02', '2027-03', '2027-04'])
-
-    has_old = bool(re.search(r'(?:quy\s*[1-4]|q[1-4]|quarter\s*[1-4]|nam)[_\s\-/]*(?:201[5-9]|202[0-5])(?!\d)', clean))
-    if has_old and not has_2026 and not has_2027:
+    # 3. CHẶN TUYỆT ĐỐI BCTC các năm cũ (ví dụ: Q4/2025, Q4.25, Quý IV năm 2025, Q4 2024, năm 2025...)
+    # Ngay cả khi link upload vào tháng 01/2026 hay văn bản công bố có số hiệu /2026/!
+    if re.search(r'(?:quy\s*(?:0?[1-4]|i{1,3}|iv)|q0?[1-4]|quarter\s*[1-4]|nam|ca nam|nien do)\s*[_\s\-/\.]*(?:201[5-9]|202[0-5]|25|24|23)(?!\d)', clean):
         return False, ""
 
-    has_bctc = any(k in clean for k in ['tai chinh', 'bctc', 'financial', 'fs', 'giai trinh', 'kqkd', 'ket qua kinh doanh'])
+    has_bctc = any(k in clean for k in ['tai chinh', 'bctc', 'financial', 'giai trinh', 'kqkd', 'ket qua kinh doanh'])
     if not has_bctc:
         return False, ""
 
     is_special_fiscal = (str(ticker).upper() in ['CAP', 'IDV'])
     if is_special_fiscal:
         # Với CAP, IDV (niên độ kết thúc 30/09): tháng 1/2027 là Quý 1 niên độ 2026-2027
-        has_q1 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*1|q1|quy\s*i|quarter\s*1|q\.1|q_1)(?![a-zA-Z0-9])', clean))
-        if has_q1 and (has_2027 or '2026-2027' in clean or has_recent_pub):
-            return True, text
-        return False, ""
+        has_q1_2027 = bool(
+            re.search(r'(?:quy\s*0?1|q0?1|quy\s*i\b|quarter\s*1)[^,\n\r]{0,25}(?:2027|2026\s*-\s*2027)', clean)
+            or re.search(r'(?:2027|2026\s*-\s*2027)[^,\n\r]{0,25}(?:quy\s*0?1|q0?1|quy\s*i\b|quarter\s*1)', clean)
+        )
+        return (True, text) if has_q1_2027 else (False, "")
 
-    # Loại trừ rõ Q1, Q2, Q3, bán niên, 6 tháng, 9 tháng
-    has_other_q = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*[123]|q[123]|quy\s*(?:i|ii|iii)|quarter\s*[123]|ban nien|6 thang|9 thang)(?![a-zA-Z0-9])', clean))
-    has_q4 = bool(re.search(r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*4|q4|quy\s*iv|quarter\s*4|q\.4|q_4)(?![a-zA-Z0-9])', clean))
-    has_annual = bool(re.search(r'(?:bctc|tai chinh|financial|kqkd|ket qua kinh doanh|kiem toan)[^,\n\r]{0,30}(?:nam|ca nam|nien do)\s*2026', clean)) or (
-        any(k in clean for k in ['bctc nam 2026', 'tai chinh nam 2026', 'kiem toan nam 2026', 'ca nam 2026'])
+    # 4. Chặn rõ Q1, Q2, Q3, 06 tháng, 09 tháng (hỗ trợ cả Q03, Quý 03, 06 tháng)
+    has_other_q = bool(
+        re.search(
+            r'(?:(?<![a-zA-Z0-9])|^)(?:quy\s*0?[123]|q0?[123]|quy\s*(?:i|ii|iii)|quarter\s*0?[123]|0?6\s*thang|0?9\s*thang)(?![a-zA-Z0-9])',
+            clean,
+        )
     )
-
-    if has_other_q and not has_q4:
+    if has_other_q:
         return False, ""
 
-    if has_q4 and (has_2026 or has_recent_pub):
+    # 5. Yêu cầu PHẢI ghi rõ Q4/2026 (Q4 đi liền với năm 2026) HOẶC BCTC kiểm toán / cả năm 2026
+    # KHÔNG nhận tiêu đề thư mục chung chung như "Báo cáo tài chính năm 2026"
+    has_q4_2026 = bool(
+        re.search(r'(?:quy\s*0?4|q0?4|quy\s*iv|quarter\s*4)\s*(?:nam\s*)?[/\-_\.\s]*(?:2026|\'26)(?!\d)', clean)
+        or re.search(r'(?:2026)\s*[/\-_\.\s]*(?:quy\s*0?4|q0?4|quy\s*iv|quarter\s*4)(?![a-zA-Z0-9])', clean)
+    )
+    if has_q4_2026:
         return True, text
 
-    if has_annual and has_2026:
+    has_audited_fy_2026 = bool(
+        re.search(r'(?:bctc|tai chinh|financial)\s*(?:hop nhat\s*|rieng\s*)?(?:da\s*)?(?:kiem toan|ca nam|audited)\s*(?:nam\s*)?2026(?!\d)', clean)
+        or re.search(r'(?:bctc|tai chinh)\s*ca nam\s*2026(?!\d)', clean)
+        or re.search(r'(?:thong qua|cong bo)\s*ket qua kinh doanh\s*(?:ca\s*)?nam\s*2026(?!\d)', clean)
+    )
+    if has_audited_fy_2026:
         return True, text
 
     return False, ""
@@ -533,9 +621,11 @@ def check_company_website(ticker, uri, max_depth=1):
 
         found_candidates = []
         for a in soup.find_all('a', href=True):
-            h = a['href']
+            h = (a['href'] or '').strip()
+            if not h or h.lower().startswith('javascript:') or h == '#':
+                continue
             t = a.get_text(strip=True)
-            h_full = urllib.parse.urljoin(clean_uri, h)
+            h_full = urllib.parse.urljoin(clean_uri, h).strip()
             p_text = a.parent.get_text(separator=' ', strip=True) if a.parent else ''
             if len(p_text) > 300:
                 p_text = ''
@@ -544,12 +634,16 @@ def check_company_website(ticker, uri, max_depth=1):
             unquote_h = urllib.parse.unquote(h)
             combo = (p_text + " " + t + " " + unquote_h).strip()
             
-            m_date = re.search(r'(?<!\d)(\d{1,2}/\d{1,2}/\d{2,4})(?!\d)', combo) or re.search(r'(?<!\d)(20\d\d-\d{1,2}-\d{1,2})(?!\d)', combo) or re.search(r'(?<!\d)(20\d{6})(?!\d)', combo)
+            m_date = (
+                re.search(r'(?<!\d)(\d{1,2}\s*[/\-\.]\s*\d{1,2}\s*[/\-\.]\s*\d{2,4})(?!\d)', combo)
+                or re.search(r'(?<!\d)(20\d\d[/\-]\d{1,2}[/\-]\d{1,2})(?!\d)', combo)
+                or re.search(r'(?<!\d)(20\d{6})(?!\d)', combo)
+            )
             date_str = m_date.group(1) if m_date else ''
             if date_str and not is_valid_recent_bctc_date(date_str):
                 continue
             
-            matched, snippet = is_q3_2026(combo, ticker=ticker, doc_url=h, date_pub=date_str)
+            matched, snippet = is_q3_2026(combo, ticker=ticker, doc_url=h_full, date_pub=date_str)
             if matched:
                 is_file = any(h.lower().endswith(ext) for ext in ['.pdf', '.zip', '.rar', '.xlsx', '.docx'])
                 is_hop_nhat = any(k in combo.lower() for k in ['hợp nhất', 'hop nhat'])
@@ -585,14 +679,21 @@ def check_company_website(ticker, uri, max_depth=1):
         for tag in soup.find_all(['tr', 'li', 'p']):
             block_text = tag.get_text(separator=' ', strip=True)
             if len(block_text) < 250:
-                m_date = re.search(r'(?<!\d)(\d{1,2}/\d{1,2}/\d{2,4})(?!\d)', block_text) or re.search(r'(?<!\d)(20\d\d-\d{1,2}-\d{1,2})(?!\d)', block_text)
+                a_tag = tag.find('a', href=True)
+                raw_href = (a_tag['href'] or '').strip() if a_tag else ''
+                if raw_href.lower().startswith('javascript:') or raw_href == '#':
+                    raw_href = ''
+                doc_url = urllib.parse.urljoin(clean_uri, raw_href).strip() if raw_href else clean_uri
+                m_date = (
+                    re.search(r'(?<!\d)(\d{1,2}\s*[/\-\.]\s*\d{1,2}\s*[/\-\.]\s*\d{2,4})(?!\d)', block_text)
+                    or re.search(r'(?<!\d)(20\d\d[/\-]\d{1,2}[/\-]\d{1,2})(?!\d)', block_text)
+                    or re.search(r'(?<!\d)(20\d{6})(?!\d)', block_text)
+                )
                 date_str = m_date.group(1) if m_date else ''
                 if date_str and not is_valid_recent_bctc_date(date_str):
                     continue
-                matched, snippet = is_q3_2026(block_text, ticker=ticker, date_pub=date_str)
+                matched, snippet = is_q3_2026(block_text, ticker=ticker, doc_url=doc_url, date_pub=date_str)
                 if matched:
-                    a_tag = tag.find('a', href=True)
-                    doc_url = urllib.parse.urljoin(clean_uri, a_tag['href']) if a_tag else clean_uri
                     if doc_url in ignored or block_text in ignored or f"{ticker}:{doc_url}" in ignored:
                         continue
                     final_title = snippet or (f"Báo cáo tài chính {TARGET_QUARTER_LABEL} ({ticker})" if ticker not in ['CAP', 'IDV'] else f"Báo cáo tài chính Quý 1/2027 ({ticker})")

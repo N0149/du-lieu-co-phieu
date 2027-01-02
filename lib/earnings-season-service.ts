@@ -554,6 +554,85 @@ function normalizeAlertDate(raw?: string): string | null {
   return null
 }
 
+/**
+ * Hậu kiểm nghiêm ngặt các bản ghi từ bctc_q*_live_alerts.json để tuyệt đối không hiển thị
+ * báo cáo cũ (Q4/2025, Giữa niên độ / 06 tháng / Soát xét 2026, link rác javascript:, URL upload tháng cũ...)
+ * thành BCTC mới của kỳ mục tiêu.
+ */
+function isValidAlertForQuarter(alert: BctcAlertItem, year: number, quarter: number): boolean {
+  const title = normalizeVi(alert?.title || '')
+  const rawUrl = String(alert?.doc_url || '').trim()
+  const urlLow = rawUrl.toLowerCase()
+
+  if (!title || !alert?.ticker) return false
+  if (rawUrl && (!/^https?:\/\//i.test(rawUrl) || urlLow.includes('terms-of-use'))) {
+    return false
+  }
+
+  let decodedUrl = urlLow
+  try {
+    decodedUrl = decodeURIComponent(urlLow)
+  } catch {}
+  const combined = `${title} ${decodedUrl}`
+
+  if (quarter === 4) {
+    // 1. Chặn BCTC giữa niên độ / bán niên / soát xét / Q1-Q3 / niên độ cũ 2025-2026
+    if (
+      /giữa niên độ|giua nien do|bán niên|ban nien|soát xét|soat xet|0?6\s*tháng|0?6\s*thang|0?9\s*tháng|0?9\s*thang|30\s*tháng\s*0?[69]|30\/0?[69]|quý\s*0?[123]\b|quy\s*0?[123]\b|\bq0?[123]\b|quý\s*(i|ii|iii)\b|quy\s*(i|ii|iii)\b|2025\s*-\s*2026|2024\s*-\s*2025/i.test(
+        combined
+      )
+    ) {
+      return false
+    }
+
+    // 2. Chặn Q4 năm trước (VD: Q4/2025, Quý IV năm 2025, Q4.25, Q4_2025)
+    const prevYear = year - 1
+    const prevYear2 = String(prevYear).slice(2)
+    const oldQ4Regex = new RegExp(
+      `(?:quý|quy|q|quarter)\\s*0?(?:4|iv)[\\s\\-_/\\.]*(?:năm\\s*|nam\\s*)?(?:${prevYear}|${year - 2}|${prevYear2})(?!\\d)`,
+      'i'
+    )
+    if (oldQ4Regex.test(combined)) return false
+
+    // 3. Chặn URL upload vào các tháng 01..11 của năm báo cáo (VD /2026/01/ .. /2026/11/, /202608/, /01_2026/, /2025/)
+    const oldUrlPathRegex = new RegExp(
+      `/(?:${prevYear}|${year - 2}|${year - 3})/|/${year}/(?:0?[1-9]|1[01])(?:/|$)|/${year}(?:0[1-9]|1[01])(?:/|$)|/(?:0[1-9]|1[01])[_-]${year}(?:/|$)|(?<!\\d)${year}(?:0[1-9]|1[01])[0-3]\\d(?!\\d)`,
+      'i'
+    )
+    if (oldUrlPathRegex.test(decodedUrl)) return false
+
+    // 4. Chặn ngày cũ xuất hiện trong tiêu đề (VD: 22-01-2026, 29 - 01 - 2026, 28/1 2026, 31st Jul 2026)
+    const titleDateMatches = combined.matchAll(
+      /(?<!\d)(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*(?:[/\-.]|\s+)\s*(20\d\d)(?!\d)/g
+    )
+    for (const m of titleDateMatches) {
+      const da = Number(m[1])
+      const mo = Number(m[2])
+      const yr = Number(m[3])
+      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+        if (yr < year || (yr === year && (mo < 12 || (mo === 12 && da < 20)))) {
+          return false
+        }
+      }
+    }
+
+    // 5. Yêu cầu tiêu đề/URL phải thực sự chỉ rõ Q4/<year> hoặc Kiểm toán / Cả năm <year>
+    const explicitQ4Year = new RegExp(
+      `(?:quý|quy|q|quarter)\\s*0?(?:4|iv)\\s*(?:năm\\s*|nam\\s*)?[/\\-_\\.\\s]*${year}(?!\\d)|${year}[/\\-_\\.\\s]*(?:quý|quy|q|quarter)\\s*0?(?:4|iv)(?![a-z0-9])`,
+      'i'
+    )
+    const explicitAuditedFy = new RegExp(
+      `(?:bctc|báo cáo tài chính|bao cao tai chinh|financial)[^,\\n]{0,30}(?:kiểm toán|kiem toan|cả năm|ca nam|audited)[^,\\n]{0,15}${year}(?!\\d)|(?:thông qua|công bố)[^,\\n]{0,20}kết quả kinh doanh[^,\\n]{0,15}năm\\s*${year}(?!\\d)`,
+      'i'
+    )
+    if (!explicitQ4Year.test(combined) && !explicitAuditedFy.test(combined)) {
+      return false
+    }
+  }
+
+  return true
+}
+
 function getPeriodOption(periodId?: string | null): EarningsPeriodOption {
   if (periodId) {
     const found = AVAILABLE_EARNINGS_PERIODS.find((p) => p.id.toUpperCase() === periodId.toUpperCase())
@@ -586,9 +665,15 @@ function buildEarningsSeasonSync(
     period.quarter
   )
 
-  // Map alerts theo mã cổ phiếu
+  // Map alerts theo mã cổ phiếu (đã hậu kiểm chống báo cáo cũ / giữa niên độ / link rác)
+  const validAlerts = alerts.filter((a) => isValidAlertForQuarter(a, period.year, period.quarter))
+  const validQ4Alerts =
+    period.id === '2026-Q4'
+      ? validAlerts
+      : q4Alerts.filter((a) => isValidAlertForQuarter(a, 2026, 4))
+
   const alertMap = new Map<string, BctcAlertItem>()
-  for (const a of alerts) {
+  for (const a of validAlerts) {
     const sym = String(a?.ticker || '').toUpperCase().trim()
     if (!sym) continue
     if (!alertMap.has(sym)) {
@@ -1185,14 +1270,14 @@ function buildEarningsSeasonSync(
   for (const sym of q4Discs.map.keys()) {
     if (!q4ReportedTickers.has(sym)) q4RadarOnlySet.add(sym)
   }
-  for (const a of q4Alerts) {
+  for (const a of validQ4Alerts) {
     const sym = String(a?.ticker || '').toUpperCase().trim()
     if (sym && !q4ReportedTickers.has(sym)) q4RadarOnlySet.add(sym)
   }
 
   const q4RecentMerged: EarningsSeasonPayload['q4RadarStatus']['recentDisclosures'] = []
   const seenQ4Feed = new Set<string>()
-  for (const a of q4Alerts) {
+  for (const a of validQ4Alerts) {
     const sym = String(a.ticker || '').toUpperCase().trim()
     if (!sym || seenQ4Feed.has(sym)) continue
     seenQ4Feed.add(sym)

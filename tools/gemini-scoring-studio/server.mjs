@@ -27,6 +27,7 @@ import {
   stripScoringParamsBlock,
   computeThreeEngineScore,
   getScoreClassification,
+  detectReportPeriod,
   slugifyVietnamese,
 } from './scoring_parser.mjs'
 
@@ -46,6 +47,10 @@ const PATHS = {
   livePricesJson: path.join(ROOT_DIR, 'data', 'nghien_cuu_ai_live_prices.json'),
   scoringParamsJson: path.join(ROOT_DIR, 'data', 'nghien_cuu_ai_scoring_params.json'),
   updatesJson: path.join(ROOT_DIR, 'data', 'nghien_cuu_ai_updates.json'),
+  q4AlertsJson: path.join(ROOT_DIR, 'data', 'bctc_q4_live_alerts.json'),
+  budgetLedgerJson: path.join(ROOT_DIR, 'data', 'gemini_paid_budget_ledger.json'),
+  paidPipelinePy: path.join(ROOT_DIR, 'scripts', 'bctc_paid_pipeline.py'),
+  diffSheetsDir: path.join(__dirname, 'bundles', 'diff_sheets'),
   syncR2Script: path.join(ROOT_DIR, 'scripts', 'sync-to-r2.mjs'),
   eventsDir: path.join(__dirname, 'bundles', 'events'),
   pdfBaseDir: 'D:\\hoc\\lap trinh\\tai-lieu-BCTC',
@@ -83,6 +88,10 @@ const PDF_PROMPT_PRESETS = {
 }
 
 const SOURCE_BUCKETS = [
+  { key: 'bctc_2026', label: 'BCTC Kiểm toán 2026', dir: path.join(ROOT_DIR, 'content', 'bctc', 'BCTC_2026'), defaultInclude: true },
+  { key: 'q4_2026', label: 'BCTC Quý 4/2026', dir: path.join(ROOT_DIR, 'content', 'bctc', 'Quy_4_2026'), defaultInclude: true },
+  { key: 'agm_2027', label: 'Tài liệu ĐHĐCĐ (AGM) 2027', dir: path.join(ROOT_DIR, 'content', 'agm', '2027'), defaultInclude: true },
+  { key: 'bctn_2027', label: 'Báo cáo Thường niên 2027', dir: path.join(ROOT_DIR, 'content', 'bctn', '2027'), defaultInclude: true },
   { key: 'q3_2026', label: 'BCTC Quý 3/2026', dir: path.join(ROOT_DIR, 'content', 'bctc', 'Quy_3_2026'), defaultInclude: true },
   { key: 'bn_2026', label: 'BCTC Bán niên 2026', dir: path.join(ROOT_DIR, 'content', 'bctc', 'Ban_Nien_2026'), defaultInclude: true },
   { key: 'bctn_2026', label: 'Báo cáo Thường niên 2026', dir: path.join(ROOT_DIR, 'content', 'bctn', '2026'), defaultInclude: true },
@@ -91,12 +100,17 @@ const SOURCE_BUCKETS = [
   { key: 'bctc_2025', label: 'BCTC Kiểm toán 2025', dir: path.join(ROOT_DIR, 'content', 'bctc', 'BCTC_2025'), defaultInclude: false },
 ]
 
-const JSON_INSTRUCTION_SUFFIX =
-  '\n\n(Lưu ý định dạng: Cuối báo cáo hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v1","ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"} — tất cả giá/cổ tức/EPS/SOTP quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).'
+function buildJsonInstructionSuffix(reportPeriod = 'Q4/2026') {
+  return `\n\n(Lưu ý định dạng: Cuối báo cáo hãy thêm 1 khối code \`\`\`scoring-params chứa 1 dòng JSON gồm đúng các trường: {"modelVersion":"v1","ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"${reportPeriod}"} — tất cả giá/cổ tức/EPS/SOTP quy đổi sang nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).`
+}
+
+const JSON_INSTRUCTION_SUFFIX = buildJsonInstructionSuffix('Q4/2026')
 
 fs.mkdirSync(PATHS.bundlesDir, { recursive: true })
+fs.mkdirSync(PATHS.diffSheetsDir, { recursive: true })
 fs.mkdirSync(PATHS.eventsDir, { recursive: true })
 fs.mkdirSync(PATHS.mdOutDir, { recursive: true })
+fs.mkdirSync(path.join(ROOT_DIR, 'content', 'bctc', 'Quy_4_2026'), { recursive: true })
 
 // Active Event Update Job (dùng để Chrome Extension nạp trực tiếp vào Gemini kèm Ảnh/PDF gốc!)
 let activeEventJob = null
@@ -192,6 +206,7 @@ function scanAvailableTickers() {
         score: p?.baseScore ?? r.score ?? null,
         date: r.date || '',
         hasParams: Boolean(p),
+        reportPeriod: p?.reportPeriod || null,
         modelVersion:
           p?.modelVersion ||
           (/\bv3(\.0)?\b/i.test(r.title || '')
@@ -203,6 +218,22 @@ function scanAvailableTickers() {
                 : 'v1'),
         qgGrade: p?.qgGrade || null,
       })
+    }
+  }
+
+  // Đọc cảnh báo BCTC Q4/2026 mới phát hiện (nếu có) để hiển thị nhận diện sớm
+  const q4AlertSet = new Set()
+  const rawQ4Alerts = loadJsonSafe(PATHS.q4AlertsJson, [])
+  if (Array.isArray(rawQ4Alerts)) {
+    for (const al of rawQ4Alerts) {
+      const sym = String(al?.ticker || '').toUpperCase().trim()
+      const title = String(al?.title || '').toLowerCase()
+      if (!sym) continue
+      // Lọc sơ các bản giữa niên độ/bán niên cũ bị lọt vào file alerts
+      if (/giữa niên độ|bán niên|6 tháng|quý 3|q3\/2026/.test(title) && !/quý 4|q4|cả năm 2026|năm 2026/.test(title)) {
+        continue
+      }
+      q4AlertSet.add(sym)
     }
   }
 
@@ -232,10 +263,13 @@ function scanAvailableTickers() {
         byTicker.set(ticker, {
           ticker,
           files: [],
+          hasBctc2026: false,
+          hasQ4: false,
           hasQ3: false,
           hasBN: false,
           hasBCTN: false,
           hasAGM: false,
+          hasAGM2027: false,
           totalBytes: 0,
         })
       }
@@ -249,10 +283,13 @@ function scanAvailableTickers() {
         sizeBytes,
         defaultInclude: bucket.defaultInclude,
       })
+      if (bucket.key === 'bctc_2026') entry.hasBctc2026 = true
+      if (bucket.key === 'q4_2026') entry.hasQ4 = true
       if (bucket.key === 'q3_2026') entry.hasQ3 = true
       if (bucket.key === 'bn_2026') entry.hasBN = true
-      if (bucket.key === 'bctn_2025' || bucket.key === 'bctn_2026') entry.hasBCTN = true
-      if (bucket.key === 'agm_2026') entry.hasAGM = true
+      if (bucket.key === 'bctn_2025' || bucket.key === 'bctn_2026' || bucket.key === 'bctn_2027') entry.hasBCTN = true
+      if (bucket.key === 'agm_2026' || bucket.key === 'agm_2027') entry.hasAGM = true
+      if (bucket.key === 'agm_2027') entry.hasAGM2027 = true
       if (bucket.defaultInclude) entry.totalBytes += sizeBytes
     }
   }
@@ -266,15 +303,41 @@ function scanAvailableTickers() {
     const claimedIso = queueState.inProgress?.[ticker]
     const isClaimed = claimedIso ? nowMs - Date.parse(claimedIso) < 30 * 60 * 1000 : false
     const defaultFiles = info.files.filter((f) => f.defaultInclude)
+    const scoredPeriod = scored?.reportPeriod || null
+    const isScoredForQ4 = Boolean(
+      scored &&
+        /(?:q4|quý\s*4|bctc\s*2026|fy\s*2026|kiểm\s*toán\s*2026|q1\/2027)/i.test(String(scoredPeriod || ''))
+    )
+    const isScoredForBctc2026 = Boolean(
+      scored && /(?:bctc\s*2026|fy\s*2026|kiểm\s*toán\s*2026|q1\/2027)/i.test(String(scoredPeriod || ''))
+    )
+    const needsQ4Rescore =
+      (info.hasBctc2026 && !isScoredForBctc2026) || (info.hasQ4 && !isScoredForQ4)
+    const latestDataPeriod = info.hasBctc2026
+      ? 'BCTC 2026'
+      : info.hasQ4
+        ? 'Q4/2026'
+        : info.hasQ3
+          ? 'Q3/2026'
+          : info.hasBN
+            ? 'BN/2026'
+            : null
+
     list.push({
       ticker,
       fileCount: defaultFiles.length || info.files.length,
       allFileCount: info.files.length,
       totalKB: Math.round((info.totalBytes / 1024) * 10) / 10,
+      hasBctc2026: info.hasBctc2026,
+      hasQ4: info.hasQ4,
       hasQ3: info.hasQ3,
       hasBN: info.hasBN,
       hasBCTN: info.hasBCTN,
       hasAGM: info.hasAGM,
+      hasAGM2027: info.hasAGM2027,
+      hasQ4Alert: q4AlertSet.has(ticker),
+      latestDataPeriod,
+      needsQ4Rescore,
       files: info.files.map(({ bucket, label, name, sizeKB, defaultInclude }) => ({
         bucket,
         label,
@@ -283,6 +346,7 @@ function scanAvailableTickers() {
         defaultInclude,
       })),
       alreadyScored: Boolean(scored),
+      scoredReportPeriod: scoredPeriod,
       hasV2: hasV25Set.has(ticker),
       hasV25: hasV25Set.has(ticker),
       modelVersion: scored?.modelVersion ?? null,
@@ -403,12 +467,27 @@ async function buildTickerBundle(ticker, options = {}) {
 
   const live = await fetchLivePrice(sym)
   const today = formatTodayVn()
+  const latestPeriod = info.hasBctc2026 ? 'BCTC 2026' : info.hasQ4 ? 'Q4/2026' : 'Q3/2026'
+  const jsonSuffix = buildJsonInstructionSuffix(latestPeriod)
+
+  // Nếu có Phiếu Tóm Tắt Biến Động (Diff Sheet) tạo từ Paid API -> kẹp ngay đầu hồ sơ cho Gemini Chat!
+  const diffSheetPath = path.join(PATHS.diffSheetsDir, `${sym}_DIFF.md`)
+  let diffSheetContent = ''
+  let diffSheetKB = 0
+  if (fs.existsSync(diffSheetPath)) {
+    try {
+      diffSheetContent = fs.readFileSync(diffSheetPath, 'utf8').trim()
+      diffSheetKB = Math.round((Buffer.byteLength(diffSheetContent, 'utf8') / 1024) * 10) / 10
+    } catch {}
+  }
 
   const headerLines = [
     `# HỒ SƠ DỮ LIỆU TỔNG HỢP CỔ PHIẾU: ${sym}`,
     `- Ngày xuất gói dữ liệu: ${today.ddmmyyyy}`,
+    `- Kỳ BCTC mới nhất trong gói: ${latestPeriod}`,
     `- Thị giá tham chiếu mới nhất: ${live.price != null ? `${live.price} nghìn đồng/cp (${Math.round(live.price * 1000).toLocaleString('vi-VN')} VNĐ/cp, nguồn ${live.source} ngày ${live.tradingDate})` : 'Chưa lấy được giá live'}`,
-    `- Tổng số tài liệu đính kèm trong file này: ${dedupFiles.length}`,
+    `- Tổng số tài liệu đính kèm trong file này: ${dedupFiles.length + (diffSheetContent ? 1 : 0)}`,
+    ...(diffSheetContent ? [`  0. [⚡ Phiếu Tóm Tắt Biến Động Trọng Yếu] ${sym}_DIFF.md (${diffSheetKB} KB)`] : []),
     ...dedupFiles.map((f, idx) => `  ${idx + 1}. [${f.label}] ${f.name} (${f.sizeKB} KB)`),
     '',
     '---',
@@ -416,6 +495,15 @@ async function buildTickerBundle(ticker, options = {}) {
   ]
 
   const sections = [headerLines.join('\n')]
+  if (diffSheetContent) {
+    sections.push(
+      `\n================================================================================\n` +
+        `⚡ PHIẾU TÓM TẮT BIẾN ĐỘNG TRỌNG YẾU (KẸP ĐẦU HỒ SƠ CHO GEMINI CHAT): ${sym}\n` +
+        `================================================================================\n\n` +
+        diffSheetContent +
+        `\n`
+    )
+  }
   for (const f of dedupFiles) {
     try {
       const content = fs.readFileSync(f.fullPath, 'utf8').trim()
@@ -436,20 +524,25 @@ async function buildTickerBundle(ticker, options = {}) {
 
   const priceStr = live.price != null ? String(live.price) : '___'
   const basePrompt = `Hãy chấm điểm ${sym} giá ${priceStr}`
-  const prompt = appendJsonInstruction ? basePrompt + JSON_INSTRUCTION_SUFFIX : basePrompt
+  const prompt = appendJsonInstruction ? basePrompt + jsonSuffix : basePrompt
 
   return {
     ticker: sym,
+    latestPeriod,
     price: live.price,
     priceDate: live.tradingDate,
     priceSource: live.source,
     prompt,
     basePrompt,
-    promptWithJson: basePrompt + JSON_INSTRUCTION_SUFFIX,
+    promptWithJson: basePrompt + jsonSuffix,
     fileName,
     filePath,
     fileSizeKB: Math.round((Buffer.byteLength(bundleContent, 'utf8') / 1024) * 10) / 10,
-    includedFiles: dedupFiles.map((f) => ({ name: f.name, label: f.label, sizeKB: f.sizeKB })),
+    hasDiffSheet: Boolean(diffSheetContent),
+    includedFiles: [
+      ...(diffSheetContent ? [{ name: `${sym}_DIFF.md`, label: '⚡ Phiếu Tóm Tắt Biến Động', sizeKB: diffSheetKB }] : []),
+      ...dedupFiles.map((f) => ({ name: f.name, label: f.label, sizeKB: f.sizeKB })),
+    ],
     bundleContent,
   }
 }
@@ -474,6 +567,18 @@ async function saveReportPipeline(payload) {
   }
 
   const today = formatTodayVn()
+  const detectedPeriodFromMd = detectReportPeriod(markdown, '')
+  const fallbackTickerPeriod = (() => {
+    try {
+      const { byTicker } = scanAvailableTickers()
+      const info = byTicker.get(ticker)
+      if (info?.hasBctc2026) return 'BCTC 2026'
+      if (info?.hasQ4) return 'Q4/2026'
+      if (info?.hasQ3) return 'Q3/2026'
+    } catch {}
+    return 'Q4/2026'
+  })()
+  const resolvedDefaultPeriod = detectedPeriodFromMd || fallbackTickerPeriod
   const finalParams = overrideParams
     ? {
         basePrice: Number(overrideParams.basePrice),
@@ -485,7 +590,7 @@ async function saveReportPipeline(payload) {
         gScore: Number(overrideParams.gScore),
         baseScore: Number(overrideParams.baseScore),
         defensiveBaseScore: Number(overrideParams.defensiveBaseScore),
-        reportPeriod: String(overrideParams.reportPeriod || 'Q3/2026'),
+        reportPeriod: String(overrideParams.reportPeriod || resolvedDefaultPeriod),
       }
     : parsed.params
 
@@ -657,12 +762,12 @@ async function saveReportPipeline(payload) {
         : {}),
       baseScore: Number(finalScore ?? calc?.score ?? 0),
       defensiveBaseScore: Number(finalParams.defensiveBaseScore || calc?.defensiveScore || 0),
-      reportPeriod: String(finalParams.reportPeriod || 'Q3/2026'),
+      reportPeriod: String(finalParams.reportPeriod || resolvedDefaultPeriod),
       note: isV3
         ? `Chuẩn V3.0 — 5-Year Exit Value + G-Score (${today.ddmmyyyy})`
         : isExitValueModel
           ? `Chuẩn V2.5 — 5-Year Exit Value (${today.ddmmyyyy})`
-          : `Cập nhật BCTC Q3/2026 (${today.ddmmyyyy})`,
+          : `Cập nhật BCTC ${String(finalParams.reportPeriod || resolvedDefaultPeriod)} (${today.ddmmyyyy})`,
       isPrimaryForTicker: true,
     }
     saveJsonAtomic(PATHS.scoringParamsJson, scoringParams)
@@ -1466,7 +1571,19 @@ function listPdfSourceFolders() {
 }
 
 function listPdfTargetSubdirs() {
-  const defaults = ['Quy_3_2026', 'Ban_Nien_2026', 'BCTC_2025', 'BCTN_2025', 'BCTN_2026', 'AGM_2026', 'Tài liệu bất thường']
+  const defaults = [
+    'Quy_4_2026',
+    'BCTC_2026',
+    'AGM_2027',
+    'BCTN_2027',
+    'Quy_3_2026',
+    'Ban_Nien_2026',
+    'BCTC_2025',
+    'BCTN_2026',
+    'BCTN_2025',
+    'AGM_2026',
+    'Tài liệu bất thường',
+  ]
   const set = new Set(defaults)
   if (fs.existsSync(PATHS.pdfOutputRoot)) {
     try {
@@ -1476,6 +1593,33 @@ function listPdfTargetSubdirs() {
     } catch {}
   }
   return Array.from(set)
+}
+
+/**
+ * Đồng bộ ngay 1 bản .md vào kho content/ của web để Scoring Studio & Web nhận diện tức thì
+ */
+function mirrorExtractedMdToContent(targetSubdir, fileName, cleanMd) {
+  const dir = String(targetSubdir || '').trim()
+  if (!dir || !fileName) return null
+  let contentTargetDir = null
+  const agmM = dir.match(/^agm_(\d{4})$/i)
+  const bctnM = dir.match(/^bctn_(\d{4})$/i)
+  if (agmM) {
+    contentTargetDir = path.join(ROOT_DIR, 'content', 'agm', agmM[1])
+  } else if (bctnM) {
+    contentTargetDir = path.join(ROOT_DIR, 'content', 'bctn', bctnM[1])
+  } else if (/^(quy_\d_\d{4}|ban_nien_\d{4}|bctc_\d{4})$/i.test(dir)) {
+    contentTargetDir = path.join(ROOT_DIR, 'content', 'bctc', dir)
+  }
+  if (!contentTargetDir) return null
+  try {
+    fs.mkdirSync(contentTargetDir, { recursive: true })
+    const dest = path.join(contentTargetDir, fileName)
+    fs.writeFileSync(dest, cleanMd + '\n', 'utf8')
+    return dest
+  } catch {
+    return null
+  }
 }
 
 function classifyPdfRole(fileName) {
@@ -1491,7 +1635,7 @@ function classifyPdfRole(fileName) {
  */
 function buildSuggestedMdFileName(ticker, targetSubdir, scope, markdownContent = '') {
   const sym = String(ticker || 'STOCK').toUpperCase().trim()
-  const dir = String(targetSubdir || 'Quy_3_2026').trim()
+  const dir = String(targetSubdir || 'Quy_4_2026').trim()
   let effScope = scope && scope !== 'all' ? scope : ''
 
   // Nếu chưa biết HN hay me từ tên PDF -> tự nhận diện từ tiêu đề Markdown
@@ -1533,7 +1677,7 @@ function buildSuggestedMdFileName(ticker, targetSubdir, scope, markdownContent =
 function scanPdfJobs(sourceSubdirInput, targetSubdirInput) {
   const qState = loadQueueState()
   const sourceSubdir = sourceSubdirInput != null ? String(sourceSubdirInput) : String(qState.pdfConfig.sourceSubdir || '')
-  const targetSubdir = targetSubdirInput || qState.pdfConfig.targetSubdir || 'Quy_3_2026'
+  const targetSubdir = targetSubdirInput || qState.pdfConfig.targetSubdir || 'Quy_4_2026'
 
   const srcDir = sourceSubdir
     ? path.isAbsolute(sourceSubdir)
@@ -1655,7 +1799,7 @@ function getActivePdfPrompt(qState, targetSubdir) {
 function claimPdfJob(payload = {}) {
   const qState = loadQueueState()
   const sourceSubdir = payload.sourceSubdir != null ? payload.sourceSubdir : qState.pdfConfig.sourceSubdir
-  const targetSubdir = payload.targetSubdir || qState.pdfConfig.targetSubdir || 'Quy_3_2026'
+  const targetSubdir = payload.targetSubdir || qState.pdfConfig.targetSubdir || 'Quy_4_2026'
   const scan = scanPdfJobs(sourceSubdir, targetSubdir)
 
   let chosen = null
@@ -1726,7 +1870,7 @@ function saveExtractedPdfMarkdown(payload = {}) {
   }
 
   const qState = loadQueueState()
-  const targetSubdir = targetSubdirInput || qState.pdfConfig.targetSubdir || 'Quy_3_2026'
+  const targetSubdir = targetSubdirInput || qState.pdfConfig.targetSubdir || 'Quy_4_2026'
   const moveToDone = moveInput != null ? Boolean(moveInput) : qState.pdfConfig.moveToDone !== false
 
   // Nhận diện mã CK nếu chưa truyền rõ
@@ -1751,6 +1895,7 @@ function saveExtractedPdfMarkdown(payload = {}) {
   fs.mkdirSync(outDir, { recursive: true })
   const outPath = path.join(outDir, outFileName)
   fs.writeFileSync(outPath, cleanMd + '\n', 'utf8')
+  const mirroredContentPath = mirrorExtractedMdToContent(targetSubdir, outFileName, cleanMd)
 
   // Tự động di chuyển các file PDF gốc sang D:\hoc\lap trinh\tai-lieu-BCTC\da_hoan_thanh\
   const movedFiles = []
@@ -1799,6 +1944,7 @@ function saveExtractedPdfMarkdown(payload = {}) {
     fileName: outFileName,
     targetSubdir,
     outPath,
+    mirroredContentPath,
     sizeKB,
     movedFiles,
     movedCount: movedFiles.length,
@@ -1882,18 +2028,18 @@ function detectDownloadedReportMeta(origFileName, content, hints = {}) {
       targetSubdir = `Quy_4_${yrM ? yrM[1] : '2026'}`
     } else if (/quý\s*(?:0?1|i)\b|quy\s*0?1\b|\bq1[\s_\/\-]?202\d|31\/03\/202\d/.test(combinedLow)) {
       const yrM = combinedLow.match(/\b(202[5-9])\b/)
-      targetSubdir = `Quy_1_${yrM ? yrM[1] : '2026'}`
+      targetSubdir = `Quy_1_${yrM ? yrM[1] : '2027'}`
     } else if (/quý\s*(?:0?2|ii)\b|quy\s*0?2\b|\bq2[\s_\/\-]?202\d/.test(combinedLow)) {
       const yrM = combinedLow.match(/\b(202[5-9])\b/)
-      targetSubdir = `Quy_2_${yrM ? yrM[1] : '2026'}`
+      targetSubdir = `Quy_2_${yrM ? yrM[1] : '2027'}`
     } else if (/năm tài chính kết thúc ngày 31\/12\/(202\d)|kiểm toán[^\n]{0,30}(202\d)|bctc[^\n]{0,25}(202\d)/.test(combinedLow)) {
       const yrM =
         combinedLow.match(/31\/12\/(202\d)/) ||
         combinedLow.match(/năm\s+(202\d)/) ||
         combinedLow.match(/\b(202[4-9])\b/)
-      targetSubdir = `BCTC_${yrM ? yrM[1] : '2025'}`
+      targetSubdir = `BCTC_${yrM ? yrM[1] : '2026'}`
     } else {
-      targetSubdir = 'Quy_3_2026'
+      targetSubdir = 'Quy_4_2026'
     }
   }
 
@@ -1936,6 +2082,7 @@ function processDownloadedFile(fullPath, hints = {}) {
   fs.mkdirSync(outDir, { recursive: true })
   const outPath = path.join(outDir, outFileName)
   fs.writeFileSync(outPath, cleanMd + '\n', 'utf8')
+  mirrorExtractedMdToContent(meta.targetSubdir, outFileName, cleanMd)
 
   // Xóa file tạm trong Downloads sau khi đã chuyển an toàn vào thư mục đích
   try {
@@ -2102,7 +2249,10 @@ const server = http.createServer(async (req, res) => {
       const { list } = scanAvailableTickers()
       const qState = loadQueueState()
       const unscored = list.filter((x) => !x.alreadyScored)
-      const richUnscored = unscored.filter((x) => x.hasQ3 && x.fileCount >= 3)
+      const richUnscored = unscored.filter((x) => (x.hasBctc2026 || x.hasQ4 || x.hasQ3) && x.fileCount >= 3)
+      const q4Count = list.filter((x) => x.hasQ4 || x.hasBctc2026).length
+      const bctc2026Count = list.filter((x) => x.hasBctc2026).length
+      const needsQ4RescoreCount = list.filter((x) => x.needsQ4Rescore).length
       sendJson(res, 200, {
         ok: true,
         port: PORT,
@@ -2110,6 +2260,9 @@ const server = http.createServer(async (req, res) => {
         scoredCount: list.filter((x) => x.alreadyScored).length,
         unscoredCount: unscored.length,
         richUnscoredCount: richUnscored.length,
+        q4Count,
+        bctc2026Count,
+        needsQ4RescoreCount,
         customQueue: qState.customQueue,
         inProgress: qState.inProgress,
         pendingDeploy: qState.pendingDeploy,
@@ -2278,6 +2431,88 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    // 2f. Paid Gemini API Budget Status & Pipeline Runner (Gói $300 / $10)
+    if (req.method === 'GET' && pathname === '/api/budget') {
+      const ledger = loadJsonSafe(PATHS.budgetLedgerJson, null)
+      const envLocalPath = path.join(ROOT_DIR, '.env.local')
+      let hasPaidKey = false
+      let hasMonthlyKey = false
+      let hasDefaultKey = false
+      if (fs.existsSync(envLocalPath)) {
+        try {
+          const envTxt = fs.readFileSync(envLocalPath, 'utf8')
+          hasPaidKey = /^GEMINI_PAID_API_KEY=\S+/m.test(envTxt)
+          hasMonthlyKey = /^GEMINI_MONTHLY_API_KEY=\S+/m.test(envTxt)
+          hasDefaultKey = /^GEMINI_API_KEY=\S+/m.test(envTxt)
+        } catch {}
+      }
+      const vnMonth = formatTodayVn().iso.slice(0, 7)
+      const c300 = ledger?.profiles?.credit300 || { totalUsd: 0, capUsd: 280, totalCalls: 0 }
+      const m10Prof = ledger?.profiles?.monthly10 || { capUsd: 9, byMonth: {} }
+      const m10Cur = m10Prof.byMonth?.[vnMonth] || { totalUsd: 0, totalCalls: 0 }
+      sendJson(res, 200, {
+        ok: true,
+        month: vnMonth,
+        keysConfigured: { hasPaidKey, hasMonthlyKey, hasDefaultKey },
+        credit300: {
+          spentUsd: Number(c300.totalUsd || 0),
+          capUsd: Number(c300.capUsd || 280),
+          calls: Number(c300.totalCalls || 0),
+        },
+        monthly10: {
+          spentUsd: Number(m10Cur.totalUsd || 0),
+          capUsd: Number(m10Prof.capUsd || 9),
+          calls: Number(m10Cur.totalCalls || 0),
+        },
+        recentCalls: Array.isArray(ledger?.recentCalls) ? ledger.recentCalls.slice(0, 15) : [],
+        updatedAt: ledger?.updatedAt || null,
+      })
+      return
+    }
+
+    if (req.method === 'POST' && pathname === '/api/pdf/run-paid-pipeline') {
+      const body = await readBodyJson(req)
+      const qState = loadQueueState()
+      const profile = body.profile === 'monthly10' ? 'monthly10' : 'credit300'
+      const rawTarget = String(body.targetSubdir || qState.pdfConfig?.targetSubdir || 'Quy_4_2026').trim()
+      const target = rawTarget.toUpperCase() === 'AUTO' || !/^[A-Za-z0-9_-]{2,40}$/.test(rawTarget) ? 'Quy_4_2026' : rawTarget
+      const sourceSubdir = String(body.sourceSubdir ?? qState.pdfConfig?.sourceSubdir ?? '').trim()
+      const ticker = String(body.ticker || '').toUpperCase().replace(/[^A-Z0-9,\s]/g, '').trim()
+      const workers = Math.max(1, Math.min(4, Number(body.workers || 2)))
+
+      const pyArgs = [PATHS.paidPipelinePy, '--profile', profile, '--target', target, '--workers', String(workers)]
+      if (sourceSubdir && !sourceSubdir.includes('..') && !path.isAbsolute(sourceSubdir)) {
+        pyArgs.push('--source-subdir', sourceSubdir)
+      }
+      if (ticker) pyArgs.push('--ticker', ticker)
+      if (body.dryRun) pyArgs.push('--dry-run')
+      if (body.forcePro) pyArgs.push('--force-pro')
+      if (body.keepPdf) pyArgs.push('--keep-pdf')
+      if (body.overwrite) pyArgs.push('--overwrite')
+      if (body.syncR2) pyArgs.push('--sync-r2')
+
+      try {
+        const resPy = await execFileAsync('python', pyArgs, {
+          cwd: ROOT_DIR,
+          timeout: body.dryRun ? 45000 : 10 * 60 * 1000,
+          maxBuffer: 10 * 1024 * 1024,
+        })
+        sendJson(res, 200, {
+          ok: true,
+          dryRun: Boolean(body.dryRun),
+          logs: `${resPy.stdout || ''}${resPy.stderr ? '\n' + resPy.stderr : ''}`.trim(),
+        })
+      } catch (pyErr) {
+        const combinedLogs = `${pyErr?.stdout || ''}\n${pyErr?.stderr || ''}\n${pyErr?.message || ''}`.trim()
+        sendJson(res, 500, {
+          ok: false,
+          error: 'Pipeline dừng hoặc có lỗi — xem chi tiết trong log.',
+          logs: combinedLogs,
+        })
+      }
+      return
+    }
+
     // 3. List all tickers with metadata
     if (req.method === 'GET' && pathname === '/api/tickers') {
       const { list } = scanAvailableTickers()
@@ -2332,9 +2567,23 @@ const server = http.createServer(async (req, res) => {
           }
         }
       }
-      // Nếu không có danh sách tùy chọn -> lấy tự động mã chưa chấm có Q3/2026 & >= 3 file
+      // Nếu không có danh sách tùy chọn -> ưu tiên mã có BCTC Q4/2026 hoặc BCTC 2026 mới chưa chấm lại!
       if (!nextTicker) {
-        const candidates = list.filter((x) => !x.alreadyScored && !x.inProgress && x.hasQ3 && x.fileCount >= 3)
+        const q4RescoreCandidates = list.filter((x) => x.needsQ4Rescore && !x.inProgress)
+        if (q4RescoreCandidates.length > 0) {
+          q4RescoreCandidates.sort(
+            (a, b) =>
+              Number(b.alreadyScored) - Number(a.alreadyScored) ||
+              Number(b.hasBctc2026) - Number(a.hasBctc2026) ||
+              b.fileCount - a.fileCount ||
+              a.ticker.localeCompare(b.ticker)
+          )
+          nextTicker = q4RescoreCandidates[0].ticker
+        }
+      }
+      // Fallback: lấy tự động mã chưa chấm có Q4/Q3 & >= 3 file
+      if (!nextTicker) {
+        const candidates = list.filter((x) => !x.alreadyScored && !x.inProgress && (x.hasQ4 || x.hasQ3) && x.fileCount >= 3)
         if (candidates.length > 0) {
           candidates.sort((a, b) => b.fileCount - a.fileCount || a.ticker.localeCompare(b.ticker))
           nextTicker = candidates[0].ticker

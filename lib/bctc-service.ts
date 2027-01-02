@@ -166,8 +166,8 @@ const IS_LOCAL_DEV = process.env.NODE_ENV !== 'production' && process.platform =
 const EXTERNAL_DIR = IS_LOCAL_DEV ? 'D:\\hoc\\lap trinh\\tai-lieu-BCTC\\ket_qua_trich_xuat' : ''
 const LOCAL_DIR = path.join(process.cwd(), 'content', 'bctc')
 
-// Thứ tự ưu tiên kỳ BCTC (mới nhất trước): Quý 4/2026 -> Quý 3/2026 -> Bán niên 2026 -> Năm 2025 -> Thư mục gốc (legacy)
-const PERIOD_SUBDIRS = ['Quy_4_2026', 'Quy_3_2026', 'Ban_Nien_2026', 'BCTC_2025', '']
+// Thứ tự ưu tiên kỳ BCTC (mới nhất trước): Năm 2026 (KT) -> Quý 4/2026 -> Quý 3/2026 -> Bán niên 2026 -> Năm 2025 -> Thư mục gốc (legacy)
+const PERIOD_SUBDIRS = ['BCTC_2026', 'Quy_4_2026', 'Quy_3_2026', 'Ban_Nien_2026', 'BCTC_2025', '']
 
 export function hasBctcReport(ticker: string): boolean {
   if (!ticker) return false
@@ -175,15 +175,18 @@ export function hasBctcReport(ticker: string): boolean {
 
   const candidateNames = [
     // Định dạng chuẩn mới: {TICKER}_{KỲ}_{NĂM}_{LOẠI}.md
+    `${sym}_2026_HN.md`,
+    `${sym}_2026_me.md`,
+    `${sym}_2026.md`,
+    `${sym}_Q4_2026_HN.md`,
+    `${sym}_Q4_2026_me.md`,
+    `${sym}_Q4_2026.md`,
     `${sym}_Q3_2026_HN.md`,
     `${sym}_Q3_2026_me.md`,
     `${sym}_Q3_2026.md`,
     `${sym}_BN_2026_HN.md`,
     `${sym}_BN_2026_me.md`,
     `${sym}_BN_2026.md`,
-    `${sym}_Q4_2026_HN.md`,
-    `${sym}_Q4_2026_me.md`,
-    `${sym}_Q4_2026.md`,
     `${sym}_2025_HN.md`,
     `${sym}_2025_me.md`,
     `${sym}_2025.md`,
@@ -220,9 +223,14 @@ export function hasBctcReport(ticker: string): boolean {
   return false
 }
 
-export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' | 'Quy_3_2026' | 'Quy_4_2026' | 'BCTC_2025' | string): boolean {
+export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' | 'Quy_3_2026' | 'Quy_4_2026' | 'BCTC_2026' | 'BCTC_2025' | string): boolean {
   if (!ticker) return false
   const sym = ticker.toUpperCase().trim()
+  const bctc2026Files = [
+    `${sym}_2026_HN.md`,
+    `${sym}_2026_me.md`,
+    `${sym}_2026.md`,
+  ]
   const q4Files = [
     `${sym}_Q4_2026_HN.md`,
     `${sym}_Q4_2026_me.md`,
@@ -252,7 +260,8 @@ export function hasBctcReportForPeriod(ticker: string, period: 'Ban_Nien_2026' |
     `${sym}_2025.md`,
   ]
   let files = banNienFiles
-  if (period === 'Quy_4_2026' || period === 'Q4_2026') files = q4Files
+  if (period === 'BCTC_2026' || period === '2026') files = bctc2026Files
+  else if (period === 'Quy_4_2026' || period === 'Q4_2026') files = q4Files
   else if (period === 'Quy_3_2026' || period === 'Q3_2026') files = q3Files
   else if (period === 'BCTC_2025' || period === '2025') files = bctc2025Files
   const localDir = path.join(/*turbopackIgnore: true*/ LOCAL_DIR, period)
@@ -385,7 +394,23 @@ export function getAvailableBctcPeriods(ticker: string): BctcPeriodOption[] {
     return false
   }
 
-  // Quý 4/2026 (sẵn sàng khi người dùng bổ sung tài liệu Quý 4)
+  // Năm 2026 (Kiểm toán)
+  const bctc2026Files = [
+    `${sym}_2026_HN.md`,
+    `${sym}_2026_me.md`,
+    `${sym}_2026.md`,
+  ]
+  if (checkPeriodExists('BCTC_2026', bctc2026Files)) {
+    list.push({
+      id: 'BCTC_2026',
+      label: 'Báo cáo tài chính năm 2026 (KT)',
+      shortLabel: 'Năm 2026',
+      year: 2026,
+      isLatest: true,
+    })
+  }
+
+  // Quý 4/2026
   const q4Files = [
     `${sym}_Q4_2026_HN.md`,
     `${sym}_Q4_2026_me.md`,
@@ -400,7 +425,7 @@ export function getAvailableBctcPeriods(ticker: string): BctcPeriodOption[] {
       shortLabel: 'Quý 4/2026',
       quarter: 4,
       year: 2026,
-      isLatest: true,
+      isLatest: !list.some((p) => p.id === 'BCTC_2026'),
     })
   }
 
@@ -421,7 +446,7 @@ export function getAvailableBctcPeriods(ticker: string): BctcPeriodOption[] {
       shortLabel: 'Quý 3/2026',
       quarter: 3,
       year: 2026,
-      isLatest: !list.some((p) => p.id === 'Quy_4_2026'),
+      isLatest: !list.some((p) => p.id === 'BCTC_2026' || p.id === 'Quy_4_2026'),
     })
   }
 
@@ -584,7 +609,12 @@ function buildBctcCandidateFiles(
   const isHN = type === 'HopNhat'
   const suffix = isHN ? 'HN' : 'me'
   let candidateFiles: string[] = []
-  if (isStrictPeriod && cleanPeriod === 'Quy_4_2026') {
+  if (isStrictPeriod && (cleanPeriod === 'BCTC_2026' || cleanPeriod === '2026')) {
+    candidateFiles = [
+      `${sym}_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_2026.md`] : []),
+    ]
+  } else if (isStrictPeriod && cleanPeriod === 'Quy_4_2026') {
     candidateFiles = [
       `${sym}_Q4_2026_${suffix}.md`,
       ...(isHN ? [`${sym}_Q4_2026.md`] : []),
@@ -614,6 +644,8 @@ function buildBctcCandidateFiles(
     ]
   } else {
     candidateFiles = [
+      `${sym}_2026_${suffix}.md`,
+      ...(isHN ? [`${sym}_2026.md`] : []),
       `${sym}_Q4_2026_${suffix}.md`,
       ...(isHN ? [`${sym}_Q4_2026.md`] : []),
       `${sym}_Q3_2026_${suffix}.md`,
@@ -763,7 +795,13 @@ export function parseBctcMarkdown(
   // Xác định kỳ báo cáo thực tế
   let periodKey = 'Quy_3_2026'
   let periodLabel = 'Báo cáo tài chính quý 3'
-  if (activeFilePath.includes('Ban_Nien_2026') || activeFilePath.includes('BanNien') || activeFilePath.includes('_BN_')) {
+  if (
+    activeFilePath.includes('BCTC_2026') ||
+    /(?:^|[\\/])[A-Z0-9]{2,6}_2026(?:_(?:HN|me))?\.md$/i.test(activeFilePath)
+  ) {
+    periodKey = 'BCTC_2026'
+    periodLabel = 'Báo cáo tài chính năm 2026 (KT)'
+  } else if (activeFilePath.includes('Ban_Nien_2026') || activeFilePath.includes('BanNien') || activeFilePath.includes('_BN_')) {
     periodKey = 'Ban_Nien_2026'
     periodLabel = 'Báo cáo tài chính bán niên'
   } else if (activeFilePath.includes('Quy_4_2026') || activeFilePath.includes('_Q4')) {
@@ -780,10 +818,12 @@ export function parseBctcMarkdown(
   const lines = raw.split('\n')
 
   const defaultPeriodTitle =
-    periodKey === 'Quy_3_2026'
-      ? 'QUÝ 3/2026'
+    periodKey === 'BCTC_2026'
+      ? 'NĂM 2026 (KIỂM TOÁN)'
       : periodKey === 'Quy_4_2026'
       ? 'QUÝ 4/2026'
+      : periodKey === 'Quy_3_2026'
+      ? 'QUÝ 3/2026'
       : periodKey === 'BCTC_2025'
       ? 'NĂM 2025'
       : 'BÁN NIÊN 2026'

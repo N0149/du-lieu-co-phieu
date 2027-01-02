@@ -106,10 +106,12 @@ export function getAttachedDocumentsForStock(tickerSymbol: string): AttachedStoc
   const seenFilenames = new Set<string>()
 
   const targetDirs = [
+    { dir: path.join(process.cwd(), 'content', 'bctc', 'BCTC_2026'), cat: 'Thuyết minh BCTC Năm 2026 (Kiểm toán)' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Quy_4_2026'), cat: 'Thuyết minh BCTC Quý 4/2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Quy_3_2026'), cat: 'Thuyết minh BCTC Quý 3/2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'Ban_Nien_2026'), cat: 'Thuyết minh BCTC Bán Niên 2026' },
     { dir: path.join(process.cwd(), 'content', 'bctc', 'BCTC_2025'), cat: 'Thuyết minh BCTC Năm 2025 (Kiểm toán)' },
+    { dir: path.join(process.cwd(), 'content', 'agm', '2027'), cat: 'Tài liệu ĐHĐCĐ AGM 2027' },
     { dir: path.join(process.cwd(), 'content', 'agm', '2026'), cat: 'Tài liệu ĐHĐCĐ AGM 2026' },
     { dir: path.join(process.cwd(), 'content', 'agm', '2025'), cat: 'Tài liệu ĐHĐCĐ AGM 2025' },
     { dir: path.join(process.cwd(), 'content', 'nghien_cuu_ai'), cat: 'Nghiên cứu chuyên sâu AI & Định giá' },
@@ -178,10 +180,11 @@ export function getAttachedDocumentsForStock(tickerSymbol: string): AttachedStoc
 }
 
 function classifyR2Category(key: string): string {
+  if (key.startsWith('content/bctc/BCTC_2026/')) return 'Thuyết minh BCTC Năm 2026 (Kiểm toán)'
+  if (key.startsWith('content/bctc/Quy_4_2026/')) return 'Thuyết minh BCTC Quý 4/2026'
   if (key.startsWith('content/bctc/Quy_3_2026/')) return 'Thuyết minh BCTC Quý 3/2026'
   if (key.startsWith('content/bctc/Ban_Nien_2026/')) return 'Thuyết minh BCTC Bán Niên 2026'
   if (key.startsWith('content/bctc/BCTC_2025/')) return 'Thuyết minh BCTC Năm 2025 (Kiểm toán)'
-  if (key.startsWith('content/bctc/Quy_4_2026/')) return 'Thuyết minh BCTC Quý 4/2026'
   if (key.startsWith('content/bctc/')) return 'Thuyết minh BCTC'
   const bctnMatch = key.match(/^content\/bctn\/(\d+)\//)
   if (bctnMatch) return `Báo Cáo Thường Niên Năm ${bctnMatch[1]} (BCTN)`

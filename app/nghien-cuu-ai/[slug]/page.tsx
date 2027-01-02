@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
@@ -18,8 +19,44 @@ import { sanitizeHtml } from '@/lib/sanitize-html'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { ProtectedReportContent } from '@/components/security/ProtectedReportContent'
 import { ScoreUpdateTimeline } from '@/components/nghien-cuu-ai/ScoreUpdateTimeline'
+import {
+  NghienCuuAiDetailInteractive,
+  DetailTocBox,
+  type DetailTocItem,
+} from '@/components/nghien-cuu-ai/NghienCuuAiDetailInteractive'
+import { WatchlistStarButton } from '@/components/watchlist/WatchlistStarButton'
+
+/**
+ * Gắn id vào các thẻ <h2>/<h3> và trích xuất danh sách Mục lục (TOC) cho trang chi tiết
+ */
+function injectHeadingIdsAndBuildToc(html: string): { htmlWithIds: string; toc: DetailTocItem[] } {
+  const toc: DetailTocItem[] = []
+  let idx = 0
+  const htmlWithIds = html.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi, (full, lvl, attrs, inner) => {
+    const plain = String(inner || '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!plain || plain.length < 3) return full
+    idx++
+    const id = `sec-${idx}`
+    toc.push({ id, level: Number(lvl) === 2 ? 2 : 3, text: plain.slice(0, 110) })
+    const cleanAttrs = String(attrs || '').replace(/\s+id="[^"]*"/gi, '')
+    return `<h${lvl}${cleanAttrs} id="${id}" class="scroll-mt-20">${inner}</h${lvl}>`
+  })
+  return { htmlWithIds, toc }
+}
 
 export const dynamic = 'force-dynamic'
+
+const loadReportBySlug = cache(async (slug: string) => {
+  let report = await getNghienCuuAiReportBySlugAsync(slug)
+  if (!report && slug.length <= 5) {
+    const list = getNghienCuuAiReportsForTicker(slug)
+    if (list.length > 0) report = await getNghienCuuAiReportBySlugAsync(list[0].slug)
+  }
+  return report
+})
 
 export async function generateMetadata({
   params,
@@ -27,11 +64,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  let report = await getNghienCuuAiReportBySlugAsync(slug)
-  if (!report && slug.length <= 5) {
-    const list = getNghienCuuAiReportsForTicker(slug)
-    if (list.length > 0) report = await getNghienCuuAiReportBySlugAsync(list[0].slug)
-  }
+  const report = await loadReportBySlug(slug)
 
   if (!report) {
     return { title: 'Báo Cáo Nghiên Cứu Chuyên Sâu AI | Dữ Liệu Đầu Tư' }
@@ -54,24 +87,22 @@ export default async function NghienCuuAiDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  let report = await getNghienCuuAiReportBySlugAsync(slug)
-  if (!report && slug.length <= 5) {
-    const list = getNghienCuuAiReportsForTicker(slug)
-    if (list.length > 0) report = await getNghienCuuAiReportBySlugAsync(list[0].slug)
-  }
+  const report = await loadReportBySlug(slug)
 
   if (!report) {
     notFound()
   }
 
-  // Kiểm tra quyền truy cập phía Server
+  // Kiểm tra quyền truy cập phía Server (bài chuyên đề phương pháp MACRO mở đọc công khai)
+  const isMacroDoc = (report.ticker || '').toUpperCase().trim() === 'MACRO'
   const authUser = await getAuthenticatedUser()
   const isLoggedIn = Boolean(authUser)
   const isVip = Boolean(authUser?.isVip) || isVipUser(authUser)
+  const canViewFull = isVip || isMacroDoc
 
   // Chống cào hàng loạt cho tài khoản VIP cả trên trang SSR (đóng lỗ hổng bypass /api/nghien-cuu-ai/[slug])
   let quotaBlocked: { maxTickers: number } | null = null
-  if (isVip && authUser) {
+  if (isVip && !isMacroDoc && authUser) {
     const reqHeaders = await headers()
     const quota = await checkWebDocumentQuota(
       authUser,
@@ -84,10 +115,14 @@ export default async function NghienCuuAiDetailPage({
     }
   }
 
-  const displayTitle = isVip
+  // Các phiên bản báo cáo khác của cùng mã cổ phiếu (giúp VIP chuyển nhanh giữa bản V1 / bản cũ / bản mới)
+  const siblingReports =
+    report.ticker && !isMacroDoc ? getNghienCuuAiReportsForTicker(report.ticker) : []
+
+  const displayTitle = canViewFull
     ? report.displayTitle || report.title
     : sanitizeReportTitleForPublic(report.displayTitle || report.title)
-  const displaySummary = isVip
+  const displaySummary = canViewFull
     ? report.summary
     : sanitizeReportSummaryForPublic(report.summary, report.ticker)
 
@@ -95,6 +130,10 @@ export default async function NghienCuuAiDetailPage({
   const isExitValueModel =
     bd?.modelVersion === 'v3' || bd?.modelVersion === 'v2.5' || bd?.modelVersion === 'v2'
   const targetRefPerShare = bd?.fv5PerShare ?? report.scoringParams?.sotpPerShare ?? null
+
+  const { htmlWithIds, toc } = canViewFull
+    ? injectHeadingIdsAndBuildToc(report.contentHtml)
+    : { htmlWithIds: buildLockedAiPreviewHtml(displaySummary), toc: [] as DetailTocItem[] }
 
   return (
     <div className="min-h-screen bg-[#11141c] text-foreground">
@@ -112,15 +151,50 @@ export default async function NghienCuuAiDetailPage({
           </Link>
 
           {report.ticker && report.ticker !== 'MACRO' && (
-            <Link
-              href={`/stock/${report.ticker.toUpperCase()}`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white px-3.5 py-2 text-xs font-semibold transition-all border border-emerald-500/30"
-            >
-              <span>Xem hồ sơ tài chính {report.ticker.toUpperCase()}</span>
-              <ExternalLink className="size-3.5" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <WatchlistStarButton ticker={report.ticker} showLabel size="sm" />
+              <Link
+                href={`/stock/${report.ticker.toUpperCase()}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white px-3.5 py-2 text-xs font-semibold transition-all border border-emerald-500/30"
+              >
+                <span>Xem hồ sơ tài chính {report.ticker.toUpperCase()}</span>
+                <ExternalLink className="size-3.5" />
+              </Link>
+            </div>
           )}
         </div>
+
+        {/* Bộ chuyển phiên bản khi mã có nhiều báo cáo (V1 / các kỳ cũ-mới) */}
+        {siblingReports.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#171b26] px-4 py-2.5 text-xs">
+            <span className="text-[#9EACB9] font-medium">
+              Các phiên bản báo cáo {report.ticker} ({siblingReports.length}):
+            </span>
+            {siblingReports.map((sib) => {
+              const isActive = sib.slug === report.slug
+              const mvTag = (sib.modelVersion || 'v1').toUpperCase()
+              return (
+                <Link
+                  key={sib.slug}
+                  href={`/nghien-cuu-ai/${encodeURIComponent(sib.slug)}`}
+                  className={
+                    isActive
+                      ? 'inline-flex items-center gap-1.5 rounded-lg bg-emerald-600/25 border border-emerald-400/50 px-2.5 py-1 font-bold text-emerald-200'
+                      : 'inline-flex items-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1 text-[#9EACB9] hover:text-white transition-colors'
+                  }
+                >
+                  <span className="font-mono text-[10px] opacity-80">{mvTag}</span>
+                  <span>{sib.date}</span>
+                  {isVip && (sib.currentScore ?? sib.score) != null && (
+                    <span className="font-mono text-emerald-300">
+                      ({(sib.currentScore ?? sib.score)!.toFixed(1)}đ)
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+          </div>
+        )}
 
         {/* Header báo cáo */}
         <header className="rounded-2xl border border-white/10 bg-[#1c212d] p-6 sm:p-8 space-y-4 shadow-xl">
@@ -144,27 +218,41 @@ export default async function NghienCuuAiDetailPage({
               </span>
             )}
 
-            {isVip && (report.currentScore ?? report.score) != null ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1 text-xs font-bold text-emerald-400">
-                <span>⭐ {(report.currentScore ?? report.score)!.toFixed(1)} ĐIỂM HÔM NAY</span>
-                {report.dailyScoreDelta != null && Math.abs(report.dailyScoreDelta) >= 0.1 && (
-                  <span
-                    className={
-                      report.dailyScoreDelta > 0
-                        ? 'text-emerald-300 font-mono'
-                        : 'text-amber-300 font-mono'
-                    }
-                  >
-                    (
-                    {report.dailyScoreDelta > 0
-                      ? `+${report.dailyScoreDelta.toFixed(1)}`
-                      : report.dailyScoreDelta.toFixed(1)}
-                    đ phiên nay)
-                  </span>
-                )}
-                <span>· {report.currentClassification ?? report.classification}</span>
-              </span>
-            ) : report.score == null && report.currentScore == null ? (
+            {isVip && (report.currentScore ?? report.score) != null ? (() => {
+              const effScore = (report.currentScore ?? report.score)!
+              const effClass = report.currentClassification ?? report.classification
+              const isKnockout = Boolean(effClass && effClass.startsWith('Loại'))
+              const badgeTone = isKnockout
+                ? 'bg-rose-600/20 border-rose-500/50 text-rose-300'
+                : effScore >= 200
+                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                  : effScore >= 150
+                    ? 'bg-blue-500/15 border-blue-500/30 text-blue-300'
+                    : effScore >= 100
+                      ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                      : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+              return (
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold ${badgeTone}`}>
+                  <span>{isKnockout ? '⛔' : '⭐'} {effScore.toFixed(1)} ĐIỂM HÔM NAY</span>
+                  {report.dailyScoreDelta != null && Math.abs(report.dailyScoreDelta) >= 0.1 && (
+                    <span
+                      className={
+                        report.dailyScoreDelta > 0
+                          ? 'text-emerald-300 font-mono'
+                          : 'text-amber-300 font-mono'
+                      }
+                    >
+                      (
+                      {report.dailyScoreDelta > 0
+                        ? `+${report.dailyScoreDelta.toFixed(1)}`
+                        : report.dailyScoreDelta.toFixed(1)}
+                      đ phiên nay)
+                    </span>
+                  )}
+                  <span>· {effClass}</span>
+                </span>
+              )
+            })() : report.score == null && report.currentScore == null ? (
               <span className="rounded-full bg-purple-500/15 border border-purple-500/30 px-3 py-1 text-xs font-semibold text-purple-400">
                 Chuyên Đề Phân Tích
               </span>
@@ -314,7 +402,21 @@ export default async function NghienCuuAiDetailPage({
           )}
         </header>
 
-        {/* Nội dung bài viết chi tiết - Khóa bằng AuthGate cho Hội viên VIP + kiểm soát hạn mức 24h */}
+        {/* Tương tác What-If (Thị giá & G-Score) + Biểu đồ diễn biến điểm 60 phiên (VIP) */}
+        {isVip && !isMacroDoc && (report.scoringParams || (report.recentScoreHistory && report.recentScoreHistory.length > 1)) && (
+          <NghienCuuAiDetailInteractive
+            ticker={report.ticker}
+            currentPrice={report.currentPrice}
+            basePrice={report.price}
+            scoringParams={report.scoringParams}
+            recentScoreHistory={report.recentScoreHistory}
+          />
+        )}
+
+        {/* Mục lục bài phân tích */}
+        {canViewFull && !quotaBlocked && toc.length >= 3 && <DetailTocBox items={toc} />}
+
+        {/* Nội dung bài viết chi tiết - Khóa bằng AuthGate cho Hội viên VIP + kiểm soát hạn mức 24h (MACRO mở công khai) */}
         <article className="rounded-2xl border border-white/10 bg-[#1a1e29] p-6 sm:p-10 shadow-2xl">
           {quotaBlocked ? (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-6 text-center space-y-3">
@@ -328,6 +430,13 @@ export default async function NghienCuuAiDetailPage({
                 trong 24 giờ qua để bảo vệ bản quyền dữ liệu. Vui lòng quay lại vào ngày mai.
               </p>
             </div>
+          ) : isMacroDoc ? (
+            <div
+              className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
+              dangerouslySetInnerHTML={{
+                __html: sanitizeHtml(htmlWithIds),
+              }}
+            />
           ) : (
             <AuthGate
               isLoggedIn={isLoggedIn}
@@ -348,9 +457,7 @@ export default async function NghienCuuAiDetailPage({
                 <div
                   className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
                   dangerouslySetInnerHTML={{
-                    __html: sanitizeHtml(
-                      isVip ? report.contentHtml : buildLockedAiPreviewHtml(displaySummary)
-                    ),
+                    __html: sanitizeHtml(htmlWithIds),
                   }}
                 />
               </ProtectedReportContent>

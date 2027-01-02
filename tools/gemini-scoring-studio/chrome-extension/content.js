@@ -92,13 +92,16 @@
           <input class="dldt-input" id="dldt-pdf-ticker-input" maxlength="3" placeholder="Auto" title="Để trống để tự nhận diện mã CK từ file tải về, hoặc gõ mã 3 chữ (VD: KGM)" />
           <select id="dldt-pdf-target-select" style="flex:1;background:#0b1120;border:1px solid rgba(255,255,255,0.14);color:#e2e8f0;border-radius:8px;padding:6px 7px;font-size:11.5px;outline:none;">
             <option value="AUTO">🎯 Tự chọn thư mục</option>
+            <option value="Quy_4_2026">Quy_4_2026</option>
+            <option value="BCTC_2026">BCTC_2026</option>
+            <option value="AGM_2027">AGM_2027</option>
+            <option value="BCTN_2027">BCTN_2027</option>
             <option value="Quy_3_2026">Quy_3_2026</option>
             <option value="Ban_Nien_2026">Ban_Nien_2026</option>
             <option value="BCTC_2025">BCTC_2025</option>
-            <option value="BCTN_2025">BCTN_2025</option>
             <option value="BCTN_2026">BCTN_2026</option>
+            <option value="BCTN_2025">BCTN_2025</option>
             <option value="AGM_2026">AGM_2026</option>
-            <option value="Quy_4_2026">Quy_4_2026</option>
           </select>
         </div>
 

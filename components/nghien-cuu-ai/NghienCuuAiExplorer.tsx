@@ -27,12 +27,17 @@ import {
   Layers,
   Download,
   RotateCcw,
+  Star,
+  Target,
 } from 'lucide-react'
 import type { NghienCuuAiReport, NghienCuuAiDetail, NghienCuuAiKpis } from '@/lib/nghien-cuu-ai-service'
 import { computeThreeEngineScore } from '@/lib/nghien-cuu-ai-scoring'
 import { ScoreSparkline } from './ScoreSparkline'
 import { ScoreUpdateTimeline } from './ScoreUpdateTimeline'
 import { useAuth } from '@/lib/use-auth'
+import { createClient } from '@/lib/supabase/client'
+import { getGuestWatchlist } from '@/lib/guest-watchlist'
+import { WatchlistStarButton } from '@/components/watchlist/WatchlistStarButton'
 import { AuthGate } from '@/components/auth/AuthGate'
 import { VipUpgradeModal } from '@/components/auth/VipUpgradeModal'
 import { ProtectedReportContent } from '@/components/security/ProtectedReportContent'
@@ -58,7 +63,16 @@ interface Props {
   initialFetchedAt?: string | null
 }
 
-type FilterTier = 'all' | 'super' | 'favorable' | 'watchlist' | 'v2_v3' | 'updated'
+type FilterTier =
+  | 'all'
+  | 'buy_zone'
+  | 'super'
+  | 'favorable'
+  | 'watchlist'
+  | 'my_watchlist'
+  | 'v1'
+  | 'v2_v3'
+  | 'updated'
 type SortMode =
   | 'score_desc'
   | 'defensive_desc'
@@ -80,7 +94,7 @@ const VIP_ONLY_SORTS = new Set<SortMode>([
   'upside_desc',
 ])
 
-const VIP_ONLY_TIERS = new Set<FilterTier>(['super', 'favorable', 'watchlist'])
+const VIP_ONLY_TIERS = new Set<FilterTier>(['buy_zone', 'super', 'favorable', 'watchlist'])
 
 function escapeCsvCell(val: unknown): string {
   const s = val == null ? '' : String(val)
@@ -93,8 +107,31 @@ function escapeCsvCell(val: unknown): string {
 function isV2OrV3Report(r: NghienCuuAiReport): boolean {
   const mv = r.modelVersion ?? r.currentBreakdown?.modelVersion ?? r.scoringParams?.modelVersion
   if (mv === 'v3' || mv === 'v2.5' || mv === 'v2') return true
+  if (mv === 'v1') return false
   const t = (r.title || '').toLowerCase()
   return /\bv2(?:\.5)?\b|\bv3(?:\.0)?\b/.test(t)
+}
+
+function isV1Report(r: NghienCuuAiReport): boolean {
+  const t = (r.ticker || '').toUpperCase().trim()
+  if (!t || t === 'MACRO') return false
+  return !isV2OrV3Report(r)
+}
+
+function isReportInBuyZone(r: NghienCuuAiReport, priceMode: PriceMode): boolean {
+  const bd = priceMode === 'current' ? (r.currentBreakdown ?? r.baseBreakdown) : r.baseBreakdown
+  const px = priceMode === 'current' ? r.currentPrice : r.price
+  if (!bd || px == null || px <= 0) return false
+  if (bd.classification?.startsWith('Loại')) return false
+  if (bd.modelVersion === 'v3') {
+    return bd.buyPrice140 != null && px <= bd.buyPrice140
+  }
+  if (bd.modelVersion === 'v2.5' || bd.modelVersion === 'v2') {
+    const thresholdPx = bd.maxBuyPriceByGrade ?? bd.buyPrice200
+    return thresholdPx != null && px <= thresholdPx
+  }
+  // Chuẩn V1 (3 động cơ): thị giá ≤ mốc giá Siêu Hấp Dẫn (≥ 200 điểm)
+  return bd.buyPrice200 != null && px <= bd.buyPrice200
 }
 
 export function NghienCuuAiExplorer({
@@ -125,11 +162,15 @@ export function NghienCuuAiExplorer({
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   const [tierFilter, setTierFilter] = useState<FilterTier>(() => {
     const t = searchParams.get('tier') as FilterTier | null
-    if (t && ['all', 'super', 'favorable', 'watchlist', 'v2_v3', 'updated'].includes(t)) {
+    if (
+      t &&
+      ['all', 'buy_zone', 'super', 'favorable', 'watchlist', 'my_watchlist', 'v1', 'v2_v3', 'updated'].includes(t)
+    ) {
       return t
     }
     return 'all'
   })
+  const [userWatchlist, setUserWatchlist] = useState<Set<string>>(() => new Set())
   const [sortMode, setSortMode] = useState<SortMode>('date_desc')
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
     const v = searchParams.get('view') as ViewMode | null
@@ -207,6 +248,49 @@ export function NghienCuuAiExplorer({
       })
     return () => controller.abort()
   }, [isVip, hasVipPayload, vipRetryTick])
+
+  // Nạp danh mục theo dõi (Watchlist) của người dùng để lọc nhanh các mã đang quan tâm
+  useEffect(() => {
+    let cancelled = false
+    async function loadWatchlist() {
+      try {
+        const supabase = createClient()
+        if (supabase) {
+          const {
+            data: { session },
+          } = await supabase.auth.getSession()
+          if (session?.user) {
+            const { data } = await supabase
+              .from('watchlist_items')
+              .select('ticker')
+              .eq('user_id', session.user.id)
+            if (!cancelled) {
+              setUserWatchlist(
+                new Set(
+                  (data || [])
+                    .map((row: any) => String(row.ticker || '').toUpperCase().trim())
+                    .filter(Boolean)
+                )
+              )
+            }
+            return
+          }
+        }
+      } catch {}
+      if (!cancelled) {
+        setUserWatchlist(new Set(getGuestWatchlist()))
+      }
+    }
+    loadWatchlist()
+    const onUpdated = () => {
+      void loadWatchlist()
+    }
+    window.addEventListener('watchlist-updated', onUpdated)
+    return () => {
+      cancelled = true
+      window.removeEventListener('watchlist-updated', onUpdated)
+    }
+  }, [isLoggedIn])
 
   // Nếu user không phải VIP nhưng URL có ?tier=super hoặc ?view=compare -> đưa về trạng thái an toàn
   useEffect(() => {
@@ -386,8 +470,12 @@ export function NghienCuuAiExplorer({
   const currentKpis = useMemo(() => {
     const baseList = scopedReports
     const total = baseList.length
+    const v1Count = baseList.filter((r) => isV1Report(r)).length
     const v2v3Count = baseList.filter((r) => isV2OrV3Report(r)).length
     const updatedCount = baseList.filter((r) => Boolean(r.latestUpdate)).length
+    const myWatchlistCount = baseList.filter(
+      (r) => r.ticker && userWatchlist.has(r.ticker.toUpperCase())
+    ).length
 
     if (!isVip || !hasVipPayload) {
       return {
@@ -397,7 +485,10 @@ export function NghienCuuAiExplorer({
         superAttractive: serverKpis.superAttractive,
         favorable: serverKpis.favorable,
         watchlist: serverKpis.watchlist,
+        buyZoneCount: 0,
+        v1Count,
         v2v3Count,
+        myWatchlistCount,
         updatedCount,
         maxScore: '🔒',
         topReport: undefined as NghienCuuAiReport | undefined,
@@ -423,6 +514,8 @@ export function NghienCuuAiExplorer({
       return sc != null && sc >= 100 && sc < 150
     }).length
 
+    const buyZoneCount = baseList.filter((r) => isReportInBuyZone(r, priceMode)).length
+
     const maxScoreVal = scores.length > 0 ? Math.max(...scores) : 0
     const maxScore = maxScoreVal > 0 ? maxScoreVal.toFixed(1) : '—'
     const topReport = baseList.find((r) => getActiveScore(r)?.toFixed(1) === maxScore)
@@ -442,14 +535,17 @@ export function NghienCuuAiExplorer({
       superAttractive,
       favorable,
       watchlist,
+      buyZoneCount,
+      v1Count,
       v2v3Count,
+      myWatchlistCount,
       updatedCount,
       maxScore,
       topReport,
       scoreUpToday,
       scoreDownToday,
     }
-  }, [scopedReports, reports, priceMode, isVip, hasVipPayload, serverKpis])
+  }, [scopedReports, reports, priceMode, isVip, hasVipPayload, serverKpis, userWatchlist])
 
   // Lọc và sắp xếp
   const filteredReports = useMemo(() => {
@@ -465,7 +561,9 @@ export function NghienCuuAiExplorer({
       )
     }
 
-    if (isVip && tierFilter === 'super') {
+    if (isVip && tierFilter === 'buy_zone') {
+      list = list.filter((r) => isReportInBuyZone(r, priceMode))
+    } else if (isVip && tierFilter === 'super') {
       list = list.filter((r) => {
         const sc = getActiveScore(r)
         return sc != null && sc >= 200
@@ -480,6 +578,10 @@ export function NghienCuuAiExplorer({
         const sc = getActiveScore(r)
         return sc != null && sc >= 100 && sc < 150
       })
+    } else if (tierFilter === 'my_watchlist') {
+      list = list.filter((r) => r.ticker && userWatchlist.has(r.ticker.toUpperCase()))
+    } else if (tierFilter === 'v1') {
+      list = list.filter((r) => isV1Report(r))
     } else if (tierFilter === 'v2_v3') {
       list = list.filter((r) => isV2OrV3Report(r))
     } else if (tierFilter === 'updated') {
@@ -523,7 +625,7 @@ export function NghienCuuAiExplorer({
     }
 
     return list
-  }, [scopedReports, searchQuery, tierFilter, sortMode, priceMode, isVip])
+  }, [scopedReports, searchQuery, tierFilter, sortMode, priceMode, isVip, userWatchlist])
 
   // Xuất CSV bảng điểm (VIP) chuẩn RFC-4180 UTF-8 BOM
   const handleExportCsv = useCallback(() => {
@@ -693,8 +795,20 @@ export function NghienCuuAiExplorer({
         </span>
       ) : null
 
-    const tone =
-      score >= 200
+    const activeClass =
+      priceMode === 'current'
+        ? (report.currentBreakdown?.classification ?? report.currentClassification ?? report.classification)
+        : (report.baseBreakdown?.classification ?? report.classification)
+    const isKnockoutClass = Boolean(activeClass && activeClass.startsWith('Loại'))
+
+    const tone = isKnockoutClass
+      ? {
+          wrap: 'bg-rose-600/20 text-rose-300 border-rose-500/50',
+          sub: 'text-rose-200/90',
+          label: activeClass!,
+          icon: <ShieldAlert className="size-3.5 shrink-0" />,
+        }
+      : score >= 200
         ? {
             wrap: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.18)]',
             sub: 'text-emerald-300/80',
@@ -1098,6 +1212,61 @@ export function NghienCuuAiExplorer({
 
               <button
                 type="button"
+                onClick={() => {
+                  if (!isVip) {
+                    setVipModalConfig({
+                      title: 'Mở Khóa Bộ Lọc Cổ Phiếu Đang Trong Vùng Mua (VIP)',
+                      subtitle:
+                        'Lọc tức thì các cổ phiếu đang có thị giá hôm nay nằm dưới mức giá mua chuẩn (≤ giá 200 điểm theo Hệ 3 động cơ V1).',
+                    })
+                    setVipModalOpen(true)
+                    return
+                  }
+                  setTierFilter('buy_zone')
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer border',
+                  tierFilter === 'buy_zone'
+                    ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50 shadow-xs'
+                    : 'bg-emerald-500/10 text-emerald-300/90 border-emerald-500/25 hover:bg-emerald-500/20'
+                )}
+                title="Các cổ phiếu đang giao dịch tại hoặc thấp hơn ngưỡng giá Mua chuẩn (V1 ≤ Giá 200đ)"
+              >
+                <Target className="size-3.5" />
+                <span>{isVip ? `Vùng Mua (${currentKpis.buyZoneCount})` : '🔒 Vùng Mua'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTierFilter('my_watchlist')}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-all shrink-0 cursor-pointer border',
+                  tierFilter === 'my_watchlist'
+                    ? 'bg-amber-500/25 text-amber-300 border-amber-400/50'
+                    : 'bg-white/5 text-[#9EACB9] border-white/10 hover:bg-white/10 hover:text-amber-300'
+                )}
+                title="Chỉ hiển thị các mã có trong Danh mục theo dõi (Watchlist) của bạn"
+              >
+                <Star className={cn('size-3.5', tierFilter === 'my_watchlist' && 'fill-amber-400 text-amber-400')} />
+                <span>Watchlist ({currentKpis.myWatchlistCount})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTierFilter('v1')}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-xs font-medium transition-all shrink-0 cursor-pointer border',
+                  tierFilter === 'v1'
+                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/45'
+                    : 'bg-white/5 text-[#9EACB9] border-white/10 hover:bg-white/10'
+                )}
+                title="Tập trung vào các báo cáo chuẩn hệ điểm V1 (3 động cơ lãi kép ổn định)"
+              >
+                📘 Chuẩn V1 ({currentKpis.v1Count})
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setTierFilter('v2_v3')}
                 className={cn(
                   'rounded-lg px-3 py-1.5 text-xs font-medium transition-all shrink-0 cursor-pointer',
@@ -1105,9 +1274,9 @@ export function NghienCuuAiExplorer({
                     ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40'
                     : 'bg-white/5 text-[#9EACB9] hover:bg-white/10'
                 )}
-                title="Các báo cáo đã cập nhật chuẩn mô hình mới V2.5 & V3.0 (5-Year Exit Value FV5)"
+                title="Các báo cáo V2.5 & V3.0 (đang tiếp tục hoàn thiện)"
               >
-                ✨ Mô hình V2.5 / V3.0 ({currentKpis.v2v3Count})
+                🧪 V2.5 / V3 ({currentKpis.v2v3Count})
               </button>
 
               {currentKpis.updatedCount > 0 && (
@@ -1514,6 +1683,14 @@ export function NghienCuuAiExplorer({
                         )}
 
                         {report.ticker && report.ticker !== 'MACRO' && (
+                          <WatchlistStarButton
+                            ticker={report.ticker}
+                            size="sm"
+                            className="rounded-lg px-2 py-1.5"
+                          />
+                        )}
+
+                        {report.ticker && report.ticker !== 'MACRO' && (
                           <Link
                             href={`/stock/${report.ticker.toUpperCase()}`}
                             className="rounded-lg bg-white/5 hover:bg-white/10 px-2 py-1.5 text-xs text-[#9EACB9] hover:text-white transition-colors"
@@ -1523,28 +1700,34 @@ export function NghienCuuAiExplorer({
                           </Link>
                         )}
 
-                        <button
-                          onClick={() => {
-                            if (!isVip) {
-                              setVipModalConfig({
-                                title: `Mở Khóa Báo Cáo Nghiên Cứu Chuyên Sâu ${report.ticker || ''} (VIP)`,
-                                subtitle: `Khám phá 5 trụ cột forensic, rà soát nợ vay, điểm số định giá cập nhật theo ngày và khuyến nghị Mua/Bán của ${report.ticker || 'cổ phiếu'}.`,
-                              })
-                              setVipModalOpen(true)
-                              return
-                            }
-                            handleOpenReport(report.slug)
-                          }}
-                          className={cn(
-                            'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-xs transition-all hover:shadow-md cursor-pointer',
-                            isVip
-                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                              : 'bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:brightness-110 text-black font-black shadow-amber-500/20'
-                          )}
-                        >
-                          {isVip ? <BookOpen className="size-3.5" /> : <Crown className="size-3.5" />}
-                          <span>{isVip ? 'Đọc' : 'VIP'}</span>
-                        </button>
+                        {(() => {
+                          const isMacro = (report.ticker || '').toUpperCase() === 'MACRO'
+                          const canReadFree = isVip || isMacro
+                          return (
+                            <button
+                              onClick={() => {
+                                if (!canReadFree) {
+                                  setVipModalConfig({
+                                    title: `Mở Khóa Báo Cáo Nghiên Cứu Chuyên Sâu ${report.ticker || ''} (VIP)`,
+                                    subtitle: `Khám phá 5 trụ cột forensic, rà soát nợ vay, điểm số định giá cập nhật theo ngày và khuyến nghị Mua/Bán của ${report.ticker || 'cổ phiếu'}.`,
+                                  })
+                                  setVipModalOpen(true)
+                                  return
+                                }
+                                handleOpenReport(report.slug)
+                              }}
+                              className={cn(
+                                'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-xs transition-all hover:shadow-md cursor-pointer',
+                                canReadFree
+                                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                  : 'bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:brightness-110 text-black font-black shadow-amber-500/20'
+                              )}
+                            >
+                              {canReadFree ? <BookOpen className="size-3.5" /> : <Crown className="size-3.5" />}
+                              <span>{isVip ? 'Đọc' : isMacro ? 'Đọc miễn phí' : 'VIP'}</span>
+                            </button>
+                          )
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -1575,8 +1758,8 @@ export function NghienCuuAiExplorer({
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-white/10 bg-[#151923] text-left text-[11px] font-semibold text-[#9EACB9] uppercase tracking-wider">
-                    <th className="px-3 py-3 text-center w-10">#</th>
-                    <th className="px-3 py-3">Mã CK</th>
+                    <th className="sticky left-0 z-20 bg-[#151923] px-3 py-3 text-center w-11 min-w-[44px]">#</th>
+                    <th className="sticky left-[44px] z-20 bg-[#151923] px-3 py-3 min-w-[116px] shadow-[2px_0_6px_rgba(0,0,0,0.35)]">Mã CK</th>
                     <th className="px-3 py-3">
                       {priceMode === 'current' ? 'Điểm Hôm Nay (C2)' : 'Điểm Lúc NC'}
                     </th>
@@ -1609,8 +1792,13 @@ export function NghienCuuAiExplorer({
                           isPinned && 'bg-emerald-500/[0.06]'
                         )}
                       >
-                        {/* Rank + Checkbox Compare */}
-                        <td className="px-3 py-3 text-center font-mono text-[#64748B]">
+                        {/* Rank + Checkbox Compare (Sticky) */}
+                        <td
+                          className={cn(
+                            'sticky left-0 z-10 px-3 py-3 text-center font-mono text-[#64748B]',
+                            isPinned ? 'bg-[#1c2a28]' : 'bg-[#1d222e]'
+                          )}
+                        >
                           {isVip && report.scoringParams ? (
                             <button
                               type="button"
@@ -1630,8 +1818,13 @@ export function NghienCuuAiExplorer({
                           )}
                         </td>
 
-                        {/* Ticker & Period */}
-                        <td className="px-3 py-3">
+                        {/* Ticker & Period (Sticky) */}
+                        <td
+                          className={cn(
+                            'sticky left-[44px] z-10 px-3 py-3 shadow-[2px_0_6px_rgba(0,0,0,0.35)]',
+                            isPinned ? 'bg-[#1c2a28]' : 'bg-[#1d222e]'
+                          )}
+                        >
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono text-sm font-black text-white">
                               {report.ticker || '—'}
@@ -1827,28 +2020,34 @@ export function NghienCuuAiExplorer({
 
                         {/* Action */}
                         <td className="px-3 py-3 text-right">
-                          <button
-                            onClick={() => {
-                              if (!isVip) {
-                                setVipModalConfig({
-                                  title: `Mở Khóa Báo Cáo ${report.ticker || ''} (VIP)`,
-                                  subtitle: `Đọc toàn văn báo cáo 5 trụ cột và bảng định giá chi tiết của ${report.ticker || 'cổ phiếu'}.`,
-                                })
-                                setVipModalOpen(true)
-                                return
-                              }
-                              handleOpenReport(report.slug)
-                            }}
-                            className={cn(
-                              'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer',
-                              isVip
-                                ? 'bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/30 hover:border-transparent text-emerald-400 hover:text-white'
-                                : 'bg-amber-500/20 hover:bg-amber-500 border border-amber-500/30 text-amber-400 hover:text-black font-bold'
-                            )}
-                          >
-                            {isVip ? <BookOpen className="size-3" /> : <Crown className="size-3" />}
-                            <span>{isVip ? 'Đọc' : 'VIP'}</span>
-                          </button>
+                          {(() => {
+                            const isMacro = (report.ticker || '').toUpperCase() === 'MACRO'
+                            const canReadFree = isVip || isMacro
+                            return (
+                              <button
+                                onClick={() => {
+                                  if (!canReadFree) {
+                                    setVipModalConfig({
+                                      title: `Mở Khóa Báo Cáo ${report.ticker || ''} (VIP)`,
+                                      subtitle: `Đọc toàn văn báo cáo 5 trụ cột và bảng định giá chi tiết của ${report.ticker || 'cổ phiếu'}.`,
+                                    })
+                                    setVipModalOpen(true)
+                                    return
+                                  }
+                                  handleOpenReport(report.slug)
+                                }}
+                                className={cn(
+                                  'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer',
+                                  canReadFree
+                                    ? 'bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/30 hover:border-transparent text-emerald-400 hover:text-white'
+                                    : 'bg-amber-500/20 hover:bg-amber-500 border border-amber-500/30 text-amber-400 hover:text-black font-bold'
+                                )}
+                              >
+                                {canReadFree ? <BookOpen className="size-3" /> : <Crown className="size-3" />}
+                                <span>{isVip ? 'Đọc' : isMacro ? 'Miễn phí' : 'VIP'}</span>
+                              </button>
+                            )
+                          })()}
                         </td>
                       </tr>
                     )
@@ -2229,29 +2428,36 @@ export function NghienCuuAiExplorer({
                     </div>
                   )}
 
-                  {/* HTML Markdown Content */}
-                  <AuthGate
-                    isLoggedIn={isLoggedIn}
-                    isVip={isVip}
-                    requiredTier="vip"
-                    variant="blur"
-                    blurHeight={280}
-                    title={`Mở khóa Toàn Bộ Nghiên Cứu Chuyên Sâu ${detailData.ticker || ''} (VIP)`}
-                    subtitle="Báo cáo phân tích chuyên sâu 5 trụ cột và mô hình định giá độc quyền bởi AI dành riêng cho Hội viên VIP (từ 95.000 đ/tháng)."
-                    features={[
-                      'Bóc tách chi tiết định giá tài sản ngầm, chiết khấu dòng tiền & mô hình RNAV',
-                      'Toàn bộ bảng số liệu dự phóng tài chính 3-5 năm & kịch bản rủi ro',
-                      'Hệ điểm 3 động cơ tự động cập nhật theo thị giá từng ngày',
-                    ]}
-                    ctaText="👑 Nâng cấp VIP để đọc toàn bộ"
-                  >
-                    <ProtectedReportContent documentLabel="báo cáo Nghiên cứu AI">
-                      <div
-                        className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
-                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(detailData.contentHtml) }}
-                      />
-                    </ProtectedReportContent>
-                  </AuthGate>
+                  {/* HTML Markdown Content (MACRO phương pháp luận mở miễn phí cho mọi khách) */}
+                  {(detailData.ticker || '').toUpperCase() === 'MACRO' ? (
+                    <div
+                      className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(detailData.contentHtml) }}
+                    />
+                  ) : (
+                    <AuthGate
+                      isLoggedIn={isLoggedIn}
+                      isVip={isVip}
+                      requiredTier="vip"
+                      variant="blur"
+                      blurHeight={280}
+                      title={`Mở khóa Toàn Bộ Nghiên Cứu Chuyên Sâu ${detailData.ticker || ''} (VIP)`}
+                      subtitle="Báo cáo phân tích chuyên sâu 5 trụ cột và mô hình định giá độc quyền bởi AI dành riêng cho Hội viên VIP (từ 95.000 đ/tháng)."
+                      features={[
+                        'Bóc tách chi tiết định giá tài sản ngầm, chiết khấu dòng tiền & mô hình RNAV',
+                        'Toàn bộ bảng số liệu dự phóng tài chính 3-5 năm & kịch bản rủi ro',
+                        'Hệ điểm 3 động cơ tự động cập nhật theo thị giá từng ngày',
+                      ]}
+                      ctaText="👑 Nâng cấp VIP để đọc toàn bộ"
+                    >
+                      <ProtectedReportContent documentLabel="báo cáo Nghiên cứu AI">
+                        <div
+                          className="prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-4 font-sans text-slate-200 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-white [&_h1]:border-b [&_h1]:border-white/10 [&_h1]:pb-3 [&_h1]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-emerald-400 [&_h3]:mt-5 [&_strong]:text-white [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1"
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(detailData.contentHtml) }}
+                        />
+                      </ProtectedReportContent>
+                    </AuthGate>
+                  )}
                 </article>
               ) : (
                 <div className="py-16 max-w-lg mx-auto text-center space-y-3">

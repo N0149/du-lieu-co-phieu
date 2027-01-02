@@ -58,6 +58,8 @@
     .c-emerald { color: #34d399; }
     .c-blue { color: #60a5fa; }
     .c-amber { color: #fbbf24; }
+    .c-rose { color: #fb7185; }
+    .c-cyan { color: #22d3ee; }
 
     .grid-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: start; }
     @media (max-width: 1080px) { .grid-main { grid-template-columns: 1fr; } }
@@ -93,6 +95,9 @@
       font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
       background: rgba(148,163,184,.14); color: #cbd5e1;
     }
+    .badge.kt26 { background: rgba(244,63,94,.22); color: #fda4af; border: 1px solid rgba(244,63,94,.35); }
+    .badge.q4 { background: rgba(6,182,212,.22); color: #67e8f9; border: 1px solid rgba(6,182,212,.38); }
+    .badge.rescore { background: rgba(245,158,11,.24); color: #fde68a; border: 1px solid rgba(245,158,11,.42); }
     .badge.q3 { background: rgba(16,185,129,.16); color: #34d399; }
     .badge.bn { background: rgba(59,130,246,.16); color: #60a5fa; }
     .badge.bctn { background: rgba(168,85,247,.16); color: #c084fc; }
@@ -204,8 +209,12 @@
         <div class="stat-label">Đã chấm điểm</div>
         <div class="stat-val c-emerald" id="stScored">—</div>
       </div>
+      <div class="stat-card" style="border-color:rgba(6,182,212,.35);cursor:pointer;" onclick="setFilter('q4rescore', document.querySelector('.tab[data-filter=q4rescore]'))" title="Bấm để lọc danh sách mã có BCTC Q4/2026 mới chưa chấm lại">
+        <div class="stat-label" style="color:#67e8f9;">Có Q4/2026 chờ chấm lại</div>
+        <div class="stat-val c-cyan" id="stNeedsQ4Rescore">0</div>
+      </div>
       <div class="stat-card">
-        <div class="stat-label">Chưa chấm (có Q3 + ≥3 file)</div>
+        <div class="stat-label">Chưa chấm (≥3 file)</div>
         <div class="stat-val c-blue" id="stRichUnscored">—</div>
       </div>
       <div class="stat-card">
@@ -229,7 +238,7 @@
         </div>
       </div>
       <div class="code-snippet" id="customInstructionText">Cuối mỗi báo cáo chấm điểm, hãy thêm 1 khối code ```scoring-params chứa 1 dòng JSON gồm đúng các trường:
-{"modelVersion":"v1","ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q3/2026"}
+{"modelVersion":"v1","ticker":"...","basePrice":...,"dividendPerShare":...,"ownerEps":...,"kRoic":...,"sotpPerShare":...,"sotpWeight":0.15,"gScore":...,"baseScore":...,"defensiveBaseScore":...,"reportPeriod":"Q4/2026"}
 (Tất cả giá/cổ tức/EPS/SOTP quy đổi sang đơn vị nghìn đồng/cp, ví dụ 13.100đ ghi 13.1).</div>
     </div>
 
@@ -265,8 +274,9 @@
         </div>
 
         <div class="tabs">
-          <button class="tab active" data-filter="rich" onclick="setFilter('rich', this)">🔥 Chưa chấm (Có Q3)</button>
-          <button class="tab" data-filter="needv2" onclick="setFilter('needv2', this)">🆕 Chưa lên V2.5</button>
+          <button class="tab" data-filter="q4rescore" onclick="setFilter('q4rescore', this)">🆕 Q4/2026 chưa chấm lại <span id="tabQ4Count"></span></button>
+          <button class="tab active" data-filter="rich" onclick="setFilter('rich', this)">🔥 Chưa chấm (≥3 file)</button>
+          <button class="tab" data-filter="needv2" onclick="setFilter('needv2', this)">⚡ Chưa lên V2.5</button>
           <button class="tab" data-filter="unscored" onclick="setFilter('unscored', this)">Tất cả chưa chấm</button>
           <button class="tab" data-filter="custom" onclick="setFilter('custom', this)">⭐ Hàng đợi riêng</button>
           <button class="tab" data-filter="scored" onclick="setFilter('scored', this)">✅ Đã chấm</button>
@@ -484,8 +494,35 @@
           </div>
         </div>
 
+        <div style="padding:11px 12px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.3);border-radius:10px;margin-bottom:12px;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <strong style="font-size:13px;color:#34d399;">⚡ Bóc PDF tự động bằng Gemini Paid API (Auto-Audit + Tạo Diff Sheet)</strong>
+            <span id="paidBudgetBadge" style="font-size:11.5px;color:#a7f3d0;font-variant-numeric:tabular-nums;">Đang tải ngân sách...</span>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="paidProfileSelect" style="font-size:12px;padding:6px 8px;">
+              <option value="credit300">Gói $300 (3 tháng)</option>
+              <option value="monthly10">Gói $10 / tháng</option>
+            </select>
+            <input type="text" id="paidTickerFilter" style="width:130px;padding:6px 8px;font-size:12px;text-transform:uppercase;" placeholder="Lọc mã (VD: VNM)" />
+            <label class="switch-label" style="font-size:12px;">
+              Luồng:
+              <input type="number" id="paidWorkersInput" min="1" max="4" value="2" style="width:46px;padding:4px 6px;text-align:center;" />
+            </label>
+            <label class="switch-label" style="font-size:12px;">
+              <input type="checkbox" id="chkPaidSyncR2" />
+              Sync R2 xong
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" id="btnPaidDryRun" onclick="runPaidApiPipeline(true)">🔍 Ước tính chi phí ($0)</button>
+            <button class="btn btn-emerald btn-sm" id="btnPaidRun" onclick="runPaidApiPipeline(false)">⚡ Chạy Paid API (Bóc MD + Audit + Diff Sheet)</button>
+          </div>
+          <div id="paidApiLog" class="log-box" style="margin-top:8px;"></div>
+        </div>
+
         <div class="info-banner" style="margin-bottom:10px;padding:8px 11px;">
-          👉 <strong>Cách làm cực gọn:</strong> Tự kéo PDF vào khung chat Gemini → trên hộp <strong>Scoring Studio</strong> góc phải bấm <strong>📊 Dán lệnh BCTC</strong> hoặc <strong>📘 Dán lệnh BCTN</strong> → Enter → xong bấm <strong>Xuất/Tải xuống</strong> file <code>.md</code> → Studio tự đổi tên chuẩn &amp; chuyển thẳng vào <code>ket_qua_trich_xuat</code>!
+          👉 <strong>Cách làm thủ công (Gemini Web):</strong> Tự kéo PDF vào khung chat Gemini → trên hộp <strong>Scoring Studio</strong> góc phải bấm <strong>📊 Dán lệnh BCTC</strong> hoặc <strong>📘 Dán lệnh BCTN</strong> → Enter → xong bấm <strong>Xuất/Tải xuống</strong> file <code>.md</code> → Studio tự đổi tên chuẩn &amp; đồng bộ vào cả <code>ket_qua_trich_xuat</code> lẫn <code>content/</code>!
         </div>
 
         <div class="ticker-list" id="pdfJobList" style="max-height:460px;">
@@ -539,6 +576,7 @@
   <script>
     let allTickers = [];
     let currentFilter = 'rich';
+    let userPickedFilter = false;
     let lastPreview = null;
 
     function showToast(msg, isErr = false) {
@@ -558,9 +596,18 @@
 
         document.getElementById('stTotal').textContent = st.totalWithData;
         document.getElementById('stScored').textContent = st.scoredCount;
+        document.getElementById('stNeedsQ4Rescore').textContent = st.needsQ4RescoreCount ?? 0;
         document.getElementById('stRichUnscored').textContent = st.richUnscoredCount;
         document.getElementById('stPending').textContent = st.pendingDeploy.length;
         document.getElementById('chkAppendJson').checked = Boolean(st.appendJsonInstruction);
+
+        const q4Cnt = st.needsQ4RescoreCount ?? 0;
+        const tabQ4El = document.getElementById('tabQ4Count');
+        if (tabQ4El) tabQ4El.textContent = q4Cnt > 0 ? `(${q4Cnt})` : '';
+        if (!userPickedFilter && q4Cnt > 0 && currentFilter !== 'q4rescore') {
+          currentFilter = 'q4rescore';
+          document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.filter === 'q4rescore'));
+        }
 
         const pubBtn = document.getElementById('btnPublish');
         pubBtn.textContent = st.pendingDeploy.length > 0
@@ -580,6 +627,7 @@
     }
 
     function setFilter(f, btn) {
+      userPickedFilter = true;
       currentFilter = f;
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
@@ -590,18 +638,25 @@
       const q = (document.getElementById('searchInput').value || '').trim().toUpperCase();
       let items = allTickers.filter(x => {
         if (q && !x.ticker.includes(q)) return false;
-        if (currentFilter === 'rich') return !x.alreadyScored && x.hasQ3 && x.fileCount >= 3;
+        if (currentFilter === 'q4rescore') return Boolean(x.needsQ4Rescore);
+        if (currentFilter === 'rich') return !x.alreadyScored && (x.hasBctc2026 || x.hasQ4 || x.hasQ3) && x.fileCount >= 3;
         if (currentFilter === 'needv2') return x.alreadyScored && !x.hasV2;
         if (currentFilter === 'unscored') return !x.alreadyScored;
         if (currentFilter === 'custom') return x.inCustomQueue;
         if (currentFilter === 'scored') return x.alreadyScored;
         return true;
       });
+      if (currentFilter === 'q4rescore') {
+        items.sort((a, b) => Number(b.alreadyScored) - Number(a.alreadyScored) || Number(b.hasBctc2026) - Number(a.hasBctc2026) || a.ticker.localeCompare(b.ticker));
+      }
 
       document.getElementById('queueCountLabel').textContent = `${items.length} mã`;
       const container = document.getElementById('tickerList');
       if (items.length === 0) {
-        container.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:14px;">Không có mã nào khớp bộ lọc.</div>';
+        const emptyMsg = currentFilter === 'q4rescore'
+          ? 'Chưa có mã nào có BCTC Q4/2026 (hoặc BCTC 2026 KT) đang chờ chấm lại.'
+          : 'Không có mã nào khớp bộ lọc.';
+        container.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:14px;">${emptyMsg}</div>`;
         return;
       }
 
@@ -610,12 +665,15 @@
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span class="ticker-sym">${item.ticker}</span>
             <div class="badges">
+              ${item.hasBctc2026 ? '<span class="badge kt26">KT26</span>' : ''}
+              ${item.hasQ4 ? '<span class="badge q4">Q4</span>' : ''}
+              ${item.needsQ4Rescore ? '<span class="badge rescore">⚡ Chấm lại</span>' : ''}
               ${item.hasQ3 ? '<span class="badge q3">Q3</span>' : ''}
               ${item.hasBN ? '<span class="badge bn">BN</span>' : ''}
               ${item.hasBCTN ? '<span class="badge bctn">BCTN</span>' : ''}
-              ${item.hasAGM ? '<span class="badge agm">AGM</span>' : ''}
+              ${item.hasAGM2027 ? '<span class="badge agm">AGM27</span>' : (item.hasAGM ? '<span class="badge agm">AGM</span>' : '')}
               <span class="badge">${item.fileCount} file · ${item.totalKB} KB</span>
-              ${item.alreadyScored ? `<span class="badge done">${item.existingScore ?? '—'}đ</span>` : ''}
+              ${item.alreadyScored ? `<span class="badge done">${item.existingScore ?? '—'}đ${item.scoredReportPeriod ? ' · ' + item.scoredReportPeriod : ''}</span>` : ''}
               ${item.hasV25 ? `<span class="badge q3">V2.5${item.qgGrade ? ' · ' + item.qgGrade : ''}</span>` : (item.modelVersion === 'v2' ? `<span class="badge bn">V2.0</span>` : '')}
               ${item.inProgress ? '<span class="badge busy">Đang chạy</span>' : ''}
             </div>
@@ -823,7 +881,7 @@
         gScore: Number(document.getElementById('pGScore').value || 1.0),
         baseScore: Number(document.getElementById('pBaseScore').value || 0),
         defensiveBaseScore: Number(document.getElementById('pDefScore').value || 0),
-        reportPeriod: 'Q3/2026',
+        reportPeriod: lastPreview?.params?.reportPeriod || 'Q4/2026',
       } : null;
 
       const btn = document.getElementById('btnSaveManual');
@@ -1224,6 +1282,7 @@
     let currentPdfPreset = 'bctc';
 
     async function loadPdfScan() {
+      loadPaidBudget();
       try {
         const res = await fetch('/api/pdf/scan');
         const d = await res.json();
@@ -1396,6 +1455,63 @@
         await loadPdfScan();
       } catch (e) {
         showToast('Lỗi lưu MD: ' + e.message, true);
+      }
+    }
+
+    async function loadPaidBudget() {
+      const el = document.getElementById('paidBudgetBadge');
+      if (!el) return;
+      try {
+        const res = await fetch('/api/budget');
+        const d = await res.json();
+        if (!d.ok) return;
+        const c = d.credit300 || { spentUsd: 0, capUsd: 280 };
+        const m = d.monthly10 || { spentUsd: 0, capUsd: 9 };
+        const keyOk = d.keysConfigured?.hasPaidKey || d.keysConfigured?.hasDefaultKey;
+        el.innerHTML =
+          `Gói $300: <strong>$${c.spentUsd.toFixed(2)}</strong>/$${c.capUsd} · ` +
+          `Tháng ${d.month}: <strong>$${m.spentUsd.toFixed(2)}</strong>/$${m.capUsd}` +
+          (keyOk ? ' · 🔑 Key OK' : ' · <span style="color:#fbbf24;">⚠ Chưa có Key trong .env.local</span>');
+      } catch {}
+    }
+
+    async function runPaidApiPipeline(dryRun) {
+      const btnDry = document.getElementById('btnPaidDryRun');
+      const btnRun = document.getElementById('btnPaidRun');
+      const logBox = document.getElementById('paidApiLog');
+      const profile = document.getElementById('paidProfileSelect').value || 'credit300';
+      const ticker = (document.getElementById('paidTickerFilter').value || '').trim().toUpperCase();
+      const workers = Math.max(1, Math.min(4, Number(document.getElementById('paidWorkersInput').value) || 2));
+      const syncR2 = Boolean(document.getElementById('chkPaidSyncR2')?.checked);
+      const sourceSubdir = document.getElementById('pdfSourceSelect')?.value || '';
+      const targetSubdir = document.getElementById('pdfTargetSelect')?.value || 'Quy_4_2026';
+
+      btnDry.disabled = true;
+      btnRun.disabled = true;
+      logBox.style.display = 'block';
+      logBox.textContent = dryRun
+        ? '🔍 Đang quét PDF & ước tính chi phí (không gọi API)...\n'
+        : `⚡ Đang chạy Gemini Paid API (${profile}, ${workers} luồng) cho kỳ ${targetSubdir}...\nQuá trình có thể mất 1–5 phút tùy số lượng PDF.\n`;
+
+      try {
+        const res = await fetch('/api/pdf/run-paid-pipeline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile, ticker, workers, syncR2, sourceSubdir, targetSubdir, dryRun }),
+        });
+        const d = await res.json();
+        logBox.textContent = d.logs || d.error || 'Hoàn tất!';
+        if (!d.ok) throw new Error(d.error || 'Pipeline dừng có lỗi');
+        showToast(dryRun ? '🔍 Đã ước tính xong chi phí ($0)!' : '✅ Paid API bóc tách + Audit + Diff Sheet xong!');
+        await loadPaidBudget();
+        await loadPdfScan();
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, true);
+        await loadPaidBudget();
+      } finally {
+        btnDry.disabled = false;
+        btnRun.disabled = false;
       }
     }
   </script>
